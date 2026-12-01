@@ -161,6 +161,24 @@ jobs:
           kernel > "$out/kernel-oom.txt" 2>&1 || warn "kernel-oom.txt is missing or incomplete"
           exit 0
 
+      - name: TEMPORARY (IR-1362) count this run's secret values in the evidence
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          env = pathlib.Path("e2e/.env.e2e").read_text()
+          secrets = {k: v for k, v in re.findall(r"^(\w+)=(.+)$", env, re.M)
+                     if re.search("SECRET|PASSWORD|KEY", k) and len(v) >= 12}
+          print("values checked:", len(secrets), sorted(secrets))
+          found = 0
+          for f in sorted(pathlib.Path("e2e/test-results").rglob("*")):
+              if f.is_file():
+                  hits = [k for k, v in secrets.items() if v.encode() in f.read_bytes()]
+                  print(f, f.stat().st_size, "bytes, secrets found:", hits)
+                  found += len(hits)
+          print("TOTAL secrets found:", found)
+          PY
+
       - name: Upload the evidence
         id: upload
         uses: actions/upload-artifact@v4
