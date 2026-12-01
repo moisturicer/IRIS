@@ -177,7 +177,7 @@ The Institutional Ethics Review Committee, responsible for ethics compliance rev
 The Knowledge and Technology Transfer Office. In a paper's review it answers the paper's commercial potential, in one step it shares with [[TBI]] (ADR-068 as amended). Questions about IP go to [[ITSO]].
 
 **TBI**:
-The Technology Business Incubator, which answers a paper's commercial potential in the step it shares with [[KTTO]], shown as "KTTO / TBI": one pool, where either office's clearance counts (ADR-068 as amended; the staffing is proposed). Its staff have their own role. Not built yet.
+The Technology Business Incubator, which answers a paper's commercial potential in the step it shares with [[KTTO]], shown as "KTTO / TBI": one pool, where either office's clearance counts (ADR-068 as amended). Its staff have their own role. Not built yet.
 _Avoid_: Incubator office.
 
 **Specialist path**:

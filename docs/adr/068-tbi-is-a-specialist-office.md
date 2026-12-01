@@ -8,7 +8,7 @@ It amends [ADR-018](018-conditional-parallel-office-routing.md) (KTTO's review q
 
 > **Amended 2026-11-28 ([IR-1355](https://citiris.atlassian.net/browse/IR-1355); decided by Hermoine Zozobrado; accepted by Ashlee Sean with PR #1041's merge on 2026-11-28, as relayed by Hermoine Zozobrado).** ITSO handles IP and patents. KTTO and TBI handle commercialization as **one shared step with the same papers**, as in IPAMS. Decisions 1–4, 8 and 9 change. See *Amendment, 2026-11-28* below.
 >
-> **Amended 2026-12-01 (IR-977; decided by Hermoine Zozobrado; Proposed until its pull request is accepted).** The shared step stays one party, `ktto`, shown as "KTTO / TBI" and staffed by two roles. Decisions 1–2, 4–7 and 10–11 change. See *Amendment, 2026-12-01* below.
+> **Amended 2026-12-01 (IR-977; decided by Hermoine Zozobrado; accepted by Ashlee Sean with PR #1047's merge on 2026-12-01, as relayed by Hermoine Zozobrado).** The shared step stays one party, `ktto`, shown as "KTTO / TBI" and staffed by two roles. Decisions 1–2, 4–7 and 10–11 change. See *Amendment, 2026-12-01* below.
 
 ## Context
 
@@ -68,9 +68,9 @@ Decided by Hermoine Zozobrado on 2026-11-28, in chat; transcribed by an agent. *
 
 ### Amendment, 2026-12-01 (IR-977): how the shared step is staffed
 
-**Proposed.** Decided by Hermoine Zozobrado on 2026-12-01, in chat; transcribed by an agent. It settles what the amendment of 2026-11-28 left to IR-1068.
+Decided by Hermoine Zozobrado on 2026-12-01, in chat; transcribed by an agent. **Accepted** by Ashlee Sean with PR #1047's merge on 2026-12-01, as relayed by Hermoine Zozobrado. It settles what the amendment of 2026-11-28 left to IR-1068.
 
-Hermoine Zozobrado decided that KTTO and TBI work as in IPAMS, that one clearance from either office is enough, that they share one pool either office's coordinator manages, that a review keeps its reviewer's role, and that the Commercialization Assessment is Optional. The rest is how an agent proposes to build that.
+Hermoine Zozobrado decided that KTTO and TBI work as in IPAMS, that one clearance from either office is enough, that they share one pool either office's coordinator manages, that a review keeps its reviewer's role, and that the Commercialization Assessment is Optional. The rest is how an agent proposed to build that, accepted with it.
 
 What IPAMS does, read in its code and manual (`moisturicer/IPAMS`) on 2026-12-01:
 - KTTO and TBI are separate roles and accounts. The manual says TBI has the "same functionalities as the KTTO and can review records the same way as the KTTO".
