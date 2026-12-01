@@ -315,7 +315,7 @@ no-restricted-syntax on /\[#6B0F12\]/ → "use bg-brand / text-brand"
 
 ## 5 · Icons
 
-Font Awesome 6 via CDN, `<i className="fas fa-…" />`, 95 usages.
+Font Awesome 6 via CDN, `<i className="fas fa-…" />`, 95 usages. A dialog's close X is drawn inline instead (`CloseIcon`, IR-1365), so it shows when the font does not load.
 
 **Two defects:**
 

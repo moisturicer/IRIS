@@ -1,5 +1,6 @@
 import { useId, useRef, type ReactNode } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { CloseIcon } from "./CloseIcon";
 
 /**
  * The dialog widths (IR-1043; 01-design-system.md "Dialog sizes"). A name, not a
@@ -99,7 +100,7 @@ export function Modal({
               className="inline-flex min-h-11 min-w-11 items-center justify-center p-1 rounded-control text-stone-500 hover:text-stone-700 hover:bg-stone-100"
               aria-label="Close"
             >
-              <i className="fa fa-times text-body" aria-hidden />
+              <CloseIcon />
             </button>
           </div>
         )}
