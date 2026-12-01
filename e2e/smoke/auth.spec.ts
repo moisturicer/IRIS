@@ -63,6 +63,17 @@ test("Account locked opens with no outline on its X, and Tab still shows one", a
   await expect(close).toHaveCSS("outline-style", "solid");
 });
 
+// IR-1365. With the icon font blocked, an icon drawn by that font has no size.
+test("a pop-up's X is drawn when the icon font does not load", async ({ page }) => {
+  await page.route("**/cdnjs.cloudflare.com/**", (route) => route.abort());
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Terms" }).click();
+  const close = page.getByRole("dialog").getByRole("button", { name: "Close" });
+  await expect(close.locator(":scope > *")).toBeVisible();
+  await close.click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
 test("valid credentials land on Discover", async ({ page, api }) => {
   mockShell(api);
   api.on("POST", "/auth/login/", { user: student(), access: token(), remembered: false });
