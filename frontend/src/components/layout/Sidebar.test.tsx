@@ -406,6 +406,15 @@ describe("the sidebar's list", () => {
     expect(useUIStore.getState().sidebarCollapsed).toBe(false);
   });
 
+  it("says what IRIS stands for under the wordmark (IR-1360)", async () => {
+    signIn(ROLES.STUDENT);
+    renderAt("/records/mine");
+
+    await screen.findByRole("heading", { name: "My Library" });
+    const sidebar = within(screen.getByRole("complementary", { name: "Sidebar" }));
+    expect(sidebar.getByText("Intelligent Research and IP System")).toBeInTheDocument();
+  });
+
   it("sends the mark where signing in lands", async () => {
     signIn(ROLES.SYSTEM_ADMIN);
     renderAt("/profile");
