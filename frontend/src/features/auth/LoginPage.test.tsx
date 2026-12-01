@@ -882,10 +882,11 @@ describe("what a failed sign-in says", () => {
       failSignInWith(serverReplied(403, { detail: "Account is locked.", code: "locked_by_admin" }));
       renderScreen(<LoginPage />, { route: "/login" });
       const user = await signIn();
-      await screen.findByRole("dialog", { name: "Account Locked" });
+      const dialog = await screen.findByRole("dialog", { name: "Account Locked" });
 
       const close = screen.getByRole("button", { name: "Close" });
-      expect(close).toHaveFocus();
+      // The panel, not the X, so no outline is drawn on open (IR-1364).
+      expect(dialog).toHaveFocus();
       await user.tab();
       expect(close).toHaveFocus();
       await user.tab({ shift: true });

@@ -32,7 +32,8 @@ describe("the locked-account dialog", () => {
     const dialog = screen.getByRole("dialog", { name: "Account Locked" });
     const close = within(dialog).getByRole("button", { name: "Close" });
     expect(dialog).toHaveAccessibleDescription(/An administrator has locked this account/);
-    expect(close).toHaveFocus();
+    // The panel, not the X, so no outline is drawn on open (IR-1364).
+    expect(dialog).toHaveFocus();
     await user.tab();
     expect(close).toHaveFocus();
     await user.tab({ shift: true });
