@@ -169,7 +169,7 @@ describe("the frame sign in opens in", () => {
     renderScreen(<LoginPage />, { route: "/login" });
 
     const footer = screen.getByRole("contentinfo");
-    expect(footer).toHaveTextContent("© 2026 IRIS · Research and IP disclosure");
+    expect(footer).toHaveTextContent("© 2026 IRIS · Intelligent Research and IP System");
     expect(footer).not.toHaveTextContent(/Pilot institution/);
     await user.type(screen.getByRole("textbox", { name: "Email address" }), "reader@example.edu");
     // The server's current notice, not text kept in the frontend (IR-800).
