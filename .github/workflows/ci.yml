@@ -266,8 +266,8 @@ jobs:
   # ADR-074 (IR-666): the real ClamAV refuses the EICAR test file and passes a
   # clean PDF, through the same client the uploads use. The backend shards use
   # a test scanner; this is the only run against clamd itself. The container
-  # downloads its signatures on start, so it is run here, not as a service
-  # (a service must be healthy before the first step).
+  # loads its bundled signatures on start and fetches only newer ones; it is
+  # run here, not as a service (a service must be healthy before the first step).
   malware-scan:
     name: Malware scan (real ClamAV)
     runs-on: ubuntu-latest

@@ -81,7 +81,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      # The first start downloads the signatures.
+      # The image bundles the signatures; a start downloads only newer ones.
       start_period: 300s
     logging:
       driver: "json-file"
@@ -91,8 +91,9 @@ services:
     deploy:
       resources:
         limits:
-          # About 1.0 GiB with the signatures loaded, measured 2026-11-16 on a development machine
-          # (not yet on the demo host); room to scan a 50 MB file.
+          # About 950 MiB idle. An update during four 49 MB scans needs about 1.6 GiB
+          # (laptop, 2026-12-01), so it relies on swap; kept because the host's limits
+          # already exceed its 8 GB (IR-1362). Figures: deploy/README.md.
           memory: 1536M
 
   migrate:
