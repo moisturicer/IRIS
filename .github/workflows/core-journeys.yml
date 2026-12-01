@@ -53,6 +53,8 @@ jobs:
     timeout-minutes: 75
     outputs:
       sha: ${{ steps.build.outputs.sha }}
+      # Empty when nothing was uploaded, so `report` never names a missing artifact (IR-1362).
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -97,6 +99,79 @@ jobs:
             npx playwright test
           fi
 
+      - name: Save the stack's evidence
+        # IR-1362. Runs when startup failed too, which is when it matters most:
+        # Playwright hasn't created the folder then. A part that can't be saved
+        # warns and the rest carries on, so it never hides the first failure.
+        #
+        # THE ARTIFACT IS PUBLIC. Containers are read field by field: never save
+        # whole `docker inspect` output, `docker compose config` or e2e/.env.e2e,
+        # which hold the run's secrets.
+        #
+        # ClamAV's own counters are here because its entrypoint outlives clamd:
+        # a clamd killed for memory leaves the container running with OOMKilled
+        # false. `oom_kill` in memory.events is the count to read.
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          set +e
+          out=e2e/test-results
+          warn() { echo "::warning title=Stack evidence::$1"; }
+          project="label=com.docker.compose.project=iris-e2e"
+          mkdir -p "$out" || warn "$out could not be created"
+
+          docker compose -p iris-e2e --env-file e2e/.env.e2e \
+            -f docker-compose.prod.yml -f docker-compose.e2e.yml \
+            logs --no-color > "$out/stack.log" 2>&1 || warn "stack.log is missing or incomplete"
+          [ -s "$out/stack.log" ] || warn "stack.log is empty: no container logged anything"
+
+          containers() {
+            ids=$(docker ps -aq --filter "$project") || return 1
+            [ -n "$ids" ] || { echo "No container was created."; return 0; }
+            problem=0
+            for id in $ids; do
+              docker inspect --format '{{.Name}} status={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} OOMKilled={{.State.OOMKilled}} exit={{.State.ExitCode}} restarts={{.RestartCount}} started={{.State.StartedAt}} finished={{.State.FinishedAt}} image={{.Config.Image}}' "$id" || problem=1
+              image=$(docker inspect --format '{{.Image}}' "$id") || problem=1
+              echo "  image id $image digest $(docker image inspect --format '{{range .RepoDigests}}{{.}} {{end}}' "$image")"
+              docker inspect --format '{{if .State.Health}}{{range .State.Health.Log}}  health check {{.Start}} exit={{.ExitCode}} {{.Output}}{{println}}{{end}}{{end}}' "$id" || problem=1
+            done
+            return $problem
+          }
+          containers > "$out/containers.txt" 2>&1 || warn "containers.txt is missing or incomplete"
+
+          scanner() {
+            id=$(docker ps -q --filter "$project" --filter label=com.docker.compose.service=clamav) || return 1
+            [ -n "$id" ] || { echo "The clamav container is not running."; return 0; }
+            timeout 30 docker exec "$id" sh -c '
+              cd /sys/fs/cgroup || exit 1
+              for f in memory.events memory.max memory.current memory.peak memory.swap.current memory.swap.peak; do
+                echo "$f"; cat "$f"
+              done
+              grep -E "^(anon|file|kernel) " memory.stat
+              ps -o pid,stat,rss,comm'
+          }
+          scanner > "$out/clamav-memory.txt" 2>&1 || warn "clamav-memory.txt is missing or incomplete"
+
+          kernel() {
+            free -m
+            lines=$(sudo -n dmesg) || return 1
+            printf '%s\n' "$lines" | grep -iE 'out of memory|oom-kill|oom_kill|killed process' \
+              || echo "No out-of-memory line in the kernel log."
+          }
+          kernel > "$out/kernel-oom.txt" 2>&1 || warn "kernel-oom.txt is missing or incomplete"
+          exit 0
+
+      - name: Upload the evidence
+        id: upload
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: core-journeys-${{ steps.build.outputs.sha }}
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 90
+
       - name: Summarise the run
         # On the run page, so a result is readable without downloading the
         # artifact. Counts come from Playwright's own JSON report; a run that
@@ -104,6 +179,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           SHA: ${{ steps.build.outputs.sha }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
         run: |
           {
             echo "## Core journeys on \`$SHA\`"
@@ -114,23 +190,12 @@ jobs:
               echo "No results report was written: the stack or the runner failed before the journeys finished."
             fi
             echo
-            echo "Evidence: artifact \`core-journeys-$SHA\`. Record the run under \`docs/testing/runs/\` from the template."
+            if [ -n "$ARTIFACT_ID" ]; then
+              echo "Evidence: artifact \`core-journeys-$SHA\`. Record the run under \`docs/testing/runs/\` from the template."
+            else
+              echo "No evidence artifact was saved: this page's log is all there is."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Stack logs
-        if: ${{ !cancelled() }}
-        run: |
-          docker compose -p iris-e2e --env-file e2e/.env.e2e \
-            -f docker-compose.prod.yml -f docker-compose.e2e.yml logs --no-color > e2e/test-results/stack.log 2>&1 || true
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: core-journeys-${{ steps.build.outputs.sha }}
-          path: |
-            e2e/playwright-report/
-            e2e/test-results/
-          retention-days: 90
 
       - name: Tear down
         if: ${{ always() }}
@@ -157,11 +222,17 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SHA: ${{ needs.journeys.outputs.sha || github.sha }}
+          ARTIFACT_ID: ${{ needs.journeys.outputs.artifact-id }}
         run: |
           label=core-journeys-failure
           gh label create "$label" --color B60205 \
             --description "A scheduled core-journeys run failed" 2>/dev/null || true
-          body="The scheduled core-journeys run failed on \`$SHA\`. Run: $RUN_URL. Evidence is in the artifact \`core-journeys-$SHA\` (kept 90 days)."
+          if [ -n "$ARTIFACT_ID" ]; then
+            evidence="Evidence is in the artifact \`core-journeys-$SHA\` (kept 90 days)."
+          else
+            evidence="No artifact was saved: the run's own log is the only evidence."
+          fi
+          body="The scheduled core-journeys run failed on \`$SHA\`. Run: $RUN_URL. $evidence"
           existing=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "Failed again. $body"

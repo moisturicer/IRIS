@@ -19,7 +19,7 @@ record under [`runs/`](runs/), copied from
 | Data | Fresh database; `seed_demo --accounts-only`; a 5-working-day Turnaround per party (`review_clock_for_testing`). Every Record is created by the journey that uses it, with a unique `[E2E …]` title, origin `synthetic` |
 | Runner | `.github/workflows/core-journeys.yml`, started by hand with the SHA, and on a schedule against the head of `main` (IR-905; cadence is a team choice, set by the `cron` line). A scheduled failure opens or updates one issue labelled `core-journeys-failure`. Locally: [`e2e/README.md`](../../e2e/README.md) |
 | Browser | Chromium, one journey at a time, no retries — a pass on a second attempt is not a pass |
-| Evidence | Playwright HTML report, JSON results, traces/video of failures, axe results per key screen, `build.json` (SHA, settings, Turnaround) and the stack log, uploaded as one artifact named for the SHA |
+| Evidence | Playwright HTML report, JSON results, traces/video of failures, axe results per key screen, `build.json` (SHA, settings, Turnaround) and the stack log, each container's state, ClamAV's memory counters and any kernel out-of-memory line (saved even when the stack doesn't start, IR-1362), uploaded as one artifact named for the SHA |
 
 **Limitations a run record must restate.** TLS is out of scope: nothing in
 the repository terminates it, so the run sends `X-Forwarded-Proto: https` as
