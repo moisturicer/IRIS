@@ -13,7 +13,7 @@ COLLEGE OF COMPUTER STUDIES
 | Software Project Management Plan | I.R.I.S. – Intelligent Research & IP System |
 | :--- | :--- |
 | **Document Version** | 1.0 (the original plan) |
-| **Published Date** | 30 November 2026 |
+| **Published Date** | 1 December 2026 |
 | **Issued by** | Group 7, team code 2526-sem2-cs342-07, College of Computer Studies, Cebu Institute of Technology – University |
 
 > **Compiled in November 2026 from the planning documents of March-May 2026. It records the plan as it stood then, not the system as built.**
@@ -41,7 +41,7 @@ Project: I.R.I.S. – Intelligent Research & IP System
 
 | Version | Date of release | Pages changed | Nature of change | Previous versions |
 | :---: | :---: | :---: | ----- | :---: |
-| 1.0 | 30 November 2026 | All (first issue) | First issue. Compiled in November 2026 from the planning documents of March-May 2026. Records the original plan (IR-1357). | None |
+| 1.0 | 1 December 2026 | All (first issue) | First issue. Compiled in November 2026 from the planning documents of March-May 2026. Records the original plan (IR-1357). | None |
 
 ---
 
@@ -299,7 +299,7 @@ Table 1.1-3: Schedule and effort summary
 
 | Version | Content | Date |
 | :---: | --- | --- |
-| 1.0 | The original plan, compiled from the documents of March-May 2026 | 30 November 2026 |
+| 1.0 | The original plan, compiled from the documents of March-May 2026 | 1 December 2026 |
 | Later version | What actually happened (dates, effort, process, roles), following the newer SRS and SDD | To be set |
 
 **Updates.** The engineering plan, on which much of this document rests, was to be updated at each milestone or scope change [R4 §11], and its milestones and open decisions after stakeholder meetings [R4 §14]. **Scheduled updates of the SPMP itself: Not defined in the original plan**, because the SPMP was listed as a deliverable without a schedule.
