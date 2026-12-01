@@ -52,13 +52,6 @@ services:
   celery-beat:
     <<: *e2e-env
 
-  # TEMPORARY (IR-1362): always unhealthy. Reverted in the next commit.
-  clamav:
-    healthcheck:
-      test: !override ["CMD-SHELL", "clamdcheck.sh; echo deliberate break; exit 1"]
-      interval: 10s
-      start_period: 40s
-
   ai-gateway:
     profiles: ["ai-gateway"]
   ai-runs-worker:
