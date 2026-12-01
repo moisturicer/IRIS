@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import { Modal } from "@/components/ui/Modal";
-import { Button } from "@/components/ui/Button";
 import { DataNotice } from "@/features/auth/DataNotice";
 import { IrisMark, IrisWordmark } from "@/components/brand/IrisBrand";
 import { FOCUS_RING } from "@/components/ui/interaction";
@@ -79,7 +78,6 @@ export function EntryFrame({ lede, tabs, before, wide, children }: EntryFramePro
         open={information !== null}
         onClose={() => setInformation(null)}
         title={information ?? undefined}
-        footer={<Button variant="outline" size="full" onClick={() => setInformation(null)}>Close dialog</Button>}
       >
         {information === "Data privacy" && <DataNotice />}
         {information === "Terms" && (

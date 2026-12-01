@@ -183,8 +183,12 @@ describe("the frame sign in opens in", () => {
     await user.keyboard("{Escape}");
     expect(within(footer).getByRole("link", { name: "Data privacy" })).toHaveFocus();
     await user.click(within(footer).getByRole("link", { name: "Terms" }));
-    expect(screen.getByRole("dialog", { name: "Terms" })).toHaveTextContent(/pending institutional review/i);
-    await user.click(screen.getByRole("button", { name: "Close dialog" }));
+    const terms = screen.getByRole("dialog", { name: "Terms" });
+    expect(terms).toHaveTextContent(/pending institutional review/i);
+    // One X closes it; there is no second close button (IR-1364).
+    expect(within(terms).getAllByRole("button")).toHaveLength(1);
+    await user.click(within(terms).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Email address" })).toHaveValue("reader@example.edu");
   });
 
@@ -878,10 +882,11 @@ describe("what a failed sign-in says", () => {
       failSignInWith(serverReplied(403, { detail: "Account is locked.", code: "locked_by_admin" }));
       renderScreen(<LoginPage />, { route: "/login" });
       const user = await signIn();
-      await screen.findByRole("dialog", { name: "Account Locked" });
+      const dialog = await screen.findByRole("dialog", { name: "Account Locked" });
 
       const close = screen.getByRole("button", { name: "Close" });
-      expect(close).toHaveFocus();
+      // The panel, not the X, so no outline is drawn on open (IR-1364).
+      expect(dialog).toHaveFocus();
       await user.tab();
       expect(close).toHaveFocus();
       await user.tab({ shift: true });

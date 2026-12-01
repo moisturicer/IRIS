@@ -32,7 +32,8 @@ export function AccountLockedModal({ open, onClose, lock, returnTo }: AccountLoc
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
-  useDialogFocus(open && lock !== null, panelRef, onClose, returnTo);
+  // The panel takes focus, so the X opens without an outline (IR-1364).
+  useDialogFocus(open && lock !== null, panelRef, onClose, returnTo, panelRef);
   const endAt = lock?.by === "attempts" ? lock.unlockAt : null;
   const [remaining, setRemaining] = useState(() => (endAt === null ? 0 : secondsUntil(endAt)));
 
@@ -56,7 +57,7 @@ export function AccountLockedModal({ open, onClose, lock, returnTo }: AccountLoc
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative max-h-screen overflow-y-auto bg-white rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center"
+        className="relative max-h-screen overflow-y-auto bg-white rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center outline-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

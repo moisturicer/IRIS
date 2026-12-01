@@ -40,7 +40,25 @@ describe("the entry error dialog", () => {
 
     const dialog = screen.getByRole("alertdialog", { name: "Invalid email or password" });
     expect(dialog).toHaveAccessibleDescription("Please check your credentials and try again.");
-    expect(within(dialog).getByRole("button", { name: "Close" })).toHaveFocus();
+    // The panel, not the X: after typing, the browser would outline a focused
+    // X that nobody tabbed to (IR-1364).
+    expect(dialog).toHaveFocus();
+  });
+
+  it("reaches its X with Tab and Shift+Tab, and Enter there closes it (IR-1364)", async () => {
+    const user = userEvent.setup();
+    renderScreen(<Failing />);
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    const close = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Close" });
+
+    await user.tab({ shift: true });
+    expect(close).toHaveFocus();
+    await user.tab();
+    expect(close).toHaveFocus();
+    await user.keyboard("{Enter}");
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Password")).toHaveFocus();
   });
 
   // IR-1327: an X in the corner closes it, not a "Close" button. Its name is

@@ -29,6 +29,40 @@ test("rejected credentials keep the visitor on sign-in with an explanation", asy
   await expect(page).toHaveURL(/\/login/);
 });
 
+// IR-1364. Submitted from a field, so the browser is in its keyboard-focus mode
+// and would outline whatever control the dialog focused. jsdom draws no outline.
+test("the error dialog opens with no outline on its X, and Tab still shows one", async ({ page, api }) => {
+  api.on("POST", "/auth/login/", { detail: "Invalid credentials." }, 401);
+  await page.goto("/login");
+  await page.getByLabel("Email Address").fill("student@cit.edu");
+  await page.getByLabel("Password", { exact: true }).fill("wrong-password");
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("alertdialog", { name: "Invalid email or password" });
+  const close = dialog.getByRole("button", { name: "Close" });
+  await expect(dialog).toBeFocused();
+  await expect(dialog).toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+  await expect(close).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await expect(close).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("Account locked opens with no outline on its X, and Tab still shows one", async ({ page, api }) => {
+  api.on("POST", "/auth/login/", { detail: "Account is locked.", code: "locked_by_admin" }, 403);
+  await page.goto("/login");
+  await page.getByLabel("Email Address").fill("student@cit.edu");
+  await page.getByLabel("Password", { exact: true }).fill("any-password");
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Account Locked" });
+  const close = dialog.getByRole("button", { name: "Close" });
+  await expect(dialog).toBeFocused();
+  await expect(close).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Tab");
+  await expect(close).toHaveCSS("outline-style", "solid");
+});
+
 test("valid credentials land on Discover", async ({ page, api }) => {
   mockShell(api);
   api.on("POST", "/auth/login/", { user: student(), access: token(), remembered: false });

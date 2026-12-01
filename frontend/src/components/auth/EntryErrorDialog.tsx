@@ -31,7 +31,9 @@ export function EntryErrorDialog({ error, onClose, returnTo }: EntryErrorDialogP
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
-  useDialogFocus(error !== null, panelRef, onClose, returnTo);
+  // The panel takes focus, so the X opens without a focus outline after typing
+  // (IR-1364). Tab still reaches the X and shows it there.
+  useDialogFocus(error !== null, panelRef, onClose, returnTo, panelRef);
 
   if (!error) return null;
 
@@ -41,7 +43,7 @@ export function EntryErrorDialog({ error, onClose, returnTo }: EntryErrorDialogP
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative max-h-screen overflow-y-auto bg-white rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center"
+        className="relative max-h-screen overflow-y-auto bg-white rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center outline-none"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
