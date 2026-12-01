@@ -1071,6 +1071,7 @@ The value used in the body is the latest up to 26 May 2026 (Preface). It is in b
 2. **Edits after the cut-off.** On 30 May 2026 (commit `6195132e`) the engineering plan was changed to six roles with IERC in place of TBI and to new module names (document lifecycle, semantic indexing, AI services), and module specifications that use pgvector and Docling were committed. They belong to the later version of this plan.
 3. **Records of document work.** A task tracker of 16–22 May 2026 and two collaboration plans for writing the SRS and SDD exist. They plan the writing of those two documents, and both collaboration plans are for a team of three, so they are not used for staffing or schedule.
 4. **The proposal exists in two forms.** The PDF of March 2026 is used. A later, undated copy in a shared document lists ITSO and IERC in the approval chain.
+5. **The Project Planning document has an earlier draft**, saved about an hour before the final one on 7 April 2026. Its effort total is 753 hours, with different hours in several rows. Its leads for deployment and for Scrum are the same. The final copy (658 hours) is used.
 
 ## Annex C: Cost Drafts Not Used
 
