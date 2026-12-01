@@ -183,8 +183,12 @@ describe("the frame sign in opens in", () => {
     await user.keyboard("{Escape}");
     expect(within(footer).getByRole("link", { name: "Data privacy" })).toHaveFocus();
     await user.click(within(footer).getByRole("link", { name: "Terms" }));
-    expect(screen.getByRole("dialog", { name: "Terms" })).toHaveTextContent(/pending institutional review/i);
-    await user.click(screen.getByRole("button", { name: "Close dialog" }));
+    const terms = screen.getByRole("dialog", { name: "Terms" });
+    expect(terms).toHaveTextContent(/pending institutional review/i);
+    // One X closes it; there is no second close button (IR-1364).
+    expect(within(terms).getAllByRole("button")).toHaveLength(1);
+    await user.click(within(terms).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Email address" })).toHaveValue("reader@example.edu");
   });
 

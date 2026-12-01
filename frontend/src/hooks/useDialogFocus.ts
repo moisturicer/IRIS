@@ -27,12 +27,17 @@ function isTop(surface: object): boolean {
  * off the page at open: a surface that makes the rest of the page inert in
  * the same render as it opens loses the opener's focus before this runs, so
  * its caller records the opener when it is activated (IR-570).
+ *
+ * `initialFocus` names what takes focus on open, instead of the first control
+ * (IR-1364). A message that pops up after typing passes its own panel: the
+ * browser would otherwise draw the focus outline on a control nobody tabbed to.
  */
 export function useDialogFocus(
   open: boolean,
   panelRef: RefObject<HTMLElement>,
   onClose: () => void,
   returnTo?: HTMLElement | null,
+  initialFocus?: RefObject<HTMLElement>,
 ) {
   // The element that had focus when the dialog opened. Without it, closing
   // drops focus to <body> and a keyboard user restarts from the top.
@@ -72,8 +77,8 @@ export function useDialogFocus(
 
     const panel = panelRef.current;
     if (panel) {
-      const [first] = tabbableWithin(panel);
-      (first ?? panel).focus();
+      const target = initialFocus?.current ?? tabbableWithin(panel)[0] ?? panel;
+      target.focus();
     }
 
     return () => {
@@ -83,7 +88,7 @@ export function useDialogFocus(
       if (trigger && trigger.isConnected) trigger.focus();
       triggerRef.current = null;
     };
-    // `returnTo` is read once, at open, like the active element it stands in for.
+    // `returnTo` and `initialFocus` are read once, at open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, panelRef]);
 
