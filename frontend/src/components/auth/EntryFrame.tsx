@@ -157,7 +157,7 @@ export function EntryFrame({ lede, tabs, before, wide, children }: EntryFramePro
             {informationLink("Data privacy", "data-privacy")}
             {informationLink("Terms", "terms")}
           </nav>
-          <p>© 2026 IRIS · Research and IP disclosure</p>
+          <p>© 2026 IRIS · Intelligent Research and IP System</p>
         </div>
       </footer>
     </div>

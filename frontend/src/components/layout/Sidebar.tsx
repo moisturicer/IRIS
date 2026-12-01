@@ -509,8 +509,10 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
             <i className="fas fa-xmark text-base" aria-hidden />
           </button>
         </div>
-        <p className={cn("mt-1.5 break-words pl-12 text-3xs text-stone-500", collapsed && "md:hidden")}>
-          Research-to-IP Platform
+        {/* -mr-3: 180px of text in the 175px beside the mark would leave
+            "System" alone on a second line (IR-1360). */}
+        <p className={cn("-mr-3 mt-1.5 break-words pl-12 text-3xs text-stone-500", collapsed && "md:hidden")}>
+          Intelligent Research and IP System
         </p>
       </div>
 
