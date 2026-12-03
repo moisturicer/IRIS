@@ -268,6 +268,8 @@ jobs:
   # a test scanner; this is the only run against clamd itself. The container
   # loads its bundled signatures on start and fetches only newer ones; it is
   # run here, not as a service (a service must be healthy before the first step).
+  # It starts the way production does, through deploy/clamav/watch.sh, and a
+  # killed clamd must come back with no one acting (ADR-074 decision 10, IR-1363).
   malware-scan:
     name: Malware scan (real ClamAV)
     runs-on: ubuntu-latest
@@ -285,7 +287,12 @@ jobs:
 
       - name: Start ClamAV
         run: |
-          docker run -d --name clamav -p 3310:3310             -e CLAMD_CONF_StreamMaxLength=60M -e CLAMD_CONF_MaxFileSize=60M             -e CLAMD_CONF_MaxScanSize=200M -e CLAMD_CONF_ConcurrentDatabaseReload=no             clamav/clamav:stable
+          # The clamav service of docker-compose.prod.yml, with port 3310 published for the tests.
+          args=(-d --name clamav -p 3310:3310 --restart unless-stopped)
+          args+=(-v "$GITHUB_WORKSPACE/deploy/clamav/watch.sh:/iris/watch.sh:ro" --entrypoint /sbin/tini)
+          args+=(-e CLAMD_CONF_StreamMaxLength=60M -e CLAMD_CONF_MaxFileSize=60M -e CLAMD_CONF_MaxScanSize=200M)
+          args+=(-e CLAMD_CONF_ConcurrentDatabaseReload=no -e CLAMD_STARTUP_TIMEOUT=600)
+          docker run "${args[@]}" clamav/clamav:stable -- /bin/sh /iris/watch.sh
 
       - name: Install dependencies
         run: pip install -r requirements/development.txt
@@ -316,6 +323,44 @@ jobs:
         run: |
           python -m pytest -n 0 -p no:cacheprovider -rA apps/documents/tests/test_real_clamav.py | tee clamav.log
           ! grep -q SKIPPED clamav.log
+
+      - name: A killed clamd comes back by itself
+        run: |
+          # Once watch.sh has seen clamd answer; before that a death counts as a failed
+          # start and waits 60 s more (ADR-074 decision 7).
+          for i in $(seq 1 30); do
+            docker logs clamav 2>&1 | grep -q 'IRIS scanner watch: clamd answered PING' && break
+            sleep 1
+          done
+          before=$(docker inspect clamav --format '{{.RestartCount}}')
+          docker exec clamav sh -c 'kill -9 $(pgrep -x clamd)'
+          for i in $(seq 1 120); do
+            if [ "$(docker inspect clamav --format '{{.RestartCount}}')" -gt "$before" ] &&
+               docker exec clamav clamdcheck.sh >/dev/null 2>&1; then
+              echo "clamd answered again about ${i}s after it was killed"; exit 0
+            fi
+            sleep 1
+          done
+          docker logs clamav 2>&1 | grep -v '^Socket for clamd' | tail -40
+          echo "::error::clamd didn't come back within 120s of being killed (IR-1363)"
+          exit 1
+
+      - name: After the restart, EICAR is still refused and a clean PDF passes
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.development
+          SECRET_KEY: ci-only-not-a-real-secret
+          RECOVERY_COUNTER_HMAC_KEY: ci-only-not-a-real-counter-key
+          RECOVERY_MAIL_ENCRYPTION_KEY: ZmRmZGZkZmRmZGZkZmRmZGZkZmRmZGZkZmRmZGZkZmQ=
+          DB_NAME: iris
+          DB_USER: iris
+          DB_PASSWORD: iris
+          DB_HOST: localhost
+          DB_PORT: '5432'
+          MALWARE_SCAN_TEST_HOST: localhost
+          MALWARE_SCAN_TEST_PORT: '3310'
+        run: |
+          python -m pytest -n 0 -p no:cacheprovider -rA apps/documents/tests/test_real_clamav.py | tee clamav-after.log
+          ! grep -q SKIPPED clamav-after.log
 
   # The gateway has its own requirements and pytest.ini, so the backend job's
   # collection never reaches ai/tests (IR-844). That left the gateway's service
