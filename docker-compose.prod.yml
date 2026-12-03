@@ -67,6 +67,11 @@ services:
       - egress
     image: clamav/clamav:stable
     restart: unless-stopped
+    # The image's /init outlives clamd, so on its own a dead or hung clamd is never
+    # restarted. watch.sh runs /init unchanged and ends the container when clamd is
+    # gone or hasn't answered PING for 300 s (ADR-074 decisions 7-9, IR-1363).
+    # A change to watch.sh alone needs `up -d --force-recreate clamav`.
+    entrypoint: ["/sbin/tini", "--", "/bin/sh", "/iris/watch.sh"]
     environment:
       # Above the 50 MB upload cap; clamd's default is 25 MB.
       - CLAMD_CONF_StreamMaxLength=60M
@@ -74,8 +79,12 @@ services:
       - CLAMD_CONF_MaxScanSize=200M
       # A reload holds scans rather than briefly doubling memory (ADR-074 decision 5).
       - CLAMD_CONF_ConcurrentDatabaseReload=no
+      # /init's own limit on clamd's socket appearing (default 1800 s): matches
+      # watch.sh's 600 s to a first answer.
+      - CLAMD_STARTUP_TIMEOUT=600
     volumes:
       - clamav_db:/var/lib/clamav
+      - ./deploy/clamav/watch.sh:/iris/watch.sh:ro
     healthcheck:
       test: ["CMD", "clamdcheck.sh"]
       interval: 30s
