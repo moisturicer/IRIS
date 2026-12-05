@@ -1115,7 +1115,9 @@ Every record enters with its Adviser, who alone decides a Proposal and sends a T
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **MyReviewsPage** frontend/src/features/review/MyReviewsPage.tsx | To review, In review, Done; sort; Overdue only. | React page component |
-| **ReviewWorkspaceLayout, ReviewActionBar, DecisionDialog, RouteDialog** frontend/src/features/records/paper-view/ | The review workspace and its acts. | React component |
+| **ReviewWorkspaceLayout, ReviewActionBar, DecisionDialog, RouteDialog** frontend/src/features/records/paper-view/ | The review workspace and its acts. An unstarted review is covered by a grey layer with *Start review*, which records `opened_at` and keeps the cover if it fails (IR-1336); the reader's *Comment* waits for the start (IR-1341, `DocumentInReader`, `readerAnnotations`). | React component |
+| **ReviewFooterActions, YourPartFooter, AddColleagueLink, ReviewDetails** frontend/src/features/records/paper-view/ | Every reviewer's footer has one *Finish review…*; RDCO picks its Decision in the dialog, and a held embargo is stated under the button (IR-1340). *+ Add a colleague* sits under the viewer's own office in Details → Reviewers. | React component |
+| **useViewLocation** frontend/src/features/records/paper-view/useViewLocation.ts | A published paper shows its Review tab only when the address asks for the review (`?review=open` and the older forms); otherwise its author and reviewers see a reader's Overview and Paper (IR-1339). | React hook |
 | **FinishReviewDialog** frontend/src/features/records/paper-view/threads/FinishReviewDialog.tsx | *Finish review*: summary and verdict; shows verdicts other than *Request changes* and *Comment only* as unavailable while document requests wait. | React dialog component |
 
 3. ##### Backend Components
@@ -1146,7 +1148,7 @@ Every record enters with its Adviser, who alone decides a Proposal and sends a T
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-271, IR-270), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-271](testing/traceability/IR-271.md), [IR-270](testing/traceability/IR-270.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-271, IR-270), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-271](testing/traceability/IR-271.md), [IR-270](testing/traceability/IR-270.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature. The review workspace's own rows, IR-1336, IR-1339, IR-1340 and IR-1341 (all IMPLEMENTED, no FR- id), are listed here too.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1159,6 +1161,12 @@ Requirement status **IMPLEMENTED** (IR-271, IR-270), from `TRACEABILITY.md` at `
 | `frontend/src/features/records/capabilities.test.ts` | Frontend (Vitest) | [IR-271](testing/traceability/IR-271.md) |
 | `frontend/src/features/records/paper-view/DecisionDialog.test.tsx` | Frontend (Vitest) | [IR-271](testing/traceability/IR-271.md) |
 | `frontend/src/features/records/paper-view/ReviewActionBar.test.tsx` | Frontend (Vitest) | [IR-271](testing/traceability/IR-271.md) |
+| `frontend/src/features/records/paper-view/threads/ThreadsWorkspace.test.tsx` | Frontend (Vitest) | [IR-1336](testing/traceability/IR-1336.md), [IR-1341](testing/traceability/IR-1341.md) |
+| `frontend/src/features/records/paper-view/PaperPdfReader.test.tsx` | Frontend (Vitest) | [IR-1341](testing/traceability/IR-1341.md) |
+| `frontend/src/features/records/paper-view/ReviewFooterActions.test.tsx` | Frontend (Vitest) | [IR-1340](testing/traceability/IR-1340.md) |
+| `frontend/src/features/records/paper-view/PaperViewPage.test.tsx` | Frontend (Vitest) | [IR-1336](testing/traceability/IR-1336.md), [IR-1339](testing/traceability/IR-1339.md), [IR-1340](testing/traceability/IR-1340.md) |
+| `frontend/src/features/review/MyReviewsPage.test.tsx` | Frontend (Vitest) | [IR-1339](testing/traceability/IR-1339.md) |
+| `e2e/smoke/forced-cells.spec.ts` | Smoke (Playwright) | [IR-1339](testing/traceability/IR-1339.md) |
 | `e2e/specs/01-thesis-project.spec.ts`: "the Adviser sends to RDCO, and RDCO routes to three offices in parallel pools" | End-to-end journey (Playwright) | [IR-631 core journeys](testing/CORE_JOURNEYS.md) |
 | `e2e/specs/03-proposal-continuation.spec.ts`: "the Adviser accepts the Proposal, and it rests as Accepted" | End-to-end journey (Playwright) | [IR-631 core journeys](testing/CORE_JOURNEYS.md) |
 

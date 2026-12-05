@@ -1431,6 +1431,13 @@ This module is the thesis's research contribution. v1's fixed route ("RDCO intak
 ![Figure 57](diagrams/srs-sdd-v3/png/V-03-record-states.png)
 *Figure 57: Record lifecycle and review states*
 
+**The review workspace** ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §10, as amended 2026-11-25 to 2026-11-27). These are rules for the screen; what the server allows is unchanged. Each is IMPLEMENTED in the matrix, under its ticket and no FR- id.
+
+* **Start review** (IR-1336). A review not yet started is covered by a grey layer over the Review tab's pane, with *Start review* in its middle. It replaces *Open review* and records when the reviewer started (`opened_at`). Nothing under the cover can be reached until then, but the paper beside it can be read. A failed start keeps the cover and says so. An office review nobody holds is claimed first.
+* **Comment waits for the start** (IR-1341). Until the viewer's own review is started, the reader's *Comment* is greyed out with "Start your review to comment", and the C shortcut and *Comment on this document* do nothing.
+* **One *Finish review…* for every reviewer** (IR-1340). RDCO, like the offices and the Adviser, finishes with one *Finish review…*, and chooses *Accept & publish*, *Keep unlisted*, *Request changes* or *Reject* in its dialog. An embargo that holds publishing is stated under the button, with *Release embargo…* for a viewer allowed to release it. *+ Add a colleague* is a link under the viewer's own office in Details → Reviewers.
+* **A published paper reads like anyone's** (IR-1339). Opened from Discover or any plain link, a published paper shows its author and reviewers what a reader sees: Overview and Paper, with no Review tab. Opened for its review (from My Library, My Reviews or the office console), it shows Overview, Paper and Review. Before publication nothing changes.
+
 #### 3.2.3.1 Adviser-First Review
 
 **FR-ID: FR-3.1** · **Status: IMPLEMENTED** (IR-271, IR-270) · Source: [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §1–§3, [ADR-047](adr/047-rdco-routes-and-decides-at-any-time.md) §1
@@ -1489,7 +1496,7 @@ From the Adviser's send onward, RDCO holds the record. The routing graph is:
 | RDCO | ITSO, IERC, KTTO |
 | ITSO / IERC / KTTO | the other two specialist offices |
 
-Every request carries a required reason and names an office (its Pool) or specific officers in it. One request may name several offices, so reviews start in parallel. A specialist office tells RDCO it is done by finishing, never by routing to it. **Only RDCO** may *accept & publish* (`published`), *keep unlisted* (`completed`, shown as *Unlisted*) or *reject* a Thesis / Research or Project. RDCO may decide **at any time**, even while offices are still reviewing or a revision request is open. The Decision dialog names each office still reviewing and each finding recorded, as a warning, not a block. A Decision withdraws every open assignment, Seat, document request and revision request, and records the Decision as the reason. Completed rounds keep their clearance. RDCO may later publish an Unlisted paper, and RDCO publishes only a paper whose embargo is released.
+Every request carries a required reason and names an office (its Pool) or specific officers in it. One request may name several offices, so reviews start in parallel. A specialist office tells RDCO it is done by finishing, never by routing to it. **Only RDCO** may *accept & publish* (`published`), *keep unlisted* (`completed`, shown as *Unlisted*) or *reject* a Thesis / Research or Project. RDCO may decide **at any time**, even while offices are still reviewing or a revision request is open. RDCO makes a Decision in its *Finish review* dialog (IR-1340), which names each office still reviewing and each finding recorded, as a warning, not a block. A Decision withdraws every open assignment, Seat, document request and revision request, and records the Decision as the reason. Completed rounds keep their clearance. RDCO may later publish an Unlisted paper, and RDCO publishes only a paper whose embargo is released.
 
 **Use Case Diagram**
 
@@ -1539,7 +1546,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **FR-ID: FR-3.3** · **Status: VERIFIED** (FR-M5-01) · Sources: [ADR-018](adr/018-conditional-parallel-office-routing.md) as superseded by [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §4, [ADR-021](adr/021-reviewer-directed-routing.md)
 
-Each routed office shall review in parallel, through its own **reviewer pool**. An office's assignment lands in its Pool; a member **claims** it, or a coordinator **assigns** or reassigns it, as a **Seat**. A reviewer may **add a colleague** from their own office. When the office completes, its **clearance** is recorded separately per office (`RecordClearance`, unique per record and office): `cleared`, or `not_cleared` for a recorded negative finding. Specialist offices never reject and never publish. Routing never resets a cleared clearance.
+Each routed office shall review in parallel, through its own **reviewer pool**. An office's assignment lands in its Pool; a member **claims** it, or a coordinator **assigns** or reassigns it, as a **Seat**. A reviewer may **add a colleague** from their own office (*+ Add a colleague*, under their office in Details → Reviewers). When the office completes, its **clearance** is recorded separately per office (`RecordClearance`, unique per record and office): `cleared`, or `not_cleared` for a recorded negative finding. Specialist offices never reject and never publish. Routing never resets a cleared clearance.
 
 **Use Case Diagram**
 
