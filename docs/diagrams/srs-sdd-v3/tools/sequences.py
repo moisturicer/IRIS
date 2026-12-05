@@ -229,7 +229,7 @@ FIGURES = {
         ("r", "dj", "rv", "after commit: review the new Version"),
         ("r", "dj", "peers", "nothing: their clearances stand"),
     ]),
-    "Q-3.5-doc-request": fig("3.5", "3.3.5", "a document request", "apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-9",
+    "Q-3.5-doc-request": fig("3.5", "3.3.5", "a document request", "apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-10",
         [P("rv", "Reviewer"), DJ("document requests"), DB, P("o", "Owner")], [
         ("m", "rv", "dj", "POST /records/<id>/document-requests/ (items)"),
         ("m", "dj", "db", "DocumentRequest (draft): only the reviewer sees it; no notice"),
@@ -240,8 +240,8 @@ FIGURES = {
         ("m", "o", "dj", "POST /records/<id>/documents/send/ (409 if a revision is open)"),
         ("m", "dj", "db", "send_held_uploads: set sent_at; answer missing items; fulfil; restart the clock"),
         ("r", "dj", "rv", "after commit: one notification per party"),
-        ("m", "rv", "dj", "PATCH /document-request-items/<id>/ (accept / reject + reason)"),
-        ("m", "dj", "db", "reject: item missing again; the request reopens"),
+        ("m", "rv", "dj", "open the version in the reader: POST /documents/uploads/<id>/seen/"),
+        ("m", "dj", "db", "UploadSeen for this reviewer (204); is_new false for them"),
     ]),
     "Q-3.6-threads": fig("3.6", "3.3.6", "a review thread", "apps/reviews/threads.py, comments.py, mentions.py",
         [P("rv", "Reviewer"), DJ("review-comments"), DB, P("o", "Owner")], [

@@ -142,11 +142,12 @@ FIGURES = {
         ("DeleteRequestViewSet", "DeleteRequest", "uses"), ("RecordViewSet", "services", "uses"),
     ]),
     "C-3.5-doc-requests": fig("3.5", "3.3.5", "document requests",
-        "apps/documents (models.py, requests.py), ADR-022", [
-        ("requests", [], ["create_request()", "send_drafts()", "send_held_uploads()", "accept_item()", "reject_item()", "withdraw_request()"], MOD),
+        "apps/documents (models.py, requests.py), ADR-022 Amendment 10", [
+        ("requests", [], ["create_request()", "send_drafts()", "send_held_uploads()", "withdraw_request()"], MOD),
         ("DocumentRequest", ["record → Record", "assignment → RecordAssignment", "party", "state", "closed_by_decision"]),
-        ("DocumentRequestItem", ["request → DocumentRequest", "slot → UploadSlot", "upload", "state", "rejection_reason"]),
-    ], [["requests"], ["DocumentRequest"], ["DocumentRequestItem"]], [
+        ("DocumentRequestItem", ["request → DocumentRequest", "slot → UploadSlot", "upload", "state", "rejection_reason (history)"]),
+        ("UploadSeen", ["upload → RecordUpload", "user → User", "seen_at"]),
+    ], [["requests"], ["DocumentRequest"], ["DocumentRequestItem", "UploadSeen"]], [
         ("requests", "DocumentRequest", "uses"), ("DocumentRequest", "DocumentRequestItem", "owns", {"m": "1..*"}),
     ]),
     "C-3.6-threads": fig("3.6", "3.3.6", "review threads",

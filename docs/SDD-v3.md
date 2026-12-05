@@ -1394,7 +1394,7 @@ Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `93bf89f4`
 
 #### 3.3.5 Explicit Document Requests (FR-3.5)
 
-Asking for a file must not send the paper back for resubmission (ADR-022). Since Amendment 8 an owner's uploads are held until the owner sends them; since Amendment 9 a request is the reviewer's draft until their *Finish review* sends it.
+Asking for a file must not send the paper back for resubmission (ADR-022). Since Amendment 8 an owner's uploads are held until the owner sends them; since Amendment 9 a request is the reviewer's draft until their *Finish review* sends it; since Amendment 10 (IR-1338) a sent document is *Supplied*, with no Accept or Reject, and is *New* to each reviewer until they open it.
 
 1. User Interface Design
 
@@ -1408,19 +1408,20 @@ Asking for a file must not send the paper back for resubmission (ADR-022). Since
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
-| **RequestDocumentDialog, ReviewerDocumentRequests, ActionRequiredPanel** frontend/src/features/document-requests/ | Draft a request in the Documents tab, decide each upload, and the owner's to-do. | React component |
-| **DocumentsTab, SubmitChangesBar** frontend/src/features/records/paper-view/ | *Upload* only on what an open request names; *Added, not sent yet* with a trash can; *Submit added documents*. | React component |
+| **RequestDocumentDialog, ReviewerDocumentRequests, ActionRequiredPanel** frontend/src/features/document-requests/ | Draft a request in the Documents tab, see each item *Supplied*, and the owner's to-do. | React component |
+| **DocumentsTab, SubmitChangesBar** frontend/src/features/records/paper-view/ | *Upload* only on what an open request names; *Added, not sent yet* with a trash can; *Submit added documents*; *New* on a supplied version until the reviewer opens it in the reader, which tells the server. | React component |
 
 3. ##### Backend Components
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
-| **requests** backend/apps/documents/requests.py | create_request (a draft), send_drafts, send_held_uploads, accept_item, reject_item, withdraw_request (deletes a draft). Migration `documents.0030` adds the `draft` state. | Service module |
+| **requests** backend/apps/documents/requests.py | create_request (a draft), send_drafts, send_held_uploads, withdraw_request (deletes a draft). Migration `documents.0030` adds the `draft` state. IR-1338 removed accept_item and reject_item: an answered item stays `uploaded`. | Service module |
 | **RecordViewSet.send_documents** backend/apps/records/views.py | *Submit added documents*: 409 while a revision is open, 400 when nothing is held, 403 for anyone but an owner. | DRF ViewSet action |
 | **DocumentRequest, DocumentRequestItem** backend/apps/documents/models.py | The request and its items. | Django model |
 | **RecordUpload.sent_at, RecordUploadQuerySet.visible_to** backend/apps/documents/models.py | Null while held; a held upload is the owners' alone, a 404 to anyone else. Migration `documents.0029` adds it, with existing uploads marked sent. | Django model |
+| **UploadSeen, RecordUpload.is_new, RecordUploadSeenView** backend/apps/documents/ | One reviewer's mark of having opened one upload (`documents.0031`); `is_new` is true for a non-owner on a sent upload that answered a request, until they have a mark. Personal data: exported as `uploads_seen` and deleted with the account. | Django model, serializer field and APIView |
 
-**API:** `POST /api/v1/records/<id>/document-requests/` · `POST /api/v1/records/<id>/documents/send/` · `PATCH /api/v1/document-requests/<id>/` · `PATCH /api/v1/document-request-items/<id>/`
+**API:** `POST /api/v1/records/<id>/document-requests/` · `POST /api/v1/records/<id>/documents/send/` · `PATCH /api/v1/document-requests/<id>/` · `POST /api/v1/documents/uploads/<id>/seen/` (204; 404 for a paper the caller can't see, 403 without document access). `PATCH /api/v1/document-request-items/<id>/` is removed (404).
 
 4. Class Diagram
 
@@ -1439,7 +1440,7 @@ Asking for a file must not send the paper back for resubmission (ADR-022). Since
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M5-03](testing/traceability/FR-M5-03.md), [IR-1322](testing/traceability/IR-1322.md), [IR-1325](testing/traceability/IR-1325.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325, IR-1338), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M5-03](testing/traceability/FR-M5-03.md), [IR-1322](testing/traceability/IR-1322.md), [IR-1325](testing/traceability/IR-1325.md), [IR-1338](testing/traceability/IR-1338.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1447,6 +1448,7 @@ Requirement status **IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325), from `TRACEABIL
 | `backend/apps/documents/tests/test_document_request_read_access.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `backend/apps/documents/tests/test_document_requests.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `backend/apps/documents/tests/test_held_uploads.py` | Backend (pytest) | [IR-1322](testing/traceability/IR-1322.md) |
+| `backend/apps/documents/tests/test_supplied_documents.py` | Backend (pytest) | [IR-1338](testing/traceability/IR-1338.md) |
 | `backend/apps/notifications/test_delete_notifications.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `backend/apps/records/test_tracker.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `backend/apps/reviews/test_decisions.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
@@ -1463,7 +1465,7 @@ Requirement status **IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325), from `TRACEABIL
 | `frontend/src/features/records/paper-view/PaperViewPage.test.tsx` | Frontend (Vitest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `frontend/src/features/records/paper-view/ReviewRoutingTracker.test.tsx` | Frontend (Vitest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `frontend/src/features/records/paper-view/threads/FinishReviewDialog.test.tsx` | Frontend (Vitest) | [IR-1322](testing/traceability/IR-1322.md) |
-| `e2e/specs/01-thesis-project.spec.ts`: "the Adviser requests a document and the owner fulfils it" | End-to-end journey (Playwright) | [IR-631 core journeys](testing/CORE_JOURNEYS.md) |
+| `e2e/specs/01-thesis-project.spec.ts`: "the Adviser requests a document and the owner fulfils it" (out of date since IR-1338: it still accepts the document; Section 3) | End-to-end journey (Playwright) | [IR-631 core journeys](testing/CORE_JOURNEYS.md) |
 
 #### 3.3.6 Review Threads and Comments (FR-3.6)
 

@@ -30,7 +30,7 @@ FIGURES = {
         "reviews.Review", "reviews.RoutingEvent", "records.RecordVersion"], "landscape"),
     "E-3.5-doc-requests": fig("3.5", "3.3.5", "document requests", [
         "documents.DocumentRequest", "documents.DocumentRequestItem", "documents.UploadSlot", "documents.RecordUpload",
-        "reviews.RecordAssignment"]),
+        "documents.UploadSeen", "reviews.RecordAssignment"]),
     "E-3.6-threads": fig("3.6", "3.3.6", "review threads", [
         "reviews.ReviewComment", "reviews.ThreadPlace", "reviews.ReviewThreadEvent", "reviews.ReviewMention",
         "reviews.SavedReply"]),
