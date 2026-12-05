@@ -86,6 +86,7 @@ This Software Design Description (SDD) describes how IRIS is built: its services
       - 3.7.1 Audit Log (FR-7.1)
       - 3.7.2 System Admin and RDCO Consoles (FR-7.2)
       - 3.7.3 Settings and Help (FR-7.3)
+- Annex A: Conformance to IEEE Std 1016-2009
 
 ---
 
@@ -128,7 +129,8 @@ Work planned beyond the MVP (SRS v3 §3.4) has no design here.
 
 ## 1.4 References
 
-* Institute of Electrical and Electronics Engineers. (2009). *IEEE Std 1016-2009: IEEE standard for information technology — Systems design — Software design descriptions*.
+* Institute of Electrical and Electronics Engineers. (2009). *IEEE Std 1016-2009: IEEE standard for information technology — Systems design — Software design descriptions*. Inactive-reserved since 2020 (Annex A).
+* ISO/IEC/IEEE. (2022). *ISO/IEC/IEEE 42010:2022: Software, systems and enterprise — Architecture description*.
 * Abac, A. S. B., Adolfo, L. J. R., Revalde, J. T. I., & Zozobrado, H. J. J. (2026). *Software requirements specification for I.R.I.S. – Intelligent Research & IP System* (Version 3.0). College of Computer Studies, Cebu Institute of Technology – University. (`docs/SRS-v3.md`)
 * IRIS Architecture Decision Records, `docs/adr/`, at commit `93bf89f4`.
 * Django Software Foundation. *Django 5.2 documentation*. https://docs.djangoproject.com/en/5.2/
@@ -2655,3 +2657,18 @@ Requirement status **PARTIAL** (IR-1245), from `TRACEABILITY.md` at `93bf89f4`. 
 | `frontend/src/features/publish/PublishTour.test.tsx` | Frontend (Vitest) | [IR-1342](testing/traceability/IR-1342.md), [IR-1344](testing/traceability/IR-1344.md) |
 | `e2e/smoke/dialog-coverage.spec.ts` | Smoke (Playwright) | [IR-1342](testing/traceability/IR-1342.md) |
 
+---
+
+# Annex A: Conformance to IEEE Std 1016-2009
+
+This document is **structured on** IEEE Std 1016-2009, *IEEE Standard for Information Technology — Systems Design — Software Design Descriptions*, because the CIT-U template is. It does not claim certification or full conformance. IEEE lists 1016-2009 as **inactive-reserved** since 2020-03-05: it was withdrawn without a direct successor. The active standard nearest to it is ISO/IEC/IEEE 42010:2022, *Software, systems and enterprise — Architecture description*, which covers the architecture views of Section 2 but not the detailed design of Section 3.
+
+| IEEE 1016-2009 element | Here |
+| --- | --- |
+| SDD identification and context (5.2) | The cover, Change History and Section 1 |
+| Design stakeholders and concerns (5.3, 5.4) | Section 1.1 and the reason given at the start of each feature |
+| Design views (5.5): context, composition, logical, dependency, information, interaction, state dynamics | Section 2.1 (architecture, cross-cutting design and data model), each feature's components (composition), class diagram (logical), schema (information), sequence diagrams (interaction), and the record-state figure in SRS v3 Module 3 (state dynamics) |
+| Design rationale (5.8) | The ADRs in `docs/adr/`, cited where each decision is used |
+| Design languages (5.9) | UML (class and sequence diagrams) and entity-relationship schema extracts |
+
+Part 7, Tests, of each feature is not an IEEE 1016 element; it is kept from v2 to trace each design to the tests that check it.

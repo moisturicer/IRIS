@@ -103,6 +103,7 @@ COLLEGE OF COMPUTER STUDIES
 - Appendix A: v1 → v2 Requirement Mapping
 - Appendix B: Removed v1 Features
 - Appendix C: Known Gaps
+- Appendix D: Conformance to IEEE Std 830-1998
 
 ---
 
@@ -112,7 +113,7 @@ COLLEGE OF COMPUTER STUDIES
 
 This document is the Software Requirements Specification (SRS) for the Intelligent Research & IP System (IRIS). IRIS is a ground-up reimplementation of the Intellectual Property Asset Management System at Cebu Institute of Technology – University (CIT-U). It does not modify or extend the earlier IPAMS v2.0 codebase. It replaces it with a new backend, database schema and frontend.
 
-Version 2 describes **the MVP as it is built**: what a person can do in IRIS today, which rules the server enforces, and what the system depends on. Version 1 (May 2026) described a planned system, and several of its plans changed during construction. Section 1.2 and Appendix A list the changes.
+Version 3 describes **the system as it is built** at commit `93bf89f4`: what a person can do in IRIS, which rules the server enforces, and what the system depends on. Version 1 (May 2026) described a planned system, and several of its plans changed during construction; Section 1.2 and Appendix A list those changes. Version 2 (November 2026, fixed at `2d8d4e4a`) first described the built MVP. Version 3 adds what was built after it, applies the corrections found while writing the Software Test Document (IR-1359), and reports the users' validation of the MVP (Section 2.6).
 
 The intended audience of this SRS includes:
 
@@ -164,7 +165,7 @@ Table 1: Definitions, Acronyms and Abbreviations
 | :---: | ----- |
 | **IPAMS** | Intellectual Property Asset Management System, the legacy CIT-U platform IRIS replaces. |
 | **IRIS** | Intelligent Research & IP System, the reimplemented platform. |
-| **MVP** | Minimum Viable Product. In this document: what is built on `main` at commit `93bf89f4` (Section 3.2). Work accepted but not built is in Section 3.4. The commit the deployed server runs is not recorded here: the iris-demo server has been off since 2026-11-15 to save cost, and the screens in this document are local builds. |
+| **MVP** | Minimum Viable Product. In this document: what is built on `main` at commit `93bf89f4` (Section 3.2). Work accepted but not built is in Section 3.4. The commit the deployed server runs is not recorded here: the iris-demo server was last recorded off since 2026-11-15 to save cost (not checked for this version, so AWS was not started), and the screens in this document are local builds. |
 | **ADR** | Architecture Decision Record, a short document in `docs/adr/` that records one design decision, its alternatives and its consequences. The ADRs are IRIS's requirements authority. |
 | **Record** | One research or IP output in IRIS (a Proposal, Thesis / Research or Project), with its metadata, owners, Adviser and files. |
 | **Version** | One submitted state of a Record. Every resubmission creates a new Version that keeps its own manuscript, text and documents ([ADR-058](adr/058-each-version-keeps-its-text-and-its-files.md)). |
@@ -234,7 +235,9 @@ Hatif, M., & Lee, S. (2025). Ethical governance and scalable role structures in 
 
 Huamaní, E. L., et al. (2025). Development of a university research information system using React and Flask: A case study in a developing country. *International Journal of Advanced Computer Science and Applications*, *16*(1), 450–462.
 
-IEEE Computer Society. (1998). *IEEE recommended practice for software requirements specifications* (IEEE Std 830-1998). Institute of Electrical and Electronics Engineers.
+IEEE Computer Society. (1998). *IEEE recommended practice for software requirements specifications* (IEEE Std 830-1998). Institute of Electrical and Electronics Engineers. Superseded (Appendix D).
+
+ISO/IEC/IEEE. (2018). *ISO/IEC/IEEE 29148:2018: Systems and software engineering — Life cycle processes — Requirements engineering*.
 
 Jayaraman, P., & Goel, S. (2025). Resilient authentication architectures: A hybrid approach using OAuth 2.0 and SAML. *Computer Standards and Interfaces*, *91*, 103–118. [https://doi.org/10.1016/j.csi.2024.103118](https://doi.org/10.1016/j.csi.2024.103118)
 
@@ -324,7 +327,7 @@ Figure D-1 (Section D, `docs/diagrams/section-d/png/D-01-usecase-overview.png`) 
 ## 2.4 Constraints
 
 * **Regulatory compliance:** IRIS must implement the technical controls RA 10173 requires: recorded consent, access control, audit logging, and the data subject's rights to access and erasure ([ADR-051](adr/051-system-admin-account-deletion-and-consent.md)).
-* **Hosting:** production is **one AWS EC2 instance running the Docker Compose stack**, created by CloudFormation (`deploy/aws/iris-demo.yaml`). **No ADR records this decision yet.** [ADR-010](adr/010-deployment-topology.md) still says "interim VPS, then CIT-U hardware", and rejects AWS *managed* services on cost. An amendment recording EC2 as production is **proposed** with this document ([ADR-010](adr/010-deployment-topology.md) §Amendment 2026-11-23, Proposed). To save cost, the server is switched off when it is not in use, with the adviser's approval (2026-11-15).
+* **Hosting:** production is **one AWS EC2 instance running the Docker Compose stack**, created by CloudFormation (`deploy/aws/iris-demo.yaml`). **No ADR records this decision yet.** [ADR-010](adr/010-deployment-topology.md) still says "interim VPS, then CIT-U hardware", and rejects AWS *managed* services on cost. An amendment recording EC2 as production was **proposed** with v2 and is still awaiting approval ([ADR-010](adr/010-deployment-topology.md) §Amendment 2026-11-23, Proposed). To save cost, the server is switched off when it is not in use, with the adviser's approval (2026-11-15).
 * **Framework:** Django on a new codebase; IPAMS v2.0 was not extended.
 * **Cloud AI by design:** running local models is out of scope on cost ([ADR-008](adr/008-ai-degradation-to-fts.md), [ADR-015](adr/015-voyage-embedding-and-reranking.md)). Extraction, embedding and answering use cloud vendors, behind the disclosure gate.
 * **Paid calls are bounded:** provider admission ([ADR-041](adr/041-shared-provider-admission.md), **proposed**) can limit every paid AI call against a campaign budget. The code ships off by default, and no limit value is approved.
@@ -2706,3 +2709,19 @@ Contradictions found while writing this version are recorded here, not silently 
 | More references behind Ask IRIS answers | A student | Not decided; FR-5.4 is PARTIAL. |
 | Smoother submitting on a poor connection | A student | Not measured. |
 
+---
+
+# Appendix D: Conformance to IEEE Std 830-1998
+
+This document is **structured on** IEEE Std 830-1998, *IEEE Recommended Practice for Software Requirements Specifications*, because the CIT-U template is. It does not claim certification or full conformance. IEEE 830-1998 is superseded: ISO/IEC/IEEE 29148:2011 replaced it, and ISO/IEC/IEEE 29148:2018, *Systems and software engineering — Life cycle processes — Requirements engineering*, replaced that edition and is the current one.
+
+| IEEE 830-1998 section | Here |
+| --- | --- |
+| 1 Introduction (purpose, scope, definitions, references, overview) | Section 1. The overview is the Table of Contents. |
+| 2 Overall description (perspective, functions, user characteristics, constraints, assumptions) | Section 2, with 2.6 User Validation added |
+| 3.1 External interfaces | Section 3.1 (hardware, software, communications). User interfaces are shown per feature as screens. |
+| 3.2 Functional requirements, organized by feature | Section 3.2, by module and feature, each with use cases, activity diagrams and screens |
+| 3.3–3.6 Performance, design constraints, software system attributes | Section 3.3, Non-functional Requirements |
+| Appendixes | Appendices A to D, and Section 3.4 for what is planned but not built |
+
+Each requirement carries a status copied from `docs/testing/TRACEABILITY.md`, which IEEE 830's "verifiable" and "traceable" qualities ask for. Where IEEE 830 says a requirement should be ranked for importance, this document records its MVP status instead.
