@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-3.4  Sequence: clearance-aware resubmission",
- "caption": "SDD v2 §3.3.4. From apps/reviews/finish_review.py, new_version.py, documents/requests.py, ADR-003, ADR-022 Amendments 8-9 at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.3.4. From apps/reviews/finish_review.py, new_version.py, documents/requests.py, ADR-003, ADR-022 Amendments 8-9 at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "rv",

@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-2.2  Activity: set a record type's requirements",
- "caption": "SRS v2 §3.2.2.2. From apps/documents/setup.py, ADR-063 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.2.2. From apps/documents/setup.py, ADR-063 at 93bf89f4 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",

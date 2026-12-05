@@ -2,7 +2,7 @@
  "kind": "columns",
  "format": "portrait",
  "title": "C-1.2  Classes: sessions and the refresh cookie",
- "caption": "SDD v2 §3.1.2. From apps/accounts (views.py, sessions.py, refresh_cookie.py, authentication.py), simplejwt at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.1.2. From apps/accounts (views.py, sessions.py, refresh_cookie.py, authentication.py), simplejwt at 93bf89f4 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [

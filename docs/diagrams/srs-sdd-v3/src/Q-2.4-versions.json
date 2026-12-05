@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-2.4  Sequence: compare two Versions",
- "caption": "SDD v2 §3.2.4. From RecordViewSet versions_compare, apps/reviews/version_comparison.py at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.4. From RecordViewSet versions_compare, apps/reviews/version_comparison.py at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "rv",

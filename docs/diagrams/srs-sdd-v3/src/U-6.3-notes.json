@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-6.3  Use cases: private notes and highlights (FR-6.3)",
- "caption": "SRS v2 §3.2.6.3. From apps/library (notes, highlights.py), ADR-064, ADR-065 (proposed; amended for IR-1326) at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.6.3. From apps/library (notes, highlights.py), ADR-064, ADR-065 (proposed; amended for IR-1326) at 93bf89f4 (IR-1366).",
  "system": "Notes and highlights",
  "left": [
   {

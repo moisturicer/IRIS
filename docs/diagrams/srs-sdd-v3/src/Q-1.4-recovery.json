@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-1.4  Sequence: reset a forgotten password",
- "caption": "SDD v2 §3.1.4. From apps/accounts/recovery, ADR-045 at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.1.4. From apps/accounts/recovery, ADR-045 at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "p",

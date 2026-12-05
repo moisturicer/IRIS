@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-1.6  Sequence: lock an account and revoke a session",
- "caption": "SDD v2 §3.1.6. From LockUserView, ActiveSessionsView, RevokeSessionView at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.1.6. From LockUserView, ActiveSessionsView, RevokeSessionView at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "rdco",

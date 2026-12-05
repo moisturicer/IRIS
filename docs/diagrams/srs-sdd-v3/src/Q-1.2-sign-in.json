@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-1.2  Sequence: sign in, refresh and sign out",
- "caption": "SDD v2 §3.1.2. From LoginView, RefreshView, LogoutView, refresh_cookie.py, sessions.py, ADR-072 at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.1.2. From LoginView, RefreshView, LogoutView, refresh_cookie.py, sessions.py, ADR-072 at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "p",

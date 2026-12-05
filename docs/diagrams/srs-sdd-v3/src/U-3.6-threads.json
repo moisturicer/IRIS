@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-3.6  Use cases: review threads and comments (FR-3.6)",
- "caption": "SRS v2 §3.2.3.6. From apps/reviews/threads.py, comments.py, mentions.py, saved_replies.py, ADR-032 §7 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.3.6. From apps/reviews/threads.py, comments.py, mentions.py, saved_replies.py, ADR-032 §7 at 93bf89f4 (IR-1366).",
  "system": "Review discussion",
  "left": [
   {

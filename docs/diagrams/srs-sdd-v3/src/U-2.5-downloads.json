@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-2.5  Use cases: download requests and watermarked copies (FR-2.5)",
- "caption": "SRS v2 §3.2.2.5. From apps/records/download_service.py, watermark.py, DownloadRequestViewSet, ADR-048 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.2.5. From apps/records/download_service.py, watermark.py, DownloadRequestViewSet, ADR-048 at 93bf89f4 (IR-1366).",
  "system": "Downloads",
  "left": [
   {

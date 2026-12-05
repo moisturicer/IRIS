@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-2.3  Sequence: check and store an upload",
- "caption": "SDD v2 §3.2.3. From apps/documents/validators.py, scanning.py, ADR-074 at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.3. From apps/documents/validators.py, scanning.py, ADR-074 at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "p",

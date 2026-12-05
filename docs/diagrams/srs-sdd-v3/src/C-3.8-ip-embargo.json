@@ -2,7 +2,7 @@
  "kind": "columns",
  "format": "portrait",
  "title": "C-3.8  Classes: IP and embargo on a record",
- "caption": "SDD v2 §3.3.8, 3.5.3. From apps/records (models.py, embargo.py, ip_release.py), ADR-052 at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.3.8, 3.5.3. From apps/records (models.py, embargo.py, ip_release.py), ADR-052 at 93bf89f4 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [

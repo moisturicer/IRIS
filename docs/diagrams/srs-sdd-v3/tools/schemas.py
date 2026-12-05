@@ -1,4 +1,4 @@
-"""E-*: schema extracts for SDD v2 §3 ("6. Schema" in v1), generated from the models.
+"""E-*: schema extracts for SDD v3 §3 ("6. Schema" in v1), generated from the models.
 
 Each lists the tables a feature reads or writes. gen_v3.schema() draws them
 from section-d/tools/models.json (run extract_models.py first), with every key
@@ -8,7 +8,7 @@ AI runtime's own schema is D-14 in full.
 
 
 def fig(fid, sec, name, models, fmt="portrait"):
-    return {"title": f"E-{fid}  Schema: {name}", "caption": f"SDD v2 §{sec}.", "models": models, "format": fmt}
+    return {"title": f"E-{fid}  Schema: {name}", "caption": f"SDD v3 §{sec}.", "models": models, "format": fmt}
 
 
 FIGURES = {

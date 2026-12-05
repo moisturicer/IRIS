@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-6.5  Sequence: personal discovery",
- "caption": "SDD v2 §3.6.5. From RecordViewSet.for_you, discovery.py, library/feeds.py at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.6.5. From RecordViewSet.for_you, discovery.py, library/feeds.py at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "r",

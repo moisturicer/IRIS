@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-5.7  Sequence: when AI is unavailable",
- "caption": "SDD v2 §3.5.7. From GET /ai/status/, apps/ai/resilience at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.5.7. From GET /ai/status/, apps/ai/resilience at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "spa",

@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-3.6  Sequence: a review thread",
- "caption": "SDD v2 §3.3.6. From apps/reviews/threads.py, comments.py, mentions.py at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.3.6. From apps/reviews/threads.py, comments.py, mentions.py at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "rv",

@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-2.3  Use cases: upload checks (FR-2.3)",
- "caption": "SRS v2 §3.2.2.3. From apps/documents/validators.py, apps/documents/scanning.py, apps/records/duplicates.py, ADR-074 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.2.3. From apps/documents/validators.py, apps/documents/scanning.py, apps/records/duplicates.py, ADR-074 at 93bf89f4 (IR-1366).",
  "system": "Upload checks",
  "left": [
   {

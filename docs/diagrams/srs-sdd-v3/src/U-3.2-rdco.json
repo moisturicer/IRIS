@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-3.2  Use cases: RDCO routes and decides (FR-3.2)",
- "caption": "SRS v2 §3.2.3.2. From apps/reviews/routing.py, decisions.py, records/unlisted.py, ADR-047 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.3.2. From apps/reviews/routing.py, decisions.py, records/unlisted.py, ADR-047 at 93bf89f4 (IR-1366).",
  "system": "RDCO",
  "left": [
   {

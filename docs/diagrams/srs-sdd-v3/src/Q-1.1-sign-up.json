@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-1.1  Sequence: register and verify",
- "caption": "SDD v2 §3.1.1. From apps/accounts/views.py, serializers.py, recovery/ at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.1.1. From apps/accounts/views.py, serializers.py, recovery/ at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "g",

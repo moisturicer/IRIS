@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-4.1  Activity: notify and resolve",
- "caption": "SRS v2 §3.2.4.1. From apps/notifications/services.py, settling.py, ADR-069 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.4.1. From apps/notifications/services.py, settling.py, ADR-069 at 93bf89f4 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",

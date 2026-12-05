@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-7.3  Sequence: change the AI answer",
- "caption": "SDD v2 §3.7.3. From AiAnswerView, features/settings at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.7.3. From AiAnswerView, features/settings at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "p",

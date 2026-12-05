@@ -2,7 +2,7 @@
  "kind": "columns",
  "format": "portrait",
  "title": "C-2.5  Classes: download requests and watermarks",
- "caption": "SDD v2 §3.2.5. From apps/records (models.py, download_service.py, watermark.py), ADR-048 at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.5. From apps/records (models.py, download_service.py, watermark.py), ADR-048 at 93bf89f4 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [

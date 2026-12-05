@@ -1,4 +1,4 @@
-"""C-*: class diagrams for SDD v2 §3, per feature group (v1 had one per feature).
+"""C-*: class diagrams for SDD v3 §3, per feature group (v1 had one per feature).
 
 Models show their fields; service modules are drawn as classes whose
 operations are the module's functions (the upper box is empty for a module).
@@ -11,7 +11,7 @@ VIEW = {"stereotype": "view"}
 
 
 def fig(fid, sec, name, src, nodes, columns, edges, **kw):
-    return {"title": f"C-{fid}  Classes: {name}", "caption": f"SDD v2 §{sec}. From {src} {C}",
+    return {"title": f"C-{fid}  Classes: {name}", "caption": f"SDD v3 §{sec}. From {src} {C}",
             "nodes": nodes, "columns": columns, "edges": edges, **kw}
 
 

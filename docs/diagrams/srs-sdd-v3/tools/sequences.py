@@ -1,4 +1,4 @@
-"""Q-*: one sequence diagram per SDD v2 feature (§3), as v1 had per feature.
+"""Q-*: one sequence diagram per SDD v3 feature (§3), as v1 had per feature.
 
 participants: (id, label, sub, tone); steps: ("m"|"r", from, to, label) or
 ("loop", label, [steps]). "r" draws a dashed response.
@@ -10,7 +10,7 @@ DB = ("db", "PostgreSQL", None)
 
 
 def fig(fid, sec, name, src, participants, steps):
-    return {"title": f"Q-{fid}  Sequence: {name}", "caption": f"SDD v2 §{sec if '–' in sec else '3.' + fid}. From {src} {C}",
+    return {"title": f"Q-{fid}  Sequence: {name}", "caption": f"SDD v3 §{sec if '–' in sec else '3.' + fid}. From {src} {C}",
             "participants": participants, "steps": steps}
 
 

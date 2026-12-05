@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-2.2  Sequence: set requirements and templates",
- "caption": "SDD v2 §3.2.2. From apps/documents/setup_views.py, template_files.py at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.2. From apps/documents/setup_views.py, template_files.py at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "r",

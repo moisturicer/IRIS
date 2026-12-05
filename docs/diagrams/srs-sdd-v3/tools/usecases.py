@@ -1,4 +1,4 @@
-"""U-*: one use-case diagram per SRS v2 feature (§3.2), as v1 had one per feature.
+"""U-*: one use-case diagram per SRS v3 feature (§3.2), as v1 had one per feature.
 
 Each entry: title, caption, system boundary, actors (left), external systems
 (right), cases (id, label, {ai, wrap}), links {actor: [cases]}, deps
@@ -10,7 +10,7 @@ C = "at 93bf89f4 (IR-1366)."
 
 def fig(fr, sec, name, src, **kw):
     return {"title": f"U-{fr}  Use cases: {name} (FR-{fr})",
-            "caption": f"SRS v2 §{sec}. From {src} {C}", **kw}
+            "caption": f"SRS v3 §{sec}. From {src} {C}", **kw}
 
 
 FIGURES = {

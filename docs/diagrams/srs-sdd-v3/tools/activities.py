@@ -1,4 +1,4 @@
-"""A-*: activity diagrams for SRS v2 §3.2, the counterpart of v1's sub-flow diagrams.
+"""A-*: activity diagrams for SRS v3 §3.2, the counterpart of v1's sub-flow diagrams.
 
 v1 drew swimlanes (Browser / Application / Database). The renderer draws the
 UML alternative instead: each action names who does it on its first line.
@@ -10,7 +10,7 @@ C = "at 93bf89f4 (IR-1366)."
 
 
 def fig(fid, sec, name, src, steps, aspect=0.7):
-    return {"title": f"A-{fid}  Activity: {name}", "caption": f"SRS v2 §{sec}. From {src} {C}",
+    return {"title": f"A-{fid}  Activity: {name}", "caption": f"SRS v3 §{sec}. From {src} {C}",
             "steps": steps, "aspect": aspect}
 
 

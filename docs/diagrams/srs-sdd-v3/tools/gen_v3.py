@@ -2,10 +2,10 @@
 
 The figures are described as compact Python data in this folder:
 
-    usecases.py    U-*  one use-case diagram per SRS v2 feature
+    usecases.py    U-*  one use-case diagram per SRS v3 feature
     activities.py  A-*  activity diagrams (each action names who does it)
-    sequences.py   Q-*  one sequence diagram per SDD v2 feature
-    classes.py     C-*  class diagrams per SDD v2 feature group
+    sequences.py   Q-*  one sequence diagram per SDD v3 feature
+    classes.py     C-*  class diagrams per SDD v3 feature group
     schemas.py     E-*  schema extracts, generated from the Django models
 
 This script turns them into src/*.json in the shapes the Section D renderer

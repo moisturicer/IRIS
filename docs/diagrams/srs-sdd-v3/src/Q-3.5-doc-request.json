@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-3.5  Sequence: a document request",
- "caption": "SDD v2 §3.3.5. From apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-10 at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.3.5. From apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-10 at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "rv",

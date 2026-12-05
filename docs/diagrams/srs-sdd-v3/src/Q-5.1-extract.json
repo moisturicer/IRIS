@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-5.1  Sequence: extract a published manuscript",
- "caption": "SDD v2 §3.5.1. From apps/documents/tasks.py, apps/ai/extraction, policy/disclosure.py at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.5.1. From apps/documents/tasks.py, apps/ai/extraction, policy/disclosure.py at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "dec",

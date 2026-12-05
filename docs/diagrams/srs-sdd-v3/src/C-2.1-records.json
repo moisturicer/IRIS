@@ -2,7 +2,7 @@
  "kind": "columns",
  "format": "portrait",
  "title": "C-2.1  Classes: records and submission",
- "caption": "SDD v2 §3.2.1. From apps/records (models.py, views.py, versions.py, duplicates.py, embargo.py) at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.1. From apps/records (models.py, views.py, versions.py, duplicates.py, embargo.py) at 93bf89f4 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [

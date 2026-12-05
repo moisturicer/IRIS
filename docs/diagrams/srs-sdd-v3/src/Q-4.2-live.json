@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-4.2  Sequence: a live hint",
- "caption": "SDD v2 §3.4.2. From apps/live, frontend/src/lib/live.ts, ADR-073 at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.4.2. From apps/live, frontend/src/lib/live.ts, ADR-073 at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "tab",

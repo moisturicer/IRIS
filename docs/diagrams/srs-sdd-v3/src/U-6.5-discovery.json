@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-6.5  Use cases: personal discovery (FR-6.5)",
- "caption": "SRS v2 §3.2.6.5. From apps/records/discovery.py, apps/library/feeds.py, ADR-062 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.6.5. From apps/records/discovery.py, apps/library/feeds.py, ADR-062 at 93bf89f4 (IR-1366).",
  "system": "Personal discovery",
  "left": [
   {
