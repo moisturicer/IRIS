@@ -178,7 +178,15 @@ Work planned beyond the MVP (SRS v3 §3.4) has no design here.
 
 **Fail closed for paid AI.** Every outbound AI call passes the disclosure gate. When `AI_PROVIDER_ADMISSION=enforce`, each call also reserves its worst-case cost against campaign limits through a separate `admission` database alias, and an unset limit refuses all paid work (ADR-041, proposed, off by default).
 
-**Frontend shell (NFR-U3).** The app shell keeps the sidebar state in `useUIStore` (`frontend/src/store/ui.store.ts`): full sidebar on desktop, icon rail on tablets, a drawer on phones.
+**Frontend shell (NFR-U3).** The app shell keeps the sidebar state in `useUIStore` (`frontend/src/store/ui.store.ts`): full sidebar on desktop, icon rail on tablets, a drawer on phones. Since v2:
+
+- **Sidebar groups** (IR-1337): My Reviews, and an Adviser's My Templates, sit in a group named for the user's role (Adviser, ITSO, IERC or KTTO; for RDCO the group comes first); a Student's sidebar is unchanged. The sidebar and the sign-in screens' footer say what IRIS stands for, "Intelligent Research and IP System" (IR-1360).
+- **One page frame** (IR-1353): every page and role has the same margin and width, a 16 / 28 px gutter outside a centred 1440 px cap, defined once in `PageContainer`. Only Ask IRIS, the PDF reader and the review workspace fill the window. A page keeps its width whether or not it scrolls (`scrollbar-gutter: stable`, IR-1335).
+- **Sign in and register** (IR-1352): tighter spacing between fields, and no *Help* link, so `EntryFrame` has none.
+- **Pop-ups close with one X** (IR-1364, IR-1365): `Modal` and `DialogCloseX` share one inline drawing, `CloseIcon`, so the X shows even when the icon font's CDN fails; Data privacy and Terms have one close button, and the entry error pop-up opens with no outline on its X.
+- **The account menu** keeps a long email on one line with "…", whole on hover, to screen readers and on Profile (IR-1307, PARTIAL).
+
+IR-1360, IR-1364 and IR-1365 have no matrix row; the others are IMPLEMENTED unless marked.
 
 ![Figure 2](diagrams/srs-sdd-v2/v1-kept/SDD-v1-image21-mobile-sidebar-sequence.png)
 *Figure 2: Mobile sidebar sequence (v1, kept)*
