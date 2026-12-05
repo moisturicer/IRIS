@@ -20,6 +20,7 @@ COLLEGE OF COMPUTER STUDIES
 | November 2026 | **v2: rewritten to the built MVP; see SRS v2 Appendix A: v1 → v2 mapping.** Re-shaped into the seven SRS v2 modules. Architecture, technology stack, data model and every sequence are redrawn from the code. Designs for removed features (Auth PIN, file storage, KPI dashboard, `RAGConfiguration`) are dropped. | Pending review (IR-1275) |
 | November 24, 2026 | Re-pinned from `a46d7fc4` to `c01f0ef1`, after IR-1322. Review workflow components, sequences and schema updated for *Request changes* and held uploads (ADR-022 Amendment 8); `ai-migrate` added to the services; screens retaken from a local build. | Pending review (IR-1275) |
 | November 25, 2026 | Re-pinned from `c01f0ef1` to `2d8d4e4a`, after IR-1325. Document requests are drafts that *Finish review* sends (`send_drafts`, `documents.0030`); `RequestChangesFields` removed; notes and highlights on published papers only (IR-1326, `library.0009`); reading history as a pop-up (IR-1331). Each feature gains a seventh part, Tests. | Pending review (IR-1275) |
+| December 2026 | **v3: the design as built at `93bf89f4`; see SRS v3.** IP release moves to ITSO (`records.0045`); document requests lose accept and reject and gain `UploadSeen` (`documents.0031`); the review workspace's *Start review* cover, *Finish review* footer, *Add a colleague* link and `useViewLocation`; `useFocusRefresh` and the queue hints; student tours (`accounts.0025`, `0026`); the frontend shell's page frame, sidebar groups and close X. §3 gives the test runs at the pin, and Annex A maps IEEE 1016. Diagrams redrawn at the pin and screens retaken from a local build. | |
 
 **Preface**
 
@@ -1618,7 +1619,7 @@ See Figure 68 (RDCO's view of a record ready to decide, with its embargo card (l
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **RecordViewSet.tags** backend/apps/records/views.py | Set ip_type. No office clears `is_ip`; ITSO releases the paper instead (`ip-release/`). | DRF ViewSet action |
-| **ip_release, embargo** backend/apps/records/ | Release the IP mark; set and release embargoes. | Service module |
+| **ip_release, embargo** backend/apps/records/ | Release the IP mark (ITSO's since IR-1355; migration `records.0045` relabels it); set and release embargoes. | Service module |
 
 **API:** `PATCH /api/v1/records/<id>/tags/` · `POST /api/v1/records/<id>/ip-release/` · `POST /api/v1/records/<id>/embargo-set/ · /embargo-release/`
 
