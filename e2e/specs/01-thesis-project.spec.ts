@@ -72,7 +72,8 @@ test("the Adviser requests a document and the owner fulfils it", async () => {
   expect(party(t, "adviser").awaiting_document).toBe(true);
 
   // Fulfilment is the owner's upload against the request's item (ADR-022
-  // §3.2); the party that asked then accepts it (§3.4).
+  // §3.2). Once sent, the document is supplied: there is nothing for the
+  // party that asked to accept (ADR-022 Amendment 10, IR-1338).
   const requests = (await student.json(`/records/${recordId}/document-requests/`)) as any[];
   const item = requests[0]?.items?.[0];
   expect(item, "the owner can read the open request and its item").toBeTruthy();
@@ -84,10 +85,9 @@ test("the Adviser requests a document and the owner fulfils it", async () => {
   // The owner's upload is held, theirs alone, until they send it (ADR-022
   // Amendment 8 point 4, IR-1322): Submit added documents.
   await ok(await student.post(`/records/${recordId}/documents/send/`), "owner sends the added document");
-  await ok(await adviser.patch(`/document-request-items/${item.id}/`, { action: "accept" }), "adviser accepts the document");
 
   t = await tracker(student, recordId);
-  expect(party(t, "adviser").awaiting_document).toBe(false);
+  expect(party(t, "adviser").awaiting_document, "sending the document answers the request").toBe(false);
 });
 
 test("the Adviser sends to RDCO, and RDCO routes to three offices in parallel pools", async () => {
