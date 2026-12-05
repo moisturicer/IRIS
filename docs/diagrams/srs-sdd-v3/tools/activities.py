@@ -262,7 +262,7 @@ FIGURES = {
     "A-3.8-ip": fig("3.8", "3.2.3.8", "tag and release IP", "RecordViewSet.tags, records/ip_release.py", [
         ("Staff", "Tag the IP type on the paper"),
         (S, "Mark it IP; keep it from AI"),
-        ("KTTO", "Release the IP mark (audited)"),
+        ("ITSO", "Release the IP mark (audited)"),
         ("?", "Embargo released and consent given?", [(S, "Paper may reach AI once published")],
          [(S, "Still kept from AI")]),
     ]),
@@ -305,7 +305,7 @@ FIGURES = {
         (S, "An AI path asks to send a paper"),
         ("?", "Published and not deleted?", [
             ("?", "Embargo released?", [
-                ("?", "IP mark absent or released by KTTO?", [
+                ("?", "IP mark absent or released by ITSO?", [
                     ("?", "Contact person said Yes?", [(S, "Allow")], [(S, "Refuse: no_consent (may be shown)"), "end"]),
                 ], [(S, "Refuse: unreleased_ip"), "end"]),
             ], [(S, "Refuse: embargoed"), "end"]),

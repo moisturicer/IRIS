@@ -1581,7 +1581,7 @@ Requirement status **IMPLEMENTED** (IR-1216), from `TRACEABILITY.md` at `93bf89f
 
 #### 3.3.8 IP Type on Published Records (FR-3.8)
 
-The IP type is recorded and filterable; an IP-marked paper waits for KTTO before AI (ADR-052).
+The IP type is recorded and filterable; an IP-marked paper waits for ITSO before AI (ADR-052, amended by IR-1355; it was KTTO).
 
 1. User Interface Design
 
@@ -1597,7 +1597,7 @@ See Figure 68 (RDCO's view of a record ready to decide, with its embargo card (l
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
-| **RecordViewSet.tags** backend/apps/records/views.py | Set ip_type; only KTTO clears is_ip. | DRF ViewSet action |
+| **RecordViewSet.tags** backend/apps/records/views.py | Set ip_type. No office clears `is_ip`; ITSO releases the paper instead (`ip-release/`). | DRF ViewSet action |
 | **ip_release, embargo** backend/apps/records/ | Release the IP mark; set and release embargoes. | Service module |
 
 **API:** `PATCH /api/v1/records/<id>/tags/` · `POST /api/v1/records/<id>/ip-release/` · `POST /api/v1/records/<id>/embargo-set/ · /embargo-release/`

@@ -261,7 +261,7 @@ FIGURES = {
         ("m", "task", "db", "record each moment once"),
     ]),
     "Q-3.8-ip": fig("3.8", "3.3.8", "tag and release IP", "RecordViewSet.tags, ip_release.py",
-        [P("s", "Office staff"), P("k", "KTTO"), DJ("RecordViewSet"), DB], [
+        [P("s", "Office staff"), P("k", "ITSO"), DJ("RecordViewSet"), DB], [
         ("m", "s", "dj", "PATCH /records/<id>/tags/ (ip_type)"),
         ("m", "dj", "db", "is_ip, ip_type; audit"),
         ("m", "k", "dj", "POST /records/<id>/ip-release/"),

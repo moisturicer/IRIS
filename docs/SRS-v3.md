@@ -178,7 +178,7 @@ Table 1: Definitions, Acronyms and Abbreviations
 | **Clearance-aware resubmission** | On a new Version, only the clearances of the parties that asked for revisions are reset; every other clearance is preserved. |
 | **Embargo** | A hold on a paper's release, for example under a sponsor agreement. A person ends it; a date never does ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md)). |
 | **AI consent** | A person's Yes or No to AI using their papers, answered with the data notice ([ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)). |
-| **Disclosure gate** | The check that a paper is published, its embargo is released, any IP mark is released by KTTO, and its Contact person answered Yes to AI use, before any of its text or details are sent to an AI vendor or a model. |
+| **Disclosure gate** | The check that a paper is published, its embargo is released, any IP mark is released by ITSO, and its Contact person answered Yes to AI use, before any of its text or details are sent to an AI vendor or a model. |
 | **RAG** | Retrieval-Augmented Generation: answering a question by first retrieving relevant passages, then having a language model write an answer grounded in them. |
 | **LLM** | Large Language Model, a model that reads and writes natural language. |
 | **Chunk / Passage** | A short, contiguous piece of a manuscript (about 700 tokens) that is retrieved and cited. "Passage" is the reader-facing word. |
@@ -194,8 +194,8 @@ Table 1: Definitions, Acronyms and Abbreviations
 | **SSE** | Server-Sent Events, a one-way stream from server to browser over HTTP. IRIS uses it for streamed answers and live-update hints. |
 | **RBAC** | Role-Based Access Control: permissions decided by a person's role. |
 | **RDCO** | Research and Development Coordinating Office: publishes records and coordinates the workflow. |
-| **KTTO** | Knowledge and Technology Transfer Office: evaluates IP and commercialization. |
-| **ITSO** | Innovation & Technology Support Office: technical and patentability review. |
+| **KTTO** | Knowledge and Technology Transfer Office: evaluates commercial potential. Shown as "KTTO / TBI" once TBI shares its step (accepted, not built). |
+| **ITSO** | Innovation & Technology Support Office: IP and patents (what to protect, prior art, whether to file), and the release of an IP-marked paper for the AI. |
 | **IERC** | Institutional Ethics Review Committee: ethics review. |
 | **System Admin** | The role that runs IRIS itself, with no workflow access ([ADR-051](adr/051-system-admin-account-deletion-and-consent.md)). |
 | **Office coordinator** | A flag on an office member who may assign, reassign and extend that office's reviews. |
@@ -286,7 +286,7 @@ A record's journey through IRIS:
 
 * **Everything IRIS stores** (database, uploaded files, vectors and audit log) is on the AWS EC2 instance in region **[region]** (to be confirmed), on an encrypted disk.
 * **Three vendors receive paper content:** **Unstructured** receives the whole manuscript PDF to extract it ([ADR-067](adr/067-unstructured-replaces-llamaparse.md)). **Voyage** receives chunk text to embed and rerank it ([ADR-015](adr/015-voyage-embedding-and-reranking.md)). A **language model reached through OpenRouter** receives passages to answer questions ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md)).
-* **The control is the disclosure gate (FR-5.3):** a paper reaches no AI vendor until it is **published** ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md) §Amendment 2026-11-21, IR-1252), a person has released its embargo ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md)) and its Contact person has consented to AI use ([ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)). An IP-marked paper also needs KTTO's release. Disclosure is decided once, at indexing. IR-996 removed an earlier requirement that the vendor must not train on the data ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09).
+* **The control is the disclosure gate (FR-5.3):** a paper reaches no AI vendor until it is **published** ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md) §Amendment 2026-11-21, IR-1252), a person has released its embargo ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md)) and its Contact person has consented to AI use ([ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)). An IP-marked paper also needs ITSO's release. Disclosure is decided once, at indexing. IR-996 removed an earlier requirement that the vendor must not train on the data ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09).
 * **Personal data** in the database is covered by consent at sign-up, and by each person's right to export their data and to delete their account ([ADR-051](adr/051-system-admin-account-deletion-and-consent.md)).
 
 **External software dependencies:** Django 5 and Django REST Framework; PostgreSQL 16 with pgvector; Redis and Celery for background work; ClamAV; FastAPI for the AI runtime; Caddy and nginx; and the cloud services Unstructured, Voyage, OpenRouter and an SMTP email provider (versions in Section 3.1.2).
@@ -300,8 +300,8 @@ Table 2: User Characteristics
 | **Students / Researchers** | Low–Medium | Sign up, publish records, answer reviewers' requested changes (a new Version, documents or both), search and read the library, ask Ask IRIS, keep a private reading library. |
 | **Advisers (faculty)** | Medium | Review their advisees' records first: decide Proposals; accept a Thesis / Research or Project and send it to RDCO, or request changes or reject. May also submit their own work, naming a different Adviser. Post Calls & Conferences for RDCO to confirm. |
 | **IERC members** | Medium | Ethics review of records RDCO or another office routes to them; record a clearance or a finding. |
-| **ITSO officers** | Medium–High | Technical and patentability review of routed records. |
-| **KTTO officers** | Medium | IP and commercialization review of routed records; release an IP mark so a paper may reach AI. |
+| **ITSO officers** | Medium–High | IP and patent review of routed records; release an IP mark so a paper may reach AI. |
+| **KTTO officers** | Medium | Commercialization review of routed records. |
 | **RDCO** | Low–Medium | Route records to offices, decide and publish them, grant Student and Adviser roles, handle role, download and delete requests, set requirements and templates, and see workflow analytics. |
 | **Office coordinators** | Medium | Office members who assign, reassign and extend their office's reviews. |
 | **System Admin** | High | Runs IRIS itself: gives office roles and the coordinator flag, reads the audit log, sets system settings and retention, confirms account deletions. Has no workflow access. |
@@ -1741,7 +1741,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **FR-ID: FR-3.8** · **Status: IMPLEMENTED** (FR-M5-05)
 
-Office staff shall be able to tag a record with an IP type: **Patent**, **Copyright**, **Trade Secret** or **Utility Model** (`IPType`). The type is shown on the record and filterable in Discover. An IP-marked paper is kept from AI until **KTTO** releases the mark (FR-5.3, ADR-052 decisions 11–12).
+Office staff shall be able to tag a record with an IP type: **Patent**, **Copyright**, **Trade Secret** or **Utility Model** (`IPType`). The type is shown on the record and filterable in Discover. An IP-marked paper is kept from AI until **ITSO** releases the mark (FR-5.3, ADR-052 decisions 11–12, amended by IR-1355: it was KTTO). On the publish form the author's IP flag (`is_ip`) suggests ITSO to the router, and the commercialization flag suggests KTTO; neither routes by itself.
 
 **Use Case Diagram**
 
@@ -1754,10 +1754,10 @@ Use Case M3-8.1: Tag and Release IP
 
 | Use Case | Tag and Release IP |
 | :---- | :---- |
-| **Actors** | Office staff; KTTO |
-| **Description** | A record's IP type is recorded and, for an IP-marked paper, KTTO decides when it may reach AI. |
+| **Actors** | Office staff; ITSO |
+| **Description** | A record's IP type is recorded and, for an IP-marked paper, ITSO decides when it may reach AI. |
 | **Preconditions** | The staff member may see the record. |
-| **Main Flow** | 1. Office staff set the IP type (Patent, Copyright, Trade Secret, Utility Model). 2. IRIS marks the paper as IP and keeps it from AI. 3. KTTO releases the IP mark. 4. IRIS records and audits the release. |
+| **Main Flow** | 1. Office staff set the IP type (Patent, Copyright, Trade Secret, Utility Model). 2. IRIS marks the paper as IP and keeps it from AI. 3. ITSO releases the IP mark. 4. IRIS records and audits the release. |
 | **Alternative Flow** | **Embargo still active or no consent:** the paper still does not reach AI (FR-5.3). |
 | **Postconditions** | The IP type shows on the record and filters Discover. |
 
@@ -1910,7 +1910,7 @@ Use Case M5-2.1: Index a Paper's Passages
 
 1. it is **published** and not deleted. A paper in review, or accepted but kept unlisted, reaches nothing, for every reader, its own authors and office staff included;
 2. its **embargo is released by a person**: the Adviser or RDCO. A date is only a reminder, and never ends an embargo;
-3. if it is **IP-marked**, **KTTO** has released the mark;
+3. if it is **IP-marked**, **ITSO** has released the mark;
 4. its **Contact person answered Yes** to AI use. The paper keeps the answer it had when its draft was created.
 
 The gate is one module (`apps/ai/policy/disclosure.py`) consulted at every outbound call, and the AI runtime applies the same conditions to its reads. **Publishing** queues the paper's reading and indexing; releasing the embargo of an already-published paper queues it again. Since an embargo stops RDCO publishing, a published paper has always been released first. An embargo never unpublishes: a published paper put under embargo again stays in Discover, and the AI stops reading it until it is released. Asking about a paper whose owner said No says that the owner did not consent; an embargo is never named to a reader who may not see the paper. This replaces v1's claim that only "anonymized text" is sent.
@@ -2518,8 +2518,8 @@ v1 said pydocstyle runs in CI. ***It does not.*** Docstrings are a review standa
 
 These are accepted or proposed, but not built or built only as a stub. They have no use-case tables and no SDD design.
 
-* **IP applications beside publishing, owned by KTTO** ([ADR-066](adr/066-ip-applications-beside-publishing.md), accepted, **not built**). A paper's IP applications (patent search report, patent draft, utility model and others) would run beside its publishing, as KTTO's work. No model exists yet.
-* **TBI as a specialist office for commercialization** ([ADR-068](adr/068-tbi-is-a-specialist-office.md), accepted, not built). The `Office` enum still holds only ITSO, IERC and KTTO.
+* **IP document statuses set by ITSO** (IR-1356, under [ADR-068](adr/068-tbi-is-a-specialist-office.md)'s amendment of 2026-11-28, accepted, **not built**). There are no separate IP applications: ITSO would move each IP document through For Application → Reviewed → Filed → Approved / Disapproved in the main paper flow, and RDCO would be warned before publishing a paper whose IP document is not yet Filed. [ADR-066](adr/066-ip-applications-beside-publishing.md), which planned IP applications owned by KTTO, was superseded on 2026-11-28.
+* **TBI sharing KTTO's commercialization step** ([ADR-068](adr/068-tbi-is-a-specialist-office.md), amendments of 2026-11-28 and 2026-12-01, accepted, **not built**). One step, shown as "KTTO / TBI", staffed by a KTTO role and a new TBI role from one shared pool, where either office's clearance is enough. The `Office` enum and `RoleName` still have no TBI.
 * **Proposal similarity and opt-in collaboration** ([ADR-029](adr/029-proposal-similarity-and-collaboration.md); collaboration consent in ADR-051, not built). Novelty checks for proposals by default, and matching with others who opt in.
 * **More than one backend container behind nginx** ([ADR-071](adr/071-backend-replicas-behind-nginx.md), proposed). Load balancing is not built and is not claimed.
 * **Durable queued questions and enforced provider admission** ([ADR-040](adr/040-durable-queued-ask-iris-questions.md), [ADR-041](adr/041-shared-provider-admission.md), both proposed). The admission code ships off, and no limit value is approved.
@@ -2598,7 +2598,7 @@ The v1 SRS numbered its requirements differently in its table and its contents (
 | NGINX least-connections load balancing, 100 requests/s per IP | Not built. Backend replicas are only proposed (ADR-071). Caddy terminates TLS. |
 | Polling KPI dashboard every 30 s; WebSockets later | Replaced by server-sent hints (ADR-073). |
 | Refresh token stored in the browser ("no cookies") | Replaced by an HttpOnly cookie (ADR-072). |
-| Fixed route "RDCO intake → IERC + KTTO → RDCO final"; per-document "For Application / Reviewed / Filed" status | Superseded by adviser-first review, RDCO-directed routing and per-office clearance (ADR-021, ADR-032, ADR-047). |
+| Fixed route "RDCO intake → IERC + KTTO → RDCO final"; per-document "For Application / Reviewed / Filed" status | Superseded by adviser-first review, RDCO-directed routing and per-office clearance (ADR-021, ADR-032, ADR-047). The per-document IP status is planned again, set by ITSO (Section 3.4). |
 | "Faculty" role at sign-up | The role is "Adviser". |
 | "Django Admin" / `is_staff` as the administrator model | Replaced by the System Admin role (ADR-051); `is_staff` is not the permission model (ADR-009). |
 | Lockout after 3 tries for 10 minutes | Configurable django-axes values instead (NFR-S6). |
