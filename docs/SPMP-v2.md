@@ -180,7 +180,7 @@ Table 1.1-1: Objectives and what happened
 | 1 | Support at least 100 concurrent users | Not measured. The JMeter test of NFR-P1 is NOT STARTED in the traceability matrix |
 | 2 | A retrieval-based AI module | Built. It runs on cloud services, not locally (clause 1.2). Retrieval quality is measured on a proxy corpus, never on CIT-U research (clause 7.2) |
 | 3 | Role-based access and security in line with RA 10173 | Built. Data residency changed: everything is stored on one cloud server (clause 1.2) |
-| 4 | Evaluate performance and user acceptance | A validation form with 31 responses (clause 7.2). Neither the System Usability Scale nor the Technology Acceptance Model was administered |
+| 4 | Evaluate performance and user acceptance | 33 responses: 31 to a validation form and 2 oral, from the SE2 professor as RDCO and as an Adviser (clause 7.2). Neither the System Usability Scale nor the Technology Acceptance Model was administered |
 
 **Statement of requirements.** SRS v3 (IR-1366). For engineering, the ADRs.
 
@@ -298,7 +298,7 @@ Table 3-1: Definitions and acronyms
 
 What changed from version 1.0:
 
-- **RDCO.** The SE2 professor also acts as RDCO and gave the project feedback in that role (clause 7.2).
+- **RDCO.** The SE2 professor also acts as RDCO and as an Adviser, and gave the project feedback in both roles (clause 7.2).
 - **TBI** is a specialist office for commercialization (ADR-068).
 - **Service providers.** IRIS pays for or uses Amazon Web Services (the server), OpenRouter (language models), Voyage (embedding and reranking) and Unstructured (extraction). They are services bought, not subcontractors (clause 7.7).
 - **CIT-U IT Administration** hosts nothing: the server is rented (clause 1.2).
@@ -562,7 +562,7 @@ Risks were managed through ADRs, which record each decision's consequences and r
 | --- | --- |
 | Model hallucination | Ask IRIS cites pages, and answers without support are a distinct state (ADR-034, proposed). A comparison run still fails one family of questions (CLAUDE.md, F12) |
 | Performance degradation | Not measured under load (NFR-P1 not started) |
-| Low user adoption | Validation form: 24 of 31 would use IRIS for real submissions (clause 7.2) |
+| Low user adoption | Validation form: 24 of its 31 respondents would use IRIS for real submissions (clause 7.2) |
 | Legacy code vulnerabilities | Avoided: IRIS is a new codebase |
 | Document access leakage | One visibility rule applies everywhere, including AI retrieval (CLAUDE.md, IR-153) |
 | Specification changes | Handled by ADRs |
@@ -656,7 +656,12 @@ Table 7.2-1: Validation planned and done
 
 **The validation form is neither SUS nor TAM.** It asks its own statements, rated 1 to 5, some for everyone and some for one role, plus open questions. Its results show what these respondents thought; they are not a SUS score and cannot be compared with one.
 
-**Respondents.** 31 responses, from 23 November to 4 December 2026, read on 5 December 2026:
+**Responses.** 33 responses from 32 people:
+
+- **31 to the validation form**, from 23 November to 4 December 2026, read on 5 December 2026;
+- **2 oral**, from the SE2 professor at the presentation on 1 December 2026: one as RDCO and one as an Adviser (the team's account, 5 December 2026).
+
+The oral responses carry no ratings, so the tables below count the 31 form responses only. The form's respondents:
 
 | Role | n |
 | --- | ---: |
@@ -704,9 +709,11 @@ Table 7.2-3: Validation form, role-specific items
 - Confusing: the comment workflow; an AI answer that recalled an earlier conversation looked like the answer itself; the Publish page's documents section may intimidate new users; the adviser's feedback was hard to find; the "Research-to-IP" name when the IP process is not automated; the panel sequence.
 - Wanted: dark mode (6 students); a walkthrough of new features; third-party publications in the system (the Office Head's condition for approving IRIS); a history of one's own comments and notes; short descriptions in the documents section; co-authors as editors; more references behind Ask IRIS answers; submission that copes with a poor connection.
 
-**Feedback from the SE2 professor (RDCO), oral, 1 December 2026.** At the presentation of the current version he advised that Advisers should be able to set their own required documents, each with its own template and purpose, separate from RDCO's list: for example, an SRS and SDD for students doing software-engineering research. **This is oral feedback; no written answer has been received.** IRIS lets RDCO set each record type's requirements and lets Advisers share Proposal templates (ADR-063), and any reviewer can ask for documents during a review (ADR-022), but an Adviser cannot keep a standing list of required documents. Whether it is built is decided under IR-1366.
+**Feedback from the SE2 professor (as RDCO and as an Adviser), oral, 1 December 2026.** At the presentation of the current version he advised that Advisers should be able to set their own required documents, each with its own template and purpose, separate from RDCO's list: for example, an SRS and SDD for students doing software-engineering research. **This is oral feedback; no written answer has been received.** IRIS lets RDCO set each record type's requirements and lets Advisers share Proposal templates (ADR-063), and any reviewer can ask for documents during a review (ADR-022), but an Adviser cannot keep a standing list of required documents. The team plans to implement it (below).
 
-**Next step.** 26 of the 31 respondents agreed to a short final evaluation later in the semester.
+**Planned response.** The team plans to implement the feedback the validation received: the SE2 professor's advice and the requests in the open answers (the team's decision, 5 December 2026). None of it is built in the version that was validated, and no Jira issue for it exists at the cut-off. SRS v3 lists these requests in its Appendix C.
+
+**Next step.** 26 of the 31 form respondents agreed to a short final evaluation later in the semester.
 
 **Independence.** The validation was designed and run by the team. **An independent evaluator: Not recorded.**
 
