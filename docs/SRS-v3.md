@@ -1824,6 +1824,14 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 Pages shall update themselves. Each tab holds one stream, `GET /api/v1/live/`. The server publishes **hints** that name what changed, never data, on channels it chooses from the account: the person's own channel, their offices' channels and their role's channel. A hint is published only after the change commits. On a hint, a reconnect or a return to the tab, the page refetches through the normal API. If Redis is down, the change still succeeds and pages refresh on the next manual load. This replaces v1's 30-second polling. There are no WebSockets.
 
+Which pages are live follows one rule (ADR-073 amendment 2026-11-28):
+
+* **Live by hint:** pages where several people act on the same items. Since IR-1350 this includes the two staff queues, Reported comments (RDCO and the System Admin) and Account deletions (the System Admin), which also keeps the sidebar's Reported comments count current.
+* **Read again when the tab is shown, never on a hint** (IR-1351): Discover, the Audit log, Workflow analytics, Users and people pages. Each keeps its filters, page, search and scroll, and a failed read keeps what is shown.
+* **Neither:** pages that show only the viewer's own data, or settings that rarely change. A form never refetches while it is open.
+
+IR-1350 and IR-1351 are PARTIAL in the matrix, until their browser hand test is recorded.
+
 **Use Case Diagram**
 
 ![Figure 92](diagrams/srs-sdd-v3/png/U-4.2-live.png)

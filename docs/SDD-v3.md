@@ -1701,13 +1701,14 @@ No screen of its own: every wired page refreshes itself.
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **live** frontend/src/lib/live.ts | One fetch stream per tab; maps topics to refetches; reconnects. | Utility module |
+| **useFocusRefresh, useLiveRefresh** frontend/src/hooks/ | Read again when the tab is shown, coalesced (IR-1351); `useLiveRefresh` reuses it for its own focus handling, so the two can't drift apart. | React hook |
 
 3. ##### Backend Components
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **LiveStreamView, live.stream** backend/apps/live/ | Async text/event-stream; one PSUBSCRIBE per worker. | Async Django view |
-| **live.channels, live.publish, live.signals** backend/apps/live/ | Server-chosen channels; publish on commit. | Service module |
+| **live.channels, live.publish, live.signals** backend/apps/live/ | Server-chosen channels; publish on commit. A comment report made or closed publishes `queues` to RDCO and the System Admin (`close_reports` publishes itself, since its `update()` sends no signal); an account deletion act publishes `queues` to the System Admin (IR-1350). | Service module |
 
 **API:** `GET /api/v1/live/`
 
@@ -1729,7 +1730,7 @@ No tables: hints travel over Redis channels (`live:user:<id>`, `live:office:<par
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-1213), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-1213](testing/traceability/IR-1213.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (IR-1213), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-1213](testing/traceability/IR-1213.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature. IR-1350 and IR-1351 (both PARTIAL, no FR- id) extend which pages are live, and their tests are listed here too.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1738,6 +1739,15 @@ Requirement status **PARTIAL** (IR-1213), from `TRACEABILITY.md` at `93bf89f4`. 
 | `frontend/src/hooks/useApiRead.test.ts` | Frontend (Vitest) | [IR-1213](testing/traceability/IR-1213.md) |
 | `frontend/src/hooks/useLiveRefresh.test.ts` | Frontend (Vitest) | [IR-1213](testing/traceability/IR-1213.md) |
 | `frontend/src/lib/live.test.ts` | Frontend (Vitest) | [IR-1213](testing/traceability/IR-1213.md) |
+| `backend/apps/live/test_moderation_hints.py` | Backend (pytest) | [IR-1350](testing/traceability/IR-1350.md) |
+| `frontend/src/features/admin/ReportedCommentsPage.test.tsx` | Frontend (Vitest) | [IR-1350](testing/traceability/IR-1350.md) |
+| `frontend/src/features/admin/AccountDeletionRequestsPage.test.tsx` | Frontend (Vitest) | [IR-1350](testing/traceability/IR-1350.md) |
+| `frontend/src/hooks/useFocusRefresh.test.ts` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/discover/DiscoverPage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/audit/AuditLogPage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/review/ReviewAnalyticsPage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/accounts/UserListPage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/profile/PersonProfilePage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
 
 ### Module 5: Indexing and AI (Thesis-Critical)
 
