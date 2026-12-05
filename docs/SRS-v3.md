@@ -748,7 +748,7 @@ Table 33: Functional Requirements
 | **FR-2.3** | Upload Checks | Every uploaded file shall be checked before it is stored. |
 | **FR-2.4** | Versions | Every submission and resubmission shall create a new **Version** of the same record. |
 | **FR-2.5** | Download Requests and Watermarked Copies | Reading a paper in the browser shall stay open to everyone the visibility rule admits. |
-| **FR-2.6** | Delete Requests | The system shall let a record's owner ask for its deletion. |
+| **FR-2.6** | Delete Requests | The system shall let a record's owner delete it: a Published, Accepted or Unlisted record waits for RDCO's approval; any other is soft-deleted at once. |
 | **FR-2.7** | Bulk Import from Excel | Office staff shall be able to download a styled `.xlsx` template (the Import records page is shown to RDCO; the API admits any office staff, Appendix C) (`GET /api/v1/records/download_template/`) and upload an `.xls` or `.xlsx` workbook (`POST /api/v1/records/import_excel/`) to import legacy records. |
 | **FR-2.8** | Discover: Browse and Search Published Records | The system shall let any signed-in person browse published records and search them by keyword. |
 | **FR-3.1** | Adviser-First Review | Every record shall enter review with its Adviser. |
@@ -768,14 +768,14 @@ Table 33: Functional Requirements
 | **FR-5.5** | Paper Chat | From a paper's page, a reader shall be able to ask questions about **that paper only**. This is Ask IRIS with its reader grant scoped to one record. |
 | **FR-5.6** | AI Overview | Each published paper the gate admits shall have a **stored, cited summary** (`RecordOverview`), generated once on the `embedding` queue after its passages are embedded, and regenerated when the manuscript changes. |
 | **FR-5.7** | Degradation When AI Is Unavailable | When an AI vendor or the AI runtime is unavailable, all non-AI features shall keep working. |
-| **FR-5.8** | Index Administration | Office staff shall be able to see the index's status, re-embed one record or all records, and read the embedding job log filtered by status (`/api/v1/ai/embed/…`). |
+| **FR-5.8** | Index Administration | Office staff shall be able to see the index's status, re-embed one record, queue every record that has no record vector, and read the 50 newest embedding jobs (`/api/v1/ai/embed/…`). |
 | **FR-6.1** | Saved Records and Reading Status | A reader shall be able to save records to **My Library** with a reading status (*Want to read*, *Reading*, *Completed*). |
 | **FR-6.2** | Folders | A reader shall be able to group saved records into their own **folders**. Folders are visible only to their owner, hold saves only, and are never a discovery signal. |
 | **FR-6.3** | Private Notes and Highlights | A reader shall be able to keep **private notes** on a record, which autosave. |
 | **FR-6.4** | Calls & Conferences | The system shall list **calls for papers and conferences**. Each has a type, description, paper deadline, location, Areas, link, and optional event dates and fee. |
 | **FR-6.5** | Personal Discovery | Discover shall offer a **For you** ordering built from a **transparent recipe** of account signals: the reader's chosen Areas, plus the Areas of records they saved and may still read. |
-| **FR-7.1** | Audit Log | The system shall write an `AuditEvent` for every security-relevant and workflow event, **in the same database transaction as the act**, so an act and its record succeed or fail together. |
-| **FR-7.2** | System Admin and RDCO Consoles | * **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; publishing data notices and moderating comments, both shared with RDCO. |
+| **FR-7.1** | Audit Log | The system shall write an `AuditEvent` for every security-relevant and workflow event, **inside the act's own database transaction**. A rolled-back act leaves no event; a failed audit write is rolled back alone and logged, and the act stands. |
+| **FR-7.2** | System Admin and RDCO Consoles | * **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; moderating comments, shared with RDCO. **RDCO** (`/rdco/…`): users, role requests, sessions, download and delete requests, Setup, Calls & Conferences, workflow analytics, and publishing data notices, which only RDCO may do. |
 | **FR-7.3** | Settings and Help | Each person shall have a **Settings** page for their profile, password, AI answer, data export and account deletion. |
 
 > **Note on FR-3.2 and FR-3.3.** The matrix tracks the whole workflow as one row, FR-M5-01, which is VERIFIED. Its evidence covers routing, parallel clearance and clearance-aware resubmission together. FR-3.1 is listed by its own ticket rows, which are IMPLEMENTED.
@@ -1304,7 +1304,14 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **FR-ID: FR-2.6** · **Status: PARTIAL** (FR-M2-02/03)
 
-The system shall let a record's owner ask for its deletion. The record moves to `pending_delete` and RDCO approves or declines the request, with a note. A declined request returns the record to its previous status. Deletion keeps the audit history. An unsubmitted draft is its creator's own and needs no request.
+The system shall let a record's owner delete it. What happens depends on its status ([ADR-021](adr/021-reviewer-directed-routing.md); `DELETE_REVIEW_STATUSES`):
+
+- **Published, Accepted or Unlisted:** the owner asks, with a reason. The record moves to `pending_delete`, and RDCO approves or declines the request with a note. A declined request returns the record to its previous status.
+- **In review:** the record is withdrawn from its review and soft-deleted at once, and the people whose review work ends are told.
+- **Archived:** soft-deleted at once, and its owners are told.
+- **Draft:** its creator deletes it; nobody else saw it, so nobody is told.
+
+Deletion keeps the audit history.
 
 **Use Case Diagram**
 
@@ -1318,10 +1325,10 @@ Use Case M2-6.1: Request a Record's Deletion
 | Use Case | Request a Record's Deletion |
 | :---- | :---- |
 | **Actors** | Record owner; RDCO |
-| **Description** | An owner asks for a submitted or published record to be removed, and RDCO decides. |
-| **Preconditions** | The owner owns a record that is not a draft. |
+| **Description** | An owner asks for a published, accepted or unlisted record to be removed, and RDCO decides. |
+| **Preconditions** | The owner owns a record that is Published, Accepted or Unlisted. |
 | **Main Flow** | 1. The owner requests deletion with a reason. 2. IRIS keeps the record's previous status and sets pending_delete; RDCO's queue updates. 3. RDCO reviews the request. 4. RDCO approves. 5. IRIS deletes the record, keeping its audit history, and notifies the owner. |
-| **Alternative Flow** | **RDCO declines (with a note):** IRIS restores the previous status and tells the owner why. **Draft:** the creator deletes it directly; no request is needed. |
+| **Alternative Flow** | **RDCO declines (with a note):** IRIS restores the previous status and tells the owner why. **In review, Archived or Draft:** no request is made; IRIS soft-deletes the record at once, withdrawing it from review if it is in review. |
 | **Postconditions** | The record is gone, or back as it was, and the decision is audited. |
 
 **Activity Diagram**
@@ -1960,7 +1967,7 @@ Use Case M5-4.1: Ask a Question
 | **Actors** | Signed-in person |
 | **Description** | The person asks a question and receives a cited, streamed answer. |
 | **Preconditions** | The person is signed in and has answered the current notice. |
-| **Main Flow** | 1. The person types a question in Ask IRIS. 2. The browser asks nginx's runtime edge; nginx gets a reader grant from Django and forwards the run to `ai-gateway`. 3. The run is stored as queued and a worker is woken. 4. The worker searches and reads passages the reader may read, drafts an answer, checks every cited sentence against its source, and repairs a failing draft once. 5. The answer streams to the page with citations. 6. The Turn and its citations are stored in the conversation. |
+| **Main Flow** | 1. The person types a question in Ask IRIS. 2. The browser asks nginx's runtime edge; nginx gets a reader grant from Django and forwards the run to `ai-gateway`. 3. The run is stored as queued and a worker is woken. 4. The worker searches and reads passages the reader may read, drafts an answer, checks every cited sentence against its source, and repairs a failing draft, up to twice. 5. The answer streams to the page with citations. 6. The Turn and its citations are stored in the conversation. |
 | **Alternative Flow** | **Nothing found:** the answer says so and gives no made-up content. **AI unavailable or busy:** the page says so (FR-5.7) and the person may retry. **Page closed mid-answer:** the run continues; reopening resumes from the cursor. **Source changed during the run:** the run stops rather than cite a replaced passage. |
 | **Postconditions** | The conversation holds the question and the cited answer. |
 
@@ -2088,7 +2095,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **FR-ID: FR-5.8** · **Status: IMPLEMENTED** (FR-M8-03)
 
-Office staff shall be able to see the index's status, re-embed one record or all records, and read the embedding job log filtered by status (`/api/v1/ai/embed/…`). AI configuration is held in environment variables. v1's `RAGConfiguration` singleton was never built and is not a requirement.
+Office staff shall be able to see the index's status, re-embed one record, queue an embedding job for every record that has no record vector (`POST /api/v1/ai/embed/all/`), and read the 50 newest embedding jobs (`GET /api/v1/ai/embed/jobs/`, unfiltered). A status filter and a re-embed of every record are not requirements (IR-1359); the whole corpus is re-embedded with `backfill_embeddings`. AI configuration is held in environment variables. v1's `RAGConfiguration` singleton was never built and is not a requirement.
 
 **Use Case Diagram**
 
@@ -2104,7 +2111,7 @@ Use Case M5-8.1: Re-embed Records
 | **Actors** | Office staff |
 | **Description** | Staff rebuild vectors for one record or all, and watch the jobs. |
 | **Preconditions** | The staff member is signed in (API only; there is no screen). |
-| **Main Flow** | 1. Staff ask to re-embed one record, or all. 2. IRIS queues an embedding job per record. 3. Each job embeds through Voyage, within the gate. 4. Staff read the job log. |
+| **Main Flow** | 1. Staff ask to re-embed one record, or every record that has no record vector. 2. IRIS queues an embedding job per record. 3. Each job embeds through Voyage, within the gate. 4. Staff read the job log. |
 | **Alternative Flow** | **A job fails:** it is marked failed with the error. |
 | **Postconditions** | The index is current. |
 
@@ -2305,7 +2312,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **FR-ID: FR-7.1** · **Status: VERIFIED for immutability** (NFR-S5); **PARTIAL for retention** (FR-M8-02)
 
-The system shall write an `AuditEvent` for every security-relevant and workflow event, **in the same database transaction as the act**, so an act and its record succeed or fail together. Security events include sign-in, sign-out, failed sign-in, lock, unlock, role change, session revocation, password change and recovery. Workflow events include submission, routing, clearance, revision request, new Version, Decision, embargo, IP release, download and refused upload. Each event records the actor, type, time and target. The audit log is **read-only to every role**: no endpoint edits or deletes an event. Acts from before IR-144 have no workflow rows, because there is no backfill.
+The system shall write an `AuditEvent` for every security-relevant and workflow event, **inside the act's own database transaction**, so an act that is rolled back leaves no event. The audit write has its own savepoint: if it fails, only the audit row is rolled back, the failure is logged with the event type and record, and the act stands (`apps/audit/services.py`; `docs/evaluation/AUDIT_EXPORT.md`). So an act can, rarely, stand without its event; the team chose that over letting an audit failure block the workflow (IR-1359). Security events include sign-in, sign-out, failed sign-in, lock, unlock, role change, session revocation, password change and recovery. Workflow events include submission, routing, clearance, revision request, new Version, Decision, embargo, IP release, download and refused upload. Each event records the actor, type, time and target. The audit log is **read-only to every role**: no endpoint edits or deletes an event. Acts from before IR-144 have no workflow rows, because there is no backfill.
 
 **Use Case Diagram**
 
@@ -2341,8 +2348,8 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **FR-ID: FR-7.2** · **Status: PARTIAL** (FR-M8-02; IR-795) · Source: [ADR-051](adr/051-system-admin-account-deletion-and-consent.md)
 
-* **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; publishing data notices and moderating comments, both shared with RDCO.
-* **RDCO** (`/rdco/…`): users, role requests, active sessions, download and delete requests, requirements and templates (Setup), Calls & Conferences confirmations, and workflow analytics.
+* **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; moderating comments, shared with RDCO.
+* **RDCO** (`/rdco/…`): users, role requests, active sessions, download and delete requests, requirements and templates (Setup), Calls & Conferences confirmations, workflow analytics, and **publishing data notices**, which only RDCO may do ([ADR-063](adr/063-rdco-sets-requirements-and-templates.md), amending ADR-051).
 
 Django's own admin site (`/django-admin/`) is closed to outside networks and is not the System Admin's console.
 
