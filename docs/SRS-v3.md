@@ -2410,6 +2410,8 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 Each person shall have a **Settings** page for their profile, password, AI answer, data export and account deletion. **Help lives inside Settings** (`/settings?tab=help`); opening it never leaves Settings, and `/help` redirects there, keeping its section.
 
+**Guided tours for students** (IR-1342, IR-1349; IMPLEMENTED, no ADR and no FR- id). A newly registered Student is walked through Discover, My Library, Ask IRIS, Calls & Conferences, Guidelines and Notifications the first time they open each, and through Publish the first time its dialog opens. Each tour runs once and is remembered on the account, on any browser. Accounts that existed when the tours shipped count as toured, and other roles get none. Every tour card has *Don't show tours again*, one account setting that Settings › Help switches back; while it is set no tour starts by itself, and Help's links still start one. The Review workspace's own tour is unchanged.
+
 **Use Case Diagram**
 
 ![Figure 140](diagrams/srs-sdd-v3/png/U-7.3-settings.png)
@@ -2424,8 +2426,8 @@ Use Case M7-3.1: Change My Settings
 | **Actors** | Signed-in person |
 | **Description** | A person manages their account and finds help. |
 | **Preconditions** | The person is signed in. |
-| **Main Flow** | 1. The person opens Settings. 2. The person edits the profile, changes the password, changes the AI answer, downloads their data or requests deletion. 3. The person opens Help inside Settings. |
-| **Alternative Flow** | **/help:** redirects to Settings' Help, keeping its section. |
+| **Main Flow** | 1. The person opens Settings. 2. The person edits the profile, changes the password, changes the AI answer, downloads their data or requests deletion. 3. The person opens Help inside Settings, and may take a guided tour again or switch tours back on. |
+| **Alternative Flow** | **/help:** redirects to Settings' Help, keeping its section. **A new Student opens a page for the first time:** its tour runs once; *Don't show tours again* stops every tour from starting by itself. |
 | **Postconditions** | The person's choices are saved. |
 
 **Activity Diagram**

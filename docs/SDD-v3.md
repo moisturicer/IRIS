@@ -2607,14 +2607,16 @@ Each person manages their account in one place, with Help inside it.
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **SettingsPage** frontend/src/features/settings/SettingsPage.tsx | Account & security, privacy & consent, role & access, Help. | React page component |
+| **GuidedTour, useStudentTour, GuidedToursHelp** frontend/src/components/tour/, frontend/src/features/onboarding/ | A Student's first-visit tour per page and for Publish; *Don't show tours again*; Help's list of tours to take again (IR-1342, IR-1349). The highlight's corner is the `rounded-spotlight` token (IR-1344). | React component and hook |
 
 3. ##### Backend Components
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **MeView, ChangePasswordView, AiAnswerView** backend/apps/accounts/views.py | Profile, password, AI answer. | DRF APIView |
+| **User.tours_seen, User.tours_off, apps/accounts/tours** backend/apps/accounts/ | The tours a Student has seen (a closed list of keys, `TOUR_KEYS`) and the one setting that stops them (migrations `0025_tours_seen` and `0026_tours_off`). Both are in the personal data export. | Django model fields, service module |
 
-**API:** `GET|PATCH /api/v1/users/me/` · `POST /api/v1/auth/password/change/` · `PATCH /api/v1/users/me/ai-answer/`
+**API:** `GET|PATCH /api/v1/users/me/` · `POST /api/v1/auth/password/change/` · `PATCH /api/v1/users/me/ai-answer/` · `POST /api/v1/users/me/tours/<key>/` (idempotent; 400 for an unknown key) · `/api/v1/users/me/tours-off/`
 
 4. Class Diagram
 
@@ -2631,11 +2633,17 @@ See Figure 6 (Database Schema for accounts, notice and recovery).
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-1245), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-1245](testing/traceability/IR-1245.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (IR-1245), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-1245](testing/traceability/IR-1245.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature. The guided tours' rows, IR-1342, IR-1344 and IR-1349 (IMPLEMENTED, no FR- id), are listed here too.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
 | `frontend/src/features/help/HelpGuide.test.tsx` | Frontend (Vitest) | [IR-1245](testing/traceability/IR-1245.md) |
 | `frontend/src/features/settings/SettingsPage.test.tsx` | Frontend (Vitest) | [IR-1245](testing/traceability/IR-1245.md) |
 | `frontend/src/router/redirects.test.tsx` | Frontend (Vitest) | [IR-1245](testing/traceability/IR-1245.md) |
+| `backend/apps/accounts/test_tours.py` | Backend (pytest) | [IR-1342](testing/traceability/IR-1342.md) |
+| `backend/apps/accounts/test_tours_off.py` | Backend (pytest) | [IR-1349](testing/traceability/IR-1349.md) |
+| `frontend/src/features/onboarding/useStudentTour.test.tsx` | Frontend (Vitest) | [IR-1342](testing/traceability/IR-1342.md), [IR-1349](testing/traceability/IR-1349.md) |
+| `frontend/src/features/onboarding/GuidedToursHelp.test.tsx` | Frontend (Vitest) | [IR-1349](testing/traceability/IR-1349.md) |
+| `frontend/src/features/publish/PublishTour.test.tsx` | Frontend (Vitest) | [IR-1342](testing/traceability/IR-1342.md), [IR-1344](testing/traceability/IR-1344.md) |
+| `e2e/smoke/dialog-coverage.spec.ts` | Smoke (Playwright) | [IR-1342](testing/traceability/IR-1342.md) |
 
