@@ -141,6 +141,8 @@ Project: I.R.I.S. – Intelligent Research & IP System
 - Table 5.2-1: Work breakdown, as carried out
 - Table 5.2-2: Dated events
 - Table 5.2-3: Version 1.0's milestones and what happened
+- Table 5.2-4: Spending to 5 December 2026
+- Table 5.2-5: AI credits by activity
 - Table 5.3-1: Board states
 - Table 5.3-2: Quality gates, as carried out
 - Table 5.3-3: CI checks
@@ -194,7 +196,7 @@ What happened to version 1.0's assumptions and constraints:
 | Refactor the IPAMS code | Not done. IRIS was built as a new codebase; the first commit is from 19 May 2026 | Git history |
 | Review order provisional | Settled: adviser-first review, RDCO routes and decides | ADR-032, ADR-047 |
 | 28 weeks, two-week sprints | Ran from May to December 2026, with a gap in June to August (clause 5.2.2), without sprints (clause 6.1) | Git, Jira, SDLC §11 |
-| Budget: hardware and hours only | Cloud services were paid for (clause 5.2.4) | Team |
+| Budget: hardware and hours only | US$46.58 paid for cloud services to 5 December 2026 (clause 5.2.4) | AWS invoice; team's credit statement |
 
 ### 1.1.3 Project Deliverables
 
@@ -216,7 +218,7 @@ Delivery is by merge to `main` in the GitHub repository. Delivery dates for the 
 
 **Schedule.** The first commit is from 19 May 2026 and the cut-off is 5 December 2026. Most of the work was done from September to November 2026 (clause 5.2.2).
 
-**Budget.** No budget was set. Money was spent on cloud services and the server; the totals will be added when the team supplies them (clause 5.2.4).
+**Budget.** No budget was set. US$46.58 was paid up to the cut-off: US$29.09 for the AWS server in November 2026 and US$17.49 for AI model credits (clause 5.2.4).
 
 ## 1.2 Evolution of Plan
 
@@ -448,7 +450,35 @@ Work was allocated by pulling: each member took the next item from the board in 
 
 ### 5.2.4 Budget Allocation
 
-**Not recorded yet.** No budget was set. Money was spent on the AWS server and on the AI and extraction services; the team will supply the totals, and they will be added here. <!-- BUDGET -->
+No budget was set, so this clause reports what was spent. The figures are those the team supplied on 5 December 2026, from the AWS invoice and from the team's statement of AI credit top-ups.
+
+Table 5.2-4: Spending to 5 December 2026
+
+| Item | Period | Paid (US$) | Source |
+| --- | --- | ---: | --- |
+| AWS, EC2 server (charges 23.52, VAT 2.82) | 1–30 November 2026 | 26.34 | AWS invoice |
+| AWS, Virtual Private Cloud (charges 2.45, VAT 0.30) | 1–30 November 2026 | 2.75 | AWS invoice |
+| AWS, other services (S3, CloudFormation, SNS, CloudWatch, Data Transfer, Glue) | 1–30 November 2026 | 0.00 | AWS invoice |
+| **AWS subtotal** | | **29.09** | |
+| AI model credits: three US$5 top-ups at US$5.83 each, fees included | Not stated | 17.49 | Team's statement |
+| **Total paid** | | **46.58** | |
+
+The AI credits were used as follows. The team's statement spreads the top-up fees (US$2.49) across the activities in proportion to cost, at US$1 = ₱64.13.
+
+Table 5.2-5: AI credits by activity
+
+| Activity | Credit used (US$) | Paid (US$) | Paid (₱) |
+| --- | ---: | ---: | ---: |
+| Sonnet figure-transcription jobs that ran away (IR-1054) | 7.00 | 8.16 | 523 |
+| Nine answer-quality evaluation runs | 4.26 | 4.97 | 319 |
+| Not tied to any recorded run | 2.00 | 2.33 | 150 |
+| Five capacity bursts (IR-1007, IR-1012) | 1.34 | 1.56 | 100 |
+| First paid smoke tests (IR-889) | 0.09 | 0.10 | 7 |
+| **Spent** | **14.69** | **17.13** | **1,098** |
+| Unused credit | 0.31 | 0.36 | 23 |
+| **Total paid** | **15.00** | **17.49** | **1,122** |
+
+Rows may not add to the totals exactly because of rounding. **Not included:** AWS charges for December 2026, not yet billed at the cut-off; and any other service, for which the team reported no spending. Who paid each amount is not recorded here.
 
 ## 5.3 Control Plan
 
@@ -465,7 +495,7 @@ Progress was followed on the Jira board, not against dates. Deadlines came from 
 
 ### 5.3.3 Budget Control Plan
 
-The server template includes an optional monthly budget alert, US$100 by default (IR-1015). Calls to paid AI services pass an admission check against limits that must be configured before any call is sent (ADR-041). The demonstration server has been kept stopped since 15 November 2026 to save cost and is started when needed. **Comparison of spending with a budget: Not recorded**, because no budget was set.
+The server template includes an optional monthly budget alert, US$100 by default (IR-1015). Calls to paid AI services pass an admission check against limits that must be configured before any call is sent (ADR-041). The demonstration server has been kept stopped since 15 November 2026 to save cost and is started when needed. **Comparison of spending with a budget: Not possible**, because no budget was set. Against the limits that did exist: the November AWS bill, US$29.09, was below the alert's US$100 default, and the AI credits used, US$14.69, were below the US$30 development ceiling set on 4 November 2026 (IR-861). Almost half of that credit, US$7.00, went to figure-transcription jobs that ran away (Table 5.2-5).
 
 ### 5.3.4 Quality Control Plan
 
@@ -740,7 +770,7 @@ Version 1.0's Annex A applies, including its numbering notes. Changes in this ve
 
 | Clause | Version 1.0 | Version 2.0 |
 | --- | --- | --- |
-| 1.1.4, 5.2.4 Budget | Not defined | Partly: spending to be added (Annex B) |
+| 1.1.4, 5.2.4 Budget | Not defined | Partly: spending reported (Tables 5.2-4, 5.2-5); no budget was set |
 | 4.2 Internal structure | Partly | Met: epic owners and the approval rule |
 | 4.3 Roles | Met | Met, with SEM 2 as carried out |
 | 5.1.1 Estimation | Partly | Partly: actual effort not recorded |
@@ -763,7 +793,7 @@ Each item version 1.0 marked "Not defined in the original plan", and its status 
 | Clause | Not defined in version 1.0 | Status now |
 | --- | --- | --- |
 | 1.1.3 | Delivery dates, places, media | Partly: delivery by merge to `main`; dates set by the course, not recorded |
-| 1.1.4, 5.1.1, 5.2.4, 5.3.3 | Budget, cost estimate, budget control | Open: spending to be supplied by the team; no budget was set; cost guards exist (clause 5.3.3) |
+| 1.1.4, 5.1.1, 5.2.4, 5.3.3 | Budget, cost estimate, budget control | Partly: spending reported, US$46.58 (clause 5.2.4); no budget or cost estimate was made; spending limits existed (clause 5.3.3) |
 | 1.2 | Scheduled updates of the SPMP; dissemination | Closed: a new version per change, by pull request |
 | 4.1 | A signed project agreement | Still none |
 | 4.2 | A project manager; a line of authority; a configuration management owner | Closed: epic owners and review approval; no project manager. Configuration management is shared, through pull requests |
