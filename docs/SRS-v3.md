@@ -38,6 +38,7 @@ COLLEGE OF COMPUTER STUDIES
   - 2.3 Product Functions
   - 2.4 Constraints
   - 2.5 Assumptions and Dependencies
+  - 2.6 User Validation
 - 3. Specific Requirements
   - 3.1 External Interface Requirements
     - 3.1.1 Hardware Interfaces
@@ -255,7 +256,7 @@ Zhang, Y., et al. (2025). Adaptive load balancing in microservices-based institu
 
 Django Software Foundation. (2025). *Django documentation* (Version 5.2). https://docs.djangoproject.com/en/5.2/
 
-IRIS Architecture Decision Records, `docs/adr/001`–`074`, at commit `93bf89f4`. The ADR cited for a requirement is its authority.
+IRIS Architecture Decision Records, `docs/adr/001`–`075`, at commit `93bf89f4`. The ADR cited for a requirement is its authority.
 
 IRIS Requirements Traceability, `docs/testing/TRACEABILITY.md`, at commit `93bf89f4`.
 
@@ -347,6 +348,51 @@ Figure D-1 (Section D, `docs/diagrams/section-d/png/D-01-usecase-overview.png`) 
 * **Celery and Redis:** extraction, chunking, embedding, AI Overviews, reminders and email run as Celery tasks through Redis. Ask IRIS runs are stored in PostgreSQL, and Redis only wakes the workers, so a lost wake-up delays a run but never loses it.
 * **Email:** an SMTP provider delivers verification, recovery and notification emails.
 * **Cost:** AWS charges for the instance, and the AI vendors charge per use. An AWS budget alert is configured through `deploy/aws/iris-guards.yaml`.
+
+## 2.6 User Validation
+
+The MVP was put before its users with the **IRIS MVP Validation Form**, an online form of the team's own: 1-to-5 agreement items (5 = strongly agree), role-specific items and free text. It is not the System Usability Scale, so it does not measure NFR-U1, and it is not a Technology Acceptance Model questionnaire. This section reports the responses received from 23 November to 4 December 2026, read on 5 December 2026. Respondents are reported by role and count only.
+
+| Role | Responses |
+| --- | --- |
+| Student | 27 (26 in fourth year, 1 in second year) |
+| Faculty Adviser | 2 |
+| Office Head or Administrator | 1 |
+| Office staff who review submissions (KTTO / TBI, as they named their office) | 1 |
+| **Total** | **31** |
+
+Respondents came from CCS (18), CEA (7), CMBA (3) and CNAHS (1), and two gave no college. 26 agreed to a follow-up evaluation.
+
+**Items every respondent answered (n = 31).** No answer was below 3.
+
+| Item | Mean | Answers of 5 / 4 / 3 |
+| --- | :---: | :---: |
+| IRIS was easy to use | 4.68 | 21 / 10 / 0 |
+| I always knew what to do next | 4.39 (lowest) | 15 / 13 / 3 |
+| I could tell where a submission was in the review process | 4.74 | 23 / 8 / 0 |
+| The words and labels made sense to me | 4.74 | 23 / 8 / 0 |
+| I would use IRIS for real submissions | 4.71 | 24 / 5 / 2 |
+| Ask IRIS: the answers were relevant to my question | 4.68 | 22 / 8 / 1 |
+| Ask IRIS: the cited pages supported the answers | 4.65 | 22 / 7 / 2 |
+| I would trust Ask IRIS to help me find related research | 4.61 | 22 / 6 / 3 |
+
+**Role items.**
+
+* **Students (n = 27):** submitting was straightforward, mean 4.70 (20 / 6 / 1); when revisions were requested it was clear what to fix, mean 4.56 (18 / 6 / 3).
+* **Advisers (n = 2):** both answered 5 to finding the submissions waiting for their review and to approving, sending to the offices or asking for changes.
+* **Office Head (n = 1):** answered 5 to "IRIS addresses a real problem for our institution" and to supporting IRIS for actual submissions. Their condition for approving it was third-party publications in the system (Appendix C).
+* **Office staff (n = 1, KTTO / TBI):** answered 5 to three items:
+  - the adviser deciding which offices review a paper matches how it should work. The item's wording differs from the system: the Adviser only suggests offices, and RDCO routes (FR-3.2);
+  - after a resubmission they could see which offices' approvals were kept;
+  - when another office asks for changes, their office usually needs to review the paper again.
+
+  Asked whether their office, having already approved a paper, would need to check the revised version again after another office's changes, they answered **No**. **These two answers disagree.** The second supports clearance-aware resubmission (FR-3.4), and the first points the other way. Both are reported, and neither is chosen; a follow-up question could settle it.
+
+**Free text, in aggregate.** What confused people: the comment workflow; an earlier Ask IRIS conversation being recalled as if it were the answer; the Publish documents section, which may intimidate a new user; finding the adviser's feedback; the name "Research-to-IP" while the IP process is not automated; and one adviser's "panel sequence". Four said nothing confused them. What was missing: dark mode (6 students), a walkthrough of new pages, third-party publications, a history of one's own comments and notes, short descriptions in Publish's document section, co-authors as editors, more references behind Ask IRIS answers, and smoother submitting on a poor connection. Requests that are not built are listed in Appendix C.
+
+**Oral feedback from the SE2 professor (RDCO).** At the MVP's presentation, the SE2 professor, who also acts for RDCO, advised that **Advisers should be able to require their own documents, each with its own template and purpose**, apart from RDCO's list: for example an SRS and SDD from students doing software-engineering research. Today RDCO alone sets each record type's required documents ([ADR-063](adr/063-rdco-sets-requirements-and-templates.md)). Advisers can share Proposal templates under My Templates, but cannot require a document with them, and any reviewer can ask for documents during a review (FR-3.5). **It is recorded as requested and not built** (Appendix C), not as a requirement. Building it would amend ADR-063, which is the team's decision.
+
+**What the validation does and does not show.** It shows how 31 people who used the MVP rated it: every item all 31 answered had a mean between 4.39 and 4.74. It does not measure NFR-U1 (SUS) or NFR-U2 (timed submission), which stay NOT STARTED, and the office and adviser groups are too small (n = 1 or 2) for percentages. The Ask IRIS ratings are respondents' impressions, not the answer-quality measurement of FR-5.4.
 
 ---
 
@@ -2537,6 +2583,8 @@ These are accepted or proposed, but not built or built only as a stub. They have
 
 * **IP document statuses set by ITSO** (IR-1356, under [ADR-068](adr/068-tbi-is-a-specialist-office.md)'s amendment of 2026-11-28, accepted, **not built**). There are no separate IP applications: ITSO would move each IP document through For Application → Reviewed → Filed → Approved / Disapproved in the main paper flow, and RDCO would be warned before publishing a paper whose IP document is not yet Filed. [ADR-066](adr/066-ip-applications-beside-publishing.md), which planned IP applications owned by KTTO, was superseded on 2026-11-28.
 * **TBI sharing KTTO's commercialization step** ([ADR-068](adr/068-tbi-is-a-specialist-office.md), amendments of 2026-11-28 and 2026-12-01, accepted, **not built**). One step, shown as "KTTO / TBI", staffed by a KTTO role and a new TBI role from one shared pool, where either office's clearance is enough. The `Office` enum and `RoleName` still have no TBI.
+* **Useful and Not useful votes on published papers** ([ADR-075](adr/075-votes-on-published-papers.md), proposed 2026-11-28, **not built**). A signed-in reader who can read a published paper could mark it Useful or Not useful, once, anonymously; both counts would be shown, with no net score, and votes would never be a ranking or retrieval signal (ADR-026 and ADR-062 amendments, also proposed). Its owners, its Adviser and the System Admin could not vote.
+* **Retracting a sent review comment** (IR-1343, an [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §10 amendment of 2026-11-28, proposed, **not built**). The writer of a discussion comment or a reply could retract it, leaving a placeholder that names them; a thread could not be retracted. Today a sent comment can only be edited.
 * **Proposal similarity and opt-in collaboration** ([ADR-029](adr/029-proposal-similarity-and-collaboration.md); collaboration consent in ADR-051, not built). Novelty checks for proposals by default, and matching with others who opt in.
 * **More than one backend container behind nginx** ([ADR-071](adr/071-backend-replicas-behind-nginx.md), proposed). Load balancing is not built and is not claimed.
 * **Durable queued questions and enforced provider admission** ([ADR-040](adr/040-durable-queued-ask-iris-questions.md), [ADR-041](adr/041-shared-provider-admission.md), both proposed). The admission code ships off, and no limit value is approved.
@@ -2628,7 +2676,7 @@ The v1 SRS numbered its requirements differently in its table and its contents (
 
 Contradictions found while writing this version are recorded here, not silently reconciled. Where an ADR and the code disagree, the ADR wins.
 
-1. **Production hosting has no ADR.** AWS EC2 is production, but [ADR-010](adr/010-deployment-topology.md) still describes an interim VPS followed by CIT-U hardware. An amendment is proposed with this document and awaits approval.
+1. **Production hosting has no accepted ADR.** AWS EC2 is production, but [ADR-010](adr/010-deployment-topology.md) still describes an interim VPS followed by CIT-U hardware. Its amendment, proposed with v2 on 2026-11-23, still awaits approval at `93bf89f4`.
 2. **django-axes is off by default** (`AXES_ENABLED=False`, IR-865, "must be on before launch"). NFR-S6 depends on it being switched on in production.
 3. **No backup is configured** (NFR-R4).
 4. **The AWS region** for the data-residency paragraph is not yet confirmed and is shown as [region].
@@ -2636,8 +2684,25 @@ Contradictions found while writing this version are recorded here, not silently 
    - `TRACEABILITY.md` row IR-667 says system settings are readable and writable by RDCO only. The code (`SystemSettingView`, `IsSystemAdmin`) and ADR-051 decision 3 give them to the System Admin.
    - `TRACEABILITY.md`'s header still names the v1 SRS as its baseline (already recorded in that file).
 6. **ADR-051 names the demo System Admin login as `admin@cit.edu`.** The demo logins moved to `@iris.test` with IR-1067.
-7. **Section D diagrams predated ADR-067 and ADR-074.** D-1, D-3, D-16 and D-17 named LlamaParse and D-16 had no ClamAV container. Corrected in this change (IR-1275).
+7. **Section D diagrams predated ADR-067 and ADR-074.** D-1, D-3, D-16 and D-17 named LlamaParse and D-16 had no ClamAV container. Corrected in v2 (IR-1275).
 8. **`backend/apps/storage` no longer exists.** The v2 handoff expected an empty leftover app; it has already been removed.
 9. **The Import page is RDCO's, the import API is any office's.** `RecordViewSet.import_excel` admits `IsStaff` (KTTO, RDCO, ITSO, IERC), but the frontend route shows Import records to RDCO only. FR-2.7 describes both.
 10. **Ask IRIS answers two readers with different access worse than the path it replaced.** IR-957 switched Ask IRIS to the AI runtime before IR-955's bar was met; IR-995's agent-only rerun scored 43.8% on F12 against Django's 62.5% ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09). FR-5.4 and FR-5.5 stay PARTIAL.
+11. **The *Finish review* dialog still describes *Request changes* as before Amendment 9.** Its line reads "The authors revise, send documents you name, or both" (`threadModel.ts`), but since [ADR-022](adr/022-explicit-document-requests.md) Amendment 9 *Request changes* always asks for a new version, and documents are asked for in the Documents tab. FR-3.1 and FR-3.5 follow the ADR.
+12. **The core journeys have no passing run on this build.** One failing test is out of date since IR-1338 (it still accepts a document), and the cause of the other is not established; neither has a ticket (SDD v3 Section 3).
+13. **No ADR records that an act may stand without its audit event** (FR-7.1). The behaviour is the code's and `docs/evaluation/AUDIT_EXPORT.md`'s, and IR-1359 confirmed it as intended; an ADR amendment needs the team's acceptance.
+
+**Requested and not built.** These were asked for in the validation (Section 2.6) or at the MVP presentation. None is a requirement of this version, and none is decided.
+
+| Request | From | Where it stands |
+| --- | --- | --- |
+| Advisers require their own documents, each with its own template and purpose, apart from RDCO's list | The SE2 professor (RDCO), orally | Would amend [ADR-063](adr/063-rdco-sets-requirements-and-templates.md); not decided. Advisers can share Proposal templates, and any reviewer can ask for documents during a review (FR-3.5). |
+| Third-party publications in the system | Office Head (their condition for approving IRIS) | Not in any ADR. |
+| Dark mode | 6 students | Not in any ADR. |
+| A walkthrough of new pages and features | Students | Students' first-visit tours exist (FR-7.3, IR-1342); other roles have none. |
+| A history of one's own comments and notes | A student | Not built; notes are in My Library (FR-6.3). |
+| Short descriptions in Publish's document section | A student | Not built. |
+| Co-authors as editors | A student | Co-owners exist: the author names them on Publish, and they act as owners (FR-2.1). Whether that answers the request was not asked. |
+| More references behind Ask IRIS answers | A student | Not decided; FR-5.4 is PARTIAL. |
+| Smoother submitting on a poor connection | A student | Not measured. |
 
