@@ -10,7 +10,7 @@ The figures for `docs/SRS-v3.md` and `docs/SDD-v3.md`, which keep v1's structure
 | `png/C-*` | Class diagrams per SDD feature group (23) | `tools/classes.py` |
 | `png/E-*` | Schema extracts per feature group (18) | `tools/schemas.py`, generated from the Django models |
 | `png/V-03`…`V-06` | Record states; clearance-aware resubmission; sign-in and refresh; live hints | `src/V-*.mjs`, by hand |
-| `screens/S-*` | Screens of a **local build** (42) | `tools/screenshots.mjs` |
+| `screens/S-*` | Screens of a **local build** (45) | `tools/screenshots.mjs` |
 | `../srs-sdd-v2/v1-kept/` | The 11 v1 figures still accurate, unchanged; v3 links to v2's copies | copied from v1's embedded images |
 
 Every diagram is drawn by the Section D renderer, so the typeface, sizes and colours match Section D. Activity diagrams name who does each action on its first line, the UML alternative to v1's swimlane columns.
@@ -39,4 +39,4 @@ cd frontend && npm run preview:local        # serves http://localhost:4173
 cd e2e && IRIS_DEMO_PASSWORD=… node ../docs/diagrams/srs-sdd-v3/tools/screenshots.mjs [S-3 …]
 ```
 
-The password comes from the environment and never appears in a file or an image; sign-in screens are taken empty or with a deliberately wrong password. `IRIS_PREVIEW_URL` points at another port if 4173 is taken. `IRIS_SCREENSHOT_UPLOAD`, a path to a small placeholder PDF, makes S-3.5 upload it first so the screen shows a held file; each run adds one more upload.
+The password comes from the environment and never appears in a file or an image; sign-in screens are taken empty or with a deliberately wrong password. `IRIS_PREVIEW_URL` points at another port if 4173 is taken. `IRIS_SCREENSHOT_UPLOAD`, a path to a small placeholder PDF, makes S-3.5 upload it first so the screen shows a held file; each run adds one more upload. The step `_send-held-upload`, which takes no picture, then sends it, so S-3.5c shows it *Supplied* and *New*. Seeded papers carry no manuscript file, so before S-2.5a give paper 2 one in the throwaway database (for example `record.abstract_file.save(...)` in `manage.py shell`); without it the paper has no Paper tab and no *Request download*.
