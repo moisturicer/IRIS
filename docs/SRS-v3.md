@@ -24,7 +24,7 @@ COLLEGE OF COMPUTER STUDIES
 | November 2026 | **v2: rewritten to the built MVP; see Appendix A: v1 → v2 mapping.** Hosting, extraction, embedding, language model, authentication transport, live updates, roles, record states and workflow routing are corrected to the ADRs and the code. Requirements are renumbered into seven modules. Features the team cut are listed in Appendix B with the reason. | Pending review (IR-1275) |
 | November 24, 2026 | Re-pinned from `a46d7fc4` to `c01f0ef1`, after IR-1322. Review workflow reworded for *Request changes* and held uploads (ADR-022 Amendment 8); Ask IRIS research tools and its quality caveat added; MVP defined as what is built at that commit; screens retaken from a local build. No requirement status changed. | Pending review (IR-1275) |
 | November 25, 2026 | Re-pinned from `c01f0ef1` to `2d8d4e4a`, after IR-1325. Document requests are drafted in the Documents tab and sent by *Finish review*; *Request changes* always asks for a new version; the owner uploads only what was asked (ADR-022 Amendment 9). Notes and highlights on published papers only (IR-1326); reading history cleared by choice (IR-1331). No requirement status changed. | Pending review (IR-1275) |
-| December 2026 | **v3: the system as built at `93bf89f4` (v2 stays fixed at `2d8d4e4a`).** Adds what was built after v2: ITSO handles IP and releases IP-marked papers (IR-1355); a sent document is *Supplied* with no Accept or Reject (ADR-022 Amendment 10); the review workspace's *Start review*, one *Finish review* for RDCO and a published paper's reader view; which pages are live; guided tours for new students. Applies the six IR-1359 corrections (FR-2.6, 5.4, 5.8, 7.1, 7.2, and SDD §3). Adds Section 2.6, User Validation (the IRIS MVP Validation Form, 31 responses to 4 December 2026, and the SE2 professor's advice), requests not built in Appendix C, proposed votes and comment retraction in Section 3.4, and Appendix D on IEEE 830. Screens retaken from a local build. | IRIS MVP Validation Form; the SE2 professor (RDCO) |
+| December 2026 | **v3: the system as built at `93bf89f4` (v2 stays fixed at `2d8d4e4a`).** Adds what was built after v2: ITSO handles IP and releases IP-marked papers (IR-1355); a sent document is *Supplied* with no Accept or Reject (ADR-022 Amendment 10); the review workspace's *Start review*, one *Finish review* for RDCO and a published paper's reader view; which pages are live; guided tours for new students. Applies the six IR-1359 corrections (FR-2.6, 5.4, 5.8, 7.1, 7.2, and SDD §3). Adds Section 2.6, User Validation (33 responses: 31 to the IRIS MVP Validation Form to 4 December 2026, and the SE2 professor's oral advice as RDCO and as an Adviser), requests not built in Appendix C, proposed votes and comment retraction in Section 3.4, and Appendix D on IEEE 830. Screens retaken from a local build. | IRIS MVP Validation Form; the SE2 professor (RDCO and Adviser) |
 
 **Table of Contents**
 
@@ -355,7 +355,12 @@ Figure D-1 (Section D, `docs/diagrams/section-d/png/D-01-usecase-overview.png`) 
 
 ## 2.6 User Validation
 
-The MVP was put before its users with the **IRIS MVP Validation Form**, an online form of the team's own: 1-to-5 agreement items (5 = strongly agree), role-specific items and free text. It is not the System Usability Scale, so it does not measure NFR-U1, and it is not a Technology Acceptance Model questionnaire. This section reports the responses received from 23 November to 4 December 2026, read on 5 December 2026. Respondents are reported by role and count only.
+The MVP was put before its users with the **IRIS MVP Validation Form**, an online form of the team's own: 1-to-5 agreement items (5 = strongly agree), role-specific items and free text. It is not the System Usability Scale, so it does not measure NFR-U1, and it is not a Technology Acceptance Model questionnaire. This section reports **33 responses from 32 people**:
+
+* **31 to the form**, received from 23 November to 4 December 2026, read on 5 December 2026;
+* **2 oral**, from the SE2 professor at the MVP's presentation on 1 December 2026: one as RDCO and one as an Adviser (the team's account, 5 December 2026).
+
+The oral responses carry no ratings, so the tables below count the 31 form responses only. Respondents are reported by role and count only. The form's respondents:
 
 | Role | Responses |
 | --- | --- |
@@ -363,11 +368,11 @@ The MVP was put before its users with the **IRIS MVP Validation Form**, an onlin
 | Faculty Adviser | 2 |
 | Office Head or Administrator | 1 |
 | Office staff who review submissions (KTTO / TBI, as they named their office) | 1 |
-| **Total** | **31** |
+| **Total (form)** | **31** |
 
-Respondents came from CCS (18), CEA (7), CMBA (3) and CNAHS (1), and two gave no college. 26 agreed to a follow-up evaluation.
+Respondents came from CCS (18), CEA (7), CMBA (3) and CNAHS (1), and two gave no college. 26 of the 31 form respondents agreed to a follow-up evaluation.
 
-**Items every respondent answered (n = 31).** No answer was below 3.
+**Items every form respondent answered (n = 31).** No answer was below 3.
 
 | Item | Mean | Answers of 5 / 4 / 3 |
 | --- | :---: | :---: |
@@ -394,9 +399,9 @@ Respondents came from CCS (18), CEA (7), CMBA (3) and CNAHS (1), and two gave no
 
 **Free text, in aggregate.** What confused people: the comment workflow; an earlier Ask IRIS conversation being recalled as if it were the answer; the Publish documents section, which may intimidate a new user; finding the adviser's feedback; the name "Research-to-IP" while the IP process is not automated; and one adviser's "panel sequence". Four said nothing confused them. What was missing: dark mode (6 students), a walkthrough of new pages, third-party publications, a history of one's own comments and notes, short descriptions in Publish's document section, co-authors as editors, more references behind Ask IRIS answers, and smoother submitting on a poor connection. Requests that are not built are listed in Appendix C.
 
-**Oral feedback from the SE2 professor (RDCO).** At the MVP's presentation, the SE2 professor, who also acts for RDCO, advised that **Advisers should be able to require their own documents, each with its own template and purpose**, apart from RDCO's list: for example an SRS and SDD from students doing software-engineering research. Today RDCO alone sets each record type's required documents ([ADR-063](adr/063-rdco-sets-requirements-and-templates.md)). Advisers can share Proposal templates under My Templates, but cannot require a document with them, and any reviewer can ask for documents during a review (FR-3.5). **It is recorded as requested and not built** (Appendix C), not as a requirement. Building it would amend ADR-063, which is the team's decision.
+**Oral feedback from the SE2 professor (as RDCO and as an Adviser), 1 December 2026.** At the MVP's presentation, the SE2 professor, who also acts for RDCO and is an Adviser, advised that **Advisers should be able to require their own documents, each with its own template and purpose**, apart from RDCO's list: for example an SRS and SDD from students doing software-engineering research. Today RDCO alone sets each record type's required documents ([ADR-063](adr/063-rdco-sets-requirements-and-templates.md)). Advisers can share Proposal templates under My Templates, but cannot require a document with them, and any reviewer can ask for documents during a review (FR-3.5). **It is recorded as requested and not built** (Appendix C), not as a requirement. Building it would amend ADR-063, which is the team's decision. It is counted as two responses, one per role, and adds no ratings. No written answer has been received.
 
-**What the validation does and does not show.** It shows how 31 people who used the MVP rated it: every item all 31 answered had a mean between 4.39 and 4.74. It does not measure NFR-U1 (SUS) or NFR-U2 (timed submission), which stay NOT STARTED, and the office and adviser groups are too small (n = 1 or 2) for percentages. The Ask IRIS ratings are respondents' impressions, not the answer-quality measurement of FR-5.4.
+**What the validation does and does not show.** It shows how the 31 form respondents who used the MVP rated it: every item all 31 answered had a mean between 4.39 and 4.74. It does not measure NFR-U1 (SUS) or NFR-U2 (timed submission), which stay NOT STARTED, and the office and adviser groups are too small (n = 1 or 2) for percentages. The Ask IRIS ratings are respondents' impressions, not the answer-quality measurement of FR-5.4.
 
 ---
 
@@ -2709,7 +2714,7 @@ Contradictions found while writing this version are recorded here, not silently 
 
 | Request | From | Where it stands |
 | --- | --- | --- |
-| Advisers require their own documents, each with its own template and purpose, apart from RDCO's list | The SE2 professor (RDCO), orally | Would amend [ADR-063](adr/063-rdco-sets-requirements-and-templates.md); not decided. Advisers can share Proposal templates, and any reviewer can ask for documents during a review (FR-3.5). |
+| Advisers require their own documents, each with its own template and purpose, apart from RDCO's list | The SE2 professor (as RDCO and as an Adviser), orally | Would amend [ADR-063](adr/063-rdco-sets-requirements-and-templates.md); not decided. Advisers can share Proposal templates, and any reviewer can ask for documents during a review (FR-3.5). |
 | Third-party publications in the system | Office Head (their condition for approving IRIS) | Not in any ADR. |
 | Dark mode | 6 students | Not in any ADR. |
 | A walkthrough of new pages and features | Students | Students' first-visit tours exist (FR-7.3, IR-1342); other roles have none. |
