@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-6.1  Use cases: saved records and reading status (FR-6.1)",
- "caption": "SRS v2 §3.2.6.1. From apps/library, features/library, ADR-044 (amended for IR-1331) at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.6.1. From apps/library, features/library, ADR-044 (amended for IR-1331) at 93bf89f4 (IR-1366).",
  "system": "My Library",
  "left": [
   {

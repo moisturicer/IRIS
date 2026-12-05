@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-1.7  Sequence: export data and delete an account",
- "caption": "SDD v2 §3.1.7. From apps/accounts/personal_data, apps/accounts/deletion at 2d8d4e4a (IR-1275).",
+ "caption": "SDD v2 §3.1.7. From apps/accounts/personal_data, apps/accounts/deletion at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "p",

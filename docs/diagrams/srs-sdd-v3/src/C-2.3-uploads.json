@@ -2,7 +2,7 @@
  "kind": "columns",
  "format": "portrait",
  "title": "C-2.3  Classes: upload checks",
- "caption": "SDD v2 §3.2.3. From apps/documents (validators.py, scanning.py, models.py) at 2d8d4e4a (IR-1275).",
+ "caption": "SDD v2 §3.2.3. From apps/documents (validators.py, scanning.py, models.py) at 93bf89f4 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [

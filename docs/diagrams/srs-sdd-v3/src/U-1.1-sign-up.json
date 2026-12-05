@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-1.1  Use cases: sign-up, consent and email verification (FR-1.1)",
- "caption": "SRS v2 §3.2.1.1. From apps/accounts (RegisterView, notice.py, recovery/), ADR-045, ADR-054 at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.1.1. From apps/accounts (RegisterView, notice.py, recovery/), ADR-045, ADR-054 at 93bf89f4 (IR-1366).",
  "system": "Sign-up and verification",
  "left": [
   {

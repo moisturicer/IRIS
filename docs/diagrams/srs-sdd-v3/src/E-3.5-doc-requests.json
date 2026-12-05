@@ -1,6 +1,6 @@
 {
  "title": "E-3.5  Schema: document requests",
- "caption": "SDD v2 §3.3.5. Generated from backend/apps/*/models*.py at 2d8d4e4a; all keys and up to four other fields per table; the full schema is D-8 to D-15.",
+ "caption": "SDD v2 §3.3.5. Generated from backend/apps/*/models*.py at 93bf89f4; all keys and up to four other fields per table; the full schema is D-8 to D-15.",
  "kind": "erd",
  "format": "portrait",
  "nodes": [
@@ -144,6 +144,33 @@
    ]
   },
   {
+   "id": "documents_UploadSeen",
+   "shape": "table",
+   "label": "UploadSeen",
+   "tone": "core",
+   "sections": [
+    [
+     {
+      "k": "id",
+      "v": "PK",
+      "pk": true
+     },
+     {
+      "k": "upload",
+      "v": "FK → RecordUpload"
+     },
+     {
+      "k": "user",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "seen_at",
+      "v": "DateTime"
+     }
+    ]
+   ]
+  },
+  {
    "id": "documents_UploadSlot",
    "shape": "table",
    "label": "UploadSlot",
@@ -265,6 +292,13 @@
    "from": "documents_RecordUpload",
    "to": "documents_UploadSlot",
    "field": "slot",
+   "tail": "zero-many",
+   "head": "one"
+  },
+  {
+   "from": "documents_UploadSeen",
+   "to": "documents_RecordUpload",
+   "field": "upload",
    "tail": "zero-many",
    "head": "one"
   }

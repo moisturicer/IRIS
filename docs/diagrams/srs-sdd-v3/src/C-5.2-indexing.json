@@ -2,7 +2,7 @@
  "kind": "columns",
  "format": "portrait",
  "title": "C-5.2  Classes: chunks and vectors",
- "caption": "SDD v2 §3.5.2. From apps/ai (models/, chunking/, indexing.py, repositories.py), ADR-013, ADR-015 at 2d8d4e4a (IR-1275).",
+ "caption": "SDD v2 §3.5.2. From apps/ai (models/, chunking/, indexing.py, repositories.py), ADR-013, ADR-015 at 93bf89f4 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [

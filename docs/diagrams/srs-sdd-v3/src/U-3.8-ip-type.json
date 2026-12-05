@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-3.8  Use cases: IP type and IP release (FR-3.8)",
- "caption": "SRS v2 §3.2.3.8. From RecordViewSet.tags, records/ip_release.py, ADR-052 decisions 11-12 at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.3.8. From RecordViewSet.tags, records/ip_release.py, ADR-052 decisions 11-12 at 93bf89f4 (IR-1366).",
  "system": "IP type",
  "left": [
   {
@@ -10,8 +10,8 @@
    "label": "Office staff"
   },
   {
-   "id": "KTTO",
-   "label": "KTTO"
+   "id": "ITSO",
+   "label": "ITSO"
   },
   {
    "id": "Reader",
@@ -42,7 +42,7 @@
    "UC1"
   ],
   [
-   "KTTO",
+   "ITSO",
    "UC1",
    "UC2"
   ],

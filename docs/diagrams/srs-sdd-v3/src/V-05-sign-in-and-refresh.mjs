@@ -5,7 +5,7 @@ export default {
   kind: 'sequence',
   format: 'portrait',
   title: 'V-5  Sign in, stay signed in, and the inactivity limit',
-  caption: 'From apps/accounts/views.py (LoginView, RefreshView, LogoutView), apps/accounts/refresh_cookie.py and apps/accounts/sessions.py at 2d8d4e4a (IR-1275). ADR-072, NFR-S2. The refresh token never appears in a response body or in browser storage.',
+  caption: 'From apps/accounts/views.py (LoginView, RefreshView, LogoutView), apps/accounts/refresh_cookie.py and apps/accounts/sessions.py at 93bf89f4 (IR-1366). ADR-072, NFR-S2. The refresh token never appears in a response body or in browser storage.',
   participants: [
     { id: 'person', label: 'Person', tone: 'plain' },
     { id: 'spa', label: 'React', sub: 'access token in memory' },

@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-3.7  Use cases: turnaround, reminders and escalation (FR-3.7)",
- "caption": "SRS v2 §3.2.3.7. From apps/reviews/deadlines.py, reminders.py, tasks.py, ADR-043 at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.3.7. From apps/reviews/deadlines.py, reminders.py, tasks.py, ADR-043 at 93bf89f4 (IR-1366).",
  "system": "Turnaround",
  "left": [
   {

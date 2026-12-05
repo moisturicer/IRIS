@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-2.8  Activity: search Discover",
- "caption": "SRS v2 §3.2.2.8. From RecordViewSet.list, filters.py at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.2.8. From RecordViewSet.list, filters.py at 93bf89f4 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",

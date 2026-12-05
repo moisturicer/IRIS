@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-2.8  Sequence: search Discover",
- "caption": "SDD v2 §3.2.8. From RecordViewSet.list, filters.py, signals.py at 2d8d4e4a (IR-1275).",
+ "caption": "SDD v2 §3.2.8. From RecordViewSet.list, filters.py, signals.py at 93bf89f4 (IR-1366).",
  "participants": [
   {
    "id": "rd",

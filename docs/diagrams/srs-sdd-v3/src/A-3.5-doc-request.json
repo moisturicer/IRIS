@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-3.5  Activity: a document request",
- "caption": "SRS v2 §3.2.3.5. From apps/documents/requests.py, reviews/finish_review.py, ADR-022 Amendments 8-9 at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.3.5. From apps/documents/requests.py, reviews/finish_review.py, ADR-022 Amendments 8-10 at 93bf89f4 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
@@ -72,32 +72,32 @@
   {
    "id": "a7",
    "shape": "box",
-   "tag": "Reviewer",
-   "label": "Accept or reject each upload, with a reason",
-   "plain": true,
-   "tone": "plain",
-   "wrap": 150
-  },
-  {
-   "id": "q8",
-   "shape": "diamond",
-   "wrap": 150,
-   "label": "Any rejected?"
-  },
-  {
-   "id": "a9",
-   "shape": "box",
    "tag": "IRIS",
-   "label": "Reopen the request: the item is missing again",
+   "label": "Each item reads Supplied, and New to each reviewer",
    "plain": true,
    "tone": "core",
    "wrap": 150
   },
   {
+   "id": "a8",
+   "shape": "box",
+   "tag": "Reviewer",
+   "label": "Open each supplied version in the reader; New clears for them",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "q9",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "A file is wrong?"
+  },
+  {
    "id": "a10",
    "shape": "box",
-   "tag": "Owner",
-   "label": "Upload again and send",
+   "tag": "Reviewer",
+   "label": "Make a new request for it",
    "plain": true,
    "tone": "plain",
    "wrap": 150
@@ -147,19 +147,19 @@
   },
   {
    "from": "a7",
-   "to": "q8"
+   "to": "a8"
   },
   {
-   "from": "q8",
-   "to": "a9",
+   "from": "a8",
+   "to": "q9"
+  },
+  {
+   "from": "q9",
+   "to": "a10",
    "label": "yes"
   },
   {
-   "from": "a9",
-   "to": "a10"
-  },
-  {
-   "from": "q8",
+   "from": "q9",
    "to": "a11",
    "label": "no"
   },

@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-3.8  Activity: tag and release IP",
- "caption": "SRS v2 §3.2.3.8. From RecordViewSet.tags, records/ip_release.py at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.3.8. From RecordViewSet.tags, records/ip_release.py at 93bf89f4 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
@@ -36,10 +36,10 @@
   {
    "id": "a3",
    "shape": "box",
-   "tag": "KTTO",
+   "tag": "ITSO",
    "label": "Release the IP mark (audited)",
    "plain": true,
-   "tone": "plain",
+   "tone": "core",
    "wrap": 150
   },
   {

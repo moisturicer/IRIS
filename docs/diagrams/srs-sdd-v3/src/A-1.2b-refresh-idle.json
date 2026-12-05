@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-1.2b  Activity: stay signed in and the inactivity limit",
- "caption": "SRS v2 §3.2.1.2. From apps/accounts/views.py RefreshView, sessions.py, NFR-S2 at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.1.2. From apps/accounts/views.py RefreshView, sessions.py, NFR-S2 at 93bf89f4 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",

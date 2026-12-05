@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-6.3  Activity: a private note",
- "caption": "SRS v2 §3.2.6.3. From apps/library notes, ADR-064 (proposed; amended for IR-1326) at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.6.3. From apps/library notes, ADR-064 (proposed; amended for IR-1326) at 93bf89f4 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
