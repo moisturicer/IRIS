@@ -2,6 +2,7 @@
 //
 //   cd docs/diagrams/section-d/tools && npm ci
 //   cd ../../spmp && node render.mjs            (or name some: node render.mjs SPMP-4)
+//   DIAGRAM_SRC=../spmp-v2/src DIAGRAM_OUT=../spmp-v2/png node render.mjs   (SPMP v2.0, IR-1368)
 //
 // The sources hold only data. Colours, sizes and the typeface come from Section D's style.mjs,
 // and its installed packages are reused, so these figures match the other documents'.
@@ -13,6 +14,8 @@ import { PAGE, COLOR, TONE, FONT, STROKE } from '../section-d/tools/style.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOOLS = path.join(HERE, '..', 'section-d', 'tools');
+const SRC = globalThis.process.env.DIAGRAM_SRC ? path.resolve(globalThis.process.env.DIAGRAM_SRC) : path.join(HERE, 'src');
+const OUT = globalThis.process.env.DIAGRAM_OUT ? path.resolve(globalThis.process.env.DIAGRAM_OUT) : path.join(HERE, 'png');
 const req = createRequire(path.join(TOOLS, 'package.json'));
 const opentype = req('opentype.js');
 const { Resvg } = req('@resvg/resvg-js');
@@ -192,12 +195,40 @@ function legend(items, W, y) {
   return { s, y: y + 18 };
 }
 
-const KIND = { tiers, wbs, gantt, process };
+// Dated rows on a month axis: bars (from, to) and milestones (at), ISO dates.
+function timeline(d, W, y) {
+  let s = '';
+  const M = PAGE.margin, nameW = 250, x0 = M + nameW, hh = 18;
+  const t0 = Date.parse(d.start), t1 = Date.parse(d.end), X = (iso) => x0 + ((Date.parse(iso) - t0) / (t1 - t0)) * (W - M - x0);
+  s += `<rect x="${M}" y="${y}" width="${nameW}" height="${hh}" fill="${COLOR.panel}" stroke="${COLOR.panelBorder}" stroke-width="0.6"/>` + text(['Activity or event'], M + PX, y + (hh - FONT.body) / 2, FONT.body, { bold: true });
+  for (let m = 0; m < d.months.length; m++) {
+    const a = X(d.months[m][0]), b = m + 1 < d.months.length ? X(d.months[m + 1][0]) : W - M;
+    s += `<rect x="${a}" y="${y}" width="${b - a}" height="${hh}" fill="${COLOR.panel}" stroke="${COLOR.panelBorder}" stroke-width="0.6"/>` + text([d.months[m][1]], (a + b) / 2, y + (hh - FONT.body) / 2, FONT.body, { bold: true, anchor: 'middle' });
+  }
+  y += hh;
+  for (const r of d.rows) {
+    const nm = wrap(r.name, FONT.body, nameW - 2 * PX, !!r.bold), h = Math.max(22, nm.length * lh(FONT.body) + 10);
+    s += `<rect x="${M}" y="${y}" width="${W - 2 * M}" height="${h}" fill="#FFFFFF" stroke="${COLOR.panelBorder}" stroke-width="0.6"/>` + text(nm, M + PX, y + (h - nm.length * lh(FONT.body)) / 2 + 1, FONT.body, { bold: !!r.bold });
+    if (r.at) {
+      const x = X(r.at), cy = y + h / 2;
+      s += `<path d="M${x} ${cy - 6} L${x + 6} ${cy} L${x} ${cy + 6} L${x - 6} ${cy} Z" fill="${TONE[r.tone || 'ext'].stroke}"/>` + text([r.label], x + 10, cy - FONT.edge / 2 - 1, FONT.edge, { fill: COLOR.ink });
+    } else {
+      const a = X(r.from), b = Math.max(X(r.to), a + 3);
+      s += `<rect x="${a}" y="${y + 5}" width="${b - a}" height="${h - 10}" rx="2" fill="${TONE[r.tone || 'core'].stroke}"/>`;
+      const right = b + 6 + tw(r.label || '', FONT.edge) <= W - M;
+      if (r.label) s += text([r.label], right ? b + 6 : a - 6, y + (h - FONT.edge) / 2, FONT.edge, { fill: COLOR.ink, anchor: right ? 'start' : 'end' });
+    }
+    y += h;
+  }
+  return { s, y: y + 8 };
+}
+
+const KIND = { tiers, wbs, gantt, process, timeline };
 const only = globalThis.process.argv.slice(2);
-for (const f of fs.readdirSync(path.join(HERE, 'src')).sort()) {
+for (const f of fs.readdirSync(SRC).sort()) {
   const id = f.replace('.mjs', '');
   if (only.length && !only.some((o) => id.startsWith(o))) continue;
-  const d = (await import(pathToFileURL(path.join(HERE, 'src', f)))).default;
+  const d = (await import(pathToFileURL(path.join(SRC, f)))).default;
   const W = PAGE[d.format];
   let y = PAGE.margin;
   let s = text([d.title], PAGE.margin, y, FONT.title, { bold: true });
@@ -210,7 +241,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'src')).sort()) {
   y += 2 + cap.length * lh(FONT.caption) + PAGE.margin;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${y}" viewBox="0 0 ${W} ${y}" font-family="${FONT.family}"><defs><marker id="a" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0.6 0.8 L7.4 4 L0.6 7.2 Z" fill="${COLOR.line}"/></marker></defs><rect width="${W}" height="${y}" fill="${COLOR.paper}"/>${s}</svg>`;
   const png = new Resvg(svg, { fitTo: { mode: 'zoom', value: PAGE.scale }, font: { fontFiles: FONTS, loadSystemFonts: false, defaultFontFamily: FONT.family } }).render().asPng();
-  fs.mkdirSync(path.join(HERE, 'png'), { recursive: true });
-  fs.writeFileSync(path.join(HERE, 'png', `${id}.png`), png);
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, `${id}.png`), png);
   console.log(id, W, Math.round(y));
 }
