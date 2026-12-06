@@ -744,7 +744,7 @@ Table 7.2-4: Validation form, role-specific items
 
 **Planned response.** The team plans to implement two changes the validation called for, both specified in SRS v3 and SDD v3 (the team's decision, 6 December 2026):
 
-- **Advisers' own required documents** (FR-2.9, SRS v3 §3.2.2.9), each with its own template and purpose: the SE2 professor's advice. It amends ADR-063; the amendment is proposed and awaits acceptance.
+- **Advisers' own required documents** (FR-2.9, SRS v3 §3.2.2.9), each with its own template and purpose: the SE2 professor's advice. It amends ADR-063; the amendment was accepted on 6 December 2026.
 - **Dark mode** (FR-7.4, SRS v3 §3.2.7.4), asked for by 6 students.
 
 Both requirements are NOT STARTED. The other requests in the open answers are not planned. Neither change is built in the version that was validated. Implementation tickets will be written from SRS v3 and SDD v3; none exists at the cut-off.
