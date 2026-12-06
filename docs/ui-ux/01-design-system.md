@@ -6,6 +6,50 @@ A system exists. It is systematically bypassed. **The recommendation is adoption
 
 ---
 
+## IR-1371 — Dark-mode semantic palette (proposed, pending lead approval)
+
+The token foundation for [IR-1370](https://citiris.atlassian.net/browse/IR-1370) is not a complete appearance rollout. The default root resolves light; `data-theme="dark"` on the HTML root selects warm charcoal. Preference, first-paint handling and component migration belong to later tickets. Existing stone and brand utilities retain their original values. The palette guard stays in force.
+
+| Role (Tailwind) | Light | Dark |
+|---|---|---|
+| `canvas` | #FFFFFF | #181716 |
+| `surface` | #FFFFFF | #201E1D |
+| `overlay` | #FFFFFF | #292624 |
+| `selected` | #E7E5E4 | #34302E |
+| `divider` | #D6D3D1 | #383431 |
+| `ink` | #1C1917 | #EEE9E4 |
+| `ink-quiet` | #57534E | #B0A8A1 |
+| `action` | #6B0F12 | #913A40 |
+| `action-hover` | #8B1316 | #A64D53 |
+| `action-press` | #5A0C0F | #87343A |
+| `action-ink` | #FFFFFF | #FFFFFF |
+| `action-line` | #6B0F12 | #E3A1A4 |
+| `accent` | #6B0F12 | #E3A1A4 |
+| `field` | #8F8884 | #938B84 |
+| `focus` | #6B0F12 | #E3A1A4 |
+| `disabled-ink` | #A8A29E | #827A74 |
+| `disabled-surface` | #F5F5F4 | #34302E |
+| `cleared` | #1E6B3F | #87C99A |
+| `cleared-line` | #3F8A5A | #65A97D |
+| `cleared-wash` | #EAF3EC | #243B2C |
+| `review` | #8A5300 | #E8BB70 |
+| `review-line` | #B07A1E | #CC9B4B |
+| `review-wash` | #FBF0DA | #3C3020 |
+| `attention` | #6B0F12 | #E3A1A4 |
+| `hl` | #F7E08F | #F7E08F |
+| `hl-now` | #F2C94C | #F2C94C |
+| `hl-ink` | #1C1917 | #1C1917 |
+| `pen` | #B4474B | #B4474B |
+| `pen-wash` | #FBEAEA | #FBEAEA |
+| `pen-now` | #F5D5D6 | #F5D5D6 |
+| `pen-ink` | #1C1917 | #1C1917 |
+| `paper` | #FFFFFF | #FFFFFF |
+| `paper-ink` | #1C1917 | #1C1917 |
+
+Use `action` for the primary fill, `action-ink` for its label, and `action-line` for its boundary (in dark mode the fill alone is 2.06:1 on overlay). Use `accent` for maroon text, `attention` for outlined blocking status, `focus` for keyboard indicators, `field` for essential boundaries and `divider` for decoration only. Disabled roles are for actually inactive controls, not helper text. IR-1290 cleared/kept green and review/reset amber remain outlined, icon-and-word statuses. No gold, retired wash or colour-only status. Fixed paper, match yellow and review pen rose roles remain unchanged; use the explicit matching ink, not dark chrome ink, on these backgrounds. No PDF page inversion or overlay recolouring.
+
+Independent relative-luminance checks: 53 pairs per theme meet 4.5:1 text or 3:1 non-text. Minimum ratios (text/non-text): light 5.60/3.49, dark 5.51/3.90. This is not a browser audit. Actual component usage, focus offsets, alpha compositing and annotation behaviour require later verification. No appearance preference is enabled here.
+
 ## 0 · IR-356 amendments at a glance
 
 | Area | Rule now | Replaces |

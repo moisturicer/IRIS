@@ -171,6 +171,10 @@ components:
 
 > **Authority.** `docs/adr/` and `docs/ui-ux/01-design-system.md` govern design decisions; `frontend/tailwind.config.js` defines the implemented tokens. This file is a derived summary, mostly of the record page (Paper and Overview, IR-569), plus the entry screens' Dossier frame (IR-704). Correct the design-system document and token source first, then update this summary and `.impeccable/design.json` when they disagree. A redesign refines this system; it does not replace its palette, type scale or webfont.
 
+## IR-1371 — Dark-mode token foundation (proposed)
+
+The [design-system palette proposal](docs/ui-ux/01-design-system.md#ir-1371--dark-mode-semantic-palette-proposed-pending-lead-approval) records the shared light/dark roles, WCAG contrast checks, fixed paper colours and separate action, accent, field and divider roles. Light remains the default; existing stone and brand values remain fixed until component migration. Pending project-lead approval and CI. This does not enable the dark-mode preference.
+
 ## Decided changes, not built yet (IR-1072, 2026-11-14)
 
 Decided by **Lee Jasmin Adolfo** (project lead and frontend owner) on 2026-11-14, from the UI/UX audit ([`docs/frontend_ui_audit_spec.md`](docs/frontend_ui_audit_spec.md) §7.1). The authority is [`docs/ui-ux/01-design-system.md`](docs/ui-ux/01-design-system.md) §0, which says the same in full. **Nothing below is built unless its line says so: until the named ticket lands, the sections after this one describe what ships.** Where this section and a rule below disagree, this section wins once its ticket has landed.

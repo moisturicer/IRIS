@@ -18,6 +18,10 @@
 7. **My Library.** It absorbs My Workspace without its counters.
 8. **Scope of the redesign.** This is a full interaction and visual redesign, not a geometry pass.
 
+## Appearance token foundation (IR-1371, proposed)
+
+See [the semantic palette proposal](ui-ux/01-design-system.md#ir-1371--dark-mode-semantic-palette-proposed-pending-lead-approval) for the role values, contrast targets, fixed PDF colours and root selector contract. Dark mode is not enabled by this subtask. IR-1370 tracks the remaining preference and component work; the project lead must ratify the palette. No workflow invariant below changes.
+
 ## 0. Workflow invariants the frontend must not violate
 
 These restate [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md). **The frontend decides none of them; it only renders what the server says.** A ticket whose UI would break one is wrong, whatever its acceptance criteria say.

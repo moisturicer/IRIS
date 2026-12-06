@@ -129,6 +129,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
   scopeNow.current = scope;
   const api = useMemo(() => runtimeReader(() => scopeNow.current), []);
   const [conversation, setConversation] = useState<ReaderConversation>();
+  const loadedConversationId = useRef<string | undefined>(undefined);
   const [run, setRun] = useState<ReaderRun>();
   const [depth, setDepth] = useState<Depth>("ordinary");
   const [draft, setDraft] = useState(initialDraft ?? "");
@@ -184,6 +185,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
   const reopen = useCallback(async (id: string, version = generation.current) => {
     const next = await api.reopen(id);
     if (version !== generation.current) return;
+    loadedConversationId.current = next.id;
     setConversation(next);
     setRun(next.runs[next.runs.length - 1]);
     setError(undefined);
@@ -192,7 +194,16 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
   }, [api]);
 
   useEffect(() => {
+    // Sending a new question loads its saved conversation before the URL moves
+    // from /ai to /ai/conversations/:id. Keep that loaded answer instead of
+    // clearing it and reopening the same conversation a second time.
+    if (conversationId && loadedConversationId.current === conversationId) {
+      setOpening(undefined);
+      setBusy(false);
+      return;
+    }
     const version = ++generation.current;
+    loadedConversationId.current = undefined;
     setConversation(undefined); setRun(undefined); setError(undefined);
     pending.current = undefined; pendingRetry.current = undefined;
     setOpening(conversationId ? "loading" : undefined);

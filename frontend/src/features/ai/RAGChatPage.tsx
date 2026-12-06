@@ -194,7 +194,7 @@ function RuntimeAskPage() {
           onNewConversation={phone && conversationId && !dialogOpen ? newConversation : undefined}
           onDownload={conversationId ? () => api.download(conversationId) : undefined} />
         <div className="flex min-h-0 flex-1 flex-col">
-          <RuntimeReader key={`${recordId}:${conversationId}`} conversationId={conversationId} recordId={recordId}
+          <RuntimeReader key={`${recordId}:${focusRequest}`} conversationId={conversationId} recordId={recordId}
             initialDraft={conversationId ? undefined : draft ?? undefined}
             focusRequest={focusRequest}
             composerId={TOUR_TARGETS.ask.question}
