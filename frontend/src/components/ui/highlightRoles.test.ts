@@ -8,7 +8,7 @@ import resolveConfig from "tailwindcss/resolveConfig";
 
 // @ts-expect-error -- the config is plain JS and ships no declaration file
 import tailwindConfig from "../../../tailwind.config.js";
-
+import { resolveLightColor } from "../../test/themeColors";
 import { HERE, MATCH, REFERENCE, SELECTED, SELECTED_RING, SELECTED_SEGMENT } from "./highlightRoles";
 import { PILL_SELECTED } from "./pillStyles";
 import { TONES } from "./statusTones";
@@ -35,8 +35,11 @@ const pen = colors.pen as Record<string, string>;
 
 describe("the match highlighter", () => {
   it("keeps Ink at least 4.5:1 on the match and on the current match", () => {
-    expect(contrast(INK, hl.DEFAULT)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(INK, hl.now)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(INK, resolveLightColor(hl.DEFAULT)))
+  .toBeGreaterThanOrEqual(4.5);
+
+expect(contrast(INK, resolveLightColor(hl.now)))
+  .toBeGreaterThanOrEqual(4.5);
   });
 
   it("is Ink on the yellow", () => {
@@ -47,7 +50,8 @@ describe("the match highlighter", () => {
 
 describe("the pen", () => {
   it("draws its underline in a colour that is 3:1 or better on white", () => {
-    expect(contrast(pen.DEFAULT, "#ffffff")).toBeGreaterThanOrEqual(3);
+expect(contrast(resolveLightColor(pen.DEFAULT), "#ffffff"))
+  .toBeGreaterThanOrEqual(3);
   });
 });
 

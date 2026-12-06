@@ -7,7 +7,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import resolveConfig from "tailwindcss/resolveConfig";
-
+import { resolveLightColor } from "../../test/themeColors";
 // @ts-expect-error -- the config is plain JS and ships no declaration file
 import tailwindConfig from "../../../tailwind.config.js";
 
@@ -38,8 +38,11 @@ const QUIET_INK = "#57534e";
 
 describe("the field tokens (D1)", () => {
   it("names Field Stone #8f8884 and keeps it at least 3:1 on white", () => {
-    expect(colors.field).toBe("#8f8884");
-    expect(contrast(colors.field as string, WHITE)).toBeGreaterThanOrEqual(3);
+    expect(resolveLightColor(colors.field as string)).toBe("#8f8884");
+
+expect(
+  contrast(resolveLightColor(colors.field as string), WHITE)
+).toBeGreaterThanOrEqual(3);
   });
 
   it("is Quiet Ink, stone-600, that placeholder and helper text use, 4.5:1 on every stone surface", () => {

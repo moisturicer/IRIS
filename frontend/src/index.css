@@ -6,6 +6,72 @@
    (IR-356): Inter for the interface, EB Garamond for reading-surface titles. */
 
 @layer base {
+  /* IR-1371: semantic palette. Light is the default. The explicit resolved
+     theme attribute is the contract for later appearance work. RGB channels
+     retain Tailwind opacity modifiers. Paper, match and pen stay invariant. */
+  :root {
+    --iris-canvas: 255 255 255;
+    --iris-surface: 255 255 255;
+    --iris-overlay: 255 255 255;
+    --iris-selected: 231 229 228;
+    --iris-divider: 214 211 209;
+    --iris-ink: 28 25 23;
+    --iris-ink-quiet: 87 83 78;
+    --iris-action: 107 15 18;
+    --iris-action-hover: 139 19 22;
+    --iris-action-press: 90 12 15;
+    --iris-action-ink: 255 255 255;
+    --iris-action-line: 107 15 18;
+    --iris-accent: 107 15 18;
+    --iris-field: 143 136 132;
+    --iris-focus: 107 15 18;
+    --iris-disabled-ink: 168 162 158;
+    --iris-disabled-surface: 245 245 244;
+    --iris-cleared: 30 107 63;
+    --iris-cleared-line: 63 138 90;
+    --iris-cleared-wash: 234 243 236;
+    --iris-review: 138 83 0;
+    --iris-review-line: 176 122 30;
+    --iris-review-wash: 251 240 218;
+    --iris-attention: 107 15 18;
+    --iris-hl: 247 224 143;
+    --iris-hl-now: 242 201 76;
+    --iris-hl-ink: 28 25 23;
+    --iris-pen: 180 71 75;
+    --iris-pen-wash: 251 234 234;
+    --iris-pen-now: 245 213 214;
+    --iris-pen-ink: 28 25 23;
+    --iris-paper: 255 255 255;
+    --iris-paper-ink: 28 25 23;
+  }
+
+  :root[data-theme="dark"] {
+    --iris-canvas: 24 23 22;
+    --iris-surface: 32 30 29;
+    --iris-overlay: 41 38 36;
+    --iris-selected: 52 48 46;
+    --iris-divider: 56 52 49;
+    --iris-ink: 238 233 228;
+    --iris-ink-quiet: 176 168 161;
+    --iris-action: 145 58 64;
+    --iris-action-hover: 166 77 83;
+    --iris-action-press: 135 52 58;
+    --iris-action-ink: 255 255 255;
+    --iris-action-line: 227 161 164;
+    --iris-accent: 227 161 164;
+    --iris-field: 147 139 132;
+    --iris-focus: 227 161 164;
+    --iris-disabled-ink: 130 122 116;
+    --iris-disabled-surface: 52 48 46;
+    --iris-cleared: 135 201 154;
+    --iris-cleared-line: 101 169 125;
+    --iris-cleared-wash: 36 59 44;
+    --iris-review: 232 187 112;
+    --iris-review-line: 204 155 75;
+    --iris-review-wash: 60 48 32;
+    --iris-attention: 227 161 164;
+  }
+
   html {
     /* One font stack, defined in tailwind.config.js. */
     font-family: theme('fontFamily.sans');
@@ -19,7 +85,7 @@
   }
 
   body {
-    @apply bg-canvas text-stone-900;
+    @apply bg-canvas text-ink;
   }
 
   /* Preflight sets every placeholder to gray-400 (2.5:1 on white). Quiet Ink,
@@ -29,12 +95,12 @@
      a `placeholder:text-*` utility still wins over it. */
   input::placeholder,
   textarea::placeholder {
-    color: theme('colors.stone.600');
+    color: rgb(var(--iris-ink-quiet));
   }
 
   /* Replace default focus outline with brand ring */
   *:focus-visible {
-    outline: 2px solid #6B0F12;
+    outline: 2px solid rgb(var(--iris-focus));
     outline-offset: 2px;
   }
 }

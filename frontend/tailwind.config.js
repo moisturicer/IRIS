@@ -27,6 +27,9 @@ const readingTiers = plugin(({ addVariant }) => {
   for (const [name, query] of Object.entries(readingVariants)) addVariant(name, query);
 });
 
+// IR-1371: semantic roles resolve from the root theme, including opacity utilities.
+const semantic = (role) => `rgb(var(--iris-${role}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -82,66 +85,37 @@ export default {
         "dialog-xl": "1180px",
       },
       colors: {
-        // Surface roles (IR-558; 01-design-system.md section 0). Three
-        // backgrounds, named for what they are for, so a screen asks for the
-        // role and never picks a near-white by hand: `canvas` is the ground
-        // every screen sits on, `surface` is content (a card, a panel, a
-        // field), `overlay` is anything that floats over content (a toast, a
-        // menu, the reading toolbar). All three are opaque white today (IR-1132:
-        // the ground was stone-50 until every page moved onto white, as Discover
-        // is); they are three names so that one can change alone. Where white on
-        // white loses an edge, separate with the stone-200 rule or a stone-50
-        // section fill, never a shadow. The paper column in Paper View is the
-        // exception: it stays on Desk Stone (`stone-200`) so a page reads as paper.
-        canvas:  "#ffffff",
-        surface: "#ffffff",
-        overlay: "#ffffff",
-
-        // Field Stone (IR-1074, D1; DESIGN.md "Decided changes"): the outline of
-        // every input, select, textarea and checkbox, 3.49:1 on white (WCAG
-        // 1.4.11). Rule Stone (`stone-300`) stays on decorative chips and cards,
-        // which carry no meaning an outline has to show. Placeholders and helper
-        // text are Quiet Ink, `stone-600` (#57534e).
-        field: "#8f8884",
-
-        // Highlight roles (IR-1097, D6; DESIGN.md "Decided changes"). One look
-        // per kind of highlight, and no look means two things. Values are the
-        // prototype's (iris-uiux-audit/prototype/styles.css).
-        //
-        // `hl` is the one yellow, for a word a search or Find matched, and
-        // `hl-now` the current Find match; ink on either is 14:1. `pen` is the
-        // one rose, for a reviewer's mark on a passage: its underline, fill
-        // and the open thread's stronger fill. Nothing else uses either hue,
-        // so a match can never be mistaken for a selection or a status.
-        hl: {
-          DEFAULT: "#F7E08F",
-          now:     "#F2C94C",
+        // IR-1371: choose by meaning, not shade. Legacy stone and brand
+        // scales stay fixed for existing consumers during migration.
+        canvas: semantic("canvas"),
+        surface: semantic("surface"),
+        overlay: semantic("overlay"),
+        selected: semantic("selected"),
+        divider: semantic("divider"),
+        ink: { DEFAULT: semantic("ink"), quiet: semantic("ink-quiet") },
+        action: {
+          DEFAULT: semantic("action"), hover: semantic("action-hover"),
+          press: semantic("action-press"), ink: semantic("action-ink"),
+          line: semantic("action-line"),
         },
-        pen: {
-          DEFAULT: "#B4474B",
-          wash:    "#FBEAEA",
-          now:     "#F5D5D6",
-        },
-
-        // Status hues (IR-1290; DESIGN.md "Colors"). Two, and for status only,
-        // so that a state that needs someone (maroon outline) never looks like
-        // the action to take (solid maroon). `cleared` is an office that
-        // cleared or kept its clearance; `review` is a review in progress,
-        // including one a new version reset. DEFAULT is the text (6.5:1 and
-        // 6.3:1 on white), `line` the outline or glyph (4.2:1, 3.7:1) and
-        // `wash` a fill that text still reads on (5.7:1, 5.6:1). Amber is
-        // always an outline, a glyph and a word, never a flat fill behind
-        // text, so it is never mistaken for the match yellow (`hl`).
+        accent: semantic("accent"),
+        field: semantic("field"),
+        focus: semantic("focus"),
+        disabled: { ink: semantic("disabled-ink"), surface: semantic("disabled-surface") },
+        attention: semantic("attention"),
         cleared: {
-          DEFAULT: "#1E6B3F",
-          line:    "#3F8A5A",
-          wash:    "#EAF3EC",
+          DEFAULT: semantic("cleared"), line: semantic("cleared-line"), wash: semantic("cleared-wash"),
         },
         review: {
-          DEFAULT: "#8A5300",
-          line:    "#B07A1E",
-          wash:    "#FBF0DA",
+          DEFAULT: semantic("review"), line: semantic("review-line"), wash: semantic("review-wash"),
         },
+        // Yellow matches and rose pen marks stay distinct on fixed paper.
+        hl: { DEFAULT: semantic("hl"), now: semantic("hl-now"), ink: semantic("hl-ink") },
+        pen: {
+          DEFAULT: semantic("pen"), wash: semantic("pen-wash"),
+          now: semantic("pen-now"), ink: semantic("pen-ink"),
+        },
+        paper: { DEFAULT: semantic("paper"), ink: semantic("paper-ink") },
 
         // Primary brand color -- deep maroon. `brand-50`, `brand-100` and
         // `brand-200` are retired as fills, outlines and text (palette.test.ts):
