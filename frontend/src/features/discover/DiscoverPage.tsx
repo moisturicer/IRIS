@@ -209,10 +209,10 @@ export default function DiscoverPage() {
   /** Every query change goes through here, applied to the URL as it is when
    *  the change lands, so two changes in one tick both survive. */
   const updateQuery = useCallback(
-    (change: (current: DiscoverQuery) => DiscoverQuery) =>
+    (change: (current: DiscoverQuery) => DiscoverQuery, options: { flushSync?: boolean } = {}) =>
       latestSetSearchParams.current(
         (prev) => writeDiscoverQuery(prev, change(parseDiscoverQuery(prev))),
-        { replace: true },
+        { replace: true, ...options },
       ),
     [],
   );
@@ -302,7 +302,7 @@ export default function DiscoverPage() {
       updateQuery((current) => {
         const q = searchInput.trim();
         return q === current.q ? current : { ...current, q, feed: "latest" };
-      });
+      }, { flushSync: true });
     }, 300);
 
     return () => clearTimeout(handle);

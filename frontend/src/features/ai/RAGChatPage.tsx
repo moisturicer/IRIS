@@ -202,7 +202,7 @@ function RuntimeAskPage() {
             onTitle={retitle} onProblem={setChatProblem}
             onConversation={id => {
               void refreshList();
-              if (id !== conversationId) navigate(`/ai/conversations/${id}${recordId ? `?record=${recordId}` : ""}`, { replace: true });
+              if (id !== conversationId) navigate(`/ai/conversations/${id}${recordId ? `?record=${recordId}` : ""}`, { replace: true, flushSync: true });
             }} />
         </div>
       </div>
