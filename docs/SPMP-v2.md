@@ -671,7 +671,7 @@ Table 7.2-1: Test results, STD 2.0 and STD v3
 | Not executed | 29 | 29 (all manual) |
 | Test conditions | 431 | 452 (423 Pass, 0 Fail, 29 Not executed) |
 
-From STD 2.0 to STD v3, 12 cases were added, 10 changed and 2 retired. STD v3 covers 43 functional requirements. Two of them, FR-2.9 and FR-7.4, are listed as specified and not built (STD v3 §2.2); they are the changes the team plans after the validation (Planned response, below).
+From STD 2.0 to STD v3, 12 cases were added, 10 changed and 2 retired. SRS v3 has 43 functional requirements: 41 have test cases in STD v3, and FR-2.9 and FR-7.4 are listed as specified and not built (STD v3 §2.2), being the changes the team plans after the validation (Planned response, below). All 24 non-functional requirements have a test case or an entry in §2.2.
 
 **Validation planned and done.**
 
