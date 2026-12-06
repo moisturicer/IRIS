@@ -50,7 +50,7 @@ Project: I.R.I.S. – Intelligent Research & IP System
 
 **Why the two differ.** In the second semester the team changed how it worked: it moved from Scrum sprints to a pull-based Kanban board in Jira, made Architecture Decision Records (ADRs) the authority for requirements and design, and replaced most of the planned technologies. Clause 1.2 lists every change with its date and source.
 
-**Cut-off.** Facts are as of **5 December 2026**: Jira and Git as read that day, and the validation form as read that day, its last response being from 4 December 2026. One later decision is included: the planned response to the validation, decided on 6 December 2026 (clause 7.2).
+**Cut-off.** Facts are as of **5 December 2026**: Jira and Git as read that day, and the validation form as read that day, its last response being from 4 December 2026. Two later facts are included: the planned response to the validation, decided on 6 December 2026 (clause 7.2), and the companion documents as merged on 6 December 2026 (Table 1.1-2).
 
 **Sources.** Every statement comes from a dated record: an ADR, a merged pull request, a commit, a Jira issue, the validation form, or the team's own account where no record exists. Where a fact comes only from a team member's account, the text says whose and when. Where nothing records something the template asks for, the clause says **"Not recorded"** and why.
 
@@ -204,12 +204,12 @@ What happened to version 1.0's assumptions and constraints:
 
 Table 1.1-2: Project deliverables
 
-| Deliverable | State on 5 December 2026 | Where |
+| Deliverable | State on 6 December 2026 | Where |
 | --- | --- | --- |
-| SRS | v1 (24 May 2026); v2, merged 28 November 2026 (PR #1039); v3, merged 5 December 2026 (PR #1054), being amended (IR-1366) | `docs/SRS.md`, `docs/SRS-v2.md`, `docs/SRS-v3.md` |
+| SRS | v1 (24 May 2026); v2, merged 28 November 2026 (PR #1039); v3, merged 5 December 2026 (PR #1054) and amended 6 December 2026 (PR #1056) | `docs/SRS.md`, `docs/SRS-v2.md`, `docs/SRS-v3.md` |
 | SDD | Same as the SRS | `docs/SDD.md`, `docs/SDD-v2.md`, `docs/SDD-v3.md` |
 | SPMP | v1.0, merged 5 December 2026 (PR #1044); this version | `docs/SPMP.md`, `docs/SPMP-v2.md` |
-| STD | 2.0, PR #1053 open (IR-1358); v3 in progress (IR-1367) | `docs/STD-v2.md` |
+| STD | 2.0, merged 6 December 2026 (PR #1053); v3, merged 6 December 2026 (PR #1057) | `docs/STD-v2.md`, `docs/STD-v3.md` |
 | Research Paper | Not tracked in this repository | – |
 | IRIS web application | On `main`; deployed to the demonstration server | GitHub `moisturicer/IRIS` |
 | Validation results | Validation form, 23 November to 4 December 2026 | Clause 7.2 |
