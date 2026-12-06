@@ -574,9 +574,13 @@ Risks were managed through ADRs, which record each decision's consequences and r
 
 ### 5.3.8 Project Closeout Plan
 
-<!-- CLOSEOUT: to be completed after the presentation and STD v3 -->
+Version 1.0 made closing the project depend on the acceptance criteria of clause 6.4 and on a TAM and SUS evaluation before handover. Neither was met: no acceptance was signed (clause 6.4), and TAM and SUS were not administered (clause 7.2). How the project closes instead:
 
-**Archiving.** The repository, Jira project and documents remain the project's archive. **Staff reassignment, post-mortem and final report: Not recorded yet.**
+- **Final deliverables.** SRS v3, SDD v3, STD v3 and this SPMP are delivered by merge to `main`. The MVP was presented on 1 December 2026 and validated (clause 7.2).
+- **Work after the validation.** FR-2.9 and FR-7.4 are specified and not started; implementation tickets will be written from SRS v3 and SDD v3 (clause 7.2). 26 of the form's respondents agreed to a short final evaluation later in the semester.
+- **Demonstration server.** Stopped since 15 November 2026 and started when needed (clause 5.3.3). No backup exists (clause 6.3).
+- **Archiving.** The repository, the Jira project and the documents remain the project's archive.
+- **Staff reassignment, a post-mortem and a final report with lessons learned: Not recorded.** The Research Paper is not tracked in this repository.
 
 ---
 
@@ -626,15 +630,13 @@ Table 6.2-1: Technologies, planned and used
 
 ## 6.4 Product Acceptance Plan
 
-<!-- PROVISIONAL: STD v3 totals as of 6 December 2026; final totals to come (IR-1367). -->
-
 Version 1.0 planned acceptance testing by RDCO and KTTO, with results recorded per requirement and signed. What happened instead: the system was tested by the team (STD 2.0 and STD v3, clause 7.2), validated by its users through the validation form, and presented to the SE2 professor on 1 December 2026. **No acceptance test was held with RDCO or the offices, and no acceptance was signed.**
 
 Table 6.4-1: Version 1.0's acceptance criteria and what happened
 
 | Criterion in version 1.0 | What happened |
 | --- | --- |
-| All P0 requirements *Verified* in the traceability matrix | Not every case is verified: STD v3 passes 182 of 211 test cases, fails none, and leaves 29 manual cases not executed (provisional) |
+| All P0 requirements *Verified* in the traceability matrix | Not every case is verified: STD v3 passes 182 of 211 test cases, fails none, and leaves 29 manual cases not executed |
 | NFR-S2, S3, S4 and S5 addressed | Not reported separately here; see STD v3 |
 | No open Critical or High item in the security risk register | The register was replaced by ADR-053's threat model on 31 August 2026 (clause 5.3.7) |
 | Role boundary tests pass | Not reported separately here; see STD v3 |
@@ -657,11 +659,9 @@ Table 6.4-1: Version 1.0's acceptance criteria and what happened
 
 ## 7.2 Verification and Validation Plan
 
-<!-- PROVISIONAL: STD v3 totals as of 6 December 2026; final totals to come (IR-1367). The validation results below are final. -->
-
 **Verification.** Testing is recorded in two Software Test Documents: STD 2.0, which tests SRS v2, and STD v3, which tests SRS v3. Each test case's result is Pass, Fail or Not executed.
 
-Table 7.2-1: Test results, STD 2.0 and STD v3 (STD v3 provisional, 6 December 2026)
+Table 7.2-1: Test results, STD 2.0 and STD v3
 
 | | STD 2.0 | STD v3 |
 | --- | ---: | ---: |
@@ -671,7 +671,7 @@ Table 7.2-1: Test results, STD 2.0 and STD v3 (STD v3 provisional, 6 December 20
 | Not executed | 29 | 29 (all manual) |
 | Test conditions | 431 | 452 (423 Pass, 0 Fail, 29 Not executed) |
 
-From STD 2.0 to STD v3, 12 cases were added, 10 changed and 2 retired. **STD v3's totals are provisional:** SRS v3 and SDD v3 are adding two requirements (clause 7.2, Planned response), which STD v3 will cover as Not executed, so its totals will change.
+From STD 2.0 to STD v3, 12 cases were added, 10 changed and 2 retired. STD v3 covers 43 functional requirements. Two of them, FR-2.9 and FR-7.4, are listed as specified and not built (STD v3 §2.2); they are the changes the team plans after the validation (Planned response, below).
 
 **Validation planned and done.**
 
@@ -823,8 +823,8 @@ Version 1.0's Annex A applies, including its numbering notes. Changes in this ve
 | 5.3.1 Requirements control | Partly | Met: ADRs and traceability; no change control board, justified |
 | 5.3.4 Quality control | Partly | Met: gates and CI |
 | 6.1 Process model | Met | Met, as carried out |
-| 6.4 Product acceptance | Partly | Partly: criteria compared with what happened; no signed acceptance (totals provisional) |
-| 7.2 Verification and validation | Partly | Met: test results (STD 2.0, STD v3, provisional) and validation reported |
+| 6.4 Product acceptance | Partly | Partly: criteria compared with what happened; no signed acceptance |
+| 7.2 Verification and validation | Partly | Met: test results (STD 2.0, STD v3) and validation reported |
 | 7.6 Problem resolution | Partly | Met |
 
 Version 2.0 is a separate document beside version 1.0, not a revision of its pages, because version 1.0 must keep the original plan. The standard's change history asks for the pages changed; for version 2.0 that is the whole document.
@@ -854,7 +854,7 @@ Each item version 1.0 marked "Not defined in the original plan", and its status 
 | 5.3.5 | Report formats; reporting outside the team | Partly: traceability files; meetings not recorded |
 | 5.3.6 | Some targets and frequencies; actual effort | Partly (Table 5.3-4); effort not recorded |
 | 5.3.7 | Contingency plans; communicating risk | Partly: ADR consequences and the threat model |
-| 5.3.8 | Reassignment, archiving, post-mortem, final report | Partly: the repository is the archive |
+| 5.3.8 | Reassignment, archiving, post-mortem, final report | Partly: the repository is the archive; closeout stated (clause 5.3.8); no post-mortem or final report |
 | 6.1 | Tailoring of a process model | Closed: Kanban, as carried out |
 | 6.3 | Facilities | Closed: no facilities beyond members' machines and the cloud server |
 | 6.4 | A signed agreement on acceptance | Still none (clause 6.4) |
