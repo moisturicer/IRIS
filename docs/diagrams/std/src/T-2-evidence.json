@@ -1,0 +1,15 @@
+{
+ "format": "portrait", "direction": "DOWN",
+ "title": "T-2  The commits the evidence comes from, against the pin",
+ "caption": "git diff --stat between each pair of commits (IR-1358). The trees of backend/, frontend/ and ai/ are identical at each of them.",
+ "elk": {"elk.layered.spacing.nodeNodeBetweenLayers": "40", "elk.spacing.nodeNode": "40"},
+ "nodes": [
+  {"id":"s","shape":"box","tag":"60b80162 = tree of c8e75efa","label":"Smoke run 45512020005: 562 passed","plain":true,"tone":"plain","wrap":190},
+  {"id":"p","shape":"box","tag":"2d8d4e4a, the pin","label":"CI run 45531494691: 7,981 backend and 3,809 frontend tests passed","plain":true,"tone":"core","wrap":220},
+  {"id":"j","shape":"box","tag":"f0bf529c","label":"Journeys run 45541836431, attempt 2: 60 passed, 2 skipped","plain":true,"tone":"plain","wrap":190}
+ ],
+ "edges": [
+  {"from":"s","to":"p","label":"9 files, all under docs/"},
+  {"from":"p","to":"j","label":"9 files, all under e2e/"}
+ ]
+}
