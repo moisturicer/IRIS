@@ -148,9 +148,11 @@ Project: I.R.I.S. – Intelligent Research & IP System
 - Table 5.3-3: CI checks
 - Table 5.3-4: Metrics, as collected
 - Table 6.2-1: Technologies, planned and used
-- Table 7.2-1: Validation planned and done
-- Table 7.2-2: Validation form, all respondents
-- Table 7.2-3: Validation form, role-specific items
+- Table 6.4-1: Version 1.0's acceptance criteria and what happened
+- Table 7.2-1: Test results, STD 2.0 and STD v3
+- Table 7.2-2: Validation planned and done
+- Table 7.2-3: Validation form, all respondents
+- Table 7.2-4: Validation form, role-specific items
 - Table 7.3-1: Documents produced
 
 ---
@@ -478,7 +480,7 @@ Table 5.2-5: AI credits by activity
 | Unused credit | 0.31 | 0.36 | 23 |
 | **Total paid** | **15.00** | **17.49** | **1,122** |
 
-Rows may not add to the totals exactly because of rounding. **Not included:** AWS charges for December 2026, not yet billed at the cut-off; and any other service, for which the team reported no spending. Who paid each amount is not recorded here.
+Rows may not add to the totals exactly because of rounding. **Not included:** AWS charges for December 2026, not yet billed at the cut-off; and any other service. No spending was reported for Voyage or Unstructured. Who paid each amount is not recorded here.
 
 ## 5.3 Control Plan
 
@@ -624,7 +626,22 @@ Table 6.2-1: Technologies, planned and used
 
 ## 6.4 Product Acceptance Plan
 
-<!-- PENDING STD v3 (IR-1367): acceptance against STD v3's totals; validation summary; no signed acceptance. -->
+<!-- PROVISIONAL: STD v3 totals as of 6 December 2026; final totals and FR ids to come (IR-1367, IR-1366). -->
+
+Version 1.0 planned acceptance testing by RDCO and KTTO, with results recorded per requirement and signed. What happened instead: the system was tested by the team (STD 2.0 and STD v3, clause 7.2), validated by its users through the validation form, and presented to the SE2 professor on 1 December 2026. **No acceptance test was held with RDCO or the offices, and no acceptance was signed.**
+
+Table 6.4-1: Version 1.0's acceptance criteria and what happened
+
+| Criterion in version 1.0 | What happened |
+| --- | --- |
+| All P0 requirements *Verified* in the traceability matrix | Not every case is verified: STD v3 passes 182 of 211 test cases, fails none, and leaves 29 manual cases not executed (provisional) |
+| NFR-S2, S3, S4 and S5 addressed | Not reported separately here; see STD v3 |
+| No open Critical or High item in the security risk register | The register was replaced by ADR-053's threat model on 31 August 2026 (clause 5.3.7) |
+| Role boundary tests pass | Not reported separately here; see STD v3 |
+| Designated CIT-U stakeholders sign off the acceptance test | Not done. Replaced by the validation form and the SE2 professor's oral feedback (clause 7.2) |
+| The runbook covers backup, restore and incident contact | Not met: no backup exists (IR-167 To Do, clause 6.3) |
+
+**Formal agreement: Not recorded.** No acceptance criteria were signed by the team and CIT-U.
 
 ---
 
@@ -640,11 +657,25 @@ Table 6.2-1: Technologies, planned and used
 
 ## 7.2 Verification and Validation Plan
 
-<!-- PENDING STD v3 (IR-1367): test totals from STD v3. The validation results below are final. -->
+<!-- PROVISIONAL: STD v3 totals as of 6 December 2026; final totals to come (IR-1367). The validation results below are final. -->
+
+**Verification.** Testing is recorded in two Software Test Documents: STD 2.0, which tests SRS v2, and STD v3, which tests SRS v3. Each test case's result is Pass, Fail or Not executed.
+
+Table 7.2-1: Test results, STD 2.0 and STD v3 (STD v3 provisional, 6 December 2026)
+
+| | STD 2.0 | STD v3 |
+| --- | ---: | ---: |
+| Test cases | 201 | 211 |
+| Pass | 168 | 182 |
+| Fail | 4 | 0 |
+| Not executed | 29 | 29 (all manual) |
+| Test conditions | 431 | 452 (423 Pass, 0 Fail, 29 Not executed) |
+
+From STD 2.0 to STD v3, 12 cases were added, 10 changed and 2 retired. **STD v3's totals are provisional:** SRS v3 and SDD v3 are adding two requirements (clause 7.2, Planned response), which STD v3 will cover as Not executed, so its totals will change.
 
 **Validation planned and done.**
 
-Table 7.2-1: Validation planned and done
+Table 7.2-2: Validation planned and done
 
 | Planned in the proposal | Done? |
 | --- | --- |
@@ -672,7 +703,7 @@ The oral responses carry no ratings, so the tables below count the 31 form respo
 
 Colleges: CCS 18, CEA 7, CMBA 3, CNAHS 1, not given 2. The respondents chose to take part; they are not a random sample, and most are students of one college.
 
-Table 7.2-2: Validation form, all respondents (n = 31; 1 to 5)
+Table 7.2-3: Validation form, all respondents (n = 31; 1 to 5)
 
 | Statement | Mean | Ratings 5 / 4 / 3 |
 | --- | :---: | :---: |
@@ -687,7 +718,7 @@ Table 7.2-2: Validation form, all respondents (n = 31; 1 to 5)
 
 No rating was below 3. The lowest mean is for knowing what to do next.
 
-Table 7.2-3: Validation form, role-specific items
+Table 7.2-4: Validation form, role-specific items
 
 | Role (n) | Statement | Result |
 | --- | --- | --- |
@@ -792,8 +823,8 @@ Version 1.0's Annex A applies, including its numbering notes. Changes in this ve
 | 5.3.1 Requirements control | Partly | Met: ADRs and traceability; no change control board, justified |
 | 5.3.4 Quality control | Partly | Met: gates and CI |
 | 6.1 Process model | Met | Met, as carried out |
-| 6.4 Product acceptance | Partly | Pending STD v3 |
-| 7.2 Verification and validation | Partly | Pending STD v3; validation reported |
+| 6.4 Product acceptance | Partly | Partly: criteria compared with what happened; no signed acceptance (totals provisional) |
+| 7.2 Verification and validation | Partly | Met: test results (STD 2.0, STD v3, provisional) and validation reported |
 | 7.6 Problem resolution | Partly | Met |
 
 Version 2.0 is a separate document beside version 1.0, not a revision of its pages, because version 1.0 must keep the original plan. The standard's change history asks for the pages changed; for version 2.0 that is the whole document.
@@ -826,7 +857,7 @@ Each item version 1.0 marked "Not defined in the original plan", and its status 
 | 5.3.8 | Reassignment, archiving, post-mortem, final report | Partly: the repository is the archive |
 | 6.1 | Tailoring of a process model | Closed: Kanban, as carried out |
 | 6.3 | Facilities | Closed: no facilities beyond members' machines and the cloud server |
-| 6.4 | A signed agreement on acceptance | Pending STD v3; no signed acceptance |
+| 6.4 | A signed agreement on acceptance | Still none (clause 6.4) |
 | 7 | Schedule, budget and resources per supporting process | Not recorded |
 | 7.1 | Notification of new baselines | Closed: merges to `main` and pull requests |
 | 7.2 | An independent verifier | Still none |
