@@ -184,6 +184,15 @@ FIGURES = {
         (S, "Apply filters; rank; paginate"),
         ("?", "Any results?", [("Reader", "Open a record's Paper View")], [("Reader", "See 'No results'")]),
     ]),
+    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
+    "A-2.9-adviser-requirements": {**fig("2.9", "3.2.2.9", "set my own required documents (proposed)", "", [
+        ("Adviser", "Open My Requirements & Templates"),
+        ("Adviser", "Add or edit a requirement: name, purpose, record types, Required or Optional"),
+        ("?", "Attach a Template?", [("Adviser", "Upload the template (at most 50 MB, scanned)")], []),
+        ("?", "Remove it?", [
+            ("?", "Any paper uploaded to it?", [(S, "Hide it; keep the files")], [(S, "Delete it")]),
+        ], [(S, "Save; audit; advisees' papers of those types show it at once")]),
+    ]), "caption": "SRS v3 §3.2.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted."},
     # ---------------------------------------------------------------- Module 3
     "A-3.1-adviser": fig("3.1", "3.2.3.1", "the Adviser's review", "apps/reviews/decisions.py, routing.py, ADR-032, ADR-047", [
         ("Adviser", "Open the record from To review"),
@@ -405,4 +414,12 @@ FIGURES = {
         ("?", "Which tab?", [("Person", "Profile, password, AI answer, data")], [("Person", "Help (/help redirects here)")],
          ("account", "help")),
     ]),
+    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
+    "A-7.4-appearance": {**fig("7.4", "3.2.7.4", "choose the appearance (proposed)", "", [
+        ("Person", "Open Settings, Appearance"),
+        ("Person", "Choose Light, Dark or Match my device"),
+        (S, "Save the choice on the account"),
+        ("Browser", "Apply it at once and remember it for the next page load"),
+        ("?", "Match my device?", [("Browser", "Follow the device; switch when the device switches")], []),
+    ]), "caption": "SRS v3 §3.2.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4."},
 }

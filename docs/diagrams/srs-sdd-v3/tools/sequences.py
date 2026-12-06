@@ -182,6 +182,19 @@ FIGURES = {
         ("m", "spa", "dj", "GET /records/<id>/"),
         ("r", "dj", "spa", "Paper View, or 404 if not visible"),
     ]),
+    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
+    "Q-2.9-adviser-requirements": {**fig("2.9", "3.2.9", "an Adviser's required document (proposed)", "",
+        [P("adv", "Adviser"), SPA("MyRequirementsPage"), DJ("adviser requirements"), DB, ("clam", "ClamAV", None, "ext"), P("a", "Author")], [
+        ("m", "adv", "spa", "add a requirement"),
+        ("m", "spa", "dj", "POST /documents/my-requirements/ (name, purpose, types, label)"),
+        ("m", "dj", "db", "UploadSlot per type, adviser = me; audit"),
+        ("m", "spa", "dj", "PUT /documents/my-requirements/<id>/template/"),
+        ("m", "dj", "clam", "scan the template"),
+        ("m", "dj", "db", "store the current Template; audit"),
+        ("m", "a", "dj", "GET a paper's slots"),
+        ("m", "dj", "db", "slots_for_record: RDCO's, then the named Adviser's (while they show)"),
+        ("r", "dj", "a", "both lists; the labels never block submitting"),
+    ]), "caption": "SDD v3 §3.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted."},
     # ---------------------------------------------------------------- Module 3
     "Q-3.1-adviser": fig("3.1", "3.3.1", "the Adviser accepts and sends to RDCO", "apps/reviews/routing.py accept_and_route, decisions.py",
         [P("adv", "Adviser"), DJ("RecordViewSet"), ("rt", "routing", None), DB, P("rdco", "RDCO")], [
@@ -414,4 +427,14 @@ FIGURES = {
         ("m", "dj", "db", "User.ai_consent; NoticeAnswer; audit"),
         ("r", "dj", "spa", "applies to papers from now on"),
     ]),
+    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
+    "Q-7.4-appearance": {**fig("7.4", "3.7.4", "choose the appearance (proposed)", "",
+        [P("p", "Person"), ("br", "Browser", "theme-init.js, before first paint"), SPA("SettingsPage"), DJ("AppearanceView"), DB], [
+        ("m", "p", "spa", "choose Dark"),
+        ("m", "spa", "br", "set class dark on <html>; remember it"),
+        ("m", "spa", "dj", "PATCH /users/me/appearance/ (dark)"),
+        ("m", "dj", "db", "User.appearance (a preference, not audited)"),
+        ("m", "spa", "dj", "GET /users/me/ after sign-in on another browser"),
+        ("r", "dj", "spa", "appearance: the account's choice wins"),
+    ]), "caption": "SDD v3 §3.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4."},
 }
