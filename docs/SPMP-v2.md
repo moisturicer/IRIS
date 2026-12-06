@@ -13,7 +13,7 @@ COLLEGE OF COMPUTER STUDIES
 | Software Project Management Plan | I.R.I.S. – Intelligent Research & IP System |
 | :--- | :--- |
 | **Document Version** | 2.0 (the plan as carried out) |
-| **Published Date** | <!-- PUBLISHED --> |
+| **Published Date** | 7 December 2026 |
 | **Issued by** | Group 7, team code 2526-sem2-cs342-07, College of Computer Studies, Cebu Institute of Technology – University |
 
 > **Version 2.0 records how the project was actually run, from March to December 2026, and the results of its validation. Version 1.0 (`docs/SPMP.md`) keeps the original plan of March-May 2026 unchanged.**
@@ -40,7 +40,7 @@ Project: I.R.I.S. – Intelligent Research & IP System
 | Version | Date of release | Pages changed | Nature of change | Previous versions |
 | :---: | :---: | :---: | ----- | :---: |
 | 1.0 | 1 December 2026 | All (first issue) | The original plan, compiled in November 2026 from the planning documents of March-May 2026 (IR-1357). File `docs/SPMP.md` | None |
-| 2.0 | <!-- PUBLISHED --> | All (new document) | The plan as carried out: process, roles, schedule, tools and controls as they really were, the results of the MVP validation, and the status of every item version 1.0 left undefined (IR-1368). File `docs/SPMP-v2.md` | 1.0, 1 December 2026 |
+| 2.0 | 7 December 2026 | All (new document) | The plan as carried out: process, roles, schedule, tools and controls as they really were, the results of the MVP validation, and the status of every item version 1.0 left undefined (IR-1368). File `docs/SPMP-v2.md` | 1.0, 1 December 2026 |
 
 ---
 
