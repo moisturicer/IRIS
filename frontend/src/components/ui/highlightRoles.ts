@@ -29,7 +29,7 @@
  * to. The icon beside it is maroon. No coloured stripe: a stripe on a list item
  * is decoration, and the fill already says where you are.
  */
-export const HERE = "bg-stone-200 font-semibold text-stone-900";
+export const HERE = "bg-selected font-semibold text-ink";
 
 /**
  * An option you chose, drawn with a border: a filter that is on, a chosen

@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useUIStore } from "@/store/ui.store";
 import { useAuth } from "@/hooks/useAuth";
 import { useRole } from "@/hooks/useRole";
 import { pathFor } from "@/lib/access";
 import { preloadScreen } from "@/router/lazyScreens";
-import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
+import { COLOUR_TRANSITION } from "@/components/ui/interaction";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { cn } from "@/lib/utils";
 
@@ -21,8 +22,14 @@ interface AccountMenuProps {
   onNavigate?: () => void;
 }
 
+const appearances = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+] as const;
+
 const ITEM =
-  `flex min-h-11 md:min-h-0 touch:min-h-11 w-full items-center gap-3 rounded-control px-3 py-2 text-left text-sm text-stone-700 hover:bg-stone-100 hover:text-stone-900 ${COLOUR_TRANSITION} ${FOCUS_RING}`;
+  `flex min-h-11 md:min-h-0 touch:min-h-11 w-full items-center gap-3 rounded-control px-3 py-2 text-left text-sm text-ink hover:bg-selected/60 hover:text-ink ${COLOUR_TRANSITION}`;
 
 /**
  * The account menu in the sidebar's user block (IR-413, spec §4.2).
@@ -46,6 +53,8 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
+  const preference = useUIStore((state) => state.themePreference);
+  const setPreference = useUIStore((state) => state.setThemePreference);
 
   useEffect(() => {
     if (!open) return;
@@ -84,7 +93,9 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         triggerRef.current?.focus();
       }}
       onBlur={(e) => {
-        if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+        // A press on radio label text can blur to null before focusing its input.
+        // Outside pointer presses are already handled by the document listener.
+        if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
       {/* The rail's tooltip (IR-1086), on hover and focus; not while the menu is
@@ -100,25 +111,24 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         // it always begins with what a speech-input user sees (WCAG 2.5.3).
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex w-full items-center gap-3 rounded-control p-2 text-left hover:bg-stone-100",
-          open && "bg-stone-100",
+          "flex w-full items-center gap-3 rounded-control p-2 text-left hover:bg-selected/60",
+          open && "bg-selected/60",
           collapsed && "md:justify-center md:p-1",
           COLOUR_TRANSITION,
-          FOCUS_RING,
         )}
       >
         <span
           aria-hidden
-          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand text-2xs font-semibold text-white"
+          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-action text-2xs font-semibold text-action-ink"
         >
           {initials}
         </span>
         <span className={cn("min-w-0 flex-1", collapsed && "md:sr-only")}>
-          <span className="block break-words text-xs font-semibold text-stone-900">{fullName}</span>
+          <span className="block break-words text-xs font-semibold text-ink">{fullName}</span>
           {subtitle && (
             <>
               <span className="sr-only">,</span>{" "}
-              <span className="block break-words text-2xs text-stone-500">{subtitle}</span>
+              <span className="block break-words text-2xs text-ink-quiet">{subtitle}</span>
             </>
           )}
         </span>
@@ -128,7 +138,7 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         <i
           aria-hidden
           className={cn(
-            "fas fa-chevron-up text-3xs text-stone-400 transition-transform duration-150 motion-reduce:transition-none",
+            "fas fa-chevron-up text-3xs text-ink-quiet transition-transform duration-150 motion-reduce:transition-none",
             !open && "rotate-180",
             collapsed && "md:hidden",
           )}
@@ -140,34 +150,52 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         <div
           id={menuId}
           className={cn(
-            "absolute bottom-full left-0 right-0 z-50 mb-2 rounded-control border border-stone-200 bg-overlay p-1.5 shadow-card-md animate-fade-in motion-reduce:animate-none",
-            collapsed && "md:bottom-0 md:left-full md:right-auto md:mb-0 md:ml-3 md:w-60",
+            "absolute max-h-[calc(100dvh-5rem)] overflow-y-auto bottom-full left-0 right-0 z-50 mb-2 rounded-control border border-divider bg-overlay p-1.5 shadow-card-md animate-fade-in motion-reduce:animate-none",
+            collapsed && "md:max-h-[calc(100dvh-2rem)] md:bottom-0 md:left-full md:right-auto md:mb-0 md:ml-3 md:w-60",
           )}
         >
-          <div className="border-b border-stone-100 px-3 pb-2 pt-1.5">
-            <p className="break-words text-xs font-semibold text-stone-900">{fullName}</p>
+          <div className="border-b border-divider px-3 pb-2 pt-1.5">
+            <p className="break-words text-xs font-semibold text-ink">{fullName}</p>
             {user?.email && (
-              <p className="truncate text-2xs text-stone-500" title={user.email}>
+              <p className="truncate text-2xs text-ink-quiet" title={user.email}>
                 {user.email}
               </p>
             )}
           </div>
+          <fieldset className="mx-2 mt-2 border-b border-divider pb-2">
+            <legend className="text-xs font-semibold text-ink">Appearance</legend>
+            <div className="flex">
+              {appearances.map(({ value, label }) => (
+                <label key={value} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-control text-xs text-ink hover:bg-selected/60">
+                  <input
+                    type="radio"
+                    name={menuId}
+                    value={value}
+                    checked={preference === value}
+                    onChange={() => setPreference(value)}
+                    className="accent-accent"
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <ul role="list" className="pt-1.5">
             <li>
               <Link to={pathFor("profile")} onClick={choose} {...prefetch(pathFor("profile"))} className={ITEM}>
-                <i aria-hidden className="fas fa-user w-4 text-center text-stone-500" />
+                <i aria-hidden className="fas fa-user w-4 text-center text-ink-quiet" />
                 Profile
               </Link>
             </li>
             <li>
               <Link to={pathFor("settings")} onClick={choose} {...prefetch(pathFor("settings"))} className={ITEM}>
-                <i aria-hidden className="fas fa-gear w-4 text-center text-stone-500" />
+                <i aria-hidden className="fas fa-gear w-4 text-center text-ink-quiet" />
                 Settings
               </Link>
             </li>
-            <li className="mt-1.5 border-t border-stone-100 pt-1.5">
+            <li className="mt-1.5 border-t border-divider pt-1.5">
               <button type="button" onClick={handleSignOut} className={ITEM}>
-                <i aria-hidden className="fas fa-arrow-right-from-bracket w-4 text-center text-stone-500" />
+                <i aria-hidden className="fas fa-arrow-right-from-bracket w-4 text-center text-ink-quiet" />
                 Sign out
               </button>
             </li>
