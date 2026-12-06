@@ -1,0 +1,65 @@
+{
+ "format": "portrait",
+ "direction": "DOWN",
+ "title": "T-2  The commits the evidence comes from, against the pin",
+ "caption": "Trees compared with git rev-parse <commit>^{tree} and git diff --stat (IR-1367). Every result was produced on the pin's product code; L-11 differs from the pin only in two journey scripts and docs/.",
+ "elk": {
+  "elk.layered.spacing.nodeNodeBetweenLayers": "40",
+  "elk.spacing.nodeNode": "40"
+ },
+ "nodes": [
+  {
+   "id": "s",
+   "shape": "box",
+   "tag": "f360b798, test merge of #1051",
+   "label": "Smoke run 46617445552: 599 passed",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 190
+  },
+  {
+   "id": "p",
+   "shape": "box",
+   "tag": "93bf89f4, the pin",
+   "label": "CI run 46623136367: 8,016 backend and 3,913 frontend tests passed. Journeys run 47531501695 (L-07): 49 passed, 2 failed on out-of-date scripts",
+   "plain": true,
+   "tone": "core",
+   "wrap": 230
+  },
+  {
+   "id": "m",
+   "shape": "box",
+   "tag": "32bde477, main on 5 December",
+   "label": "Started the journeys run, which checked out the pin",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 190
+  },
+  {
+   "id": "f",
+   "shape": "box",
+   "tag": "25ff944d, pull request #1055",
+   "label": "Journeys run 47538070753 (L-11): 60 passed, 2 skipped by design, 0 failed",
+   "plain": true,
+   "tone": "core",
+   "wrap": 190
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "p",
+   "label": "identical tree"
+  },
+  {
+   "from": "p",
+   "to": "m",
+   "label": "only docs/ differs (#1044, #1054)"
+  },
+  {
+   "from": "p",
+   "to": "f",
+   "label": "two journey scripts corrected; product code unchanged"
+  }
+ ]
+}
