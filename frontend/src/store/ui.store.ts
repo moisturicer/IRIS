@@ -1,5 +1,16 @@
 import { create } from "zustand";
 
+export type ThemePreference = "light" | "dark" | "system";
+
+declare global {
+  interface Window {
+    irisTheme: {
+      readonly preference: ThemePreference;
+      setPreference(value: ThemePreference): void;
+    };
+  }
+}
+
 export interface Toast {
   id:      string;
   type:    "success" | "error" | "info";
@@ -41,6 +52,8 @@ function writeCollapsed(collapsed: boolean): void {
 }
 
 interface UIState {
+  themePreference: ThemePreference;
+  setThemePreference: (value: ThemePreference) => void;
   /** Mobile sidebar drawer open (desktop sidebar always visible via CSS). */
   sidebarOpen: boolean;
   /** Desktop rail collapsed to icons only. Ignored by the mobile drawer. */
@@ -68,6 +81,11 @@ interface UIState {
 export const selectSidebarCollapsed = (s: UIState) => s.readingRail ?? s.sidebarCollapsed;
 
 export const useUIStore = create<UIState>((set) => ({
+  themePreference: window.irisTheme?.preference ?? "light",
+  setThemePreference: (value) => {
+    window.irisTheme.setPreference(value);
+    set({ themePreference: value });
+  },
   sidebarOpen: false,
   sidebarCollapsed: readCollapsed(),
   readingRail: null,
