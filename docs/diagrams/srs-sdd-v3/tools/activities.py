@@ -192,7 +192,7 @@ FIGURES = {
         ("?", "Remove it?", [
             ("?", "Any paper uploaded to it?", [(S, "Hide it; keep the files")], [(S, "Delete it")]),
         ], [(S, "Save; audit; advisees' papers of those types show it at once")]),
-    ]), "caption": "SRS v3 §3.2.2.9. Proposed, not built (IR-1366): the ADR-063 amendment of 2026-12-06, proposed."},
+    ]), "caption": "SRS v3 §3.2.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted."},
     # ---------------------------------------------------------------- Module 3
     "A-3.1-adviser": fig("3.1", "3.2.3.1", "the Adviser's review", "apps/reviews/decisions.py, routing.py, ADR-032, ADR-047", [
         ("Adviser", "Open the record from To review"),

@@ -163,7 +163,7 @@ FIGURES = {
         deps=[("UC1", "UC2", "extend"), ("UC4", "UC5", "extend")]),
     # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
     "U-2.9-adviser-requirements": {**fig("2.9", "3.2.2.9", "Advisers' required documents (proposed)", ""),
-        "caption": "SRS v3 §3.2.2.9. Proposed, not built (IR-1366): the ADR-063 amendment of 2026-12-06, proposed.",
+        "caption": "SRS v3 §3.2.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted.",
         "system": "Advisers' required documents (proposed)",
         "left": [("Adviser", "Adviser"), ("Author", "Author")],
         "cases": [("UC1", "Add, edit, reorder or remove my requirement"), ("UC2", "Choose its record types"),

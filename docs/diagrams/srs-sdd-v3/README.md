@@ -13,7 +13,7 @@ The figures for `docs/SRS-v3.md` and `docs/SDD-v3.md`, which keep v1's structure
 | `screens/S-*` | Screens of a **local build** (45) | `tools/screenshots.mjs` |
 | `../srs-sdd-v2/v1-kept/` | The 11 v1 figures still accurate, unchanged; v3 links to v2's copies | copied from v1's embedded images |
 
-Six diagrams are of requirements specified from the MVP validation and **not built**: `U-2.9`, `A-2.9`, `Q-2.9` (Advisers' required documents, under a proposed ADR-063 amendment) and `U-7.4`, `A-7.4`, `Q-7.4` (dark mode). Their titles say *proposed* and their captions say *Proposed, not built*; they are drawn from the specification, not from code.
+Six diagrams are of requirements specified from the MVP validation and **not built**: `U-2.9`, `A-2.9`, `Q-2.9` (Advisers' required documents, under the ADR-063 amendment accepted on 2026-12-06) and `U-7.4`, `A-7.4`, `Q-7.4` (dark mode). Their titles say *proposed* and their captions say *Proposed, not built*; they are drawn from the specification, not from code.
 
 Every diagram is drawn by the Section D renderer, so the typeface, sizes and colours match Section D. Activity diagrams name who does each action on its first line, the UML alternative to v1's swimlane columns.
 

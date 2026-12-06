@@ -20,7 +20,7 @@ COLLEGE OF COMPUTER STUDIES
 | November 2026 | **v2: rewritten to the built MVP; see SRS v2 Appendix A: v1 → v2 mapping.** Re-shaped into the seven SRS v2 modules. Architecture, technology stack, data model and every sequence are redrawn from the code. Designs for removed features (Auth PIN, file storage, KPI dashboard, `RAGConfiguration`) are dropped. | Pending review (IR-1275) |
 | November 24, 2026 | Re-pinned from `a46d7fc4` to `c01f0ef1`, after IR-1322. Review workflow components, sequences and schema updated for *Request changes* and held uploads (ADR-022 Amendment 8); `ai-migrate` added to the services; screens retaken from a local build. | Pending review (IR-1275) |
 | November 25, 2026 | Re-pinned from `c01f0ef1` to `2d8d4e4a`, after IR-1325. Document requests are drafts that *Finish review* sends (`send_drafts`, `documents.0030`); `RequestChangesFields` removed; notes and highlights on published papers only (IR-1326, `library.0009`); reading history as a pop-up (IR-1331). Each feature gains a seventh part, Tests. | Pending review (IR-1275) |
-| December 2026 | **v3: the design as built at `93bf89f4`; see SRS v3.** IP release moves to ITSO (`records.0045`); document requests lose accept and reject and gain `UploadSeen` (`documents.0031`); the review workspace's *Start review* cover, *Finish review* footer, *Add a colleague* link and `useViewLocation`; `useFocusRefresh` and the queue hints; student tours (`accounts.0025`, `0026`); the frontend shell's page frame, sidebar groups and close X. §3 gives the test runs at the pin, and Annex A maps IEEE 1016. Proposes, not built, the designs of the two requirements the MVP validation called for: §3.2.9, Advisers' required documents (under a proposed ADR-063 amendment), and §3.7.4, dark mode. Diagrams redrawn at the pin and screens retaken from a local build. | |
+| December 2026 | **v3: the design as built at `93bf89f4`; see SRS v3.** IP release moves to ITSO (`records.0045`); document requests lose accept and reject and gain `UploadSeen` (`documents.0031`); the review workspace's *Start review* cover, *Finish review* footer, *Add a colleague* link and `useViewLocation`; `useFocusRefresh` and the queue hints; student tours (`accounts.0025`, `0026`); the frontend shell's page frame, sidebar groups and close X. §3 gives the test runs at the pin, and Annex A maps IEEE 1016. Proposes, not built, the designs of the two requirements the MVP validation called for: §3.2.9, Advisers' required documents (under an ADR-063 amendment accepted on 2026-12-06), and §3.7.4, dark mode. Diagrams redrawn at the pin and screens retaken from a local build. | |
 
 **Preface**
 
@@ -1105,7 +1105,7 @@ Requirement status **PARTIAL** (IR-902; IR-697, IR-1082 and IR-1187 IMPLEMENTED)
 
 #### 3.2.9 Advisers' Required Documents (FR-2.9)
 
-**Proposed design, not built.** It follows the [ADR-063](adr/063-rdco-sets-requirements-and-templates.md) amendment of 2026-12-06, which is **proposed**; nothing here exists at `93bf89f4`. Component names marked *(new)* do not exist yet. An Adviser's requirement reuses RDCO's upload slot, so a paper's documents keep one mechanism.
+**Proposed design, not built.** It follows the [ADR-063](adr/063-rdco-sets-requirements-and-templates.md) amendment of 2026-12-06 (**Accepted, 2026-12-06, Ashlee Sean**); nothing here exists at `93bf89f4`. Component names marked *(new)* do not exist yet. An Adviser's requirement reuses RDCO's upload slot, so a paper's documents keep one mechanism.
 
 1. User Interface Design
 

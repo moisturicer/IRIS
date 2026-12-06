@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-2.9  Sequence: an Adviser's required document (proposed)",
- "caption": "SDD v3 §3.2.9. Proposed, not built (IR-1366): the ADR-063 amendment of 2026-12-06, proposed.",
+ "caption": "SDD v3 §3.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted.",
  "participants": [
   {
    "id": "adv",

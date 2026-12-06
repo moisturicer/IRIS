@@ -194,7 +194,7 @@ FIGURES = {
         ("m", "a", "dj", "GET a paper's slots"),
         ("m", "dj", "db", "slots_for_record: RDCO's, then the named Adviser's (while they show)"),
         ("r", "dj", "a", "both lists; the labels never block submitting"),
-    ]), "caption": "SDD v3 §3.2.9. Proposed, not built (IR-1366): the ADR-063 amendment of 2026-12-06, proposed."},
+    ]), "caption": "SDD v3 §3.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted."},
     # ---------------------------------------------------------------- Module 3
     "Q-3.1-adviser": fig("3.1", "3.3.1", "the Adviser accepts and sends to RDCO", "apps/reviews/routing.py accept_and_route, decisions.py",
         [P("adv", "Adviser"), DJ("RecordViewSet"), ("rt", "routing", None), DB, P("rdco", "RDCO")], [

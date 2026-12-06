@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-2.9  Use cases: Advisers' required documents (proposed) (FR-2.9)",
- "caption": "SRS v3 §3.2.2.9. Proposed, not built (IR-1366): the ADR-063 amendment of 2026-12-06, proposed.",
+ "caption": "SRS v3 §3.2.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted.",
  "system": "Advisers' required documents (proposed)",
  "left": [
   {
