@@ -1,5 +1,5 @@
 // Loaded synchronously in the head, before stylesheets or the React bundle.
-// nginx caches JS immutably: version this URL when changing its contract.
+// nginx caches JS immutably: version this URL whenever its contents change.
 (() => {
   const key = "iris_theme_preference";
   const root = document.documentElement;
