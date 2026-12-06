@@ -626,7 +626,7 @@ Table 6.2-1: Technologies, planned and used
 
 ## 6.4 Product Acceptance Plan
 
-<!-- PROVISIONAL: STD v3 totals as of 6 December 2026; final totals and FR ids to come (IR-1367, IR-1366). -->
+<!-- PROVISIONAL: STD v3 totals as of 6 December 2026; final totals to come (IR-1367). -->
 
 Version 1.0 planned acceptance testing by RDCO and KTTO, with results recorded per requirement and signed. What happened instead: the system was tested by the team (STD 2.0 and STD v3, clause 7.2), validated by its users through the validation form, and presented to the SE2 professor on 1 December 2026. **No acceptance test was held with RDCO or the offices, and no acceptance was signed.**
 
@@ -742,12 +742,12 @@ Table 7.2-4: Validation form, role-specific items
 
 **Feedback from the SE2 professor (as RDCO and as an Adviser), oral, 1 December 2026.** At the presentation of the current version he advised that Advisers should be able to set their own required documents, each with its own template and purpose, separate from RDCO's list: for example, an SRS and SDD for students doing software-engineering research. **This is oral feedback; no written answer has been received.** IRIS lets RDCO set each record type's requirements and lets Advisers share Proposal templates (ADR-063), and any reviewer can ask for documents during a review (ADR-022), but an Adviser cannot keep a standing list of required documents. The team plans to implement it (below).
 
-**Planned response.** The team plans to implement two changes the validation called for, both specified in SRS v3 and SDD v3 (the team's decision, 6 December 2026): <!-- FR ids from IR-1366 -->
+**Planned response.** The team plans to implement two changes the validation called for, both specified in SRS v3 and SDD v3 (the team's decision, 6 December 2026):
 
-- **Advisers' own required documents**, each with its own template and purpose: the SE2 professor's advice. It amends ADR-063; the amendment is proposed.
-- **Dark mode**, asked for by 6 students.
+- **Advisers' own required documents** (FR-2.9, SRS v3 §3.2.2.9), each with its own template and purpose: the SE2 professor's advice. It amends ADR-063; the amendment is proposed and awaits acceptance.
+- **Dark mode** (FR-7.4, SRS v3 §3.2.7.4), asked for by 6 students.
 
-The other requests in the open answers are not planned. Neither change is built in the version that was validated. Implementation tickets will be written from SRS v3 and SDD v3; none exists at the cut-off.
+Both requirements are NOT STARTED. The other requests in the open answers are not planned. Neither change is built in the version that was validated. Implementation tickets will be written from SRS v3 and SDD v3; none exists at the cut-off.
 
 **Next step.** 26 of the 31 form respondents agreed to a short final evaluation later in the semester.
 
