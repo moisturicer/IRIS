@@ -50,7 +50,7 @@ Project: I.R.I.S. – Intelligent Research & IP System
 
 **Why the two differ.** In the second semester the team changed how it worked: it moved from Scrum sprints to a pull-based Kanban board in Jira, made Architecture Decision Records (ADRs) the authority for requirements and design, and replaced most of the planned technologies. Clause 1.2 lists every change with its date and source.
 
-**Cut-off.** Facts are as of **5 December 2026**: Jira and Git as read that day, and the validation form as read that day, its last response being from 4 December 2026.
+**Cut-off.** Facts are as of **5 December 2026**: Jira and Git as read that day, and the validation form as read that day, its last response being from 4 December 2026. One later decision is included: the planned response to the validation, decided on 6 December 2026 (clause 7.2).
 
 **Sources.** Every statement comes from a dated record: an ADR, a merged pull request, a commit, a Jira issue, the validation form, or the team's own account where no record exists. Where a fact comes only from a team member's account, the text says whose and when. Where nothing records something the template asks for, the clause says **"Not recorded"** and why.
 
@@ -204,10 +204,10 @@ Table 1.1-2: Project deliverables
 
 | Deliverable | State on 5 December 2026 | Where |
 | --- | --- | --- |
-| SRS | v1 (24 May 2026); v2, merged 28 November 2026 (PR #1039); v3 in progress (IR-1366) | `docs/SRS.md`, `docs/SRS-v2.md` |
-| SDD | Same as the SRS | `docs/SDD.md`, `docs/SDD-v2.md` |
+| SRS | v1 (24 May 2026); v2, merged 28 November 2026 (PR #1039); v3, merged 5 December 2026 (PR #1054), being amended (IR-1366) | `docs/SRS.md`, `docs/SRS-v2.md`, `docs/SRS-v3.md` |
+| SDD | Same as the SRS | `docs/SDD.md`, `docs/SDD-v2.md`, `docs/SDD-v3.md` |
 | SPMP | v1.0, merged 5 December 2026 (PR #1044); this version | `docs/SPMP.md`, `docs/SPMP-v2.md` |
-| STD | v1.0 (IR-1358); v3 in progress (IR-1367) | `docs/` |
+| STD | 2.0, PR #1053 open (IR-1358); v3 in progress (IR-1367) | `docs/STD-v2.md` |
 | Research Paper | Not tracked in this repository | – |
 | IRIS web application | On `main`; deployed to the demonstration server | GitHub `moisturicer/IRIS` |
 | Validation results | Validation form, 23 November to 4 December 2026 | Clause 7.2 |
@@ -711,7 +711,12 @@ Table 7.2-3: Validation form, role-specific items
 
 **Feedback from the SE2 professor (as RDCO and as an Adviser), oral, 1 December 2026.** At the presentation of the current version he advised that Advisers should be able to set their own required documents, each with its own template and purpose, separate from RDCO's list: for example, an SRS and SDD for students doing software-engineering research. **This is oral feedback; no written answer has been received.** IRIS lets RDCO set each record type's requirements and lets Advisers share Proposal templates (ADR-063), and any reviewer can ask for documents during a review (ADR-022), but an Adviser cannot keep a standing list of required documents. The team plans to implement it (below).
 
-**Planned response.** The team plans to implement the feedback the validation received: the SE2 professor's advice and the requests in the open answers (the team's decision, 5 December 2026). None of it is built in the version that was validated, and no Jira issue for it exists at the cut-off. SRS v3 lists these requests in its Appendix C.
+**Planned response.** The team plans to implement two changes the validation called for, both specified in SRS v3 and SDD v3 (the team's decision, 6 December 2026): <!-- FR ids from IR-1366 -->
+
+- **Advisers' own required documents**, each with its own template and purpose: the SE2 professor's advice. It amends ADR-063; the amendment is proposed.
+- **Dark mode**, asked for by 6 students.
+
+The other requests in the open answers are not planned. Neither change is built in the version that was validated. Implementation tickets will be written from SRS v3 and SDD v3; none exists at the cut-off.
 
 **Next step.** 26 of the 31 form respondents agreed to a short final evaluation later in the semester.
 
