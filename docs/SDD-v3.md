@@ -20,7 +20,7 @@ COLLEGE OF COMPUTER STUDIES
 | November 2026 | **v2: rewritten to the built MVP; see SRS v2 Appendix A: v1 → v2 mapping.** Re-shaped into the seven SRS v2 modules. Architecture, technology stack, data model and every sequence are redrawn from the code. Designs for removed features (Auth PIN, file storage, KPI dashboard, `RAGConfiguration`) are dropped. | Pending review (IR-1275) |
 | November 24, 2026 | Re-pinned from `a46d7fc4` to `c01f0ef1`, after IR-1322. Review workflow components, sequences and schema updated for *Request changes* and held uploads (ADR-022 Amendment 8); `ai-migrate` added to the services; screens retaken from a local build. | Pending review (IR-1275) |
 | November 25, 2026 | Re-pinned from `c01f0ef1` to `2d8d4e4a`, after IR-1325. Document requests are drafts that *Finish review* sends (`send_drafts`, `documents.0030`); `RequestChangesFields` removed; notes and highlights on published papers only (IR-1326, `library.0009`); reading history as a pop-up (IR-1331). Each feature gains a seventh part, Tests. | Pending review (IR-1275) |
-| December 2026 | **v3: the design as built at `93bf89f4`; see SRS v3.** IP release moves to ITSO (`records.0045`); document requests lose accept and reject and gain `UploadSeen` (`documents.0031`); the review workspace's *Start review* cover, *Finish review* footer, *Add a colleague* link and `useViewLocation`; `useFocusRefresh` and the queue hints; student tours (`accounts.0025`, `0026`); the frontend shell's page frame, sidebar groups and close X. §3 gives the test runs at the pin, and Annex A maps IEEE 1016. Diagrams redrawn at the pin and screens retaken from a local build. | |
+| December 2026 | **v3: the design as built at `93bf89f4`; see SRS v3.** IP release moves to ITSO (`records.0045`); document requests lose accept and reject and gain `UploadSeen` (`documents.0031`); the review workspace's *Start review* cover, *Finish review* footer, *Add a colleague* link and `useViewLocation`; `useFocusRefresh` and the queue hints; student tours (`accounts.0025`, `0026`); the frontend shell's page frame, sidebar groups and close X. §3 gives the test runs at the pin, and Annex A maps IEEE 1016. Proposes, not built, the designs of the two requirements the MVP validation called for: §3.2.9, Advisers' required documents (under a proposed ADR-063 amendment), and §3.7.4, dark mode. Diagrams redrawn at the pin and screens retaken from a local build. | |
 
 **Preface**
 
@@ -56,6 +56,7 @@ This Software Design Description (SDD) describes how IRIS is built: its services
       - 3.2.6 Delete Requests (FR-2.6)
       - 3.2.7 Bulk Import from Excel (FR-2.7)
       - 3.2.8 Discover: Browse and Search (FR-2.8)
+      - 3.2.9 Advisers' Required Documents (FR-2.9, proposed)
     - Module 3: Review Workflow (Thesis Core)
       - 3.3.1 Adviser-First Review (FR-3.1)
       - 3.3.2 RDCO Routes and Decides at Any Time (FR-3.2)
@@ -87,6 +88,7 @@ This Software Design Description (SDD) describes how IRIS is built: its services
       - 3.7.1 Audit Log (FR-7.1)
       - 3.7.2 System Admin and RDCO Consoles (FR-7.2)
       - 3.7.3 Settings and Help (FR-7.3)
+      - 3.7.4 Appearance: Dark Mode (FR-7.4, proposed)
 - Annex A: Conformance to IEEE Std 1016-2009
 
 ---
@@ -109,7 +111,7 @@ The design covers the MVP as built, in the seven modules of SRS v3:
 * **Module 6:** Reader Library and Discovery
 * **Module 7:** Audit and Administration
 
-Work planned beyond the MVP (SRS v3 §3.4) has no design here.
+Work planned beyond the MVP (SRS v3 §3.4) has no design here. The two requirements the MVP validation called for, **FR-2.9** (Advisers' required documents, §3.2.9) and **FR-7.4** (dark mode, §3.7.4), have a **proposed design** here. Both are NOT STARTED: nothing in those two sections exists at `93bf89f4`.
 
 ## 1.3 Definitions and Acronyms
 
@@ -255,6 +257,8 @@ Each feature follows v1's six parts: user interface design, frontend components,
   Neither has a ticket yet. So the review workflow's end-to-end journey (parallel offices and clearance-aware resubmission) has no passing run on this build; its backend tests passed in CI.
 
 A test listed here shows where a requirement is checked. It is not a claim that the requirement is VERIFIED: that is the status the matrix records. Paths are relative to the repository root. Screens are from a production build of this repository on a local machine with `seed_demo` data (local build, not the live site).
+
+Sections 3.2.9 and 3.7.4 are proposed designs of requirements that are NOT STARTED; they have no screens and no tests.
 
 ### Module 1: Accounts and Access
 
@@ -1099,12 +1103,65 @@ Requirement status **PARTIAL** (IR-902; IR-697, IR-1082 and IR-1187 IMPLEMENTED)
 | `e2e/specs/07-discover.spec.ts` | End-to-end journey (Playwright) | [IR-1188](testing/traceability/IR-1188.md) |
 | `e2e/specs/07-discover.spec.ts`: "search finds published papers by what they say, and never an unpublished one"; "filters narrow the results, the address holds them, and Clear filters undoes them"; "the manuscript opens at ?page=N and lands on that page" | End-to-end journey (Playwright) | [IR-631 core journeys](testing/CORE_JOURNEYS.md) |
 
+#### 3.2.9 Advisers' Required Documents (FR-2.9)
+
+**Proposed design, not built.** It follows the [ADR-063](adr/063-rdco-sets-requirements-and-templates.md) amendment of 2026-12-06, which is **proposed**; nothing here exists at `93bf89f4`. Component names marked *(new)* do not exist yet. An Adviser's requirement reuses RDCO's upload slot, so a paper's documents keep one mechanism.
+
+1. User Interface Design
+
+No screen exists yet. The design reuses screens that do:
+- **My Templates** (`/my-templates`) becomes **My Requirements & Templates**, with two sections: *My requirements*, one tab per record type, laid out like Setup's Requirements & Templates (Figures 33 and 34), and *Proposal templates*, unchanged.
+- **Publish, the Documents tab and Paper View** list the paper's RDCO requirements, then a group headed with the Adviser's name and their requirements, in the same compact rows (ADR-063 decision 6).
+- **Guidelines** shows each Adviser's requirements beside their Templates, with the existing search by Adviser (Figure 35).
+
+2. ##### Frontend Components
+
+| Component Name | Description & Purpose | Component Format |
+| :---: | ----- | ----- |
+| **MyTemplatesPage** frontend/src/features/myTemplates/ (renamed *My Requirements & Templates*) | Gains a *My requirements* section: add, edit, reorder and remove requirements per record type, each with a Template. Reuses Setup's requirement editor. | React page component (changed) |
+| **Requirement rows in Publish, Documents and Paper View** | A second group, headed with the Adviser's name, after RDCO's requirements. No new upload path: the rows upload into the slot as RDCO's do. | React components (changed) |
+| **GuidelinesPage** frontend/src/features/guidelines/GuidelinesPage.tsx | Lists each Adviser's requirements beside their Templates. | React page component (changed) |
+
+3. ##### Backend Components
+
+| Component Name | Description & Purpose | Component Format |
+| :---: | ----- | ----- |
+| **UploadSlot.adviser** backend/apps/documents/models.py | *(new field)* Nullable owner. Empty on RDCO's requirements and on ad-hoc slots. One reversible migration. | Django model field |
+| **adviser_requirements** backend/apps/documents/adviser_requirements.py | *(new)* The Adviser's own add, edit, reorder, remove and Template, with the same validation and malware scan as `setup.py`; hides a used requirement instead of deleting it (ADR-063 decision 5); writes the audit events. | Service module |
+| **slots_for_record** backend/apps/documents/setup.py | *(changed)* Adds the named Adviser's listed slots for the paper's type, while that Adviser shows (`open_profiles`), after RDCO's, plus any hidden or former Adviser's slot the paper has a file in. | Function |
+| **requirements_for_type** backend/apps/documents/setup.py | *(changed)* RDCO's list excludes slots that have an `adviser`, so Setup never shows an Adviser's requirement. | Function |
+| **Access matrix** backend/apps/tests/access/table.py | *(changed)* Each new route is the Adviser's own; another Adviser, an author and RDCO are refused. | Test table |
+
+**API (proposed):** `GET|POST /api/v1/documents/my-requirements/` · `PATCH|DELETE /api/v1/documents/my-requirements/<id>/` · `PUT|DELETE /api/v1/documents/my-requirements/<id>/template/` · `POST /api/v1/documents/my-requirements/reorder/`. A paper's slots and Guidelines keep their routes and gain the Adviser's group.
+
+4. Class Diagram
+
+See Figure 36 (Classes: requirements and templates). The proposed change adds one association: `UploadSlot.adviser → User`, zero or one, for an Adviser's requirement.
+
+5. Sequence Diagrams
+
+![Figure 61](diagrams/srs-sdd-v3/png/Q-2.9-adviser-requirements.png)
+*Figure 61: Sequence Diagram for an Adviser's required document (proposed)*
+
+6. Schema
+
+See Figure 38 (Database Schema for requirements and uploads). Proposed change: `documents_uploadslot.adviser_id`, a nullable foreign key to `accounts_user`, with an index on `(adviser_id, record_type_id)`.
+
+7. Tests
+
+Requirement status **NOT STARTED**: no test exists. The implementation should add, at least:
+- service tests for the Adviser's add, edit, reorder, remove and hide-when-used;
+- a test that `slots_for_record` shows the named Adviser's requirements after RDCO's, drops them when the Adviser changes or is suspended, and keeps uploaded files;
+- a test that a missing Required document of the Adviser's never blocks submitting;
+- access-matrix rows for every new route;
+- frontend tests for the new section and the Adviser's group on a paper.
+
 ### Module 3: Review Workflow (Thesis Core)
 
-**Why this design.** The thesis claims that per-office clearance state makes resubmission cheaper: only the office that asked looks again (ADR-003). That needs three separate facts that v1 merged into one status column: **who holds the record** (Assignments and Seats), **what each office concluded** (Clearances), and **what is being asked of the owner** (revision and document requests). `pipeline_status` is kept to one value while in review, and the API derives a readable `workflow_state` from those facts (ADR-021 §4). Figure 61 shows the states; the core classes are in each feature's class diagram.
+**Why this design.** The thesis claims that per-office clearance state makes resubmission cheaper: only the office that asked looks again (ADR-003). That needs three separate facts that v1 merged into one status column: **who holds the record** (Assignments and Seats), **what each office concluded** (Clearances), and **what is being asked of the owner** (revision and document requests). `pipeline_status` is kept to one value while in review, and the API derives a readable `workflow_state` from those facts (ADR-021 §4). Figure 62 shows the states; the core classes are in each feature's class diagram.
 
-![Figure 61](diagrams/srs-sdd-v3/png/V-03-record-states.png)
-*Figure 61: Record lifecycle and review states*
+![Figure 62](diagrams/srs-sdd-v3/png/V-03-record-states.png)
+*Figure 62: Record lifecycle and review states*
 
 #### 3.3.1 Adviser-First Review (FR-3.1)
 
@@ -1112,14 +1169,14 @@ Every record enters with its Adviser, who alone decides a Proposal and sends a T
 
 1. User Interface Design
 
-![Figure 62](diagrams/srs-sdd-v3/screens/S-3.1a-my-reviews.png)
-*Figure 62: My Reviews (Adviser) (local build)*
+![Figure 63](diagrams/srs-sdd-v3/screens/S-3.1a-my-reviews.png)
+*Figure 63: My Reviews (Adviser) (local build)*
 
-![Figure 63](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
-*Figure 63: Review workspace (Adviser) (local build)*
+![Figure 64](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
+*Figure 64: Review workspace (Adviser) (local build)*
 
-![Figure 64](diagrams/srs-sdd-v3/screens/S-3.1c-request-changes.png)
-*Figure 64: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (SRS v3 Appendix C) (local build)*
+![Figure 65](diagrams/srs-sdd-v3/screens/S-3.1c-request-changes.png)
+*Figure 65: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (SRS v3 Appendix C) (local build)*
 
 2. ##### Frontend Components
 
@@ -1144,18 +1201,18 @@ Every record enters with its Adviser, who alone decides a Proposal and sends a T
 
 4. Class Diagram
 
-![Figure 65](diagrams/section-d/png/D-20-class-workflow-core.png)
-*Figure 65: Class Diagram for Workflow core classes (Section D-20)*
+![Figure 66](diagrams/section-d/png/D-20-class-workflow-core.png)
+*Figure 66: Class Diagram for Workflow core classes (Section D-20)*
 
 5. Sequence Diagrams
 
-![Figure 66](diagrams/srs-sdd-v3/png/Q-3.1-adviser.png)
-*Figure 66: Sequence Diagram for the Adviser accepts and sends to RDCO*
+![Figure 67](diagrams/srs-sdd-v3/png/Q-3.1-adviser.png)
+*Figure 67: Sequence Diagram for the Adviser accepts and sends to RDCO*
 
 6. Schema
 
-![Figure 67](diagrams/srs-sdd-v3/png/E-3.1-workflow.png)
-*Figure 67: Database Schema for assignments, Seats, clearances and revision requests*
+![Figure 68](diagrams/srs-sdd-v3/png/E-3.1-workflow.png)
+*Figure 68: Database Schema for assignments, Seats, clearances and revision requests*
 
 7. Tests
 
@@ -1187,14 +1244,14 @@ RDCO routes to offices and alone publishes; a Decision closes all open work with
 
 1. User Interface Design
 
-![Figure 68](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
-*Figure 68: RDCO's view of a record ready to decide, with its embargo card (local build)*
+![Figure 69](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
+*Figure 69: RDCO's view of a record ready to decide, with its embargo card (local build)*
 
-![Figure 69](diagrams/srs-sdd-v3/screens/S-3.2b-rdco-offices-reviewing.png)
-*Figure 69: RDCO's view while IERC and KTTO still review (local build)*
+![Figure 70](diagrams/srs-sdd-v3/screens/S-3.2b-rdco-offices-reviewing.png)
+*Figure 70: RDCO's view while IERC and KTTO still review (local build)*
 
-![Figure 70](diagrams/srs-sdd-v3/screens/S-3.2c-rdco-finish-review.png)
-*Figure 70: RDCO's Finish review: every decision in one dialog; Accept & publish is unavailable while the paper is under embargo (local build)*
+![Figure 71](diagrams/srs-sdd-v3/screens/S-3.2c-rdco-finish-review.png)
+*Figure 71: RDCO's Finish review: every decision in one dialog; Accept & publish is unavailable while the paper is under embargo (local build)*
 
 2. ##### Frontend Components
 
@@ -1214,16 +1271,16 @@ RDCO routes to offices and alone publishes; a Decision closes all open work with
 
 4. Class Diagram
 
-See Figure 65 (Class Diagram for Workflow core classes (Section D-20)).
+See Figure 66 (Class Diagram for Workflow core classes (Section D-20)).
 
 5. Sequence Diagrams
 
-![Figure 71](diagrams/srs-sdd-v3/png/Q-3.2-rdco.png)
-*Figure 71: Sequence Diagram for RDCO routes, then decides*
+![Figure 72](diagrams/srs-sdd-v3/png/Q-3.2-rdco.png)
+*Figure 72: Sequence Diagram for RDCO routes, then decides*
 
 6. Schema
 
-See Figure 67 (Database Schema for assignments, Seats, clearances and revision requests).
+See Figure 68 (Database Schema for assignments, Seats, clearances and revision requests).
 
 7. Tests
 
@@ -1261,8 +1318,8 @@ Each office reviews through its own Pool and records its own clearance (ADR-032 
 
 1. User Interface Design
 
-![Figure 72](diagrams/srs-sdd-v3/screens/S-3.3-office-console.png)
-*Figure 72: IERC office console: ITSO and KTTO clearances kept from v1 (local build)*
+![Figure 73](diagrams/srs-sdd-v3/screens/S-3.3-office-console.png)
+*Figure 73: IERC office console: ITSO and KTTO clearances kept from v1 (local build)*
 
 2. ##### Frontend Components
 
@@ -1283,16 +1340,16 @@ Each office reviews through its own Pool and records its own clearance (ADR-032 
 
 4. Class Diagram
 
-See Figure 65 (Class Diagram for Workflow core classes (Section D-20)).
+See Figure 66 (Class Diagram for Workflow core classes (Section D-20)).
 
 5. Sequence Diagrams
 
-![Figure 73](diagrams/srs-sdd-v3/png/Q-3.3-office.png)
-*Figure 73: Sequence Diagram for an office claims and clears*
+![Figure 74](diagrams/srs-sdd-v3/png/Q-3.3-office.png)
+*Figure 74: Sequence Diagram for an office claims and clears*
 
 6. Schema
 
-See Figure 67 (Database Schema for assignments, Seats, clearances and revision requests).
+See Figure 68 (Database Schema for assignments, Seats, clearances and revision requests).
 
 7. Tests
 
@@ -1331,13 +1388,13 @@ The thesis contribution: on a new Version, only the asking parties' clearances r
 
 1. User Interface Design
 
-See Figure 64 (Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (SRS v3 Appendix C) (local build)).
+See Figure 65 (Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (SRS v3 Appendix C) (local build)).
 
-![Figure 74](diagrams/srs-sdd-v3/screens/S-3.4-owner-revision.png)
-*Figure 74: Owner's Documents tab: changes requested by IERC; "Submit new version" waits for a change, and ITSO and KTTO keep their clearances (local build)*
+![Figure 75](diagrams/srs-sdd-v3/screens/S-3.4-owner-revision.png)
+*Figure 75: Owner's Documents tab: changes requested by IERC; "Submit new version" waits for a change, and ITSO and KTTO keep their clearances (local build)*
 
-![Figure 75](diagrams/srs-sdd-v3/screens/S-3.4b-preserved-clearances.png)
-*Figure 75: Review details: ITSO and KTTO kept on v2 while IERC reviews again; the demo record has no manuscript file (local build)*
+![Figure 76](diagrams/srs-sdd-v3/screens/S-3.4b-preserved-clearances.png)
+*Figure 76: Review details: ITSO and KTTO kept on v2 while IERC reviews again; the demo record has no manuscript file (local build)*
 
 2. ##### Frontend Components
 
@@ -1361,15 +1418,15 @@ See Figure 64 (Finish review: "Request changes", which always asks for a new ver
 
 4. Class Diagram
 
-See Figure 65 (Class Diagram for Workflow core classes (Section D-20)).
+See Figure 66 (Class Diagram for Workflow core classes (Section D-20)).
 
 5. Sequence Diagrams
 
-![Figure 76](diagrams/srs-sdd-v3/png/Q-3.4-resubmission.png)
-*Figure 76: Sequence Diagram for clearance-aware resubmission*
+![Figure 77](diagrams/srs-sdd-v3/png/Q-3.4-resubmission.png)
+*Figure 77: Sequence Diagram for clearance-aware resubmission*
 
-![Figure 77](diagrams/srs-sdd-v3/png/V-04-clearance-aware-resubmission.png)
-*Figure 77: Sequence Diagram for Clearance-aware resubmission (the thesis contribution)*
+![Figure 78](diagrams/srs-sdd-v3/png/V-04-clearance-aware-resubmission.png)
+*Figure 78: Sequence Diagram for Clearance-aware resubmission (the thesis contribution)*
 
 How `submit_new_version` (`apps/reviews/new_version.py`) works, in one transaction:
 
@@ -1383,7 +1440,7 @@ How `submit_new_version` (`apps/reviews/new_version.py`) works, in one transacti
 
 6. Schema
 
-See Figure 67 (Database Schema for assignments, Seats, clearances and revision requests).
+See Figure 68 (Database Schema for assignments, Seats, clearances and revision requests).
 
 7. Tests
 
@@ -1420,14 +1477,14 @@ Asking for a file must not send the paper back for resubmission (ADR-022). Since
 
 1. User Interface Design
 
-![Figure 78](diagrams/srs-sdd-v3/screens/S-3.5-document-request.png)
-*Figure 78: Owner's Documents tab: an upload held as "Added, not sent yet", and "Submit added documents" (local build)*
+![Figure 79](diagrams/srs-sdd-v3/screens/S-3.5-document-request.png)
+*Figure 79: Owner's Documents tab: an upload held as "Added, not sent yet", and "Submit added documents" (local build)*
 
-![Figure 79](diagrams/srs-sdd-v3/screens/S-3.5b-request-documents.png)
-*Figure 79: Request documents: added to the reviewer's review as a draft, sent when they finish it (Adviser) (local build)*
+![Figure 80](diagrams/srs-sdd-v3/screens/S-3.5b-request-documents.png)
+*Figure 80: Request documents: added to the reviewer's review as a draft, sent when they finish it (Adviser) (local build)*
 
-![Figure 80](diagrams/srs-sdd-v3/screens/S-3.5c-supplied-new.png)
-*Figure 80: The Adviser's Documents tab after the owner sent the upload: the request reads "Supplied", and the upload "New" until the Adviser opens it. The demo record has no manuscript, so the reader shows the upload (local build)*
+![Figure 81](diagrams/srs-sdd-v3/screens/S-3.5c-supplied-new.png)
+*Figure 81: The Adviser's Documents tab after the owner sent the upload: the request reads "Supplied", and the upload "New" until the Adviser opens it. The demo record has no manuscript, so the reader shows the upload (local build)*
 
 2. ##### Frontend Components
 
@@ -1450,18 +1507,18 @@ Asking for a file must not send the paper back for resubmission (ADR-022). Since
 
 4. Class Diagram
 
-![Figure 81](diagrams/srs-sdd-v3/png/C-3.5-doc-requests.png)
-*Figure 81: Classes: document requests*
+![Figure 82](diagrams/srs-sdd-v3/png/C-3.5-doc-requests.png)
+*Figure 82: Classes: document requests*
 
 5. Sequence Diagrams
 
-![Figure 82](diagrams/srs-sdd-v3/png/Q-3.5-doc-request.png)
-*Figure 82: Sequence Diagram for a document request*
+![Figure 83](diagrams/srs-sdd-v3/png/Q-3.5-doc-request.png)
+*Figure 83: Sequence Diagram for a document request*
 
 6. Schema
 
-![Figure 83](diagrams/srs-sdd-v3/png/E-3.5-doc-requests.png)
-*Figure 83: Database Schema for document requests*
+![Figure 84](diagrams/srs-sdd-v3/png/E-3.5-doc-requests.png)
+*Figure 84: Database Schema for document requests*
 
 7. Tests
 
@@ -1498,7 +1555,7 @@ Reviewers' points and the owner's answers stay with the Version they were made o
 
 1. User Interface Design
 
-See Figure 63 (Review workspace (Adviser) (local build)): its Threads tab. The demo data has no threads.
+See Figure 64 (Review workspace (Adviser) (local build)): its Threads tab. The demo data has no threads.
 
 2. ##### Frontend Components
 
@@ -1519,18 +1576,18 @@ See Figure 63 (Review workspace (Adviser) (local build)): its Threads tab. The d
 
 4. Class Diagram
 
-![Figure 84](diagrams/srs-sdd-v3/png/C-3.6-threads.png)
-*Figure 84: Classes: review threads*
+![Figure 85](diagrams/srs-sdd-v3/png/C-3.6-threads.png)
+*Figure 85: Classes: review threads*
 
 5. Sequence Diagrams
 
-![Figure 85](diagrams/srs-sdd-v3/png/Q-3.6-threads.png)
-*Figure 85: Sequence Diagram for a review thread*
+![Figure 86](diagrams/srs-sdd-v3/png/Q-3.6-threads.png)
+*Figure 86: Sequence Diagram for a review thread*
 
 6. Schema
 
-![Figure 86](diagrams/srs-sdd-v3/png/E-3.6-threads.png)
-*Figure 86: Database Schema for review threads*
+![Figure 87](diagrams/srs-sdd-v3/png/E-3.6-threads.png)
+*Figure 87: Database Schema for review threads*
 
 7. Tests
 
@@ -1556,8 +1613,8 @@ Late reviews must be visible, but a date never decides anything (ADR-043).
 
 1. User Interface Design
 
-![Figure 87](diagrams/srs-sdd-v3/screens/S-3.7-analytics.png)
-*Figure 87: Workflow analytics (RDCO) (local build)*
+![Figure 88](diagrams/srs-sdd-v3/screens/S-3.7-analytics.png)
+*Figure 88: Workflow analytics (RDCO) (local build)*
 
 2. ##### Frontend Components
 
@@ -1579,18 +1636,18 @@ Late reviews must be visible, but a date never decides anything (ADR-043).
 
 4. Class Diagram
 
-![Figure 88](diagrams/srs-sdd-v3/png/C-3.7-deadlines.png)
-*Figure 88: Classes: turnaround and reminders*
+![Figure 89](diagrams/srs-sdd-v3/png/C-3.7-deadlines.png)
+*Figure 89: Classes: turnaround and reminders*
 
 5. Sequence Diagrams
 
-![Figure 89](diagrams/srs-sdd-v3/png/Q-3.7-reminders.png)
-*Figure 89: Sequence Diagram for reminders and escalation*
+![Figure 90](diagrams/srs-sdd-v3/png/Q-3.7-reminders.png)
+*Figure 90: Sequence Diagram for reminders and escalation*
 
 6. Schema
 
-![Figure 90](diagrams/srs-sdd-v3/png/E-3.7-deadlines.png)
-*Figure 90: Database Schema for turnaround*
+![Figure 91](diagrams/srs-sdd-v3/png/E-3.7-deadlines.png)
+*Figure 91: Database Schema for turnaround*
 
 7. Tests
 
@@ -1612,8 +1669,8 @@ The IP type is recorded and filterable; an IP-marked paper waits for ITSO before
 
 1. User Interface Design
 
-![Figure 91](diagrams/srs-sdd-v3/screens/S-3.8-itso-ip-release.png)
-*Figure 91: An IP-marked paper as ITSO sees it: "IP Release: Not released for the AI", and "Release IP mark" (local build)*
+![Figure 92](diagrams/srs-sdd-v3/screens/S-3.8-itso-ip-release.png)
+*Figure 92: An IP-marked paper as ITSO sees it: "IP Release: Not released for the AI", and "Release IP mark" (local build)*
 
 2. ##### Frontend Components
 
@@ -1632,18 +1689,18 @@ The IP type is recorded and filterable; an IP-marked paper waits for ITSO before
 
 4. Class Diagram
 
-![Figure 92](diagrams/srs-sdd-v3/png/C-3.8-ip-embargo.png)
-*Figure 92: Classes: IP and embargo on a record*
+![Figure 93](diagrams/srs-sdd-v3/png/C-3.8-ip-embargo.png)
+*Figure 93: Classes: IP and embargo on a record*
 
 5. Sequence Diagrams
 
-![Figure 93](diagrams/srs-sdd-v3/png/Q-3.8-ip.png)
-*Figure 93: Sequence Diagram for tag and release IP*
+![Figure 94](diagrams/srs-sdd-v3/png/Q-3.8-ip.png)
+*Figure 94: Sequence Diagram for tag and release IP*
 
 6. Schema
 
-![Figure 94](diagrams/srs-sdd-v3/png/E-3.8-embargo.png)
-*Figure 94: Database Schema for IP and embargo*
+![Figure 95](diagrams/srs-sdd-v3/png/E-3.8-embargo.png)
+*Figure 95: Database Schema for IP and embargo*
 
 7. Tests
 
@@ -1661,8 +1718,8 @@ People hear about events that concern them, and an action notice settles when it
 
 1. User Interface Design
 
-![Figure 95](diagrams/srs-sdd-v3/screens/S-4.1-notifications.png)
-*Figure 95: Notifications, with answered requests marked (local build)*
+![Figure 96](diagrams/srs-sdd-v3/screens/S-4.1-notifications.png)
+*Figure 96: Notifications, with answered requests marked (local build)*
 
 2. ##### Frontend Components
 
@@ -1683,18 +1740,18 @@ People hear about events that concern them, and an action notice settles when it
 
 4. Class Diagram
 
-![Figure 96](diagrams/srs-sdd-v3/png/C-4.1-notifications.png)
-*Figure 96: Classes: notifications and live hints*
+![Figure 97](diagrams/srs-sdd-v3/png/C-4.1-notifications.png)
+*Figure 97: Classes: notifications and live hints*
 
 5. Sequence Diagrams
 
-![Figure 97](diagrams/srs-sdd-v3/png/Q-4.1-notify.png)
-*Figure 97: Sequence Diagram for notify and settle*
+![Figure 98](diagrams/srs-sdd-v3/png/Q-4.1-notify.png)
+*Figure 98: Sequence Diagram for notify and settle*
 
 6. Schema
 
-![Figure 98](diagrams/srs-sdd-v3/png/E-4.1-notifications.png)
-*Figure 98: Database Schema for notifications*
+![Figure 99](diagrams/srs-sdd-v3/png/E-4.1-notifications.png)
+*Figure 99: Database Schema for notifications*
 
 7. Tests
 
@@ -1732,15 +1789,15 @@ No screen of its own: every wired page refreshes itself.
 
 4. Class Diagram
 
-See Figure 96 (Classes: notifications and live hints).
+See Figure 97 (Classes: notifications and live hints).
 
 5. Sequence Diagrams
 
-![Figure 99](diagrams/srs-sdd-v3/png/Q-4.2-live.png)
-*Figure 99: Sequence Diagram for a live hint*
+![Figure 100](diagrams/srs-sdd-v3/png/Q-4.2-live.png)
+*Figure 100: Sequence Diagram for a live hint*
 
-![Figure 100](diagrams/srs-sdd-v3/png/V-06-live-hints.png)
-*Figure 100: Sequence Diagram for Live updates by server-sent hints*
+![Figure 101](diagrams/srs-sdd-v3/png/V-06-live-hints.png)
+*Figure 101: Sequence Diagram for Live updates by server-sent hints*
 
 6. Schema
 
@@ -1796,18 +1853,18 @@ No screen of its own.
 
 4. Class Diagram
 
-![Figure 101](diagrams/srs-sdd-v3/png/C-5.1-extraction.png)
-*Figure 101: Classes: extraction*
+![Figure 102](diagrams/srs-sdd-v3/png/C-5.1-extraction.png)
+*Figure 102: Classes: extraction*
 
 5. Sequence Diagrams
 
-![Figure 102](diagrams/srs-sdd-v3/png/Q-5.1-extract.png)
-*Figure 102: Sequence Diagram for extract a published manuscript*
+![Figure 103](diagrams/srs-sdd-v3/png/Q-5.1-extract.png)
+*Figure 103: Sequence Diagram for extract a published manuscript*
 
 6. Schema
 
-![Figure 103](diagrams/srs-sdd-v3/png/E-5.1-extraction.png)
-*Figure 103: Database Schema for extraction*
+![Figure 104](diagrams/srs-sdd-v3/png/E-5.1-extraction.png)
+*Figure 104: Database Schema for extraction*
 
 7. Tests
 
@@ -1849,18 +1906,18 @@ None: this feature has no screen.
 
 4. Class Diagram
 
-![Figure 104](diagrams/srs-sdd-v3/png/C-5.2-indexing.png)
-*Figure 104: Classes: chunks and vectors*
+![Figure 105](diagrams/srs-sdd-v3/png/C-5.2-indexing.png)
+*Figure 105: Classes: chunks and vectors*
 
 5. Sequence Diagrams
 
-![Figure 105](diagrams/srs-sdd-v3/png/Q-5.2-index.png)
-*Figure 105: Sequence Diagram for chunk and embed*
+![Figure 106](diagrams/srs-sdd-v3/png/Q-5.2-index.png)
+*Figure 106: Sequence Diagram for chunk and embed*
 
 6. Schema
 
-![Figure 106](diagrams/srs-sdd-v3/png/E-5.2-indexing.png)
-*Figure 106: Database Schema for chunks and vectors*
+![Figure 107](diagrams/srs-sdd-v3/png/E-5.2-indexing.png)
+*Figure 107: Database Schema for chunks and vectors*
 
 7. Tests
 
@@ -1894,7 +1951,7 @@ No part of a paper reaches an AI vendor unless it is published, released, IP-rel
 
 1. User Interface Design
 
-See Figure 68 (RDCO's view of a record ready to decide, with its embargo card (local build)).
+See Figure 69 (RDCO's view of a record ready to decide, with its embargo card (local build)).
 
 2. ##### Frontend Components
 
@@ -1914,16 +1971,16 @@ See Figure 68 (RDCO's view of a record ready to decide, with its embargo card (l
 
 4. Class Diagram
 
-See Figure 92 (Classes: IP and embargo on a record).
+See Figure 93 (Classes: IP and embargo on a record).
 
 5. Sequence Diagrams
 
-![Figure 107](diagrams/srs-sdd-v3/png/Q-5.3-gate.png)
-*Figure 107: Sequence Diagram for release an embargo, then publish*
+![Figure 108](diagrams/srs-sdd-v3/png/Q-5.3-gate.png)
+*Figure 108: Sequence Diagram for release an embargo, then publish*
 
 6. Schema
 
-See Figure 94 (Database Schema for IP and embargo).
+See Figure 95 (Database Schema for IP and embargo).
 
 7. Tests
 
@@ -1965,8 +2022,8 @@ Questions are answered by the AI runtime from passages the reader may read, stre
 
 1. User Interface Design
 
-![Figure 108](diagrams/srs-sdd-v3/screens/S-5.4-ask-iris.png)
-*Figure 108: Ask IRIS: the conversation history on the left; it cannot load conversations because the AI runtime is not running locally (local build)*
+![Figure 109](diagrams/srs-sdd-v3/screens/S-5.4-ask-iris.png)
+*Figure 109: Ask IRIS: the conversation history on the left; it cannot load conversations because the AI runtime is not running locally (local build)*
 
 2. ##### Frontend Components
 
@@ -1988,23 +2045,23 @@ Questions are answered by the AI runtime from passages the reader may read, stre
 
 4. Class Diagram
 
-![Figure 109](diagrams/section-d/png/D-21-component-ai-runtime.png)
-*Figure 109: Class Diagram for AI runtime classes: ports and adapters (Section D-21)*
+![Figure 110](diagrams/section-d/png/D-21-component-ai-runtime.png)
+*Figure 110: Class Diagram for AI runtime classes: ports and adapters (Section D-21)*
 
 5. Sequence Diagrams
 
-![Figure 110](diagrams/srs-sdd-v3/png/Q-5.4-ask.png)
-*Figure 110: Sequence Diagram for an Ask IRIS run*
+![Figure 111](diagrams/srs-sdd-v3/png/Q-5.4-ask.png)
+*Figure 111: Sequence Diagram for an Ask IRIS run*
 
-![Figure 111](diagrams/section-d/png/D-18-architecture-ask-iris-flow.png)
-*Figure 111: Sequence Diagram for Ask IRIS request flow (Section D-18)*
+![Figure 112](diagrams/section-d/png/D-18-architecture-ask-iris-flow.png)
+*Figure 112: Sequence Diagram for Ask IRIS request flow (Section D-18)*
 
 **Run lifecycle:** submitted → `queued` → claimed by a worker (leased, fenced) → tool loop within Bounds → final draft checked (repaired up to twice if needed) and sources rechecked → Turn and citations committed under the fence → delivered. A page that closes does not cancel the run, and reconnecting replays the journal from the cursor. A run that ended `cancelled`, `expired` or `failed` can be retried as a new linked run with fresh limits. A source replaced during the run stops it with `source_changed` rather than cite stale text. Django's old answer routes (`/ai/ask/`, `/ai/ask/stream/`, `/ai/search/`) answer **410 Gone**.
 
 6. Schema
 
-![Figure 112](diagrams/section-d/png/D-14-erd-iris-ai.png)
-*Figure 112: Database Schema for AI runtime schema iris_ai (Section D-14)*
+![Figure 113](diagrams/section-d/png/D-14-erd-iris-ai.png)
+*Figure 113: Database Schema for AI runtime schema iris_ai (Section D-14)*
 
 7. Tests
 
@@ -2067,16 +2124,16 @@ See Figure 41 (Paper View: a published paper's Overview; its AI Overview is unav
 
 4. Class Diagram
 
-See Figure 109 (Class Diagram for AI runtime classes: ports and adapters (Section D-21)).
+See Figure 110 (Class Diagram for AI runtime classes: ports and adapters (Section D-21)).
 
 5. Sequence Diagrams
 
-![Figure 113](diagrams/srs-sdd-v3/png/Q-5.5-paper-chat.png)
-*Figure 113: Sequence Diagram for Paper Chat*
+![Figure 114](diagrams/srs-sdd-v3/png/Q-5.5-paper-chat.png)
+*Figure 114: Sequence Diagram for Paper Chat*
 
 6. Schema
 
-See Figure 112 (Database Schema for AI runtime schema iris_ai (Section D-14)).
+See Figure 113 (Database Schema for AI runtime schema iris_ai (Section D-14)).
 
 7. Tests
 
@@ -2125,18 +2182,18 @@ See Figure 41 (Paper View: a published paper's Overview; its AI Overview is unav
 
 4. Class Diagram
 
-![Figure 114](diagrams/srs-sdd-v3/png/C-5.6-overview.png)
-*Figure 114: Classes: AI Overview, paper brief and index jobs*
+![Figure 115](diagrams/srs-sdd-v3/png/C-5.6-overview.png)
+*Figure 115: Classes: AI Overview, paper brief and index jobs*
 
 5. Sequence Diagrams
 
-![Figure 115](diagrams/srs-sdd-v3/png/Q-5.6-overview.png)
-*Figure 115: Sequence Diagram for the AI Overview*
+![Figure 116](diagrams/srs-sdd-v3/png/Q-5.6-overview.png)
+*Figure 116: Sequence Diagram for the AI Overview*
 
 6. Schema
 
-![Figure 116](diagrams/srs-sdd-v3/png/E-5.6-overview.png)
-*Figure 116: Database Schema for overviews, briefs and index jobs*
+![Figure 117](diagrams/srs-sdd-v3/png/E-5.6-overview.png)
+*Figure 117: Database Schema for overviews, briefs and index jobs*
 
 7. Tests
 
@@ -2170,12 +2227,12 @@ See Figure 44 (Paper View, Paper tab: "Request download" for a reader who does n
 
 4. Class Diagram
 
-See Figure 109 (Class Diagram for AI runtime classes: ports and adapters (Section D-21)).
+See Figure 110 (Class Diagram for AI runtime classes: ports and adapters (Section D-21)).
 
 5. Sequence Diagrams
 
-![Figure 117](diagrams/srs-sdd-v3/png/Q-5.7-degrade.png)
-*Figure 117: Sequence Diagram for when AI is unavailable*
+![Figure 118](diagrams/srs-sdd-v3/png/Q-5.7-degrade.png)
+*Figure 118: Sequence Diagram for when AI is unavailable*
 
 6. Schema
 
@@ -2213,16 +2270,16 @@ None: this feature has no screen.
 
 4. Class Diagram
 
-See Figure 114 (Classes: AI Overview, paper brief and index jobs).
+See Figure 115 (Classes: AI Overview, paper brief and index jobs).
 
 5. Sequence Diagrams
 
-![Figure 118](diagrams/srs-sdd-v3/png/Q-5.8-index-admin.png)
-*Figure 118: Sequence Diagram for re-embed records*
+![Figure 119](diagrams/srs-sdd-v3/png/Q-5.8-index-admin.png)
+*Figure 119: Sequence Diagram for re-embed records*
 
 6. Schema
 
-See Figure 116 (Database Schema for overviews, briefs and index jobs).
+See Figure 117 (Database Schema for overviews, briefs and index jobs).
 
 7. Tests
 
@@ -2241,14 +2298,14 @@ A reader's library follows the account (ADR-044).
 
 1. User Interface Design
 
-![Figure 119](diagrams/srs-sdd-v3/screens/S-6.1-my-library.png)
-*Figure 119: My Library: the count badge, and Waiting on you in the right column (local build)*
+![Figure 120](diagrams/srs-sdd-v3/screens/S-6.1-my-library.png)
+*Figure 120: My Library: the count badge, and Waiting on you in the right column (local build)*
 
-![Figure 120](diagrams/srs-sdd-v3/screens/S-6.1b-my-library-empty.png)
-*Figure 120: My Library with nothing submitted yet (Adviser) (local build)*
+![Figure 121](diagrams/srs-sdd-v3/screens/S-6.1b-my-library-empty.png)
+*Figure 121: My Library with nothing submitted yet (Adviser) (local build)*
 
-![Figure 121](diagrams/srs-sdd-v3/screens/S-6.1c-reading-history.png)
-*Figure 121: My Library: the reading history pop-up, cleared by choice (local build)*
+![Figure 122](diagrams/srs-sdd-v3/screens/S-6.1c-reading-history.png)
+*Figure 122: My Library: the reading history pop-up, cleared by choice (local build)*
 
 2. ##### Frontend Components
 
@@ -2267,18 +2324,18 @@ A reader's library follows the account (ADR-044).
 
 4. Class Diagram
 
-![Figure 122](diagrams/srs-sdd-v3/png/C-6.1-library.png)
-*Figure 122: Classes: the reader's library*
+![Figure 123](diagrams/srs-sdd-v3/png/C-6.1-library.png)
+*Figure 123: Classes: the reader's library*
 
 5. Sequence Diagrams
 
-![Figure 123](diagrams/srs-sdd-v3/png/Q-6.1-library.png)
-*Figure 123: Sequence Diagram for save, file and annotate*
+![Figure 124](diagrams/srs-sdd-v3/png/Q-6.1-library.png)
+*Figure 124: Sequence Diagram for save, file and annotate*
 
 6. Schema
 
-![Figure 124](diagrams/srs-sdd-v3/png/E-6.1-library.png)
-*Figure 124: Database Schema for the reader's library*
+![Figure 125](diagrams/srs-sdd-v3/png/E-6.1-library.png)
+*Figure 125: Database Schema for the reader's library*
 
 7. Tests
 
@@ -2308,7 +2365,7 @@ Folders are the reader's alone and never a discovery signal (ADR-070).
 
 1. User Interface Design
 
-See Figure 119 (My Library: the count badge, and Waiting on you in the right column (local build)).
+See Figure 120 (My Library: the count badge, and Waiting on you in the right column (local build)).
 
 2. ##### Frontend Components
 
@@ -2327,15 +2384,15 @@ See Figure 119 (My Library: the count badge, and Waiting on you in the right col
 
 4. Class Diagram
 
-See Figure 122 (Classes: the reader's library).
+See Figure 123 (Classes: the reader's library).
 
 5. Sequence Diagrams
 
-See Figure 123 (Sequence Diagram for save, file and annotate).
+See Figure 124 (Sequence Diagram for save, file and annotate).
 
 6. Schema
 
-See Figure 124 (Database Schema for the reader's library).
+See Figure 125 (Database Schema for the reader's library).
 
 7. Tests
 
@@ -2371,15 +2428,15 @@ No screen of its own.
 
 4. Class Diagram
 
-See Figure 122 (Classes: the reader's library).
+See Figure 123 (Classes: the reader's library).
 
 5. Sequence Diagrams
 
-See Figure 123 (Sequence Diagram for save, file and annotate).
+See Figure 124 (Sequence Diagram for save, file and annotate).
 
 6. Schema
 
-See Figure 124 (Database Schema for the reader's library).
+See Figure 125 (Database Schema for the reader's library).
 
 7. Tests
 
@@ -2403,11 +2460,11 @@ Calls are listed after RDCO confirms them (ADR-050).
 
 1. User Interface Design
 
-![Figure 125](diagrams/srs-sdd-v3/screens/S-6.4-calls.png)
-*Figure 125: Calls & Conferences: the empty board (local build)*
+![Figure 126](diagrams/srs-sdd-v3/screens/S-6.4-calls.png)
+*Figure 126: Calls & Conferences: the empty board (local build)*
 
-![Figure 126](diagrams/srs-sdd-v3/screens/S-6.4b-call-requests.png)
-*Figure 126: Call requests (RDCO) (local build)*
+![Figure 127](diagrams/srs-sdd-v3/screens/S-6.4b-call-requests.png)
+*Figure 127: Call requests (RDCO) (local build)*
 
 2. ##### Frontend Components
 
@@ -2427,18 +2484,18 @@ Calls are listed after RDCO confirms them (ADR-050).
 
 4. Class Diagram
 
-![Figure 127](diagrams/srs-sdd-v3/png/C-6.4-calls.png)
-*Figure 127: Classes: Calls & Conferences*
+![Figure 128](diagrams/srs-sdd-v3/png/C-6.4-calls.png)
+*Figure 128: Classes: Calls & Conferences*
 
 5. Sequence Diagrams
 
-![Figure 128](diagrams/srs-sdd-v3/png/Q-6.4-calls.png)
-*Figure 128: Sequence Diagram for post and confirm a call*
+![Figure 129](diagrams/srs-sdd-v3/png/Q-6.4-calls.png)
+*Figure 129: Sequence Diagram for post and confirm a call*
 
 6. Schema
 
-![Figure 129](diagrams/srs-sdd-v3/png/E-6.4-calls.png)
-*Figure 129: Database Schema for Calls & Conferences*
+![Figure 130](diagrams/srs-sdd-v3/png/E-6.4-calls.png)
+*Figure 130: Database Schema for Calls & Conferences*
 
 7. Tests
 
@@ -2479,18 +2536,18 @@ See Figure 56 (Discover (local build)).
 
 4. Class Diagram
 
-![Figure 130](diagrams/srs-sdd-v3/png/C-6.5-discovery.png)
-*Figure 130: Classes: personal discovery*
+![Figure 131](diagrams/srs-sdd-v3/png/C-6.5-discovery.png)
+*Figure 131: Classes: personal discovery*
 
 5. Sequence Diagrams
 
-![Figure 131](diagrams/srs-sdd-v3/png/Q-6.5-discovery.png)
-*Figure 131: Sequence Diagram for personal discovery*
+![Figure 132](diagrams/srs-sdd-v3/png/Q-6.5-discovery.png)
+*Figure 132: Sequence Diagram for personal discovery*
 
 6. Schema
 
-![Figure 132](diagrams/srs-sdd-v3/png/E-6.5-discovery.png)
-*Figure 132: Database Schema for personal discovery*
+![Figure 133](diagrams/srs-sdd-v3/png/E-6.5-discovery.png)
+*Figure 133: Database Schema for personal discovery*
 
 7. Tests
 
@@ -2509,8 +2566,8 @@ Every act and its audit row commit together; no role can edit the log (NFR-S5).
 
 1. User Interface Design
 
-![Figure 133](diagrams/srs-sdd-v3/screens/S-7.1-audit-log.png)
-*Figure 133: Audit Log (System Admin) (local build)*
+![Figure 134](diagrams/srs-sdd-v3/screens/S-7.1-audit-log.png)
+*Figure 134: Audit Log (System Admin) (local build)*
 
 2. ##### Frontend Components
 
@@ -2530,18 +2587,18 @@ Every act and its audit row commit together; no role can edit the log (NFR-S5).
 
 4. Class Diagram
 
-![Figure 134](diagrams/srs-sdd-v3/png/C-7.1-audit.png)
-*Figure 134: Classes: audit and administration*
+![Figure 135](diagrams/srs-sdd-v3/png/C-7.1-audit.png)
+*Figure 135: Classes: audit and administration*
 
 5. Sequence Diagrams
 
-![Figure 135](diagrams/srs-sdd-v3/png/Q-7.1-audit.png)
-*Figure 135: Sequence Diagram for write and read audit events*
+![Figure 136](diagrams/srs-sdd-v3/png/Q-7.1-audit.png)
+*Figure 136: Sequence Diagram for write and read audit events*
 
 6. Schema
 
-![Figure 136](diagrams/srs-sdd-v3/png/E-7.1-audit.png)
-*Figure 136: Database Schema for audit and settings*
+![Figure 137](diagrams/srs-sdd-v3/png/E-7.1-audit.png)
+*Figure 137: Database Schema for audit and settings*
 
 7. Tests
 
@@ -2559,11 +2616,11 @@ The System Admin runs IRIS with no workflow access; RDCO runs the workflow (ADR-
 
 1. User Interface Design
 
-![Figure 137](diagrams/srs-sdd-v3/screens/S-7.2a-retention.png)
-*Figure 137: Retention (System Admin) (local build)*
+![Figure 138](diagrams/srs-sdd-v3/screens/S-7.2a-retention.png)
+*Figure 138: Retention (System Admin) (local build)*
 
-![Figure 138](diagrams/srs-sdd-v3/screens/S-7.2b-deletion-requests.png)
-*Figure 138: Account deletion requests (System Admin) (local build)*
+![Figure 139](diagrams/srs-sdd-v3/screens/S-7.2b-deletion-requests.png)
+*Figure 139: Account deletion requests (System Admin) (local build)*
 
 See Figure 23 (Users page (RDCO) (local build)).
 
@@ -2585,16 +2642,16 @@ See Figure 23 (Users page (RDCO) (local build)).
 
 4. Class Diagram
 
-See Figure 134 (Classes: audit and administration).
+See Figure 135 (Classes: audit and administration).
 
 5. Sequence Diagrams
 
-![Figure 139](diagrams/srs-sdd-v3/png/Q-7.2-consoles.png)
-*Figure 139: Sequence Diagram for a System Admin setting*
+![Figure 140](diagrams/srs-sdd-v3/png/Q-7.2-consoles.png)
+*Figure 140: Sequence Diagram for a System Admin setting*
 
 6. Schema
 
-See Figure 136 (Database Schema for audit and settings).
+See Figure 137 (Database Schema for audit and settings).
 
 7. Tests
 
@@ -2617,8 +2674,8 @@ Each person manages their account in one place, with Help inside it.
 
 1. User Interface Design
 
-![Figure 140](diagrams/srs-sdd-v3/screens/S-7.3-settings-help.png)
-*Figure 140: Settings: Help, with the guided tours and "Don't show tours again" (local build)*
+![Figure 141](diagrams/srs-sdd-v3/screens/S-7.3-settings-help.png)
+*Figure 141: Settings: Help, with the guided tours and "Don't show tours again" (local build)*
 
 2. ##### Frontend Components
 
@@ -2642,8 +2699,8 @@ See Figure 26 (Classes: personal data rights).
 
 5. Sequence Diagrams
 
-![Figure 141](diagrams/srs-sdd-v3/png/Q-7.3-settings.png)
-*Figure 141: Sequence Diagram for change the AI answer*
+![Figure 142](diagrams/srs-sdd-v3/png/Q-7.3-settings.png)
+*Figure 142: Sequence Diagram for change the AI answer*
 
 6. Schema
 
@@ -2664,6 +2721,56 @@ Requirement status **PARTIAL** (IR-1245), from `TRACEABILITY.md` at `93bf89f4`. 
 | `frontend/src/features/onboarding/GuidedToursHelp.test.tsx` | Frontend (Vitest) | [IR-1349](testing/traceability/IR-1349.md) |
 | `frontend/src/features/publish/PublishTour.test.tsx` | Frontend (Vitest) | [IR-1342](testing/traceability/IR-1342.md), [IR-1344](testing/traceability/IR-1344.md) |
 | `e2e/smoke/dialog-coverage.spec.ts` | Smoke (Playwright) | [IR-1342](testing/traceability/IR-1342.md) |
+
+#### 3.7.4 Appearance: Dark Mode (FR-7.4)
+
+**Proposed design, not built.** Nothing here exists at `93bf89f4`. The colour values are a design-system decision: they go into `docs/ui-ux/01-design-system.md` as an amendment that the frontend owner decides, as the IR-1072 amendment was, and they must meet NFR-A1 in both themes.
+
+1. User Interface Design
+
+No screen exists yet. **Settings** gains an *Appearance* choice with three options, Light, Dark and Match my device. Settings' tabs are Profile, Security, Privacy, Role and Help; which one holds it is the implementer's choice. Every signed-in page follows it. The entry frame (sign-in, register, verify) stays light. The manuscript's pages in the reader stay white, and so do their match, highlight and reviewer-mark colours.
+
+2. ##### Frontend Components
+
+| Component Name | Description & Purpose | Component Format |
+| :---: | ----- | ----- |
+| **tailwind.config.js** frontend/tailwind.config.js | *(changed)* `darkMode: "class"`. The surface roles (`canvas`, `surface`, `overlay`), `field`, the `stone` ramp, maroon used as text, and the `cleared` and `review` tones read CSS variables, so the 233 files that use them keep their class names. | Tailwind configuration |
+| **index.css** frontend/src/index.css | *(changed)* The variables' light values on `:root` and dark values on `.dark`, plus `color-scheme`, so form controls and scrollbars follow. | Stylesheet |
+| **theme-init.js** frontend/public/theme-init.js | *(new)* Loaded from `index.html` before the stylesheet. It reads the remembered choice from `localStorage` and sets `class="dark"` on `<html>` before the first paint. It is a file, not an inline script, because the Content-Security-Policy allows only `script-src 'self'` (`frontend/security-headers.conf`). It also sets `<meta name="theme-color">`. | Static script |
+| **useAppearance** frontend/src/lib/appearance.ts | *(new)* Applies the account's choice after sign-in, remembers it in `localStorage`, and follows `prefers-color-scheme` for *Match my device*. | React hook |
+| **SettingsPage** frontend/src/features/settings/SettingsPage.tsx | *(changed)* The Appearance choice. | React page component |
+| **Surfaces that must stay white** | *(changed)* The reader's PDF pages and the entry frame keep literal white; every other `bg-white` used as a surface moves to `bg-surface`, `bg-canvas` or `bg-overlay`. | React components |
+| **palette.test.ts** frontend/src/test/palette.test.ts | *(changed)* Fails on a raw `bg-white` outside the allowed places, and computes every token pair's contrast in both themes against NFR-A1. jsdom cannot check rendered contrast, but the token values can be checked. | Vitest guard |
+
+3. ##### Backend Components
+
+| Component Name | Description & Purpose | Component Format |
+| :---: | ----- | ----- |
+| **User.appearance** backend/apps/accounts/models.py | *(new field)* `light`, `dark` or `system`, default `light`. One reversible migration. In the personal data export. A preference, not audited, like `tours_off`. | Django model field |
+| **AppearanceView** backend/apps/accounts/views.py | *(new)* Sets the field for the signed-in person only. `GET /users/me/` returns it. | DRF APIView |
+
+**API (proposed):** `PATCH /api/v1/users/me/appearance/` (`{"appearance": "light" \| "dark" \| "system"}`; 400 for any other value) · `GET /api/v1/users/me/` includes `appearance`.
+
+4. Class Diagram
+
+See Figure 26 (Classes: personal data rights). The proposed change adds one attribute, `User.appearance`.
+
+5. Sequence Diagrams
+
+![Figure 143](diagrams/srs-sdd-v3/png/Q-7.4-appearance.png)
+*Figure 143: Sequence Diagram for choose the appearance (proposed)*
+
+6. Schema
+
+See Figure 6 (Database Schema for accounts, notice and recovery). Proposed change: `accounts_user.appearance`, `varchar(6)`, not null, default `light`.
+
+7. Tests
+
+Requirement status **NOT STARTED**: no test exists. The implementation should add, at least:
+- a backend test for the field, its three values, the refusal of others, and the data export;
+- frontend tests that the choice applies at once, survives a reload, and follows the device for *Match my device*;
+- the palette guard's contrast check in both themes;
+- smoke screenshots of the main screens in the dark theme, with axe-core in a real browser, which can check rendered contrast.
 
 ---
 
