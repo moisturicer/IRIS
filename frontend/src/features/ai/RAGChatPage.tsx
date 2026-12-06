@@ -194,7 +194,7 @@ function RuntimeAskPage() {
           onNewConversation={phone && conversationId && !dialogOpen ? newConversation : undefined}
           onDownload={conversationId ? () => api.download(conversationId) : undefined} />
         <div className="flex min-h-0 flex-1 flex-col">
-          <RuntimeReader key={`${recordId}:${conversationId}`} conversationId={conversationId} recordId={recordId}
+          <RuntimeReader key={`${recordId}:${focusRequest}`} conversationId={conversationId} recordId={recordId}
             initialDraft={conversationId ? undefined : draft ?? undefined}
             focusRequest={focusRequest}
             composerId={TOUR_TARGETS.ask.question}
@@ -202,7 +202,7 @@ function RuntimeAskPage() {
             onTitle={retitle} onProblem={setChatProblem}
             onConversation={id => {
               void refreshList();
-              if (id !== conversationId) navigate(`/ai/conversations/${id}${recordId ? `?record=${recordId}` : ""}`, { replace: true, flushSync: true });
+              if (id !== conversationId) navigate(`/ai/conversations/${id}${recordId ? `?record=${recordId}` : ""}`, { replace: true });
             }} />
         </div>
       </div>
