@@ -1,0 +1,75 @@
+{
+ "kind": "sequence",
+ "format": "portrait",
+ "title": "Q-7.4  Sequence: choose the appearance (proposed)",
+ "caption": "SDD v3 §3.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4.",
+ "participants": [
+  {
+   "id": "p",
+   "label": "Person",
+   "tone": "plain"
+  },
+  {
+   "id": "br",
+   "label": "Browser",
+   "sub": "theme-init.js, before first paint"
+  },
+  {
+   "id": "spa",
+   "label": "React",
+   "sub": "SettingsPage"
+  },
+  {
+   "id": "dj",
+   "label": "Django",
+   "sub": "AppearanceView"
+  },
+  {
+   "id": "db",
+   "label": "PostgreSQL"
+  }
+ ],
+ "steps": [
+  {
+   "from": "p",
+   "to": "spa",
+   "label": "choose Dark"
+  },
+  {
+   "from": "spa",
+   "to": "br",
+   "label": "set class dark on <html>; remember it"
+  },
+  {
+   "from": "spa",
+   "to": "dj",
+   "label": "PATCH /users/me/appearance/ (dark)"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "User.appearance (a preference, not audited)"
+  },
+  {
+   "from": "spa",
+   "to": "dj",
+   "label": "GET /users/me/ after sign-in on another browser"
+  },
+  {
+   "from": "dj",
+   "to": "spa",
+   "label": "appearance: the account's choice wins",
+   "dash": true
+  }
+ ],
+ "legend": [
+  {
+   "line": "arrow",
+   "text": "request or write"
+  },
+  {
+   "line": "dash arrow",
+   "text": "response or notice"
+  }
+ ]
+}

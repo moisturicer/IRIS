@@ -161,6 +161,17 @@ FIGURES = {
                ("UC5", "Read the paper in the browser")],
         links={"Reader": ["UC1", "UC3", "UC4"]},
         deps=[("UC1", "UC2", "extend"), ("UC4", "UC5", "extend")]),
+    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
+    "U-2.9-adviser-requirements": {**fig("2.9", "3.2.2.9", "Advisers' required documents (proposed)", ""),
+        "caption": "SRS v3 §3.2.2.9. Proposed, not built (IR-1366): the ADR-063 amendment of 2026-12-06, proposed.",
+        "system": "Advisers' required documents (proposed)",
+        "left": [("Adviser", "Adviser"), ("Author", "Author")],
+        "cases": [("UC1", "Add, edit, reorder or remove my requirement"), ("UC2", "Choose its record types"),
+                  ("UC3", "Label it Required or Optional"), ("UC4", "Attach a Template"),
+                  ("UC5", "See my Adviser's requirements on my paper"), ("UC6", "Upload into one")],
+        "links": {"Adviser": ["UC1", "UC4"], "Author": ["UC5", "UC6"]},
+        "deps": [("UC1", "UC2", "include"), ("UC1", "UC3", "include")],
+        "notes": [("UC5", "after RDCO's requirements; the label never blocks")]},
     # ---------------------------------------------------------------- Module 3
     "U-3.1-adviser-first": fig("3.1", "3.2.3.1", "adviser-first review",
         "apps/reviews/decisions.py, routing.py (accept_and_route), ADR-032 §2-§3, ADR-047 §1",
@@ -397,4 +408,14 @@ FIGURES = {
         cases=[("UC1", "Edit profile and photo"), ("UC2", "Change password"), ("UC3", "Change my AI answer"),
                ("UC4", "Download my data; request deletion"), ("UC5", "Read Help")],
         links={"Person": ["UC1", "UC2", "UC3", "UC4", "UC5"]}),
+    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
+    "U-7.4-appearance": {**fig("7.4", "3.2.7.4", "Appearance: dark mode (proposed)", ""),
+        "caption": "SRS v3 §3.2.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4.",
+        "system": "Appearance (proposed)",
+        "left": [("Person", "Signed-in person")],
+        "cases": [("UC1", "Choose Light, Dark or Match my device"), ("UC2", "Keep the choice on any browser"),
+                  ("UC3", "See every signed-in page in that theme")],
+        "links": {"Person": ["UC1", "UC3"]},
+        "deps": [("UC1", "UC2", "include")],
+        "notes": [("UC3", "manuscripts and their pages stay white")]},
 }

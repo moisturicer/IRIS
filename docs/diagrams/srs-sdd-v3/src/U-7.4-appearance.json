@@ -1,0 +1,62 @@
+{
+ "kind": "usecase",
+ "format": "portrait",
+ "title": "U-7.4  Use cases: Appearance: dark mode (proposed) (FR-7.4)",
+ "caption": "SRS v3 §3.2.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4.",
+ "system": "Appearance (proposed)",
+ "left": [
+  {
+   "id": "Person",
+   "label": "Signed-in person"
+  }
+ ],
+ "right": [],
+ "cases": [
+  {
+   "id": "UC1",
+   "label": "Choose Light, Dark or Match my device",
+   "wrap": 160
+  },
+  {
+   "id": "UC2",
+   "label": "Keep the choice on any browser",
+   "wrap": 160
+  },
+  {
+   "id": "UC3",
+   "label": "See every signed-in page in that theme",
+   "wrap": 160
+  }
+ ],
+ "links": [
+  [
+   "Person",
+   "UC1",
+   "UC3"
+  ]
+ ],
+ "deps": [
+  {
+   "from": "UC1",
+   "to": "UC2",
+   "label": "«include»"
+  }
+ ],
+ "notes": [
+  {
+   "on": "UC3",
+   "text": "manuscripts and their pages stay white",
+   "wrap": 130
+  }
+ ],
+ "legend": [
+  {
+   "line": "solid",
+   "text": "actor takes part"
+  },
+  {
+   "line": "dash arrow",
+   "text": "dependency between use cases"
+  }
+ ]
+}

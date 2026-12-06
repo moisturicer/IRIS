@@ -1,0 +1,99 @@
+{
+ "kind": "sequence",
+ "format": "portrait",
+ "title": "Q-2.9  Sequence: an Adviser's required document (proposed)",
+ "caption": "SDD v3 §3.2.9. Proposed, not built (IR-1366): the ADR-063 amendment of 2026-12-06, proposed.",
+ "participants": [
+  {
+   "id": "adv",
+   "label": "Adviser",
+   "tone": "plain"
+  },
+  {
+   "id": "spa",
+   "label": "React",
+   "sub": "MyRequirementsPage"
+  },
+  {
+   "id": "dj",
+   "label": "Django",
+   "sub": "adviser requirements"
+  },
+  {
+   "id": "db",
+   "label": "PostgreSQL"
+  },
+  {
+   "id": "clam",
+   "label": "ClamAV",
+   "tone": "ext"
+  },
+  {
+   "id": "a",
+   "label": "Author",
+   "tone": "plain"
+  }
+ ],
+ "steps": [
+  {
+   "from": "adv",
+   "to": "spa",
+   "label": "add a requirement"
+  },
+  {
+   "from": "spa",
+   "to": "dj",
+   "label": "POST /documents/my-requirements/ (name, purpose, types, label)"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "UploadSlot per type, adviser = me; audit"
+  },
+  {
+   "from": "spa",
+   "to": "dj",
+   "label": "PUT /documents/my-requirements/<id>/template/"
+  },
+  {
+   "from": "dj",
+   "to": "clam",
+   "label": "scan the template"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "store the current Template; audit"
+  },
+  {
+   "from": "a",
+   "to": "dj",
+   "label": "GET a paper's slots"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "slots_for_record: RDCO's, then the named Adviser's (while they show)"
+  },
+  {
+   "from": "dj",
+   "to": "a",
+   "label": "both lists; the labels never block submitting",
+   "dash": true
+  }
+ ],
+ "legend": [
+  {
+   "line": "arrow",
+   "text": "request or write"
+  },
+  {
+   "line": "dash arrow",
+   "text": "response or notice"
+  },
+  {
+   "tone": "ext",
+   "text": "external service"
+  }
+ ]
+}
