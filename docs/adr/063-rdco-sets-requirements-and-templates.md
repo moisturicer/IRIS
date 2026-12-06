@@ -12,6 +12,8 @@ It **amends [ADR-051](051-system-admin-account-deletion-and-consent.md)** decisi
 
 **Amended 2026-11-14 (IR-972), see [Amendment](#amendment--2026-11-14-ir-972-setup-has-two-sections-and-only-rdco-reads-the-notices-history).** Setup has two sections, not three: each record type's description sits inside that type's Requirements & Templates tab. Only RDCO reads the Notice's past versions.
 
+**Amendment proposed 2026-12-06 (IR-1366), not accepted, see [Amendment](#amendment--2026-12-06-ir-1366-proposed-advisers-set-their-own-required-documents).** An Adviser would keep their own list of required documents, each with its own Template and purpose, shown on their advisees' papers beside RDCO's list. Nothing is built to it.
+
 It leaves [ADR-018](018-conditional-parallel-office-routing.md) and [ADR-022](022-explicit-document-requests.md) standing, since offices still ask for what they need through document requests. It does not bring back IR-118's request presets, which stay deferred.
 
 ## Context
@@ -144,3 +146,48 @@ The decision is Hermoine Zozobrado's, made on 2026-11-19 while building IR-974.
 **What this changes.** Decision 7 said Guidelines is a page every signed-in person reaches from the main sidebar. **The System Admin's sidebar has no Guidelines link.** Its sidebar is its administration (Users, Audit Log, Account Deletions, Reported comments, Retention), and it neither publishes nor reviews. Every other role has Guidelines as its last Main link, after Calls & Conferences.
 
 **What stands.** Guidelines stays open to anyone signed in, the System Admin included, by link or address: only the sidebar link is left out, as it already is for Ask IRIS and Calls & Conferences. Help and Publish link to it as decision 7 says.
+
+## Amendment — 2026-12-06 (IR-1366, proposed): Advisers set their own required documents
+
+**Status: Proposed. Not accepted, and nothing is built to it.** Drafted by an AI agent (Claude Code) under IR-1366, so that SRS v3 (FR-2.9) and SDD v3 can specify it. A person accepts or rejects it; the agent does not. Where it differs from decisions 1, 6, 7 and 8 above, it wins only once accepted.
+
+**Where it comes from.** At the MVP's presentation on 1 December 2026, the SE2 professor, who acts for RDCO and is also an Adviser, advised orally that **Advisers should be able to require their own documents, each with its own template and purpose, separate from RDCO's list**. For example, an Adviser could ask students doing software-engineering research for an SRS and an SDD. The team chose to specify it in v3 (Ashlee Sean, 2026-12-06, as part of the MVP validation's scope; SRS v3 Section 2.6).
+
+**What exists today.** RDCO alone sets each record type's requirements (decision 1). An Adviser's **My Templates** are Proposal Templates that are only shared: no paper points at one, and they never change RDCO's list (decision 8). During a review, any reviewer, the Adviser included, can ask an individual paper for documents (ADR-022). Nothing lets an Adviser keep a standing list that every advisee's paper shows.
+
+### Proposed decisions
+
+A1. **An Adviser's requirement is an upload slot, as RDCO's are (decision 1).** It is the same `UploadSlot`, with a new nullable owner, `adviser`, and with `record` empty. RDCO's requirements have no `adviser`. So an Adviser's requirement is uploaded into, requested and shown with no second mechanism: uploads, held uploads, document requests (ADR-022), the scan (ADR-074) and the Documents tab treat it like any other slot.
+
+A2. **Per record type, chosen by the Adviser.** An Adviser adds a requirement to one or more of Proposal, Thesis / Research and Project. Each requirement has a name, a purpose (its description, plain text as in decision 10), a Required or Optional label, at most one current Template (decision 8's file rules) and a place in the Adviser's list. There are no per-college or per-area lists, as decision 2 already says for RDCO.
+
+A3. **It shows on the papers the Adviser advises, and only there.** A paper shows its record type's RDCO requirements first, then its named Adviser's requirements for that type, under the Adviser's name. It shows them in Publish once the Adviser is chosen, in the Documents tab and in Paper View. Whatever the Adviser changes shows at once on every such paper, submitted or not, as RDCO's changes do.
+
+A4. **The label never blocks submitting (decision 3 stands).** An empty Required slot of the Adviser's does not stop a submission. The Adviser enforces it the way they already can: by not sending the paper on, by *Request changes*, or by a document request for that slot.
+
+A5. **The Adviser owns the list.** Only that Adviser adds, edits, reorders or removes their requirements. RDCO does not edit them, as with My Templates (decision 8). Removing a requirement any paper has a file in hides it, and the files stay (decision 5).
+
+A6. **When the Adviser changes or leaves.** If a paper's Adviser is replaced, the old Adviser's requirements leave that paper and the new Adviser's appear; a file already uploaded stays on the paper under its slot's name (decision 5). The Adviser's requirements stop showing everywhere while they are suspended, after their account is deleted, or once they no longer hold the Adviser role, as their Templates do (decision 8).
+
+A7. **Where the Adviser manages it.** **My Templates** becomes **My Requirements & Templates**, with two sections: the Adviser's requirements, per record type, and their shared Proposal Templates, which are unchanged. Guidelines (decision 7) gains each Adviser's requirements beside their Templates, with the same search by Adviser.
+
+A8. **Audited** like decision 11: adding, editing, reordering or removing an Adviser's requirement, and replacing or removing its Template.
+
+### Alternatives considered
+
+- **Leave it to document requests (ADR-022).** It needs no change. Rejected for the proposal: a request is per paper and only once a review is open, so the student learns what the Adviser wants after submitting, which is what the professor asked to avoid.
+- **A separate Adviser list that is not an upload slot.** It would leave RDCO's model untouched. Rejected: the files would need a second place to live, and decision 1's reason (one list people upload into, offices request and Guidelines describes) applies to an Adviser's list too.
+- **Let an Adviser's Required label block submitting.** It would make "require" literal. Rejected: decision 3's reason holds. A student would be stopped by a document they cannot produce yet, and the Adviser already reviews first (ADR-032).
+- **Let RDCO approve each Adviser's list.** RDCO would keep control of everything a paper asks for. Not proposed: it adds a queue for RDCO, and the Adviser is already the first reviewer of these papers. It is open to whoever accepts this amendment.
+
+### Consequences, if accepted
+
+- `UploadSlot` gains `adviser` (nullable). One migration, reversible. When the Adviser's account is deleted, their requirements are hidden as in decision 5: a slot never loses its files, and never loses its owner and turns into one of RDCO's requirements.
+- `slots_for_record` adds the named Adviser's listed slots for the paper's type, while that Adviser shows (`open_profiles`).
+- Setup (RDCO) is unchanged and does not list Advisers' requirements.
+- The access matrix gains the Adviser's requirement routes, each the Adviser's own.
+- Research impact: none on clearance-aware resubmission. Labels still never block, and an Adviser's slots are requested and uploaded like any other.
+
+**Open for whoever accepts it:** whether RDCO approves Advisers' lists (above), and whether an Adviser may target a requirement at some advisees only (for example by Area) rather than every paper of a record type.
+
+**Related:** SRS v3 FR-2.9 and SDD v3 Section 3.2.9 (IR-1366).
