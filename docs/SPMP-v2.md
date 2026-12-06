@@ -280,7 +280,7 @@ Table 3-1: Definitions and acronyms
 | AI runtime | The separate service that answers Ask IRIS questions (ADR-049) |
 | Ask IRIS | The question-answering feature, with citations |
 | CI | Continuous integration: checks that run automatically on each change |
-| Definition of Done | The conditions an item must meet before it is Done (R6) |
+| Definition of Done and gates | The conditions an item must meet before it is Done (R6) |
 | EC2 | Amazon Elastic Compute Cloud: a rented virtual server |
 | Epic | A large body of work in Jira, made of smaller issues |
 | Kanban (pull-based) | Work waits unassigned on a board; a person who starts an item assigns it to themselves |
@@ -871,4 +871,60 @@ Each item version 1.0 marked "Not defined in the original plan", and its status 
 
 # 10. Index
 
-<!-- INDEX -->
+Numbers are clauses; letters are annexes.
+
+| Term | Clauses |
+| --- | --- |
+| Acceptance | 1.1.1, 5.2.2, 5.3.4, 5.3.8, 6.4, 7.2, A, B |
+| ADR (Architecture Decision Record) | 1.1.1, 1.1.2, 1.2, 2, 3, 4.2, 4.3, 5.2.2, 5.3.1, 5.3.7, 6.2, 6.3, 7.2, 7.3, 8, B |
+| Adviser | 1.1.1, 1.1.2, 1.2, 4.1, 7.2, 7.5 |
+| Amazon Web Services (AWS), EC2 | 1.1.2, 1.2, 5.1.3, 5.2.2, 5.2.4, 6.2, 6.3 |
+| Apache JMeter | 1.1.1, 6.2, 7.2 |
+| Ask IRIS | 1.1.1, 3, 5.2.2, 5.3.7, 7.2 |
+| Backup | 5.3.8, 6.3, 6.4 |
+| Budget | 1.1.2, 1.1.4, 5.2.4, 5.3.3, A, B |
+| Bugs | 7.6 |
+| Change control board | 5.3.1, 7.1, A, B |
+| Closeout | 5.3.8, B |
+| Commits | 1.1.2, 1.1.4, 5.1.1, 5.2.2, 5.3.1, 7.1, B |
+| Configuration management | 7.1, B |
+| Consent | 1.1.1, 1.1.2, 8 |
+| Continuous integration (CI) | 5.3.4, 7.6 |
+| Dark mode | 7.2 |
+| Definition of Done and gates | 2, 3, 5.3.4, 6.1, 7.4, 7.8, A |
+| Deliverables | 1.1.3, 1.2, 4.2, 5.2.1, 5.3.1, 5.3.8, 7.3 |
+| Deployment | 4.3, 6.3, 7.1 |
+| Effort | 4.3, 5.1.1, 5.3.6, A, B |
+| Epics | 3, 4.2, 4.3, 5.2.1, 5.2.2, 7.3, A, B |
+| FR-2.9, FR-7.4 | 5.3.8, 7.2 |
+| IERC | 1.1.1 |
+| ITSO | 1.1.1 |
+| Jira | 1.2, 4.2, 4.3, 5.1.1, 5.2.1, 5.2.2, 7.1, B |
+| Kanban | 1.2, 3, 5.2.2, 6.1, 7.8, B |
+| KPI dashboard | 1.1.1, 1.2 |
+| KTTO | 1.1.1, 6.4, 7.2 |
+| Milestones | 5.2.2, A |
+| OpenRouter | 1.2, 4.1, 5.1.3, 6.2 |
+| Oral feedback | 1.1.1, 2, 6.4, 7.2 |
+| pgvector | 1.2, 6.2 |
+| Process model | 6.1, A, B |
+| Pull request | 1.1.3, 5.2.2, 5.3.1, 5.3.4, 7.5, B |
+| RDCO | 1.1.1, 1.1.2, 1.2, 2, 4.1, 6.4, 7.2 |
+| Requirements | 2, 5.3.1, 6.4, 7.2 |
+| Risk | 5.3.7, 6.4, B |
+| Roles | 1.1.1, 4.1, 4.2, 4.3, 6.4, 7.2, A, B |
+| Scrum Master | 4.3 |
+| SDD | 1.1.3, 1.2, 5.2.2, 5.3.1, 5.3.8, 7.2, 7.3 |
+| Security | 1.1.1, 4.2, 4.3, 5.2.1, 5.3.4, 5.3.7, 6.4, 8 |
+| Sprints | 1.1.2, 1.2, 4.3, 6.1 |
+| SRS | 1.1.1, 1.1.3, 1.2, 5.2.2, 5.3.1, 5.3.8, 7.2 |
+| STD | 1.1.3, 5.3.6, 5.3.8, 6.4, 7.2, 7.3, A |
+| System Usability Scale (SUS) | 5.3.6, 5.3.8, 7.2 |
+| TBI | 1.1.1, 1.2, 4.1, 7.2 |
+| Technology Acceptance Model (TAM) | 5.3.8, 7.2 |
+| Traceability | 2, 5.3.1, 5.3.5, 5.3.6 |
+| Unstructured | 1.2, 4.1, 5.1.3, 5.2.4, 6.2 |
+| Validation form | 3, 5.2.2, 6.4, 7.2 |
+| Verification and validation | 1.1.3, 3, 5.2.1, 5.2.2, 6.4, 7.2, A |
+| Voyage | 1.2, 4.1, 5.1.3, 5.2.4, 6.2 |
+| Work breakdown structure | 5.2.1 |
