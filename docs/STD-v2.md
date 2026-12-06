@@ -10,15 +10,15 @@ COLLEGE OF COMPUTER STUDIES
 
 ## I.R.I.S. – Intelligent Research & IP System
 
-*Software Test Document · I.R.I.S. · Document Version: 1.0*
+*Software Test Document · I.R.I.S. · Document Version: 2.0*
 
-> **How to read this version.** This document tests the requirements in [SRS v2](SRS-v2.md) as built at commit `2d8d4e4a` on `main`, the commit SRS v2 and SDD v2 describe. It calls that commit **the pin**. Anything merged after the pin is out of scope (Section 2.2). A case is **Pass** only when a log in Appendix A.1 records its tests passing. A case nobody has run is **Not executed**, and is not a pass. This is a thesis deliverable: the engineering authority for testing is [`docs/testing/TEST_PLAN.md`](testing/TEST_PLAN.md).
+> **How to read this version.** This document tests the requirements in [SRS v2](SRS-v2.md) as built at commit `2d8d4e4a` on `main`, the commit SRS v2 and SDD v2 describe. It calls that commit **the pin**. It is numbered 2.0 to match SRS v2 and SDD v2: version 1 of the project's documents is last semester's, and no Software Test Document was produced last semester. Anything merged after the pin is out of scope (Section 2.2). A case is **Pass** only when a log in Appendix A.1 records its tests passing. A case nobody has run is **Not executed**, and is not a pass. This is a thesis deliverable: the engineering authority for testing is [`docs/testing/TEST_PLAN.md`](testing/TEST_PLAN.md).
 
 # Change History
 
 | Version | Date | Reason | Feedback |
 | :---: | :---: | ----- | :---: |
-| 1.0 | November 30, 2026 | Test plan, 201 test cases, logs, results and incident report for SRS v2 at `2d8d4e4a` (IR-1358). | Pending review |
+| 2.0 | November 30, 2026 | Test plan, 201 test cases, logs, results and incident report for SRS v2 at `2d8d4e4a` (IR-1358). Numbered 2.0 on December 6, 2026, to match SRS v2 and SDD v2. | Pending review |
 
 # Table of Contents
 
@@ -321,7 +321,7 @@ Table 7: Environments
 ![Figure 2](diagrams/std/png/T-2-evidence.png)
 *Figure 2: The commits the evidence comes from, against the pin*
 
-**Entry.** The build under test is checked out at the pin and starts. **Exit for version 1.0.** Every requirement has a case or a reason in 2.2, every Pass has a log, and every Fail has an incident. Not executed cases do not block version 1.0 and are counted as plainly as passes.
+**Entry.** The build under test is checked out at the pin and starts. **Exit for version 2.0.** Every requirement has a case or a reason in 2.2, every Pass has a log, and every Fail has an incident. Not executed cases do not block version 1.0 and are counted as plainly as passes.
 
 **Suspension.** If the stack cannot start, or a test cannot reach the database, testing stops and the run is logged as it ended, as L-09 is.
 
