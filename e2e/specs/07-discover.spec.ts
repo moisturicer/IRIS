@@ -11,7 +11,7 @@
 // The reader is a signed-in student with no tie to either paper, the same
 // standing as any other member of the institution.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { as, signInBrowser, type Client } from "../support/api";
+import { API, as, ok, signInBrowser, type Client } from "../support/api";
 import { uniqueTitle } from "../support/accounts";
 import { NEW_PASSWORD, newStudent } from "../support/people";
 import { multiPagePdf } from "../support/pdf";
@@ -41,6 +41,10 @@ let thesisId: number, draftId: number;
 test.beforeAll(async () => {
   [student, adviser, rdco] = await Promise.all(["student", "adviser", "rdco"].map((who) => as(who)));
   reader = await newStudent("discover");
+  // A new account gets the first-visit tour (IR-1342), whose card covers the
+  // page. Tours are not this journey's subject (smoke and STD-7.3 cover them),
+  // so the reader turns them off the way Settings › Help does (IR-1349).
+  await ok(await reader.ctx.put(`${API}/users/me/tours-off/`, { data: { off: true } }), "reader turns tours off");
 
   // A Thesis/Research from last year with a six-page manuscript whose every
   // page says which page it is, and a Project from this year. Both published.
