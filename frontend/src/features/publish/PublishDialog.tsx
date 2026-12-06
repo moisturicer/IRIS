@@ -128,18 +128,18 @@ export function PublishDialog() {
   const isAuthor = canAuthor(user);
 
   const setTarget = useCallback(
-    (value: string | null) =>
-      setParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          if (value == null) next.delete(PUBLISH_PARAM);
-          else next.set(PUBLISH_PARAM, value);
-          return next;
-        },
-        { replace: true },
-      ),
-    [setParams],
-  );
+  (value: string | null, flushSync = false) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value == null) next.delete(PUBLISH_PARAM);
+        else next.set(PUBLISH_PARAM, value);
+        return next;
+      },
+      { replace: true, flushSync },
+    ),
+  [setParams],
+);
 
   if (target == null || !user) return null;
   if (!isAuthor) return <PublishUnavailable onClose={() => setTarget(null)} />;
@@ -152,7 +152,7 @@ export function PublishDialog() {
       onDraftCreated={(id) => setTarget(String(id))}
       onClose={() => setTarget(null)}
       onRestart={() => {
-        setTarget("new");
+          setTarget("new", true);
         setInstance((n) => n + 1);
       }}
     />

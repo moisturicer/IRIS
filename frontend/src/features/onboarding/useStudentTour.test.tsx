@@ -284,8 +284,15 @@ describe("Don't show tours again (IR-1349)", () => {
     expect(toast.message).toMatch(/won't start by themselves.*Settings › Help/);
     expect(toast.action?.label).toBe("Open Settings");
 
-    act(() => toast.action!.onClick());
-    expect(screen.getByRole("status", { name: "Address" })).toHaveTextContent("/settings?tab=help");
+    await act(async () => {
+  toast.action!.onClick();
+});
+
+await waitFor(() => {
+  expect(
+    screen.getByRole("status", { name: "Address" })
+  ).toHaveTextContent("/settings?tab=help");
+});
   });
 
   it("leaving the page with it ticked saves it too", async () => {
