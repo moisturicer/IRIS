@@ -284,6 +284,7 @@ describe("landing on a cited passage (IR-354)", () => {
     it("themes the reader toolbar while keeping the rendered paper white", async () => {
       const { area, toolbar } = await openReader();
       expect(toolbar).toHaveClass("bg-overlay", "border-divider/70");
+      expect(area).toHaveClass("focus-visible:ring-focus/40");
       expect(within(area).getByRole("group", { name: "Page 1" })).toHaveClass("bg-white");
     });
 

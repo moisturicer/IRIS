@@ -946,7 +946,7 @@ function PaperPdfReaderSource({
         aria-label={ready ? `Paper, ${pageCount} page${pageCount === 1 ? "" : "s"}` : "Paper"}
         tabIndex={0}
         className={cn(
-          "rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+          "rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/40",
           // A stable gutter, so the scrollbar appearing once the pages load
           // does not narrow the pane and set off a second refit.
           fill
@@ -961,7 +961,7 @@ function PaperPdfReaderSource({
         )}
       >
         {status === "loading" && (
-          <div className="mx-auto max-w-2xl bg-white shadow-card ring-1 ring-stone-200">
+          <div className="mx-auto max-w-2xl bg-surface shadow-card ring-1 ring-divider/70">
             <Skeleton rows={8} label="Loading the paper…" onRetry={() => setAttempt((n) => n + 1)} />
           </div>
         )}
