@@ -41,7 +41,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   // Maroon, like primary (IR-359: the palette has no red), so it is told apart
   // by the glyph the component adds below and by the verb the caller writes
   // ("Decline", "Lock"), never by colour alone.
-  danger:    "bg-action text-action-ink hover:bg-action-hover",
+  danger:    "bg-brand-dark text-action-ink hover:bg-action",
   // `aria-pressed:` for a toggle (IR-352): the attribute selector outranks the
   // base colour whatever the stylesheet order, which a caller's className
   // would not (no tailwind-merge; see the note on Size above).
@@ -57,7 +57,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
  * `disabled:` variant after `hover:`, so a hover never revives it.
  */
 const DISABLED_CLASSES =
-  "disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-ink disabled:shadow-none";
+  "disabled:cursor-not-allowed disabled:bg-selected disabled:text-ink-quiet disabled:shadow-none";
 
 // Radius and weight ride on the size, not the base: the pill (`rounded-full`)
 // is every text button's shape, and a page action is semibold where the

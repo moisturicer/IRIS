@@ -75,7 +75,7 @@ describe("Button disabled state", () => {
 
     const button = screen.getByRole("button", { name: "Save" });
     expect(button).toBeDisabled();
-    expect(button).toHaveClass("disabled:bg-disabled-surface", "disabled:text-disabled-ink");
+    expect(button).toHaveClass("disabled:bg-selected", "disabled:text-ink-quiet");
     expect(button.className).not.toMatch(/disabled:opacity-/);
   });
 
@@ -83,7 +83,7 @@ describe("Button disabled state", () => {
     renderScreen(<Button size="full" disabled>Sign in</Button>);
 
     const button = screen.getByRole("button", { name: "Sign in" });
-    expect(button).toHaveClass("disabled:bg-disabled-surface", "disabled:text-disabled-ink");
+    expect(button).toHaveClass("disabled:bg-selected", "disabled:text-ink-quiet");
     expect(button.className).not.toMatch(/disabled:(bg|text)-stone-/);
   });
 
@@ -91,7 +91,7 @@ describe("Button disabled state", () => {
     renderScreen(<Button disabled>Save</Button>);
 
     expect(screen.getByRole("button", { name: "Save" })).toHaveClass(
-      "disabled:bg-disabled-surface", "disabled:text-disabled-ink",
+      "disabled:bg-selected", "disabled:text-ink-quiet",
     );
   });
 

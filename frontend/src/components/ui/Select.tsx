@@ -120,7 +120,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                   ? "border-attention focus:border-attention focus:ring-2 focus:ring-focus"
                   : "border-field focus:border-attention focus:ring-1 focus:ring-focus"
                 }
-                disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-ink
+                disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-ink-quiet
                 ${className}`}
               {...rest}
             >

@@ -174,6 +174,11 @@ describe("semantic themes (IR-1371)", () => {
   };
   const pairs: Array<[string, string, number]> = [
     [
+      "ink-quiet",
+      "selected",
+      3
+    ],
+    [
       "ink",
       "canvas",
       4.5

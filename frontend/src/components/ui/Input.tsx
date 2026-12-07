@@ -128,7 +128,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 ? "border-attention focus:border-attention focus:ring-2 focus:ring-focus"
                 : "border-field focus:border-attention focus:ring-1 focus:ring-focus"
               }
-              disabled:bg-disabled-surface disabled:text-disabled-ink
+              disabled:bg-disabled-surface disabled:text-ink-quiet
               ${className}`}
             {...rest}
           />
