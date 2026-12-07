@@ -732,10 +732,12 @@ describe("the account menu", () => {
     // Click the option surface, away from the tiny radio control itself.
     await user.click(darkOption!);
     expect(dark).toBeChecked();
-    expect(setPreference).toHaveBeenCalledWith("dark");
+    expect(setPreference).toHaveBeenNthCalledWith(1, "dark");
+    expect(setPreference).toHaveBeenCalledTimes(1);
     await user.click(group.getByText("Light"));
     expect(group.getByRole("radio", { name: "Light" })).toBeChecked();
-    expect(setPreference).toHaveBeenCalledWith("light");
+    expect(setPreference).toHaveBeenNthCalledWith(2, "light");
+    expect(setPreference).toHaveBeenCalledTimes(2);
     await user.keyboard("{Escape}");
     expect(trigger).toHaveFocus();
     expect(screen.getByRole("heading", { name: "My Library" })).toBeVisible();

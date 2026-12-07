@@ -174,7 +174,10 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
                     // The empty space around a native radio does not always
                     // activate its label consistently across browsers. Keep
                     // the whole option surface actionable as well.
-                    if (event.target === event.currentTarget) setPreference(value);
+                    if (event.target !== event.currentTarget) return;
+                    event.preventDefault();
+                    setPreference(value);
+                    event.currentTarget.querySelector<HTMLInputElement>("input[type='radio']")?.focus();
                   }}
                   className="flex min-h-11 min-w-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-control px-1 text-xs text-ink hover:bg-selected/60"
                 >
