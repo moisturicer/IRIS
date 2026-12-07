@@ -9,7 +9,7 @@ import { useRole } from "@/hooks/useRole";
 import { selectSidebarCollapsed, useUIStore } from "@/store/ui.store";
 import { cn } from "@/lib/utils";
 import { ASK_PATH } from "@/lib/askHandoff";
-import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
+import { COLOUR_TRANSITION } from "@/components/ui/interaction";
 import { useNotificationsStore } from "@/store/notifications.store";
 import { AccountMenu } from "./AccountMenu";
 import { ASK_IRIS_ICON, navFor, canAccess, NAV_SECTION_ORDER, type NavEntry, type NavSectionName } from "@/lib/access";
@@ -17,7 +17,7 @@ import { AskIrisGlyph, IrisMark, IrisWordmark } from "@/components/brand/IrisBra
 import { Tooltip } from "@/components/ui/Tooltip";
 import { isRail, useSidebarMode } from "@/lib/layout";
 import { landingPathFor } from "@/lib/landing";
-import { HERE } from "@/components/ui/highlightRoles";
+import { SHELL_HERE } from "@/components/ui/highlightRoles";
 import { preloadScreen } from "@/router/lazyScreens";
 
 interface NavItem {
@@ -68,15 +68,14 @@ function NavItemLink({ item, collapsed, onNavigate, nested }: { item: NavItem; c
             // Active is "here" (a Desk Stone fill); hover is the lighter Bar Stone, so a
             // hovered row can never be mistaken for the page you are on (IR-1097).
             isActive
-              ? HERE
-              : "font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900",
+              ? SHELL_HERE
+              : "font-medium text-ink hover:bg-selected/60 hover:text-ink",
             COLOUR_TRANSITION,
-            FOCUS_RING,
           )
         }
       >
         {({ isActive }) => {
-          const iconTone = isActive ? "text-brand" : "text-stone-500 group-hover:text-stone-700";
+          const iconTone = isActive ? "text-accent" : "text-ink-quiet group-hover:text-ink";
           return (
           <>
             {item.icon === ASK_IRIS_ICON ? (
@@ -93,7 +92,7 @@ function NavItemLink({ item, collapsed, onNavigate, nested }: { item: NavItem; c
             {badge != null && (
               <span
                 className={cn(
-                  "inline-flex h-5 min-w-5 flex-shrink-0 items-center justify-center rounded-full bg-brand px-1.5 text-3xs font-semibold text-white",
+                  "inline-flex h-5 min-w-5 flex-shrink-0 items-center justify-center rounded-full bg-action px-1.5 text-3xs font-semibold text-action-ink",
                   collapsed && "md:sr-only",
                 )}
               >
@@ -104,7 +103,7 @@ function NavItemLink({ item, collapsed, onNavigate, nested }: { item: NavItem; c
             {/* The rail has no room for the number, so a dot marks it; the
                 count itself is still read out from the sr-only badge above. */}
             {collapsed && badge != null && (
-              <span aria-hidden className="absolute right-2 top-1.5 hidden h-2 w-2 rounded-full bg-brand ring-2 ring-white md:block" />
+              <span aria-hidden className="absolute right-2 top-1.5 hidden h-2 w-2 rounded-full bg-accent ring-2 ring-surface md:block" />
             )}
           </>
           );
@@ -117,7 +116,7 @@ function NavItemLink({ item, collapsed, onNavigate, nested }: { item: NavItem; c
         <ul
           role="list"
           className={cn(
-            "ml-3 mt-0.5 space-y-0.5 border-l border-stone-200 pl-1.5",
+            "ml-3 mt-0.5 space-y-0.5 border-l border-divider pl-1.5",
             collapsed && "md:ml-0 md:border-l-0 md:pl-0",
           )}
         >
@@ -154,11 +153,11 @@ function NavGroup({
   return (
     <div className="mt-6">
       {/* The rail keeps the name for screen readers and shows a rule instead. */}
-      {collapsed && <div aria-hidden className="mx-2 mb-3 hidden border-t border-stone-200 md:block" />}
+      {collapsed && <div aria-hidden className="mx-2 mb-3 hidden border-t border-divider md:block" />}
       <p
         id={`nav-${section}`}
         className={cn(
-          "px-3 pb-2 text-3xs font-semibold text-stone-500",
+          "px-3 pb-2 text-3xs font-semibold text-ink-quiet",
           collapsed && "md:sr-only",
         )}
       >
@@ -408,7 +407,7 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
         // except that an opened tablet sidebar overlaps the page instead.
         // 256, not 240 (IR-1276): at 240 "Download Requests" and "Reported
         // Comments" wrapped to two lines beside their count badge.
-        "fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-stone-200 bg-surface",
+        "fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-divider bg-surface",
         // `shell` carries transform (the drawer's slide) and width (the rail)
         // together; AppShell sets the translate classes, not a transition.
         "transition-shell duration-200 ease-out motion-reduce:transition-none",
@@ -435,12 +434,11 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
                 // closes.
                 data-sidebar-toggle
                 className={cn(
-                  "group relative flex h-9 w-9 touch:h-11 touch:w-11 items-center justify-center rounded-control text-stone-600 hover:bg-stone-100 hover:text-stone-900 focus-visible:bg-stone-100 active:bg-stone-200",
+                  "group relative flex h-9 w-9 touch:h-11 touch:w-11 items-center justify-center rounded-control text-ink-quiet hover:bg-selected/60 hover:text-ink focus-visible:bg-selected/60 active:bg-selected",
                   COLOUR_TRANSITION,
-                  FOCUS_RING,
                 )}
               >
-                <IrisMark className="h-9 w-9 text-brand transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none" />
+                <IrisMark className="h-9 w-9 text-accent transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none" />
                 <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
                   <SidebarPanelGlyph expand />
                 </span>
@@ -453,8 +451,7 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
               onClick={closeSidebar}
               aria-label="IRIS home"
               className={cn(
-                "flex h-9 w-9 flex-shrink-0 touch:h-11 touch:w-11 items-center justify-center rounded-control text-brand",
-                FOCUS_RING,
+                "flex h-9 w-9 flex-shrink-0 touch:h-11 touch:w-11 items-center justify-center rounded-control text-accent",
               )}
             >
               <IrisMark className="h-9 w-9" />
@@ -462,7 +459,7 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
           )}
           <p
             className={cn(
-              "min-w-0 flex-1 leading-none text-brand",
+              "min-w-0 flex-1 leading-none text-accent",
               collapsed && "md:sr-only",
             )}
           >
@@ -484,9 +481,8 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
                   data-sidebar-toggle
                   {...(mode === "rail" ? { "data-drawer-focus": "" } : {})}
                   className={cn(
-                    "flex h-9 w-9 touch:h-11 touch:w-11 items-center justify-center rounded-control text-stone-600 hover:bg-stone-100 hover:text-stone-900 active:bg-stone-200",
+                    "flex h-9 w-9 touch:h-11 touch:w-11 items-center justify-center rounded-control text-ink-quiet hover:bg-selected/60 hover:text-ink active:bg-selected",
                     COLOUR_TRANSITION,
-                    FOCUS_RING,
                   )}
                 >
                   <SidebarPanelGlyph expand={false} />
@@ -501,9 +497,8 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
             // Where AppShell puts focus when the phone drawer opens.
             {...(mode === "rail" ? {} : { "data-drawer-focus": "" })}
             className={cn(
-              "flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-control text-stone-500 hover:bg-stone-100 hover:text-stone-900 md:hidden",
+              "flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-control text-ink-quiet hover:bg-selected/60 hover:text-ink md:hidden",
               COLOUR_TRANSITION,
-              FOCUS_RING,
             )}
           >
             <i className="fas fa-xmark text-base" aria-hidden />
@@ -511,7 +506,7 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
         </div>
         {/* -mr-3: 180px of text in the 175px beside the mark would leave
             "System" alone on a second line (IR-1360). */}
-        <p className={cn("-mr-3 mt-1.5 break-words pl-12 text-3xs text-stone-500", collapsed && "md:hidden")}>
+        <p className={cn("-mr-3 mt-1.5 break-words pl-12 text-3xs text-ink-quiet", collapsed && "md:hidden")}>
           Intelligent Research and IP System
         </p>
       </div>
@@ -524,7 +519,7 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
       </nav>
 
       {/* ── Footer: the account menu. Help is in Settings (IR-1217). ─── */}
-      <div className={cn("border-t border-stone-200 p-3", collapsed && "md:px-2")}>
+      <div className={cn("border-t border-divider p-3", collapsed && "md:px-2")}>
         <AccountMenu collapsed={collapsed} onNavigate={closeSidebar} />
       </div>
     </aside>

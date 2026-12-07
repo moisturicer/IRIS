@@ -6,7 +6,6 @@ import { NotificationBell } from "./NotificationBell";
 import { useUnreadNotificationsFetch } from "@/hooks/useNotifications";
 import { PageContainer } from "./PageContainer";
 import { Button } from "@/components/ui/Button";
-import { FOCUS_RING } from "@/components/ui/interaction";
 import { selectSidebarCollapsed, useUIStore } from "@/store/ui.store";
 import { useSidebarMode } from "@/lib/layout";
 import { cn } from "@/lib/utils";
@@ -34,7 +33,7 @@ const PhoneBar = forwardRef<HTMLButtonElement>(function PhoneBar(_props, menuBut
   return (
     <nav
       aria-label="Menu"
-      className="md:hidden flex items-center justify-between gap-3 h-14 px-4 bg-surface border-b border-stone-200"
+      className="md:hidden flex items-center justify-between gap-3 h-14 px-4 bg-surface border-b border-divider"
     >
       <Button
         ref={menuButtonRef}
@@ -46,14 +45,14 @@ const PhoneBar = forwardRef<HTMLButtonElement>(function PhoneBar(_props, menuBut
         aria-label="Open menu"
         aria-expanded={sidebarOpen}
         aria-controls="app-sidebar"
-        className={FOCUS_RING}
+        className="!border-field !text-ink-quiet hover:!bg-selected/60"
       >
         <i className="fas fa-bars text-base" aria-hidden />
       </Button>
       <Link
         to="/"
         aria-label="IRIS, go to Discover"
-        className={cn("flex min-h-11 items-center gap-2 rounded-control px-1 text-brand", FOCUS_RING)}
+        className="flex min-h-11 items-center gap-2 rounded-control px-1 text-accent"
       >
         <IrisMark className="h-7 w-7" />
         <IrisWordmark className="h-3.5 w-auto" />
@@ -154,8 +153,7 @@ export function AppShell() {
         {...(drawerOpen ? { inert: "" } : {})}
         className={cn(
           "sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100]",
-          "rounded-control bg-brand px-4 py-2 text-sm font-medium text-white shadow-lg",
-          FOCUS_RING,
+          "rounded-control bg-action px-4 py-2 text-sm font-medium text-action-ink shadow-lg",
         )}
       >
         Skip to content

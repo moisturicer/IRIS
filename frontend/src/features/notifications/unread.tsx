@@ -17,7 +17,7 @@ export function UnreadDot({ unread, className }: { unread: boolean; className?: 
   return (
     <span
       aria-hidden
-      className={cn("block w-2 h-2 shrink-0 rounded-full", unread ? "bg-brand" : "bg-transparent", className)}
+      className={cn("block w-2 h-2 shrink-0 rounded-full", unread ? "bg-accent" : "bg-transparent", className)}
     />
   );
 }
@@ -33,7 +33,7 @@ export function UnreadWord({ unread }: { unread: boolean }) {
  */
 export function ResolvedPill({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-900 px-2.5 py-0.5 text-label font-semibold text-stone-900">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-ink px-2.5 py-0.5 text-label font-semibold text-ink">
       <i className="fas fa-check text-3xs" aria-hidden />
       {label}
     </span>
@@ -69,4 +69,4 @@ export function groupByDay<T extends Notification>(items: T[], now: Date): { lab
 
 /** The grey band that names a group, inset and rounded as in the prototype. */
 export const GROUP_BAND =
-  "mx-2 my-1.5 rounded-control bg-stone-100 px-3 py-1.5 text-small font-semibold text-stone-600";
+  "mx-2 my-1.5 rounded-control bg-selected/60 px-3 py-1.5 text-small font-semibold text-ink-quiet";
