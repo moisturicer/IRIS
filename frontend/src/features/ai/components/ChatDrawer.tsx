@@ -35,7 +35,7 @@ export function ChatDrawer({ title, description, side, closeLabel, onClose, retu
 
   return (
     <div className="absolute inset-0 z-40 flex">
-      <div aria-hidden onClick={onClose} className="absolute inset-0 bg-stone-900/25" />
+      <div aria-hidden onClick={onClose} className="absolute inset-0 bg-ink/25" />
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -49,17 +49,17 @@ export function ChatDrawer({ title, description, side, closeLabel, onClose, retu
             : "ml-auto motion-safe:animate-panel-in shadow-card-md",
         )}
       >
-        <div className="shrink-0 flex items-start gap-2 pl-4 pr-1.5 py-1.5 min-h-[56px] border-b border-stone-200">
+        <div className="shrink-0 flex items-start gap-2 pl-4 pr-1.5 py-1.5 min-h-[56px] border-b border-divider">
           <div className="min-w-0 flex-1 py-2">
-            <h2 id={headingId} className="text-heading font-semibold text-stone-900">{title}</h2>
-            {description && <p className="text-2xs text-stone-500 mt-0.5">{description}</p>}
+            <h2 id={headingId} className="text-heading font-semibold text-ink">{title}</h2>
+            {description && <p className="text-2xs text-ink-quiet mt-0.5">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className="shrink-0 w-11 h-11 rounded-control flex items-center justify-center text-stone-500
-              hover:bg-stone-100 hover:text-stone-800 transition-colors"
+            className="shrink-0 w-11 h-11 rounded-control flex items-center justify-center text-ink-quiet
+              hover:bg-selected/60 hover:text-ink transition-colors"
           >
             <i className="fas fa-xmark text-base" aria-hidden />
           </button>

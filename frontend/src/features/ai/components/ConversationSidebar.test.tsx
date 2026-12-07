@@ -180,7 +180,7 @@ describe("New conversation, Search, Pinned and Recents", () => {
     render(<Sidebar />);
     const box = screen.getByRole("searchbox", { name: "Search your past conversations" }).closest("label") as HTMLElement;
     // The field outline every IRIS search box has, and its focus border and ring.
-    expect(box).toHaveClass("bg-stone-100", "border", "border-field", "focus-within:border-brand", "focus-within:ring-2");
+    expect(box).toHaveClass("bg-selected/60", "border", "border-field", "focus-within:border-accent", "focus-within:ring-2");
     // Like every other search box in IRIS, hovering and typing never change the fill.
     expect(box.className).not.toMatch(/(^|\s)hover:/);
     expect(box.className).not.toMatch(/(^|\s)focus-within:bg-/);

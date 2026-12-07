@@ -64,7 +64,7 @@ function CitationPlaceholder() {
   return (
     <span
       aria-hidden
-      className="inline-block w-[7px] h-[7px] rounded-full bg-stone-300 align-middle mx-0.5 animate-pulse motion-reduce:animate-none"
+      className="inline-block w-[7px] h-[7px] rounded-full bg-divider align-middle mx-0.5 animate-pulse motion-reduce:animate-none"
     />
   );
 }
@@ -84,8 +84,8 @@ function CitationPlaceholder() {
  */
 const CITATION_CHIP =
   "relative mx-px rounded-control px-0.5 align-super text-[0.68em] font-semibold leading-none tabular-nums " +
-  "text-brand no-underline decoration-brand/50 underline-offset-2 " +
-  "transition-colors duration-150 hover:bg-brand/[0.07] hover:underline focus-visible:underline motion-reduce:transition-none";
+  "text-accent no-underline decoration-accent/50 underline-offset-2 " +
+  "transition-colors duration-150 hover:bg-action/[0.07] hover:underline focus-visible:underline motion-reduce:transition-none";
 
 function CitationChip({ citation, page = false }: { citation: ChatCitation; page?: boolean }) {
   const { to, state, pageContext } = useCitationLink(citation);
@@ -121,7 +121,7 @@ function ExternalAddress({ href, children }: { href: string; children?: ReactNod
   return (
     <span>
       {label === shown ? null : <>{children} (</>}
-      <span className="break-all text-stone-600">{shown}</span>
+      <span className="break-all text-ink-quiet">{shown}</span>
       {label === shown ? null : ")"}
     </span>
   );
@@ -151,7 +151,7 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
     if (href.startsWith(PAPER_SCHEME)) {
       return (
         <Link to={`/records/${href.slice(PAPER_SCHEME.length)}`}
-          className="font-medium text-brand decoration-brand/30 underline-offset-2 hover:underline">
+          className="font-medium text-accent decoration-accent/30 underline-offset-2 hover:underline">
           {children}
         </Link>
       );

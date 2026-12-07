@@ -73,10 +73,10 @@ type PlanStep = NonNullable<ReaderRun["plan"]>["steps"][number];
 
 /** What each plan status looks like: a mark that differs by shape, never by colour alone, and its word for a screen reader. */
 const PLAN_STATUS: Record<PlanStep["status"], { word: string; mark: string }> = {
-  done: { word: "Done", mark: "fas fa-check text-brand" },
-  in_progress: { word: "In progress", mark: "fas fa-circle text-brand" },
-  pending: { word: "Upcoming", mark: "far fa-circle text-stone-400" },
-  blocked: { word: "Blocked", mark: "fas fa-triangle-exclamation text-stone-700" },
+  done: { word: "Done", mark: "fas fa-check text-accent" },
+  in_progress: { word: "In progress", mark: "fas fa-circle text-accent" },
+  pending: { word: "Upcoming", mark: "far fa-circle text-disabled-ink" },
+  blocked: { word: "Blocked", mark: "fas fa-triangle-exclamation text-ink" },
 };
 
 /**
@@ -105,21 +105,21 @@ export function ReasoningBar({ activity, plan, deep = false, runStartedAt, compa
   return (
     <section aria-label="Research progress" className={cn("relative pl-4", compact ? "text-small" : "text-control")}>
       {/* The ribbon: a quiet rule with a marker travelling down it while IRIS works. */}
-      <span aria-hidden className="absolute inset-y-0.5 left-0 w-[2px] overflow-hidden rounded-full bg-brand/15">
-        <span className="absolute inset-x-0 h-1/2 bg-gradient-to-b from-transparent via-brand to-transparent motion-safe:animate-[iris-thread_1.6s_ease-in-out_infinite]" />
+      <span aria-hidden className="absolute inset-y-0.5 left-0 w-[2px] overflow-hidden rounded-full bg-action/15">
+        <span className="absolute inset-x-0 h-1/2 bg-gradient-to-b from-transparent via-accent to-transparent motion-safe:animate-[iris-thread_1.6s_ease-in-out_infinite]" />
       </span>
       <div aria-live="polite" className="space-y-2">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <IrisLoader className="size-[18px] shrink-0 text-brand" />
-          <h3 className="text-body font-semibold text-stone-900">
+          <IrisLoader className="size-[18px] shrink-0 text-accent" />
+          <h3 className="text-body font-semibold text-ink">
             <span className="sr-only">{deep ? "Thorough research…" : "Researching…"}</span>
             <span aria-hidden className="inline-block overflow-hidden align-bottom">
               <span key={verb} className="inline-block motion-safe:animate-verb-in">{verb}…</span>
             </span>
           </h3>
-          {deep && <span className="rounded-full px-2 py-px text-label font-medium text-stone-600 ring-1 ring-stone-300">Thorough</span>}
+          {deep && <span className="rounded-full px-2 py-px text-label font-medium text-ink-quiet ring-1 ring-field">Thorough</span>}
           {/* Decoration for sighted readers: a clock ticking in a live region would be read out every tenth of a second. */}
-          {elapsed && <span aria-hidden className="text-small tabular-nums text-stone-500">{elapsed}</span>}
+          {elapsed && <span aria-hidden className="text-small tabular-nums text-ink-quiet">{elapsed}</span>}
         </div>
         {/* What the run reported, for a screen reader: sighted readers have the verb. */}
         {activity && <p className="sr-only">{activity.step ? `${activity.label}. ${activity.step.label}` : activity.label}</p>}
@@ -128,9 +128,9 @@ export function ReasoningBar({ activity, plan, deep = false, runStartedAt, compa
             const { word, mark } = PLAN_STATUS[item.status];
             return <li key={item.id} aria-current={item.status === "in_progress" ? "step" : undefined}
               className={cn("flex items-baseline gap-2.5 break-words [overflow-wrap:anywhere]",
-                item.status === "in_progress" ? "text-stone-900" : item.status === "pending" ? "text-stone-500" : "text-stone-700")}>
+                item.status === "in_progress" ? "text-ink" : item.status === "pending" ? "text-ink-quiet" : "text-ink")}>
               <i aria-hidden className={cn(mark, "w-4 shrink-0 text-center text-small")} />
-              <span className="min-w-0">{item.title}{" "}<span className={item.status === "blocked" ? "text-small text-stone-600" : "sr-only"}>{word}</span></span>
+              <span className="min-w-0">{item.title}{" "}<span className={item.status === "blocked" ? "text-small text-ink-quiet" : "sr-only"}>{word}</span></span>
             </li>;
           })}
         </ol>}

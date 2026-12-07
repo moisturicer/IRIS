@@ -45,7 +45,7 @@ function PageCitation({ source, record }: {
   return (
     <Link to={to} state={state}
       aria-label={label} title={label}
-      className="inline-flex rounded-control px-1.5 py-0.5 text-xs font-medium text-brand bg-surface ring-1 ring-stone-300 hover:bg-brand hover:text-white hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
+      className="inline-flex rounded-control px-1.5 py-0.5 text-xs font-medium text-accent bg-surface ring-1 ring-field hover:bg-action hover:text-action-ink hover:ring-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
       {source.page === null ? "Source" : `p. ${source.page}`}
     </Link>
   );
@@ -56,11 +56,11 @@ function Cell({ cell, record, unavailable }: {
   record: AnswerComparison["records"][number];
   unavailable: boolean;
 }) {
-  if (unavailable) return <span className="text-stone-600">Unavailable</span>;
-  if (cell?.state === "not_reported") return <span className="text-stone-600">Not reported</span>;
-  if (!cell) return <span className="text-stone-600">Unverified</span>;
+  if (unavailable) return <span className="text-ink-quiet">Unavailable</span>;
+  if (cell?.state === "not_reported") return <span className="text-ink-quiet">Not reported</span>;
+  if (!cell) return <span className="text-ink-quiet">Unverified</span>;
   const checked = cell.values.filter((value) => value.citations.length > 0);
-  if (checked.length === 0) return <span className="text-stone-600">Unverified</span>;
+  if (checked.length === 0) return <span className="text-ink-quiet">Unverified</span>;
   return (
     <div>
       <ul className="space-y-2">
@@ -73,7 +73,7 @@ function Cell({ cell, record, unavailable }: {
         </li>
       ))}
       </ul>
-      {cell.state === "unsupported" && <p className="mt-1 text-xs text-stone-600">Some claims could not be verified.</p>}
+      {cell.state === "unsupported" && <p className="mt-1 text-xs text-ink-quiet">Some claims could not be verified.</p>}
     </div>
   );
 }
@@ -87,22 +87,22 @@ export function ComparisonTable({ comparison }: { comparison: AnswerComparison }
     <div className="mb-5">
       {records.length > 0 && (
         <div role="region" aria-labelledby={captionId} tabIndex={0}
-          className="max-w-full overflow-x-auto rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
-          <table className="w-full border-collapse text-left text-sm text-stone-800">
-            <caption id={captionId} className="pb-3 text-left font-semibold text-stone-800">Paper comparison</caption>
-            <thead className="bg-stone-50">
-              <tr className="border-y border-stone-200">
+          className="max-w-full overflow-x-auto rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+          <table className="w-full border-collapse text-left text-sm text-ink">
+            <caption id={captionId} className="pb-3 text-left font-semibold text-ink">Paper comparison</caption>
+            <thead className="bg-canvas">
+              <tr className="border-y border-divider">
                 <th scope="col" className="min-w-[9rem] px-3 py-3 font-medium">Dimension</th>
                 {records.map((record) => (
                   <th key={record.record_id} scope="col" className="min-w-[12rem] px-3 py-3 font-medium">
-                    <Link to={`/records/${record.record_id}`} className="text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">{record.title}</Link>
+                    <Link to={`/records/${record.record_id}`} className="text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">{record.title}</Link>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {comparison.rows.map((row) => (
-                <tr key={row.dimension} className="border-b border-stone-200 align-top">
+                <tr key={row.dimension} className="border-b border-divider align-top">
                   <th scope="row" className="px-3 py-3 font-medium">{row.label}</th>
                   {records.map((record) => (
                     <td key={record.record_id} className="px-3 py-3">
@@ -115,8 +115,8 @@ export function ComparisonTable({ comparison }: { comparison: AnswerComparison }
           </table>
         </div>
       )}
-      <aside aria-label="Comparison coverage" className="mt-3 text-xs text-stone-600">
-        <p className="font-medium text-stone-700">Reading coverage</p>
+      <aside aria-label="Comparison coverage" className="mt-3 text-xs text-ink-quiet">
+        <p className="font-medium text-ink">Reading coverage</p>
         <ul className="mt-1 space-y-1">
           {comparison.coverage.map((item, index) => {
             const record = records.find((entry) => entry.record_id === item.record_id);

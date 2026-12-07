@@ -48,24 +48,24 @@ export function SourceContextPanel({ open, question = null, citations, sources, 
     <aside
       // Collapses by width, matching `ConversationSidebar`'s own transition,
       // rather than mounting/unmounting instantly.
-      className={`shrink-0 flex flex-col border-l border-stone-200/80 bg-canvas
+      className={`shrink-0 flex flex-col border-l border-divider/80 bg-canvas
         overflow-hidden transition-[width] duration-200 ease-out
         ${open ? "w-[min(100%,320px)] sm:w-[300px]" : "w-0 border-l-0 invisible"}`}
       aria-label="Referenced passages"
       aria-hidden={!open}
     >
       <div className="w-[min(100vw,320px)] sm:w-[300px] flex flex-col h-full">
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-stone-200/60">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-divider/60">
         <div className="min-w-0">
-          <h2 className="text-body font-bold text-stone-800">Referenced passages</h2>
-          <p className="text-label text-stone-500 mt-0.5 break-words">
+          <h2 className="text-body font-bold text-ink">Referenced passages</h2>
+          <p className="text-label text-ink-quiet mt-0.5 break-words">
             {question ? <>For “{question}”</> : "The exact text behind the answer"}
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-2 rounded-control text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+          className="p-2 rounded-control text-disabled-ink hover:bg-selected/60 hover:text-ink"
           aria-label="Hide sources panel"
         >
           <i className="fas fa-xmark text-body" aria-hidden />
@@ -101,17 +101,17 @@ function PassageRow({ citation, title }: { citation: ChatCitation; title: string
   return (
     <Link to={to} state={state} title={snippet || undefined}
       aria-label={openCitationLabel(citation, title)}
-      className="group/row grid grid-cols-[1.375rem_minmax(0,1fr)_auto] items-start gap-x-2.5 rounded-control px-2 py-1.5 transition-colors duration-150 hover:bg-stone-100">
-      <span aria-hidden className="mt-0.5 grid h-[18px] place-items-center rounded-control bg-surface text-2xs font-semibold tabular-nums leading-none text-brand ring-1 ring-stone-300">
+      className="group/row grid grid-cols-[1.375rem_minmax(0,1fr)_auto] items-start gap-x-2.5 rounded-control px-2 py-1.5 transition-colors duration-150 hover:bg-selected/60">
+      <span aria-hidden className="mt-0.5 grid h-[18px] place-items-center rounded-control bg-surface text-2xs font-semibold tabular-nums leading-none text-accent ring-1 ring-field">
         {citation.marker}
       </span>
       <span className="min-w-0">
-        {section && <span className="block break-words text-label font-medium text-stone-600">{section}</span>}
-        <span className="block break-words font-display text-body italic leading-snug text-stone-700">
-          {opening ? <>“{withMathRendered(opening)}”</> : <span className="font-sans not-italic text-stone-500">Open the passage</span>}
+        {section && <span className="block break-words text-label font-medium text-ink-quiet">{section}</span>}
+        <span className="block break-words font-display text-body italic leading-snug text-ink">
+          {opening ? <>“{withMathRendered(opening)}”</> : <span className="font-sans not-italic text-ink-quiet">Open the passage</span>}
         </span>
       </span>
-      <span className="mt-0.5 flex items-center gap-1.5 text-label font-medium tabular-nums text-stone-500">
+      <span className="mt-0.5 flex items-center gap-1.5 text-label font-medium tabular-nums text-ink-quiet">
         {citation.page != null && <>p. {citation.page}</>}
         <i aria-hidden className="fas fa-arrow-right text-label opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 group-focus-visible/row:opacity-100" />
       </span>
@@ -135,7 +135,7 @@ export function SourcePassages({
 }) {
   if (citations.length === 0) {
     return (
-      <p className={cn("px-2 py-4 text-center text-small text-stone-500", className)}>
+      <p className={cn("px-2 py-4 text-center text-small text-ink-quiet", className)}>
         {answered ? "This answer cited no passages." : "Ask a question to see the passages IRIS used in its answer."}
       </p>
     );
@@ -144,7 +144,7 @@ export function SourcePassages({
   for (const citation of citations) groups.set(citation.record_id, [...(groups.get(citation.record_id) ?? []), citation]);
 
   return (
-    <div className={cn("divide-y divide-stone-200/70", className)}>
+    <div className={cn("divide-y divide-divider/70", className)}>
       {[...groups].map(([recordId, passages]) => {
         const card = sources.find((s) => s.id === recordId);
         const title = card?.title ?? "Source";
@@ -152,12 +152,12 @@ export function SourcePassages({
         return (
           <section key={recordId} aria-label={title} className="py-2 first:pt-0 last:pb-0">
             <div className="flex items-baseline gap-2 px-2">
-              <Link to={`/records/${recordId}`} className="min-w-0 break-words text-small font-semibold text-stone-900 hover:text-brand hover:underline">
+              <Link to={`/records/${recordId}`} className="min-w-0 break-words text-small font-semibold text-ink hover:text-accent hover:underline">
                 {title}
               </Link>
               <ResearchOriginBadge origin={card?.origin} />
             </div>
-            {byline && <p className="break-words px-2 text-label text-stone-500">{byline}</p>}
+            {byline && <p className="break-words px-2 text-label text-ink-quiet">{byline}</p>}
             <div className="mt-1">
               {passages.map((citation) => <PassageRow key={`${citation.chunk_id}-${citation.marker}`} citation={citation} title={title} />)}
             </div>

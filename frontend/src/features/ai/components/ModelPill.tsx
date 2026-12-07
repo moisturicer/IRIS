@@ -70,7 +70,7 @@ export function ModelPill<T extends string>({ name, value, options, onChange, no
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((was) => !was)}
         className={cn(
-          "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-stone-100 px-3 text-small font-medium text-stone-700 hover:bg-stone-200 hover:text-stone-900 [@media(pointer:fine)]:min-h-9",
+          "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-selected/60 px-3 text-small font-medium text-ink hover:bg-selected hover:text-ink [@media(pointer:fine)]:min-h-9",
           COLOUR_TRANSITION,
           FOCUS_RING,
         )}
@@ -87,7 +87,7 @@ export function ModelPill<T extends string>({ name, value, options, onChange, no
           role="menu"
           aria-label={name}
           onKeyDown={onMenuKey}
-          className="absolute bottom-full left-0 z-30 mb-2 w-72 max-w-[calc(100vw-3rem)] rounded-card border border-stone-200 bg-surface p-1.5 text-left shadow-card-md motion-safe:animate-fade-in"
+          className="absolute bottom-full left-0 z-30 mb-2 w-72 max-w-[calc(100vw-3rem)] rounded-card border border-divider bg-surface p-1.5 text-left shadow-card-md motion-safe:animate-fade-in"
         >
           {options.map((option) => {
             const selected = option.value === value;
@@ -103,7 +103,7 @@ export function ModelPill<T extends string>({ name, value, options, onChange, no
                 }}
                 className={cn(
                   "flex w-full items-start gap-3 rounded-control px-3 py-2 text-left",
-                  selected ? "bg-surface text-stone-900 ring-1 ring-inset ring-stone-900" : "text-stone-800 hover:bg-stone-100",
+                  selected ? "bg-surface text-ink ring-1 ring-inset ring-ink" : "text-ink hover:bg-selected/60",
                   COLOUR_TRANSITION,
                   FOCUS_RING,
                 )}
@@ -111,12 +111,12 @@ export function ModelPill<T extends string>({ name, value, options, onChange, no
                 <i className={cn(option.icon, "mt-1 w-4 text-center text-sm")} aria-hidden />
                 <span className="min-w-0">
                   <span className="block text-small font-semibold">{option.label}</span>
-                  <span className={cn("block text-small", selected ? "text-brand" : "text-stone-600")}>{option.description}</span>
+                  <span className={cn("block text-small", selected ? "text-accent" : "text-ink-quiet")}>{option.description}</span>
                 </span>
               </button>
             );
           })}
-          {note && <p className="mt-1.5 border-t border-stone-200 px-3 pb-1 pt-2 text-2xs text-stone-600">{note}</p>}
+          {note && <p className="mt-1.5 border-t border-divider px-3 pb-1 pt-2 text-2xs text-ink-quiet">{note}</p>}
         </div>
       )}
     </div>

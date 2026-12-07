@@ -62,7 +62,7 @@ function SourcesButton({ markers, selected, onSelect }: { markers: number[]; sel
       aria-label={`${label} for this answer`}
       className={cn(
         "inline-flex items-center gap-2 min-h-8 px-2 -ml-2 rounded-control text-small font-medium transition-colors",
-        selected ? "text-brand" : "text-stone-600 hover:text-stone-900 hover:bg-stone-100",
+        selected ? "text-accent" : "text-ink-quiet hover:text-ink hover:bg-selected/60",
       )}
     >
       {/* The same numbers the answer's text cites, so the two read as one set. */}
@@ -72,7 +72,7 @@ function SourcesButton({ markers, selected, onSelect }: { markers: number[]; sel
             key={marker}
             className={cn(
               "grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-2xs font-semibold leading-none tabular-nums ring-2 ring-surface",
-              selected ? SELECTED_RING : "bg-stone-100 text-stone-700",
+              selected ? SELECTED_RING : "bg-selected/60 text-ink",
             )}
           >
             {marker}
@@ -134,8 +134,8 @@ function RetryButton({ onRetry, disabled }: { onRetry?: () => void; disabled?: b
         type="button"
         onClick={onRetry}
         disabled={disabled}
-        className="inline-flex items-center gap-1.5 rounded-control border border-stone-200 px-3 py-1.5
-          text-small font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900
+        className="inline-flex items-center gap-1.5 rounded-control border border-divider px-3 py-1.5
+          text-small font-medium text-ink hover:bg-selected/60 hover:text-ink
           disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <i className="fas fa-rotate-right text-label" aria-hidden />
@@ -178,7 +178,7 @@ export function ChatMessageBubble({
         className={cn(
           "rounded-full shrink-0 flex items-center justify-center",
           compact ? "w-7 h-7 text-2xs" : "w-8 h-8 text-xs",
-          isUser ? "bg-stone-100 text-stone-600" : "bg-stone-100 text-brand",
+          isUser ? "bg-selected/60 text-ink-quiet" : "bg-selected/60 text-accent",
         )}
         aria-hidden
       >
@@ -192,10 +192,10 @@ export function ChatMessageBubble({
       {isUser && (
         <div className="flex max-w-[85%] flex-col items-end">
           <div className={cn(
-            "rounded-card bg-stone-100",
+            "rounded-card bg-selected/60",
             compact ? "text-sm leading-relaxed rounded-tr-none px-3.5 py-2.5" : "text-md leading-relaxed px-4 py-3",
           )}>
-            <p className="whitespace-pre-wrap text-stone-800">{message.content}</p>
+            <p className="whitespace-pre-wrap text-ink">{message.content}</p>
           </div>
           <QuestionControls
             question={message.content}
@@ -223,12 +223,12 @@ export function ChatMessageBubble({
         {!isUser && message.listing?.candidates && <CandidateList listing={message.listing} />}
         {!isUser && message.listing && !message.listing.count && !message.listing.candidates && (
           <div className="mt-3">
-            <p className="text-sm text-stone-600">{message.listing.wording}</p>
+            <p className="text-sm text-ink-quiet">{message.listing.wording}</p>
             {message.listing.records.length === 0 && <p className="mt-2">No papers are listed for this answer.</p>}
             <ul className="mt-2 space-y-1">
               {message.listing.records.map((record) => (
                 <li key={record.record_id}>
-                  <Link to={`/records/${record.record_id}`} className="text-brand hover:underline">{record.title}</Link>
+                  <Link to={`/records/${record.record_id}`} className="text-accent hover:underline">{record.title}</Link>
                 </li>
               ))}
             </ul>
@@ -271,7 +271,7 @@ export function ChatMessageBubble({
           </div>
         )}
         {!isUser && inlineSources && expanded && (
-          <div className="mt-2 origin-top border-t border-stone-200 pt-2.5 motion-safe:animate-[sources-open_260ms_cubic-bezier(0.2,0.8,0.2,1)]">
+          <div className="mt-2 origin-top border-t border-divider pt-2.5 motion-safe:animate-[sources-open_260ms_cubic-bezier(0.2,0.8,0.2,1)]">
             <SourcePassages citations={message.citations ?? []} sources={message.sources ?? []} answered
               className="-mx-2" />
           </div>

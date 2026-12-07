@@ -4,8 +4,8 @@ import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 
 /** A square, label-less action under a message; its name is its `aria-label`. */
 export const MESSAGE_ACTION =
-  "inline-flex size-8 shrink-0 items-center justify-center rounded-control text-stone-500 " + COLOUR_TRANSITION + " " +
-  "hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent " +
+  "inline-flex size-8 shrink-0 items-center justify-center rounded-control text-ink-quiet " + COLOUR_TRANSITION + " " +
+  "hover:bg-selected/60 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent " +
   FOCUS_RING;
 
 interface CopyButtonProps {

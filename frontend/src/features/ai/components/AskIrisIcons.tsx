@@ -34,7 +34,7 @@ function a11y(title?: string) {
 
 /** The Folio Ribbon Ask IRIS icon at emblem size, in Binding Maroon (IR-744). */
 export function AskIrisEmblem({ className = "w-6 h-6", title }: IconProps) {
-  return <AskIrisGlyph className={cn("text-brand", className)} title={title} />;
+  return <AskIrisGlyph className={cn("text-accent", className)} title={title} />;
 }
 
 /* ── 2. Assistant mark — chat header, bot bubbles, nav ───────────────────── */
