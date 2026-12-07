@@ -168,14 +168,26 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
             <legend className="text-xs font-semibold text-ink">Appearance</legend>
             <div className="flex">
               {appearances.map(({ value, label }) => (
-                <label key={value} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-control text-xs text-ink hover:bg-selected/60">
+                <label
+                  key={value}
+                  onClick={(event) => {
+                    // The empty space around a native radio does not always
+                    // activate its label consistently across browsers. Keep
+                    // the whole option surface actionable as well.
+                    if (event.target !== event.currentTarget) return;
+                    event.preventDefault();
+                    setPreference(value);
+                    event.currentTarget.querySelector<HTMLInputElement>("input[type='radio']")?.focus();
+                  }}
+                  className="flex min-h-11 min-w-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-control px-1 text-xs text-ink hover:bg-selected/60"
+                >
                   <input
                     type="radio"
                     name={menuId}
                     value={value}
                     checked={preference === value}
                     onChange={() => setPreference(value)}
-                    className="accent-accent"
+                    className="h-5 w-5 shrink-0 cursor-pointer accent-accent"
                   />
                   <span>{label}</span>
                 </label>
