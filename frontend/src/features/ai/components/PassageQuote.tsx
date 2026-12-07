@@ -69,7 +69,7 @@ export function PassageQuote({ text, className = "" }: { text: string; className
     <blockquote
       title={text}
       className={
-        "text-xs text-stone-600 leading-relaxed break-words border-l-2 " +
+        "text-xs text-ink-quiet leading-relaxed break-words border-l-2 " +
         "border-[#6B0F12]/25 pl-2 italic " +
         className
       }
@@ -113,7 +113,7 @@ export function OpenPassageLink({
       to={to}
       state={state}
       className={
-        "inline-flex items-center gap-1.5 text-xs font-semibold text-brand " +
+        "inline-flex items-center gap-1.5 text-xs font-semibold text-accent " +
         "hover:underline " +
         className
       }
@@ -133,7 +133,7 @@ export function OpenPassageLink({
  */
 export function DegradedNotice({ subject }: { subject: "answer" | "summary" }) {
   return (
-    <p className="mt-2 flex items-start gap-1.5 text-xs text-brand">
+    <p className="mt-2 flex items-start gap-1.5 text-xs text-accent">
       <i className="fas fa-triangle-exclamation text-2xs mt-0.5" aria-hidden />
       <span>
         Found by keyword matching, not meaning — the search service was unavailable, so
@@ -152,7 +152,7 @@ export function DegradedNotice({ subject }: { subject: "answer" | "summary" }) {
  */
 export function ScopeNotice() {
   return (
-    <p className="mt-2 flex items-start gap-1.5 text-xs text-stone-500">
+    <p className="mt-2 flex items-start gap-1.5 text-xs text-ink-quiet">
       <i className="fas fa-layer-group text-2xs mt-0.5" aria-hidden />
       <span>Searched all papers, not just the one open — you asked to widen the search.</span>
     </p>
@@ -169,10 +169,10 @@ export function ScopeNotice() {
  */
 export function ResolvedQuestionNotice({ question }: { question: string }) {
   return (
-    <p className="mt-2 flex items-start gap-1.5 text-xs text-stone-500">
+    <p className="mt-2 flex items-start gap-1.5 text-xs text-ink-quiet">
       <i className="fas fa-arrow-turn-down text-2xs mt-0.5" aria-hidden />
       <span>
-        Searched for: <span className="italic text-stone-600">{question}</span>
+        Searched for: <span className="italic text-ink-quiet">{question}</span>
       </span>
     </p>
   );
@@ -182,7 +182,7 @@ export function ResolvedQuestionNotice({ question }: { question: string }) {
  *  the text above is whatever arrived before the cutoff, live or replayed. */
 export function PartialAnswerNotice() {
   return (
-    <p className="mt-2 flex items-start gap-1.5 text-xs text-brand">
+    <p className="mt-2 flex items-start gap-1.5 text-xs text-accent">
       <i className="fas fa-circle-half-stroke text-2xs mt-0.5" aria-hidden />
       <span>This answer was cut off before it finished — it may be incomplete.</span>
     </p>

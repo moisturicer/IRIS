@@ -57,32 +57,32 @@ export function SelectionChip({ selection, onRemove, note }: {
   const where = `${selection.title} · ${selection.versionLabel} · page ${selection.page}`;
   return (
     <div role="group" aria-label={`Asking about a selection from ${where}`}
-      className="rounded-card border border-stone-300 bg-white px-3 py-2 text-sm">
+      className="rounded-card border border-field bg-surface px-3 py-2 text-sm">
       <div className="flex items-start gap-2">
-        <i aria-hidden className="fas fa-quote-left mt-1 text-label text-brand" />
+        <i aria-hidden className="fas fa-quote-left mt-1 text-label text-accent" />
         <div className="min-w-0 flex-1">
-          <p className="break-words text-small text-stone-600">{where}</p>
-          <p className="mt-0.5 break-words text-stone-800">“{selection.quote}”</p>
+          <p className="break-words text-small text-ink-quiet">{where}</p>
+          <p className="mt-0.5 break-words text-ink">“{selection.quote}”</p>
         </div>
         <button type="button" onClick={onRemove} aria-label="Remove selection" title="Remove selection"
-          className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-control text-stone-600 hover:bg-stone-100", FOCUS_RING)}>
+          className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-control text-ink-quiet hover:bg-selected/60", FOCUS_RING)}>
           <i aria-hidden className="fas fa-xmark" />
         </button>
       </div>
-      {note && <p role="alert" className="mt-2 text-stone-700">{note}</p>}
+      {note && <p role="alert" className="mt-2 text-ink">{note}</p>}
     </div>
   );
 }
 
 export function AskedPassage({ selection }: { selection: ReaderSelection }) {
   if (!selection.available) {
-    return <p className="text-right text-small text-stone-600">Asked about a passage that is no longer available.</p>;
+    return <p className="text-right text-small text-ink-quiet">Asked about a passage that is no longer available.</p>;
   }
   return (
     // As wide as the question it sits over (ChatMessageBubble's 85%).
-    <figure className="ml-auto max-w-[85%] border-l-2 border-brand/40 pl-3 text-sm text-stone-700">
+    <figure className="ml-auto max-w-[85%] border-l-2 border-accent/40 pl-3 text-sm text-ink">
       <blockquote className="break-words">“{selection.quote}”</blockquote>
-      <figcaption className="mt-1 text-small text-stone-600">
+      <figcaption className="mt-1 text-small text-ink-quiet">
         Page {selection.page}{selection.current ? "" : " · selected on an earlier version"}
       </figcaption>
     </figure>

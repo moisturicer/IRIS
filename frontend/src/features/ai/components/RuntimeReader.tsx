@@ -40,15 +40,15 @@ const STATES: Record<ReaderRun["state"], string> = {
 const TASKS = { pending: "Pending", in_progress: "In progress", done: "Done", blocked: "Blocked" };
 
 export function ResearchProgress({ run }: { run: ReaderRun }) {
-  return <section aria-label="Research progress" className="min-w-0 border-l-2 border-brand/30 pl-4 py-1 text-sm text-stone-600">
-    <p role="status" aria-live="polite" className="font-medium text-stone-900">{STATES[run.state]}</p>
+  return <section aria-label="Research progress" className="min-w-0 border-l-2 border-accent/30 pl-4 py-1 text-sm text-ink-quiet">
+    <p role="status" aria-live="polite" className="font-medium text-ink">{STATES[run.state]}</p>
     {run.awaiting_reader && <p>Reconnect to continue research.</p>}
     {run.sources_available === false && <p>Some sources changed or are no longer readable.</p>}
     {run.plan && run.plan.steps.length > 0 && <>
       <ol aria-label="Research tasks" className="mt-3 space-y-2">
         {run.plan.steps.map(step => <li key={step.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 break-words">
           <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{step.title}</span>
-          <span className="text-xs text-stone-500">{TASKS[step.status]}</span>
+          <span className="text-xs text-ink-quiet">{TASKS[step.status]}</span>
         </li>)}
       </ol>
       <p className="mt-2 text-xs">Task status is the assistant’s assessment of its work.</p>
@@ -60,7 +60,7 @@ export function ResearchProgress({ run }: { run: ReaderRun }) {
 }
 
 
-const ICON_ACTION = "inline-flex size-9 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-brand";
+const ICON_ACTION = "inline-flex size-9 items-center justify-center rounded-full text-ink-quiet transition-colors hover:bg-selected/60 hover:text-ink focus-visible:outline-accent";
 
 /** A compaction's status: the same words live, reconnected and reopened, and never an internal (IR-754). */
 export function CompactionStatus({ run }: { run: ReaderRun }) {
@@ -72,8 +72,8 @@ export function CompactionStatus({ run }: { run: ReaderRun }) {
     : run.state === "conflict" ? "Conversation changed"
     : run.state === "deleted" ? "Conversation removed"
     : "Compaction unavailable";
-  return <section aria-label="Conversation compaction" className="min-w-0 border-l-2 border-brand/30 pl-4 py-1 text-sm text-stone-600">
-    <p role="status" aria-live="polite" className="font-medium text-stone-900">{message}</p>
+  return <section aria-label="Conversation compaction" className="min-w-0 border-l-2 border-accent/30 pl-4 py-1 text-sm text-ink-quiet">
+    <p role="status" aria-live="polite" className="font-medium text-ink">{message}</p>
     {activeRun(run) && run.awaiting_reader && <p>Reconnect to continue.</p>}
     {activeRun(run) && <p>The conversation stays as it is until this finishes. You can stop it.</p>}
     {done && run.compaction?.last === "compacted" && <p>
@@ -459,20 +459,20 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
       <div ref={column} className={cn(centered ? `${CHAT_OPENING_COLUMN} ${dense ? "space-y-5" : "space-y-6"}`
         : dense ? "space-y-5" : `${CHAT_COLUMN} space-y-6`)}>
         {centered && <div className={cn("flex flex-col items-center", dense ? "gap-2" : "gap-3")}>
-          <span aria-hidden className={cn("inline-flex items-center justify-center rounded-full bg-stone-100 text-brand", dense ? "size-10" : "size-12")}>
+          <span aria-hidden className={cn("inline-flex items-center justify-center rounded-full bg-selected/60 text-accent", dense ? "size-10" : "size-12")}>
             <AskIrisMark className={dense ? "size-5" : "size-6"} />
           </span>
-          <p className={cn("font-display text-balance text-stone-900", dense ? "text-xl" : "text-display")}>
+          <p className={cn("font-display text-balance text-ink", dense ? "text-xl" : "text-display")}>
             {scope ? "Ask about this paper." : "What would you like to investigate?"}</p>
-          <p className={cn("text-balance text-stone-600", dense ? "text-small" : "text-body")}>
+          <p className={cn("text-balance text-ink-quiet", dense ? "text-small" : "text-body")}>
             {scope ? "Answers come from this paper and cite the page they draw on."
               : "Ask about the research held in IRIS. Every answer cites the passages it draws on."}</p>
         </div>}
         {centered && <StarterQuestions questions={scope ? PAPER_STARTERS : ASK_STARTERS} onChoose={question => void send(question)} />}
         {opening === "loading" && <Skeleton rows={3} label="Loading this conversation…" onRetry={() => setOpenAttempt(n => n + 1)} />}
         {opening === "unavailable" && <div role="alert" className="py-10 text-center">
-          <h2 className="font-display text-xl text-stone-900">This conversation is not available.</h2>
-          <p className="mt-2 text-sm text-stone-600">It may have been deleted, or the link may be wrong.</p>
+          <h2 className="font-display text-xl text-ink">This conversation is not available.</h2>
+          <p className="mt-2 text-sm text-ink-quiet">It may have been deleted, or the link may be wrong.</p>
           <Link to="/ai" className={cn(PILL_SECONDARY, FOCUS_RING, "mt-5 inline-flex")}>Start a new conversation</Link>
         </div>}
         {opening === "failed" && <EmptyState icon="fa-plug-circle-xmark" tone="error" title="Could not load this conversation"
@@ -502,7 +502,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
               if (!activeRun(current) && !showDraft) return null;
               const active = activeRun(current);
               return <div className={cn("flex", dense ? "gap-2.5" : "gap-3")}>
-                <div className={cn("rounded-full shrink-0 flex items-center justify-center bg-stone-100 text-brand", dense ? "w-7 h-7" : "w-8 h-8")}>
+                <div className={cn("rounded-full shrink-0 flex items-center justify-center bg-selected/60 text-accent", dense ? "w-7 h-7" : "w-8 h-8")}>
                   <AskIrisMark className={dense ? "w-4 h-4" : "w-[18px] h-[18px]"} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -510,17 +510,17 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
                     deep={current.depth === "deep"} runStartedAt={current.created_at} />}
                   {showDraft && <CitationText text={typed.text} citations={[]} streaming={!typed.done || active}
                     className={cn(ANSWER_MARKDOWN, (active || !typed.done) && CHAT_STREAM_CARET, !typed.done && "answer-typing", active && "mt-3", dense ? "text-sm" : "text-md")} />}
-                  {current.awaiting_reader && <p className="mt-2 text-sm text-stone-600">Reconnect to continue research.</p>}
+                  {current.awaiting_reader && <p className="mt-2 text-sm text-ink-quiet">Reconnect to continue research.</p>}
                 </div>
               </div>;
             })()}
           </div>;
         })}
-        {busy && !run && !opening && <p role="status" className="text-sm text-stone-600">Connecting to Ask IRIS…</p>}
-        {error && <div role="alert" className="space-y-2 text-sm text-stone-700">
+        {busy && !run && !opening && <p role="status" className="text-sm text-ink-quiet">Connecting to Ask IRIS…</p>}
+        {error && <div role="alert" className="space-y-2 text-sm text-ink">
           <p>{error.message}</p>
-          {error.retry && <button type="button" disabled={busy} onClick={() => void reconnect()} className="min-h-11 underline text-brand">Reconnect</button>}
-          {error.missing && <Link to="/ai" className="inline-flex min-h-11 items-center underline text-brand">Start a new conversation</Link>}
+          {error.retry && <button type="button" disabled={busy} onClick={() => void reconnect()} className="min-h-11 underline text-accent">Reconnect</button>}
+          {error.missing && <Link to="/ai" className="inline-flex min-h-11 items-center underline text-accent">Start a new conversation</Link>}
         </div>}
         {canRetry && run && <div className="flex justify-end gap-1">
           <button type="button" onClick={() => setDraft(run.question)} aria-label="Edit this question" title="Edit"
@@ -529,7 +529,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
             className={ICON_ACTION}><i aria-hidden className="fas fa-rotate-right text-small" /></button>
         </div>}
         {run && activeRun(run) && compactionRun(run) && <button type="button" onClick={() => void stop()} disabled={busy}
-          className="min-h-11 rounded-full border border-stone-300 px-5 text-sm text-stone-800 focus-visible:outline-brand">
+          className="min-h-11 rounded-full border border-field px-5 text-sm text-ink focus-visible:outline-accent">
           Stop compaction</button>}
       </div>
     </div>
@@ -548,8 +548,8 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
         aria-pressed={scopeToggle.allPapers}
         aria-label={scopeToggle.allPapers ? "Searching all papers. Search only this paper" : "Searching this paper. Search all papers"}
         title={scopeToggle.locked ? "This chat started across all papers" : scopeToggle.allPapers ? "All papers" : "This paper"}
-        className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-label font-medium transition-colors focus-visible:outline-brand",
-          scopeToggle.allPapers ? "bg-brand text-white hover:bg-brand-dark" : "text-stone-600 hover:bg-stone-100")}>
+        className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-label font-medium transition-colors focus-visible:outline-accent",
+          scopeToggle.allPapers ? "bg-action text-action-ink hover:bg-action-dark" : "text-ink-quiet hover:bg-selected/60")}>
         <i aria-hidden className={cn("text-label", scopeToggle.allPapers ? "fas fa-layer-group" : "far fa-file-lines")} />
         {scopeToggle.allPapers ? "All papers" : "This paper"}
       </button>}

@@ -36,11 +36,11 @@ export function StreamStatusRow({
   const elapsed = useElapsed(state.startedAt);
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body font-medium text-stone-500", className)}>
+    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body font-medium text-ink-quiet", className)}>
       <span className="inline-flex items-center gap-2">
         <span
           aria-hidden
-          className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse motion-reduce:animate-none"
+          className="w-1.5 h-1.5 rounded-full bg-action animate-pulse motion-reduce:animate-none"
         />
         <span role="status" aria-live="polite">{state.label}</span>
       </span>
@@ -49,8 +49,8 @@ export function StreamStatusRow({
         <button
           type="button"
           onClick={onStop}
-          className="inline-flex items-center gap-1.5 rounded-control border border-stone-200 px-3 py-1.5
-            text-small font-medium text-stone-600 hover:border-stone-300 hover:text-stone-900"
+          className="inline-flex items-center gap-1.5 rounded-control border border-divider px-3 py-1.5
+            text-small font-medium text-ink-quiet hover:border-field hover:text-ink"
         >
           <i className="fas fa-stop text-label" aria-hidden />
           Stop answering

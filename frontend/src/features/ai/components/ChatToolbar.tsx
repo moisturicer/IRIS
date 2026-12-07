@@ -36,17 +36,17 @@ export function ChatToolbar({
   // rules land on the same line -- this toolbar's two-line title block made it
   // naturally taller, and the divider visibly stepped down at the split.
   return (
-    <header className="shrink-0 flex items-center gap-2 px-3 py-2.5 min-h-[56px] border-b border-stone-200/80">
+    <header className="shrink-0 flex items-center gap-2 px-3 py-2.5 min-h-[56px] border-b border-divider/80">
       {phoneHistory && <ConversationsToggle id={phoneHistory.id} open={phoneHistory.open} onClick={phoneHistory.onOpen} asDialog />}
 
       {/* The tool's name in the pane's title face; an open conversation's own title follows it. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 px-1">
         {eyebrow && <p className={cn("shrink-0", PANE_TITLE)}>Ask IRIS</p>}
-        <h1 className={cn("min-w-0 break-words", eyebrow ? "text-body font-medium text-stone-600" : PANE_TITLE)}>{sessionTitle}</h1>
+        <h1 className={cn("min-w-0 break-words", eyebrow ? "text-body font-medium text-ink-quiet" : PANE_TITLE)}>{sessionTitle}</h1>
       </div>
 
       {onNewConversation && <button type="button" onClick={onNewConversation} aria-label="New conversation"
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-stone-600 hover:bg-stone-200/70 hover:text-stone-900 focus-visible:outline-brand">
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-quiet hover:bg-selected/60 hover:text-ink focus-visible:outline-accent">
         <i className="fas fa-plus text-label" aria-hidden />
       </button>}
       {onDownload && <DownloadConversation download={onDownload} />}

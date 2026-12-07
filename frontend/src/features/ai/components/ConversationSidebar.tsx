@@ -70,15 +70,15 @@ interface ConversationSidebarProps {
  * shows only in the outline: a brand border and ring, the fill unchanged.
  */
 const SEARCH_BOX =
-  "flex min-h-10 w-full min-w-0 cursor-text items-center gap-3 rounded-control border border-field bg-stone-100 px-3 text-body text-stone-700 " +
-  "focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 " + COLOUR_TRANSITION;
+  "flex min-h-10 w-full min-w-0 cursor-text items-center gap-3 rounded-control border border-field bg-selected/60 px-3 text-body text-ink " +
+  "focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 " + COLOUR_TRANSITION;
 
 /** The hover every row in the pane shares (IR-1306): a low wash of the binding maroon. */
-const MAROON_HOVER = "hover:bg-brand/[0.07] hover:text-brand-dark " + COLOUR_TRANSITION;
+const MAROON_HOVER = "hover:bg-action/[0.07] hover:text-accent " + COLOUR_TRANSITION;
 
 const ICON_BUTTON =
-  "inline-flex size-10 shrink-0 items-center justify-center rounded-control text-stone-600 " +
-  "hover:bg-stone-200/70 hover:text-stone-900 " + COLOUR_TRANSITION + " " + FOCUS_RING;
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-control text-ink-quiet " +
+  "hover:bg-selected/60 hover:text-ink " + COLOUR_TRANSITION + " " + FOCUS_RING;
 
 /**
  * The one toggle for the conversations pane (IR-1233): a left-panel icon at the
@@ -130,7 +130,7 @@ export function ConversationSidebar({
       id={id}
       style={{ width: open ? width : STRIP_WIDTH }}
       className={cn(
-        "relative shrink-0 flex flex-col bg-stone-50 border-r border-stone-200",
+        "relative shrink-0 flex flex-col bg-canvas border-r border-divider",
         !open && "cursor-e-resize",
         easing && "transition-[width] duration-200 ease-out motion-reduce:transition-none",
       )}
@@ -141,7 +141,7 @@ export function ConversationSidebar({
       <div className="h-full min-h-0 w-full overflow-hidden">
         {/* Fixed width, so the list does not reflow while the column animates. */}
         <div className="relative flex h-full min-h-0 flex-col" style={{ width: Math.max(width, STRIP_WIDTH) }}>
-          <div className="flex h-14 shrink-0 items-center gap-1 border-b border-stone-200/80 px-2.5">
+          <div className="flex h-14 shrink-0 items-center gap-1 border-b border-divider/80 px-2.5">
             <ConversationsToggle open={open} onClick={onToggle} controls={id} />
             {open && <h2 className={cn("min-w-0 px-1", PANE_TITLE)}>History</h2>}
           </div>
@@ -197,7 +197,7 @@ function SidebarResizer({ width, onChange }: { width: number; onChange: (width: 
     }}
     className="absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize touch-none
       after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-transparent after:transition-colors
-      hover:after:bg-brand/40 focus-visible:outline-none focus-visible:after:w-0.5 focus-visible:after:bg-brand"
+      hover:after:bg-action/40 focus-visible:outline-none focus-visible:after:w-0.5 focus-visible:after:bg-action"
   />;
 }
 
@@ -257,11 +257,11 @@ export function ConversationHistoryList({
         <input id={searchId} ref={searchRef} type="search" value={search.text} onChange={e => search.onText(e.target.value)}
           onKeyDown={e => { if (e.key === "Escape") { search.onText(""); e.currentTarget.blur(); } }}
           placeholder="Search" autoComplete="off" maxLength={200} disabled={search.state === "error"}
-          className="min-w-0 flex-1 bg-transparent text-body text-stone-900 placeholder:text-stone-700 focus:outline-none" />
+          className="min-w-0 flex-1 bg-transparent text-body text-ink placeholder:text-ink focus:outline-none" />
         {/* stone-600: stone-500 falls under 4.5:1 on the box's stone-100 fill (IR-1257). */}
-        <kbd aria-hidden className="shrink-0 font-sans text-2xs text-stone-600">Ctrl+K</kbd>
+        <kbd aria-hidden className="shrink-0 font-sans text-2xs text-ink-quiet">Ctrl+K</kbd>
       </label>
-      <p role="status" aria-live="polite" className="px-3 text-label text-stone-600">
+      <p role="status" aria-live="polite" className="px-3 text-label text-ink-quiet">
         {search.query && search.state === "ready" ? `${conversations.length}${search.hasMore ? "+" : ""} found` : ""}
       </p>
       {onNewConversation && <NewConversationButton onClick={onNewConversation} />}
@@ -270,7 +270,7 @@ export function ConversationHistoryList({
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-thin px-2 pb-2">
       {!search.query && pins.length > 0 && <div className="mt-2">
         <button type="button" aria-expanded={pinnedOpen} onClick={() => setPinnedOpen(v => !v)}
-          className={cn("flex items-center gap-1.5 rounded-control px-3 py-1 text-label font-medium text-stone-500 hover:text-stone-800", FOCUS_RING)}>
+          className={cn("flex items-center gap-1.5 rounded-control px-3 py-1 text-label font-medium text-ink-quiet hover:text-ink", FOCUS_RING)}>
           Pinned
           <i className={cn("fas fa-chevron-down text-2xs transition-transform", !pinnedOpen && "-rotate-90")} aria-hidden />
         </button>
@@ -279,16 +279,16 @@ export function ConversationHistoryList({
         </nav>}
       </div>}
 
-      <p className="mt-3 px-3 py-1 text-label font-medium text-stone-500">{search.query ? "Results" : "Recents"}</p>
+      <p className="mt-3 px-3 py-1 text-label font-medium text-ink-quiet">{search.query ? "Results" : "Recents"}</p>
       {search.state === "error" && !search.quiet && (
-        <div role="alert" className="space-y-1 px-3 py-3 text-small text-stone-700">
+        <div role="alert" className="space-y-1 px-3 py-3 text-small text-ink">
           <p>{"IRIS couldn't load your conversations. Your new questions still work."}</p>
           <button type="button" onClick={search.onRetry}
-            className={cn("min-h-11 rounded-control text-brand underline", FOCUS_RING)}>Try again</button>
+            className={cn("min-h-11 rounded-control text-accent underline", FOCUS_RING)}>Try again</button>
         </div>
       )}
       {conversations.length === 0 && search.state === "ready" && (
-        <p className="px-3 py-6 text-small text-stone-500 text-center">
+        <p className="px-3 py-6 text-small text-ink-quiet text-center">
           {search.query ? `No conversations match “${search.query}”.` : "Your past conversations will appear here."}
         </p>
       )}
@@ -352,8 +352,8 @@ function HistoryRow({ entry, updatedAt, active, pinned, onPin, onRename, onDelet
       <input autoFocus value={value} onChange={e => { setValue(e.target.value); setProblem(null); }} onKeyDown={onKeyDown}
         disabled={saving} aria-label="Conversation title" aria-invalid={!!problem}
         aria-describedby={problem ? problemId : undefined}
-        className="min-h-10 w-full rounded-control border border-brand/40 bg-surface px-3 text-body text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand/30" />
-      {problem && <p id={problemId} role="alert" className="px-1 pt-1 text-label text-brand-dark">{problem}</p>}
+        className="min-h-10 w-full rounded-control border border-accent/40 bg-surface px-3 text-body text-ink focus:outline-none focus:ring-2 focus:ring-accent/30" />
+      {problem && <p id={problemId} role="alert" className="px-1 pt-1 text-label text-accent">{problem}</p>}
     </li>;
   }
 
@@ -370,7 +370,7 @@ function HistoryRow({ entry, updatedAt, active, pinned, onPin, onRename, onDelet
   // height still when the ⋯ menu appears on hover; wrapped, a long title reflowed.
   return <li ref={rowRef} onMouseEnter={measure} onFocus={measure}
     className={cn("group relative flex items-center rounded-control",
-      active ? HERE : cn("text-stone-700", MAROON_HOVER))}>
+      active ? HERE : cn("text-ink", MAROON_HOVER))}>
     <Tooltip label={title} disabled={!cut} className="block min-w-0 flex-1">
       {/* A link to the conversation's own address (IR-548), so it opens in a new tab and survives a refresh. */}
       <Link to={`/ai/conversations/${entry.id}`} aria-current={active ? "page" : undefined}
@@ -397,10 +397,10 @@ function HistoryRow({ entry, updatedAt, active, pinned, onPin, onRename, onDelet
 export function NewConversationButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick}
-      className={cn("group mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-control px-3 text-left text-body font-medium text-stone-700",
+      className={cn("group mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-control px-3 text-left text-body font-medium text-ink",
         MAROON_HOVER, FOCUS_RING)}>
-      <span aria-hidden className="inline-flex size-5 items-center justify-center rounded-full ring-1 ring-stone-300 text-stone-600
-        transition-colors duration-150 group-hover:bg-brand group-hover:text-white group-hover:ring-brand">
+      <span aria-hidden className="inline-flex size-5 items-center justify-center rounded-full ring-1 ring-field text-ink-quiet
+        transition-colors duration-150 group-hover:bg-action group-hover:text-action-ink group-hover:ring-accent">
         <i className="fas fa-plus text-3xs" />
       </span>
       New conversation
@@ -415,11 +415,11 @@ export function NewConversationButton({ onClick }: { onClick: () => void }) {
 function LoadOlder({ loading, onClick }: { loading: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} disabled={loading} aria-busy={loading}
-      className={cn("group mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-control border border-dashed border-stone-300 px-3",
-        "text-small font-medium text-stone-600 hover:border-brand/40 disabled:cursor-wait disabled:opacity-80",
+      className={cn("group mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-control border border-dashed border-field px-3",
+        "text-small font-medium text-ink-quiet hover:border-accent/40 disabled:cursor-wait disabled:opacity-80",
         MAROON_HOVER, FOCUS_RING)}>
       {loading
-        ? <><IrisLoader className="size-4 text-brand" />Loading older conversations…</>
+        ? <><IrisLoader className="size-4 text-accent" />Loading older conversations…</>
         : <>Show older conversations
           <i aria-hidden className="fas fa-arrow-down text-3xs transition-transform duration-150 group-hover:translate-y-0.5 motion-reduce:transition-none" /></>}
     </button>

@@ -264,10 +264,10 @@ export default {
         return {
           DEFAULT: {
             css: {
-              color: theme("colors.stone.700"),
+              color: theme("colors.ink.DEFAULT"),
               maxWidth: "none",
               "h1, h2, h3, h4": {
-                color: theme("colors.brand.DEFAULT"),
+                color: theme("colors.accent"),
                 // The same face the paper view gives a title (IR-356).
                 fontFamily: theme("fontFamily.display").join(", "),
                 // Only EB Garamond 600 is loaded; see main.tsx.
@@ -276,7 +276,7 @@ export default {
               // A rule under the top two levels is what makes a section start
               // read as one, rather than as a bold line in the prose.
               "h1, h2": {
-                borderBottom: `1px solid ${theme("colors.stone.200")}`,
+                borderBottom: `1px solid ${theme("colors.divider")}`,
                 paddingBottom: "0.25em",
               },
               // A model-written `---` under a heading repeats the rule the
@@ -284,30 +284,30 @@ export default {
               "h1 + hr, h2 + hr": { display: "none" },
               // Whatever follows a rule starts against it, not a line later.
               "hr + *": { marginTop: "0" },
-              strong: { color: theme("colors.stone.900") },
-              "ul > li::marker, ol > li::marker": { color: theme("colors.stone.400") },
+              strong: { color: theme("colors.ink.DEFAULT") },
+              "ul > li::marker, ol > li::marker": { color: theme("colors.ink.quiet") },
               blockquote: {
                 fontStyle: "normal",
                 fontWeight: "400",
-                color: theme("colors.stone.600"),
-                borderLeftColor: theme("colors.stone.300"),
+                color: theme("colors.ink.quiet"),
+                borderLeftColor: theme("colors.field"),
               },
               "blockquote p:first-of-type::before": { content: "none" },
               "blockquote p:last-of-type::after": { content: "none" },
               "code::before": { content: "none" },
               "code::after": { content: "none" },
               code: {
-                color: theme("colors.brand.DEFAULT"),
-                backgroundColor: theme("colors.gray.100"),
+                color: theme("colors.accent"),
+                backgroundColor: theme("colors.selected"),
                 borderRadius: "0.25rem",
                 padding: "0.125rem 0.25rem",
                 fontWeight: "500",
               },
               // Typography ships tables at 0.875em, which is the least legible
               // thing in an answer; `restated` below raises it.
-              "tbody tr:nth-child(even)": { backgroundColor: theme("colors.stone.50") },
-              "thead th": { color: theme("colors.stone.900"), backgroundColor: theme("colors.stone.50"), fontWeight: "600" },
-              "th, td": { border: `1px solid ${theme("colors.stone.200")}` },
+              "tbody tr:nth-child(even)": { backgroundColor: theme("colors.selected") },
+              "thead th": { color: theme("colors.ink.DEFAULT"), backgroundColor: theme("colors.selected"), fontWeight: "600" },
+              "th, td": { border: `1px solid ${theme("colors.divider")}` },
               "thead, tbody tr": { borderBottomWidth: "0" },
               ...restated,
             },
