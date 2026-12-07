@@ -711,6 +711,30 @@ describe("Help is not in the sidebar (IR-1217)", () => {
 });
 
 describe("the account menu", () => {
+  it("shows the saved appearance and changes it by keyboard without leaving the page", async () => {
+    const user = userEvent.setup();
+    const setPreference = vi.fn();
+    vi.stubGlobal("irisTheme", { preference: "system", setPreference });
+    useUIStore.setState({ themePreference: "system" });
+    signIn(ROLES.STUDENT);
+    renderAt("/records/mine");
+
+    const trigger = await screen.findByRole("button", { name: /account menu/ });
+    await user.click(trigger);
+    const group = within(screen.getByRole("group", { name: "Appearance" }));
+    const system = group.getByRole("radio", { name: "System" });
+    expect(system).toBeChecked();
+    await user.click(group.getByRole("radio", { name: "Dark" }));
+    expect(group.getByRole("radio", { name: "Dark" })).toBeChecked();
+    expect(setPreference).toHaveBeenCalledWith("dark");
+    await user.click(group.getByText("Light"));
+    expect(group.getByRole("radio", { name: "Light" })).toBeChecked();
+    expect(setPreference).toHaveBeenCalledWith("light");
+    await user.keyboard("{Escape}");
+    expect(trigger).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "My Library" })).toBeVisible();
+  });
+
   // IR-933: Profile (who you are) and Settings (your account) are two pages.
   // IR-1085: Help moved to the sidebar footer, so it is not listed here.
   it("holds Profile, Settings and Sign out, and no longer Help", async () => {

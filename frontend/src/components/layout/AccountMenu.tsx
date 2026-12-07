@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useUIStore } from "@/store/ui.store";
 import { useAuth } from "@/hooks/useAuth";
 import { useRole } from "@/hooks/useRole";
 import { pathFor } from "@/lib/access";
@@ -21,8 +22,14 @@ interface AccountMenuProps {
   onNavigate?: () => void;
 }
 
+const appearances = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+] as const;
+
 const ITEM =
-  `flex min-h-11 md:min-h-0 touch:min-h-11 w-full items-center gap-3 rounded-control px-3 py-2 text-left text-sm text-ink hover:bg-disabled-surface hover:text-ink ${COLOUR_TRANSITION} ${FOCUS_RING}`;
+  `flex min-h-11 md:min-h-0 touch:min-h-11 w-full items-center gap-3 rounded-control px-3 py-2 text-left text-sm text-ink hover:bg-selected/60 hover:text-ink ${COLOUR_TRANSITION} ${FOCUS_RING}`;
 
 /**
  * The account menu in the sidebar's user block (IR-413, spec §4.2).
@@ -46,6 +53,8 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
+  const preference = useUIStore((state) => state.themePreference);
+  const setPreference = useUIStore((state) => state.setThemePreference);
 
   useEffect(() => {
     if (!open) return;
@@ -84,7 +93,11 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         triggerRef.current?.focus();
       }}
       onBlur={(e) => {
-        if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+        if (!open) return;
+        const container = e.currentTarget;
+        window.setTimeout(() => {
+          if (!container.contains(document.activeElement)) setOpen(false);
+        }, 0);
       }}
     >
       {/* The rail's tooltip (IR-1086), on hover and focus; not while the menu is
@@ -100,11 +113,10 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         // it always begins with what a speech-input user sees (WCAG 2.5.3).
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex w-full items-center gap-3 rounded-control p-2 text-left hover:bg-disabled-surface",
-          open && "bg-selected",
+          "flex w-full items-center gap-3 rounded-control p-2 text-left hover:bg-selected/60",
+          open && "bg-selected/60",
           collapsed && "md:justify-center md:p-1",
           COLOUR_TRANSITION,
-          FOCUS_RING,
         )}
       >
         <span
@@ -140,8 +152,8 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         <div
           id={menuId}
           className={cn(
-            "absolute bottom-full left-0 right-0 z-50 mb-2 rounded-control border border-divider bg-overlay p-1.5 shadow-card-md animate-fade-in motion-reduce:animate-none",
-            collapsed && "md:bottom-0 md:left-full md:right-auto md:mb-0 md:ml-3 md:w-60",
+            "absolute max-h-[calc(100dvh-5rem)] overflow-y-auto bottom-full left-0 right-0 z-50 mb-2 rounded-control border border-divider bg-overlay p-1.5 shadow-card-md animate-fade-in motion-reduce:animate-none",
+            collapsed && "md:max-h-[calc(100dvh-2rem)] md:bottom-0 md:left-full md:right-auto md:mb-0 md:ml-3 md:w-60",
           )}
         >
           <div className="border-b border-divider px-3 pb-2 pt-1.5">
@@ -152,6 +164,24 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
               </p>
             )}
           </div>
+          <fieldset className="mx-2 mt-2 border-b border-divider pb-2">
+            <legend className="text-xs font-semibold text-ink">Appearance</legend>
+            <div className="flex">
+              {appearances.map(({ value, label }) => (
+                <label key={value} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-control text-xs text-ink hover:bg-selected/60">
+                  <input
+                    type="radio"
+                    name={menuId}
+                    value={value}
+                    checked={preference === value}
+                    onChange={() => setPreference(value)}
+                    className="accent-accent"
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <ul role="list" className="pt-1.5">
             <li>
               <Link to={pathFor("profile")} onClick={choose} {...prefetch(pathFor("profile"))} className={ITEM}>

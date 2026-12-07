@@ -125,7 +125,7 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="dialog"
         title="Notifications"
-        className="relative w-11 h-11 md:w-[34px] md:h-[34px] touch:w-11 touch:h-11 rounded-control border border-divider flex items-center justify-center text-ink-quiet hover:bg-disabled-surface transition-colors"
+        className="relative w-11 h-11 md:w-[34px] md:h-[34px] touch:w-11 touch:h-11 rounded-control border border-field flex items-center justify-center text-ink-quiet hover:bg-selected/60 transition-colors"
       >
         <i className="fas fa-bell text-body" aria-hidden />
         {unreadCount > 0 && (
@@ -146,7 +146,7 @@ export function NotificationBell() {
             <Link
               to="/notifications"
               onClick={() => close(false)}
-              className="inline-flex items-center min-h-11 md:min-h-0 touch:min-h-11 text-label font-semibold text-attention hover:underline"
+              className="inline-flex items-center min-h-11 md:min-h-0 touch:min-h-11 text-label font-semibold text-accent hover:underline"
             >
               See all
             </Link>
@@ -179,7 +179,7 @@ export function NotificationBell() {
                           </span>
                         </>
                       );
-                      const rowClass = "flex items-start gap-3 w-full text-left px-4 py-3 hover:bg-disabled-surface transition-colors";
+                      const rowClass = "flex items-start gap-3 w-full text-left px-4 py-3 focus-visible:-outline-offset-2 hover:bg-selected/60 transition-colors";
                       const href = notificationHref(n);
                       return (
                         <li key={n.id}>

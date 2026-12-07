@@ -31,6 +31,9 @@
  */
 export const HERE = "bg-selected font-semibold text-ink";
 
+/** Current navigation item in the shell, which follows the selected theme. */
+export const SHELL_HERE = "bg-selected font-semibold text-ink";
+
 /**
  * An option you chose, drawn with a border: a filter that is on, a chosen
  * record type, an option card. Never maroon. Ink-outlined on white, so it reads
