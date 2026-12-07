@@ -24,7 +24,7 @@ const RECENTLY_OPENED_SHOWN = 10;
 const SIDE_CARD_HEIGHT = "h-96";
 
 const LINK_TEXT = cn(
-  "inline-flex min-h-9 items-center gap-2 rounded-control px-2 text-small font-semibold text-brand hover:bg-stone-100",
+  "inline-flex min-h-9 items-center gap-2 rounded-control px-2 text-small font-semibold text-accent hover:bg-selected/60",
   COLOUR_TRANSITION,
   FOCUS_RING,
 );
@@ -85,18 +85,18 @@ export function LibraryOverview({
           }
         >
           {recentlyOpened.length === 0 ? (
-            <p className="text-small text-stone-600">Papers you open appear here.</p>
+            <p className="text-small text-ink-quiet">Papers you open appear here.</p>
           ) : (
-            <ul className="divide-y divide-stone-200">
+            <ul className="divide-y divide-divider/70">
               {recentlyOpened.map(({ record, viewedAt }) => (
                 <li key={record.id} className="py-3 first:pt-0 last:pb-0">
                   <Link
                     to={`/records/${record.id}`}
-                    className={cn("block break-words rounded-control text-small font-semibold text-stone-800 hover:text-brand", COLOUR_TRANSITION, FOCUS_RING)}
+                    className={cn("block break-words rounded-control text-small font-semibold text-ink hover:text-accent", COLOUR_TRANSITION, FOCUS_RING)}
                   >
                     {record.title}
                   </Link>
-                  <p className="text-label text-stone-500">Opened {formatDate(viewedAt)}</p>
+                  <p className="text-label text-ink-quiet">Opened {formatDate(viewedAt)}</p>
                 </li>
               ))}
             </ul>
@@ -107,8 +107,8 @@ export function LibraryOverview({
       <section id={TOUR_TARGETS.library.recent} aria-labelledby="overview-recent" className="min-w-0 lg:col-start-1 lg:row-start-1">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
-            <h2 id="overview-recent" className="font-display text-title font-semibold text-stone-900">Recent submissions</h2>
-            <p className="text-small text-stone-600">Your latest records, by when they last changed.</p>
+            <h2 id="overview-recent" className="font-display text-title font-semibold text-ink">Recent submissions</h2>
+            <p className="text-small text-ink-quiet">Your latest records, by when they last changed.</p>
           </div>
           {research.length > 0 && (
             <button type="button" onClick={() => onOpenSubmissions("all")} className={LINK_TEXT}>
@@ -119,7 +119,7 @@ export function LibraryOverview({
 
         {loading ? (
           <LoadingRegion label="Loading your research…" onRetry={onRetry}>
-            <div className="h-64 rounded-card border border-stone-200 bg-white motion-safe:animate-pulse" />
+            <div className="h-64 rounded-card border border-divider/70 bg-surface motion-safe:animate-pulse" />
           </LoadingRegion>
         ) : failed ? (
           <ReadFailedState
@@ -173,11 +173,11 @@ function SideCard({ id, cardId, title, height, accent = false, badge, footer, ch
       className={cn(
         "flex min-w-0 flex-col rounded-card border p-card-compact",
         height,
-        accent ? "border-brand/40 bg-surface" : "border-stone-200 bg-white",
+        accent ? "border-action-line/40 bg-surface" : "border-divider/70 bg-surface",
       )}
     >
-      <div className="flex shrink-0 items-center gap-2 border-b border-stone-200 pb-3">
-        <h2 id={id} className={cn("font-display text-title font-semibold", accent ? "text-brand" : "text-stone-900")}>
+      <div className="flex shrink-0 items-center gap-2 border-b border-divider/70 pb-3">
+        <h2 id={id} className={cn("font-display text-title font-semibold", accent ? "text-accent" : "text-ink")}>
           {title}
         </h2>
         {badge}
@@ -210,34 +210,34 @@ function WaitingOnYou({ waiting, loading, failed }: {
       title="Waiting on you"
       height={SIDE_CARD_HEIGHT}
       badge={any && (
-        <span className="rounded-full border border-brand px-2 text-label font-semibold tabular-nums text-brand">
+        <span className="rounded-full border border-action-line px-2 text-label font-semibold tabular-nums text-accent">
           {waiting.length}
           <span className="sr-only"> {waiting.length === 1 ? "record" : "records"}</span>
         </span>
       )}
     >
       {loading ? (
-        <div className="h-24 rounded-control bg-stone-100 motion-safe:animate-pulse" aria-hidden />
+        <div className="h-24 rounded-control bg-disabled-surface motion-safe:animate-pulse" aria-hidden />
       ) : failed ? (
-        <p className="text-small text-stone-600">Couldn’t check what is waiting on you. Your research list says why.</p>
+        <p className="text-small text-ink-quiet">Couldn’t check what is waiting on you. Your research list says why.</p>
       ) : !any ? (
-        <p className="text-small text-stone-600">Nothing needs your action. When a reviewer asks you for changes, it appears here.</p>
+        <p className="text-small text-ink-quiet">Nothing needs your action. When a reviewer asks you for changes, it appears here.</p>
       ) : (
-        <ul className="divide-y divide-stone-200">
+        <ul className="divide-y divide-divider/70">
           {waiting.map((item) => (
             <li key={item.id} className="py-3 first:pt-0 last:pb-0">
               <Link
                 to={`/records/${item.id}`}
-                className={cn("break-words rounded-control font-display text-heading font-semibold leading-snug text-stone-900 hover:text-brand", COLOUR_TRANSITION, FOCUS_RING)}
+                className={cn("break-words rounded-control font-display text-heading font-semibold leading-snug text-ink hover:text-accent", COLOUR_TRANSITION, FOCUS_RING)}
               >
                 {item.title}
               </Link>
-              <p className="mt-0.5 text-small text-stone-700">{item.submitter_status.line}</p>
+              <p className="mt-0.5 text-small text-ink-quiet">{item.submitter_status.line}</p>
               {/* One short link per paper (IR-1324): every request is answered on its
                   Documents tab, so the parties' requests share it. Their words stay for a screen reader. */}
               <Link
                 to={waitingHref(item.id, item.submitter_status.waiting_on_you[0])}
-                className={cn("-mx-1 mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-control px-1 text-small font-semibold text-brand underline-offset-2 hover:underline", COLOUR_TRANSITION, FOCUS_RING)}
+                className={cn("-mx-1 mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-control px-1 text-small font-semibold text-accent underline-offset-2 hover:underline", COLOUR_TRANSITION, FOCUS_RING)}
               >
                 Submit documents
                 <span className="sr-only"> ({item.submitter_status.waiting_on_you.map((r) => r.label).join("; ")}, {item.title})</span>

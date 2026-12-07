@@ -77,8 +77,8 @@ export function DeleteRecord({ kind, recordId, title, onDeleted }: DeleteRecordP
           aria-label={`${words.action} “${title}”`}
           // No fill or outline at rest (IR-1084): a quiet icon beside the row's text.
           className={cn(
-            "inline-flex h-9 w-9 items-center justify-center rounded-full text-brand",
-            "hover:bg-stone-100 hover:text-brand-dark",
+            "inline-flex h-9 w-9 items-center justify-center rounded-full text-accent",
+            "hover:bg-selected/60 hover:text-accent",
             COLOUR_TRANSITION,
             FOCUS_RING,
           )}

@@ -64,7 +64,7 @@ export function SaveCiteShare({ record, savePrimary, canCite, onCite, shareState
         <i
           className={cn(
             "fas text-2xs",
-            shareState === "copied" ? "fa-check text-brand" : shareState === "failed" ? "fa-circle-exclamation" : "fa-link",
+            shareState === "copied" ? "fa-check text-accent" : shareState === "failed" ? "fa-circle-exclamation" : "fa-link",
           )}
           aria-hidden
         />

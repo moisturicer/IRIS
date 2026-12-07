@@ -51,27 +51,27 @@ export function RelatedPublishedResearch({ recordId }: { recordId: number }) {
       <SectionHeading>Related published research</SectionHeading>
       {state.kind === "loading" && (
         <div
-          className="h-16 rounded-card ring-1 ring-stone-200 bg-white animate-pulse motion-reduce:animate-none"
+          className="h-16 rounded-card ring-1 ring-divider bg-surface animate-pulse motion-reduce:animate-none"
           aria-hidden
         />
       )}
       {/* A failure is not "nothing close": that would be a claim IRIS has
           not checked. */}
       {state.kind === "failed" && (
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-ink-quiet">
           Related research could not be checked right now.
         </p>
       )}
       {/* Not indexed yet -- every Proposal, until IR-250. Nothing was
           compared, so nothing can be said about what is close. */}
       {state.kind === "unchecked" && (
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-ink-quiet">
           This proposal has not been compared yet. It is compared with published research
           once it has been indexed.
         </p>
       )}
       {state.kind === "ready" && state.items.length === 0 && (
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-ink-quiet">
           No published research here is {Math.round(state.threshold * 100)}% or more similar
           to this proposal. This compares indexed records only, so it is not a guarantee the
           idea is new.
@@ -79,7 +79,7 @@ export function RelatedPublishedResearch({ recordId }: { recordId: number }) {
       )}
       {state.kind === "ready" && state.items.length > 0 && (
         <>
-          <p className="text-sm text-stone-600 mb-3">
+          <p className="text-sm text-ink-quiet mb-3">
             Published work at your institution that is close to this proposal. Read it to judge whether
             your idea has already been done here.
           </p>
@@ -88,18 +88,18 @@ export function RelatedPublishedResearch({ recordId }: { recordId: number }) {
               <li key={item.id}>
                 <Link
                   to={`/records/${item.id}`}
-                  className="group flex items-baseline justify-between gap-3 bg-white ring-1 ring-stone-200 rounded-card p-4 hover:ring-stone-300 hover:shadow-card-md transition-colors duration-200"
+                  className="group flex items-baseline justify-between gap-3 bg-surface ring-1 ring-divider rounded-card p-4 hover:ring-field hover:shadow-card-md transition-colors duration-200"
                 >
                   <span className="min-w-0">
-                    <span className="block font-semibold text-stone-900 leading-snug group-hover:text-brand">
+                    <span className="block font-semibold text-ink leading-snug group-hover:text-accent">
                       {item.title}
                     </span>
-                    <span className="block text-2xs text-stone-500 mt-1">
+                    <span className="block text-2xs text-ink-quiet mt-1">
                       {item.year ?? "—"}
                       {item.classification ? ` · ${item.classification}` : ""}
                     </span>
                   </span>
-                  <span className="shrink-0 text-xs font-semibold text-stone-700">
+                  <span className="shrink-0 text-xs font-semibold text-ink-quiet">
                     {Math.round(item.score * 100)}% similar
                   </span>
                 </Link>

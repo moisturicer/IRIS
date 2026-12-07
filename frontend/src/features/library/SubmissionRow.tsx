@@ -62,9 +62,9 @@ export function SubmissionRow({ item, brief = false, onDeleted }: SubmissionRowP
   const deleteKind = onDeleted ? deleteKindOf(item) : null;
 
   return (
-    <li className={cn("group relative flex gap-4 px-4 py-4 hover:bg-stone-50 sm:px-5", COLOUR_TRANSITION)}>
+    <li className={cn("group relative flex gap-4 px-4 py-4 hover:bg-selected/20 sm:px-5", COLOUR_TRANSITION)}>
       <span
-        className="mt-0.5 hidden h-10 w-10 shrink-0 place-items-center rounded-control bg-stone-100 text-stone-600 sm:grid"
+        className="mt-0.5 hidden h-10 w-10 shrink-0 place-items-center rounded-control bg-disabled-surface text-ink-quiet sm:grid"
         aria-hidden
       >
         <i className="fas fa-file-lines text-small" />
@@ -73,12 +73,12 @@ export function SubmissionRow({ item, brief = false, onDeleted }: SubmissionRowP
       <div className="min-w-0 flex-1">
         <div className="flex flex-col gap-x-6 gap-y-2 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
-            <p className="text-label text-stone-600">{item.record_type_name ?? "Research"}</p>
-            <h3 className="mt-0.5 font-display text-title font-semibold leading-snug text-stone-900">
+            <p className="text-label text-ink-quiet">{item.record_type_name ?? "Research"}</p>
+            <h3 className="mt-0.5 font-display text-title font-semibold leading-snug text-ink">
               <Link
                 to={rowHref(item, publishHref)}
                 className={cn(
-                  "rounded-control group-hover:text-brand",
+                  "rounded-control group-hover:text-accent",
                   COLOUR_TRANSITION,
                   FOCUS_RING,
                   "after:absolute after:inset-0 after:content-['']",
@@ -88,10 +88,10 @@ export function SubmissionRow({ item, brief = false, onDeleted }: SubmissionRowP
               </Link>
             </h3>
             {/* Who, without a sentence about it (IR-1306): authors, then the Adviser marked by an icon. */}
-            {(authors || item.adviser_name) && <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 break-words text-small text-stone-600">
+            {(authors || item.adviser_name) && <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 break-words text-small text-ink-quiet">
               {authors && <span>{authors}</span>}
               {item.adviser_name && <span className="inline-flex items-center gap-1.5">
-                <i aria-hidden className="fas fa-user-tie text-label text-stone-400" />
+                <i aria-hidden className="fas fa-user-tie text-label text-ink-quiet" />
                 <span className="sr-only">Adviser: </span>{item.adviser_name}
               </span>}
             </p>}
@@ -99,7 +99,7 @@ export function SubmissionRow({ item, brief = false, onDeleted }: SubmissionRowP
 
           <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 md:flex-col md:items-end">
             <StatusBadge state={item.workflow_state} label={item.submitter_status.line} />
-            <span className="text-label tabular-nums text-stone-500">Updated {formatDate(item.updated_at)}</span>
+            <span className="text-label tabular-nums text-ink-quiet">Updated {formatDate(item.updated_at)}</span>
             {/* The trash can alone, rightmost under the date and level with the
                 people line (IR-1279); the row itself continues the draft. Above
                 the row's link, so a press deletes rather than opens. The
@@ -117,7 +117,7 @@ export function SubmissionRow({ item, brief = false, onDeleted }: SubmissionRowP
       </div>
 
       <i
-        className="fas fa-chevron-right mt-4 hidden text-label text-stone-400 group-hover:text-brand md:block"
+        className="fas fa-chevron-right mt-4 hidden text-label text-ink-quiet group-hover:text-accent md:block"
         aria-hidden
       />
     </li>
@@ -129,8 +129,8 @@ export function SubmissionPanel({ children, tone = "plain" }: { children: ReactN
   return (
     <ul
       className={cn(
-        "divide-y overflow-hidden rounded-card border bg-white",
-        tone === "waiting" ? "divide-stone-200 border-stone-300" : "divide-stone-100 border-stone-200",
+        "divide-y overflow-hidden rounded-card border bg-surface",
+        tone === "waiting" ? "divide-divider/70 border-field" : "divide-divider/50 border-divider/70",
       )}
     >
       {children}

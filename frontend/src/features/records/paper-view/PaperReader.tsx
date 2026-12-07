@@ -79,15 +79,15 @@ export function PaperReader({
       {/* The owner reads their own unsubmitted upload; nobody else is served
           it (IR-273), so only they are told. */}
       {!viewedVersion && record.manuscript_unsubmitted && (
-        <div className="rounded-card border border-stone-300 bg-surface px-4 py-3 flex items-start gap-3">
-          <i className="fas fa-file-pen text-sm text-brand mt-0.5" aria-hidden />
+        <div className="rounded-card border border-field bg-surface px-4 py-3 flex items-start gap-3">
+          <i className="fas fa-file-pen text-sm text-accent mt-0.5" aria-hidden />
           <div className="min-w-0 flex-1 text-sm">
-            <p className="font-semibold text-stone-900">Your revised manuscript, not yet submitted</p>
-            <p className="text-stone-700 mt-0.5">
+            <p className="font-semibold text-ink">Your revised manuscript, not yet submitted</p>
+            <p className="text-ink-quiet mt-0.5">
               Reviewers still read {latestVersion ? `v${latestVersion.number}` : "the submitted version"} until
               you submit the new version.
             </p>
-            <p className="text-stone-700 mt-0.5">
+            <p className="text-ink-quiet mt-0.5">
               Ask IRIS answers about the submitted version
               {latestVersion ? ` (v${latestVersion.number})` : ""} until you submit.
             </p>
@@ -97,12 +97,12 @@ export function PaperReader({
       </div>
       )}
       {landingNotice && (
-        <p role="status" className={cn("text-small text-stone-600", onPaperTab ? "px-4 pt-3" : "mb-3")}>
+        <p role="status" className={cn("text-small text-ink-quiet", onPaperTab ? "px-4 pt-3" : "mb-3")}>
           {landingNotice}
         </p>
       )}
       {highlightsNotice && (
-        <p role="status" className={cn("text-small", highlightsNotice.kind === "saved" ? "text-stone-600" : "font-semibold text-brand", onPaperTab ? "px-4 pt-3" : "mb-3")}>
+        <p role="status" className={cn("text-small", highlightsNotice.kind === "saved" ? "text-ink-quiet" : "font-semibold text-accent", onPaperTab ? "px-4 pt-3" : "mb-3")}>
           {highlightsNotice.text}
         </p>
       )}

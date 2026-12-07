@@ -114,20 +114,20 @@ export function ReviewFooterActions({ record, can, actions, finishing, onFinish,
         {primary && pill(primary, !lead)}
       </div>
       {heldReason && (
-        <p id={reasonId} className="basis-full text-2xs text-stone-600">
+        <p id={reasonId} className="basis-full text-2xs text-ink-quiet">
           {heldReason}
           {embargoHeld && (
             <>
               {" "}
               <button type="button" onClick={() => setReleasing(true)}
-                className={cn("font-semibold text-brand underline-offset-2 hover:underline", FOCUS_RING)}>
+                className={cn("font-semibold text-accent underline-offset-2 hover:underline", FOCUS_RING)}>
                 Release embargo…
               </button>
             </>
           )}
         </p>
       )}
-      <p role="status" aria-live="polite" className={cn("basis-full text-small text-stone-900", !runner.outcome && "sr-only")}>
+      <p role="status" aria-live="polite" className={cn("basis-full text-small text-ink", !runner.outcome && "sr-only")}>
         {runner.outcome}
       </p>
       {runner.portal}
@@ -196,23 +196,23 @@ function MoreMenu({ choices }: { choices: readonly Choice[] }) {
           if (r) setAnchor({ right: window.innerWidth - r.right, bottom: window.innerHeight - r.top + 4 });
           setOpen((o) => !o);
         }}
-        className={cn("review-control text-stone-600 hover:text-brand", FOCUS_RING)}>
+        className={cn("review-control text-ink-quiet hover:text-accent", FOCUS_RING)}>
         <i className="fas fa-ellipsis" aria-hidden />
       </button>
       {open && anchor && createPortal(
         <div ref={menu} id={id} role="menu" aria-label="More review actions" onKeyDown={onKeyDown}
           style={{ position: "fixed", right: anchor.right, bottom: anchor.bottom }}
-          className="z-50 min-w-56 rounded-control border border-stone-300 bg-overlay p-1 shadow-sm">
+          className="z-50 min-w-56 rounded-control border border-field bg-overlay p-1 shadow-sm">
           {choices.map((c) => (
             <button key={c.key} type="button" role="menuitem" tabIndex={-1}
               aria-disabled={c.blocked != null || undefined}
               onClick={() => { if (c.blocked != null) return; setOpen(false); c.onSelect(); }}
-              className={cn("review-control flex w-full items-start gap-2 text-left text-stone-900 hover:bg-stone-100",
-                c.blocked != null && "cursor-not-allowed text-stone-500 hover:bg-transparent", FOCUS_RING)}>
-              {c.icon && <i className={cn("fas mt-0.5 w-4 text-2xs text-stone-500", c.icon)} aria-hidden />}
+              className={cn("review-control flex w-full items-start gap-2 text-left text-ink hover:bg-selected/60",
+                c.blocked != null && "cursor-not-allowed text-ink-quiet hover:bg-transparent", FOCUS_RING)}>
+              {c.icon && <i className={cn("fas mt-0.5 w-4 text-2xs text-ink-quiet", c.icon)} aria-hidden />}
               <span>
                 <span className="block">{c.label}</span>
-                {c.blocked && <span className="block text-2xs text-stone-600">{c.blocked}</span>}
+                {c.blocked && <span className="block text-2xs text-ink-quiet">{c.blocked}</span>}
               </span>
             </button>
           ))}

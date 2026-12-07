@@ -150,7 +150,7 @@ export function EditDetailsDialog({ record, selfId, onClose, onSaved }: EditDeta
       ) : (
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-section-sm">
         {revising && (
-          <p className="text-small text-stone-700">
+          <p className="text-small text-ink-quiet">
             A revision was requested. Changes here are saved straight away, and the reviewers see them when you
             resubmit.
           </p>

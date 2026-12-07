@@ -65,7 +65,7 @@ function FolderGlyph() {
 const papers = (n: number) => `${n} ${n === 1 ? "paper" : "papers"}`;
 
 const TILE = cn(
-  "group flex h-full w-full flex-col items-start gap-2 rounded-card border border-stone-200 bg-white p-3 text-left hover:border-stone-300 hover:bg-stone-50",
+  "group flex h-full w-full flex-col items-start gap-2 rounded-card border border-divider/70 bg-surface p-3 text-left hover:border-field hover:bg-selected/20",
   COLOUR_TRANSITION,
   FOCUS_RING,
 );
@@ -145,13 +145,13 @@ export function FolderShelf({ folders, limit, onManageHistory, onOpen, onCreate,
     <section aria-labelledby="saved-folders" className="mb-section-lg">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="saved-folders" className="font-display text-title font-semibold text-stone-900">Folders</h2>
-          <p className="text-small text-stone-600">
+          <h2 id="saved-folders" className="font-display text-title font-semibold text-ink">Folders</h2>
+          <p className="text-small text-ink-quiet">
             Saves and folders follow your account.
             {onManageHistory && (
               <>
                 {" "}
-                <button type="button" onClick={onManageHistory} aria-haspopup="dialog" className={cn("rounded-control font-semibold text-brand underline-offset-2 hover:underline", FOCUS_RING)}>
+                <button type="button" onClick={onManageHistory} aria-haspopup="dialog" className={cn("rounded-control font-semibold text-accent underline-offset-2 hover:underline", FOCUS_RING)}>
                   Manage reading history
                 </button>
               </>
@@ -168,7 +168,7 @@ export function FolderShelf({ folders, limit, onManageHistory, onOpen, onCreate,
           Folder
         </button>
       </div>
-      {full && <p className="-mt-1 mb-3 text-small text-stone-600">You have {limit} folders, the most an account can hold.</p>}
+      {full && <p className="-mt-1 mb-3 text-small text-ink-quiet">You have {limit} folders, the most an account can hold.</p>}
 
       {folders.length === 0 ? (
         // The same empty state as Saved Papers' own, about folders (IR-1325).
@@ -191,8 +191,8 @@ export function FolderShelf({ folders, limit, onManageHistory, onOpen, onCreate,
             >
               <FolderGlyph />
               {/* The name comes from what the tile shows (axe label-content-name-mismatch): "Thesis 3 papers". */}
-              <span className="break-words text-small font-semibold text-stone-900">{folder.name}</span>{" "}
-              <span className="mt-auto text-label text-stone-600">{papers(folder.recordIds.length)}</span>
+              <span className="break-words text-small font-semibold text-ink">{folder.name}</span>{" "}
+              <span className="mt-auto text-label text-ink-quiet">{papers(folder.recordIds.length)}</span>
             </button>
             <div className="absolute right-1.5 top-1.5">
               <RowMenu

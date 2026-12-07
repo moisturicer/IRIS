@@ -55,13 +55,13 @@ export function DiscoverAreas({
   return (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4">
       <div>
-        <h3 id={headingId} className="text-small font-semibold text-stone-900">Your Areas</h3>
-        <p className="mt-1 text-small text-stone-600">
+        <h3 id={headingId} className="text-small font-semibold text-ink">Your Areas</h3>
+        <p className="mt-1 text-small text-ink-quiet">
           Choose any Areas you’d like to see more often in Best. Leave this blank to browse the latest research.
         </p>
       </div>
-      {loadFailed && <p role="alert" className="text-small text-brand">{loadFailed}</p>}
-      {error && <p role="alert" className="text-small text-brand">{error}</p>}
+      {loadFailed && <p role="alert" className="text-small text-accent">{loadFailed}</p>}
+      {error && <p role="alert" className="text-small text-accent">{error}</p>}
       <AreaChoices title="Research classifications" options={options.classifications} selected={selection.classification_ids}
         onChange={(ids) => onSelectionChange({ ...selection, classification_ids: ids })} />
       <AreaChoices title="PSCED areas" options={options.psced} selected={selection.psced_ids}
@@ -75,8 +75,8 @@ export function DiscoverAreas({
           Clear areas
         </button>
       </div>
-      <div className="border-t border-stone-100 pt-4">
-        <p className="text-small text-stone-600">
+      <div className="border-t border-divider/50 pt-4">
+        <p className="text-small text-ink-quiet">
           Resetting clears your Areas and everything you marked Not interested. Your saved papers and folders stay, and
           the papers you saved still shape Best until you unsave them.
         </p>
@@ -108,15 +108,15 @@ function AreaChoices({ title, options, selected, onChange }: {
   onChange: (ids: number[]) => void;
 }) {
   return <fieldset className="min-w-0">
-    <legend className="text-small font-semibold text-stone-800">{title}</legend>
+    <legend className="text-small font-semibold text-ink">{title}</legend>
     {options.length ? <div className="mt-2 grid grid-cols-1 gap-2">
       {options.map((option) => {
         const checked = selected.includes(option.id);
-        return <label key={option.id} className="flex min-w-0 items-start gap-2 rounded-control border border-stone-200 p-2.5 text-small text-stone-700">
-          <input type="checkbox" checked={checked} onChange={() => onChange(checked ? selected.filter((id) => id !== option.id) : [...selected, option.id])} className={cn("mt-0.5 accent-brand", FOCUS_RING)} />
+        return <label key={option.id} className="flex min-w-0 items-start gap-2 rounded-control border border-divider/70 p-2.5 text-small text-ink-quiet">
+          <input type="checkbox" checked={checked} onChange={() => onChange(checked ? selected.filter((id) => id !== option.id) : [...selected, option.id])} className={cn("mt-0.5 accent-accent", FOCUS_RING)} />
           <span className="min-w-0 break-words">{option.name}</span>
         </label>;
       })}
-    </div> : <p className="mt-2 text-small text-stone-500">No Areas available.</p>}
+    </div> : <p className="mt-2 text-small text-ink-quiet">No Areas available.</p>}
   </fieldset>;
 }

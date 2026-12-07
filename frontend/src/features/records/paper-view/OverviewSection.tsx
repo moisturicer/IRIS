@@ -56,28 +56,28 @@ export function OverviewSection({
           id={WAITING_TARGET.revision}
           tabIndex={-1}
           aria-labelledby="revision-requested-heading"
-          className="rounded-card border border-stone-300 bg-surface p-4 scroll-mt-20 focus:outline-none"
+          className="rounded-card border border-field bg-surface p-4 scroll-mt-20 focus:outline-none"
         >
           <h2
             id="revision-requested-heading"
-            className="text-sm font-bold text-brand-dark flex items-center gap-2"
+            className="text-sm font-bold text-accent flex items-center gap-2"
           >
             <i className="fas fa-arrow-rotate-left text-xs" aria-hidden />
             Revision requested
           </h2>
-          <p className="text-sm text-brand leading-relaxed mt-1">
+          <p className="text-sm text-accent leading-relaxed mt-1">
             Nothing can be decided on this record until you answer with a new version. Offices
             that already cleared it keep their clearance; only the reviewers who asked look again.
           </p>
           <ul className="mt-3 space-y-3">
             {record.revision.open.map((r) => (
-              <li key={r.id} className="text-sm text-stone-900">
+              <li key={r.id} className="text-sm text-ink">
                 <p className="font-semibold">
                   {r.label} asked for changes
-                  {r.version != null && <span className="font-normal text-stone-600"> · on v{r.version}</span>}
+                  {r.version != null && <span className="font-normal text-ink-quiet"> · on v{r.version}</span>}
                 </p>
                 {r.reason && (
-                  <p className="text-justified mt-1 whitespace-pre-wrap break-words leading-relaxed text-stone-700">
+                  <p className="text-justified mt-1 whitespace-pre-wrap break-words leading-relaxed text-ink-quiet">
                     {r.reason}
                   </p>
                 )}
@@ -86,8 +86,8 @@ export function OverviewSection({
           </ul>
           {/* Answered in the Documents tab, where the owner uploads and
               submits (IR-1318); here only why, and the way there. */}
-          <div className="mt-4 border-t border-stone-300 pt-3">
-            <p className="text-sm text-stone-700 leading-relaxed">
+          <div className="mt-4 border-t border-field pt-3">
+            <p className="text-sm text-ink-quiet leading-relaxed">
               Upload your changes and submit them in Documents.
             </p>
             <button type="button" onClick={onOpenDocuments} className={cn(PILL_PRIMARY, "mt-3", FOCUS_RING)}>
@@ -106,12 +106,12 @@ export function OverviewSection({
       )}
 
       {record.workflow_state === "rejected" && (
-        <div className="rounded-card border border-stone-300 bg-surface p-4">
-          <p className="text-sm font-bold text-brand-dark flex items-center gap-2">
+        <div className="rounded-card border border-field bg-surface p-4">
+          <p className="text-sm font-bold text-accent flex items-center gap-2">
             <i className="fas fa-circle-xmark text-xs" aria-hidden />
             This record was rejected
           </p>
-          <p className="text-sm text-brand leading-relaxed mt-1">
+          <p className="text-sm text-accent leading-relaxed mt-1">
             It cannot be resubmitted. Contact the relevant office if you have questions.
           </p>
         </div>
@@ -123,11 +123,11 @@ export function OverviewSection({
       <section>
         <SectionHeading>Abstract</SectionHeading>
         {record.abstract ? (
-          <p className="text-justified text-lg text-stone-700 leading-7">
+          <p className="text-justified text-lg text-ink-quiet leading-7">
             {record.abstract}
           </p>
         ) : (
-          <p className="text-sm text-stone-500 italic">
+          <p className="text-sm text-ink-quiet italic">
             No abstract was provided for this record.
           </p>
         )}

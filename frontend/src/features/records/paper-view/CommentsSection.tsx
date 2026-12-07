@@ -29,10 +29,10 @@ const REPORT_REASONS = (Object.entries(REPORT_REASON_LABELS) as [ReportReason, s
  * avatar: an elbow to this reply, and a straight run on to the next one.
  */
 const REPLY_ITEM =
-  "relative pl-7 pt-3 before:absolute before:left-0 before:top-0 before:h-[27px] before:w-[22px] before:rounded-bl-card before:border-b-2 before:border-l-2 before:border-stone-300 after:absolute after:bottom-0 after:left-0 after:top-[27px] after:border-l-2 after:border-stone-300 last:after:hidden";
+  "relative pl-7 pt-3 before:absolute before:left-0 before:top-0 before:h-[27px] before:w-[22px] before:rounded-bl-card before:border-b-2 before:border-l-2 before:border-field after:absolute after:bottom-0 after:left-0 after:top-[27px] after:border-l-2 after:border-field last:after:hidden";
 
 const TOGGLE_BUTTON =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-control px-1.5 text-small font-semibold text-stone-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand reading-split:min-h-8";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-control px-1.5 text-small font-semibold text-ink-quiet hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus reading-split:min-h-8";
 
 /** How long a comment that was just posted or linked to stays highlighted. */
 const HIGHLIGHT_MS = 1600;
@@ -282,7 +282,7 @@ export function CommentsSection({
   const left = threads.length - shown.length;
 
   return (
-    <section aria-labelledby={`${id}-heading`} className="border-t border-stone-200 pt-7">
+    <section aria-labelledby={`${id}-heading`} className="border-t border-divider/70 pt-7">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <SectionHeading id={`${id}-heading`}>{count === null ? "Comments" : `Comments (${count})`}</SectionHeading>
         {threads.length > 1 && (
@@ -302,10 +302,10 @@ export function CommentsSection({
         )}
       </div>
 
-      {reportMessage && <p role="status" aria-atomic="true" className="mb-4 text-sm text-brand">{reportMessage}</p>}
-      {error && <p role="alert" className="mb-4 text-sm text-brand">{error}</p>}
+      {reportMessage && <p role="status" aria-atomic="true" className="mb-4 text-sm text-accent">{reportMessage}</p>}
+      {error && <p role="alert" className="mb-4 text-sm text-accent">{error}</p>}
       {loadError && (
-        <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-brand">
+        <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-accent">
           <p role="alert">{loadError}</p>
           <button type="button" className="underline focus-visible:outline focus-visible:outline-2" onClick={() => void refresh()}>
             Try again
@@ -328,13 +328,13 @@ export function CommentsSection({
           />
         </div>
       ) : (
-        <p className="mb-6 text-sm text-stone-600">Sign in to join the discussion.</p>
+        <p className="mb-6 text-sm text-ink-quiet">Sign in to join the discussion.</p>
       )}
 
       {loading ? (
         <Skeleton rows={3} label="Loading comments…" onRetry={() => void refresh()} />
       ) : loadError ? null : threads.length === 0 ? (
-        <p className="py-4 text-sm text-stone-600">No comments yet. Start the discussion.</p>
+        <p className="py-4 text-sm text-ink-quiet">No comments yet. Start the discussion.</p>
       ) : (
         <>
           <ol className="space-y-5" aria-label="Comments">
@@ -391,15 +391,15 @@ export function CommentsSection({
                             size="sm"
                             autoFocus
                             footer={
-                              <div className="mt-1 flex flex-wrap items-center gap-x-2 text-2xs text-stone-600">
+                              <div className="mt-1 flex flex-wrap items-center gap-x-2 text-2xs text-ink-quiet">
                                 <span>
-                                  Replying to <b className="font-semibold text-stone-800">{replyTo.author_name}</b>
+                                  Replying to <b className="font-semibold text-ink">{replyTo.author_name}</b>
                                 </span>
                                 <span aria-hidden="true">·</span>
                                 <button
                                   type="button"
                                   onClick={cancelReply}
-                                  className="inline-flex min-h-11 items-center underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand reading-split:min-h-8"
+                                  className="inline-flex min-h-11 items-center underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus reading-split:min-h-8"
                                 >
                                   Cancel reply
                                 </button>
@@ -426,12 +426,12 @@ export function CommentsSection({
 
       {reporting && (
         <Modal open onClose={() => setReporting(null)} title="Report comment" size="md">
-          <p className="mt-1 text-sm text-stone-700">Choose the reason that best describes this comment.</p>
+          <p className="mt-1 text-sm text-ink-quiet">Choose the reason that best describes this comment.</p>
           <form onSubmit={submitReport} className="mt-4">
             <fieldset className="space-y-2">
               <legend className="sr-only">Reason for reporting</legend>
               {REPORT_REASONS.map((reason) => (
-                <label key={reason.value} className="flex min-h-11 items-center gap-2 text-sm text-stone-800">
+                <label key={reason.value} className="flex min-h-11 items-center gap-2 text-sm text-ink">
                   <input type="radio" name={`${id}-report-reason`} value={reason.value} checked={reportReason === reason.value} onChange={() => setReportReason(reason.value)} />
                   {reason.label}
                 </label>
@@ -439,12 +439,12 @@ export function CommentsSection({
             </fieldset>
             {reportReason === "other" && (
               <div className="mt-3">
-                <label htmlFor={`${id}-report-note`} className="mb-1 block text-sm font-medium text-stone-800">Note</label>
-                <textarea id={`${id}-report-note`} required value={reportNote} onChange={(event) => setReportNote(event.target.value)} rows={3} className="w-full rounded-control border border-field px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand" />
+                <label htmlFor={`${id}-report-note`} className="mb-1 block text-sm font-medium text-ink">Note</label>
+                <textarea id={`${id}-report-note`} required value={reportNote} onChange={(event) => setReportNote(event.target.value)} rows={3} className="w-full rounded-control border border-field px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus" />
               </div>
             )}
             <div className="mt-5 flex justify-end gap-3">
-              <button type="button" className="inline-flex min-h-11 items-center text-sm text-stone-700 underline" onClick={() => setReporting(null)}>Cancel</button>
+              <button type="button" className="inline-flex min-h-11 items-center text-sm text-ink-quiet underline" onClick={() => setReporting(null)}>Cancel</button>
               <button type="submit" disabled={saving || (reportReason === "other" && !reportNote.trim())} className={`${CONTROL_BASE} ${CONTROL_FILLED} px-4`}>
                 {saving ? "Submitting…" : "Submit report"}
               </button>
@@ -479,10 +479,10 @@ export function CommentsSection({
       )}
 
       <Modal open={confirmDelete !== null} onClose={() => setConfirmDelete(null)} title="Delete this comment?" size="sm">
-        <p className="text-sm text-stone-700">This cannot be undone. If it has replies, they stay and this comment shows as [deleted].</p>
+        <p className="text-sm text-ink-quiet">This cannot be undone. If it has replies, they stay and this comment shows as [deleted].</p>
         <div className="mt-5 flex justify-end gap-3">
-          <button type="button" className="text-sm text-stone-700 underline" onClick={() => setConfirmDelete(null)}>Cancel</button>
-          <button type="button" disabled={saving || confirmDelete === null} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline" onClick={() => confirmDelete !== null && void deleteComment(confirmDelete)}>Delete comment</button>
+          <button type="button" className="text-sm text-ink-quiet underline" onClick={() => setConfirmDelete(null)}>Cancel</button>
+          <button type="button" disabled={saving || confirmDelete === null} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline" onClick={() => confirmDelete !== null && void deleteComment(confirmDelete)}>Delete comment</button>
         </div>
       </Modal>
     </section>

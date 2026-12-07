@@ -66,7 +66,7 @@ export function ReadingHeader({
       className={cn(
         // One 56px row at every width (IR-1092): never wrapped onto a second.
         "flex flex-nowrap items-center gap-x-2 h-14 px-3 reading-split:gap-x-3 reading-split:px-5",
-        "bg-stone-100 border-b border-stone-200",
+        "bg-disabled-surface border-b border-divider/70",
         className,
       )}
     >
@@ -76,7 +76,7 @@ export function ReadingHeader({
         title="Back"
         className={cn(
           // Icon only on a phone, 44px square; the label stays for screen readers.
-          "shrink-0 inline-flex items-center justify-center gap-1.5 -ml-1 min-w-11 px-2 text-small text-stone-600 hover:text-brand",
+          "shrink-0 inline-flex items-center justify-center gap-1.5 -ml-1 min-w-11 px-2 text-small text-ink-quiet hover:text-accent",
           "reading-split:min-w-0 reading-split:justify-start",
           CONTROL_SIZE,
           CONTROL_SHAPE,
@@ -92,7 +92,7 @@ export function ReadingHeader({
           onClick={onBackToAnswer}
           title="Back to answer"
           className={cn(
-            "shrink-0 inline-flex items-center justify-center gap-1.5 min-w-11 px-2 text-small font-semibold text-brand hover:bg-stone-100",
+            "shrink-0 inline-flex items-center justify-center gap-1.5 min-w-11 px-2 text-small font-semibold text-accent hover:bg-selected/60",
             "reading-split:min-w-0 reading-split:justify-start",
             CONTROL_SIZE,
             CONTROL_SHAPE,
@@ -103,18 +103,18 @@ export function ReadingHeader({
           <span className="sr-only reading-split:not-sr-only">Back to answer</span>
         </button>
       )}
-      <span aria-hidden className="hidden reading-split:block w-px h-5 bg-stone-300 shrink-0" />
+      <span aria-hidden className="hidden reading-split:block w-px h-5 bg-selected shrink-0" />
 
       {/* On a phone the section control takes this room, so the title is for
           screen readers only and the version waits for Overview (IR-1092).
           `contents` keeps the heading in the tree without a box of its own. */}
       <div className="contents reading-split:flex reading-split:items-center reading-split:gap-2.5 reading-split:min-w-0 reading-split:flex-1">
         {title === null ? (
-          <span aria-hidden className="hidden reading-split:block h-4 w-48 max-w-full rounded-control bg-stone-200 animate-pulse motion-reduce:animate-none" />
+          <span aria-hidden className="hidden reading-split:block h-4 w-48 max-w-full rounded-control bg-selected animate-pulse motion-reduce:animate-none" />
         ) : title === undefined ? null : (
           <h1
             title={title}
-            className="sr-only reading-split:not-sr-only reading-split:truncate min-w-0 font-display text-xl font-semibold text-stone-900"
+            className="sr-only reading-split:not-sr-only reading-split:truncate min-w-0 font-display text-xl font-semibold text-ink"
           >
             {title}
           </h1>
@@ -130,7 +130,7 @@ export function ReadingHeader({
         className={cn(
           // A phone gives it every pixel Back leaves; from reading-split it is
           // as wide as its labels.
-          "relative grid grid-flow-col auto-cols-fr flex-1 min-w-0 p-0.5 rounded-control bg-stone-200",
+          "relative grid grid-flow-col auto-cols-fr flex-1 min-w-0 p-0.5 rounded-control bg-selected",
           "reading-split:flex-none reading-split:shrink-0",
         )}
       >
@@ -138,7 +138,7 @@ export function ReadingHeader({
           aria-hidden
           className={cn(
             // One step in from the track's radius, so the two are concentric.
-            "absolute inset-y-0.5 left-0.5 rounded-control bg-brand",
+            "absolute inset-y-0.5 left-0.5 rounded-control bg-action",
             "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           )}
           style={{
@@ -162,7 +162,7 @@ export function ReadingHeader({
               CONTROL_TEXT,
               "transition-colors duration-300",
               FOCUS_RING,
-              section === s ? "text-white" : "text-stone-600 hover:text-brand",
+              section === s ? "text-action-ink" : "text-ink-quiet hover:text-accent",
             )}
           >
             {SECTION_LABELS[s]}

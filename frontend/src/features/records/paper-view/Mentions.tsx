@@ -74,7 +74,7 @@ export function MentionPicker({ recordId, value, onChange }: {
         {value.length > 0 && (
           <ul aria-label="Mentioning" className="flex flex-wrap gap-1.5">
             {value.map((p) => (
-              <li key={p.id} className="inline-flex items-center gap-1 rounded-control bg-stone-100 pl-2 text-small text-stone-800">
+              <li key={p.id} className="inline-flex items-center gap-1 rounded-control bg-disabled-surface pl-2 text-small text-ink">
                 @{p.name}
                 <Button type="button" size="sm" variant="ghost" onClick={() => flip(p)}
                   aria-label={`Stop mentioning ${p.name}`}>
@@ -86,23 +86,23 @@ export function MentionPicker({ recordId, value, onChange }: {
         )}
       </div>
       {open && (
-        <div id={listId} className="rounded-control border border-stone-200 bg-white p-2 space-y-1.5">
-          {loaded.state === "loading" && <p className="text-2xs text-stone-600">Loading who you can mention…</p>}
-          {loaded.state === "failed" && <p className="text-2xs text-stone-600">The people you can mention couldn&rsquo;t be loaded.</p>}
+        <div id={listId} className="rounded-control border border-divider/70 bg-surface p-2 space-y-1.5">
+          {loaded.state === "loading" && <p className="text-2xs text-ink-quiet">Loading who you can mention…</p>}
+          {loaded.state === "failed" && <p className="text-2xs text-ink-quiet">The people you can mention couldn&rsquo;t be loaded.</p>}
           {loaded.state === "ready" && loaded.people.length === 0 && (
-            <p className="text-2xs text-stone-600">Nobody else takes part in this review yet.</p>
+            <p className="text-2xs text-ink-quiet">Nobody else takes part in this review yet.</p>
           )}
           {loaded.state === "ready" && loaded.people.length > 0 && (
             <fieldset>
-              <legend className="text-2xs text-stone-600">
+              <legend className="text-2xs text-ink-quiet">
                 Only people who take part in this review. Each is notified once.
               </legend>
               <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                 {loaded.people.map((p) => (
                   <li key={p.id}>
-                    <label className="inline-flex items-center gap-1.5 text-small text-stone-800 min-h-11 reading-split:min-h-9">
+                    <label className="inline-flex items-center gap-1.5 text-small text-ink min-h-11 reading-split:min-h-9">
                       <input type="checkbox" checked={picked.has(p.id)} onChange={() => flip(p)}
-                        className="accent-brand" />
+                        className="accent-accent" />
                       {p.name}
                     </label>
                   </li>
@@ -121,7 +121,7 @@ export function MentionedPeople({ people }: { people: unknown }) {
   const named = peopleIn(people);
   if (named.length === 0) return null;
   return (
-    <p className="text-2xs text-stone-600">
+    <p className="text-2xs text-ink-quiet">
       Mentioned: {named.map((p) => p.name).join(", ")}
     </p>
   );

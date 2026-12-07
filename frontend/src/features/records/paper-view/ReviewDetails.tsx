@@ -100,12 +100,12 @@ export function ReviewDetails({ record, tracker, ids, readiness, onReadinessActi
       )}
       <Section id={detailsTarget(ids, "reviewers")} title="Reviewers" action={requestReview && (
         <button type="button" aria-label="Request review" title="Request review" aria-describedby={requestNoteId}
-          onClick={requestReview.onOpen} className={cn("review-control text-stone-600 hover:text-brand", FOCUS_RING)}>
+          onClick={requestReview.onOpen} className={cn("review-control text-ink-quiet hover:text-accent", FOCUS_RING)}>
           <i className="fas fa-sliders" aria-hidden />
         </button>
       )}>
-        {requestReview && <p id={requestNoteId} className="text-2xs text-stone-600">Can be sent to {joinLabels(requestReview.targets)}</p>}
-        {tracker.parties.length === 0 ? <p className="text-small text-stone-600">No party has been asked yet.</p> : (
+        {requestReview && <p id={requestNoteId} className="text-2xs text-ink-quiet">Can be sent to {joinLabels(requestReview.targets)}</p>}
+        {tracker.parties.length === 0 ? <p className="text-small text-ink-quiet">No party has been asked yet.</p> : (
           <ul className="space-y-3">
             {tracker.parties.map((row) => (
               <PartyReviewers key={row.party} row={row} ids={ids} readable={readable} people={participants ?? []}
@@ -117,18 +117,18 @@ export function ReviewDetails({ record, tracker, ids, readiness, onReadinessActi
       </Section>
       <Section title="Researchers">
         {researchers.length ? <ul className="space-y-2">{researchers.map((p) => <li key={p.id}><Person person={p} /></li>)}</ul>
-          : <p className="text-small text-stone-600">None listed</p>}
+          : <p className="text-small text-ink-quiet">None listed</p>}
       </Section>
       <Section title="Adviser">
-        {details?.adviser ? <Person person={details.adviser} /> : <p className="text-small text-stone-600">None named</p>}
+        {details?.adviser ? <Person person={details.adviser} /> : <p className="text-small text-ink-quiet">None named</p>}
       </Section>
       <Section title="Classification">
         {pills.length > 0 && (
           <ul aria-label="Type, area and keywords" className="flex flex-wrap gap-1.5">
-            {pills.map((v) => <li key={v} className="review-tag font-semibold text-stone-900">{v}</li>)}
+            {pills.map((v) => <li key={v} className="review-tag font-semibold text-ink">{v}</li>)}
           </ul>
         )}
-        <p className="text-small text-stone-600">
+        <p className="text-small text-ink-quiet">
           {affiliation.map(([k, v], i) => (
             <span key={k}>{i > 0 && <span aria-hidden> · </span>}<span className="sr-only">{k}: </span><span>{v}</span></span>
           ))}
@@ -141,7 +141,7 @@ export function ReviewDetails({ record, tracker, ids, readiness, onReadinessActi
               <li key={f.office} title={f.hint} className="review-tag"><i className="fas fa-check text-2xs mr-1" aria-hidden />{f.label}</li>
             ))}
           </ul>
-        ) : <p className="text-small text-stone-600">Nothing flagged</p>}
+        ) : <p className="text-small text-ink-quiet">Nothing flagged</p>}
       </Section>
       <Section title="Version history">
         <VersionHistory versions={record.versions}
@@ -154,9 +154,9 @@ export function ReviewDetails({ record, tracker, ids, readiness, onReadinessActi
 function Section({ id, title, action, children }: { id?: string; title: string; action?: ReactNode; children: ReactNode }) {
   const headingId = useId();
   // A pull request sidebar's small sans label (IR-1131), not a title: the rule above does the dividing.
-  const heading = <h3 id={headingId} className="text-small font-semibold text-stone-600">{title}</h3>;
+  const heading = <h3 id={headingId} className="text-small font-semibold text-ink-quiet">{title}</h3>;
   return (
-    <section id={id} tabIndex={id ? -1 : undefined} aria-labelledby={headingId} className={cn("space-y-2 border-t border-stone-200 pt-4 first:border-0 first:pt-0", FOCUS_RING)}>
+    <section id={id} tabIndex={id ? -1 : undefined} aria-labelledby={headingId} className={cn("space-y-2 border-t border-divider/70 pt-4 first:border-0 first:pt-0", FOCUS_RING)}>
       {action ? <div className="flex items-center justify-between gap-2">{heading}{action}</div> : heading}
       {children}
     </section>
@@ -172,8 +172,8 @@ function VersionHistory({ versions, partyLabel }: {
   versions: RecordDetail["versions"];
   partyLabel: (party: string) => string;
 }) {
-  if (versions == null) return <p className="text-small text-stone-600">Not disclosed</p>;
-  if (versions.length === 0) return <p className="text-small text-stone-600">No version recorded</p>;
+  if (versions == null) return <p className="text-small text-ink-quiet">Not disclosed</p>;
+  if (versions.length === 0) return <p className="text-small text-ink-quiet">No version recorded</p>;
   // A Version's `documents` names every slot's file as it was submitted, so an
   // unchanged upload recurs under each later Version. Each is listed once,
   // under the first Version that has it, so nothing reads as submitted twice.
@@ -184,20 +184,20 @@ function VersionHistory({ versions, partyLabel }: {
     return true;
   }));
   return (
-    <ol aria-label="Manuscript versions, oldest first" className="space-y-3 text-small text-stone-700">
+    <ol aria-label="Manuscript versions, oldest first" className="space-y-3 text-small text-ink-quiet">
       {versions.map((v, i) => {
         const documents = firstListed[i];
         return (
           <li key={v.number} className="space-y-1">
-            <p><span className="font-semibold text-stone-900">Manuscript v{v.number}</span> · submitted {formatDate(v.created_at, HISTORY_DATE_FORMAT)}</p>
+            <p><span className="font-semibold text-ink">Manuscript v{v.number}</span> · submitted {formatDate(v.created_at, HISTORY_DATE_FORMAT)}</p>
             {documents.length > 0 && (
-              <ul aria-label={`Documents with v${v.number}`} className="space-y-1 border-l border-stone-200 pl-3">
+              <ul aria-label={`Documents with v${v.number}`} className="space-y-1 border-l border-divider/70 pl-3">
                 {documents.map((d) => (
                   <li key={d.upload_id}>
                     {d.slot} v{d.version} · submitted {formatDate(d.uploaded_at, HISTORY_DATE_FORMAT)}
                     {/* Why it was replaced (IR-1201); absent where requests are not disclosed. */}
                     {(d.rejections ?? []).map((r, n) => (
-                      <p key={n} className="text-stone-600">Replacement asked by {partyLabel(r.party)}: {r.reason}</p>
+                      <p key={n} className="text-ink-quiet">Replacement asked by {partyLabel(r.party)}: {r.reason}</p>
                     ))}
                   </li>
                 ))}
@@ -241,20 +241,20 @@ function PartyReviewers({ row, ids, readable, people, due, revision, extra }: {
     if (!lead && !dueLine && !revision) return null;
     return <>
       {(lead || dueLine) && (
-        <p className="text-2xs text-stone-600">
+        <p className="text-2xs text-ink-quiet">
           {lead}
-          {dueLine && <span className={cn(due?.is_overdue && "font-semibold text-brand")}>{lead ? " · " : ""}{dueLine}</span>}
+          {dueLine && <span className={cn(due?.is_overdue && "font-semibold text-accent")}>{lead ? " · " : ""}{dueLine}</span>}
         </p>
       )}
       {revision && (
-        <p className="text-2xs text-stone-600">
+        <p className="text-2xs text-ink-quiet">
           Requested revision{revision.version != null ? ` on v${revision.version}` : ""}{revision.created_at ? `, ${formatDate(revision.created_at)}` : ""}
         </p>
       )}
     </>;
   };
   const status = (icon: string, label: string, title?: string | null) => (
-    <span title={title ?? undefined} className="shrink-0 whitespace-nowrap pt-0.5 text-2xs font-semibold text-stone-700">
+    <span title={title ?? undefined} className="shrink-0 whitespace-nowrap pt-0.5 text-2xs font-semibold text-ink-quiet">
       <i className={cn("fas mr-1", icon)} aria-hidden />{label}
     </span>
   );
@@ -282,9 +282,9 @@ function PartyReviewers({ row, ids, readable, people, due, revision, extra }: {
               <i className={cn("fas text-2xs", row.in_pool ? "fa-users" : "fa-building-columns")} />
             </span>
             <div className="min-w-0">
-              <p className={cn("text-small font-semibold", unasked ? "text-stone-600" : "text-stone-900")}>{row.label}</p>
+              <p className={cn("text-small font-semibold", unasked ? "text-ink-quiet" : "text-ink")}>{row.label}</p>
               {/* The office, not a person: nobody holds a seat to show. */}
-              {row.in_pool ? <p className="text-2xs text-stone-600">Nobody has claimed this yet</p> : subline(null)}
+              {row.in_pool ? <p className="text-2xs text-ink-quiet">Nobody has claimed this yet</p> : subline(null)}
             </div>
           </div>
           {!row.in_pool && (kept ? keptStatus() : status(STATE_ICON[row.state] ?? "fa-circle",
@@ -355,7 +355,7 @@ function Person({ person, name = person?.name ?? "A reviewer", role = person?.ro
       <button
         ref={button} type="button" aria-expanded={open} aria-controls={open ? cardId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className={cn("review-control inline-flex items-center gap-2 text-small text-stone-900 hover:underline", FOCUS_RING)}
+        className={cn("review-control inline-flex items-center gap-2 text-small text-ink hover:underline", FOCUS_RING)}
       >
         <span aria-hidden className="review-avatar review-avatar-brand">{initials}</span>
         {name}
@@ -363,15 +363,15 @@ function Person({ person, name = person?.name ?? "A reviewer", role = person?.ro
       {open && createPortal(
         <div ref={card} id={cardId} role="dialog" aria-label={name} tabIndex={-1}
           style={position}
-          className={cn("fixed z-50 w-56 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-control border border-stone-300 bg-overlay p-3 shadow-sm", FOCUS_RING)}>
-          <p className="font-display text-base font-semibold text-stone-900">{name}</p>
-          {role && <p className="text-small text-stone-600">{role} on this record</p>}
-          {person && <dl className="mt-2 space-y-1 break-words text-small text-stone-700">
+          className={cn("fixed z-50 w-56 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-control border border-field bg-overlay p-3 shadow-sm", FOCUS_RING)}>
+          <p className="font-display text-base font-semibold text-ink">{name}</p>
+          {role && <p className="text-small text-ink-quiet">{role} on this record</p>}
+          {person && <dl className="mt-2 space-y-1 break-words text-small text-ink-quiet">
             {(["office", "college", "department", "program"] as const).map((key) => person[key] && (
               <div key={key}><dt className="font-semibold capitalize">{key}</dt><dd>{person[key]}</dd></div>
             ))}
             {person.email && <div><dt className="font-semibold">Contact</dt><dd>
-              <a href={`mailto:${person.email}`} className={cn("text-brand hover:underline", FOCUS_RING)}>{person.email}</a>
+              <a href={`mailto:${person.email}`} className={cn("text-accent hover:underline", FOCUS_RING)}>{person.email}</a>
             </dd></div>}
           </dl>}
         </div>, document.body,

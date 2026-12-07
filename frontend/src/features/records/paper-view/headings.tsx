@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  */
 export function SectionHeading({ children, id }: { children: ReactNode; id?: string }) {
   return (
-    <h2 id={id} className="font-display text-section font-semibold text-stone-900 mb-2">
+    <h2 id={id} className="font-display text-section font-semibold text-ink mb-2">
       {children}
     </h2>
   );
@@ -30,7 +30,7 @@ export function RailHeading({
   className?: string;
 }) {
   return (
-    <h2 id={id} className={cn("text-2xs font-semibold text-stone-600", className)}>
+    <h2 id={id} className={cn("text-2xs font-semibold text-ink-quiet", className)}>
       {children}
     </h2>
   );

@@ -2877,7 +2877,7 @@ describe("the Review section (IR-412)", () => {
     // IR-1193: the due date is on the reviewer's own line, overdue emphasised; IERC asks for nobody here.
     expect(section("Classification").getByRole("list", { name: "Type, area and keywords" })).toHaveTextContent("groundwater");
     const ianRow = within(section("Reviewers").getByRole("list", { name: "Reviewing for ITSO" })).getByRole("listitem");
-    expect(within(ianRow).getByText(/Overdue: was due/)).toHaveClass("text-brand");
+    expect(within(ianRow).getByText(/Overdue: was due/)).toHaveClass("text-accent");
     expect(side).not.toHaveTextContent("Clock paused while waiting on the submitter");
     // Changed deliberately by IR-1202: Details no longer downloads; files are the Documents tab's (IR-1203).
     expect(side).not.toHaveTextContent("consent.pdf");
@@ -4030,7 +4030,7 @@ describe("the Overview's header (IR-569)", () => {
     ] };
     renderPaperView();
     await waitForRecord(record.title);
-    expect(screen.getByText("Authors not recorded")).toHaveClass("italic", "text-stone-500");
+    expect(screen.getByText("Authors not recorded")).toHaveClass("italic", "text-ink-quiet");
     expect(screen.queryByRole("list", { name: "Authors" })).not.toBeInTheDocument();
     expect(screen.getByText("Imported reference")).toBeInTheDocument();
   });

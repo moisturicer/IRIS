@@ -8,5 +8,5 @@ import type { ReactNode } from "react";
  * Meant to be reused for other unavailable reasons (IR-564).
  */
 export function OverviewNote({ children }: { children: ReactNode }) {
-  return <p className="break-words text-xs text-stone-500">{children}</p>;
+  return <p className="break-words text-xs text-ink-quiet">{children}</p>;
 }

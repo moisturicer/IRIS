@@ -23,7 +23,7 @@ export function unsentChanges(hint: NewVersionHint): string[] {
  */
 const SUBMIT = cn(
   PILL_PRIMARY,
-  "shrink-0 justify-center disabled:bg-stone-200 disabled:text-stone-600 disabled:shadow-none disabled:opacity-100",
+  "shrink-0 justify-center disabled:bg-selected disabled:text-ink-quiet disabled:shadow-none disabled:opacity-100",
 );
 
 interface SubmitChangesBarProps {
@@ -61,31 +61,31 @@ export function SubmitChangesBar({ askers, changes, mode, hint, sending = false,
   return (
     <section
       aria-labelledby="submit-changes-heading"
-      className="flex flex-col gap-3 rounded-card border border-stone-300 bg-surface p-4 sm:flex-row sm:items-start sm:justify-between"
+      className="flex flex-col gap-3 rounded-card border border-field bg-surface p-4 sm:flex-row sm:items-start sm:justify-between"
     >
       <div className="min-w-0 space-y-1">
-        <h2 id="submit-changes-heading" className="flex items-center gap-2 text-sm font-bold text-brand-dark">
+        <h2 id="submit-changes-heading" className="flex items-center gap-2 text-sm font-bold text-accent">
           <i className={cn("fas text-xs", mode === "version" ? "fa-arrow-rotate-left" : "fa-file-circle-exclamation")} aria-hidden />
           Changes requested by {joinLabels(askers)}
         </h2>
         {!nothing && (
-          <p className="text-sm text-stone-800">
+          <p className="text-sm text-ink">
             {changes.length === 1 ? "1 change" : `${changes.length} changes`} not sent yet:{" "}
             {joinLabels(changes)}.
           </p>
         )}
         {blocked ? (
-          <p id="submit-changes-blocked" className="text-sm text-brand">{blocked}</p>
+          <p id="submit-changes-blocked" className="text-sm text-accent">{blocked}</p>
         ) : empty ? (
-          <p id="submit-changes-empty" className="text-sm text-stone-700">
+          <p id="submit-changes-empty" className="text-sm text-ink-quiet">
             Upload what was asked for below, then submit it. Nothing is sent until you do.
           </p>
         ) : nothing ? (
-          <p className="text-sm text-stone-700">Upload your changes below, then submit them.</p>
+          <p className="text-sm text-ink-quiet">Upload your changes below, then submit them.</p>
         ) : (
-          <p className="text-sm text-stone-700">Nothing is sent until you submit.</p>
+          <p className="text-sm text-ink-quiet">Nothing is sent until you submit.</p>
         )}
-        {mode === "version" && hint && <p className="text-xs text-stone-600">{newVersionSummary(hint)}</p>}
+        {mode === "version" && hint && <p className="text-xs text-ink-quiet">{newVersionSummary(hint)}</p>}
       </div>
       <button
         type="button"

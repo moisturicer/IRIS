@@ -95,7 +95,7 @@ export function SelectionMenu({ actions, position, onChoose, onDismiss, onPress,
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onDismiss?.(); } }}
       onPointerDownCapture={onPress}
       className={cn(
-        "selection-menu z-[35] w-[min(24rem,calc(100vw-1rem))] rounded-card bg-white p-2",
+        "selection-menu z-[35] w-[min(24rem,calc(100vw-1rem))] rounded-card bg-surface p-2",
         // Beside the passage when it is placed; otherwise under the toolbar.
         position ? "fixed" : "sticky top-2 mx-auto",
       )}
@@ -111,12 +111,12 @@ export function SelectionMenu({ actions, position, onChoose, onDismiss, onPress,
           placeholder={mode.placeholder ?? mode.label}
           maxLength={4000}
           autoComplete="off"
-          className="block w-full bg-transparent px-2.5 pb-2 pt-1.5 text-body text-stone-900 outline-none placeholder:text-stone-600"
+          className="block w-full bg-transparent px-2.5 pb-2 pt-1.5 text-body text-ink outline-none placeholder:text-ink-quiet"
         />
         <div className="flex items-center gap-2">
           {actions.length > 1 && (
             <div role="radiogroup" aria-label="What to do with the passage"
-              className="inline-flex items-center rounded-full bg-stone-200/80 p-0.5 [box-shadow:inset_0_1px_2px_rgb(41_37_36/0.16)]">
+              className="inline-flex items-center rounded-full bg-selected/80 p-0.5 [box-shadow:inset_0_1px_2px_rgb(41_37_36/0.16)]">
               {actions.map((action) => {
                 const on = action.id === mode.id;
                 return (
@@ -131,11 +131,11 @@ export function SelectionMenu({ actions, position, onChoose, onDismiss, onPress,
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full px-3 text-small font-semibold", CONTROL_SIZE,
                       "transition-colors duration-200 motion-reduce:transition-none",
-                      on ? "bg-brand text-white shadow-sm" : "text-stone-600 hover:text-brand",
+                      on ? "bg-action text-action-ink shadow-sm" : "text-ink-quiet hover:text-accent",
                       FOCUS_RING,
                     )}
                   >
-                    {glyph(action.icon, on ? "text-white" : "text-stone-500")}
+                    {glyph(action.icon, on ? "text-action-ink" : "text-ink-quiet")}
                     {action.short ?? action.label}
                   </button>
                 );
@@ -149,8 +149,8 @@ export function SelectionMenu({ actions, position, onChoose, onDismiss, onPress,
             title={mode.label}
             onMouseDown={(e) => e.preventDefault()}
             className={cn(
-              "grid shrink-0 place-items-center rounded-full bg-brand text-white", CONTROL_SQUARE,
-              "transition-[background-color,transform] duration-150 hover:bg-brand-light active:scale-95 active:bg-brand-press",
+              "grid shrink-0 place-items-center rounded-full bg-action text-action-ink", CONTROL_SQUARE,
+              "transition-[background-color,transform] duration-150 hover:bg-action-hover active:scale-95 active:bg-action-press",
               "motion-reduce:transition-none motion-reduce:active:scale-100",
               FOCUS_RING,
             )}

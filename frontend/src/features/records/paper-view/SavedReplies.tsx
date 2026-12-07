@@ -95,11 +95,11 @@ export function SavedReplies({ textareaRef, value, onChange }: {
         <i className="fas fa-reply-all mr-1.5" aria-hidden />Saved replies
       </Button>
       {open && (
-        <div id={menuId} className="rounded-control border border-stone-200 bg-white p-2 space-y-1.5">
-          {loaded.state === "loading" && <p className="text-2xs text-stone-600">Loading your saved replies…</p>}
-          {loaded.state === "failed" && <p className="text-2xs text-stone-600">Your saved replies couldn&rsquo;t be loaded.</p>}
+        <div id={menuId} className="rounded-control border border-divider/70 bg-surface p-2 space-y-1.5">
+          {loaded.state === "loading" && <p className="text-2xs text-ink-quiet">Loading your saved replies…</p>}
+          {loaded.state === "failed" && <p className="text-2xs text-ink-quiet">Your saved replies couldn&rsquo;t be loaded.</p>}
           {loaded.state === "ready" && replies.length === 0 && (
-            <p className="text-2xs text-stone-600">No saved replies yet.</p>
+            <p className="text-2xs text-ink-quiet">No saved replies yet.</p>
           )}
           {replies.length > 0 && (
             <ul aria-label="Your saved replies" className="flex flex-wrap gap-1.5">
@@ -144,7 +144,7 @@ function ManageSavedReplies({ open, replies, onChange, onStale, onClose }: {
     <Modal open={open} onClose={onClose} title="Saved replies"
       footer={<div className="flex justify-end"><Button type="button" onClick={onClose}>Done</Button></div>}>
       <div className="space-y-4">
-        <p className="text-small text-stone-700">Only you see these. Inserting one adds its text to your comment.</p>
+        <p className="text-small text-ink-quiet">Only you see these. Inserting one adds its text to your comment.</p>
         {replies.length > 0 && (
           <ul className="space-y-2">
             {replies.map((r) => (
@@ -156,7 +156,7 @@ function ManageSavedReplies({ open, replies, onChange, onStale, onClose }: {
           </ul>
         )}
         <section aria-label="Add a saved reply" className="space-y-2">
-          <h3 className="text-small font-semibold text-stone-800">Add a saved reply</h3>
+          <h3 className="text-small font-semibold text-ink">Add a saved reply</h3>
           <ReplyForm submitLabel="Save reply" clearOnSuccess
             onSubmit={async (body) => {
               const { data } = await reviewsApi.createSavedReply(body);
@@ -192,8 +192,8 @@ function ReplyItem({ reply, onSaved, onDeleted }: {
   };
 
   return (
-    <li aria-labelledby={titleId} className="rounded-control border border-stone-200 p-2 space-y-1.5">
-      <p id={titleId} className="text-small font-semibold text-stone-800">{reply.title}</p>
+    <li aria-labelledby={titleId} className="rounded-control border border-divider/70 p-2 space-y-1.5">
+      <p id={titleId} className="text-small font-semibold text-ink">{reply.title}</p>
       {mode === "edit" ? (
         <ReplyForm submitLabel="Save changes" initial={reply} onCancel={() => setMode("view")}
           onSubmit={async (body) => {
@@ -203,11 +203,11 @@ function ReplyItem({ reply, onSaved, onDeleted }: {
           }} />
       ) : (
         <>
-          <p className="whitespace-pre-wrap break-words text-small text-stone-700">{reply.body}</p>
-          {error && <p role="alert" className="text-small text-brand">{error}</p>}
+          <p className="whitespace-pre-wrap break-words text-small text-ink-quiet">{reply.body}</p>
+          {error && <p role="alert" className="text-small text-accent">{error}</p>}
           {mode === "confirm" ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-small text-stone-800">Delete this saved reply?</span>
+              <span className="text-small text-ink">Delete this saved reply?</span>
               <Button type="button" size="sm" variant="danger" onClick={remove} disabled={busy}>Yes, delete</Button>
               <Button type="button" size="sm" variant="secondary" onClick={() => setMode("view")} disabled={busy}>Keep it</Button>
             </div>
@@ -265,7 +265,7 @@ function ReplyForm({ submitLabel, initial, clearOnSuccess, onSubmit, onCancel }:
       <label htmlFor={`${ids}-body`} className={LABEL}>Text</label>
       <textarea id={`${ids}-body`} rows={3} value={body} onChange={(e) => setBody(e.target.value)}
         className={fieldClasses(false)} />
-      {error && <p role="alert" className="text-small text-brand">{error}</p>}
+      {error && <p role="alert" className="text-small text-accent">{error}</p>}
       <div className="flex justify-end gap-2">
         {onCancel && <Button type="button" size="sm" variant="secondary" onClick={onCancel} disabled={busy}>Cancel</Button>}
         <Button type="submit" size="sm" disabled={busy || !title.trim() || !body.trim()}>{submitLabel}</Button>

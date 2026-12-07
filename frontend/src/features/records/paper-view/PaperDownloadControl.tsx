@@ -56,7 +56,7 @@ export function PaperDownloadControl({
   if (!download) return null;
 
   const note = (text: string) => (
-    <span id={describedBy} className="text-xs text-stone-600">
+    <span id={describedBy} className="text-xs text-ink-quiet">
       {text}
     </span>
   );
@@ -76,7 +76,7 @@ export function PaperDownloadControl({
           aria-label="Download"
           aria-describedby={until ? describedBy : undefined}
           title={download.message}
-          className={cn(fill && "text-stone-600", fill && CONTROL_SIZE)}
+          className={cn(fill && "text-ink-quiet", fill && CONTROL_SIZE)}
         >
           <i className="fas fa-download" aria-hidden />
           {fill && <span aria-hidden className="hidden reading-split:inline">Download</span>}
@@ -90,7 +90,7 @@ export function PaperDownloadControl({
     const pendingRequest = download.request;
     return (
       <span className="inline-flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600" title={download.message}>
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-quiet" title={download.message}>
           <i className="fas fa-clock" aria-hidden />
           Request pending
         </span>
@@ -100,7 +100,7 @@ export function PaperDownloadControl({
             size="sm"
             onClick={() => void cancel(pendingRequest)}
             loading={cancelling}
-            className={cn("text-stone-600", CONTROL_SIZE)}
+            className={cn("text-ink-quiet", CONTROL_SIZE)}
           >
             Cancel request
           </Button>
@@ -121,7 +121,7 @@ export function PaperDownloadControl({
     <span className="inline-flex items-center gap-2">
       {ended && note(ended)}
       {rdcoNote && (
-        <span id={rdcoNoteId} className="min-w-0 break-words text-xs text-stone-600">
+        <span id={rdcoNoteId} className="min-w-0 break-words text-xs text-ink-quiet">
           {rdcoNote}
         </span>
       )}

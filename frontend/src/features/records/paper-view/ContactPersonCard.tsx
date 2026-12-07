@@ -77,13 +77,13 @@ export function ContactPersonCard({ record, onChanged }: ContactPersonCardProps)
   return (
     <section
       aria-labelledby={headingId}
-      className="bg-white ring-1 ring-stone-200 rounded-card p-5 shadow-card space-y-3"
+      className="bg-surface ring-1 ring-divider rounded-card p-5 shadow-card space-y-3"
     >
       <RailHeading id={headingId}>Contact person</RailHeading>
       {choices.length < 2 ? (
         <div>
-          {current && <p className="text-sm font-bold text-stone-900 [overflow-wrap:anywhere]">{nameOf(current)}</p>}
-          <p className="mt-1 text-xs text-stone-600">{PURPOSE}</p>
+          {current && <p className="text-sm font-bold text-ink [overflow-wrap:anywhere]">{nameOf(current)}</p>}
+          <p className="mt-1 text-xs text-ink-quiet">{PURPOSE}</p>
         </div>
       ) : (
         <>
@@ -120,12 +120,12 @@ export function ContactPersonCard({ record, onChanged }: ContactPersonCardProps)
         </>
       )}
       {error && (
-        <p role="alert" className="text-small text-brand">
+        <p role="alert" className="text-small text-accent">
           {error}
         </p>
       )}
       {notice && (
-        <p role="status" className="text-xs text-stone-700">
+        <p role="status" className="text-xs text-ink-quiet">
           {notice}
         </p>
       )}

@@ -57,14 +57,14 @@ export function NotesPanel({ record, note, highlights, onOpenHighlight, canOpenV
       className={cn("bg-canvas flex flex-col overflow-hidden focus:outline-none motion-safe:animate-panel-in", className)}>
       {resize && <ResizeEdge {...resize} label="Resize notes" />}
 
-      <div className="shrink-0 border-b border-stone-200 bg-stone-100 px-4 pb-3 pt-3">
+      <div className="shrink-0 border-b border-divider/70 bg-disabled-surface px-4 pb-3 pt-3">
         {onBackToPaper && <button type="button" onClick={onBackToPaper}
-          className={cn("reading-split:hidden -ml-2 mb-1 px-2 text-brand", CONTROL_BASE)}>
+          className={cn("reading-split:hidden -ml-2 mb-1 px-2 text-accent", CONTROL_BASE)}>
           <i className="fas fa-arrow-left text-2xs" aria-hidden />Back to paper
         </button>}
         <div className="flex items-center gap-2">
-          <i className="fas fa-note-sticky shrink-0 text-brand" aria-hidden />
-          <h2 id={headingId} className="font-display text-xl font-semibold leading-none text-stone-900">Notes</h2>
+          <i className="fas fa-note-sticky shrink-0 text-accent" aria-hidden />
+          <h2 id={headingId} className="font-display text-xl font-semibold leading-none text-ink">Notes</h2>
           <span className="flex-1" />
           {onOpenAsk && <button type="button" onClick={onOpenAsk} aria-label="Ask IRIS" title="Ask IRIS about this paper"
             className={ICON_BUTTON}>
@@ -74,8 +74,8 @@ export function NotesPanel({ record, note, highlights, onOpenHighlight, canOpenV
             <i className="fas fa-xmark" aria-hidden />
           </Button>
         </div>
-        <p className="mt-2 break-words text-2xs text-stone-600">{record.title}</p>
-        <p id={hintId} className="mt-1 text-2xs text-stone-600">
+        <p className="mt-2 break-words text-2xs text-ink-quiet">{record.title}</p>
+        <p id={hintId} className="mt-1 text-2xs text-ink-quiet">
           <i className="fas fa-lock mr-1" aria-hidden />
           Private: only you can read your notes. Not staff, the paper’s authors or Ask IRIS.
         </p>
@@ -83,13 +83,13 @@ export function NotesPanel({ record, note, highlights, onOpenHighlight, canOpenV
 
       <div className="flex min-h-0 flex-1 flex-col">
         {(note.phase === "idle" || note.phase === "loading") && (
-          <p className="px-4 py-6 text-small text-stone-600">Opening your note…</p>
+          <p className="px-4 py-6 text-small text-ink-quiet">Opening your note…</p>
         )}
 
         {note.phase === "load_failed" && (
           <div className="px-4 py-6">
-            <p className="text-small text-stone-900">Could not load your note.</p>
-            <p className="mt-1 text-2xs text-stone-600">Nothing was changed. Notes stay closed until it loads, so nothing can overwrite it.</p>
+            <p className="text-small text-ink">Could not load your note.</p>
+            <p className="mt-1 text-2xs text-ink-quiet">Nothing was changed. Notes stay closed until it loads, so nothing can overwrite it.</p>
             <button type="button" onClick={note.reload} className={cn("mt-3 px-3", CONTROL_BASE, CONTROL_OUTLINE)}>Try again</button>
           </div>
         )}
@@ -102,7 +102,7 @@ export function NotesPanel({ record, note, highlights, onOpenHighlight, canOpenV
               <textarea id={editorId} value={note.text} onChange={(e) => note.setText(e.target.value)}
                 maxLength={MAX_NOTE_LENGTH} aria-describedby={hintId}
                 placeholder="What do you want to remember about this paper? A question, a page, a thought."
-                className="min-h-40 w-full flex-1 resize-none rounded-control border border-field bg-white p-3 text-body leading-relaxed text-stone-900 placeholder:text-stone-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" />
+                className="min-h-40 w-full flex-1 resize-none rounded-control border border-field bg-surface p-3 text-body leading-relaxed text-ink placeholder:text-ink-quiet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
             </div>
             <SaveStatus note={note} />
           </>
@@ -126,25 +126,25 @@ function HighlightsSection({ highlights, onOpen, canOpenVersion }: {
 }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="max-h-[45%] shrink-0 overflow-y-auto border-t border-stone-200 px-4 py-3">
-      <h3 id={headingId} className="text-3xs font-semibold text-stone-600">Highlights</h3>
+    <section aria-labelledby={headingId} className="max-h-[45%] shrink-0 overflow-y-auto border-t border-divider/70 px-4 py-3">
+      <h3 id={headingId} className="text-3xs font-semibold text-ink-quiet">Highlights</h3>
 
       {highlights.phase === "load_failed" && (
         <div className="mt-2">
-          <p className="text-small text-stone-900">Could not load your highlights.</p>
+          <p className="text-small text-ink">Could not load your highlights.</p>
           <button type="button" onClick={highlights.reload} className={cn("mt-2 px-3", CONTROL_BASE, CONTROL_OUTLINE)}>Try again</button>
         </div>
       )}
 
       {highlights.phase !== "load_failed" && highlights.items.length === 0 && (
-        <p className="mt-2 text-2xs text-stone-600">
+        <p className="mt-2 text-2xs text-ink-quiet">
           {highlights.phase === "ready"
             ? "Select text in the paper, then choose Save highlight. Your highlights are private, like your note."
             : "Opening your highlights…"}
         </p>
       )}
 
-      <ul className="-mx-2 mt-1.5 divide-y divide-stone-200/70">
+      <ul className="-mx-2 mt-1.5 divide-y divide-divider/70/70">
         {highlights.items.map((h) => (
           <HighlightItem key={h.id} highlight={h} onOpen={onOpen} canOpenVersion={canOpenVersion}
             removeFailed={highlights.removeFailed === h.id} onRemove={() => void highlights.remove(h.id)} />
@@ -176,17 +176,17 @@ function HighlightItem({ highlight: h, onOpen, canOpenVersion, removeFailed, onR
     <>
       <HighlightSwatch className={cn("mt-1.5", stale && "opacity-50")} />
       <span className="min-w-0">
-        {stale && <span className="block text-label font-medium text-brand">From an earlier version of this paper</span>}
-        <span id={quoteId} className="block break-words font-display text-body italic leading-snug text-stone-700">
+        {stale && <span className="block text-label font-medium text-accent">From an earlier version of this paper</span>}
+        <span id={quoteId} className="block break-words font-display text-body italic leading-snug text-ink-quiet">
           “{h.quote}”
         </span>
         {stale && !openable && (
-          <span className="mt-1 block text-label text-stone-600">
+          <span className="mt-1 block text-label text-ink-quiet">
             That version is no longer shown, so this passage can’t be opened here.
           </span>
         )}
       </span>
-      <span className="mt-0.5 flex items-center gap-1.5 whitespace-nowrap text-label font-medium tabular-nums text-stone-500">
+      <span className="mt-0.5 flex items-center gap-1.5 whitespace-nowrap text-label font-medium tabular-nums text-ink-quiet">
         <span>Page {h.page}</span>
         {openable && (
           <i aria-hidden className="fas fa-arrow-right text-label opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 motion-reduce:transition-none" />
@@ -200,7 +200,7 @@ function HighlightItem({ highlight: h, onOpen, canOpenVersion, removeFailed, onR
       <div className="flex items-start gap-1">
         {openable ? (
           <button type="button" aria-label={`Open ${where}`} aria-describedby={quoteId} onClick={() => onOpen(h)}
-            className={cn("group/row min-w-0 flex-1 rounded-control transition-colors duration-150 hover:bg-stone-100 motion-reduce:transition-none", row, FOCUS_RING)}>
+            className={cn("group/row min-w-0 flex-1 rounded-control transition-colors duration-150 hover:bg-selected/60 motion-reduce:transition-none", row, FOCUS_RING)}>
             {body}
           </button>
         ) : (
@@ -208,12 +208,12 @@ function HighlightItem({ highlight: h, onOpen, canOpenVersion, removeFailed, onR
         )}
         <button type="button" aria-label={`Remove highlight on page ${h.page}`} aria-describedby={quoteId}
           title="Remove highlight" onClick={onRemove}
-          className={cn("grid shrink-0 place-items-center text-stone-500 transition-colors duration-150 hover:bg-stone-100 hover:text-brand motion-reduce:transition-none",
+          className={cn("grid shrink-0 place-items-center text-ink-quiet transition-colors duration-150 hover:bg-selected/60 hover:text-accent motion-reduce:transition-none",
             CONTROL_SQUARE, CONTROL_SHAPE, FOCUS_RING)}>
           <i aria-hidden className="far fa-trash-can text-small" />
         </button>
       </div>
-      {removeFailed && <p role="alert" className="px-2 pb-1 text-2xs font-semibold text-brand">Could not remove it. Try again.</p>}
+      {removeFailed && <p role="alert" className="px-2 pb-1 text-2xs font-semibold text-accent">Could not remove it. Try again.</p>}
     </li>
   );
 }
@@ -228,13 +228,13 @@ function SaveStatus({ note }: { note: ReadingNoteState }) {
             : "";
   const nearLimit = note.text.length >= MAX_NOTE_LENGTH * 0.9;
   return (
-    <div className="flex shrink-0 items-center gap-3 border-t border-stone-200 px-4 py-2 text-2xs">
+    <div className="flex shrink-0 items-center gap-3 border-t border-divider/70 px-4 py-2 text-2xs">
       {/* A live region, always in the page, so a change of state is announced. */}
-      <p role="status" className={cn("flex-1", failed ? "font-semibold text-brand" : "text-stone-600")}>
+      <p role="status" className={cn("flex-1", failed ? "font-semibold text-accent" : "text-ink-quiet")}>
         {failed && <i className="fas fa-triangle-exclamation mr-1" aria-hidden />}{text}
       </p>
       {failed && <button type="button" onClick={note.retry} className={cn("px-3", CONTROL_BASE, CONTROL_OUTLINE)}>Try again</button>}
-      {nearLimit && <span className="text-stone-600">{note.text.length.toLocaleString()} / {MAX_NOTE_LENGTH.toLocaleString()}</span>}
+      {nearLimit && <span className="text-ink-quiet">{note.text.length.toLocaleString()} / {MAX_NOTE_LENGTH.toLocaleString()}</span>}
     </div>
   );
 }
@@ -248,9 +248,9 @@ function ConflictNotice({ note }: { note: ReadingNoteState }) {
   const conflict = note.conflict;
   if (!conflict) return null;
   return (
-    <section aria-label="Note changed on another device" className="shrink-0 border-b border-stone-200 bg-surface px-4 py-3">
-      <p className="text-small font-semibold text-stone-900">This note changed on another device.</p>
-      <p className="mt-1 text-2xs text-stone-700">Neither text has been lost. Choose what to keep; nothing is saved until you do.</p>
+    <section aria-label="Note changed on another device" className="shrink-0 border-b border-divider/70 bg-surface px-4 py-3">
+      <p className="text-small font-semibold text-ink">This note changed on another device.</p>
+      <p className="mt-1 text-2xs text-ink-quiet">Neither text has been lost. Choose what to keep; nothing is saved until you do.</p>
       <div className="mt-2 grid gap-2 reading-split:grid-cols-2">
         <TextBlock title="Saved note" text={conflict.body} />
         <TextBlock title="On this device" text={note.text} />
@@ -266,9 +266,9 @@ function ConflictNotice({ note }: { note: ReadingNoteState }) {
 
 function TextBlock({ title, text }: { title: string; text: string }) {
   return (
-    <div className="min-w-0 rounded-control border border-stone-300 bg-white p-2">
-      <p className="text-3xs font-semibold text-stone-600">{title}</p>
-      <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-2xs text-stone-900">{text || "(empty)"}</p>
+    <div className="min-w-0 rounded-control border border-field bg-surface p-2">
+      <p className="text-3xs font-semibold text-ink-quiet">{title}</p>
+      <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-2xs text-ink">{text || "(empty)"}</p>
     </div>
   );
 }

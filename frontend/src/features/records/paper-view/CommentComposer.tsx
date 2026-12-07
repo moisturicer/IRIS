@@ -84,13 +84,13 @@ export function CommentComposer({
           rows={1}
           placeholder={placeholder}
           aria-describedby={remaining <= SHOW_COUNTER_AT ? counterId : undefined}
-          className="block max-h-64 min-h-11 w-full resize-none overflow-y-auto rounded-card border border-field bg-stone-100 py-2.5 pl-3.5 pr-12 text-sm text-stone-900 placeholder:text-stone-600 focus-visible:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand reading-split:min-h-10"
+          className="block max-h-64 min-h-11 w-full resize-none overflow-y-auto rounded-card border border-field bg-disabled-surface py-2.5 pl-3.5 pr-12 text-sm text-ink placeholder:text-ink-quiet focus-visible:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus reading-split:min-h-10"
         />
         <button
           type="submit"
           disabled={!canPost}
           aria-label={submitLabel}
-          className="absolute bottom-0 right-0 inline-flex h-11 w-11 items-center justify-center rounded-full text-brand transition-colors duration-150 hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:text-stone-500 disabled:hover:bg-transparent motion-reduce:transition-none reading-split:h-10 reading-split:w-10"
+          className="absolute bottom-0 right-0 inline-flex h-11 w-11 items-center justify-center rounded-full text-accent transition-colors duration-150 hover:bg-selected/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:text-ink-quiet disabled:hover:bg-transparent motion-reduce:transition-none reading-split:h-10 reading-split:w-10"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
             <path d="M22 2 11 13" />
@@ -98,7 +98,7 @@ export function CommentComposer({
           </svg>
         </button>
         {remaining <= SHOW_COUNTER_AT && (
-          <p id={counterId} className="mt-1 text-right text-2xs text-stone-600">{remaining} characters remaining</p>
+          <p id={counterId} className="mt-1 text-right text-2xs text-ink-quiet">{remaining} characters remaining</p>
         )}
         {footer}
       </div>

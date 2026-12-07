@@ -108,13 +108,13 @@ export function CommentItem({ comment, size, answering, showRail, ctx }: Comment
     >
       <div className="flex flex-col items-center">
         <CommentAvatar name={deleted ? null : comment.author_name} size={avatarSize} />
-        {showRail && <span aria-hidden="true" className="mt-1 w-0.5 flex-1 rounded-full bg-stone-300" />}
+        {showRail && <span aria-hidden="true" className="mt-1 w-0.5 flex-1 rounded-full bg-selected" />}
       </div>
 
       <div className="min-w-0">
         {deleted ? (
-          <div className="inline-block max-w-full rounded-card border border-dashed border-stone-300 px-3.5 py-2">
-            <p className="text-sm italic text-stone-600">{comment.deletion_kind === "writer" ? "[deleted]" : "[removed]"}</p>
+          <div className="inline-block max-w-full rounded-card border border-dashed border-field px-3.5 py-2">
+            <p className="text-sm italic text-ink-quiet">{comment.deletion_kind === "writer" ? "[deleted]" : "[removed]"}</p>
           </div>
         ) : editing ? (
           <EditForm ctx={ctx} />
@@ -124,16 +124,16 @@ export function CommentItem({ comment, size, answering, showRail, ctx }: Comment
               <div
                 className={cn(
                   "min-w-0 max-w-full rounded-card px-3.5 py-2 transition-colors duration-300 motion-reduce:transition-none",
-                  ctx.highlightId === comment.id ? "bg-stone-200" : "bg-stone-100",
+                  ctx.highlightId === comment.id ? "bg-selected" : "bg-disabled-surface",
                 )}
               >
                 <header className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span className="text-xs font-semibold text-stone-900">{name}</span>
+                  <span className="text-xs font-semibold text-ink">{name}</span>
                   {comment.is_author && (
-                    <span className="rounded-full bg-stone-100 px-2 py-0.5 text-3xs font-semibold text-stone-700">Author</span>
+                    <span className="rounded-full bg-disabled-surface px-2 py-0.5 text-3xs font-semibold text-ink-quiet">Author</span>
                   )}
                 </header>
-                <p className="text-justified mt-0.5 whitespace-pre-wrap break-words text-sm text-stone-800">
+                <p className="text-justified mt-0.5 whitespace-pre-wrap break-words text-sm text-ink">
                   {answering && (
                     <>
                       <a
@@ -142,7 +142,7 @@ export function CommentItem({ comment, size, answering, showRail, ctx }: Comment
                           event.preventDefault();
                           ctx.jumpTo(answering.id);
                         }}
-                        className="font-semibold text-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                        className="font-semibold text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
                       >
                         @{answering.deletion_kind ? "[deleted comment]" : answering.author_name}
                       </a>{" "}
@@ -155,7 +155,7 @@ export function CommentItem({ comment, size, answering, showRail, ctx }: Comment
                       <button
                         type="button"
                         onClick={() => ctx.showWholeBody(comment.id)}
-                        className="font-semibold text-stone-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                        className="font-semibold text-ink-quiet hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
                       >
                         See more
                       </button>
@@ -174,7 +174,7 @@ export function CommentItem({ comment, size, answering, showRail, ctx }: Comment
                     aria-expanded={menuOpen}
                     aria-label={`More actions for ${name}'s comment`}
                     onClick={() => ctx.setMenuFor(menuOpen ? null : comment.id)}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-600 transition-colors duration-150 hover:bg-stone-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand motion-reduce:transition-none reading-split:h-8 reading-split:w-8 reading-split:opacity-0 reading-split:group-focus-within:opacity-100 reading-split:group-hover:opacity-100 aria-expanded:opacity-100"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-quiet transition-colors duration-150 hover:bg-selected/60 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus motion-reduce:transition-none reading-split:h-8 reading-split:w-8 reading-split:opacity-0 reading-split:group-focus-within:opacity-100 reading-split:group-hover:opacity-100 aria-expanded:opacity-100"
                   >
                     <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]" aria-hidden="true">
                       <circle cx="5" cy="12" r="1.8" />
@@ -183,7 +183,7 @@ export function CommentItem({ comment, size, answering, showRail, ctx }: Comment
                     </svg>
                   </button>
                   {menuOpen && (
-                    <div className="absolute left-0 top-full z-20 mt-1 min-w-40 rounded-card border border-stone-200 bg-overlay p-1 shadow-card-md">
+                    <div className="absolute left-0 top-full z-20 mt-1 min-w-40 rounded-card border border-divider/70 bg-overlay p-1 shadow-card-md">
                       {own && (
                         <>
                           <MenuItem innerRef={firstItemRef} onClick={() => ctx.startEdit(comment)}>Edit</MenuItem>
@@ -202,7 +202,7 @@ export function CommentItem({ comment, size, answering, showRail, ctx }: Comment
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-1 pl-2.5 text-2xs text-stone-600">
+            <div className="flex flex-wrap items-center gap-x-1 pl-2.5 text-2xs text-ink-quiet">
               {ctx.signedIn && (
                 <>
                   <button
@@ -210,7 +210,7 @@ export function CommentItem({ comment, size, answering, showRail, ctx }: Comment
                     type="button"
                     aria-label={`Reply to ${name}`}
                     onClick={() => ctx.startReply(comment)}
-                    className="inline-flex min-h-11 items-center rounded-control px-1.5 text-2xs font-semibold text-stone-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand reading-split:min-h-8"
+                    className="inline-flex min-h-11 items-center rounded-control px-1.5 text-2xs font-semibold text-ink-quiet hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus reading-split:min-h-8"
                   >
                     Reply
                   </button>
@@ -251,8 +251,8 @@ function MenuItem({
       type="button"
       onClick={onClick}
       className={cn(
-        "block min-h-11 w-full rounded-control px-3 text-left text-sm hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand reading-split:min-h-9",
-        tone === "danger" ? "text-brand" : "text-stone-800",
+        "block min-h-11 w-full rounded-control px-3 text-left text-sm hover:bg-selected/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus reading-split:min-h-9",
+        tone === "danger" ? "text-accent" : "text-ink",
       )}
     >
       {children}
@@ -296,25 +296,25 @@ function EditForm({ ctx }: { ctx: CommentContext }) {
         onKeyDown={keyDown}
         maxLength={ctx.maxLength}
         rows={2}
-        className="block max-h-64 w-full resize-none overflow-y-auto rounded-card border border-field bg-surface px-3.5 py-2.5 text-sm text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+        className="block max-h-64 w-full resize-none overflow-y-auto rounded-card border border-field bg-surface px-3.5 py-2.5 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
       />
-      {remaining <= 300 && <p className="mt-1 text-right text-2xs text-stone-600">{remaining} characters remaining</p>}
+      {remaining <= 300 && <p className="mt-1 text-right text-2xs text-ink-quiet">{remaining} characters remaining</p>}
       <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 pl-1">
         <button
           type="submit"
           disabled={!canSave}
-          className="inline-flex min-h-11 items-center rounded-full bg-brand px-4 text-small font-semibold text-white transition-colors duration-150 hover:bg-brand-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-600 motion-reduce:transition-none reading-split:min-h-9"
+          className="inline-flex min-h-11 items-center rounded-full bg-action px-4 text-small font-semibold text-action-ink transition-colors duration-150 hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-selected disabled:text-ink-quiet motion-reduce:transition-none reading-split:min-h-9"
         >
           Save edit
         </button>
         <button
           type="button"
           onClick={ctx.cancelEdit}
-          className="inline-flex min-h-11 items-center rounded-control text-small text-stone-700 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand reading-split:min-h-9"
+          className="inline-flex min-h-11 items-center rounded-control text-small text-ink-quiet underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus reading-split:min-h-9"
         >
           Cancel edit
         </button>
-        <span className="text-2xs text-stone-600">Esc to cancel</span>
+        <span className="text-2xs text-ink-quiet">Esc to cancel</span>
       </div>
     </form>
   );

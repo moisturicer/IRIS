@@ -107,8 +107,8 @@ export function PaperSaveDropdown({ record, variant = "icon", emphasis = "second
             : cn(
                 "w-11 h-11 [@media(pointer:fine)]:w-9 [@media(pointer:fine)]:h-9 rounded-control border",
                 isSaved
-                  ? "border-stone-300 bg-stone-100 text-brand"
-                  : "border-stone-200 bg-white text-stone-600 hover:text-brand hover:border-stone-400 hover:bg-stone-50",
+                  ? "border-field bg-disabled-surface text-accent"
+                  : "border-divider/70 bg-surface text-ink-quiet hover:text-accent hover:border-field hover:bg-selected/20",
               ),
         )}
       >
@@ -117,7 +117,7 @@ export function PaperSaveDropdown({ record, variant = "icon", emphasis = "second
       </button>
 
       {failure && !open && (
-        <p role="alert" className="absolute top-full mt-1.5 right-0 w-60 z-40 rounded-control border border-stone-300 bg-white px-3 py-2 text-2xs text-brand shadow-card-md">
+        <p role="alert" className="absolute top-full mt-1.5 right-0 w-60 z-40 rounded-control border border-field bg-surface px-3 py-2 text-2xs text-accent shadow-card-md">
           {failure.message}
         </p>
       )}
@@ -126,21 +126,21 @@ export function PaperSaveDropdown({ record, variant = "icon", emphasis = "second
         <div
           // The card itself navigates on click; keep menu interaction local.
           onClick={(e) => e.stopPropagation()}
-          className={cn("absolute top-full mt-1.5 w-64", variant === "pill" ? "left-0" : "right-0", "bg-white rounded-control shadow-card-md border border-stone-200/90 py-1.5 z-40")}
+          className={cn("absolute top-full mt-1.5 w-64", variant === "pill" ? "left-0" : "right-0", "bg-surface rounded-control shadow-card-md border border-divider/70/90 py-1.5 z-40")}
         >
           {failure && (
-            <p role="alert" className="mx-3 mb-1.5 rounded-control border border-stone-300 bg-surface px-2 py-1.5 text-2xs text-brand">
+            <p role="alert" className="mx-3 mb-1.5 rounded-control border border-field bg-surface px-2 py-1.5 text-2xs text-accent">
               {failure.message}
             </p>
           )}
           {load === "error" && (
-            <p className="mx-3 mb-1.5 text-2xs text-stone-600">
+            <p className="mx-3 mb-1.5 text-2xs text-ink-quiet">
               Your library did not load.{" "}
-              <button type="button" onClick={retry} className="font-semibold text-brand underline">Try again</button>
+              <button type="button" onClick={retry} className="font-semibold text-accent underline">Try again</button>
             </p>
           )}
 
-          <p className="px-3 py-1.5 text-2xs font-bold text-stone-500">
+          <p className="px-3 py-1.5 text-2xs font-bold text-ink-quiet">
             Reading status
           </p>
           {READING_STATUSES.map((option) => {
@@ -151,23 +151,23 @@ export function PaperSaveDropdown({ record, variant = "icon", emphasis = "second
                 type="button"
                 aria-pressed={checked}
                 onClick={() => void save(record.id, checked ? null : option.value, record)}
-                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-stone-700 hover:bg-stone-50 transition text-left"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-ink-quiet hover:bg-selected/20 transition text-left"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <i className={cn(checked ? "fas text-brand" : "far text-stone-300", option.icon, "text-2xs shrink-0")} aria-hidden />
+                  <i className={cn(checked ? "fas text-accent" : "far text-ink-quiet", option.icon, "text-2xs shrink-0")} aria-hidden />
                   <span className="min-w-0 break-words">{option.label}</span>
                 </span>
-                {checked && <i className="fas fa-check text-brand text-xs shrink-0" aria-hidden />}
+                {checked && <i className="fas fa-check text-accent text-xs shrink-0" aria-hidden />}
               </button>
             );
           })}
 
-          <div className="border-t border-stone-100 mt-1 pt-1">
+          <div className="border-t border-divider/50 mt-1 pt-1">
             {isSaved ? (
               <button
                 type="button"
                 onClick={handleRemove}
-                className="w-full px-3 py-2 text-left text-xs text-stone-700 hover:bg-stone-50 transition"
+                className="w-full px-3 py-2 text-left text-xs text-ink-quiet hover:bg-selected/20 transition"
               >
                 Remove from My Library
               </button>
@@ -175,15 +175,15 @@ export function PaperSaveDropdown({ record, variant = "icon", emphasis = "second
               <button
                 type="button"
                 onClick={() => void save(record.id, undefined, record)}
-                className="w-full px-3 py-2 text-left text-xs font-semibold text-brand hover:bg-stone-50 transition"
+                className="w-full px-3 py-2 text-left text-xs font-semibold text-accent hover:bg-selected/20 transition"
               >
                 Save to My Library
               </button>
             )}
           </div>
 
-          <div className="border-t border-stone-100 mt-1 pt-1">
-            <p className="px-3 py-1.5 text-2xs font-bold text-stone-500">
+          <div className="border-t border-divider/50 mt-1 pt-1">
+            <p className="px-3 py-1.5 text-2xs font-bold text-ink-quiet">
               Your folders
             </p>
             <div className="max-h-40 overflow-y-auto">
@@ -195,13 +195,13 @@ export function PaperSaveDropdown({ record, variant = "icon", emphasis = "second
                     type="button"
                     aria-pressed={checked}
                     onClick={() => toggleFolder(folder.id, checked)}
-                    className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-stone-700 hover:bg-stone-50 transition text-left"
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-ink-quiet hover:bg-selected/20 transition text-left"
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <i className={cn("fa-folder text-2xs shrink-0", checked ? "fas text-brand" : "far text-stone-300")} aria-hidden />
+                      <i className={cn("fa-folder text-2xs shrink-0", checked ? "fas text-accent" : "far text-ink-quiet")} aria-hidden />
                       <span className="min-w-0 break-words">{folder.name}</span>
                     </span>
-                    {checked && <i className="fas fa-check text-brand text-xs shrink-0" aria-hidden />}
+                    {checked && <i className="fas fa-check text-accent text-xs shrink-0" aria-hidden />}
                   </button>
                 );
               })}
@@ -222,19 +222,19 @@ export function PaperSaveDropdown({ record, variant = "icon", emphasis = "second
                   aria-label="New folder name"
                   maxLength={MAX_FOLDER_NAME}
                   disabled={full}
-                  className="flex-1 min-w-0 px-2 py-1.5 bg-stone-50 border border-field rounded-control text-xs outline-none focus:border-brand"
+                  className="flex-1 min-w-0 px-2 py-1.5 bg-canvas border border-field rounded-control text-xs outline-none focus:border-focus"
                 />
                 <button
                   type="button"
                   onClick={() => void handleCreate()}
                   disabled={full || !newName.trim()}
-                  className="w-7 h-7 shrink-0 rounded-control bg-brand text-white disabled:opacity-30 flex items-center justify-center transition"
+                  className="w-7 h-7 shrink-0 rounded-control bg-action text-action-ink disabled:opacity-30 flex items-center justify-center transition"
                   aria-label="Create folder"
                 >
                   <i className="fas fa-plus text-2xs" aria-hidden />
                 </button>
               </div>
-              <p className="mt-2 mb-1 text-2xs text-stone-500 leading-snug">
+              <p className="mt-2 mb-1 text-2xs text-ink-quiet leading-snug">
                 {full
                   ? `You have ${folderLimit} folders, the most an account holds. Delete one in My Library to make another.`
                   : "Saves, reading status and folders follow your account."}

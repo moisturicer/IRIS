@@ -197,9 +197,9 @@ export default function MyLibraryPage() {
   const savedPanel = (
     <div>
       {failure && (
-        <p role="alert" className="mb-3 flex flex-wrap items-center gap-x-2 rounded-card border border-stone-300 bg-surface px-3 py-2 text-small text-brand">
+        <p role="alert" className="mb-3 flex flex-wrap items-center gap-x-2 rounded-card border border-field bg-surface px-3 py-2 text-small text-accent">
           {failure.message}
-          <button type="button" onClick={dismissFailure} className={cn("ml-auto rounded-control px-2 py-1 font-semibold hover:bg-stone-100", FOCUS_RING)}>
+          <button type="button" onClick={dismissFailure} className={cn("ml-auto rounded-control px-2 py-1 font-semibold hover:bg-selected/60", FOCUS_RING)}>
             Dismiss
           </button>
         </p>
@@ -252,7 +252,7 @@ export default function MyLibraryPage() {
       />
 
       {/* A faint rule under the tabs keeps them apart from the page (IR-1325), like the cards' heading rules. */}
-      <div className="mb-section-lg border-b border-stone-200 pb-2">
+      <div className="mb-section-lg border-b border-divider/70 pb-2">
       <div id={TOUR_TARGETS.library.tabs} role="tablist" aria-label="My Library" className="-mx-1 flex gap-1 overflow-x-auto overflow-y-hidden p-1 scrollbar-none">
         {tabs.map((t) => {
           const current = t.value === tab;
@@ -274,7 +274,7 @@ export default function MyLibraryPage() {
                 "min-h-10 shrink-0 whitespace-nowrap rounded-control px-4 text-small font-semibold",
                 COLOUR_TRANSITION,
                 FOCUS_RING,
-                current ? "bg-brand text-white" : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
+                current ? "bg-action text-action-ink" : "text-ink-quiet hover:bg-selected/60 hover:text-ink",
               )}
             >
               {t.label}

@@ -64,7 +64,7 @@ export function RecordDetailsRail({
         // and the scroller clipped every row's right edge (IR-1178).
         className="min-h-0 space-y-4 overflow-hidden overview-wide:w-[clamp(17rem,25cqw,22rem)] overview-wide:min-w-[15rem] overview-wide:max-w-full overview-wide:overflow-visible"
       >
-        <h2 id={headingId} className="font-display text-section font-semibold text-stone-900">
+        <h2 id={headingId} className="font-display text-section font-semibold text-ink">
           Record details
         </h2>
         {/* Where the record stands, for those in its review, with who

@@ -108,7 +108,7 @@ interface DocumentsTabProps {
 /** The mark on a file no version carries yet (IR-1318). */
 function NotYetSubmitted({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-semibold text-brand-dark">
+    <span className="inline-flex items-center gap-1.5 font-semibold text-accent">
       <i className="fas fa-file-pen text-2xs" aria-hidden />
       {children}
     </span>
@@ -237,7 +237,7 @@ export function DocumentsTab({
 
   if (failed && slots == null) {
     return (
-      <div role="alert" className="rounded-card border border-stone-300 bg-surface p-card text-small text-brand-dark">
+      <div role="alert" className="rounded-card border border-field bg-surface p-card text-small text-accent">
         Could not load this record's files.{" "}
         <button type="button" onClick={() => void load()} className={cn("font-semibold underline", FOCUS_RING)}>
           Try again
@@ -329,7 +329,7 @@ export function DocumentsTab({
       )}
 
       <GuideUnavailable read={guideRead} />
-      <ul aria-label="Documents" className="divide-y divide-stone-200 rounded-card border border-stone-200 bg-white">
+      <ul aria-label="Documents" className="divide-y divide-divider/70 rounded-card border border-divider/70 bg-surface">
         <DocumentRow
           name="Manuscript"
           required={guide ? true : undefined}
@@ -441,7 +441,7 @@ export function DocumentsTab({
         })}
       </ul>
       {shownSlots.length === 0 && other.length === 0 && (
-        <p className="text-small text-stone-600">
+        <p className="text-small text-ink-quiet">
           No other documents yet. A document appears here once it is uploaded or a reviewer asks for it.
         </p>
       )}
@@ -465,7 +465,7 @@ export function DocumentsTab({
             />
           )}
           {files.length > 0 && (
-            <ul aria-label="Supplementary attachments" className="divide-y divide-stone-200 rounded-card border border-stone-200 bg-white">
+            <ul aria-label="Supplementary attachments" className="divide-y divide-divider/70 rounded-card border border-divider/70 bg-surface">
               {files.map((f) => (
                 <DocumentRow
                   key={f.id}
@@ -498,7 +498,7 @@ export function DocumentsTab({
         </section>
       )}
 
-      <p role="status" className="text-small text-brand empty:hidden">
+      <p role="status" className="text-small text-accent empty:hidden">
         {notice ?? ""}
       </p>
 
@@ -568,23 +568,23 @@ function Versions({
 }) {
   if (uploads.length === 0) return null;
   return (
-    <ul aria-label={`Versions of ${name}`} className="divide-y divide-stone-100">
+    <ul aria-label={`Versions of ${name}`} className="divide-y divide-divider/50">
       {uploads.map((u) => {
         const opens = openable(u);
         return (
         <li key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-          <span className="text-small text-stone-700">
+          <span className="text-small text-ink-quiet">
             {opens ? (
               <button
                 type="button"
                 onClick={(e) => opens(e.currentTarget)}
                 aria-label={`Open ${name} version ${u.version}`}
-                className={cn(CONTROL_SIZE, "rounded-control font-semibold text-brand underline-offset-2 hover:underline", FOCUS_RING)}
+                className={cn(CONTROL_SIZE, "rounded-control font-semibold text-accent underline-offset-2 hover:underline", FOCUS_RING)}
               >
                 Version {u.version}
               </button>
             ) : (
-              <span className="font-semibold text-stone-900">Version {u.version}</span>
+              <span className="font-semibold text-ink">Version {u.version}</span>
             )}
             {isNew(u) && <> <NewBadge /></>}
             {" · "}
@@ -597,7 +597,7 @@ function Versions({
             )}
             {removable(u) && u.delete_refused && (
               // The server's own reason (ADR-058 §2, IR-872): part of the review, so kept.
-              <span className="inline-flex items-center gap-1 text-small text-stone-600">
+              <span className="inline-flex items-center gap-1 text-small text-ink-quiet">
                 <i className="fas fa-lock text-2xs" aria-hidden />
                 Kept
                 <span className="sr-only">: {u.delete_refused}</span>
@@ -657,7 +657,7 @@ function RemoveButton({ name, onClick }: { name: string; onClick: () => void }) 
         aria-label={`Remove ${name}`}
         className={cn(
           "inline-flex min-h-11 min-w-11 reading-split:min-h-9 reading-split:min-w-9 items-center justify-center rounded-full",
-          "text-brand hover:bg-stone-100 hover:text-brand-dark",
+          "text-accent hover:bg-selected/60 hover:text-accent",
           COLOUR_TRANSITION,
           FOCUS_RING,
         )}

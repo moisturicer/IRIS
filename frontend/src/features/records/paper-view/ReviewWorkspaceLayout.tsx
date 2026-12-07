@@ -366,15 +366,15 @@ export function ReviewWorkspaceLayout({
   // is an offer, not the page's action, so nothing in it is filled.
   const offer = (
     <div role="group" aria-label="Guided tour"
-      className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-control border border-stone-300 bg-white px-4 py-3">
-      <p className="min-w-0 flex-1 basis-56 text-small text-stone-800">
+      className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-control border border-field bg-surface px-4 py-3">
+      <p className="min-w-0 flex-1 basis-56 text-small text-ink">
         New to the review workspace? A guided tour shows what each part is for and how a review goes, step by step.
       </p>
       <div className="ml-auto flex shrink-0 items-center gap-1">
-        <button type="button" className={cn("review-control px-3 font-semibold text-stone-700 hover:text-stone-900", FOCUS_RING)}
+        <button type="button" className={cn("review-control px-3 font-semibold text-ink-quiet hover:text-ink", FOCUS_RING)}
           onClick={dismissOffer}>Not now</button>
         <button type="button" onClick={() => startTour(tourOpener())}
-          className={cn(PILL_SECONDARY, "bg-white px-4 text-stone-900 ring-stone-400 reading-split:min-h-9", FOCUS_RING)}>
+          className={cn(PILL_SECONDARY, "bg-surface px-4 text-ink ring-field reading-split:min-h-9", FOCUS_RING)}>
           Start tour
         </button>
       </div>
@@ -480,7 +480,7 @@ export function ReviewWorkspaceLayout({
         <StatusBadge state={record.workflow_state} label={record.workflow_state_label} compact />
         {record.readiness
           ? <ReadinessPanel readiness={record.readiness} onAction={onReadinessAction} />
-          : <p className="text-small text-stone-600">Nothing is waiting on you.</p>}
+          : <p className="text-small text-ink-quiet">Nothing is waiting on you.</p>}
       </div>
     ) : null,
     conversation: (
@@ -491,9 +491,9 @@ export function ReviewWorkspaceLayout({
     documents: documentsOpened ? documents : null,
     threads: <ReviewThreads {...tw.panel} />,
     changes: !comparable ? (
-      <div className="rounded-card border border-stone-200 px-4 py-6 text-center">
-        <p className="text-small font-semibold text-stone-900">Nothing to compare yet</p>
-        <p className="mt-1 text-small text-stone-600">
+      <div className="rounded-card border border-divider/70 px-4 py-6 text-center">
+        <p className="text-small font-semibold text-ink">Nothing to compare yet</p>
+        <p className="mt-1 text-small text-ink-quiet">
           {latest !== null ? `v${latest} is the only version.` : "There is one version."} When the authors send the next one, what changed shows here.
         </p>
       </div>
@@ -530,14 +530,14 @@ export function ReviewWorkspaceLayout({
           {!drawer && reader && edge("mid", "Resize the review pane")}
           <header id={target.head} className="review-pane-head" {...hiddenWhile(covered)}>
             <div className="-mr-2 flex items-center gap-1">
-              <h2 className="mr-auto font-display text-xl font-semibold text-stone-900">Review</h2>
+              <h2 className="mr-auto font-display text-xl font-semibold text-ink">Review</h2>
               {!authorView && <button ref={tourButton} type="button"
-                className={cn("review-control inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-stone-700 hover:text-brand", FOCUS_RING)}
+                className={cn("review-control inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-ink-quiet hover:text-accent", FOCUS_RING)}
                 onClick={(e) => startTour(e.currentTarget)}>
                 <i className="fas fa-circle-question text-xs" aria-hidden />Take a tour
               </button>}
               {drawer && <button type="button"
-                className={cn("review-control inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-stone-700 hover:text-brand", FOCUS_RING)}
+                className={cn("review-control inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-ink-quiet hover:text-accent", FOCUS_RING)}
                 onClick={closeDrawer}><i className="fas fa-arrow-left text-xs" aria-hidden />Back to paper</button>}
             </div>
             {(record.current_holders.length > 0 || latestVersion) && (
@@ -605,20 +605,20 @@ export function ReviewWorkspaceLayout({
               lead={record.review_claim
                 ? <button type="button" disabled={claiming} onClick={() => void claim()} className={cn(PILL_PRIMARY, FOCUS_RING)}>{claiming ? "Claiming…" : record.review_claim.label}</button>
                 : undefined} />
-            {claimError && <p role="alert" className="basis-full text-small text-brand">{claimError}</p>}
+            {claimError && <p role="alert" className="basis-full text-small text-accent">{claimError}</p>}
           </YourPartFooter>
           )}
           {covered && (
             // IR-1336: until the review starts, the pane is covered and its one
             // control is Start review, which records the start (ADR-032 §4).
             <div role="group" aria-label="Your review hasn't started" className="review-cover">
-              <p className="text-body font-semibold text-stone-900">Your review hasn&apos;t started</p>
-              <p className="max-w-xs text-small text-stone-700">Read the paper on the left at any time. Start the review to comment and decide.</p>
+              <p className="text-body font-semibold text-ink">Your review hasn&apos;t started</p>
+              <p className="max-w-xs text-small text-ink-quiet">Read the paper on the left at any time. Start the review to comment and decide.</p>
               <button type="button" disabled={starting} onClick={() => void startReview()} className={cn(PILL_PRIMARY, FOCUS_RING)}>
                 {starting ? "Starting…" : "Start review"}
               </button>
-              {startError && <p role="alert" className="text-small font-semibold text-brand">{startError}</p>}
-              {drawer && <button type="button" onClick={() => setOpen(false)} className={cn("review-control text-brand font-semibold", FOCUS_RING)}>Back to paper</button>}
+              {startError && <p role="alert" className="text-small font-semibold text-accent">{startError}</p>}
+              {drawer && <button type="button" onClick={() => setOpen(false)} className={cn("review-control text-accent font-semibold", FOCUS_RING)}>Back to paper</button>}
             </div>
           )}
         </section>
@@ -626,9 +626,9 @@ export function ReviewWorkspaceLayout({
           <aside id={target.side} aria-label={`${TAB_NAMES[sideTab]} on the right`} className="review-side" {...hiddenWhile(covered)}>
             {edge("side", "Resize the right column")}
             <header className="review-side-head">
-              <h2 className="font-display text-xl font-semibold text-stone-900">{TAB_NAMES[sideTab]}</h2>
+              <h2 className="font-display text-xl font-semibold text-ink">{TAB_NAMES[sideTab]}</h2>
               <button type="button" id={`${ids}-side-close`} aria-label={`Close ${TAB_NAMES[sideTab]} on the right`} title="Close"
-                onClick={() => chooseSide(null)} className={cn("review-control text-stone-600 hover:text-brand", FOCUS_RING)}>
+                onClick={() => chooseSide(null)} className={cn("review-control text-ink-quiet hover:text-accent", FOCUS_RING)}>
                 <i className="fas fa-xmark" aria-hidden />
               </button>
             </header>
@@ -648,8 +648,8 @@ export function ReviewWorkspaceLayout({
           <div className="review-paper-foot">
             {!open && offered && offer}
             {/* The pane's own Take a tour is out of reach while it is closed. */}
-            {!open && !authorView && <button ref={footTour} type="button" className={cn("review-control text-brand", FOCUS_RING)} onClick={(e) => startTour(e.currentTarget)}>Take a tour</button>}
-            <button ref={launcher} id={target.launcher} type="button" className={cn("review-control text-brand font-semibold", FOCUS_RING)} onClick={() => setOpen(true)}>Open review pane</button>
+            {!open && !authorView && <button ref={footTour} type="button" className={cn("review-control text-accent", FOCUS_RING)} onClick={(e) => startTour(e.currentTarget)}>Take a tour</button>}
+            <button ref={launcher} id={target.launcher} type="button" className={cn("review-control text-accent font-semibold", FOCUS_RING)} onClick={() => setOpen(true)}>Open review pane</button>
           </div>
         )}
         {tour && (

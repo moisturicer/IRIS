@@ -63,20 +63,20 @@ export function TabBesideMenu<Id extends string>({ choices, onChoose, buttonId }
         ref={button} id={buttonId} type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
         aria-label="Open a tab beside this one" title="Open a tab beside this one"
         onClick={() => setOpen((o) => !o)}
-        className={cn("review-control text-stone-600 hover:text-brand", FOCUS_RING)}
+        className={cn("review-control text-ink-quiet hover:text-accent", FOCUS_RING)}
       >
         <i className="fas fa-table-columns" aria-hidden />
       </button>
       {open && (
         <div
           ref={menu} id={id} role="menu" aria-label="Open a tab beside this one" onKeyDown={onKeyDown}
-          className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-control border border-stone-300 bg-overlay p-1 shadow-sm"
+          className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-control border border-field bg-overlay p-1 shadow-sm"
         >
           {choices.map(({ id: choice, label }) => (
             <button
               key={choice} type="button" role="menuitem" tabIndex={-1}
               onClick={() => { setOpen(false); onChoose(choice); }}
-              className={cn("review-control block w-full text-left text-stone-900 hover:bg-stone-100", FOCUS_RING)}
+              className={cn("review-control block w-full text-left text-ink hover:bg-selected/60", FOCUS_RING)}
             >
               {label} on the right
             </button>

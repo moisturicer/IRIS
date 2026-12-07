@@ -281,6 +281,12 @@ describe("landing on a cited passage (IR-354)", () => {
   describe("in a narrower workspace, where the window scrolls", () => {
     let scrollBy: ReturnType<typeof vi.fn>;
 
+    it("themes the reader toolbar while keeping the rendered paper white", async () => {
+      const { area, toolbar } = await openReader();
+      expect(toolbar).toHaveClass("bg-overlay", "border-divider/70");
+      expect(within(area).getByRole("group", { name: "Page 1" })).toHaveClass("bg-white");
+    });
+
     beforeEach(() => {
       scrollBy = vi.fn();
       vi.stubGlobal("scrollBy", scrollBy);

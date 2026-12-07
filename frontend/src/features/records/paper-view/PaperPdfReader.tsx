@@ -833,7 +833,7 @@ function PaperPdfReaderSource({
           ? "flex-1 min-h-0"
           : cn(
               READING_PANE_HEIGHT,
-              "reading-wide:rounded-card reading-wide:border reading-wide:border-stone-200 reading-wide:overflow-hidden",
+              "reading-wide:rounded-card reading-wide:border reading-wide:border-divider/70 reading-wide:overflow-hidden",
             ),
       )}
     >
@@ -846,7 +846,7 @@ function PaperPdfReaderSource({
             ? READER_TOOLBAR_FILL
             : cn(
                 "sticky z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3 px-2 py-1.5",
-                "rounded-card bg-overlay border border-stone-200",
+                "rounded-card bg-overlay border border-divider/70",
                 READER_TOOLBAR_TOP,
                 "reading-wide:static reading-wide:shrink-0 reading-wide:mb-0 reading-wide:rounded-none",
                 "reading-wide:border-0 reading-wide:border-b reading-wide:bg-canvas",
@@ -855,11 +855,11 @@ function PaperPdfReaderSource({
       >
         {toolbarStart && <div className="order-first flex items-center">{toolbarStart}</div>}
         {fill && ready && (
-          <span className="order-first px-2 text-small text-stone-600 tabular-nums">
+          <span className="order-first px-2 text-small text-ink-quiet tabular-nums">
             Page {currentPage} / {pageCount}
           </span>
         )}
-        {fill && <span aria-hidden className="w-px h-5 bg-stone-300 mx-1" />}
+        {fill && <span aria-hidden className="w-px h-5 bg-divider mx-1" />}
         <div className="flex items-center gap-1">
           <ZoomControls
             scale={scale}
@@ -891,7 +891,7 @@ function PaperPdfReaderSource({
               aria-label={highlightsShown ? "Hide your highlights" : "Show your highlights"}
               title={highlightsShown ? "Hide your highlights" : "Show your highlights"}
             >
-              <i aria-hidden className={cn("fas fa-highlighter text-small", highlightsShown ? "text-brand" : "text-stone-500")} />
+              <i aria-hidden className={cn("fas fa-highlighter text-small", highlightsShown ? "text-accent" : "text-ink-quiet")} />
             </Button>
           )}
           {onComment && (
@@ -912,7 +912,7 @@ function PaperPdfReaderSource({
         </div>
 
         {!fill && ready && (
-          <span className="text-xs font-semibold text-stone-600 tabular-nums">
+          <span className="text-xs font-semibold text-ink-quiet tabular-nums">
             Page {currentPage} / {pageCount}
           </span>
         )}
@@ -951,12 +951,12 @@ function PaperPdfReaderSource({
           // does not narrow the pane and set off a second refit.
           fill
             ? cn(
-                "flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] rounded-none bg-stone-200 px-3 pt-4 reading-split:px-6 focus-visible:ring-inset",
+                "flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] rounded-none bg-selected px-3 pt-4 reading-split:px-6 focus-visible:ring-inset",
                 clearCorner ? CORNER_CLEARANCE_CLASS : "pb-4",
               )
             : cn(
                 "reading-wide:flex-1 reading-wide:min-h-0 reading-wide:overflow-y-auto reading-wide:[scrollbar-gutter:stable]",
-                "reading-wide:rounded-none reading-wide:bg-stone-200 reading-wide:p-4 reading-wide:focus-visible:ring-inset",
+                "reading-wide:rounded-none reading-wide:bg-selected reading-wide:p-4 reading-wide:focus-visible:ring-inset",
               ),
         )}
       >

@@ -38,7 +38,7 @@ export function ReadinessPanel({ readiness, onAction, id }: {
       {/* No side stripe: the icon and the words carry the verdict (IR-1094, spec §4.9). */}
       <p
         role="status"
-        className="flex items-center gap-2 rounded-control border border-stone-300 bg-white px-3 py-2.5 text-small font-semibold text-stone-900"
+        className="flex items-center gap-2 rounded-control border border-field bg-surface px-3 py-2.5 text-small font-semibold text-ink"
       >
         <i className={cn("fas", VERDICT_ICON[readiness.verdict])} aria-hidden />
         {readiness.headline}
@@ -67,21 +67,21 @@ export function ReadinessFacts({ items, onAction }: {
           key={`${item.kind}-${i}`}
           className={cn(
             "rounded-control px-3 py-2 text-small",
-            item.severity === "blocker" ? "bg-stone-100 text-stone-900" : "border border-stone-300 text-stone-700",
+            item.severity === "blocker" ? "bg-disabled-surface text-ink" : "border border-field text-ink-quiet",
           )}
         >
           <p>
             {item.severity === "blocker" && (
-              <span className="mr-1.5 font-semibold text-brand">
+              <span className="mr-1.5 font-semibold text-accent">
                 <i className="fas fa-ban mr-1 text-2xs" aria-hidden />
                 Blocker:
               </span>
             )}
-            {item.severity === "blocker" ? " " : <i className="fas fa-circle-info mr-1.5 text-2xs text-stone-500" aria-hidden />}
+            {item.severity === "blocker" ? " " : <i className="fas fa-circle-info mr-1.5 text-2xs text-ink-quiet" aria-hidden />}
             {item.label}
           </p>
           {(item.actor_name || item.since || item.paused || item.action) && (
-            <p className="mt-0.5 text-2xs text-stone-600">
+            <p className="mt-0.5 text-2xs text-ink-quiet">
               {[
                 item.actor_name,
                 item.since && `since ${formatDate(item.since)}`,
@@ -91,7 +91,7 @@ export function ReadinessFacts({ items, onAction }: {
                 <button
                   type="button"
                   onClick={() => onAction(item.action!)}
-                  className={cn("ml-2 font-semibold text-brand hover:underline", FOCUS_RING)}
+                  className={cn("ml-2 font-semibold text-accent hover:underline", FOCUS_RING)}
                 >
                   {ACTION_WORDS[item.action.kind]}
                 </button>

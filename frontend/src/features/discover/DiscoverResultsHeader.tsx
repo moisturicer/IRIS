@@ -14,8 +14,8 @@ interface DiscoverResultsHeaderProps {
 export function DiscoverResultsHeader({ count }: DiscoverResultsHeaderProps) {
   return (
     <div role="group" aria-label="Results" className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <p role="status" className="text-small text-stone-700">
-        {count ? <><b className="font-semibold text-stone-900 tabular-nums">{count}</b> {count === 1 ? "paper" : "papers"}</> : null}
+      <p role="status" className="text-small text-ink-quiet">
+        {count ? <><b className="font-semibold text-ink tabular-nums">{count}</b> {count === 1 ? "paper" : "papers"}</> : null}
       </p>
     </div>
   );

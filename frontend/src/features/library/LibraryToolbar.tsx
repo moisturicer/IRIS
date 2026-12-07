@@ -18,13 +18,13 @@ export function LibrarySearch({ label, value, onChange, placeholder = "Search by
   return (
     <label className={cn("relative block min-w-0 flex-1", className)}>
       <span className="sr-only">{label}</span>
-      <SearchGlyph className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-500" />
+      <SearchGlyph className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-quiet" />
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-control border border-transparent bg-stone-100 py-2 pl-10 pr-3 text-body placeholder:text-stone-600 hover:bg-stone-200/70 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
+        className="w-full rounded-control border border-transparent bg-disabled-surface py-2 pl-10 pr-3 text-body placeholder:text-ink-quiet hover:bg-selected/70 focus:border-focus focus:bg-surface focus:outline-none focus:ring-2 focus:ring-focus/20"
       />
     </label>
   );
@@ -43,7 +43,7 @@ export function UnderlineFilters<T extends string>({ label, options, value, onCh
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={cn("flex gap-6 overflow-x-auto border-b border-stone-200 scrollbar-none", className)}>
+    <div role="group" aria-label={label} className={cn("flex gap-6 overflow-x-auto border-b border-divider/70 scrollbar-none", className)}>
       {options.map((option) => {
         const on = option.value === value;
         return (
@@ -56,7 +56,7 @@ export function UnderlineFilters<T extends string>({ label, options, value, onCh
               "min-h-10 shrink-0 whitespace-nowrap border-b-2 px-0.5 text-small font-semibold",
               COLOUR_TRANSITION,
               FOCUS_RING,
-              on ? "border-brand text-brand" : "border-transparent text-stone-600 hover:text-stone-900",
+              on ? "border-action-line text-accent" : "border-transparent text-ink-quiet hover:text-ink",
             )}
           >
             {option.label}

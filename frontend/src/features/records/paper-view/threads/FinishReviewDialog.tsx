@@ -156,20 +156,20 @@ export function FinishReviewDialog({ record, can, drafts, sent = [], initialVerd
         {/* The decision first, then the summary, as the prototype's dialog
             reads (IR-1139): each option is "Label · what it does" on one line. */}
         <fieldset className="space-y-1">
-          <legend className="mb-1.5 text-small font-semibold text-stone-900">Your decision</legend>
+          <legend className="mb-1.5 text-small font-semibold text-ink">Your decision</legend>
           {options.map((o) => {
             const descId = `${ids}-${o.verdict}-desc`;
             const nameId = `${ids}-${o.verdict}-name`;
             return (
               <label key={o.verdict} className={cn(
                 "flex items-start gap-2.5 rounded-control px-1 py-1",
-                o.unavailable ? "cursor-not-allowed text-stone-500" : "cursor-pointer",
+                o.unavailable ? "cursor-not-allowed text-ink-quiet" : "cursor-pointer",
               )}>
                 <input type="radio" name={`${ids}-verdict`} value={o.verdict} checked={verdict === o.verdict}
                   disabled={o.unavailable !== null} onChange={() => setVerdict(o.verdict)}
-                  aria-labelledby={nameId} aria-describedby={descId} className="mt-[3px] size-4 shrink-0 accent-brand" />
-                <span className="text-small leading-snug text-stone-700">
-                  <span id={nameId} className="font-semibold text-stone-900">{o.label}</span>
+                  aria-labelledby={nameId} aria-describedby={descId} className="mt-[3px] size-4 shrink-0 accent-accent" />
+                <span className="text-small leading-snug text-ink-quiet">
+                  <span id={nameId} className="font-semibold text-ink">{o.label}</span>
                   <span aria-hidden> · </span>
                   <span id={descId}>{o.unavailable ? `Unavailable: ${o.unavailable}` : o.description}</span>
                 </span>
@@ -180,29 +180,29 @@ export function FinishReviewDialog({ record, can, drafts, sent = [], initialVerd
 
 
         <div>
-          <label htmlFor={summaryId} className="mb-1.5 block text-small font-semibold text-stone-900">
+          <label htmlFor={summaryId} className="mb-1.5 block text-small font-semibold text-ink">
             Summary{" "}
-            <span className="font-normal text-stone-600">
+            <span className="font-normal text-ink-quiet">
               {chosen.reasonRequired ? "(required: it is this act's reason)" : "(what the authors and other reviewers read first)"}
             </span>
           </label>
           <textarea id={summaryId} rows={4} value={summary} onChange={(e) => setSummary(e.target.value)}
             aria-required={chosen.reasonRequired}
             className={fieldClasses(false)} />
-          <p className="mt-1.5 text-2xs text-stone-600">
+          <p className="mt-1.5 text-2xs text-ink-quiet">
             {drafts.length
               ? `${plural(drafts.length, "draft comment", "draft comments")}${mustFix ? `, ${mustFix} Must fix,` : ""} will be sent with it.`
               : "No draft comments. You can still send a summary."}
           </p>
           {askedNames.length > 0 && (
-            <p className="mt-1 text-2xs text-stone-600">
+            <p className="mt-1 text-2xs text-ink-quiet">
               {plural(askedNames.length, "document request", "document requests")} will be sent with it: {askedNames.join(", ")}.
             </p>
           )}
         </div>
 
         {(closing.length > 0 || closingThreads.length > 0) && (
-          <section aria-label="What this Decision closes" className="rounded-control bg-stone-100 px-3 py-2 text-small text-stone-800 space-y-1">
+          <section aria-label="What this Decision closes" className="rounded-control bg-disabled-surface px-3 py-2 text-small text-ink space-y-1">
             <p className="font-semibold">This Decision also closes</p>
             <ul className="list-disc pl-5">
               {closing.map((line) => <li key={line}>{line}</li>)}
@@ -224,7 +224,7 @@ export function FinishReviewDialog({ record, can, drafts, sent = [], initialVerd
           </section>
         )}
 
-        {error && <p role="alert" className="text-small text-brand">{error}</p>}
+        {error && <p role="alert" className="text-small text-accent">{error}</p>}
       </form>
     </Modal>
   );

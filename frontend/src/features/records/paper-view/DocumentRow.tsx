@@ -60,22 +60,22 @@ export function DocumentRow({
           <div className="min-w-0">
             {/* min-w-0: a long unbroken name wraps in its line instead of pushing past the row (IR-1218). */}
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <h3 id={`${ids}-name`} className="min-w-0 max-w-full break-words text-body font-semibold text-stone-900">
+              <h3 id={`${ids}-name`} className="min-w-0 max-w-full break-words text-body font-semibold text-ink">
                 {onOpenName ? (
                   <button type="button" onClick={(e) => onOpenName(e.currentTarget)} aria-label={`Open ${name}`}
-                    className={cn("rounded-control text-left text-brand underline-offset-2 hover:underline", FOCUS_RING)}>
+                    className={cn("rounded-control text-left text-accent underline-offset-2 hover:underline", FOCUS_RING)}>
                     {name}
                   </button>
                 ) : name}
               </h3>
               {required != null && <RequirementLabel required={required} />}
             </div>
-            <p className="text-small text-stone-600">{latest ?? "Not uploaded yet"}</p>
+            <p className="text-small text-ink-quiet">{latest ?? "Not uploaded yet"}</p>
           </div>
           {status}
         </div>
         {template}
-        {note && <div className="text-small text-stone-600">{note}</div>}
+        {note && <div className="text-small text-ink-quiet">{note}</div>}
         {(actions || hasVersions) && (
           <div className="flex flex-wrap items-start gap-2">
             {actions}
@@ -83,7 +83,7 @@ export function DocumentRow({
               // The drawn words lead the name (WCAG 2.5.3), the document's name tells rows apart.
               <button type="button" aria-expanded={open} aria-controls={`${ids}-versions`}
                 aria-label={`${countWords} of ${name}`} onClick={() => setOpen((o) => !o)}
-                className={cn(CONTROL_SIZE, "inline-flex items-center gap-1.5 rounded-control px-2 text-small font-semibold text-stone-700 hover:text-brand", FOCUS_RING)}>
+                className={cn(CONTROL_SIZE, "inline-flex items-center gap-1.5 rounded-control px-2 text-small font-semibold text-ink-quiet hover:text-accent", FOCUS_RING)}>
                 <i className={cn("fas text-2xs", open ? "fa-chevron-up" : "fa-chevron-down")} aria-hidden />
                 {countWords}
               </button>

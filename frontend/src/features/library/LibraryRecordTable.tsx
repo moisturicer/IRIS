@@ -79,7 +79,7 @@ export function LibraryRecordTable({
           onClick={() => onCite(record)}
           aria-label={`Cite ${record.title}`}
           title="Cite"
-          className="p-1.5 rounded-control text-stone-400 hover:text-brand hover:bg-stone-100 transition-colors"
+          className="p-1.5 rounded-control text-ink-quiet hover:text-accent hover:bg-selected/60 transition-colors"
         >
           <i className="fas fa-quote-right text-label" aria-hidden />
         </button>
@@ -90,7 +90,7 @@ export function LibraryRecordTable({
           onClick={() => onRemove(record.id)}
           aria-label={`${removeLabel}: ${record.title}`}
           title={removeLabel}
-          className="p-1.5 rounded-control text-stone-400 hover:text-brand hover:bg-stone-100 transition-colors"
+          className="p-1.5 rounded-control text-ink-quiet hover:text-accent hover:bg-selected/60 transition-colors"
         >
           <i className="fas fa-bookmark text-label" aria-hidden />
         </button>
@@ -101,7 +101,7 @@ export function LibraryRecordTable({
   const badges = (record: RecordListItem, dash = true) => {
     const list = statusBadges(record);
     if (list.length === 0) {
-      return dash ? <span className="text-small text-stone-300">—</span> : null;
+      return dash ? <span className="text-small text-ink-quiet">—</span> : null;
     }
     return (
       <div className="flex flex-wrap gap-1">
@@ -130,8 +130,8 @@ export function LibraryRecordTable({
             <li
               key={record.id}
               className={cn(
-                "group relative flex flex-col rounded-card border bg-white p-card-compact transition-[border-color,box-shadow] duration-200 hover:shadow-card-md md:p-card",
-                selected.has(record.id) ? "border-stone-900" : "border-stone-200",
+                "group relative flex flex-col rounded-card border bg-surface p-card-compact transition-[border-color,box-shadow] duration-200 hover:shadow-card-md md:p-card",
+                selected.has(record.id) ? "border-ink" : "border-divider/70",
               )}
             >
               <div className="flex items-center gap-2">
@@ -140,28 +140,28 @@ export function LibraryRecordTable({
                   checked={selected.has(record.id)}
                   onChange={() => onToggleSelect(record.id)}
                   aria-label={`Select ${record.title}`}
-                  className="relative z-10 h-4 w-4 accent-brand"
+                  className="relative z-10 h-4 w-4 accent-accent"
                 />
-                <p className="min-w-0 flex-1 break-words text-label text-stone-600">
+                <p className="min-w-0 flex-1 break-words text-label text-ink-quiet">
                   {[record.record_type_name, recordYearLabel(record)].filter((part) => part && part !== "—").join(" · ")}
                 </p>
                 <div className="relative z-10 -mr-1.5">{actions(record)}</div>
               </div>
-              <h3 className="mt-2 font-display text-title font-semibold leading-snug text-stone-900">
+              <h3 className="mt-2 font-display text-title font-semibold leading-snug text-ink">
                 <Link
                   to={`/records/${record.id}`}
-                  className="break-words rounded-control transition-colors group-hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 after:absolute after:inset-0 after:rounded-card after:content-['']"
+                  className="break-words rounded-control transition-colors group-hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 after:absolute after:inset-0 after:rounded-card after:content-['']"
                 >
                   {highlightMatch(record.title, query)}
                 </Link>
               </h3>
-              <p className="mt-1 break-words text-small text-stone-600">
+              <p className="mt-1 break-words text-small text-ink-quiet">
                 <span className={formatAuthorList(record.authors, 2) === "Authors not recorded" ? "italic" : undefined}>{formatAuthorList(record.authors, 2)}</span>
               </p>
-              {viewed && <p className="mt-0.5 text-label text-stone-500">{viewed}</p>}
+              {viewed && <p className="mt-0.5 text-label text-ink-quiet">{viewed}</p>}
               <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
                 {status && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-2xs font-semibold text-brand ring-1 ring-stone-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-2xs font-semibold text-accent ring-1 ring-field">
                     <i className={cn("fas", READING_STATUSES.find((s) => s.value === status)?.icon)} aria-hidden />
                     {readingStatusLabel(status)}
                   </span>
@@ -176,11 +176,11 @@ export function LibraryRecordTable({
   }
 
   return (
-    <div className="bg-white border border-stone-200 rounded-card overflow-hidden">
+    <div className="bg-surface border border-divider/70 rounded-card overflow-hidden">
       {/* Column headings only make sense once the row is actually columnar. */}
       <div
         className={cn(
-          "hidden md:grid gap-3 items-center px-4 py-2.5 bg-stone-50 border-b border-stone-200",
+          "hidden md:grid gap-3 items-center px-4 py-2.5 bg-canvas border-b border-divider/70",
           ROW_GRID,
         )}
       >
@@ -189,25 +189,25 @@ export function LibraryRecordTable({
           checked={allSelected}
           onChange={onToggleAll}
           aria-label="Select all records"
-          className="accent-brand"
+          className="accent-accent"
         />
-        <span className="text-label font-bold text-stone-400">Title</span>
-        <span className="text-label font-bold text-stone-400">Authors</span>
-        <span className="text-label font-bold text-stone-400">Published</span>
-        <span className="text-label font-bold text-stone-400">Status / IP</span>
-        <span className="text-label font-bold text-stone-400 text-right">
+        <span className="text-label font-bold text-ink-quiet">Title</span>
+        <span className="text-label font-bold text-ink-quiet">Authors</span>
+        <span className="text-label font-bold text-ink-quiet">Published</span>
+        <span className="text-label font-bold text-ink-quiet">Status / IP</span>
+        <span className="text-label font-bold text-ink-quiet text-right">
           Actions
         </span>
       </div>
 
-      <ul className="divide-y divide-stone-100">
+      <ul className="divide-y divide-divider/50">
         {records.map((record) => (
           <li
             key={record.id}
             className={cn(
               "grid gap-x-3 gap-y-1.5 items-start md:items-center px-4 py-3 transition-colors",
               ROW_GRID,
-              selected.has(record.id) ? "bg-stone-100" : "hover:bg-stone-50",
+              selected.has(record.id) ? "bg-disabled-surface" : "hover:bg-selected/20",
             )}
           >
             <div className="flex items-center gap-2">
@@ -216,7 +216,7 @@ export function LibraryRecordTable({
                 checked={selected.has(record.id)}
                 onChange={() => onToggleSelect(record.id)}
                 aria-label={`Select ${record.title}`}
-                className="accent-brand"
+                className="accent-accent"
               />
             </div>
 
@@ -226,24 +226,24 @@ export function LibraryRecordTable({
                   to={`/records/${record.id}`}
                   // Whole, however long: recognising the paper is the point of
                   // the row (the Full Text Rule, IR-1219).
-                  className="block break-words text-body font-semibold text-stone-900 hover:text-brand leading-snug"
+                  className="block break-words text-body font-semibold text-ink hover:text-accent leading-snug"
                 >
                   {highlightMatch(record.title, query)}
                 </Link>
                 {viewedLabel(viewedAt?.[record.id]) && (
-                  <p className="text-label text-stone-400 mt-0.5">
+                  <p className="text-label text-ink-quiet mt-0.5">
                     {viewedLabel(viewedAt?.[record.id])}
                   </p>
                 )}
               </div>
             </div>
 
-            <p className="break-words text-small text-stone-500">
-              <span className="md:hidden text-stone-400">By </span>
-              <span className={formatAuthorList(record.authors, 2) === "Authors not recorded" ? "italic text-stone-500" : undefined}>{formatAuthorList(record.authors, 2)}</span>
+            <p className="break-words text-small text-ink-quiet">
+              <span className="md:hidden text-ink-quiet">By </span>
+              <span className={formatAuthorList(record.authors, 2) === "Authors not recorded" ? "italic text-ink-quiet" : undefined}>{formatAuthorList(record.authors, 2)}</span>
             </p>
 
-            <p className="text-small text-stone-500 tabular-nums">{recordYearLabel(record)}</p>
+            <p className="text-small text-ink-quiet tabular-nums">{recordYearLabel(record)}</p>
 
             {badges(record)}
 

@@ -36,7 +36,7 @@ function Group({ group, onDeleted }: { group: FilterGroup; onDeleted?: (id: numb
   const waiting = group.id === "waiting";
   return (
     <section aria-labelledby={titleId}>
-      <h2 id={titleId} className={cn("mb-3 inline-flex items-center gap-2 font-display text-title font-semibold", waiting ? "text-brand" : "text-stone-900")}>
+      <h2 id={titleId} className={cn("mb-3 inline-flex items-center gap-2 font-display text-title font-semibold", waiting ? "text-accent" : "text-ink")}>
         {waiting && <i className="fas fa-circle-exclamation text-small" aria-hidden />}
         {group.title}
       </h2>
@@ -86,7 +86,7 @@ export function MyResearchList({ items, loading, failed, interrupted = false, on
     return (
       <LoadingRegion label="Loading your research…" onRetry={onRetry} className="space-y-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-28 rounded-card border border-stone-200 bg-white motion-safe:animate-pulse" />
+          <div key={i} className="h-28 rounded-card border border-divider/70 bg-surface motion-safe:animate-pulse" />
         ))}
       </LoadingRegion>
     );

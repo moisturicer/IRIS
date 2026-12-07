@@ -28,7 +28,7 @@ const CONFIRM: Record<DecisionOutcome, { label: string; done: string }> = {
 };
 
 /** RDCO's warnings: the executive Decision, and an embargo (ADR-047, ADR-052 §14). */
-const WARNING_CALLOUT = "rounded-control border border-stone-300 bg-surface p-3 text-small text-brand";
+const WARNING_CALLOUT = "rounded-control border border-field bg-surface p-3 text-small text-accent";
 
 /**
  * Why RDCO isn't offered *Publish* (ADR-052 §14 as amended, IR-882): an
@@ -207,7 +207,7 @@ export function DecisionDialog({ record, outcome, onClose, onDone }: DecisionDia
       }
     >
       <form id={formId} onSubmit={submit} noValidate className="space-y-5">
-        <p className="text-body text-stone-700 leading-relaxed">{body}</p>
+        <p className="text-body text-ink-quiet leading-relaxed">{body}</p>
 
         {flags.party === "rdco" && (stillReviewing.length > 0 || withdrawsRevisions) && (
           <p className={WARNING_CALLOUT}>
@@ -226,14 +226,14 @@ export function DecisionDialog({ record, outcome, onClose, onDone }: DecisionDia
         )}
         {!!flags.closes?.findings?.length && <section aria-label="Recorded findings">
           <h3 className="text-small font-semibold">Recorded findings</h3>
-          {flags.closes.findings.map((f, i) => <p key={i} className="text-small text-stone-700">{f.label}: {f.comment}</p>)}
+          {flags.closes.findings.map((f, i) => <p key={i} className="text-small text-ink-quiet">{f.label}: {f.comment}</p>)}
         </section>}
         {closing.length > 0 && (
           <div>
-            <p id={closesId} className="text-small font-semibold text-stone-900">
+            <p id={closesId} className="text-small font-semibold text-ink">
               This also closes
             </p>
-            <ul aria-labelledby={closesId} className="mt-1 list-disc pl-5 text-small text-stone-700">
+            <ul aria-labelledby={closesId} className="mt-1 list-disc pl-5 text-small text-ink-quiet">
               {closing.map((line) => (
                 <li key={line}>{line}</li>
               ))}
@@ -254,7 +254,7 @@ export function DecisionDialog({ record, outcome, onClose, onDone }: DecisionDia
             aria-describedby={helpId}
             className={fieldClasses(false)}
           />
-          <p id={helpId} className="mt-1 text-small text-stone-600">
+          <p id={helpId} className="mt-1 text-small text-ink-quiet">
             {reject
               ? "The owner reads this as written."
               : "If you add one, the owner and the reviewers see it with the record."}

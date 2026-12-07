@@ -81,20 +81,20 @@ export function PaperThumbnail({ recordId, available }: PaperThumbnailProps) {
     <div
       ref={hostRef}
       aria-hidden="true"
-      className="relative hidden aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-control border border-stone-200 bg-surface shadow-card sm:block"
+      className="relative hidden aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-control border border-divider/70 bg-surface shadow-card sm:block"
     >
       <div className="grid content-start gap-[5px] px-2 py-2.5">
-        <span className="mx-auto mb-0.5 h-3.5 w-3.5 rounded-full border-2 border-stone-300" />
-        <i className="mx-auto mb-1.5 mt-1 block h-[5px] w-4/5 rounded-full bg-stone-300" />
+        <span className="mx-auto mb-0.5 h-3.5 w-3.5 rounded-full border-2 border-field" />
+        <i className="mx-auto mb-1.5 mt-1 block h-[5px] w-4/5 rounded-full bg-selected" />
         {["w-full", "w-full", "w-3/5", "w-full", "w-full", "w-3/5"].map((width, index) => (
-          <i key={index} className={`block h-[3px] rounded-full bg-stone-200 ${width}`} />
+          <i key={index} className={`block h-[3px] rounded-full bg-selected ${width}`} />
         ))}
       </div>
       {src && (
         <img
           src={src}
           alt=""
-          className="absolute inset-0 h-full w-full bg-white object-cover object-top"
+          className="absolute inset-0 h-full w-full bg-surface object-cover object-top"
         />
       )}
     </div>

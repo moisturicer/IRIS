@@ -111,16 +111,16 @@ export interface MetaBadge {
 
 export const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
   // Field of research — outlined,, the quietest but most frequent
-  topic:      "text-brand bg-white text-label",
+  topic:      "text-accent bg-surface text-label",
   // Kind of work (Thesis / Project / Proposal) — solid dark, high contrast
-  type:       "bg-stone-900 text-white",
+  type:       "bg-ink text-canvas",
   // On the palette since IR-407 (IR-357): protection is the one flag that
   // takes maroon text; the programme flags are told apart by icon and
   // word, never by a hue of their own.
-  ip:         "bg-surface text-brand border border-stone-300",
-  commercial: "bg-stone-100 text-stone-800 border border-stone-200",
-  extension:  "bg-stone-100 text-stone-800 border border-stone-200",
-  ongoing:    "bg-stone-100 text-stone-800 border border-stone-200",
+  ip:         "bg-surface text-accent border border-field",
+  commercial: "bg-disabled-surface text-ink border border-divider/70",
+  extension:  "bg-disabled-surface text-ink border border-divider/70",
+  ongoing:    "bg-disabled-surface text-ink border border-divider/70",
 };
 
 /** Human label for an IP type code, driven by the backend enum. */

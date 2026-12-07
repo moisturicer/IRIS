@@ -43,7 +43,7 @@ export function DiscoverTabs({ tabs, active, onSelect }: DiscoverTabsProps) {
 
   return (
     <>
-      <div role="tablist" aria-label="Discover content" className="mt-6 flex gap-6 border-b border-stone-200">
+      <div role="tablist" aria-label="Discover content" className="mt-6 flex gap-6 border-b border-divider/70">
         {tabs.map((tab, index) => {
           const selected = tab.id === current.id;
           return (
@@ -62,7 +62,7 @@ export function DiscoverTabs({ tabs, active, onSelect }: DiscoverTabsProps) {
                 "-mb-px pb-3 border-b-2 text-body font-medium",
                 COLOUR_TRANSITION,
                 FOCUS_RING,
-                selected ? "border-brand text-stone-900" : "border-transparent text-stone-600 hover:text-stone-900",
+                selected ? "border-action-line text-ink" : "border-transparent text-ink-quiet hover:text-ink",
               )}
             >
               {tab.label}
