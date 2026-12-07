@@ -39,8 +39,8 @@ export function PaperCiteModal({ record, isOpen, onClose }: PaperCiteModalProps)
   return (
     <Modal open={isOpen} onClose={onClose} title="Cite this paper" size="lg">
       <div className="space-y-4">
-        <p className="break-words text-xs text-stone-500 leading-relaxed">
-          <span className="font-semibold text-stone-700">{record.title}</span>
+        <p className="break-words text-xs text-ink-quiet leading-relaxed">
+          <span className="font-semibold text-ink-quiet">{record.title}</span>
         </p>
 
         {/* Style switcher */}
@@ -53,8 +53,8 @@ export function PaperCiteModal({ record, isOpen, onClose }: PaperCiteModalProps)
               className={cn(
                 "px-3 py-1.5 rounded-card text-xs font-bold transition cursor-pointer",
                 style === option
-                  ? "bg-brand text-white"
-                  : "bg-stone-100 text-stone-600 hover:bg-stone-200/70",
+                  ? "bg-action text-action-ink"
+                  : "bg-disabled-surface text-ink-quiet hover:bg-selected/70",
               )}
             >
               {option}
@@ -63,18 +63,18 @@ export function PaperCiteModal({ record, isOpen, onClose }: PaperCiteModalProps)
         </div>
 
         {/* Citation body */}
-        <pre className="bg-stone-50 border border-stone-200 rounded-control p-4 text-xs text-stone-800 whitespace-pre-wrap break-words font-mono leading-relaxed max-h-64 overflow-y-auto">
+        <pre className="bg-canvas border border-divider/70 rounded-control p-4 text-xs text-ink whitespace-pre-wrap break-words font-mono leading-relaxed max-h-64 overflow-y-auto">
           {citation}
         </pre>
 
         <div className="flex items-center justify-between gap-3">
-          <p className="text-label text-stone-600">
+          <p className="text-label text-ink-quiet">
             Generated from the record&apos;s authors, title and year.
           </p>
           <button
             type="button"
             onClick={handleCopy}
-            className="px-4 py-2 rounded-card bg-brand hover:bg-brand-light text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0"
+            className="px-4 py-2 rounded-card bg-action hover:bg-action-hover text-action-ink text-xs font-bold transition flex items-center gap-1.5 shrink-0"
           >
             <i className={cn("fas text-label", copied ? "fa-check" : "fa-copy")} aria-hidden />
             <span>{copied ? "Copied" : "Copy citation"}</span>

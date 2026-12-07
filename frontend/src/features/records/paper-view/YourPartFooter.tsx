@@ -49,11 +49,11 @@ export function YourPartFooter({ id, part, hasFacts, onShowFacts, footerRef, hid
           <i className={cn("fas", (CIRCLE[part.icon] ?? { glyph: part.icon }).glyph)} />
         </span>
         <div className="min-w-0 flex-1 basis-40">
-          <p className="text-small font-semibold text-stone-900">{part.heading}</p>
-          {part.line && <p className="text-2xs text-stone-600">{part.line}</p>}
+          <p className="text-small font-semibold text-ink">{part.heading}</p>
+          {part.line && <p className="text-2xs text-ink-quiet">{part.line}</p>}
           {hasFacts && (
             <button type="button" onClick={onShowFacts}
-              className={cn("review-control -ml-2 mt-0.5 font-semibold text-brand hover:underline", FOCUS_RING)}>
+              className={cn("review-control -ml-2 mt-0.5 font-semibold text-accent hover:underline", FOCUS_RING)}>
               See what it depends on
             </button>
           )}

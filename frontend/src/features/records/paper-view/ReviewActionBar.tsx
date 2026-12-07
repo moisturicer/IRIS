@@ -187,7 +187,7 @@ export function ReviewActionBar({
                   {action.label}
                 </button>
                 {blocked && reasonAt(i) === i && (
-                  <span id={reasonId} className="basis-full text-2xs text-stone-600">
+                  <span id={reasonId} className="basis-full text-2xs text-ink-quiet">
                     {blocked}
                   </span>
                 )}
@@ -199,7 +199,7 @@ export function ReviewActionBar({
         <p
           role="status"
           aria-live="polite"
-          className={cn("mt-2 text-small text-stone-900", !outcome && "sr-only")}
+          className={cn("mt-2 text-small text-ink", !outcome && "sr-only")}
         >
           {outcome}
         </p>

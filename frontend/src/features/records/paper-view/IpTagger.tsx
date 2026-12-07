@@ -48,9 +48,9 @@ export function IpTagger({ recordId, currentIpType, onSaved }: IpTaggerProps) {
   };
 
   return (
-    <section className="bg-white border border-stone-200 rounded-card p-5">
-      <h2 className="text-heading font-semibold text-stone-900 mb-1">IP classification</h2>
-      <p className="text-xs text-stone-500 mb-3">
+    <section className="bg-surface border border-divider/70 rounded-card p-5">
+      <h2 className="text-heading font-semibold text-ink mb-1">IP classification</h2>
+      <p className="text-xs text-ink-quiet mb-3">
         Office staff only. Sets the structured IP type recorded against this disclosure.
       </p>
 
@@ -64,8 +64,8 @@ export function IpTagger({ recordId, currentIpType, onSaved }: IpTaggerProps) {
             className={cn(
               "min-h-11 reading-split:min-h-9 px-3 rounded-full text-xs font-semibold border transition-colors",
               selected === opt
-                ? "bg-brand text-white border-brand"
-                : "bg-white text-stone-600 border-stone-200 hover:border-brand/40",
+                ? "bg-action text-action-ink border-action-line"
+                : "bg-surface text-ink-quiet border-divider/70 hover:border-action-line/40",
             )}
           >
             {IP_TYPE_LABELS[opt]}
@@ -78,12 +78,12 @@ export function IpTagger({ recordId, currentIpType, onSaved }: IpTaggerProps) {
           type="button"
           onClick={handleSave}
           disabled={saving || !isDirty}
-          className="min-h-11 reading-split:min-h-9 px-3 rounded-control bg-brand text-white text-xs font-bold hover:bg-brand-light disabled:opacity-40 transition-colors"
+          className="min-h-11 reading-split:min-h-9 px-3 rounded-control bg-action text-action-ink text-xs font-bold hover:bg-action-hover disabled:opacity-40 transition-colors"
         >
           {saving ? "Saving…" : "Save classification"}
         </button>
-        {saved && <span className="text-xs font-semibold text-stone-900">Saved</span>}
-        {error && <span className="text-xs text-brand">{error}</span>}
+        {saved && <span className="text-xs font-semibold text-ink">Saved</span>}
+        {error && <span className="text-xs text-accent">{error}</span>}
       </div>
     </section>
   );

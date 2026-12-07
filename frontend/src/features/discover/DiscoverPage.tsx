@@ -62,11 +62,11 @@ type ColumnCount = 1 | 2 | 3;
  *  chosen segment is white and raised (the Selected role), never maroon. On a
  *  phone each segment is an icon at 44 x 44 px, its name kept for screen readers
  *  (IR-1190); from `sm` it carries its word. */
-const SEGMENT_TRACK = "inline-flex shrink-0 items-center rounded-control border border-stone-200 bg-stone-100 p-0 sm:h-11 sm:p-0.5";
+const SEGMENT_TRACK = "inline-flex shrink-0 items-center rounded-control border border-divider/70 bg-disabled-surface p-0 sm:h-11 sm:p-0.5";
 const segmentClass = (chosen: boolean) =>
   cn("inline-flex h-full min-h-11 min-w-11 items-center justify-center gap-2 rounded-control text-small font-semibold sm:min-h-0 sm:min-w-0 sm:px-4",
     COLOUR_TRANSITION, FOCUS_RING,
-    chosen ? SELECTED_SEGMENT : "text-stone-700 hover:bg-stone-200");
+    chosen ? SELECTED_SEGMENT : "text-ink-quiet hover:bg-selected");
 
 function readColumns(): ColumnCount {
   try {
@@ -645,7 +645,7 @@ export default function DiscoverPage() {
             <button type="button" onClick={() => chooseColumns(nextColumns)}
               aria-label={`${columns} ${columns === 1 ? "column" : "columns"}; switch to ${nextColumns}`}
               title={`${columns} ${columns === 1 ? "column" : "columns"}; switch to ${nextColumns}`}
-              className={cn("hidden xl:inline-flex h-11 w-11 items-center justify-center rounded-control border border-stone-300 bg-white text-stone-700 hover:border-stone-400 hover:text-brand", COLOUR_TRANSITION, FOCUS_RING)}>
+              className={cn("hidden xl:inline-flex h-11 w-11 items-center justify-center rounded-control border border-field bg-surface text-ink-quiet hover:border-field hover:text-accent", COLOUR_TRANSITION, FOCUS_RING)}>
               <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" />
                 {columns === 2 && <path d="M8 2.75v10.5" />}
@@ -689,21 +689,21 @@ export default function DiscoverPage() {
       </div>
       {!papersView ? <DiscoverPeopleResults query={peopleQuery} /> : (
       <>
-      {feedNotice && <p role="status" className="mt-3 text-small text-stone-700">{feedNotice}</p>}
+      {feedNotice && <p role="status" className="mt-3 text-small text-ink-quiet">{feedNotice}</p>}
       {feed === "for_you" && feedback && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-small text-stone-700">
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-small text-ink-quiet">
           <p role="status">{feedback.text}</p>
           {feedback.undo && (
             <button type="button" onClick={() => void undoNotInterested(feedback.undo!)}
-              className={cn("font-semibold text-brand underline-offset-2 hover:underline", FOCUS_RING)}>
+              className={cn("font-semibold text-accent underline-offset-2 hover:underline", FOCUS_RING)}>
               Undo
             </button>
           )}
         </div>
       )}
-      {feed === "for_you" && feedbackError && <p role="alert" className="mt-3 text-small text-brand">{feedbackError}</p>}
+      {feed === "for_you" && feedbackError && <p role="alert" className="mt-3 text-small text-accent">{feedbackError}</p>}
       {refFailed && (
-        <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-small text-stone-700">
+        <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 text-small text-ink-quiet">
           {refFailed}
           <button type="button" onClick={() => setRefAttempt((n) => n + 1)} className={cn(PILL_SECONDARY, FOCUS_RING)}>
             Retry filters
@@ -713,10 +713,10 @@ export default function DiscoverPage() {
 
       {/* A question gets one line above the results, not a permanent one (IR-1095). */}
       {suggestAsk && (
-        <p className="mt-4 text-small text-stone-700">
+        <p className="mt-4 text-small text-ink-quiet">
           This looks like a question.{" "}
           <Link to={ASK_PATH} state={askHandoffState(activeQuery)}
-            className={cn("font-semibold text-brand underline-offset-2 hover:underline", FOCUS_RING)}>
+            className={cn("font-semibold text-accent underline-offset-2 hover:underline", FOCUS_RING)}>
             Ask IRIS this question
           </Link>{" "}
           to get an answer from the research you can read.
@@ -799,7 +799,7 @@ export default function DiscoverPage() {
           {(shownRemaining > 0 || loadMoreFailed) && (
             <div className="flex flex-col items-center gap-2 mt-8">
               {loadMoreFailed && (
-                <p role="alert" className="text-small text-stone-700">
+                <p role="alert" className="text-small text-ink-quiet">
                   {loadMoreFailed}
                 </p>
               )}
@@ -827,8 +827,8 @@ export default function DiscoverPage() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
-        <h1 id={TOUR_TARGETS.discover.heading} className="font-display font-semibold text-title sm:text-display text-stone-900">Discover</h1>
-        <p className="text-body text-stone-600">Research, projects and reference papers in IRIS.</p>
+        <h1 id={TOUR_TARGETS.discover.heading} className="font-display font-semibold text-title sm:text-display text-ink">Discover</h1>
+        <p className="text-body text-ink-quiet">Research, projects and reference papers in IRIS.</p>
       </div>
 
       <DiscoverTabs
@@ -848,7 +848,7 @@ function ResultsSkeleton({ columns, onRetry }: { columns: string; onRetry: () =>
   return (
     <LoadingRegion label="Loading research…" onRetry={onRetry} className={cn("grid gap-4", columns)}>
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="bg-white rounded-card border border-stone-200 p-card-compact md:p-card">
+        <div key={i} className="bg-surface rounded-card border border-divider/70 p-card-compact md:p-card">
           <SkeletonBlock className="h-3 w-1/3" />
           <SkeletonBlock className="mt-3 h-5 w-5/6" />
           <SkeletonBlock className="mt-2 h-5 w-2/3" />

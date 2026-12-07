@@ -71,7 +71,7 @@ export function EditorialHeader({
   return (
     <header className={cn("space-y-5", section === "overview" && "pb-1")}>
       {/* Sized by its length (IR-1264), never cut. */}
-      <h1 className={cn("font-display font-semibold tracking-tight text-stone-900 text-balance", titleSizeClasses(record.title))}>
+      <h1 className={cn("font-display font-semibold tracking-tight text-ink text-balance", titleSizeClasses(record.title))}>
         {record.title}
       </h1>
 
@@ -92,7 +92,7 @@ export function EditorialHeader({
               );
             })}
           </ul>
-        ) : <p className="text-sm text-stone-500 italic">Authors not recorded</p>}
+        ) : <p className="text-sm text-ink-quiet italic">Authors not recorded</p>}
         {record.adviser_name && (
           <ul className="flex items-center gap-2 flex-wrap" aria-label="Adviser">
             <li>

@@ -102,7 +102,7 @@ export function DiscoverFilterDropdown(props: DiscoverFilterDropdownProps) {
 
   return (
     <div className={cn("relative", block && "w-full")} ref={containerRef}>
-      <label id={labelId} htmlFor={buttonId} className="mb-1 block text-small font-medium text-stone-700">{name}</label>
+      <label id={labelId} htmlFor={buttonId} className="mb-1 block text-small font-medium text-ink-quiet">{name}</label>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -119,13 +119,13 @@ export function DiscoverFilterDropdown(props: DiscoverFilterDropdownProps) {
           block ? "w-full justify-between" : "max-w-[18rem]",
           isActive
             ? SELECTED
-            : "bg-white text-stone-700 border-field hover:border-stone-500",
+            : "bg-surface text-ink-quiet border-field hover:border-field",
         )}
       >
         <span id={valueId} className="min-w-0 break-words text-left">{valueText}</span>
         <i
           className={cn(
-            "fas fa-chevron-down text-label text-stone-500 shrink-0 transition-transform motion-reduce:transition-none",
+            "fas fa-chevron-down text-label text-ink-quiet shrink-0 transition-transform motion-reduce:transition-none",
             open && "rotate-180",
           )}
           aria-hidden
@@ -140,14 +140,14 @@ export function DiscoverFilterDropdown(props: DiscoverFilterDropdownProps) {
           aria-label={name}
           aria-multiselectable={props.multi || undefined}
           className={cn(
-            "max-h-64 overflow-y-auto bg-white rounded-card border border-stone-200 py-1.5",
+            "max-h-64 overflow-y-auto bg-surface rounded-card border border-divider/70 py-1.5",
             inline ? "mt-2 w-full" : "absolute left-0 top-full mt-2 w-64 shadow-card-md z-50",
           )}
         >
           {loading ? (
-            <p className="px-3 py-2 text-small text-stone-600">Loading…</p>
+            <p className="px-3 py-2 text-small text-ink-quiet">Loading…</p>
           ) : options.length === 0 ? (
-            <p className="px-3 py-2 text-small text-stone-600">{emptyHint ?? "No options available."}</p>
+            <p className="px-3 py-2 text-small text-ink-quiet">{emptyHint ?? "No options available."}</p>
           ) : (
             options.map((option) => {
               const selected = props.multi
@@ -174,25 +174,25 @@ export function DiscoverFilterDropdown(props: DiscoverFilterDropdownProps) {
                     }
                   }}
                   className={cn(
-                    "min-h-11 [@media(pointer:fine)]:min-h-9 w-full flex items-center justify-between gap-2 px-3 py-2 text-small text-stone-800 text-left hover:bg-stone-50",
+                    "min-h-11 [@media(pointer:fine)]:min-h-9 w-full flex items-center justify-between gap-2 px-3 py-2 text-small text-ink text-left hover:bg-selected/20",
                     COLOUR_TRANSITION,
                     FOCUS_RING,
                   )}
                 >
                   <span className="min-w-0 break-words">{option.label}</span>
-                  {selected && <i className="fas fa-check text-brand text-label shrink-0" aria-hidden />}
+                  {selected && <i className="fas fa-check text-accent text-label shrink-0" aria-hidden />}
                 </button>
               );
             })
           )}
 
           {props.multi && props.selected.length > 0 && (
-            <div className="border-t border-stone-100 mt-1 pt-1">
+            <div className="border-t border-divider/50 mt-1 pt-1">
               <button
                 type="button"
                 onClick={() => props.onChange([])}
                 className={cn(
-                  "min-h-11 [@media(pointer:fine)]:min-h-9 w-full px-3 py-2 text-left text-small font-medium text-stone-600 hover:text-brand",
+                  "min-h-11 [@media(pointer:fine)]:min-h-9 w-full px-3 py-2 text-left text-small font-medium text-ink-quiet hover:text-accent",
                   COLOUR_TRANSITION,
                   FOCUS_RING,
                 )}

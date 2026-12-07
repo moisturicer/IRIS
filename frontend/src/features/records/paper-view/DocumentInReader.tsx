@@ -92,7 +92,7 @@ export function DocumentInReader({
       onClick={save}
       loading={saving}
       aria-label={`Download ${doc.label}`}
-      className={cn(fill && "text-stone-600", fill && CONTROL_SIZE)}
+      className={cn(fill && "text-ink-quiet", fill && CONTROL_SIZE)}
     >
       <i className="fas fa-download" aria-hidden />
       {fill && <span aria-hidden className="hidden reading-split:inline">Download</span>}
@@ -109,12 +109,12 @@ export function DocumentInReader({
         tabIndex={-1}
         // Stone, like the bars around the page: only the paper is white (DESIGN.md).
         className={cn(
-          "mb-3 flex flex-wrap items-center justify-between gap-2 rounded-card border border-stone-200 bg-stone-100 px-4 py-2",
+          "mb-3 flex flex-wrap items-center justify-between gap-2 rounded-card border border-divider/70 bg-disabled-surface px-4 py-2",
           FOCUS_RING,
         )}
       >
-        <p id={descriptionId} className="min-w-0 break-words text-small text-stone-700">
-          <span className="font-semibold text-stone-900">{doc.label}</span>
+        <p id={descriptionId} className="min-w-0 break-words text-small text-ink-quiet">
+          <span className="font-semibold text-ink">{doc.label}</span>
           {" · a supporting document, not the manuscript"}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -132,7 +132,7 @@ export function DocumentInReader({
           </button>
         </div>
       </div>
-      <p role="status" className="text-small font-semibold text-brand empty:hidden">
+      <p role="status" className="text-small font-semibold text-accent empty:hidden">
         {failed ? `Could not download ${doc.fileName}. Please try again.` : ""}
       </p>
       {readerFormat(doc.fileName) === "image" ? (

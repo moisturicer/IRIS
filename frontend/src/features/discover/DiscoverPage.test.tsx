@@ -876,7 +876,7 @@ describe("browsing", () => {
     localStorage.setItem("iris.discover.columns", "2");
     renderDiscover();
     const card = await screen.findByRole("article", { name: "An imported reference" });
-    expect(within(card).getByText("Authors not recorded")).toHaveClass("italic", "text-stone-500");
+    expect(within(card).getByText("Authors not recorded")).toHaveClass("italic", "text-ink-quiet");
     expect(within(card).getByText("Imported reference")).toBeInTheDocument();
     expect(within(card).queryByText("Institutional Author")).not.toBeInTheDocument();
   });

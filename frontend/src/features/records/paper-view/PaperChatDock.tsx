@@ -14,8 +14,8 @@ import { CONTROL_BASE } from "./controls";
 
 /** A square icon control in the panel's header: quiet at rest, a grey wash on hover. */
 export const ICON_BUTTON =
-  "relative inline-flex size-9 shrink-0 items-center justify-center rounded-control text-stone-600 transition-colors " +
-  "hover:bg-stone-200 hover:text-stone-900 disabled:cursor-not-allowed disabled:text-stone-400 disabled:hover:bg-transparent";
+  "relative inline-flex size-9 shrink-0 items-center justify-center rounded-control text-ink-quiet transition-colors " +
+  "hover:bg-selected hover:text-ink disabled:cursor-not-allowed disabled:text-ink-quiet disabled:hover:bg-transparent";
 
 export const PANEL_WIDTH_KEY = "iris_ask_iris_width";
 
@@ -225,32 +225,32 @@ function RuntimePaperChatPanel(props: PaperChatPanelProps) {
     className={cn("bg-canvas flex flex-col overflow-hidden focus:outline-none motion-safe:animate-panel-in", props.className)}>
     {props.resize && !props.minimized && <ResizeEdge {...props.resize} />}
     {props.minimized && <button type="button" onClick={props.onRestore} aria-label="Ask IRIS: back to the answer"
-      className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-200 hover:bg-stone-100">
-      <AskIrisMark className="h-5 w-5 shrink-0 text-brand" />
+      className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-200 hover:bg-selected/60">
+      <AskIrisMark className="h-5 w-5 shrink-0 text-accent" />
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-lg font-semibold leading-tight text-stone-900">Ask IRIS</span>
-        <span className="block break-words text-2xs text-stone-500">Back to the answer</span>
+        <span className="block font-display text-lg font-semibold leading-tight text-ink">Ask IRIS</span>
+        <span className="block break-words text-2xs text-ink-quiet">Back to the answer</span>
       </span>
-      <i className="fas fa-chevron-up text-xs text-stone-500" aria-hidden />
+      <i className="fas fa-chevron-up text-xs text-ink-quiet" aria-hidden />
     </button>}
 
-    <div className="shrink-0 border-b border-stone-200 bg-stone-100 px-4 pb-3 pt-3" hidden={props.minimized}>
+    <div className="shrink-0 border-b border-divider/70 bg-disabled-surface px-4 pb-3 pt-3" hidden={props.minimized}>
       {props.onBackToPaper && <button type="button" onClick={props.onBackToPaper}
-        className={cn("reading-split:hidden -ml-2 mb-1 px-2 text-brand", CONTROL_BASE)}>
+        className={cn("reading-split:hidden -ml-2 mb-1 px-2 text-accent", CONTROL_BASE)}>
         <i className="fas fa-arrow-left text-2xs" aria-hidden />Back to paper
       </button>}
       <div className="flex items-center gap-2">
-        <AskIrisMark className="h-5 w-5 shrink-0 text-brand" />
-        <h2 id={headingId} className="font-display text-xl font-semibold leading-none text-stone-900">Ask IRIS</h2>
-        <span className="rounded-control border border-stone-300 px-1 text-3xs font-semibold text-stone-600">AI</span>
+        <AskIrisMark className="h-5 w-5 shrink-0 text-accent" />
+        <h2 id={headingId} className="font-display text-xl font-semibold leading-none text-ink">Ask IRIS</h2>
+        <span className="rounded-control border border-field px-1 text-3xs font-semibold text-ink-quiet">AI</span>
         <span className="flex-1" />
         <button type="button" onClick={() => setRecentOpen(v => !v)} aria-expanded={recentOpen} disabled={recent.length === 0}
           aria-label={recent.length > 0 ? `Recent chats (${recent.length})` : "Recent chats"}
           title={recent.length > 0 ? `Recent chats (${recent.length})` : "No recent chats yet"}
-          className={cn(ICON_BUTTON, recentOpen && "bg-surface text-stone-900 ring-1 ring-stone-300")}>
+          className={cn(ICON_BUTTON, recentOpen && "bg-surface text-ink ring-1 ring-field")}>
           <i className="fas fa-clock-rotate-left text-xs" aria-hidden />
         </button>
-        {conversationId && <DownloadConversation download={() => api.download(conversationId)} className="hover:bg-stone-200" />}
+        {conversationId && <DownloadConversation download={() => api.download(conversationId)} className="hover:bg-selected" />}
         <button type="button" onClick={newChat} aria-label="New chat" title="New chat" className={ICON_BUTTON}>
           <i className="fas fa-plus text-xs" aria-hidden />
         </button>
@@ -262,10 +262,10 @@ function RuntimePaperChatPanel(props: PaperChatPanelProps) {
           <i className="fas fa-xmark" aria-hidden />
         </Button>
       </div>
-      <p className="mt-2 break-words text-2xs text-stone-600">{props.record.title}</p>
-      {props.viewingVersion != null && <p className="mt-1 text-2xs text-stone-700">
+      <p className="mt-2 break-words text-2xs text-ink-quiet">{props.record.title}</p>
+      {props.viewingVersion != null && <p className="mt-1 text-2xs text-ink-quiet">
         Answers are about the current version, not v{props.viewingVersion}.</p>}
-      {recentOpen && <RecentChats className="-mx-1 mt-3 max-h-[min(22rem,45vh)] overflow-y-auto overscroll-contain rounded-card bg-surface p-2 ring-1 ring-stone-200 scrollbar-thin"
+      {recentOpen && <RecentChats className="-mx-1 mt-3 max-h-[min(22rem,45vh)] overflow-y-auto overscroll-contain rounded-card bg-surface p-2 ring-1 ring-divider scrollbar-thin"
         chats={recent} activeId={conversationId ?? null} onNew={newChat}
         onChoose={chat => { setRecentOpen(false); remember(chat.id); }} />}
     </div>
@@ -325,7 +325,7 @@ export function ResizeEdge({
       onPointerDown={(e) => e.currentTarget.setPointerCapture?.(e.pointerId)}
       onPointerMove={drag}
       onDoubleClick={() => onChange(clampTo(PANEL_WIDTH_DEFAULT))}
-      className="hidden reading-split:block absolute inset-y-0 left-0 z-10 w-1.5 cursor-col-resize touch-none transition-colors hover:bg-brand/30 focus-visible:bg-brand/40 focus:outline-none"
+      className="hidden reading-split:block absolute inset-y-0 left-0 z-10 w-1.5 cursor-col-resize touch-none transition-colors hover:bg-action/30 focus-visible:bg-action/40 focus:outline-none"
     />
   );
 }
@@ -338,7 +338,7 @@ export function ResizeEdge({
  */
 export const PAPER_WORKSPACE_PANEL_CLASS =
   "absolute inset-0 z-40 " +
-  "reading-split:left-auto reading-split:border-l reading-split:border-stone-300 " +
+  "reading-split:left-auto reading-split:border-l reading-split:border-field " +
   "reading-split:shadow-card-md " +
   "reading-wide:relative reading-wide:z-auto reading-wide:shadow-none reading-wide:shrink-0";
 
@@ -350,7 +350,7 @@ export const PAPER_WORKSPACE_PANEL_CLASS =
 export const DOCKED_PANEL_CLASS =
   "fixed inset-0 z-40 " +
   "reading-split:sticky reading-split:inset-auto reading-split:top-14 reading-split:z-20 reading-split:self-start " +
-  "reading-split:h-[calc(100dvh-3.5rem)] reading-split:shrink-0 reading-split:border-l reading-split:border-stone-300";
+  "reading-split:h-[calc(100dvh-3.5rem)] reading-split:shrink-0 reading-split:border-l reading-split:border-field";
 
 /**
  * A minimized panel (IR-354): a bar along the bottom of the screen, no taller
@@ -358,4 +358,4 @@ export const DOCKED_PANEL_CLASS =
  * the panel would cover the paper; a column beside it is never minimized.
  */
 export const MINIMIZED_SHEET_CLASS =
-  "fixed inset-x-0 bottom-0 z-40 rounded-t-dialog border border-stone-200 shadow-card-md";
+  "fixed inset-x-0 bottom-0 z-40 rounded-t-dialog border border-divider/70 shadow-card-md";

@@ -104,7 +104,7 @@ export function ReviewThreads(props: ReviewThreadsProps) {
           control with its counts, *New comment* on the right, and how to
           comment on a passage under them. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="Filter threads" className="inline-flex flex-wrap gap-0.5 rounded-control bg-stone-100 p-1">
+        <div role="group" aria-label="Filter threads" className="inline-flex flex-wrap gap-0.5 rounded-control bg-disabled-surface p-1">
           {(Object.keys(FILTER_NAMES) as ThreadFilter[]).map((f) => (
             <button
               key={f}
@@ -113,11 +113,11 @@ export function ReviewThreads(props: ReviewThreadsProps) {
               onClick={() => setFilter(f)}
               className={cn(
                 "min-h-11 reading-split:min-h-9 rounded-control px-3 text-small font-semibold",
-                filter === f ? "bg-surface text-stone-900 ring-1 ring-stone-300" : "text-stone-600 hover:text-stone-900",
+                filter === f ? "bg-surface text-ink ring-1 ring-field" : "text-ink-quiet hover:text-ink",
                 FOCUS_RING,
               )}
             >
-              {FILTER_NAMES[f]} <span className="font-normal text-stone-500">{groups[f].length}</span>
+              {FILTER_NAMES[f]} <span className="font-normal text-ink-quiet">{groups[f].length}</span>
             </button>
           ))}
         </div>
@@ -131,25 +131,25 @@ export function ReviewThreads(props: ReviewThreadsProps) {
       {props.composing
         ? <Composer {...props} target={props.composing} />
         : canStart && (
-          <p className="text-small text-stone-600">
+          <p className="text-small text-ink-quiet">
             Select a passage in the paper and press{" "}
-            <kbd className="rounded-control border border-stone-300 bg-surface px-1.5 font-mono text-2xs text-stone-700">C</kbd>
+            <kbd className="rounded-control border border-field bg-surface px-1.5 font-mono text-2xs text-ink-quiet">C</kbd>
             {canGeneral ? ", or use New comment." : ". A remark on the whole paper goes in Conversation."}
           </p>
         )}
       {party !== null && (
-        <p className="text-small text-stone-700">
+        <p className="text-small text-ink-quiet">
           Showing {party === "owner" ? "the authors'" : `${threads.sent.find((t) => t.root.party === party)?.root.party_label ?? party}'s`} threads.{" "}
-          <button type="button" onClick={props.onClearParty} className={cn("font-semibold text-brand hover:underline", FOCUS_RING)}>
+          <button type="button" onClick={props.onClearParty} className={cn("font-semibold text-accent hover:underline", FOCUS_RING)}>
             Show every party
           </button>
         </p>
       )}
 
       {threads.failed && (
-        <p role="alert" className="text-small text-stone-700">
+        <p role="alert" className="text-small text-ink-quiet">
           Could not load the threads.{" "}
-          <button type="button" onClick={threads.reload} className={cn("font-semibold text-brand hover:underline", FOCUS_RING)}>
+          <button type="button" onClick={threads.reload} className={cn("font-semibold text-accent hover:underline", FOCUS_RING)}>
             Try again
           </button>
         </p>
@@ -158,15 +158,15 @@ export function ReviewThreads(props: ReviewThreadsProps) {
       {threads.drafts.length > 0 && (
         <section aria-label="Your drafts" className="space-y-2">
           <p className="flex flex-wrap items-baseline gap-x-2 text-small">
-            <span className="font-semibold text-stone-900">Your drafts</span>
-            <span className="text-2xs text-stone-600">Only you see these until you post them or finish your review</span>
+            <span className="font-semibold text-ink">Your drafts</span>
+            <span className="text-2xs text-ink-quiet">Only you see these until you post them or finish your review</span>
           </p>
           {threads.drafts.map((t) => <ThreadItem key={t.root.id} thread={t} {...props} />)}
         </section>
       )}
 
       {threads.loaded && (shown.length === 0 ? (
-        <p className="text-small text-stone-600">
+        <p className="text-small text-ink-quiet">
           {filter === "resolved" ? "Resolved threads stay here, in the record's history." : "No threads here."}
         </p>
       ) : (
@@ -198,10 +198,10 @@ function Chip({ children, tone = "quiet" }: { children: ReactNode; tone?: ChipTo
     <span className={cn(
       "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold",
       // Must fix, filled, as the prototype's card has it (IR-1191).
-      tone === "brand" && "bg-brand text-white",
-      tone === "ink" && "bg-stone-900 text-white",
-      tone === "answered" && "bg-surface text-stone-900 ring-1 ring-stone-900",
-      tone === "quiet" && "text-stone-700 ring-1 ring-stone-300",
+      tone === "brand" && "bg-action text-action-ink",
+      tone === "ink" && "bg-ink text-canvas",
+      tone === "answered" && "bg-surface text-ink ring-1 ring-ink",
+      tone === "quiet" && "text-ink-quiet ring-1 ring-field",
     )}>
       {children}
     </span>
@@ -258,7 +258,7 @@ function ThreadItem({ thread, ...props }: ReviewThreadsProps & { thread: Thread 
         </h4>
         <span aria-hidden className={cn(
           "inline-grid place-items-center min-w-5 h-5 px-1 rounded-full text-label font-semibold",
-          root.is_draft || root.state !== "open" ? "bg-white text-pen ring-1 ring-pen" : "bg-pen text-white",
+          root.is_draft || root.state !== "open" ? "bg-surface text-pen ring-1 ring-pen" : "bg-pen text-white",
         )}>{thread.pin}</span>
         <p>
           <b>{root.author_name ?? "Someone"}</b>
@@ -270,7 +270,7 @@ function ThreadItem({ thread, ...props }: ReviewThreadsProps & { thread: Thread 
           // goes to the passage, where the quote below does too.
           <button type="button" onClick={() => props.onShowInPaper(thread)}
             aria-label={`Go to page ${root.anchor.page} of v${root.anchor.version}`}
-            className={cn("whitespace-nowrap font-semibold text-brand underline underline-offset-2 hover:text-brand-dark", FOCUS_RING)}>
+            className={cn("whitespace-nowrap font-semibold text-accent underline underline-offset-2 hover:text-accent", FOCUS_RING)}>
             p. {root.anchor.page} · v{root.anchor.version}
           </button>
         )}
@@ -304,24 +304,24 @@ function ThreadItem({ thread, ...props }: ReviewThreadsProps & { thread: Thread 
           type="button"
           onClick={() => props.onShowInPaper(thread)}
           aria-label={`Show in paper: “${root.anchor.quote}”`}
-          className={cn("block w-full rounded-control bg-stone-100 px-3 py-2 text-left font-display text-small italic text-stone-800 hover:text-brand", now && "bg-pen-now", FOCUS_RING)}
+          className={cn("block w-full rounded-control bg-disabled-surface px-3 py-2 text-left font-display text-small italic text-ink hover:text-accent", now && "bg-pen-now", FOCUS_RING)}
         >
           “{root.anchor.quote}”
         </button>
       )}
       <WhereNow root={root} />
       {typeof root.not_followed?.message === "string" && (
-        <p className="text-2xs text-stone-700">{root.not_followed.message}</p>
+        <p className="text-2xs text-ink-quiet">{root.not_followed.message}</p>
       )}
       {root.suggestion && <SuggestedWording root={root} />}
 
-      <div className="text-small text-stone-800">
+      <div className="text-small text-ink">
         <p className="text-justified whitespace-pre-wrap break-words">{root.body}</p>
         <MentionedPeople people={root.mentions} />
       </div>
 
       {root.state === "closed" && root.closed_reason && (
-        <p className="text-small text-stone-700">Closed by the Decision: {root.closed_reason}</p>
+        <p className="text-small text-ink-quiet">Closed by the Decision: {root.closed_reason}</p>
       )}
       </div>
 
@@ -339,7 +339,7 @@ function ThreadItem({ thread, ...props }: ReviewThreadsProps & { thread: Thread 
             return (
               <li key={h.key} className="review-box-rep review-box-event">
                 <span aria-hidden className="review-event-ic"><i className="fas fa-circle-info" /></span>
-                <p className="text-2xs text-stone-600">{eventWords(h.event!)} · {formatDate(h.at)}</p>
+                <p className="text-2xs text-ink-quiet">{eventWords(h.event!)} · {formatDate(h.at)}</p>
               </li>
             );
           })}
@@ -347,7 +347,7 @@ function ThreadItem({ thread, ...props }: ReviewThreadsProps & { thread: Thread 
       )}
 
       {(form !== null || error) && (
-      <div className="review-box-body space-y-2 border-t border-stone-200">
+      <div className="review-box-body space-y-2 border-t border-divider/70">
       {form === "reply" && (
         <TextForm
           label="Reply" submitLabel="Reply" required busy={busy} savedReplies mentionsRecordId={id}
@@ -368,7 +368,7 @@ function ThreadItem({ thread, ...props }: ReviewThreadsProps & { thread: Thread 
           onSubmit={(note) => act(() => recordsApi.answerThread(id, root.id, { answer: form, note }), "Your answer could not be saved.")}
         />
       )}
-      {error && <p role="alert" className="text-small text-brand">{error}</p>}
+      {error && <p role="alert" className="text-small text-accent">{error}</p>}
       </div>
       )}
 
@@ -439,16 +439,16 @@ function WhereNow({ root }: { root: ReviewComment }) {
   const place = root.place;
   if (!place || !root.anchor) return null;
   if (place.outcome === "removed") {
-    return <p className="text-small text-stone-700">Passage removed in v{place.version}.</p>;
+    return <p className="text-small text-ink-quiet">Passage removed in v{place.version}.</p>;
   }
   if (place.outcome === "found" && root.outdated_since == null) {
-    return <p className="text-small text-stone-700">Found on p. {place.page} of v{place.version}.</p>;
+    return <p className="text-small text-ink-quiet">Found on p. {place.page} of v{place.version}.</p>;
   }
   const label = `Now in v${place.version}, p. ${place.page}`;
   return (
     <section aria-labelledby={`${ids}-now`} className="space-y-0.5">
-      <p id={`${ids}-now`} className="text-2xs font-semibold text-stone-600">{label}</p>
-      <blockquote className="border-l-2 border-stone-300 pl-2 text-small text-stone-800">“{place.text}”</blockquote>
+      <p id={`${ids}-now`} className="text-2xs font-semibold text-ink-quiet">{label}</p>
+      <blockquote className="border-l-2 border-field pl-2 text-small text-ink">“{place.text}”</blockquote>
     </section>
   );
 }
@@ -462,11 +462,11 @@ function SuggestedWording({ root }: { root: ReviewComment }) {
   const ids = useId();
   const check = root.wording_check;
   return (
-    <section aria-labelledby={`${ids}-wording`} className="rounded-control bg-stone-50 px-2 py-1.5 space-y-0.5">
-      <p id={`${ids}-wording`} className="text-2xs font-semibold text-stone-600">Suggested wording</p>
-      <p className="text-justified text-small text-stone-900 whitespace-pre-wrap break-words">“{root.suggestion}”</p>
+    <section aria-labelledby={`${ids}-wording`} className="rounded-control bg-canvas px-2 py-1.5 space-y-0.5">
+      <p id={`${ids}-wording`} className="text-2xs font-semibold text-ink-quiet">Suggested wording</p>
+      <p className="text-justified text-small text-ink whitespace-pre-wrap break-words">“{root.suggestion}”</p>
       {check && (
-        <p className="text-2xs text-stone-700">
+        <p className="text-2xs text-ink-quiet">
           {check.page != null
             ? `Suggested wording found on p. ${check.page} of v${check.version}.`
             : `Suggested wording not found in v${check.version}.`}
@@ -536,13 +536,13 @@ function AnswerRow({ answer, at }: { answer: ThreadAnswer; at: string | null }) 
         <i className={cn("fas", ANSWER_ICON[answer.kind])} />
       </span>
       <div className="min-w-0">
-        <p className="text-small text-stone-700">
-          <b className="font-semibold text-stone-900">{who}</b>{" "}
-          {addressed ? <>marked this <b className="font-semibold text-stone-900">Addressed</b></> : "declined this"}
-          {at && <> <time dateTime={at} className="text-2xs text-stone-600">{formatDate(at)}</time></>}
+        <p className="text-small text-ink-quiet">
+          <b className="font-semibold text-ink">{who}</b>{" "}
+          {addressed ? <>marked this <b className="font-semibold text-ink">Addressed</b></> : "declined this"}
+          {at && <> <time dateTime={at} className="text-2xs text-ink-quiet">{formatDate(at)}</time></>}
         </p>
-        <p className="text-justified whitespace-pre-wrap break-words text-small text-stone-800">
-          {answer.note || <span className="italic text-stone-600">No answer given.</span>}
+        <p className="text-justified whitespace-pre-wrap break-words text-small text-ink">
+          {answer.note || <span className="italic text-ink-quiet">No answer given.</span>}
         </p>
       </div>
     </li>
@@ -585,8 +585,8 @@ function Reply({ reply, recordId, canComment, onEdited }: {
       <span aria-hidden className="review-avatar review-avatar-brand">{initials(reply.author_name)}</span>
       <div className="min-w-0">
         <div className="flex items-start gap-2">
-          <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-2xs text-stone-600">
-            <span className="text-small font-semibold text-stone-900">{who}</span>
+          <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-2xs text-ink-quiet">
+            <span className="text-small font-semibold text-ink">{who}</span>
             {reply.party_label && <span className="review-label">{reply.party_label}</span>}
             <time dateTime={reply.created_at}>{formatDate(reply.created_at)}</time>
             {reply.edited_at && <span>· edited</span>}
@@ -605,11 +605,11 @@ function Reply({ reply, recordId, canComment, onEdited }: {
           />
         ) : (
           <>
-            <p className="text-justified whitespace-pre-wrap break-words text-small text-stone-800">{reply.body}</p>
+            <p className="text-justified whitespace-pre-wrap break-words text-small text-ink">{reply.body}</p>
             <MentionedPeople people={reply.mentions} />
           </>
         )}
-        {error && <p role="alert" className="text-small text-brand">{error}</p>}
+        {error && <p role="alert" className="text-small text-accent">{error}</p>}
       </div>
     </li>
   );
@@ -623,10 +623,10 @@ function Reply({ reply, recordId, canComment, onEdited }: {
 function DocumentPlace({ document, onShow }: { document: ThreadDocument; onShow?: (document: ThreadDocument) => void }) {
   // A document's name can be long, so it wraps within the card (the Full Text Rule, IR-1218).
   const place = "min-w-0 break-words text-left font-semibold";
-  if (!onShow || document.extension !== "pdf") return <span className={cn(place, "text-stone-700")}>{document.label}</span>;
+  if (!onShow || document.extension !== "pdf") return <span className={cn(place, "text-ink-quiet")}>{document.label}</span>;
   return (
     <button type="button" onClick={() => onShow(document)} aria-label={`Open ${document.label}`}
-      className={cn(place, "text-brand underline underline-offset-2 hover:text-brand-dark", FOCUS_RING)}>
+      className={cn(place, "text-accent underline underline-offset-2 hover:text-accent", FOCUS_RING)}>
       {document.label}
     </button>
   );
@@ -657,7 +657,7 @@ function TextForm({ label, submitLabel, hint, required, busy, savedReplies, ment
       <label htmlFor={id} className={LABEL}>{label}</label>
       <textarea ref={ref} id={id} rows={3} value={text} onChange={(e) => setText(e.target.value)}
         aria-describedby={hint ? `${id}-hint` : undefined} className={fieldClasses(false)} />
-      {hint && <p id={`${id}-hint`} className="text-2xs text-stone-600">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="text-2xs text-ink-quiet">{hint}</p>}
       {savedReplies && <SavedReplies textareaRef={ref} value={text} onChange={setText} />}
       {mentionsRecordId !== undefined && <MentionPicker recordId={mentionsRecordId} value={mentioned} onChange={setMentioned} />}
       <div className="flex justify-end gap-2">
@@ -724,16 +724,16 @@ function Composer({ recordId, can, target, onCompose, threads, onChanged }: Revi
   };
 
   return (
-    <form onSubmit={submit} aria-label="New comment" className="rounded-control border border-stone-300 bg-white p-3 space-y-2">
-      <p className="text-2xs text-stone-600">
+    <form onSubmit={submit} aria-label="New comment" className="rounded-control border border-field bg-surface p-3 space-y-2">
+      <p className="text-2xs text-ink-quiet">
         {target.kind === "passage"
-          ? <>Comment on <b className="text-stone-800">p.{target.passage.page}</b> of v{target.version}</>
+          ? <>Comment on <b className="text-ink">p.{target.passage.page}</b> of v{target.version}</>
           : target.kind === "document"
-            ? <>Comment on <b className="text-stone-800">{target.label}</b></>
+            ? <>Comment on <b className="text-ink">{target.label}</b></>
             : "Comment on the record as a whole"}
       </p>
       {target.kind === "passage" && (
-        <blockquote className="border-l-2 border-brand/40 pl-2 text-small italic text-stone-700">“{target.passage.quote}”</blockquote>
+        <blockquote className="border-l-2 border-action-line/40 pl-2 text-small italic text-ink-quiet">“{target.passage.quote}”</blockquote>
       )}
       <label htmlFor={`${ids}-body`} className="sr-only">Comment</label>
       <textarea ref={ref} id={`${ids}-body`} rows={3} value={body} onChange={(e) => setBody(e.target.value)}
@@ -744,9 +744,9 @@ function Composer({ recordId, can, target, onCompose, threads, onChanged }: Revi
         <fieldset className="flex flex-wrap items-center gap-3">
           <legend className="sr-only">Severity</legend>
           {(["must_fix", "suggestion"] as const).map((s) => (
-            <label key={s} className="inline-flex items-center gap-1.5 text-small text-stone-800 min-h-11 reading-split:min-h-9">
+            <label key={s} className="inline-flex items-center gap-1.5 text-small text-ink min-h-11 reading-split:min-h-9">
               <input type="radio" name={`${ids}-severity`} value={s} checked={severity === s}
-                onChange={() => setSeverity(s)} className="accent-brand" />
+                onChange={() => setSeverity(s)} className="accent-accent" />
               {SEVERITY_WORDS[s]}
             </label>
           ))}
@@ -757,12 +757,12 @@ function Composer({ recordId, can, target, onCompose, threads, onChanged }: Revi
           <label htmlFor={`${ids}-wording`} className={LABEL}>Suggested wording (optional)</label>
           <textarea id={`${ids}-wording`} rows={2} value={wording} onChange={(e) => setWording(e.target.value)}
             aria-describedby={`${ids}-wording-hint`} className={fieldClasses(false)} />
-          <p id={`${ids}-wording-hint`} className="text-2xs text-stone-600">
+          <p id={`${ids}-wording-hint`} className="text-2xs text-ink-quiet">
             The text you&rsquo;d put in its place. You can change it while the comment is a draft.
           </p>
         </div>
       )}
-      {error && <p role="alert" className="text-small text-brand">{error}</p>}
+      {error && <p role="alert" className="text-small text-accent">{error}</p>}
       <div className="flex justify-end gap-2">
         <Button type="button" size="sm" variant="secondary" onClick={() => onCompose(null)} disabled={busy}>Cancel</Button>
         {drafting && (
@@ -773,7 +773,7 @@ function Composer({ recordId, can, target, onCompose, threads, onChanged }: Revi
         <Button type="submit" size="sm" disabled={busy || !body.trim()}>{drafting ? "Post" : "Comment"}</Button>
       </div>
       {drafting && (
-        <p className="text-2xs text-stone-600">
+        <p className="text-2xs text-ink-quiet">
           Post sends it now and tells the authors. A draft is seen only by you until you send it or finish your review.
         </p>
       )}

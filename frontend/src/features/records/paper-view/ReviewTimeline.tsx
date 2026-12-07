@@ -183,13 +183,13 @@ export function ReviewTimeline({
 
         {failed ? (
           <div className="space-y-2">
-            <p role="alert" className="text-small text-stone-700">
+            <p role="alert" className="text-small text-ink-quiet">
               {failed === "interrupted" ? "The review timeline took too long to load." : "Could not load the review timeline."}
             </p>
             <button
               type="button"
               onClick={reread}
-              className={cn("text-small font-semibold text-brand hover:underline min-h-11", FOCUS_RING)}
+              className={cn("text-small font-semibold text-accent hover:underline min-h-11", FOCUS_RING)}
             >
               {failed === "interrupted" ? "Retry" : "Try again"}
             </button>
@@ -199,21 +199,21 @@ export function ReviewTimeline({
             <span className="sr-only">Loading the review timeline…</span>
             <div aria-hidden className="space-y-3">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-10 rounded-control bg-stone-100 animate-pulse motion-reduce:animate-none" />
+                <div key={i} className="h-10 rounded-control bg-disabled-surface animate-pulse motion-reduce:animate-none" />
               ))}
             </div>
           </div>
         ) : (
           <>
             {data.routing_recorded_from && (
-              <p className="text-2xs text-stone-600">
+              <p className="text-2xs text-ink-quiet">
                 Routing recorded from {formatDate(data.routing_recorded_from)}.
               </p>
             )}
             <div className="review-rail">
               {submission && <SubmissionBox submission={submission} />}
               {entries.length === 0 ? (
-                !submission && <p className="text-small text-stone-600">Nothing has happened in this review yet.</p>
+                !submission && <p className="text-small text-ink-quiet">Nothing has happened in this review yet.</p>
               ) : (
                 <ol aria-label="Review timeline" className="review-tl">
                   {entries.map((entry) => (
@@ -293,7 +293,7 @@ function StatusBox({ data }: { data: RecordTracker }) {
         <span aria-hidden className={cn("review-mb-ic", tone.name)}><i className={cn("fas", tone.icon)} /></span>
         <div className="min-w-0">
           <h3 id={id}>{line}</h3>
-          {line !== data.workflow_state_label && <p className="text-2xs text-stone-600">{data.workflow_state_label}</p>}
+          {line !== data.workflow_state_label && <p className="text-2xs text-ink-quiet">{data.workflow_state_label}</p>}
         </div>
       </div>
       <details className="review-mbox-list">
@@ -316,17 +316,17 @@ function TimelineItem({ entry, discussion, onOpenThreads }: {
       <span aria-hidden className="review-badge"><i className={cn("fas", KIND_ICON[entry.kind])} /></span>
       <div className="min-w-0">
         <div className="flex items-baseline gap-x-2 gap-y-1 flex-wrap">
-          <p className="text-small font-semibold text-stone-900">{entry.act}</p>
+          <p className="text-small font-semibold text-ink">{entry.act}</p>
           {entry.status && (
-            <span className="px-1.5 py-0.5 rounded-control bg-stone-100 text-2xs font-semibold text-stone-700">
+            <span className="px-1.5 py-0.5 rounded-control bg-disabled-surface text-2xs font-semibold text-ink-quiet">
               {entry.status}
             </span>
           )}
           <VersionTag version={entry.version} />
         </div>
-        <p className="text-2xs text-stone-600 mt-0.5">
+        <p className="text-2xs text-ink-quiet mt-0.5">
           {byline.map((part, i) => (
-            <span key={i} className={cn(i === 0 && entry.actor && "font-semibold text-stone-700")}>
+            <span key={i} className={cn(i === 0 && entry.actor && "font-semibold text-ink-quiet")}>
               {i > 0 && " · "}
               {part}
             </span>
@@ -335,18 +335,18 @@ function TimelineItem({ entry, discussion, onOpenThreads }: {
           {entry.at ? <time dateTime={entry.at}>{formatDate(entry.at)}</time> : "Date not recorded"}
         </p>
         {entry.note && (
-          <p className="text-justified text-small text-stone-700 leading-relaxed mt-1 break-words">“{entry.note}”</p>
+          <p className="text-justified text-small text-ink-quiet leading-relaxed mt-1 break-words">“{entry.note}”</p>
         )}
         {/* By position: two items can read the same (one label, one state). */}
         {entry.details.map((line, i) => (
-          <p key={i} className="text-2xs text-stone-600 mt-0.5 break-words">
+          <p key={i} className="text-2xs text-ink-quiet mt-0.5 break-words">
             {line}
           </p>
         ))}
         {entry.toThreads && onOpenThreads && (
           <button type="button" onClick={() => onOpenThreads(entry.toThreads?.thread)}
             aria-label={`View ${entry.toThreads.name} in Threads`}
-            className={cn("text-small font-semibold text-brand hover:underline min-h-11 reading-split:min-h-9", FOCUS_RING)}>
+            className={cn("text-small font-semibold text-accent hover:underline min-h-11 reading-split:min-h-9", FOCUS_RING)}>
             View in Threads
           </button>
         )}
@@ -432,8 +432,8 @@ function Reply({ reply, discussion }: { reply: ReviewComment; discussion: Discus
       <Avatar name={reply.author_name} />
       <div className="min-w-0">
         <div className="flex items-start gap-2">
-          <p className="min-w-0 flex-1 text-2xs text-stone-600">
-            {reply.author_name && <span className="font-semibold text-stone-900">{reply.author_name}</span>}
+          <p className="min-w-0 flex-1 text-2xs text-ink-quiet">
+            {reply.author_name && <span className="font-semibold text-ink">{reply.author_name}</span>}
             {reply.party_label && <> <span className="review-label">{reply.party_label}</span></>}
             {reply.author_name && " · "}
             <time dateTime={reply.created_at}>{formatDate(reply.created_at)}</time>
@@ -492,7 +492,7 @@ function EditableComment({ comment, discussion, editing, onDone }: {
 function VersionTag({ version }: { version: number | null }) {
   if (version === null) return null;
   return (
-    <span className="px-1.5 py-0.5 rounded-control ring-1 ring-stone-200 text-2xs font-semibold text-stone-700 tabular-nums">
+    <span className="px-1.5 py-0.5 rounded-control ring-1 ring-divider text-2xs font-semibold text-ink-quiet tabular-nums">
       <span className="sr-only">Made against </span>v{version}
     </span>
   );
@@ -500,7 +500,7 @@ function VersionTag({ version }: { version: number | null }) {
 
 /** What someone wrote, verbatim, as plain text with its line breaks. */
 function CommentBody({ body }: { body: string }) {
-  return <p className="text-justified text-small text-stone-800 leading-relaxed mt-1 whitespace-pre-wrap break-words">{body}</p>;
+  return <p className="text-justified text-small text-ink leading-relaxed mt-1 whitespace-pre-wrap break-words">{body}</p>;
 }
 
 interface CommentFormProps {
@@ -585,7 +585,7 @@ function CommentForm({
     return (
       <form onSubmit={submit} noValidate className="review-box">
         <div className="review-box-head">
-          <label htmlFor={id} className="font-semibold text-stone-900">{label}</label>
+          <label htmlFor={id} className="font-semibold text-ink">{label}</label>
         </div>
         <div className="review-box-body space-y-2">
           {field}

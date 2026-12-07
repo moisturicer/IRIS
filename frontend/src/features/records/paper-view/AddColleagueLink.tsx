@@ -23,11 +23,11 @@ export function AddColleagueLink({ record, office, onChanged }: {
   return (
     <div className="pl-8 pt-1">
       <button type="button" aria-label={`Add a colleague to ${office}`} onClick={() => runner.start(action)}
-        className={cn("inline-flex items-center gap-1 rounded-control text-2xs font-semibold text-brand underline-offset-2 hover:underline", FOCUS_RING)}>
+        className={cn("inline-flex items-center gap-1 rounded-control text-2xs font-semibold text-accent underline-offset-2 hover:underline", FOCUS_RING)}>
         <i className="fas fa-plus text-2xs" aria-hidden />
         Add a colleague
       </button>
-      <p role="status" aria-live="polite" className={cn("text-2xs text-stone-900", !runner.outcome && "sr-only")}>
+      <p role="status" aria-live="polite" className={cn("text-2xs text-ink", !runner.outcome && "sr-only")}>
         {runner.outcome}
       </p>
       {runner.portal}

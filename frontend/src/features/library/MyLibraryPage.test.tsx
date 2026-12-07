@@ -578,7 +578,7 @@ describe("My Library: what each paper waits on (IR-1084, IR-1306)", () => {
     expect(within(row).getAllByRole("button")).toEqual([remove]);
     expect(within(row).queryByRole("link", { name: /^Continue draft/ })).not.toBeInTheDocument();
     // A red trash can, not a menu.
-    expect(remove).toHaveClass("text-brand");
+    expect(remove).toHaveClass("text-accent");
     expect(remove).not.toHaveAttribute("aria-haspopup");
     expect(within(row).queryByRole("button", { name: /^Actions for/ })).not.toBeInTheDocument();
 
@@ -608,7 +608,7 @@ describe("My Library: withdrawing a paper in review (IR-1282)", () => {
     const row = (await screen.findByRole("link", { name: "Still with the offices" })).closest("li") as HTMLElement;
     const remove = within(row).getByRole("button", { name: "Withdraw and delete “Still with the offices”" });
     expect(within(row).getByText(/^Updated /).parentElement?.contains(remove)).toBe(true);
-    expect(remove).toHaveClass("text-brand");
+    expect(remove).toHaveClass("text-accent");
 
     await user.click(remove);
     const dialog = screen.getByRole("dialog", { name: "Withdraw and delete this paper?" });

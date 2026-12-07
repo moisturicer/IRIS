@@ -99,16 +99,16 @@ export function ImageReader({
         role="region"
         aria-label={`Image, ${shown.label}`}
         tabIndex={0}
-        className="flex-1 min-h-0 overflow-auto [scrollbar-gutter:stable] bg-stone-200 p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40"
+        className="flex-1 min-h-0 overflow-auto [scrollbar-gutter:stable] bg-selected p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus/40"
       >
         {read.status === "loading" && (
-          <div className="mx-auto max-w-2xl bg-white shadow-card ring-1 ring-stone-200">
+          <div className="mx-auto max-w-2xl bg-surface shadow-card ring-1 ring-divider">
             <Skeleton rows={8} label={`Loading ${shown.label}…`} />
           </div>
         )}
         {read.status === "ready" && (
           <div
-            className="relative mx-auto bg-white shadow-card ring-1 ring-stone-200"
+            className="relative mx-auto bg-surface shadow-card ring-1 ring-divider"
             style={size ? { width: size.width, height: size.height } : { maxWidth: "100%" }}
           >
             <img

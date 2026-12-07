@@ -95,20 +95,20 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
     // In its own container (IR-1306, reversing IR-569's "no card"): a reader
     // should know at a glance that this text was written by AI, not by the authors.
     <section aria-labelledby="ai-overview-heading"
-      className="overflow-hidden rounded-card border border-stone-200 bg-stone-50/70">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-stone-200 bg-surface px-5 py-3">
+      className="overflow-hidden rounded-card border border-divider/70 bg-canvas/70">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-divider/70 bg-surface px-5 py-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+          <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-action text-action-ink">
             <AskIrisMark className="size-4" />
           </span>
-          <h2 id="ai-overview-heading" className="font-display text-section font-semibold text-stone-900">AI Overview</h2>
+          <h2 id="ai-overview-heading" className="font-display text-section font-semibold text-ink">AI Overview</h2>
         </div>
         {state === "ready" && overview && (
-          <button type="button" onClick={() => void copy()} className={cn("px-2.5 font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-800", CONTROL_BASE)}>
+          <button type="button" onClick={() => void copy()} className={cn("px-2.5 font-medium text-ink-quiet hover:bg-selected/60 hover:text-ink", CONTROL_BASE)}>
             <i
               className={cn(
                 "fas text-2xs",
-                copied === "copied" ? "fa-check text-brand" : copied === "failed" ? "fa-circle-exclamation" : "fa-copy",
+                copied === "copied" ? "fa-check text-accent" : copied === "failed" ? "fa-circle-exclamation" : "fa-copy",
               )}
               aria-hidden
             />
@@ -120,26 +120,26 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
       <div className="px-5 py-5">
       {loading && (
         <div>
-          <p className="flex items-center gap-2 text-xs text-stone-500 mb-3">
+          <p className="flex items-center gap-2 text-xs text-ink-quiet mb-3">
             <SynthesisIcon className="w-4 h-4" spinning />
             Reading the indexed record set…
           </p>
           <div className="space-y-2 animate-pulse">
-            <div className="h-3 w-full rounded-control bg-stone-100" />
-            <div className="h-3 w-11/12 rounded-control bg-stone-100" />
-            <div className="h-3 w-4/5 rounded-control bg-stone-100" />
+            <div className="h-3 w-full rounded-control bg-disabled-surface" />
+            <div className="h-3 w-11/12 rounded-control bg-disabled-surface" />
+            <div className="h-3 w-4/5 rounded-control bg-disabled-surface" />
           </div>
         </div>
       )}
 
       {!loading && failed && (
         <div className="flex items-start gap-3">
-          <i className="fas fa-plug-circle-xmark text-sm text-stone-300 mt-0.5" aria-hidden />
+          <i className="fas fa-plug-circle-xmark text-sm text-ink-quiet mt-0.5" aria-hidden />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-stone-700">
+            <p className="text-sm font-semibold text-ink-quiet">
               {throttled ? "AI overview is busy" : "AI overview unavailable"}
             </p>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-ink-quiet mt-0.5">
               {throttled
                 ? "Too many requests in a short time. Wait a few minutes, then try again."
                 : "IRIS could not reach the answering service. Nothing is summarised here rather than guessed."}
@@ -147,7 +147,7 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
             <button
               type="button"
               onClick={() => void load(true)}
-              className="mt-2 text-xs font-semibold text-brand hover:underline"
+              className="mt-2 text-xs font-semibold text-accent hover:underline"
             >
               Try again
             </button>
@@ -163,12 +163,12 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
 
       {!loading && !failed && state === "unavailable" && response?.reason !== "no_consent" && (
         <div className="flex items-start gap-3">
-          <i className="fas fa-microchip text-sm text-stone-300 mt-0.5" aria-hidden />
+          <i className="fas fa-microchip text-sm text-ink-quiet mt-0.5" aria-hidden />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-stone-700">
+            <p className="text-sm font-semibold text-ink-quiet">
               AI summary unavailable
             </p>
-            <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
+            <p className="text-xs text-ink-quiet mt-0.5 leading-relaxed">
               The answering model could not be reached, so IRIS is not summarising this paper.
               Retrieval still works — see Related Institutional Works below, or put a question to
               Ask IRIS.
@@ -176,7 +176,7 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
             <button
               type="button"
               onClick={() => void load(true)}
-              className="mt-2 text-xs font-semibold text-brand hover:underline"
+              className="mt-2 text-xs font-semibold text-accent hover:underline"
             >
               Try again
             </button>
@@ -186,10 +186,10 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
 
       {!loading && !failed && state === "generating" && (
         <div role="status" className="flex items-start gap-3">
-          <SynthesisIcon className="w-4 h-4 text-brand" spinning />
+          <SynthesisIcon className="w-4 h-4 text-accent" spinning />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-stone-700">AI overview is being prepared</p>
-            <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
+            <p className="text-sm font-semibold text-ink-quiet">AI overview is being prepared</p>
+            <p className="text-xs text-ink-quiet mt-0.5 leading-relaxed">
               IRIS is reading the indexed paper. This panel will update when the overview is ready.
             </p>
           </div>
@@ -215,7 +215,7 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
           {overview.degraded && <DegradedNotice subject="summary" />}
 
           {overview.citations.length === 0 && (
-            <p className="mt-2 text-xs text-stone-500 italic">
+            <p className="mt-2 text-xs text-ink-quiet italic">
               Grounded in this record's indexed passages.
             </p>
           )}
@@ -223,7 +223,7 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
       )}
       </div>
       {state === "ready" && overview && (
-        <p className="border-t border-stone-200 px-5 py-2.5 text-small text-stone-600">
+        <p className="border-t border-divider/70 px-5 py-2.5 text-small text-ink-quiet">
           Written by AI from this paper&rsquo;s text. Check important details against the cited pages.
         </p>
       )}

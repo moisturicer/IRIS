@@ -27,8 +27,8 @@ export function NotesFab({ onOpen, buttonRef }: { onOpen: () => void; buttonRef?
       title="Your private notes on this paper"
       className={cn(
         "fixed z-30 bottom-24 right-6 reading-split:right-9 w-11 h-11 rounded-full flex items-center justify-center",
-        "bg-white border border-stone-300 text-brand shadow-card-md",
-        "hover:bg-stone-100 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200",
+        "bg-surface border border-field text-accent shadow-card-md",
+        "hover:bg-selected/60 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200",
         FOCUS_RING,
       )}
     >
@@ -52,8 +52,8 @@ export function AskIrisFab({ onOpen, buttonRef }: { onOpen: () => void; buttonRe
       title="Ask IRIS about this paper"
       className={cn(
         "fixed z-30 bottom-5 right-5 reading-split:right-8 w-14 h-14 rounded-full flex items-center justify-center",
-        "bg-brand text-white shadow-card-md",
-        "hover:bg-brand-light hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200",
+        "bg-action text-action-ink shadow-card-md",
+        "hover:bg-action-hover hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200",
         FOCUS_RING,
       )}
     >

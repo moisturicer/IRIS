@@ -68,22 +68,22 @@ export function EmbargoCard({ record, onChanged, today = manilaToday() }: Embarg
   return (
     <section
       aria-labelledby={headingId}
-      className="bg-white ring-1 ring-stone-200 rounded-card p-5 shadow-card space-y-3"
+      className="bg-surface ring-1 ring-divider rounded-card p-5 shadow-card space-y-3"
     >
       <RailHeading id={headingId}>Embargo</RailHeading>
 
       {state && (
         <div>
-          <p className="text-sm font-bold text-stone-900">{state.label}</p>
-          {state.detail && <p className="mt-1 text-xs text-stone-600">{state.detail}</p>}
+          <p className="text-sm font-bold text-ink">{state.label}</p>
+          {state.detail && <p className="mt-1 text-xs text-ink-quiet">{state.detail}</p>}
           {active && !can.has("release_embargo") && (
-            <p className="mt-1 text-xs text-stone-600">Only the paper&apos;s Adviser or RDCO can release it.</p>
+            <p className="mt-1 text-xs text-ink-quiet">Only the paper&apos;s Adviser or RDCO can release it.</p>
           )}
         </div>
       )}
 
       {notice && (
-        <p role="status" className="text-xs text-stone-700">
+        <p role="status" className="text-xs text-ink-quiet">
           {notice}
         </p>
       )}
@@ -260,10 +260,10 @@ function SetEmbargoDialog({ open, recordId, embargo, today, onCancel, onSaved }:
       }
     >
       <div className="space-y-3">
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-ink-quiet">
           The date is when to review the embargo. It doesn&apos;t end it: the Adviser or RDCO does.
         </p>
-        {mayHaveGone && <p className="text-sm font-semibold text-stone-800">{RECALL_WARNING}</p>}
+        {mayHaveGone && <p className="text-sm font-semibold text-ink">{RECALL_WARNING}</p>}
         <Input
           type="date"
           label="Review date"
@@ -273,7 +273,7 @@ function SetEmbargoDialog({ open, recordId, embargo, today, onCancel, onSaved }:
           aria-invalid={Boolean(error) || undefined}
         />
         {error && (
-          <p role="alert" className="text-small text-brand">
+          <p role="alert" className="text-small text-accent">
             {error}
           </p>
         )}

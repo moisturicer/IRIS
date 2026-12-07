@@ -75,15 +75,15 @@ export function PaperGovernance({ record, full = false, showStatus = false }: {
   const shown = full ? rows : rows.filter((row) => !row.quiet);
 
   return (
-    <section aria-labelledby={headingId} className="bg-white ring-1 ring-stone-200 rounded-card p-5 shadow-card">
+    <section aria-labelledby={headingId} className="bg-surface ring-1 ring-divider rounded-card p-5 shadow-card">
       <RailHeading id={headingId} className="mb-3">About this record</RailHeading>
       <dl className="space-y-2">
         {shown.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-3">
-            <dt className="text-xs text-stone-500 shrink-0">{row.label}</dt>
+            <dt className="text-xs text-ink-quiet shrink-0">{row.label}</dt>
             {/* `min-w-0` and anywhere-wrapping: a long Classification name wraps
                 inside the row rather than widening the page (IR-921). */}
-            <dd className="min-w-0 text-xs font-semibold text-stone-700 text-right [overflow-wrap:anywhere]">{row.value}</dd>
+            <dd className="min-w-0 text-xs font-semibold text-ink-quiet text-right [overflow-wrap:anywhere]">{row.value}</dd>
           </div>
         ))}
       </dl>

@@ -55,7 +55,7 @@ export function VersionPicker({
     // option, so without it a long "v2 · Revision after review · Nov 5, 2026
     // (current)" pushes the page sideways at 360px (IR-921, WCAG 1.4.10).
     <div className={cn("flex items-center gap-2 text-sm", compact ? "shrink-0" : "min-w-0")}>
-      <label htmlFor={id} className={cn("font-semibold text-stone-700", compact ? "sr-only" : "shrink-0")}>
+      <label htmlFor={id} className={cn("font-semibold text-ink-quiet", compact ? "sr-only" : "shrink-0")}>
         Version
       </label>
       <select
@@ -63,8 +63,8 @@ export function VersionPicker({
         value={viewing != null ? String(viewing) : currentValue}
         onChange={(e) => onChoose(e.target.value === currentValue ? null : Number(e.target.value))}
         className={cn(
-          "min-h-11 reading-split:min-h-9 rounded-control border border-field px-2 text-sm text-stone-800",
-          compact ? "w-32 bg-transparent" : "min-w-0 max-w-full bg-white",
+          "min-h-11 reading-split:min-h-9 rounded-control border border-field px-2 text-sm text-ink",
+          compact ? "w-32 bg-transparent" : "min-w-0 max-w-full bg-surface",
           FOCUS_RING,
         )}
       >
@@ -102,20 +102,20 @@ export function VersionBanner({
   onBack: () => void;
 }) {
   return (
-    <div className="rounded-card border border-stone-300 bg-surface px-4 py-3 flex items-start gap-3 flex-wrap">
-      <i className="fas fa-clock-rotate-left text-sm text-brand mt-0.5" aria-hidden />
+    <div className="rounded-card border border-field bg-surface px-4 py-3 flex items-start gap-3 flex-wrap">
+      <i className="fas fa-clock-rotate-left text-sm text-accent mt-0.5" aria-hidden />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="font-semibold text-stone-900">
+        <p className="font-semibold text-ink">
           You are viewing v{viewing} of {latest}
         </p>
-        <p className="text-stone-700 mt-0.5">
+        <p className="text-ink-quiet mt-0.5">
           Citation highlights and Ask IRIS use the current version.
         </p>
       </div>
       <button
         type="button"
         onClick={onBack}
-        className={cn("min-h-11 reading-split:min-h-9 text-sm font-semibold text-brand hover:underline", FOCUS_RING)}
+        className={cn("min-h-11 reading-split:min-h-9 text-sm font-semibold text-accent hover:underline", FOCUS_RING)}
       >
         Back to current
       </button>

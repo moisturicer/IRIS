@@ -57,7 +57,7 @@ export function ChangesTab({ recordId, versions, threads, onShowInPaper, onOpenT
     setPair({ from: side === "from" ? value : from, to: side === "to" ? value : to });
 
   return (
-    <div className="space-y-4 text-small text-stone-700">
+    <div className="space-y-4 text-small text-ink-quiet">
       <div className="flex flex-wrap items-end gap-3">
         {(["from", "to"] as const).map((side) => (
           <Select key={side} label={side === "from" ? "Compare" : "with"} size="sm"
@@ -70,8 +70,8 @@ export function ChangesTab({ recordId, versions, threads, onShowInPaper, onOpenT
           <legend className="sr-only">Show changes</legend>
           {(["inline", "side"] as const).map((name) => (
             <label key={name} className={cn("review-control inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3",
-              view === name ? "border-stone-900 text-stone-900" : "border-stone-300 text-stone-600",
-              "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand")}>
+              view === name ? "border-ink text-ink" : "border-field text-ink-quiet",
+              "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus")}>
               <input type="radio" name={`${ids}-view`} value={name} checked={view === name}
                 onChange={() => setView(name)} className="sr-only" />
               {name === "inline" ? "Inline" : "Side by side"}
@@ -174,8 +174,8 @@ function Comparison({ recordId, data, ids, view, threads, showUnchanged, onShowU
     return (
       <div className="space-y-4">
         <div role={data.state === "preparing" ? "status" : undefined}
-          className="rounded-control border border-stone-200 bg-white p-3">
-          <p className="text-stone-900">{data.message}</p>
+          className="rounded-control border border-divider/70 bg-surface p-3">
+          <p className="text-ink">{data.message}</p>
           {data.state === "unavailable" && (
             <button type="button" onClick={onRetry} className={cn(PILL_SECONDARY, FOCUS_RING, "mt-2")}>Try again</button>
           )}
@@ -207,15 +207,15 @@ function Comparison({ recordId, data, ids, view, threads, showUnchanged, onShowU
 
   return (
     <div className="space-y-4">
-      <p className="text-stone-900">
+      <p className="text-ink">
         <span className="font-semibold">v{from} → v{to}:</span> {counts ? countsLabel(counts) : "No changes"}
-        {extra && extra.length > 0 && <span className="text-stone-600"> · {extra.join(" · ")}</span>}
+        {extra && extra.length > 0 && <span className="text-ink-quiet"> · {extra.join(" · ")}</span>}
       </p>
 
       {(data.notices ?? []).map((n) => (
         <p key={`${n.code}-${n.side}`} role="note"
-          className="rounded-control border border-stone-300 bg-stone-100 p-3 text-stone-800">
-          <i className="fas fa-circle-info mr-2 text-stone-600" aria-hidden />{n.message}
+          className="rounded-control border border-field bg-disabled-surface p-3 text-ink">
+          <i className="fas fa-circle-info mr-2 text-ink-quiet" aria-hidden />{n.message}
         </p>
       ))}
 
@@ -230,9 +230,9 @@ function Comparison({ recordId, data, ids, view, threads, showUnchanged, onShowU
                 {changed.map(({ s, i }) => (
                   <li key={i}>
                     <button type="button" onClick={() => focusTarget(`${ids}-s${i}`)}
-                      className={cn("review-control flex w-full items-baseline justify-between gap-3 text-left hover:bg-stone-100", FOCUS_RING)}>
-                      <span className="min-w-0 break-words text-stone-900">{sectionTitle(s)}</span>
-                      <span className="shrink-0 text-2xs text-stone-600">
+                      className={cn("review-control flex w-full items-baseline justify-between gap-3 text-left hover:bg-selected/60", FOCUS_RING)}>
+                      <span className="min-w-0 break-words text-ink">{sectionTitle(s)}</span>
+                      <span className="shrink-0 text-2xs text-ink-quiet">
                         {s.changes.length ? countsLabel(s.counts) : sectionMarks(s, from, to).join(" · ")}
                         {viewed.isViewed(i) && " · Viewed"}
                       </span>
@@ -244,7 +244,7 @@ function Comparison({ recordId, data, ids, view, threads, showUnchanged, onShowU
           )}
           {unchangedCount > 0 && (
             <button type="button" aria-expanded={showUnchanged} onClick={onShowUnchanged}
-              className={cn("review-control text-stone-700 underline-offset-2 hover:underline", FOCUS_RING)}>
+              className={cn("review-control text-ink-quiet underline-offset-2 hover:underline", FOCUS_RING)}>
               {showUnchanged ? "Hide" : "Show"} {unchangedCount} unchanged section{unchangedCount === 1 ? "" : "s"}
             </button>
           )}
@@ -291,18 +291,18 @@ function Section({
   return (
     <section aria-labelledby={id} className="space-y-2">
       <div className="flex items-start justify-between gap-3">
-        <h3 id={id} tabIndex={-1} className={cn("font-display text-base font-semibold text-stone-900", FOCUS_RING)}>
+        <h3 id={id} tabIndex={-1} className={cn("font-display text-base font-semibold text-ink", FOCUS_RING)}>
           {title}
         </h3>
         {/* Private and decides nothing; it only folds the changes away (IR-877). */}
-        <label className="review-control inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-2xs text-stone-700">
+        <label className="review-control inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-2xs text-ink-quiet">
           <input type="checkbox" checked={viewed} onChange={onToggleViewed} disabled={viewedPending}
             aria-label={`Viewed: ${title}`}
-            className="accent-brand" />
+            className="accent-accent" />
           Viewed
         </label>
       </div>
-      {viewedError && <p role="alert" className="text-2xs text-brand">{viewedError}</p>}
+      {viewedError && <p role="alert" className="text-2xs text-accent">{viewedError}</p>}
       {marks.length > 0 && (
         <p className="flex flex-wrap gap-1.5">{marks.map((m) => <span key={m} className="review-tag">{m}</span>)}</p>
       )}
@@ -335,9 +335,9 @@ function PageList({ data, ids, view, placed, thread, nameOf, focusTarget, onShow
           {groups.map((g, i) => (
             <li key={i}>
               <button type="button" onClick={() => focusTarget(`${ids}-p${i}`)}
-                className={cn("review-control flex w-full items-baseline justify-between gap-3 text-left hover:bg-stone-100", FOCUS_RING)}>
-                <span className="text-stone-900">{g.page != null ? `Page ${g.page}` : "Page unknown"}</span>
-                <span className="text-2xs text-stone-600">{countsLabel(countChanges(g.changes))}</span>
+                className={cn("review-control flex w-full items-baseline justify-between gap-3 text-left hover:bg-selected/60", FOCUS_RING)}>
+                <span className="text-ink">{g.page != null ? `Page ${g.page}` : "Page unknown"}</span>
+                <span className="text-2xs text-ink-quiet">{countsLabel(countChanges(g.changes))}</span>
               </button>
             </li>
           ))}
@@ -346,7 +346,7 @@ function PageList({ data, ids, view, placed, thread, nameOf, focusTarget, onShow
       <Threads placed={placed} thread={thread} onOpenThread={onOpenThread} />
       {groups.map((g, i) => (
         <section key={i} aria-labelledby={`${ids}-p${i}`} className="space-y-2">
-          <h3 id={`${ids}-p${i}`} tabIndex={-1} className={cn("font-display text-base font-semibold text-stone-900", FOCUS_RING)}>
+          <h3 id={`${ids}-p${i}`} tabIndex={-1} className={cn("font-display text-base font-semibold text-ink", FOCUS_RING)}>
             {g.page != null ? `Page ${g.page}` : "Page unknown"}
           </h3>
           <ul className="space-y-2">
@@ -373,9 +373,9 @@ function Threads({ placed, thread, onOpenThread }: {
         return (
           <li key={p.thread}>
             <button type="button" onClick={() => onOpenThread(t)}
-              className={cn("review-tag gap-1 hover:border-brand/40 hover:text-brand", FOCUS_RING)}>
+              className={cn("review-tag gap-1 hover:border-action-line/40 hover:text-accent", FOCUS_RING)}>
               <i className="fas fa-thumbtack text-2xs" aria-hidden />
-              Thread {t.pin}{" "}<span className="text-stone-600">· {words}</span>
+              Thread {t.pin}{" "}<span className="text-ink-quiet">· {words}</span>
             </button>
           </li>
         );
@@ -388,7 +388,7 @@ function Documents({ documents, to }: { documents: DocumentComparison[]; to: num
   if (documents.length === 0) return null;
   return (
     <section aria-label="Documents" className="space-y-1">
-      <h3 className="font-display text-base font-semibold text-stone-900">Documents</h3>
+      <h3 className="font-display text-base font-semibold text-ink">Documents</h3>
       <dl className="review-kv">
         {documents.map((d) => (
           <Fragment key={d.slot}>

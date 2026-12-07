@@ -25,8 +25,8 @@ export function PersonChip({ id, name, role, hasProfile = false }: {
   // The person's place in the byline, not the viewer's account role.
   const isAuthor = role === "Author";
   const classes = cn(
-    "inline-flex min-h-11 reading-split:min-h-9 items-center gap-2 rounded-full bg-stone-100 py-0.5 pl-0.5 pr-3.5 text-small font-semibold text-stone-900",
-    linked && "hover:bg-stone-200 hover:text-brand",
+    "inline-flex min-h-11 reading-split:min-h-9 items-center gap-2 rounded-full bg-disabled-surface py-0.5 pl-0.5 pr-3.5 text-small font-semibold text-ink",
+    linked && "hover:bg-selected hover:text-accent",
     COLOUR_TRANSITION,
     linked && FOCUS_RING,
   );
@@ -35,7 +35,7 @@ export function PersonChip({ id, name, role, hasProfile = false }: {
       <span
         className={cn(
           "w-7 h-7 shrink-0 rounded-full text-2xs font-semibold flex items-center justify-center",
-          isAuthor ? "bg-brand text-white" : "bg-white text-stone-900 ring-1 ring-inset ring-stone-300",
+          isAuthor ? "bg-action text-action-ink" : "bg-surface text-ink ring-1 ring-inset ring-field",
         )}
         aria-hidden
       >
@@ -44,7 +44,7 @@ export function PersonChip({ id, name, role, hasProfile = false }: {
       <span className="break-words">
         {name}
         {!isAuthor && (
-          <span className="font-normal text-stone-600">
+          <span className="font-normal text-ink-quiet">
             <span aria-hidden> · </span>
             <span>Adviser</span>
           </span>

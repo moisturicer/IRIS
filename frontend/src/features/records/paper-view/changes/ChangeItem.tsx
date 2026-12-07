@@ -29,8 +29,8 @@ interface Props {
 // Removed and added text are told apart by a word, a strikethrough or an
 // underline, never by colour alone (12-accessibility.md); the palette is grey
 // and maroon only (IR-358).
-const DELETED = "line-through decoration-stone-500 text-stone-600 bg-stone-200 rounded-none px-0.5";
-const INSERTED = "underline decoration-brand decoration-2 underline-offset-2 text-stone-900 px-0.5";
+const DELETED = "line-through decoration-stone-500 text-ink-quiet bg-selected rounded-none px-0.5";
+const INSERTED = "underline decoration-brand decoration-2 underline-offset-2 text-ink px-0.5";
 
 function Deleted({ text }: { text: string }) {
   return <del className={DELETED}><span className="sr-only">Removed: </span>{text}</del>;
@@ -57,7 +57,7 @@ function Words({ change, show }: { change: VersionChange; show: "both" | "from" 
 
 function sideText(change: VersionChange, side: "from" | "to") {
   const part = change[side];
-  if (!part) return <p className="italic text-stone-500">Not in this Version.</p>;
+  if (!part) return <p className="italic text-ink-quiet">Not in this Version.</p>;
   if (change.kind === "changed" && change.words) return <Words change={change} show={side} />;
   if (change.kind === "removed") return <p className="leading-relaxed"><Deleted text={part.text} /></p>;
   if (change.kind === "added") return <p className="leading-relaxed"><Inserted text={part.text} /></p>;
@@ -81,7 +81,7 @@ export function ChangeItem({ change, from, to, view, sectionName, onShow }: Prop
     return (
       <button type="button"
         onClick={() => onShow({ version, page: part.page, regions: part.regions, tag: KIND_LABEL[change.kind], label })}
-        className={cn("review-control text-brand underline-offset-2 hover:underline", FOCUS_RING)}>
+        className={cn("review-control text-accent underline-offset-2 hover:underline", FOCUS_RING)}>
         Show in v{version}, p. {part.page}
       </button>
     );
@@ -93,10 +93,10 @@ export function ChangeItem({ change, from, to, view, sectionName, onShow }: Prop
     : null;
   return (
     <article aria-label={`${label}, page ${page ?? "unknown"}`}
-      className="rounded-control border border-stone-200 bg-white p-3 text-small text-stone-800">
+      className="rounded-control border border-divider/70 bg-surface p-3 text-small text-ink">
       <header className="mb-2 flex flex-wrap items-center gap-2">
         <span className={cn("review-tag font-semibold",
-          change.kind === "added" && "border-brand/40 text-brand",
+          change.kind === "added" && "border-action-line/40 text-accent",
           change.kind === "removed" && "line-through decoration-stone-500")}>
           {label}
         </span>
@@ -105,16 +105,16 @@ export function ChangeItem({ change, from, to, view, sectionName, onShow }: Prop
         )}
       </header>
       {change.certainty === "tentative" && (
-        <p className="mb-2 text-2xs text-stone-600">
+        <p className="mb-2 text-2xs text-ink-quiet">
           This may be text that wasn&apos;t read, not an edit. Check it against the PDF before relying on it.
         </p>
       )}
-      {moved && <p className="mb-2 text-2xs text-stone-600">{moved}</p>}
+      {moved && <p className="mb-2 text-2xs text-ink-quiet">{moved}</p>}
       {view === "side" && change.kind !== "moved" ? (
         <div className="grid grid-cols-2 gap-3">
           {(["from", "to"] as const).map((side) => (
             <div key={side} className="min-w-0">
-              <p className="mb-1 text-2xs font-semibold text-stone-600">v{side === "from" ? from : to}</p>
+              <p className="mb-1 text-2xs font-semibold text-ink-quiet">v{side === "from" ? from : to}</p>
               {sideText(change, side)}
             </div>
           ))}

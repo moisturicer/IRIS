@@ -46,7 +46,7 @@ export function UnlistedCard({ record, onChanged }: UnlistedCardProps) {
 
   const offer = record.publish_unlisted;
   const noticeLine = notice && (
-    <p role="status" className="text-xs text-stone-700">
+    <p role="status" className="text-xs text-ink-quiet">
       {notice}
     </p>
   );
@@ -54,7 +54,7 @@ export function UnlistedCard({ record, onChanged }: UnlistedCardProps) {
     // What happened outlives the offer: once published, the paper is no longer Unlisted.
     if (refusal) {
       return (
-        <p role="alert" className="text-xs text-brand">
+        <p role="alert" className="text-xs text-accent">
           {refusal}
         </p>
       );
@@ -66,16 +66,16 @@ export function UnlistedCard({ record, onChanged }: UnlistedCardProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="bg-white ring-1 ring-stone-200 rounded-card p-5 shadow-card space-y-3"
+      className="bg-surface ring-1 ring-divider rounded-card p-5 shadow-card space-y-3"
     >
       <RailHeading id={headingId}>Unlisted</RailHeading>
       {noticeLine}
-      <p className="text-xs text-stone-600">
+      <p className="text-xs text-ink-quiet">
         RDCO accepted this {kind} and kept it out of Discover and Ask IRIS. RDCO can publish it once its
         embargo is released.
       </p>
       {offer.blocked && (
-        <p id={reasonId} className="text-xs font-semibold text-stone-800">
+        <p id={reasonId} className="text-xs font-semibold text-ink">
           {offer.blocked}
         </p>
       )}
@@ -164,7 +164,7 @@ function PublishUnlistedDialog({ open, recordId, kind, onCancel, onPublished, on
       }
     >
       <div className="space-y-3">
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-ink-quiet">
           It moves from Unlisted to Discover, where any signed-in user can read it and Ask IRIS can cite it.
           Its review stays closed, and its owners and Adviser are told.
         </p>
@@ -182,12 +182,12 @@ function PublishUnlistedDialog({ open, recordId, kind, onCancel, onPublished, on
             aria-invalid={Boolean(error) || undefined}
             className={fieldClasses(false)}
           />
-          <p id={helpId} className="mt-1 text-small text-stone-600">
+          <p id={helpId} className="mt-1 text-small text-ink-quiet">
             The owners and the Adviser read it in their notice, as written.
           </p>
         </div>
         {error && (
-          <p role="alert" className="text-small text-brand">
+          <p role="alert" className="text-small text-accent">
             {error}
           </p>
         )}

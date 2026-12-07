@@ -19,7 +19,7 @@ function when(iso: string): string {
 }
 
 /** The pane's hover, shared with Ask IRIS's conversation list (IR-1306). */
-const ROW = "hover:bg-brand/[0.07] hover:text-brand-dark " + COLOUR_TRANSITION;
+const ROW = "hover:bg-action/[0.07] hover:text-accent " + COLOUR_TRANSITION;
 
 /**
  * The reader's own earlier chats about this paper (IR-584), as a sheet under
@@ -43,13 +43,13 @@ export function RecentChats({
   return (
     <section aria-label="Chats about this paper" className={cn("motion-safe:animate-fade-in-up", className)}>
       <div className="flex items-baseline justify-between px-1 pb-1.5">
-        <h3 className="text-label font-semibold text-stone-700">Chats about this paper</h3>
-        <span className="text-label tabular-nums text-stone-500">{chats.length}</span>
+        <h3 className="text-label font-semibold text-ink-quiet">Chats about this paper</h3>
+        <span className="text-label tabular-nums text-ink-quiet">{chats.length}</span>
       </div>
       {onNew && <button type="button" onClick={onNew}
-        className={cn("group flex min-h-11 reading-split:min-h-10 w-full items-center gap-2.5 rounded-control px-2.5 text-left text-small font-medium text-stone-700", ROW, FOCUS_RING)}>
-        <span aria-hidden className="inline-flex size-5 items-center justify-center rounded-full text-stone-600 ring-1 ring-stone-300
-          transition-colors duration-150 group-hover:bg-brand group-hover:text-white group-hover:ring-brand">
+        className={cn("group flex min-h-11 reading-split:min-h-10 w-full items-center gap-2.5 rounded-control px-2.5 text-left text-small font-medium text-ink-quiet", ROW, FOCUS_RING)}>
+        <span aria-hidden className="inline-flex size-5 items-center justify-center rounded-full text-ink-quiet ring-1 ring-field
+          transition-colors duration-150 group-hover:bg-action group-hover:text-action-ink group-hover:ring-focus">
           <i className="fas fa-plus text-3xs" />
         </span>
         New chat
@@ -64,13 +64,13 @@ export function RecentChats({
               aria-current={active ? "true" : undefined}
               className={cn(
                 "flex min-h-11 reading-split:min-h-10 w-full items-start gap-3 rounded-control px-2.5 py-2 text-left text-small",
-                active ? HERE : cn("text-stone-700", ROW),
+                active ? HERE : cn("text-ink-quiet", ROW),
                 FOCUS_RING,
               )}
             >
-              <i aria-hidden className={cn("far fa-comment mt-0.5 text-label", active ? "text-brand" : "text-stone-400")} />
+              <i aria-hidden className={cn("far fa-comment mt-0.5 text-label", active ? "text-accent" : "text-ink-quiet")} />
               <span className={cn("min-w-0 flex-1 break-words", active && "font-semibold")}>{recentChatLabel(c)}</span>
-              <span className="shrink-0 pt-px text-2xs tabular-nums text-stone-500">{when(c.updated_at)}</span>
+              <span className="shrink-0 pt-px text-2xs tabular-nums text-ink-quiet">{when(c.updated_at)}</span>
             </button>
           </li>;
         })}

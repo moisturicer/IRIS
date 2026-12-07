@@ -24,12 +24,12 @@ export function DiscoverOrderSelect({ value, onChange }: DiscoverOrderSelectProp
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
       {/* The word is the control's name; a phone has no room to draw it (IR-1190). */}
-      <label htmlFor={id} className="sr-only text-small font-medium text-stone-700 sm:not-sr-only">Sort</label>
+      <label htmlFor={id} className="sr-only text-small font-medium text-ink-quiet sm:not-sr-only">Sort</label>
       <select
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value as DiscoverOrder)}
-        className={cn("h-11 min-w-0 flex-1 rounded-control border border-field bg-white px-2 text-small font-medium text-stone-800 hover:border-stone-500 sm:flex-initial sm:px-3", COLOUR_TRANSITION, FOCUS_RING)}
+        className={cn("h-11 min-w-0 flex-1 rounded-control border border-field bg-surface px-2 text-small font-medium text-ink hover:border-field sm:flex-initial sm:px-3", COLOUR_TRANSITION, FOCUS_RING)}
       >
         {ORDER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>

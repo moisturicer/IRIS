@@ -64,7 +64,7 @@ export function RdcoPaperControls({ record, onChanged, onWithdrawn }: RdcoPaperC
   const shown = dialog != null && offers[dialog] ? dialog : null;
 
   const refusalLine = refusal && shown == null && (
-    <p role="alert" className="text-xs text-brand">
+    <p role="alert" className="text-xs text-accent">
       {refusal}
     </p>
   );
@@ -89,14 +89,14 @@ export function RdcoPaperControls({ record, onChanged, onWithdrawn }: RdcoPaperC
   return (
     <section
       aria-labelledby={headingId}
-      className="bg-white ring-1 ring-stone-200 rounded-card p-5 shadow-card space-y-3"
+      className="bg-surface ring-1 ring-divider rounded-card p-5 shadow-card space-y-3"
     >
       <RailHeading id={headingId}>RDCO controls</RailHeading>
-      <p className="text-xs text-stone-600">
+      <p className="text-xs text-ink-quiet">
         Change who is on this paper, or end its review. Each one tells the people it affects.
       </p>
       {notice && (
-        <p role="status" className="text-xs text-stone-700">
+        <p role="status" className="text-xs text-ink-quiet">
           {notice}
         </p>
       )}
@@ -192,7 +192,7 @@ function ActDialog({ title, verb, danger, busy, disabled, error, onSubmit, onCan
       <div className="space-y-3">
         {children}
         {error && (
-          <p role="alert" className="text-small text-brand">
+          <p role="alert" className="text-small text-accent">
             {error}
           </p>
         )}
@@ -206,10 +206,10 @@ function WhoIsTold({ children }: { children: ReactNode }) {
   const id = useId();
   return (
     <div>
-      <p id={id} className="text-sm font-semibold text-stone-800">
+      <p id={id} className="text-sm font-semibold text-ink">
         Who is told
       </p>
-      <ul aria-labelledby={id} className="mt-1 list-disc space-y-1 pl-5 text-sm text-stone-600">
+      <ul aria-labelledby={id} className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink-quiet">
         {children}
       </ul>
     </div>
@@ -291,7 +291,7 @@ function ReplaceAdviserDialog({ record, onCancel, onDone, onRefused }: ReplaceAd
       onSubmit={submit}
       onCancel={onCancel}
     >
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-ink-quiet">
         {current}&apos;s Adviser review ends and their open seat is withdrawn. The new Adviser takes over the
         same review, with everything filed so far, and starts it fresh.
       </p>
@@ -305,9 +305,9 @@ function ReplaceAdviserDialog({ record, onCancel, onDone, onRefused }: ReplaceAd
           New Adviser
         </label>
         {advisers == null ? (
-          <p className="text-small text-stone-600">Loading advisers…</p>
+          <p className="text-small text-ink-quiet">Loading advisers…</p>
         ) : listFailed ? (
-          <p role="alert" className="text-small text-brand">
+          <p role="alert" className="text-small text-accent">
             The list of advisers couldn&apos;t be loaded. Close this and try again.
           </p>
         ) : (
@@ -372,7 +372,7 @@ function AddOwnerDialog({ recordId, onCancel, onDone, onRefused }: AddOwnerDialo
 
   return (
     <ActDialog title="Add an owner to this paper?" verb="Add owner" busy={busy} error={error} onSubmit={submit} onCancel={onCancel}>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-ink-quiet">
         They must already have an active, verified IRIS account. They can then see and manage the paper as
         its other owners do. The Contact person stays the same, and the review carries on.
       </p>
@@ -436,10 +436,10 @@ function WithdrawDialog({ recordId, onCancel, onDone, onRefused }: WithdrawDialo
       onSubmit={submit}
       onCancel={onCancel}
     >
-      <p className="text-sm font-semibold text-stone-800">
+      <p className="text-sm font-semibold text-ink">
         The paper&apos;s review stops. It is deleted and can&apos;t be restored.
       </p>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-ink-quiet">
         Every open review, revision request and document request on it closes.
       </p>
       <WhoIsTold>
@@ -462,7 +462,7 @@ function WithdrawDialog({ recordId, onCancel, onDone, onRefused }: WithdrawDialo
           aria-invalid={Boolean(error) || undefined}
           className={fieldClasses(Boolean(error))}
         />
-        <p id={helpId} className="mt-1 text-small text-stone-600">
+        <p id={helpId} className="mt-1 text-small text-ink-quiet">
           The owners read it as written.
         </p>
       </div>

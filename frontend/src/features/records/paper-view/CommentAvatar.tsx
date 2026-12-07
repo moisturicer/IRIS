@@ -4,10 +4,10 @@ import { initials } from "./commentThreads";
 
 /** Quiet tones from the palette, so two people are told apart without a rainbow. */
 const TONES = [
-  "bg-brand text-white",
-  "bg-stone-200 text-stone-800",
-  "bg-stone-100 text-stone-700",
-  "bg-stone-300 text-stone-900",
+  "bg-action text-action-ink",
+  "bg-selected text-ink",
+  "bg-disabled-surface text-ink-quiet",
+  "bg-selected text-ink",
 ];
 
 function toneFor(name: string): string {
@@ -24,7 +24,7 @@ export function CommentAvatar({ name, size }: { name: string | null; size: "md" 
       className={cn(
         "flex shrink-0 select-none items-center justify-center rounded-full font-semibold",
         size === "md" ? "h-9 w-9 text-xs" : "h-7 w-7 text-3xs",
-        name ? toneFor(name) : "bg-stone-200 text-stone-600",
+        name ? toneFor(name) : "bg-selected text-ink-quiet",
       )}
     >
       {initials(name)}

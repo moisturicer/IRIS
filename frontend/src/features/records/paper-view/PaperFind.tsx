@@ -70,7 +70,7 @@ export const PaperFind = forwardRef<HTMLInputElement, PaperFindProps>(function P
       className="flex flex-wrap basis-full items-center gap-x-1 gap-y-0.5 pt-1"
     >
       <div className="relative flex-1 min-w-0">
-        <SearchGlyph className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-stone-400" />
+        <SearchGlyph className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-ink-quiet" />
         <input
           ref={inputRef}
           type="search"
@@ -81,7 +81,7 @@ export const PaperFind = forwardRef<HTMLInputElement, PaperFindProps>(function P
           placeholder="Find in this paper"
           autoComplete="off"
           spellCheck={false}
-          className="w-full min-h-11 reading-split:min-h-9 rounded-control border border-field bg-white pl-7 pr-2 text-sm text-stone-800 placeholder:text-stone-600 focus:border-brand/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 [&::-webkit-search-cancel-button]:hidden"
+          className="w-full min-h-11 reading-split:min-h-9 rounded-control border border-field bg-surface pl-7 pr-2 text-sm text-ink placeholder:text-ink-quiet focus:border-focus/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       {/* "This paper has no searchable text" takes a line of its own under
@@ -91,8 +91,8 @@ export const PaperFind = forwardRef<HTMLInputElement, PaperFindProps>(function P
         role="status"
         className={
           noText
-            ? "order-last basis-full pb-0.5 pl-1 text-2xs font-semibold text-stone-500"
-            : "shrink-0 min-w-[3.5rem] text-right text-2xs font-semibold text-stone-500 tabular-nums"
+            ? "order-last basis-full pb-0.5 pl-1 text-2xs font-semibold text-ink-quiet"
+            : "shrink-0 min-w-[3.5rem] text-right text-2xs font-semibold text-ink-quiet tabular-nums"
         }
       >
         {statusText(status)}

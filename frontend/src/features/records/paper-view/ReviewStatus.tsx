@@ -38,7 +38,7 @@ export function ReviewStatus({ data }: { data: RecordTracker }) {
   return (
     <section aria-labelledby={headingId} className="space-y-3">
       <RailHeading id={headingId}>Where it stands</RailHeading>
-      <p className="text-small font-semibold text-stone-900">{turnLine(data)}</p>
+      <p className="text-small font-semibold text-ink">{turnLine(data)}</p>
       {asked.length > 0 && (
         <ul aria-label="Where each party stands" className="space-y-3">
           {asked.map((row) => (
@@ -94,19 +94,19 @@ function PartyStatus({ row }: { row: TrackerPartyRow }) {
   ) as string[];
 
   return (
-    <li className="text-2xs text-stone-600">
-      <span className="text-small font-bold text-stone-900">{row.label}</span>
+    <li className="text-2xs text-ink-quiet">
+      <span className="text-small font-bold text-ink">{row.label}</span>
       <p className="mt-0.5">
         {facts.join(" · ")}
         {due && (
-          <span className={cn(row.is_overdue && "font-semibold text-brand")}>
+          <span className={cn(row.is_overdue && "font-semibold text-accent")}>
             {" · "}
             {due}
           </span>
         )}
       </p>
       {row.carryover && row.carryover_label && (
-        <p className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-control border border-stone-300 bg-stone-100 font-bold text-stone-900">
+        <p className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-control border border-field bg-disabled-surface font-bold text-ink">
           <i className={cn("fas text-2xs", CARRYOVER_ICON[row.carryover])} aria-hidden />
           {row.carryover_label}
         </p>
@@ -117,7 +117,7 @@ function PartyStatus({ row }: { row: TrackerPartyRow }) {
             <li key={i}>
               {seat.reviewer_name ?? "A reviewer"} — {seat.state_label.toLowerCase()}
               {seat.verdict_label && (
-                <span className="font-semibold text-stone-900"> · {seat.verdict_label}</span>
+                <span className="font-semibold text-ink"> · {seat.verdict_label}</span>
               )}
             </li>
           ))}

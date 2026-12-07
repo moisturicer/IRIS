@@ -31,22 +31,22 @@ const STATE_META: Record<TrackerPartyState, { glyph: string; tone: string; muted
   // Green done, amber in progress, as on the clearance strip (IR-1290).
   completed:     { glyph: "✓", tone: "text-cleared",     muted: false },
   active:        { glyph: "●", tone: "text-review",      muted: false },
-  withdrawn:     { glyph: "–", tone: "text-stone-500",   muted: true },
-  awaiting:      { glyph: "○", tone: "text-stone-500",   muted: true },
-  not_requested: { glyph: "○", tone: "text-stone-500",   muted: true },
+  withdrawn:     { glyph: "–", tone: "text-ink-quiet",   muted: true },
+  awaiting:      { glyph: "○", tone: "text-ink-quiet",   muted: true },
+  not_requested: { glyph: "○", tone: "text-ink-quiet",   muted: true },
   // RDCO on a record no office has held: nothing waits on it (IR-269).
-  not_required:  { glyph: "—", tone: "text-stone-500",   muted: true },
+  not_required:  { glyph: "—", tone: "text-ink-quiet",   muted: true },
 };
 
 /** Outcome colour. Exhaustive, so an unstyled outcome fails `tsc`. */
 const OUTCOME_TONE: Record<TrackerOutcome, string> = {
-  pending: "text-stone-700",
+  pending: "text-ink-quiet",
   cleared: "text-cleared",
   approved: "text-cleared",
-  declined: "text-brand",
-  not_cleared: "text-brand",
-  negative_finding: "text-brand",
-  rejected: "text-brand",
+  declined: "text-accent",
+  not_cleared: "text-accent",
+  negative_finding: "text-accent",
+  rejected: "text-accent",
 };
 
 const HEADING_ID = "review-routing-tracker-heading";
@@ -105,19 +105,19 @@ export function ReviewRoutingTracker({ recordId, status, onOpenHistory }: Review
   return (
     <section
       aria-labelledby={HEADING_ID}
-      className="bg-white ring-1 ring-stone-200 rounded-card p-5 shadow-card"
+      className="bg-surface ring-1 ring-divider rounded-card p-5 shadow-card"
     >
       <RailHeading id={HEADING_ID} className="mb-3">Review &amp; Routing</RailHeading>
       {/* Where the record stands, once on the page (IR-525, moved here by IR-1264). */}
       {status && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          <span className="text-xs text-stone-500">Status</span>
+          <span className="text-xs text-ink-quiet">Status</span>
           {status}
         </div>
       )}
 
       {failed ? (
-        <div role="alert" className="space-y-2 text-xs text-stone-600">
+        <div role="alert" className="space-y-2 text-xs text-ink-quiet">
           <p>
             {failed === "interrupted"
               ? "The review tracker took too long to load."
@@ -126,7 +126,7 @@ export function ReviewRoutingTracker({ recordId, status, onOpenHistory }: Review
           <button
             type="button"
             onClick={() => setAttempt((n) => n + 1)}
-            className={cn("font-semibold text-brand hover:underline min-h-11", FOCUS_RING)}
+            className={cn("font-semibold text-accent hover:underline min-h-11", FOCUS_RING)}
           >
             {failed === "interrupted" ? "Retry" : "Try again"}
           </button>
@@ -136,7 +136,7 @@ export function ReviewRoutingTracker({ recordId, status, onOpenHistory }: Review
           <span className="sr-only">Loading the review tracker…</span>
           <div aria-hidden className="space-y-2">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-4 rounded-control bg-stone-100 animate-pulse" />
+              <div key={i} className="h-4 rounded-control bg-disabled-surface animate-pulse" />
             ))}
           </div>
         </div>
@@ -160,7 +160,7 @@ function TrackerBody({ data, onOpenHistory }: { data: RecordTracker; onOpenHisto
   return (
     <div className="space-y-3">
       {parties.length === 0 ? (
-        <p className="text-small text-stone-600">No routing recorded yet.</p>
+        <p className="text-small text-ink-quiet">No routing recorded yet.</p>
       ) : (
       <table className="w-full text-left border-collapse">
         <caption className="sr-only">Parties</caption>
@@ -183,7 +183,7 @@ function TrackerBody({ data, onOpenHistory }: { data: RecordTracker; onOpenHisto
           type="button"
           onClick={onOpenHistory}
           className={cn(
-            "inline-flex min-h-11 reading-split:min-h-9 items-center gap-1.5 rounded-control text-xs font-semibold text-brand underline decoration-stone-300 underline-offset-[3px] hover:decoration-brand",
+            "inline-flex min-h-11 reading-split:min-h-9 items-center gap-1.5 rounded-control text-xs font-semibold text-accent underline decoration-stone-300 underline-offset-[3px] hover:decoration-brand",
             FOCUS_RING,
           )}
         >
@@ -199,13 +199,13 @@ function TrackerBody({ data, onOpenHistory }: { data: RecordTracker; onOpenHisto
  * §9.1's ◐: the party asked the owner for a document and is waiting on it
  * (ADR-022). Overrides the state's glyph, not its words.
  */
-const AWAITING_DOCUMENT_META = { glyph: "◐", tone: "text-brand", muted: false };
+const AWAITING_DOCUMENT_META = { glyph: "◐", tone: "text-accent", muted: false };
 
 /**
  * ui-ux/16's ◌: an active office whose pool nobody has claimed yet (ADR-032
  * §4). Overrides the glyph only.
  */
-const IN_POOL_META = { glyph: "◌", tone: "text-stone-700", muted: false };
+const IN_POOL_META = { glyph: "◌", tone: "text-ink-quiet", muted: false };
 
 function PartyRow({ row }: { row: TrackerPartyRow }) {
   const meta = row.awaiting_document
@@ -222,7 +222,7 @@ function PartyRow({ row }: { row: TrackerPartyRow }) {
       : null;
 
   return (
-    <tr className="border-t border-stone-100 first:border-t-0 align-top">
+    <tr className="border-t border-divider/50 first:border-t-0 align-top">
       <th scope="row" className="py-1.5 pr-2 font-normal">
         <span className="flex items-center gap-2">
           <span aria-hidden className={cn("w-3 text-center text-xs leading-none", meta.tone)}>
@@ -231,7 +231,7 @@ function PartyRow({ row }: { row: TrackerPartyRow }) {
           <span
             className={cn(
               "text-sm",
-              meta.muted ? "text-stone-500" : "font-bold text-stone-900",
+              meta.muted ? "text-ink-quiet" : "font-bold text-ink",
             )}
           >
             {row.label}
@@ -246,15 +246,15 @@ function PartyRow({ row }: { row: TrackerPartyRow }) {
               · {row.outcome_label}
             </span>
           )}
-          {row.in_pool && <span className="font-semibold text-stone-700">· Unassigned</span>}
+          {row.in_pool && <span className="font-semibold text-ink-quiet">· Unassigned</span>}
           {row.changes_requested && (
-            <span className="font-semibold text-brand">· Changes requested</span>
+            <span className="font-semibold text-accent">· Changes requested</span>
           )}
           {row.awaiting_document && (
-            <span className="font-semibold text-brand">· Awaiting document</span>
+            <span className="font-semibold text-accent">· Awaiting document</span>
           )}
           {row.withdrawn_by_decision && (
-            <span className="text-stone-600">· {row.withdrawn_by_decision}</span>
+            <span className="text-ink-quiet">· {row.withdrawn_by_decision}</span>
           )}
           {row.preserved && (
             <span

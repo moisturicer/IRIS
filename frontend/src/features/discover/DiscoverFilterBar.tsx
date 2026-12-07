@@ -209,7 +209,7 @@ export function DiscoverFilterBar({
             "relative inline-flex h-11 min-w-11 px-3 items-center justify-center gap-2 rounded-control border text-small font-medium",
             COLOUR_TRANSITION,
             FOCUS_RING,
-            count > 0 ? SELECTED : "bg-white border-stone-300 text-stone-700",
+            count > 0 ? SELECTED : "bg-surface border-field text-ink-quiet",
           )}
         >
           <i className="fas fa-sliders text-label" aria-hidden />
@@ -220,7 +220,7 @@ export function DiscoverFilterBar({
               without it (IR-934, WCAG 2.5.3). */}
           {" "}
           {count > 0 && (
-            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-label font-semibold flex items-center justify-center">
+            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-action text-action-ink text-label font-semibold flex items-center justify-center">
               {count}
               <span className="sr-only"> active</span>
             </span>
@@ -228,22 +228,22 @@ export function DiscoverFilterBar({
         </button>
 
       {open && <div id={panelId} ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Filters"
-        className="fixed inset-x-4 bottom-4 z-50 flex max-h-[min(80dvh,40rem)] flex-col overflow-x-hidden rounded-card border border-stone-200 bg-white shadow-card-md focus:outline-none sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[24rem]">
-        <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
-          <h2 className="text-small font-semibold text-stone-900">Filters</h2>
+        className="fixed inset-x-4 bottom-4 z-50 flex max-h-[min(80dvh,40rem)] flex-col overflow-x-hidden rounded-card border border-divider/70 bg-surface shadow-card-md focus:outline-none sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[24rem]">
+        <div className="flex items-center justify-between border-b border-divider/50 px-4 py-3">
+          <h2 className="text-small font-semibold text-ink">Filters</h2>
           <button type="button" onClick={close} aria-label="Close filters"
-            className={cn("flex h-9 w-9 items-center justify-center rounded-control text-stone-600 hover:bg-stone-100", FOCUS_RING)}>
+            className={cn("flex h-9 w-9 items-center justify-center rounded-control text-ink-quiet hover:bg-selected/60", FOCUS_RING)}>
             <i className="fas fa-xmark text-small" aria-hidden />
           </button>
         </div>
         <div className="flex min-w-0 flex-col gap-5 overflow-y-auto px-4 py-4">
           <section aria-labelledby={filtersHeadingId} className="flex min-w-0 flex-col gap-3">
-            <h3 id={filtersHeadingId} className="text-small font-semibold text-stone-900">Filter the list</h3>
+            <h3 id={filtersHeadingId} className="text-small font-semibold text-ink">Filter the list</h3>
             {controls()}
           </section>
-          {areas && <div className="border-t border-stone-100 pt-4">{areas(close)}</div>}
+          {areas && <div className="border-t border-divider/50 pt-4">{areas(close)}</div>}
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-stone-100 px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-t border-divider/50 px-4 py-3">
             <button
               type="button"
               onClick={() => onChange(EMPTY_FILTERS)}

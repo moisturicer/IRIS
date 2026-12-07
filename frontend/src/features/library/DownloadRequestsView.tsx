@@ -20,18 +20,18 @@ const DATE = "d MMM yyyy";
 function stateLabel(request: ReaderDownloadRequest): { text: string; tone: string } {
   switch (request.state) {
     case "pending":
-      return { text: "Pending", tone: "border-stone-300 bg-white text-stone-700" };
+      return { text: "Pending", tone: "border-field bg-surface text-ink-quiet" };
     case "granted":
       return {
         text: request.grant_expires_at ? `Granted until ${formatDate(request.grant_expires_at, DATE)}` : "Granted",
-        tone: "border-stone-300 bg-surface text-brand",
+        tone: "border-field bg-surface text-accent",
       };
     case "declined":
-      return { text: "Declined", tone: "border-stone-300 bg-stone-100 text-stone-900" };
+      return { text: "Declined", tone: "border-field bg-disabled-surface text-ink" };
     case "revoked":
-      return { text: "Revoked", tone: "border-stone-300 bg-stone-100 text-stone-900" };
+      return { text: "Revoked", tone: "border-field bg-disabled-surface text-ink" };
     case "expired":
-      return { text: "Expired", tone: "border-stone-200 bg-stone-50 text-stone-600" };
+      return { text: "Expired", tone: "border-divider/70 bg-canvas text-ink-quiet" };
   }
 }
 
@@ -40,7 +40,7 @@ function stateLabel(request: ReaderDownloadRequest): { text: string; tone: strin
 // added after them, so these buttons rendered at 20px a side whatever was asked.
 const ACTION = cn(
   "inline-flex items-center justify-center gap-1.5 min-h-9 px-4 rounded-full text-small font-semibold",
-  "bg-transparent text-stone-700 ring-1 ring-stone-300 hover:bg-stone-100 hover:text-stone-900",
+  "bg-transparent text-ink-quiet ring-1 ring-field hover:bg-selected/60 hover:text-ink",
   "transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed",
   FOCUS_RING,
 );
@@ -61,14 +61,14 @@ function RequestRow({ request, onCancel, onDownload, onRequestAgain, busy }: Row
       <div className="min-w-0 space-y-1">
         <Link
           to={`/records/${request.record}`}
-          className={cn("font-display text-body font-semibold text-stone-900 hover:text-brand", FOCUS_RING)}
+          className={cn("font-display text-body font-semibold text-ink hover:text-accent", FOCUS_RING)}
         >
           {request.record_title}
         </Link>
-        <p className="text-label text-stone-500">Asked {formatDate(request.created_at, DATE)}</p>
-        {request.note && <p className="text-small text-stone-700">{request.note}</p>}
+        <p className="text-label text-ink-quiet">Asked {formatDate(request.created_at, DATE)}</p>
+        {request.note && <p className="text-small text-ink-quiet">{request.note}</p>}
         {endedByRdco && (
-          <p className="text-small text-stone-600">
+          <p className="text-small text-ink-quiet">
             RDCO's note: {request.rdco_note.trim() || "No note recorded"}
           </p>
         )}
@@ -136,7 +136,7 @@ export function DownloadRequestsView() {
     return (
       <LoadingRegion label="Loading your download requests…" onRetry={reload} className="space-y-3">
         {[0, 1].map((i) => (
-          <div key={i} className="h-24 rounded-card border border-stone-200 bg-white motion-safe:animate-pulse" />
+          <div key={i} className="h-24 rounded-card border border-divider/70 bg-surface motion-safe:animate-pulse" />
         ))}
       </LoadingRegion>
     );
@@ -169,10 +169,10 @@ export function DownloadRequestsView() {
 
   return (
     <div>
-      <p className="mb-3 text-small text-stone-600">
+      <p className="mb-3 text-small text-ink-quiet">
         Every copy you download carries your name. RDCO decides each request.
       </p>
-      <ul className="divide-y divide-stone-100 overflow-hidden rounded-card border border-stone-200 bg-white">
+      <ul className="divide-y divide-divider/50 overflow-hidden rounded-card border border-divider/70 bg-surface">
         {requests.map((request) => (
           <RequestRow
             key={request.id}

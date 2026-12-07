@@ -80,7 +80,7 @@ export function RelatedWorks({ recordId }: { recordId: number }) {
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="h-28 rounded-card ring-1 ring-stone-200 bg-white animate-pulse motion-reduce:animate-none"
+              className="h-28 rounded-card ring-1 ring-divider bg-surface animate-pulse motion-reduce:animate-none"
             />
           ))}
         </div>
@@ -93,7 +93,7 @@ export function RelatedWorks({ recordId }: { recordId: number }) {
       <section>
         <SectionHeading>Related works</SectionHeading>
         <div role="alert" className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-stone-600">Related works could not be loaded right now.</p>
+          <p className="text-sm text-ink-quiet">Related works could not be loaded right now.</p>
           <Button type="button" variant="outline" size="sm" onClick={() => setAttempt((n) => n + 1)}>
             Try again
           </Button>
@@ -108,7 +108,7 @@ export function RelatedWorks({ recordId }: { recordId: number }) {
         <SectionHeading>Related works</SectionHeading>
         {/* Static copy, not a live update: no `status` role, which the page
             already uses for its own announcements. */}
-        <p className="text-sm text-stone-500">{REASON_COPY[state.kind]}</p>
+        <p className="text-sm text-ink-quiet">{REASON_COPY[state.kind]}</p>
       </section>
     );
   }
@@ -117,7 +117,7 @@ export function RelatedWorks({ recordId }: { recordId: number }) {
     <section>
       <div className="flex items-baseline justify-between gap-3">
         <SectionHeading>Related works</SectionHeading>
-        <Link to="/" className="text-sm font-semibold text-brand hover:underline">
+        <Link to="/" className="text-sm font-semibold text-accent hover:underline">
           Explore all papers →
         </Link>
       </div>
@@ -126,15 +126,15 @@ export function RelatedWorks({ recordId }: { recordId: number }) {
           <Link
             key={item.id}
             to={`/records/${item.id}`}
-            className="group bg-white ring-1 ring-stone-200 rounded-card p-4 hover:ring-stone-300 hover:shadow-card-md transition-all duration-200"
+            className="group bg-surface ring-1 ring-divider rounded-card p-4 hover:ring-field hover:shadow-card-md transition-all duration-200"
           >
-            <p className="text-2xs font-semibold text-stone-500 mb-2">
+            <p className="text-2xs font-semibold text-ink-quiet mb-2">
               Record #{item.id}
             </p>
-            <p className="font-display text-lg font-semibold text-stone-900 leading-snug break-words group-hover:text-brand transition-colors duration-200">
+            <p className="font-display text-lg font-semibold text-ink leading-snug break-words group-hover:text-accent transition-colors duration-200">
               {item.title}
             </p>
-            <p className="text-2xs text-stone-500 mt-2">
+            <p className="text-2xs text-ink-quiet mt-2">
               {item.year ?? "—"}
               {item.classification ? ` · ${item.classification}` : ""}
             </p>

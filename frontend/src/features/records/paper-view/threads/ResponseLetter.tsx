@@ -19,8 +19,8 @@ export function LetterEntries({ entries }: { entries: ResponseLetterEntry[] }) {
   return (
     <ol className="space-y-2">
       {entries.map((e) => (
-        <li key={e.thread} className="rounded-control border border-stone-200 bg-white px-2.5 py-2 text-small text-stone-800 space-y-0.5">
-          <p className="text-2xs text-stone-600">
+        <li key={e.thread} className="rounded-control border border-divider/70 bg-surface px-2.5 py-2 text-small text-ink space-y-0.5">
+          <p className="text-2xs text-ink-quiet">
             {e.party_label}
             {e.severity ? ` · ${SEVERITY_WORDS[e.severity]}` : ""}
             {e.page != null && e.version != null ? ` · p.${e.page}, v${e.version}` : ""}
@@ -28,7 +28,7 @@ export function LetterEntries({ entries }: { entries: ResponseLetterEntry[] }) {
             {e.document ? ` · ${e.document}` : ""}
           </p>
           <p className="text-justified whitespace-pre-wrap break-words">{e.comment}</p>
-          <p className={cn("text-justified whitespace-pre-wrap", e.answer ? "font-semibold" : "italic text-stone-600")}>{answerWords(e)}</p>
+          <p className={cn("text-justified whitespace-pre-wrap", e.answer ? "font-semibold" : "italic text-ink-quiet")}>{answerWords(e)}</p>
         </li>
       ))}
     </ol>
@@ -43,9 +43,9 @@ export function LetterEntries({ entries }: { entries: ResponseLetterEntry[] }) {
 export function ResponseLetterPanel({ letter }: { letter: ResponseLetter }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="rounded-card border border-stone-300 bg-stone-50 p-3 space-y-2">
-      <h4 id={headingId} className="text-small font-semibold text-stone-900">
-        Response to reviewers<span className="sr-only">,</span> <span className="font-normal text-stone-600">v{letter.version}</span>
+    <section aria-labelledby={headingId} className="rounded-card border border-field bg-canvas p-3 space-y-2">
+      <h4 id={headingId} className="text-small font-semibold text-ink">
+        Response to reviewers<span className="sr-only">,</span> <span className="font-normal text-ink-quiet">v{letter.version}</span>
       </h4>
       <LetterEntries entries={letter.entries} />
     </section>

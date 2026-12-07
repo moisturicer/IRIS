@@ -48,7 +48,7 @@ export function SavedCallsSection() {
   if (load === "idle" || load === "loading") {
     return (
       <LoadingRegion label="Loading your saved calls…">
-        <div className="bg-white rounded-card border border-stone-200 p-card space-y-2.5">
+        <div className="bg-surface rounded-card border border-divider/70 p-card space-y-2.5">
           <SkeletonBlock className="h-3 w-28" />
           <SkeletonBlock tone="strong" className="h-5 w-3/4" />
         </div>
@@ -94,7 +94,7 @@ export function SavedCallsSection() {
           message="Search looks at call titles and places."
         />
       ) : (
-        <ol aria-label="Saved calls" className="bg-white rounded-card border border-stone-200 divide-y divide-stone-200">
+        <ol aria-label="Saved calls" className="bg-surface rounded-card border border-divider/70 divide-y divide-divider/70">
           {shown.map((item) => (
             <li key={item.callId}>
               <SavedCallRow item={item} onRemove={(title) => void unsave({ id: item.callId, title })} />
@@ -114,8 +114,8 @@ function SavedCallRow({ item, onRemove }: { item: SavedCall; onRemove: (title: s
     return (
       <article aria-labelledby={titleId} className="p-card-compact md:p-card flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 id={titleId} className="font-display font-semibold text-title text-stone-600">Unavailable call</h3>
-          <p className="text-small text-stone-600">This call is no longer on Calls & Conferences.</p>
+          <h3 id={titleId} className="font-display font-semibold text-title text-ink-quiet">Unavailable call</h3>
+          <p className="text-small text-ink-quiet">This call is no longer on Calls & Conferences.</p>
         </div>
         <Button type="button" variant="ghost" size="sm" onClick={() => onRemove("this call")} aria-label="Remove unavailable call">
           <i className="fas fa-bookmark" aria-hidden="true" /> Remove
@@ -131,14 +131,14 @@ function SavedCallRow({ item, onRemove }: { item: SavedCall; onRemove: (title: s
       <div className="min-w-0">
         <CallDetails call={call} titleId={titleId} />
       </div>
-      <p className="text-small text-stone-600">Paper deadline {formatDueDate(call.due_date)}</p>
+      <p className="text-small text-ink-quiet">Paper deadline {formatDueDate(call.due_date)}</p>
       <div className="flex flex-wrap items-center gap-2">
         {call.external_url && (
           <a
             href={call.external_url}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn("inline-flex items-center gap-1.5 text-small font-semibold text-brand underline underline-offset-2", FOCUS_RING, COLOUR_TRANSITION)}
+            className={cn("inline-flex items-center gap-1.5 text-small font-semibold text-accent underline underline-offset-2", FOCUS_RING, COLOUR_TRANSITION)}
           >
             View call
             <i className="fas fa-arrow-up-right-from-square text-3xs" aria-hidden="true" />

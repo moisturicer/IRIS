@@ -30,7 +30,7 @@ const PEOPLE_FILTER_WIDTHS = {
   department: "sm:w-64",
   role:       "sm:w-36",
 } as const;
-const FILTER_BOX = "h-11 w-full rounded-control border border-field bg-white px-3 text-body";
+const FILTER_BOX = "h-11 w-full rounded-control border border-field bg-surface px-3 text-body";
 const PEOPLE_PAGE_SIZE = 20;
 
 function hasNamedOptions(value: unknown): value is { results: { id: number; name: string }[] } {
@@ -76,14 +76,14 @@ function PersonResult({ person }: { person: PeopleSearchResult }) {
   const paperLabel = `${person.published_paper_count} published paper${person.published_paper_count === 1 ? "" : "s"}`;
 
   return (
-    <article className="flex min-w-0 items-center gap-3 rounded-card border border-stone-200 bg-white p-3 sm:p-4">
+    <article className="flex min-w-0 items-center gap-3 rounded-card border border-divider/70 bg-surface p-3 sm:p-4">
       <PersonAvatar photoUrl={person.photo_url} initials={initialsOf(person)} alt={name} size="sm" />
       <div className="min-w-0 flex-1">
-        <Link to={personPath(person.id)} className={cn("font-semibold text-stone-900 underline-offset-2 hover:text-brand hover:underline", FOCUS_RING)}>
+        <Link to={personPath(person.id)} className={cn("font-semibold text-ink underline-offset-2 hover:text-accent hover:underline", FOCUS_RING)}>
           {name}
         </Link>
-        {affiliation && <p className="mt-0.5 break-words text-small text-stone-600">{affiliation}</p>}
-        <p className="mt-0.5 text-small text-stone-600">{person.role_label} · {paperLabel}</p>
+        {affiliation && <p className="mt-0.5 break-words text-small text-ink-quiet">{affiliation}</p>}
+        <p className="mt-0.5 text-small text-ink-quiet">{person.role_label} · {paperLabel}</p>
       </div>
     </article>
   );
@@ -183,21 +183,21 @@ export function DiscoverPeopleResults({ query }: DiscoverPeopleResultsProps) {
   return (
     <section aria-labelledby="discover-people-heading" className="mt-5">
       <div className="mb-4 flex flex-wrap gap-3">
-        <label className={cn("grid w-full gap-1 text-small font-medium text-stone-700", PEOPLE_FILTER_WIDTHS.college)}>
+        <label className={cn("grid w-full gap-1 text-small font-medium text-ink-quiet", PEOPLE_FILTER_WIDTHS.college)}>
           College
           <select value={college} onChange={(event) => { setCollege(event.target.value); setDepartment(""); }} title={nameOf(colleges, college, "All colleges")} className={FILTER_BOX}>
             <option value="">All colleges</option>
             {colleges.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
           </select>
         </label>
-        <label className={cn("grid w-full gap-1 text-small font-medium text-stone-700", PEOPLE_FILTER_WIDTHS.department)}>
+        <label className={cn("grid w-full gap-1 text-small font-medium text-ink-quiet", PEOPLE_FILTER_WIDTHS.department)}>
           Department
-          <select value={department} onChange={(event) => setDepartment(event.target.value)} disabled={!college} title={nameOf(departments, department, "All departments")} className={cn(FILTER_BOX, "disabled:bg-stone-100")}>
+          <select value={department} onChange={(event) => setDepartment(event.target.value)} disabled={!college} title={nameOf(departments, department, "All departments")} className={cn(FILTER_BOX, "disabled:bg-disabled-surface")}>
             <option value="">All departments</option>
             {departments.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
           </select>
         </label>
-        <label className={cn("grid w-full gap-1 text-small font-medium text-stone-700", PEOPLE_FILTER_WIDTHS.role)}>
+        <label className={cn("grid w-full gap-1 text-small font-medium text-ink-quiet", PEOPLE_FILTER_WIDTHS.role)}>
           Role
           <select value={role} onChange={(event) => setRole(event.target.value)} className={FILTER_BOX}>
             <option value="">All roles</option>
@@ -205,17 +205,17 @@ export function DiscoverPeopleResults({ query }: DiscoverPeopleResultsProps) {
           </select>
         </label>
       </div>
-      {(collegeFailure || (college && departmentFailure)) && <p role="alert" className="mb-3 text-small text-stone-700">Some people filters couldn’t be loaded.</p>}
+      {(collegeFailure || (college && departmentFailure)) && <p role="alert" className="mb-3 text-small text-ink-quiet">Some people filters couldn’t be loaded.</p>}
       <h2 id="discover-people-heading" className="sr-only">People</h2>
-      {failure ? <div role="alert" className="text-body text-stone-700"><p>We couldn’t load people.</p><button type="button" onClick={() => setRetry((value) => value + 1)} className={cn("mt-2 text-small font-semibold text-brand underline-offset-2 hover:underline", FOCUS_RING)}>Try again</button></div>
-        : loading && results.length === 0 ? <p role="status" className="text-body text-stone-600">Searching people…</p>
-          : results.length === 0 ? <p className="text-body text-stone-600">No people match this search.</p>
+      {failure ? <div role="alert" className="text-body text-ink-quiet"><p>We couldn’t load people.</p><button type="button" onClick={() => setRetry((value) => value + 1)} className={cn("mt-2 text-small font-semibold text-accent underline-offset-2 hover:underline", FOCUS_RING)}>Try again</button></div>
+        : loading && results.length === 0 ? <p role="status" className="text-body text-ink-quiet">Searching people…</p>
+          : results.length === 0 ? <p className="text-body text-ink-quiet">No people match this search.</p>
             : <>
-              <p className="mb-3 text-small text-stone-600">{count} {count === 1 ? "person" : "people"}</p>
+              <p className="mb-3 text-small text-ink-quiet">{count} {count === 1 ? "person" : "people"}</p>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {results.map((person) => <PersonResult key={person.id} person={person} />)}
               </div>
-              {(nextPage || failure) && <button type="button" onClick={() => failure ? setRetry((value) => value + 1) : setPage((value) => value + 1)} className={cn("mt-6 rounded-control border border-stone-300 bg-white px-4 py-2 text-small font-semibold text-stone-800 hover:border-brand hover:text-brand", FOCUS_RING)}>{failure ? "Try again" : "Load more people"}</button>}
+              {(nextPage || failure) && <button type="button" onClick={() => failure ? setRetry((value) => value + 1) : setPage((value) => value + 1)} className={cn("mt-6 rounded-control border border-field bg-surface px-4 py-2 text-small font-semibold text-ink hover:border-action-line hover:text-accent", FOCUS_RING)}>{failure ? "Try again" : "Load more people"}</button>}
             </>}
     </section>
   );
