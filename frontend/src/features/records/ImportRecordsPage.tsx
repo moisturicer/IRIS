@@ -7,17 +7,17 @@ import { downloadBlob } from "@/lib/utils";
 function StepCard({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="rounded-card border border-stone-200 bg-white p-5">
-      <h2 id={headingId} className="flex items-center gap-2 text-body font-semibold text-stone-800">
+    <section aria-labelledby={headingId} className="rounded-card border border-divider bg-surface p-5">
+      <h2 id={headingId} className="flex items-center gap-2 text-body font-semibold text-ink">
         <span
           aria-hidden
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand text-label font-semibold text-white"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-action text-label font-semibold text-action-ink"
         >
           {n}
         </span>
         {title}
       </h2>
-      <div className="mt-2 text-small text-stone-600">{children}</div>
+      <div className="mt-2 text-small text-ink-quiet">{children}</div>
     </section>
   );
 }
@@ -29,31 +29,31 @@ function CheckResult({ answer }: { answer: ImportAnswer }) {
   const skipped = answer.skipped ?? 0;
   const unused = answer.unused_pdfs ?? [];
   return (
-    <section aria-labelledby="import-check-title" className="mb-4 rounded-card border border-stone-200 bg-white p-6">
-      <h2 id="import-check-title" className="text-body font-semibold text-stone-800">Check result</h2>
-      <p role="status" className="mt-1 text-small text-stone-600">
+    <section aria-labelledby="import-check-title" className="mb-4 rounded-card border border-divider bg-surface p-6">
+      <h2 id="import-check-title" className="text-body font-semibold text-ink">Check result</h2>
+      <p role="status" className="mt-1 text-small text-ink-quiet">
         {ok} {ok === 1 ? "row is" : "rows are"} ready to import; {skipped} will be skipped.
       </p>
       {(answer.errors ?? []).map((message) => (
-        <p key={message} className="mt-2 text-small text-brand">{message}</p>
+        <p key={message} className="mt-2 text-small text-accent">{message}</p>
       ))}
       {rows.length > 0 && (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-small">
             <caption className="sr-only">Every row of the file and whether it can be imported</caption>
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-600">
+              <tr className="border-b border-divider text-left text-ink-quiet">
                 <th scope="col" className="px-3 py-2 font-semibold">Row</th>
                 <th scope="col" className="px-3 py-2 font-semibold">Paper</th>
                 <th scope="col" className="px-3 py-2 font-semibold">PDF</th>
                 <th scope="col" className="px-3 py-2 font-semibold">Result</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-divider">
               {rows.map((r) => (
                 <tr key={r.row}>
                   <td className="px-3 py-2 tabular-nums">{r.row}</td>
-                  <td className="px-3 py-2">{r.title || <span className="italic text-stone-500">No title</span>}</td>
+                  <td className="px-3 py-2">{r.title || <span className="italic text-ink-quiet">No title</span>}</td>
                   <td className="px-3 py-2">{r.file_name || "—"}</td>
                   <td className="px-3 py-2">
                     {r.problems.length === 0 ? "Ready" : `Skipped: ${r.problems.join("; ")}`}
@@ -65,7 +65,7 @@ function CheckResult({ answer }: { answer: ImportAnswer }) {
         </div>
       )}
       {unused.length > 0 && (
-        <p className="mt-3 text-small text-stone-600">
+        <p className="mt-3 text-small text-ink-quiet">
           Not named by any row, so not imported: {unused.join(", ")}.
         </p>
       )}
@@ -158,16 +158,16 @@ export default function ImportRecordsPage() {
         </StepCard>
       </div>
 
-      <div className="mt-6 mb-4 rounded-card border border-stone-200 bg-white p-6">
+      <div className="mt-6 mb-4 rounded-card border border-divider bg-surface p-6">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label
-            className="block cursor-pointer rounded-card border-2 border-dashed border-stone-200 p-6 text-center transition-colors hover:border-brand"
+            className="block cursor-pointer rounded-card border-2 border-dashed border-divider p-6 text-center transition-colors hover:border-accent"
           >
-            <i className="fas fa-cloud-upload-alt mb-2 text-3xl text-stone-300" aria-hidden />
-            <p className="text-body font-semibold text-stone-600">
+            <i className="fas fa-cloud-upload-alt mb-2 text-3xl text-ink-quiet" aria-hidden />
+            <p className="text-body font-semibold text-ink-quiet">
               {file ? file.name : "Click to choose a file"}
             </p>
-            <p className="mt-1 text-label text-stone-500">Supports .xls, .xlsx and .csv</p>
+            <p className="mt-1 text-label text-ink-quiet">Supports .xls, .xlsx and .csv</p>
             <input
               type="file"
               accept=".xls,.xlsx,.csv"
@@ -177,15 +177,15 @@ export default function ImportRecordsPage() {
           </label>
 
           <label
-            className="block cursor-pointer rounded-card border-2 border-dashed border-stone-200 p-6 text-center transition-colors hover:border-brand"
+            className="block cursor-pointer rounded-card border-2 border-dashed border-divider p-6 text-center transition-colors hover:border-accent"
           >
-            <i className="fas fa-file-pdf mb-2 text-3xl text-stone-300" aria-hidden />
-            <p className="text-body font-semibold text-stone-600">
+            <i className="fas fa-file-pdf mb-2 text-3xl text-ink-quiet" aria-hidden />
+            <p className="text-body font-semibold text-ink-quiet">
               {pdfs.length > 0
                 ? `${pdfs.length} PDF${pdfs.length === 1 ? "" : "s"} chosen`
                 : "Choose the PDFs (optional)"}
             </p>
-            <p className="mt-1 text-label text-stone-500">The ones the File Name column names</p>
+            <p className="mt-1 text-label text-ink-quiet">The ones the File Name column names</p>
             <input
               type="file"
               accept=".pdf,application/pdf"
@@ -221,7 +221,7 @@ export default function ImportRecordsPage() {
       </div>
 
       {checkFailed && (
-        <p role="alert" className="mb-4 rounded-card border border-stone-200 bg-white p-4 text-small text-stone-700">
+        <p role="alert" className="mb-4 rounded-card border border-divider bg-surface p-4 text-small text-ink-quiet">
           The file could not be checked. Check the file format and try again.
         </p>
       )}
@@ -230,16 +230,16 @@ export default function ImportRecordsPage() {
 
       {/* The log, once an import has written to it (audit US-14). */}
       {log && (
-      <div className="bg-white rounded-card border border-stone-200 p-6">
-        <p className="text-body font-semibold text-stone-800 mb-3 flex items-center gap-2">
-          <i className="fas fa-terminal text-brand" aria-hidden /> Import log
+      <div className="bg-surface rounded-card border border-divider p-6">
+        <p className="text-body font-semibold text-ink mb-3 flex items-center gap-2">
+          <i className="fas fa-terminal text-accent" aria-hidden /> Import log
         </p>
         <textarea
           readOnly
           aria-label="Import log"
           rows={8}
           value={log}
-          className="w-full font-mono text-small bg-stone-50 border border-field rounded-control p-3 text-stone-600 resize-y"
+          className="w-full font-mono text-small bg-selected border border-field rounded-control p-3 text-ink-quiet resize-y"
         />
       </div>
       )}

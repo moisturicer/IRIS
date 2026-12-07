@@ -118,16 +118,16 @@ export function PublishDetailsPreview({
             aria-label="Manuscript preview"
             tabIndex={-1}
             className={cn(
-              "min-w-0 flex-col overflow-hidden rounded-card border border-stone-200 bg-surface outline-none",
-              "focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+              "min-w-0 flex-col overflow-hidden rounded-card border border-divider bg-surface outline-none",
+              "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2",
               "h-[calc(100dvh-13rem)] min-h-[20rem] max-h-[44rem]",
               pane === "preview" ? "flex" : "hidden",
               "lg:order-1 lg:flex lg:h-[min(68vh,44rem)]",
             )}
           >
-            <div className="shrink-0 border-b border-stone-200 px-4 py-3">
-              <h3 className="text-heading font-semibold text-stone-900">Manuscript preview</h3>
-              <p className="mt-0.5 text-small text-stone-600">
+            <div className="shrink-0 border-b border-divider px-4 py-3">
+              <h3 className="text-heading font-semibold text-ink">Manuscript preview</h3>
+              <p className="mt-0.5 text-small text-ink-quiet">
                 This is the file IRIS accepted from the server.
               </p>
             </div>

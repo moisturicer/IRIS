@@ -210,7 +210,7 @@ export default function MyReviewsPage() {
         role="tablist"
         aria-label="My Reviews"
         onKeyDown={onTabKeyDown}
-        className="mb-4 flex flex-wrap gap-x-6 border-b border-stone-200"
+        className="mb-4 flex flex-wrap gap-x-6 border-b border-divider"
       >
         {TABS.map((t) => {
           const active = t.key === tab;
@@ -232,13 +232,13 @@ export default function MyReviewsPage() {
                 "-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-1 text-small font-semibold",
                 COLOUR_TRANSITION,
                 FOCUS_RING,
-                active ? "border-brand text-stone-900" : "border-transparent text-stone-600 hover:text-brand",
+                active ? "border-accent text-ink" : "border-transparent text-ink-quiet hover:text-accent",
               )}
             >
               {t.label}
               {count != null && " "}
               {count != null && (
-                <span className="rounded-full bg-stone-100 px-2 text-label tabular-nums text-stone-700">
+                <span className="rounded-full bg-selected px-2 text-label tabular-nums text-ink-quiet">
                   {count}
                 </span>
               )}
@@ -270,7 +270,7 @@ export default function MyReviewsPage() {
                     className={chipClass(outcome === f.key)}
                   >
                     {f.label}
-                    {count != null && <span className="ml-1.5 tabular-nums text-stone-600">{count}</span>}
+                    {count != null && <span className="ml-1.5 tabular-nums text-ink-quiet">{count}</span>}
                   </button>
                 );
               })}
@@ -302,7 +302,7 @@ export default function MyReviewsPage() {
                 <div
                   role="group"
                   aria-labelledby={`${ids}-filter`}
-                  className={cn("flex items-center gap-2", listed && "border-l border-stone-200 pl-4")}
+                  className={cn("flex items-center gap-2", listed && "border-l border-divider pl-4")}
                 >
                   <span id={`${ids}-filter`} className={CONTROL_LABEL}>Filter</span>
                   <button
@@ -315,7 +315,7 @@ export default function MyReviewsPage() {
                       aria-hidden
                       className={cn(
                         "flex h-4 w-4 shrink-0 items-center justify-center rounded-none border",
-                        overdue ? "border-current" : "border-stone-400",
+                        overdue ? "border-current" : "border-field",
                       )}
                     >
                       {overdue && <i className="fas fa-check text-2xs" />}
@@ -328,7 +328,7 @@ export default function MyReviewsPage() {
           )}
 
           {coordinatorOffice && (
-            <div role="group" aria-label="Whose reviews" className="ml-auto inline-flex gap-1 rounded-control border border-stone-200 bg-stone-50 p-1">
+            <div role="group" aria-label="Whose reviews" className="ml-auto inline-flex gap-1 rounded-control border border-divider bg-selected p-1">
               {[
                 { key: null, label: "Mine" },
                 { key: coordinatorOffice, label: `All of ${officeLabel}` },
@@ -342,7 +342,7 @@ export default function MyReviewsPage() {
                     "min-h-9 px-3 rounded-control text-small font-medium",
                     COLOUR_TRANSITION,
                     FOCUS_RING,
-                    office === choice.key ? "bg-surface text-stone-900 shadow-card" : "text-stone-600 hover:text-brand",
+                    office === choice.key ? "bg-surface text-ink shadow-card" : "text-ink-quiet hover:text-accent",
                   )}
                 >
                   {choice.label}
@@ -428,7 +428,7 @@ function chipClass(pressed: boolean) {
     "min-h-11 md:min-h-9 touch:min-h-11 px-3 rounded-full border text-small font-medium",
     COLOUR_TRANSITION,
     FOCUS_RING,
-    pressed ? SELECTED : "border-stone-200 text-stone-600 hover:border-stone-400",
+    pressed ? SELECTED : "border-divider text-ink-quiet hover:border-field",
   );
 }
 
@@ -438,12 +438,12 @@ function toggleClass(pressed: boolean) {
     "inline-flex min-h-11 md:min-h-9 touch:min-h-11 items-center gap-2 px-3 rounded-control border text-small font-medium",
     COLOUR_TRANSITION,
     FOCUS_RING,
-    pressed ? SELECTED : "border-stone-200 text-stone-600 hover:border-stone-400",
+    pressed ? SELECTED : "border-divider text-ink-quiet hover:border-field",
   );
 }
 
 /** The visible name of a row of controls. */
-const CONTROL_LABEL = "text-label font-semibold uppercase tracking-wide text-stone-500";
+const CONTROL_LABEL = "text-label font-semibold uppercase tracking-wide text-ink-quiet";
 
 const EMPTY_ICON: Record<MyReviewsTab, string> = {
   to_review: "fa-inbox",
@@ -496,7 +496,7 @@ function ReviewRow({ row, tab, busy, error, onClaim, onAssign }: ReviewRowProps)
 
   const status = (
     <>
-      <span className="font-semibold text-stone-800">{holderLine(row, stripNamesHolder(row))}</span>
+      <span className="font-semibold text-ink">{holderLine(row, stripNamesHolder(row))}</span>
       {row.waiting_on && tab !== "done" && <Badge variant="warning">{WAITING_ON_LABEL[row.waiting_on]}</Badge>}
       {/* Overdue is said in words; the badge's tone only repeats it (IR-622). */}
       {row.is_overdue && (
@@ -519,7 +519,7 @@ function ReviewRow({ row, tab, busy, error, onClaim, onAssign }: ReviewRowProps)
   const due = tab !== "done" && row.due_at ? (
     // Stone even when overdue: the overdue badge says it, and maroon here would
     // be a second maroon beside the card's one action (IR-1290).
-    <span className={cn("inline-flex items-center gap-1.5", row.is_overdue && "font-semibold text-stone-800")}>
+    <span className={cn("inline-flex items-center gap-1.5", row.is_overdue && "font-semibold text-ink")}>
       <i className="far fa-calendar" aria-hidden />
       {dueLabel(row.due_at)}
       {row.clock_paused && " · clock paused"}
@@ -556,7 +556,7 @@ function ReviewRow({ row, tab, busy, error, onClaim, onAssign }: ReviewRowProps)
         to={href}
         aria-label={`${label}: ${row.title}`}
         className={cn(
-          "inline-flex min-h-9 items-center rounded-control bg-brand px-3 text-small font-semibold text-white hover:bg-brand-dark",
+          "inline-flex min-h-9 items-center rounded-control bg-action px-3 text-small font-semibold text-action-ink hover:bg-action-hover",
           COLOUR_TRANSITION,
           FOCUS_RING,
         )}
@@ -578,7 +578,7 @@ function ReviewRow({ row, tab, busy, error, onClaim, onAssign }: ReviewRowProps)
           </>
         }
         meta={meta}
-        byline={byline ? <span className="text-stone-600">{byline}</span> : undefined}
+        byline={byline ? <span className="text-ink-quiet">{byline}</span> : undefined}
         status={status}
         footer={hasStrip(row.clearance_strip) ? <ClearanceStrip entries={row.clearance_strip} /> : undefined}
         actions={actions ?? undefined}

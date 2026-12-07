@@ -93,16 +93,16 @@ export default function VerifyEmailPage() {
     return (
       <EntryFrame tabs={<EntryTab>Email verification</EntryTab>}>
         <h2 ref={headingRef} tabIndex={-1}
-          className="text-balance font-display text-display font-semibold text-stone-900 outline-none">
+          className="text-balance font-display text-display font-semibold text-ink outline-none">
           Email verified
         </h2>
-        <p className="mt-3 text-body text-stone-700">{done}</p>
-        <p className="mt-3 text-small text-stone-600">
+        <p className="mt-3 text-body text-ink-quiet">{done}</p>
+        <p className="mt-3 text-small text-ink-quiet">
           An administrator may still need to approve your account. Signing in shows whether your
           request is waiting.
         </p>
         <p className="mt-6 text-body">
-          <Link to="/login" className="font-semibold text-brand hover:underline">Return to sign in</Link>
+          <Link to="/login" className="font-semibold text-accent hover:underline">Return to sign in</Link>
         </p>
       </EntryFrame>
     );
@@ -112,18 +112,18 @@ export default function VerifyEmailPage() {
     return (
       <EntryFrame tabs={<EntryTab>Email verification</EntryTab>}>
         <h2 ref={headingRef} tabIndex={-1}
-          className="text-balance font-display text-display font-semibold text-stone-900 outline-none">
+          className="text-balance font-display text-display font-semibold text-ink outline-none">
           This link can&apos;t be used
         </h2>
-        <p className="mt-3 text-body text-stone-700">{INVALID_LINK}</p>
-        <p className="mt-3 text-small text-stone-600">
+        <p className="mt-3 text-body text-ink-quiet">{INVALID_LINK}</p>
+        <p className="mt-3 text-small text-ink-quiet">
           If your email is already verified, you can sign in.
         </p>
         <div className="mt-6 flex flex-col gap-3 text-body">
-          <Link to="/verify-email/resend" className="font-semibold text-brand hover:underline">
+          <Link to="/verify-email/resend" className="font-semibold text-accent hover:underline">
             Resend verification email
           </Link>
-          <Link to="/login" className="font-semibold text-brand hover:underline">Back to sign in</Link>
+          <Link to="/login" className="font-semibold text-accent hover:underline">Back to sign in</Link>
         </div>
       </EntryFrame>
     );
@@ -131,10 +131,10 @@ export default function VerifyEmailPage() {
 
   return (
     <EntryFrame tabs={<EntryTab>Email verification</EntryTab>}>
-      <h2 className="text-balance font-display text-display font-semibold text-stone-900">
+      <h2 className="text-balance font-display text-display font-semibold text-ink">
         Verify your email
       </h2>
-      <p className="mt-2 mb-6 text-body text-stone-600">
+      <p className="mt-2 mb-6 text-body text-ink-quiet">
         Confirm that this email address is yours. This does not sign you in.
       </p>
       {problem && (
@@ -150,9 +150,9 @@ export default function VerifyEmailPage() {
       >
         {left > 0 ? `Verify email (in ${left} seconds)` : "Verify email"}
       </Button>
-      <p role="status" className="mt-3 text-small text-stone-600">{submitting ? "Verifying…" : ""}</p>
+      <p role="status" className="mt-3 text-small text-ink-quiet">{submitting ? "Verifying…" : ""}</p>
       <p className="mt-6 text-body">
-        <Link to="/login" className="font-semibold text-brand hover:underline">Back to sign in</Link>
+        <Link to="/login" className="font-semibold text-accent hover:underline">Back to sign in</Link>
       </p>
     </EntryFrame>
   );

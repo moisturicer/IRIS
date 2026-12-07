@@ -15,10 +15,10 @@ export function NoticeText({
 }) {
   const Heading = `h${headingLevel}` as "h2";
   return (
-    <div className="space-y-3 text-small text-stone-700">
+    <div className="space-y-3 text-small text-ink-quiet">
       <div>
-        <Heading className="text-body font-bold text-stone-900">Data notice</Heading>
-        <p className="mt-1 text-label text-stone-500">
+        <Heading className="text-body font-bold text-ink">Data notice</Heading>
+        <p className="mt-1 text-label text-ink-quiet">
           {notice.published_at
             ? `Version ${notice.version} · published ${formatDate(notice.published_at)}`
             : `Version ${notice.version} · not published yet`}

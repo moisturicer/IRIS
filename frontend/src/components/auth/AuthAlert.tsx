@@ -17,7 +17,7 @@ interface AuthAlertProps {
 // (IR-359). Why a session ended is a dialog now (SessionNoticeDialog, IR-1197). The glyph and the title carry the meaning.
 function AlertIcon({ variant }: { variant: AuthAlertVariant }) {
   const bg =
-    variant === "warning" ? "bg-stone-100 text-brand" : "bg-brand text-white";
+    variant === "warning" ? "bg-selected text-accent" : "bg-action text-action-ink";
 
   return (
     <span
@@ -34,7 +34,7 @@ export function AuthAlert({ variant, title, children, focusRef }: AuthAlertProps
     <div
       ref={focusRef}
       tabIndex={focusRef ? -1 : undefined}
-      className="relative mb-6 rounded-control border border-stone-300 bg-surface px-4 py-3 text-brand"
+      className="relative mb-6 rounded-control border border-field bg-surface px-4 py-3 text-accent"
       role="alert"
     >
       <div className="flex gap-3">

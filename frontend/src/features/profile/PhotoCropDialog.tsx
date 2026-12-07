@@ -92,7 +92,7 @@ export function PhotoCropDialog({
           onPointerUp={() => { drag.current = null; }}
           onPointerCancel={() => { drag.current = null; }}
           className={cn(
-            "relative overflow-hidden rounded-control bg-stone-900 cursor-grab active:cursor-grabbing touch-none select-none",
+            "relative overflow-hidden rounded-control bg-canvas cursor-grab active:cursor-grabbing touch-none select-none",
             FOCUS_RING,
           )}
           style={{ width: STAGE, height: STAGE }}
@@ -124,7 +124,7 @@ export function PhotoCropDialog({
           />
         </div>
 
-        <label className="w-full flex items-center gap-3 text-small text-stone-600">
+        <label className="w-full flex items-center gap-3 text-small text-ink-quiet">
           <i className="fas fa-magnifying-glass-minus text-label" aria-hidden />
           <span className="sr-only">Zoom</span>
           <input
@@ -135,7 +135,7 @@ export function PhotoCropDialog({
             value={view.zoom}
             disabled={!image}
             onChange={(e) => { if (image) setView((v) => zoomView(image, STAGE, v, Number(e.target.value))); }}
-            className={cn("flex-1 accent-brand rounded-control", FOCUS_RING)}
+            className={cn("flex-1 accent-accent rounded-control", FOCUS_RING)}
           />
           <i className="fas fa-magnifying-glass-plus text-label" aria-hidden />
         </label>

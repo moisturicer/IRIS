@@ -16,7 +16,7 @@ import {
  * The Folio Ribbon identity (IR-744): the IRIS mark, its wordmark, the loader
  * and the two product glyphs, all traced from the approved concept artwork
  * (docs/brand/folio-ribbon/final). Everything fills with `currentColor`, so a
- * `text-brand` or `text-white` class sets the colour; the reversed versions
+ * `text-accent` or `text-action-ink` class sets the colour; the reversed versions
  * are only ever white on Binding Maroon.
  *
  * Give a mark a `title` when it is the only thing naming IRIS; leave it out
@@ -72,7 +72,7 @@ export function IrisWordmark({ className = "h-4", title }: GlyphProps) {
  * With a `label` it is a polite status; without one it is decorative, for
  * callers that already announce their own loading state.
  */
-export function IrisLoader({ className = "h-8 w-8 text-brand", label }: { className?: string; label?: string }) {
+export function IrisLoader({ className = "h-8 w-8 text-accent", label }: { className?: string; label?: string }) {
   const svg = (
     <svg
       viewBox={MARK_VIEWBOX}

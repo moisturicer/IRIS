@@ -97,9 +97,9 @@ export function GuideUnavailable({ read, what = "The Required and Optional label
 }) {
   if (read.status !== "failed") return null;
   return (
-    <p className="text-small text-stone-600">
+    <p className="text-small text-ink-quiet">
       {what} didn't load.{" "}
-      <button type="button" onClick={read.retry} className={cn("rounded-control font-semibold text-brand underline", FOCUS_RING)}>
+      <button type="button" onClick={read.retry} className={cn("rounded-control font-semibold text-accent underline", FOCUS_RING)}>
         Try again
       </button>
     </p>

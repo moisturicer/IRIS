@@ -118,8 +118,8 @@ export function RowMenu({ label, items, compact = false, small = false, wide = f
         onClick={() => setOpen((value) => !value)}
         className={cn(
           wide
-            ? "inline-flex min-h-11 w-full items-center justify-center rounded-full border border-stone-300 px-4 text-control font-medium text-stone-700 transition-colors duration-150 hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand aria-expanded:bg-stone-50 motion-reduce:transition-none"
-            : "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-600 transition-colors duration-150 hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand aria-expanded:bg-stone-100 motion-reduce:transition-none",
+            ? "inline-flex min-h-11 w-full items-center justify-center rounded-full border border-field px-4 text-control font-medium text-ink-quiet transition-colors duration-150 hover:bg-selected focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-selected motion-reduce:transition-none"
+            : "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-quiet transition-colors duration-150 hover:bg-selected focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-selected motion-reduce:transition-none",
           // 36px in the split layout, as the review pane's other controls (`reading-split:min-h-9`).
           compact && "-my-2 -mr-2 reading-split:h-9 reading-split:w-9",
           small && "h-8 w-8 touch:h-11 touch:w-11",
@@ -141,7 +141,7 @@ export function RowMenu({ label, items, compact = false, small = false, wide = f
           aria-label={label}
           onKeyDown={onMenuKeyDown}
           style={{ top: anchor.top, right: anchor.right }}
-          className="fixed z-40 min-w-44 rounded-card border border-stone-200 bg-overlay p-1 shadow-card-md"
+          className="fixed z-40 min-w-44 rounded-card border border-divider bg-overlay p-1 shadow-card-md"
         >
           {items.map((item) => (
             <button
@@ -153,8 +153,8 @@ export function RowMenu({ label, items, compact = false, small = false, wide = f
                 item.onSelect();
               }}
               className={cn(
-                "flex min-h-11 w-full items-center gap-2 rounded-control px-3 text-left text-sm hover:bg-stone-100 focus-visible:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand",
-                item.danger ? "text-brand-dark" : "text-stone-800",
+                "flex min-h-11 w-full items-center gap-2 rounded-control px-3 text-left text-sm hover:bg-selected focus-visible:bg-selected focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus",
+                item.danger ? "text-accent" : "text-ink",
               )}
             >
               {item.danger && <i className="fas fa-triangle-exclamation shrink-0" aria-hidden />}

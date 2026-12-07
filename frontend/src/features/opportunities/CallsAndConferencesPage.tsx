@@ -42,8 +42,8 @@ function chipClass(on: boolean) {
     "inline-flex shrink-0 items-center gap-1.5 min-h-11 lg:min-h-9 px-3 rounded-full border text-small font-medium whitespace-nowrap",
     COLOUR_TRANSITION,
     FOCUS_RING,
-    on ? SELECTED : "border-stone-200 bg-white text-stone-700 hover:border-stone-400",
-    "disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:border-stone-200",
+    on ? SELECTED : "border-divider bg-surface text-ink-quiet hover:border-field",
+    "disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:border-divider",
   );
 }
 
@@ -385,7 +385,7 @@ export function CallsAndConferencesPage() {
       )}
 
       {/* Always rendered, so a change to it is what a screen reader hears. */}
-      <p role="status" aria-live="polite" className="text-small text-stone-600 min-h-5 mb-section">
+      <p role="status" aria-live="polite" className="text-small text-ink-quiet min-h-5 mb-section">
         {summary}
       </p>
 
@@ -432,17 +432,17 @@ export function CallsAndConferencesPage() {
             <section key={group.id} aria-labelledby={`${ids}-${group.id}`}>
               <h2
                 id={`${ids}-${group.id}`}
-                className="flex items-baseline gap-2 text-heading font-semibold text-stone-900 mb-3"
+                className="flex items-baseline gap-2 text-heading font-semibold text-ink mb-3"
               >
                 {group.title}
-                <span className="text-small font-normal text-stone-600 tabular-nums">
+                <span className="text-small font-normal text-ink-quiet tabular-nums">
                   {group.items.length} {group.items.length === 1 ? "call" : "calls"}
                 </span>
               </h2>
               <ol
                 className={cn(
-                  "bg-white rounded-card border border-stone-200 divide-y divide-stone-200",
-                  group.id === "closed" && "bg-stone-50",
+                  "bg-surface rounded-card border border-divider divide-y divide-divider",
+                  group.id === "closed" && "bg-selected",
                 )}
               >
                 {group.items.map((o) => (
@@ -522,7 +522,7 @@ function BoardSkeleton() {
   return (
     <LoadingRegion label="Loading calls and conferences…">
       <SkeletonBlock tone="strong" className="h-5 w-48 mb-3" />
-      <div className="bg-white rounded-card border border-stone-200 divide-y divide-stone-200">
+      <div className="bg-surface rounded-card border border-divider divide-y divide-divider">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex gap-4 p-card-compact md:p-card">
             <SkeletonBlock className="w-14 sm:w-16 h-20 shrink-0" />

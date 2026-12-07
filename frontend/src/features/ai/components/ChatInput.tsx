@@ -97,7 +97,7 @@ export function ChatInput({ onSend, disabled, sendDisabled, children, beside, ab
           type="button"
           onClick={onStop}
           className={`${CHAT_COMPOSER_ICON} bg-action text-action-ink
-            hover:bg-action-light active:scale-95 motion-reduce:active:scale-100
+            hover:bg-action-hover active:scale-95 motion-reduce:active:scale-100
             transition-[background-color,transform] duration-150 motion-reduce:transition-none ${FOCUS_RING}`}
           aria-label="Stop research"
           title="Stop"
@@ -107,7 +107,7 @@ export function ChatInput({ onSend, disabled, sendDisabled, children, beside, ab
           type="submit"
           disabled={disabled || sendDisabled || !text.trim()}
           className={`${CHAT_COMPOSER_ICON} bg-action text-action-ink
-            hover:bg-action-light disabled:bg-selected/60 disabled:text-ink-quiet disabled:cursor-not-allowed
+            hover:bg-action-hover disabled:bg-selected/60 disabled:text-ink-quiet disabled:cursor-not-allowed
             active:scale-95 disabled:active:scale-100 motion-reduce:active:scale-100
             transition-[background-color,color,transform] duration-150 motion-reduce:transition-none ${FOCUS_RING}`}
           aria-label="Send message"

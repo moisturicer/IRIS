@@ -32,13 +32,13 @@ export function CallDetails({ call: o, titleId, muted = false, clampAbout = true
 
   return (
     <>
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-stone-600">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-stone-700">
-          <i className={cn("fas", type.icon, "text-stone-500")} aria-hidden="true" />
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-ink-quiet">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-ink-quiet">
+          <i className={cn("fas", type.icon, "text-ink-quiet")} aria-hidden="true" />
           {type.label}
         </span>
         {o.is_featured && (
-          <span className="inline-flex items-center gap-1 font-semibold text-brand">
+          <span className="inline-flex items-center gap-1 font-semibold text-accent">
             <i className="fas fa-star" aria-hidden="true" />
             Featured
           </span>
@@ -49,17 +49,17 @@ export function CallDetails({ call: o, titleId, muted = false, clampAbout = true
         id={titleId}
         className={cn(
           "font-display font-semibold text-title mt-1 break-words text-pretty",
-          muted ? "text-stone-600" : "text-stone-900",
+          muted ? "text-ink-quiet" : "text-ink",
         )}
       >
         {o.title}
       </h3>
 
       {meta.length > 0 && (
-        <p className="text-small text-stone-600 mt-1">
+        <p className="text-small text-ink-quiet mt-1">
           {meta.map((text, i) => (
             <span key={i}>
-              {i > 0 && <span aria-hidden="true" className="mx-1.5 text-stone-400">·</span>}
+              {i > 0 && <span aria-hidden="true" className="mx-1.5 text-ink-quiet">·</span>}
               <span>{text}</span>
             </span>
           ))}
@@ -67,7 +67,7 @@ export function CallDetails({ call: o, titleId, muted = false, clampAbout = true
       )}
 
       {(when || o.registration_fee) && (
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-small text-stone-600 mt-1">
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-quiet mt-1">
           {when && <span>Event: {when}</span>}
           {o.registration_fee && <span>Fee: {o.registration_fee}</span>}
         </p>
@@ -78,7 +78,7 @@ export function CallDetails({ call: o, titleId, muted = false, clampAbout = true
   );
 }
 
-const ABOUT_BASE = "mt-2 whitespace-pre-line break-words text-small text-stone-600";
+const ABOUT_BASE = "mt-2 whitespace-pre-line break-words text-small text-ink-quiet";
 /** Whole, About is justified (IR-1221) and fills its card (the Full Text Rule). */
 const ABOUT = cn(ABOUT_BASE, "text-justified");
 
@@ -129,7 +129,7 @@ function ClampedAbout({ text }: { text: string }) {
     </p>
     {(overflows || whole) && (
       <button type="button" aria-expanded={whole} aria-controls={id} onClick={toggle}
-        className={cn("mt-1 rounded-control text-small font-semibold text-stone-700 hover:text-brand hover:underline", FOCUS_RING)}>
+        className={cn("mt-1 rounded-control text-small font-semibold text-ink-quiet hover:text-accent hover:underline", FOCUS_RING)}>
         {whole ? "Show less" : "Show more"}
       </button>
     )}

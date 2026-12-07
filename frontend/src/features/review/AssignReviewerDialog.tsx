@@ -91,8 +91,8 @@ export function AssignReviewerDialog({
       }
     >
       <form id={formId} onSubmit={submit} noValidate className="space-y-5">
-        <p className="text-body text-stone-700 leading-relaxed">
-          <span className="font-semibold text-stone-900">{recordTitle}</span> is waiting in {office}'s
+        <p className="text-body text-ink-quiet leading-relaxed">
+          <span className="font-semibold text-ink">{recordTitle}</span> is waiting in {office}'s
           pool. The person you choose reviews it for {office} and finds it in their To review.
         </p>
 

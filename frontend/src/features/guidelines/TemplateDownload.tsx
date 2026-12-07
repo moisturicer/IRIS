@@ -33,19 +33,19 @@ export function TemplateDownload({ fileName, label, download }: {
 
   return (
     <div className="space-y-1">
-      <div className="flex flex-wrap items-center gap-2 text-small text-stone-700">
-        <i className="fas fa-file-arrow-down text-stone-500" aria-hidden />
+      <div className="flex flex-wrap items-center gap-2 text-small text-ink-quiet">
+        <i className="fas fa-file-arrow-down text-ink-quiet" aria-hidden />
         <button
           type="button"
           onClick={() => void save()}
           disabled={working}
           aria-label={label}
-          className={cn("break-all rounded-control text-left font-medium text-brand underline underline-offset-2 disabled:opacity-60", FOCUS_RING)}
+          className={cn("break-all rounded-control text-left font-medium text-accent underline underline-offset-2 disabled:opacity-60", FOCUS_RING)}
         >
           {fileName}
         </button>
       </div>
-      {problem && <p role="alert" className="text-small text-brand">{problem}</p>}
+      {problem && <p role="alert" className="text-small text-accent">{problem}</p>}
     </div>
   );
 }

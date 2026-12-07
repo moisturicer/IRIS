@@ -18,7 +18,7 @@ export function CurrentNoticePanel() {
   return (
     <Panel title="Current data notice" caption="The notice in force now, as RDCO published it.">
       {read.status === "loading" ? (
-        <p role="status" className="flex items-center gap-2 text-small text-stone-600">
+        <p role="status" className="flex items-center gap-2 text-small text-ink-quiet">
           <Spinner size="sm" />
           Loading the notice…
         </p>

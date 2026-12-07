@@ -42,7 +42,7 @@ function isRow(row: unknown): row is ReportedComment {
     && typeof r.report_count === "number";
 }
 
-const QUOTE = "text-justified whitespace-pre-wrap break-words rounded-control border-l-2 border-stone-300 bg-stone-50 px-3 py-2 text-body text-stone-800";
+const QUOTE = "text-justified whitespace-pre-wrap break-words rounded-control border-l-2 border-field bg-selected px-3 py-2 text-body text-ink";
 
 export default function ReportedCommentsPage() {
   const addToast = useUIStore((s) => s.addToast);
@@ -168,27 +168,27 @@ function ReportedItem({ comment, busy, onRemove, onDismiss }: {
   return (
     <article
       aria-label={`${who} on ${comment.record.title}`}
-      className="space-y-3 rounded-card border border-stone-200 bg-white p-4"
+      className="space-y-3 rounded-card border border-divider bg-surface p-4"
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="min-w-0 text-body text-stone-700">
-          <span className="font-semibold text-stone-900">{comment.author_name}</span>
+        <p className="min-w-0 text-body text-ink-quiet">
+          <span className="font-semibold text-ink">{comment.author_name}</span>
           {" on "}
-          <Link to={`/records/${comment.record.id}`} className="font-medium text-brand hover:underline">
+          <Link to={`/records/${comment.record.id}`} className="font-medium text-accent hover:underline">
             {comment.record.title}
           </Link>
         </p>
-        <p className="text-small text-stone-600">
+        <p className="text-small text-ink-quiet">
           {count} · first {formatDate(comment.first_reported_at)}
         </p>
       </header>
 
       <div className="space-y-2">
-        {(edited || reported.length > 1) && <p className="text-small font-semibold text-stone-600">As reported</p>}
+        {(edited || reported.length > 1) && <p className="text-small font-semibold text-ink-quiet">As reported</p>}
         {reported.map((text) => <p key={text} className={QUOTE}>{text}</p>)}
         {edited && (
           <>
-            <p className="text-small font-semibold text-stone-600">Now reads</p>
+            <p className="text-small font-semibold text-ink-quiet">Now reads</p>
             <p className={QUOTE}>{comment.current_text}</p>
           </>
         )}
@@ -196,13 +196,13 @@ function ReportedItem({ comment, busy, onRemove, onDismiss }: {
 
       <ul className="flex flex-wrap gap-2" aria-label="Reasons">
         {comment.reasons.map(({ reason, count: n }) => (
-          <li key={reason} className="rounded-full bg-stone-100 px-2.5 py-0.5 text-small text-stone-700">
+          <li key={reason} className="rounded-full bg-selected px-2.5 py-0.5 text-small text-ink-quiet">
             {`${REPORT_REASON_LABELS[reason] ?? reason} ${n}`}
           </li>
         ))}
       </ul>
       {comment.notes.length > 0 && (
-        <ul className="space-y-1 text-small text-stone-700" aria-label="Notes from readers">
+        <ul className="space-y-1 text-small text-ink-quiet" aria-label="Notes from readers">
           {comment.notes.map((note, i) => <li key={i} className="break-words">“{note}”</li>)}
         </ul>
       )}

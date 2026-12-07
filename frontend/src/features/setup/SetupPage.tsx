@@ -95,7 +95,7 @@ export default function SetupPage() {
       <div
         role="tablist"
         aria-label="Setup sections"
-        className="mb-8 inline-flex max-w-full flex-wrap gap-0.5 rounded-control bg-stone-200 p-0.5"
+        className="mb-8 inline-flex max-w-full flex-wrap gap-0.5 rounded-control bg-selected p-0.5"
       >
         {SECTIONS.map(({ value, label }) => (
           <button
@@ -111,7 +111,7 @@ export default function SetupPage() {
             onKeyDown={onKey}
             className={cn(
               "rounded-control px-4 py-1.5 text-small font-semibold touch:min-h-11",
-              value === section ? SELECTED_SEGMENT : "text-stone-600 hover:text-stone-900",
+              value === section ? SELECTED_SEGMENT : "text-ink-quiet hover:text-ink",
               COLOUR_TRANSITION,
               FOCUS_RING,
             )}
@@ -195,12 +195,12 @@ function RequirementsSection() {
         <LoadFailedAlert message={failureMessage(read.error, { lead: "Setup didn't load." })} onRetry={read.retry} />
       ) : !types ? (
         read.status === "ready" ? (
-          <div className="space-y-3 rounded-card border border-stone-200 bg-white p-5">
-            <p role="alert" className="text-small text-stone-700">Setup didn&apos;t load: IRIS sent an answer this page can&apos;t read. Try again.</p>
+          <div className="space-y-3 rounded-card border border-divider bg-surface p-5">
+            <p role="alert" className="text-small text-ink-quiet">Setup didn&apos;t load: IRIS sent an answer this page can&apos;t read. Try again.</p>
             <Button type="button" variant="outline" onClick={read.retry}>Try again</Button>
           </div>
         ) : (
-          <p role="status" className="flex items-center gap-2 text-small text-stone-600">
+          <p role="status" className="flex items-center gap-2 text-small text-ink-quiet">
             <Spinner size="sm" />
             Loading setup…
           </p>
@@ -241,8 +241,8 @@ function RequirementsSection() {
             {outcome && (
               outcome.kind === "done"
                 ? (
-                  <p role="status" className="mb-6 flex items-start gap-2 text-small text-stone-700">
-                    <i className="fas fa-check mt-1 text-stone-900" aria-hidden />
+                  <p role="status" className="mb-6 flex items-start gap-2 text-small text-ink-quiet">
+                    <i className="fas fa-check mt-1 text-ink" aria-hidden />
                     <span>{outcome.text}</span>
                   </p>
                 )
@@ -255,7 +255,7 @@ function RequirementsSection() {
               role="tabpanel"
               id={`${tabsId}-panel`}
               aria-labelledby={`${tabsId}-tab-${current.id}`}
-              className="divide-y divide-stone-200"
+              className="divide-y divide-divider"
             >
               <TypeDescription key={`d-${current.id}`} recordType={current} act={act} />
               <Requirements key={`r-${current.id}`} recordType={current} act={act} />
@@ -298,11 +298,11 @@ function TypeDescription({ recordType, act }: { recordType: SetupRecordType; act
 
   return (
     <section aria-labelledby={`${fieldId}-title`} className="pb-8">
-      <h2 id={`${fieldId}-title`} className="font-display text-section font-semibold text-stone-900">Description</h2>
+      <h2 id={`${fieldId}-title`} className="font-display text-section font-semibold text-ink">Description</h2>
       <form onSubmit={(e) => void save(e)} className="mt-4 space-y-3">
         <div>
           <label htmlFor={fieldId} className={LABEL}>What a {recordType.name} is</label>
-          <p className="mb-2 text-small text-stone-600">
+          <p className="mb-2 text-small text-ink-quiet">
             Shown at the top of this type&apos;s Guidelines. Plain text: line breaks are kept and web links become clickable.
           </p>
           <textarea
@@ -361,15 +361,15 @@ function Requirements({ recordType, act }: { recordType: SetupRecordType; act: A
   return (
     <section aria-labelledby={titleId} className="pt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id={titleId} className="font-display text-section font-semibold text-stone-900">Requirements &amp; Templates</h2>
+        <h2 id={titleId} className="font-display text-section font-semibold text-ink">Requirements &amp; Templates</h2>
         <AddRequirement recordType={recordType} act={act} />
       </div>
-      <p className="mt-1 text-small text-stone-600">
+      <p className="mt-1 text-small text-ink-quiet">
         Required and Optional are labels. They tell people what RDCO expects and never stop anyone submitting.
         A Template is a PDF, Word, spreadsheet or image up to 50 MB, and people download it.
       </p>
 
-      <ol aria-label={`${recordType.name} requirements`} className="mt-6 divide-y divide-stone-200 border-y border-stone-200">
+      <ol aria-label={`${recordType.name} requirements`} className="mt-6 divide-y divide-divider border-y border-divider">
         <li className="py-4">
           <ManuscriptRow recordType={recordType} act={act} />
         </li>
@@ -420,7 +420,7 @@ function RowFrame({ number, label, head, actions, children }: {
 }) {
   return (
     <div role="group" aria-label={label} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 handbook-wide:gap-x-6">
-      <span aria-hidden className="pt-1 text-small tabular-nums text-stone-500">{number}</span>
+      <span aria-hidden className="pt-1 text-small tabular-nums text-ink-quiet">{number}</span>
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2 pt-0.5">{head}</div>
@@ -441,7 +441,7 @@ function ManuscriptRow({ recordType, act }: { recordType: SetupRecordType; act: 
       number={1}
       label="Manuscript"
       head={<>
-        <h3 className="text-heading font-semibold text-stone-900">Manuscript</h3>
+        <h3 className="text-heading font-semibold text-ink">Manuscript</h3>
         <RequirementLabel required />
       </>}
       actions={editing ? undefined : (
@@ -450,7 +450,7 @@ function ManuscriptRow({ recordType, act }: { recordType: SetupRecordType; act: 
         </Button>
       )}
     >
-      <p className="text-small text-stone-600">Always first. It can&apos;t be removed or made Optional.</p>
+      <p className="text-small text-ink-quiet">Always first. It can&apos;t be removed or made Optional.</p>
       {editing ? (
         <DescriptionOnlyForm
           initial={description}
@@ -466,7 +466,7 @@ function ManuscriptRow({ recordType, act }: { recordType: SetupRecordType; act: 
           }}
         />
       ) : (
-        description && <PlainTextWithLinks text={description} className="text-small text-justified text-stone-700" />
+        description && <PlainTextWithLinks text={description} className="text-small text-justified text-ink-quiet" />
       )}
       <TemplateControls
         owner="the Manuscript"
@@ -495,7 +495,7 @@ function RequirementRow({
 
   if (editing) {
     return (
-      <div className="rounded-card border border-stone-200 bg-stone-50 p-5">
+      <div className="rounded-card border border-divider bg-selected p-5">
       <RequirementForm
         title={`Edit ${requirement.name}`}
         initial={requirement}
@@ -521,7 +521,7 @@ function RequirementRow({
       number={number}
       label={requirement.name}
       head={<>
-        <h3 className="text-heading font-semibold text-stone-900">{requirement.name}</h3>
+        <h3 className="text-heading font-semibold text-ink">{requirement.name}</h3>
         <RequirementLabel required={requirement.is_required} />
       </>}
       actions={<>
@@ -546,7 +546,7 @@ function RequirementRow({
       </>}
     >
       {requirement.description && (
-        <PlainTextWithLinks text={requirement.description} className="text-small text-justified text-stone-700" />
+        <PlainTextWithLinks text={requirement.description} className="text-small text-justified text-ink-quiet" />
       )}
       <TemplateControls
         owner={requirement.name}
@@ -610,23 +610,23 @@ function TemplateControls({
     <div className="pt-1">
       <div
         className={cn(
-          "flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-stone-700",
+          "flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-ink-quiet",
           // A file on record is a boxed attachment; an empty slot is one quiet line.
-          templateName && "rounded-control border border-stone-200 bg-surface px-3 py-2",
+          templateName && "rounded-control border border-divider bg-surface px-3 py-2",
         )}
       >
-        <i className={cn("fas", templateName ? "fa-file-lines text-stone-600" : "fa-file text-stone-400")} aria-hidden />
+        <i className={cn("fas", templateName ? "fa-file-lines text-ink-quiet" : "fa-file text-ink-quiet")} aria-hidden />
         {templateName ? (
           <button
             type="button"
             onClick={() => void save()}
-            className={cn("min-w-0 break-all rounded-control text-left font-medium text-brand underline underline-offset-2", FOCUS_RING)}
+            className={cn("min-w-0 break-all rounded-control text-left font-medium text-accent underline underline-offset-2", FOCUS_RING)}
             aria-label={`Download the Template for ${owner}, ${templateName}`}
           >
             {templateName}
           </button>
         ) : (
-          <span className="text-stone-600">No Template</span>
+          <span className="text-ink-quiet">No Template</span>
         )}
         <span className="flex-1" />
         <input
@@ -657,7 +657,7 @@ function TemplateControls({
           </Button>
         )}
       </div>
-      {problem && <p role="alert" className="mt-1 text-small text-brand">{problem}</p>}
+      {problem && <p role="alert" className="mt-1 text-small text-accent">{problem}</p>}
     </div>
   );
 }
@@ -771,26 +771,26 @@ function RequirementForm({
           aria-describedby={nameError ? `${id}-name-error` : undefined}
           className={fieldClasses(Boolean(nameError))}
         />
-        {nameError && <p id={`${id}-name-error`} className="mt-1.5 text-small text-brand">{nameError}</p>}
+        {nameError && <p id={`${id}-name-error`} className="mt-1.5 text-small text-accent">{nameError}</p>}
       </div>
       <fieldset>
         <legend className={LABEL}>Label</legend>
-        <div className="flex flex-wrap gap-4 text-small text-stone-800">
+        <div className="flex flex-wrap gap-4 text-small text-ink">
           <label className="flex items-center gap-2">
             <input type="radio" name={`${id}-label`} checked={required} onChange={() => setRequired(true)}
-                   className="accent-brand" />
+                   className="accent-accent" />
             Required
           </label>
           <label className="flex items-center gap-2">
             <input type="radio" name={`${id}-label`} checked={!required} onChange={() => setRequired(false)}
-                   className="accent-brand" />
+                   className="accent-accent" />
             Optional
           </label>
         </div>
       </fieldset>
       <div>
         <label htmlFor={`${id}-description`} className={LABEL}>Description</label>
-        <p className="mb-2 text-label text-stone-600">Plain text: line breaks are kept and web links become clickable.</p>
+        <p className="mb-2 text-label text-ink-quiet">Plain text: line breaks are kept and web links become clickable.</p>
         <textarea
           id={`${id}-description`}
           value={description}
@@ -828,7 +828,7 @@ function RequirementForm({
 
   return (
     <form onSubmit={(e) => void submit(e)} aria-labelledby={`${id}-title`} className="space-y-3">
-      <h3 id={`${id}-title`} className="text-small font-semibold text-stone-900">{title}</h3>
+      <h3 id={`${id}-title`} className="text-small font-semibold text-ink">{title}</h3>
       {fields}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" loading={saving}>{submitLabel}</Button>

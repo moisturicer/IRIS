@@ -43,7 +43,7 @@ export function EntryErrorDialog({ error, onClose, returnTo }: EntryErrorDialogP
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative max-h-screen overflow-y-auto bg-white rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center outline-none"
+        className="relative max-h-screen overflow-y-auto bg-surface rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center outline-none"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -53,16 +53,16 @@ export function EntryErrorDialog({ error, onClose, returnTo }: EntryErrorDialogP
 
         {/* The error glyph AuthAlert used, at the lock dialog's size. */}
         <div
-          className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-title font-bold text-white"
+          className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-action text-title font-bold text-action-ink"
           aria-hidden
         >
           !
         </div>
 
-        <h2 id={titleId} className="text-title font-bold text-stone-900">
+        <h2 id={titleId} className="text-title font-bold text-ink">
           {error.title}
         </h2>
-        <div id={descriptionId} className="mt-3 text-body text-stone-600 leading-relaxed text-justified">
+        <div id={descriptionId} className="mt-3 text-body text-ink-quiet leading-relaxed text-justified">
           {error.body}
         </div>
       </div>

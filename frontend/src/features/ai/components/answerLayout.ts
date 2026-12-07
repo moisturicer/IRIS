@@ -59,7 +59,7 @@ export const ASK_PHONE_MAX_PX = 640;
 export const CHAT_OPENING = "overflow-y-auto before:my-auto before:content-[''] after:my-auto after:content-['']";
 
 export const CHAT_COMPOSER_SURFACE =
-  "rounded-card border border-field bg-surface transition-[border-color,box-shadow] duration-150 hover:border-brand/50 hover:ring-4 hover:ring-brand/15 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 motion-reduce:transition-none";
+  "rounded-card border border-field bg-surface transition-[border-color,box-shadow] duration-150 hover:border-accent/50 hover:ring-4 hover:ring-focus/15 focus-within:border-accent focus-within:ring-2 focus-within:ring-focus/20 motion-reduce:transition-none";
 
 // Grows with the question up to a cap; browsers without field-sizing keep `rows`.
 export const CHAT_COMPOSER_FIELD =

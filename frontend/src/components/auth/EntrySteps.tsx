@@ -67,7 +67,7 @@ export function EntrySteps({ steps, onSelect }: EntryStepsProps) {
                 <Link
                   to={pathname}
                   onClick={select}
-                  className={cn(TAB, "border-stone-300 bg-stone-100 text-stone-800 hover:bg-white", FOCUS_RING)}
+                  className={cn(TAB, "border-field bg-selected text-ink hover:bg-surface", FOCUS_RING)}
                 >
                   {label}
                 </Link>
@@ -78,7 +78,7 @@ export function EntrySteps({ steps, onSelect }: EntryStepsProps) {
           if (step.state === "completed") {
             return (
               <li key={step.name} className="flex">
-                <span className={cn(TAB, "border-stone-300 bg-stone-100 text-stone-800")}>{label}</span>
+                <span className={cn(TAB, "border-field bg-selected text-ink")}>{label}</span>
               </li>
             );
           }
@@ -87,7 +87,7 @@ export function EntrySteps({ steps, onSelect }: EntryStepsProps) {
             return (
               <li key={step.name} aria-current="step" className="flex">
                 <span
-                  className={cn(TAB, "entry-label z-10 mr-3 rounded-tl-card border-t-2 border-stone-200 border-t-brand bg-white text-brand")}
+                  className={cn(TAB, "entry-label z-10 mr-3 rounded-tl-card border-t-2 border-divider border-t-accent bg-surface text-accent")}
                 >
                   {label}
                 </span>
@@ -102,7 +102,7 @@ export function EntrySteps({ steps, onSelect }: EntryStepsProps) {
                 aria-disabled
                 className={cn(
                   TAB,
-                  "border-dashed border-stone-400 text-stone-600",
+                  "border-dashed border-field text-ink-quiet",
                 )}
               >
                 {label}
@@ -138,7 +138,7 @@ function StepName({ step }: { step: EntryStep }) {
 function StepMark({ state, number }: { state: EntryStepState; number: number }) {
   if (state === "completed") {
     return (
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-stone-900 text-label text-white" aria-hidden>
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-label text-canvas" aria-hidden>
         <i className="fas fa-check" />
       </span>
     );
@@ -147,7 +147,7 @@ function StepMark({ state, number }: { state: EntryStepState; number: number }) 
     <span
       className={cn(
         "flex size-6 shrink-0 items-center justify-center rounded-full text-label",
-        state === "current" ? "bg-brand text-white" : "border border-dashed border-stone-500 text-stone-700",
+        state === "current" ? "bg-action text-action-ink" : "border border-dashed border-field text-ink-quiet",
       )}
       aria-hidden
     >

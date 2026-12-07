@@ -30,7 +30,7 @@ export function CitationOverlay({ regions, look = "citation" }: { regions: Regio
           key={index}
           className={look === "highlight"
             ? "absolute rounded-none motion-safe:animate-citation-flash"
-            : "absolute rounded-none ring-2 ring-brand motion-safe:animate-citation-flash"}
+            : "absolute rounded-none ring-2 ring-focus motion-safe:animate-citation-flash"}
           style={{
             left:   `${region.left * 100}%`,
             top:    `${region.top * 100}%`,

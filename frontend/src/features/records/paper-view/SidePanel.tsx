@@ -56,7 +56,7 @@ export function SidePanel({
         <div
           aria-hidden
           onClick={closeChat}
-          className="hidden reading-split:block reading-wide:hidden absolute inset-0 z-30 bg-stone-900/25"
+          className="hidden reading-split:block reading-wide:hidden absolute inset-0 z-30 bg-scrim/25"
         />
       )}
       {chat.open && chat.tool === "ask" && askOffered && (

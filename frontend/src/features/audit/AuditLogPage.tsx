@@ -138,7 +138,7 @@ export default function AuditLogPage() {
 
   return <div>
     <PageHeader title="Audit Log" description="Read-only system activity and workflow history." />
-    <p className="mb-4 text-sm text-stone-600">Only observed events are shown. Earlier activity and events that failed to log cannot be reconstructed; missing events do not prove that no action occurred.</p>
+    <p className="mb-4 text-sm text-ink-quiet">Only observed events are shown. Earlier activity and events that failed to log cannot be reconstructed; missing events do not prove that no action occurred.</p>
     <form className="flex flex-wrap items-end gap-3 mb-4" onSubmit={(e) => {
       e.preventDefault();
       if (from && to && from > to) { setError("From date must be on or before To date."); return; }
@@ -166,11 +166,11 @@ export default function AuditLogPage() {
       <Button type="submit" variant="secondary">Filter</Button>
       <Button type="button" variant="secondary" disabled={exporting || loading} onClick={exportCsv}>{exporting ? "Exporting…" : "Export CSV"}</Button>
     </form>
-    {typesFailed && <p id="audit-event-types-note" className="mb-3 text-sm text-stone-600">Event types could not be loaded, so the log cannot be filtered by type. Reload the page to try again.</p>}
-    <p className="mb-3 text-sm text-stone-600">Filter applies the fields above. CSV exports every row matching the applied filters, across all pages.</p>
+    {typesFailed && <p id="audit-event-types-note" className="mb-3 text-sm text-ink-quiet">Event types could not be loaded, so the log cannot be filtered by type. Reload the page to try again.</p>}
+    <p className="mb-3 text-sm text-ink-quiet">Filter applies the fields above. CSV exports every row matching the applied filters, across all pages.</p>
     {error && loadFailed
       ? <LoadFailedAlert message={error} onRetry={() => setAttempt((n) => n + 1)} className="mb-4" />
       : error && <p role="alert" className="mb-4 text-danger">{error}</p>}
-    <div className="bg-white rounded-card border border-stone-200 overflow-hidden"><DataTable caption="Audit log events" data={events} columns={columns} loading={loading} onRetry={() => setAttempt((n) => n + 1)} page={page} pageSize={20} totalCount={total} onPageChange={setPage} /></div>
+    <div className="bg-surface rounded-card border border-divider overflow-hidden"><DataTable caption="Audit log events" data={events} columns={columns} loading={loading} onRetry={() => setAttempt((n) => n + 1)} page={page} pageSize={20} totalCount={total} onPageChange={setPage} /></div>
   </div>;
 }

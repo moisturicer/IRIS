@@ -64,12 +64,12 @@ export function PhotoField({
         <img
           src={savedSrc}
           alt="Your profile photo"
-          className="w-20 h-20 rounded-full object-cover ring-1 ring-stone-200"
+          className="w-20 h-20 rounded-full object-cover ring-1 ring-divider"
         />
       ) : (
         <span
           aria-hidden
-          className="w-20 h-20 rounded-full grid place-items-center bg-brand text-white text-title font-semibold"
+          className="w-20 h-20 rounded-full grid place-items-center bg-action text-action-ink text-title font-semibold"
         >
           {initials}
         </span>
@@ -90,7 +90,7 @@ export function PhotoField({
             htmlFor={inputId}
             className={cn(
               PILL_SECONDARY, "cursor-pointer",
-              "peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2",
+              "peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2",
             )}
           >
             {showsPhoto ? "Change photo" : "Upload photo"}
@@ -101,7 +101,7 @@ export function PhotoField({
             </button>
           )}
         </div>
-        <p className="text-small text-stone-600">JPEG or PNG, up to 2 MB. Saved when you press Save.</p>
+        <p className="text-small text-ink-quiet">JPEG or PNG, up to 2 MB. Saved when you press Save.</p>
         {error && <div role="alert"><FieldError>{error}</FieldError></div>}
       </div>
 
@@ -131,7 +131,7 @@ function FramedPreview({ change }: { change: Extract<PhotoChange, { kind: "uploa
 
   const scale = AVATAR / change.crop.size;
   return (
-    <span className="relative w-20 h-20 rounded-full overflow-hidden ring-1 ring-stone-200 shrink-0">
+    <span className="relative w-20 h-20 rounded-full overflow-hidden ring-1 ring-divider shrink-0">
       {src && (
         <img
           src={src}

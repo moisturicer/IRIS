@@ -172,7 +172,7 @@ function PublishUnavailable({ onClose }: { onClose: () => void }) {
         </div>
       }
     >
-      <p className="text-body text-stone-700">
+      <p className="text-body text-ink-quiet">
         Your account can read, save and request papers, but it can&rsquo;t start a submission.
       </p>
     </Modal>
@@ -222,7 +222,7 @@ function CloseQuestion({ open, title, body, onDismiss, size = "sm", children }: 
       describedBy={bodyId}
       footer={<div className="flex flex-nowrap justify-end gap-2 whitespace-nowrap">{children}</div>}
     >
-      <p id={bodyId} className="text-body text-stone-600">{body}</p>
+      <p id={bodyId} className="text-body text-ink-quiet">{body}</p>
     </Modal>
   );
 }
@@ -996,7 +996,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   if (phase.kind === "form") {
     footer = (
       <div id={TOUR_TARGETS.publish.footer} className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-small text-stone-600">
+        <p className="text-small text-ink-quiet">
           {draftId == null ? " " : step === 2 ? SAVE_STATUS[autosave.status] : "Saved as a draft. You can close this and finish later."}
           {step === 2 && autosave.status === "failed" && (
             <Button type="button" variant="ghost" size="sm" className="ml-2" onClick={() => void autosave.saveNow()}>
@@ -1062,8 +1062,8 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
       {tour}
 
       {phase.kind === "loading" && (
-        <p className="flex items-center gap-2 py-section text-body text-stone-600" role="status">
-          <IrisLoader className="h-5 w-5 text-brand" /> Getting things ready…
+        <p className="flex items-center gap-2 py-section text-body text-ink-quiet" role="status">
+          <IrisLoader className="h-5 w-5 text-accent" /> Getting things ready…
         </p>
       )}
 
@@ -1358,7 +1358,7 @@ function prefillFieldNotes(
     // A still icon: this can sit on screen for minutes, and a spinner that
     // long is motion the reduced-motion rule (spec §7) forbids.
     const line = (
-      <p className="mt-1 flex items-center gap-1.5 text-small text-stone-600" aria-hidden>
+      <p className="mt-1 flex items-center gap-1.5 text-small text-ink-quiet" aria-hidden>
         <i className="fas fa-file-lines text-label" aria-hidden />
         {readingText(reading)}
       </p>
@@ -1378,7 +1378,7 @@ function PrefillLine({ reading, retrying, onRetry }: { reading: Prefill; retryin
   );
   if (reading.status === "stalled") {
     return (
-      <p className="mb-section-sm flex flex-wrap items-center gap-y-2 text-small text-stone-600">
+      <p className="mb-section-sm flex flex-wrap items-center gap-y-2 text-small text-ink-quiet">
         Still processing your PDF. Keep filling in details, and check again for suggestions.
         {action("Check again", reading.checkAgain)}
       </p>
@@ -1386,14 +1386,14 @@ function PrefillLine({ reading, retrying, onRetry }: { reading: Prefill; retryin
   }
   if (reading.status === "failed" || reading.status === "unsupported") {
     return (
-      <p className="mb-section-sm flex flex-wrap items-center gap-y-2 text-small text-stone-600">
+      <p className="mb-section-sm flex flex-wrap items-center gap-y-2 text-small text-ink-quiet">
         {NEUTRAL_PREFILL}
         {reading.status === "failed" && reading.retryable && action("Retry extraction", onRetry, retrying)}
       </p>
     );
   }
   if (reading.status === "ready" && AUTOFILL_FIELDS.every((field) => reading.fields[field] == null)) {
-    return <p className="mb-section-sm text-small text-stone-600">{NOTHING_FOUND}</p>;
+    return <p className="mb-section-sm text-small text-ink-quiet">{NOTHING_FOUND}</p>;
   }
   return null;
 }
@@ -1418,7 +1418,7 @@ function prefillAnnouncement(reading: Prefill, offers: Record<AutofillField, Fie
 function StepIndicator({ current }: { current: Exclude<PublishStep, 0> }) {
   return (
     <div id={TOUR_TARGETS.publish.steps} className="mb-section">
-      <p className="text-small text-stone-600 sm:hidden" aria-hidden>
+      <p className="text-small text-ink-quiet sm:hidden" aria-hidden>
         Step {current} of {STEPS.length} · {STEPS[current - 1].title}
       </p>
       <ol aria-label="Publish steps" className="mt-2 grid grid-cols-4 gap-2 sm:mt-0">
@@ -1430,7 +1430,7 @@ function StepIndicator({ current }: { current: Exclude<PublishStep, 0> }) {
               <span
                 className={cn(
                   "block h-1 rounded-full",
-                  isCurrent ? "bg-brand" : done ? "bg-stone-900" : "bg-stone-200",
+                  isCurrent ? "bg-action" : done ? "bg-ink" : "bg-selected",
                 )}
                 aria-hidden
               />
@@ -1438,7 +1438,7 @@ function StepIndicator({ current }: { current: Exclude<PublishStep, 0> }) {
                 aria-hidden
                 className={cn(
                   "mt-2 hidden items-center gap-1.5 text-small sm:flex",
-                  isCurrent ? "font-semibold text-stone-900" : done ? "text-stone-800" : "text-stone-600",
+                  isCurrent ? "font-semibold text-ink" : done ? "text-ink" : "text-ink-quiet",
                 )}
               >
                 {done && <i className="fas fa-check text-label" aria-hidden />}
@@ -1459,7 +1459,7 @@ function StepIndicator({ current }: { current: Exclude<PublishStep, 0> }) {
 function Notice({ message, action }: { message: string; action: ReactNode }) {
   return (
     <div role="alert" className="flex flex-col items-start gap-section py-section">
-      <p className="text-body text-stone-800">{message}</p>
+      <p className="text-body text-ink">{message}</p>
       {action}
     </div>
   );

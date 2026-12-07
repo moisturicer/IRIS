@@ -75,7 +75,7 @@ export default function CallRequestsPage() {
 
       {loading ? (
         <LoadingRegion label="Loading call requests…">
-          <div className="bg-white rounded-card border border-stone-200 divide-y divide-stone-200">
+          <div className="bg-surface rounded-card border border-divider divide-y divide-divider">
             {[0, 1].map((i) => (
               <div key={i} className="p-card space-y-2.5">
                 <SkeletonBlock className="h-3 w-28" />
@@ -102,7 +102,7 @@ export default function CallRequestsPage() {
           message="When an Adviser posts a call for papers, it waits here for RDCO."
         />
       ) : (
-        <ol className="bg-white rounded-card border border-stone-200 divide-y divide-stone-200">
+        <ol className="bg-surface rounded-card border border-divider divide-y divide-divider">
           {items.map((o) => (
             <li key={o.id}>
               <RequestRow
@@ -172,26 +172,26 @@ function RequestRow({ call: o, featuring, onConfirm, onReject, onToggleFeatured 
       </div>
 
       <dl className="grid gap-x-section gap-y-1 text-small sm:grid-cols-[auto_1fr]">
-        <dt className="text-stone-600">Paper deadline</dt>
-        <dd className="text-stone-900">{formatDueDate(o.due_date)}</dd>
-        <dt className="text-stone-600">Link</dt>
+        <dt className="text-ink-quiet">Paper deadline</dt>
+        <dd className="text-ink">{formatDueDate(o.due_date)}</dd>
+        <dt className="text-ink-quiet">Link</dt>
         <dd className="min-w-0 break-all">
           {o.external_url ? (
             <a
               href={o.external_url}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn("text-brand underline underline-offset-2", FOCUS_RING, COLOUR_TRANSITION)}
+              className={cn("text-accent underline underline-offset-2", FOCUS_RING, COLOUR_TRANSITION)}
             >
               {o.external_url}
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ) : (
-            <span className="text-stone-600">None given</span>
+            <span className="text-ink-quiet">None given</span>
           )}
         </dd>
-        <dt className="text-stone-600">Posted by</dt>
-        <dd className="text-stone-900">
+        <dt className="text-ink-quiet">Posted by</dt>
+        <dd className="text-ink">
           {o.posted_by_name || "An account that no longer exists"}, {formatDate(o.created_at)}
         </dd>
       </dl>

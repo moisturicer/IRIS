@@ -166,9 +166,9 @@ export default function DownloadRequestsPage() {
           message={filterStatus === "pending" ? "No requests are currently pending." : "No requests match this filter."}
         />
       ) : (
-        <div className="bg-white rounded-card border border-stone-200 overflow-hidden">
-          <div className="px-4 py-3 border-b border-stone-100">
-            <span className="text-small text-stone-500 font-medium">
+        <div className="bg-surface rounded-card border border-divider overflow-hidden">
+          <div className="px-4 py-3 border-b border-divider">
+            <span className="text-small text-ink-quiet font-medium">
               {requests.length} request{requests.length !== 1 ? "s" : ""}{read.hasMore ? " shown" : ""}
             </span>
           </div>
@@ -176,39 +176,39 @@ export default function DownloadRequestsPage() {
           <div className="relative overflow-x-auto">
             <table className="w-full text-body">
               <thead>
-                <tr className="bg-stone-50 border-b border-stone-200 text-left">
-                  <th className="px-4 py-3 font-semibold text-stone-600">Record</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Requested by</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Reader's note</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Date</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Status</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600 text-right">Actions</th>
+                <tr className="bg-selected border-b border-divider text-left">
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Record</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Requested by</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Reader's note</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Date</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Status</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-divider">
                 {requests.map((req) => {
                   const grant = grantLine(req);
                   const endedByRdco = req.status === "declined" || req.status === "revoked";
                   return (
-                    <tr key={req.id} className="hover:bg-stone-50 transition-colors align-top">
+                    <tr key={req.id} className="hover:bg-selected transition-colors align-top">
                       <td className="px-4 py-3">
                         <Link
                           to={`/records/${req.record}`}
-                          className="break-words text-brand font-medium hover:underline"
+                          className="break-words text-accent font-medium hover:underline"
                         >
                           {req.record_title}
                         </Link>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-stone-800">{req.requested_by_name ?? "—"}</p>
-                        <p className="text-label text-stone-500">{req.requested_by_email}</p>
+                        <p className="font-medium text-ink">{req.requested_by_name ?? "—"}</p>
+                        <p className="text-label text-ink-quiet">{req.requested_by_email}</p>
                       </td>
                       <td className="px-4 py-3">
                         {req.note
-                          ? <p className="text-justified text-stone-700 whitespace-pre-line break-words">{req.note}</p>
-                          : <p className="text-stone-500 italic">{NO_NOTE}</p>}
+                          ? <p className="text-justified text-ink-quiet whitespace-pre-line break-words">{req.note}</p>
+                          : <p className="text-ink-quiet italic">{NO_NOTE}</p>}
                       </td>
-                      <td className="px-4 py-3 text-stone-500 whitespace-nowrap">
+                      <td className="px-4 py-3 text-ink-quiet whitespace-nowrap">
                         {formatDate(req.created_at)}
                       </td>
                       <td className="px-4 py-3">
@@ -216,7 +216,7 @@ export default function DownloadRequestsPage() {
                           state={req.status}
                           expired={!req.grant_live && !!req.grant_expires_at}
                         />
-                        {grant && <p className="mt-1 text-label text-stone-600">{grant}</p>}
+                        {grant && <p className="mt-1 text-label text-ink-quiet">{grant}</p>}
                         {endedByRdco && <RdcoNoteLine note={req.rdco_note} />}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -249,7 +249,7 @@ export default function DownloadRequestsPage() {
                             Revoke
                           </Button>
                         ) : (
-                          <span className="text-small text-stone-500 italic">
+                          <span className="text-small text-ink-quiet italic">
                             {req.revoked_at ? formatDate(req.revoked_at)
                               : req.cancelled_at ? `Cancelled ${formatDate(req.cancelled_at)}`
                               : req.reviewed_at ? formatDate(req.reviewed_at) : "Reviewed"}
@@ -267,7 +267,7 @@ export default function DownloadRequestsPage() {
             error={read.moreError}
             loading={read.loadingMore}
             onLoadMore={read.loadMore}
-            className="border-t border-stone-100 px-4 py-3"
+            className="border-t border-divider px-4 py-3"
           />
         </div>
       )}

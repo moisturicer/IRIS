@@ -42,23 +42,23 @@ export function GuidedToursHelp() {
         Take any of them again here.
       </p>
       <div className="mt-3">
-        <label className="flex min-h-11 cursor-pointer items-center gap-2.5 font-semibold text-stone-900">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2.5 font-semibold text-ink">
           <input type="checkbox" checked={off} disabled={saving} aria-describedby={helpId}
             onChange={(event) => void change(event.target.checked)}
             className={cn(CHECKBOX, "shrink-0", FOCUS_RING)} />
           {TOURS_OFF_LABEL}
         </label>
-        <p id={helpId} className="ml-[1.625rem] text-small text-stone-600">
+        <p id={helpId} className="ml-[1.625rem] text-small text-ink-quiet">
           Ticked, no tour starts by itself when you open a page. The links below work either way.
         </p>
         {/* A div, not a p: Help spaces consecutive paragraphs apart. */}
-        <div role="status" className="ml-[1.625rem] min-h-5 text-small text-stone-600">{said}</div>
+        <div role="status" className="ml-[1.625rem] min-h-5 text-small text-ink-quiet">{said}</div>
       </div>
       <ul>
         {TOUR_PAGES.map(({ key, page, href }) => (
           <li key={key}>
-            <strong className="font-semibold text-stone-900">{page}</strong>{" "}
-            <Link to={href} className="font-medium text-brand underline underline-offset-2">
+            <strong className="font-semibold text-ink">{page}</strong>{" "}
+            <Link to={href} className="font-medium text-accent underline underline-offset-2">
               Take the tour{" "}<span className="sr-only">of {page}</span>
             </Link>
           </li>

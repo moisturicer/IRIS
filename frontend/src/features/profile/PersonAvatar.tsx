@@ -22,14 +22,14 @@ export function PersonAvatar({ photoUrl, initials, alt = "", size }: PersonAvata
   const src = useAuthedImage(photoUrl);
   const box = size === "lg" ? "h-20 w-20 sm:h-28 sm:w-28" : "h-10 w-10";
   if (src) {
-    return <img src={src} alt={alt} className={cn(box, "shrink-0 rounded-full object-cover ring-1 ring-stone-200")} />;
+    return <img src={src} alt={alt} className={cn(box, "shrink-0 rounded-full object-cover ring-1 ring-divider")} />;
   }
   return (
     <span
       aria-hidden
       className={cn(
         box,
-        "grid shrink-0 place-items-center rounded-full bg-brand font-semibold text-white",
+        "grid shrink-0 place-items-center rounded-full bg-action font-semibold text-action-ink",
         size === "lg" ? "font-display text-title sm:text-display" : "text-small",
       )}
     >

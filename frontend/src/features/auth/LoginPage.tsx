@@ -308,7 +308,7 @@ export default function LoginPage() {
             <>
               Check your inbox for the verification link. If it expired or never arrived,{" "}
               {/* The typed address rides in router state, never the URL (IR-643). */}
-              <Link to="/verify-email/resend" state={{ email: identifier }} className="font-semibold text-brand underline">
+              <Link to="/verify-email/resend" state={{ email: identifier }} className="font-semibold text-accent underline">
                 resend verification email
               </Link>
               .
@@ -334,7 +334,7 @@ export default function LoginPage() {
     // sit on the form. Register keeps its Help.
     <EntryFrame
       lede={{
-        headline: <>Your research has <span className="text-brand">a place.</span></>,
+        headline: <>Your research has <span className="text-accent">a place.</span></>,
         sentence:
           "IRIS brings research submission, review, approval, and discovery into one connected workspace. From initial submission to institutional clearance and publication, every step has its place.",
       }}
@@ -357,8 +357,8 @@ export default function LoginPage() {
       }
     >
 
-      <h2 className="text-balance font-display text-display font-semibold text-stone-900">Welcome back</h2>
-      <p className="mt-2 mb-section text-body text-stone-600">
+      <h2 className="text-balance font-display text-display font-semibold text-ink">Welcome back</h2>
+      <p className="mt-2 mb-section text-body text-ink-quiet">
         Sign in to access your research workspace.
       </p>
 
@@ -371,14 +371,14 @@ export default function LoginPage() {
         onIdentifierChange={setIdentifier}
       />
 
-      <p className="mt-5 text-center text-sm text-stone-600">
+      <p className="mt-5 text-center text-sm text-ink-quiet">
         New to IRIS?{" "}
         <Link
           to="/signup"
           onMouseEnter={() => void preloadScreen("/signup")}
           onFocus={() => void preloadScreen("/signup")}
           className={cn(
-            "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control text-brand font-semibold hover:underline",
+            "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control text-accent font-semibold hover:underline",
             FOCUS_RING,
           )}
         >

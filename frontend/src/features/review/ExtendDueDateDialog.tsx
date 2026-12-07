@@ -83,8 +83,8 @@ export function ExtendDueDateDialog({
       }
     >
       <form id={formId} onSubmit={submit} noValidate className="space-y-5">
-        <p className="text-body text-stone-700">
-          <span className="font-semibold text-stone-900">{recordTitle}</span> is due {formatDate(dueAt)}.
+        <p className="text-body text-ink-quiet">
+          <span className="font-semibold text-ink">{recordTitle}</span> is due {formatDate(dueAt)}.
           The new date ends at 23:59, Manila time.
         </p>
 
@@ -104,7 +104,7 @@ export function ExtendDueDateDialog({
 
         <div>
           <label htmlFor={`${ids}-reason`} className={LABEL}>
-            Reason <span className="font-normal text-brand">(required)</span>
+            Reason <span className="font-normal text-accent">(required)</span>
           </label>
           <textarea
             id={`${ids}-reason`}

@@ -87,7 +87,7 @@ export function ReviewerDocumentRequests({
     <div className={cn("space-y-3", className)}>
       {canRequest && (
         <div>
-          <p className="text-xs text-stone-600">
+          <p className="text-xs text-ink-quiet">
             Ask for documents here. They go to the authors when you finish your review.
           </p>
           <button
@@ -96,13 +96,13 @@ export function ReviewerDocumentRequests({
               setRequested(false);
               setRequesting(true);
             }}
-            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-stone-200 bg-white text-xs font-bold text-stone-700 hover:border-brand/40 transition-colors"
+            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-divider bg-surface text-xs font-bold text-ink-quiet hover:border-accent/40 transition-colors"
           >
             <i className="fas fa-file-circle-plus text-2xs" aria-hidden />
             Request documents
           </button>
           {requested && (
-            <p role="status" className="mt-2 text-xs text-stone-900">
+            <p role="status" className="mt-2 text-xs text-ink">
               Added to your review. It is sent when you finish your review with Request changes or Comment only.
             </p>
           )}
@@ -111,7 +111,7 @@ export function ReviewerDocumentRequests({
 
       {mine.length > 0 && (
         <section aria-labelledby={headingId} className="space-y-2">
-          <h2 id={headingId} className="text-2xs font-bold text-stone-500">
+          <h2 id={headingId} className="text-2xs font-bold text-ink-quiet">
             Documents you requested
           </h2>
           {mine.map((r) => (
@@ -148,20 +148,20 @@ function ManagedRequest({
 }) {
   const listId = useId();
   return (
-    <article className="bg-white border border-stone-200 rounded-card p-3.5">
-      <p className="text-2xs text-stone-500">
+    <article className="bg-surface border border-divider rounded-card p-3.5">
+      <p className="text-2xs text-ink-quiet">
         {request.state === "draft"
           ? <>{request.label} · Not sent yet · goes with your review</>
           : <>{request.label} · {request.state_label} · {formatDate(request.created_at, "MMM d")}</>}
       </p>
       {/* A text node, never innerHTML (ADR-022 §Security). */}
-      <p className="text-justified text-sm text-stone-700 leading-relaxed mt-1 whitespace-pre-line break-words">
+      <p className="text-justified text-sm text-ink-quiet leading-relaxed mt-1 whitespace-pre-line break-words">
         {request.message}
       </p>
       <p id={listId} className="sr-only">
         Documents in this request
       </p>
-      <ul aria-labelledby={listId} className="mt-2 divide-y divide-stone-100">
+      <ul aria-labelledby={listId} className="mt-2 divide-y divide-divider">
         {request.items.map((item) => (
           <ManagedItem key={item.id} item={item} />
         ))}
@@ -176,7 +176,7 @@ function ManagedItem({ item }: { item: DocumentRequestItem }) {
   return (
     <li className="py-2 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <span className="text-sm font-semibold text-stone-800 min-w-0 break-words">
+        <span className="text-sm font-semibold text-ink min-w-0 break-words">
           {item.label}
         </span>
         <ItemStatusChip item={item} />
@@ -184,7 +184,7 @@ function ManagedItem({ item }: { item: DocumentRequestItem }) {
 
       {/* A rejection made before IR-1338 stays readable. */}
       {item.state === "missing" && item.rejection_reason && (
-        <p className="text-xs text-stone-600 mt-1 break-words">
+        <p className="text-xs text-ink-quiet mt-1 break-words">
           You rejected the last upload: “{item.rejection_reason}”
         </p>
       )}
@@ -220,7 +220,7 @@ function Withdraw({
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="mt-2 text-xs font-semibold text-stone-600 underline underline-offset-2 hover:text-stone-900"
+        className="mt-2 text-xs font-semibold text-ink-quiet underline underline-offset-2 hover:text-ink"
       >
         Withdraw request
       </button>
@@ -228,8 +228,8 @@ function Withdraw({
   }
 
   return (
-    <div className="mt-2 pt-2 border-t border-stone-100 space-y-2">
-      <p className="text-xs text-stone-700">
+    <div className="mt-2 pt-2 border-t border-divider space-y-2">
+      <p className="text-xs text-ink-quiet">
         The owner will no longer be asked for these documents. The request stays in the history.
       </p>
       <div className="flex gap-2">
@@ -237,7 +237,7 @@ function Withdraw({
           type="button"
           disabled={busy}
           onClick={() => void withdraw()}
-          className="px-2.5 py-1 rounded-control bg-stone-800 text-white text-xs font-bold hover:bg-stone-900 disabled:opacity-60"
+          className="px-2.5 py-1 rounded-control bg-action text-action-ink text-xs font-bold hover:bg-action-hover disabled:opacity-60"
         >
           Confirm withdrawal
         </button>
@@ -245,13 +245,13 @@ function Withdraw({
           type="button"
           disabled={busy}
           onClick={() => setConfirming(false)}
-          className="px-2.5 py-1 rounded-control border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+          className="px-2.5 py-1 rounded-control border border-divider text-xs font-semibold text-ink-quiet hover:bg-selected"
         >
           Keep request
         </button>
       </div>
       {error && (
-        <p role="alert" className="text-xs text-brand">
+        <p role="alert" className="text-xs text-accent">
           {error}
         </p>
       )}
@@ -288,12 +288,12 @@ function RemoveDraft({
         disabled={busy}
         aria-label={`Remove request for ${names}`}
         onClick={() => void remove()}
-        className="mt-2 text-xs font-semibold text-stone-600 underline underline-offset-2 hover:text-stone-900 disabled:opacity-60"
+        className="mt-2 text-xs font-semibold text-ink-quiet underline underline-offset-2 hover:text-ink disabled:opacity-60"
       >
         Remove
       </button>
       {error && (
-        <p role="alert" className="text-xs text-brand">
+        <p role="alert" className="text-xs text-accent">
           {error}
         </p>
       )}

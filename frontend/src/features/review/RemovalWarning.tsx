@@ -60,7 +60,7 @@ export function RemovalWarning({ leaving, role }: { leaving: RemovalLeaving; rol
   return (
     <section
       aria-label={`What ${leaving.name} leaves`}
-      className="space-y-1 rounded-control bg-stone-100 px-3 py-2 text-small text-stone-800"
+      className="space-y-1 rounded-control bg-selected px-3 py-2 text-small text-ink"
     >
       <p className="break-words font-semibold">Before you take {leaving.name} off this paper</p>
       <ul className="list-disc pl-5">

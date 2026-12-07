@@ -40,7 +40,7 @@ export function EditQuestion({ question, onCancel, onSend, compact = false }: {
             Cancel
           </button>
           <button type="button" onClick={submit} disabled={!ready}
-            className={cn("min-h-9 rounded-full bg-action px-4 text-small font-semibold text-action-ink hover:bg-action-light disabled:bg-selected disabled:text-ink-quiet", COLOUR_TRANSITION, FOCUS_RING)}>
+            className={cn("min-h-9 rounded-full bg-action px-4 text-small font-semibold text-action-ink hover:bg-action-hover disabled:bg-selected disabled:text-ink-quiet", COLOUR_TRANSITION, FOCUS_RING)}>
             Send
           </button>
         </div>

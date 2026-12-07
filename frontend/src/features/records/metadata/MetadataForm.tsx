@@ -186,7 +186,7 @@ export function MetadataForm({
         <input id={ids.keywords} {...register("keywords")}
           aria-invalid={Boolean(errors.keywords)} aria-describedby={describedBy("keywords", "keywords-hint")}
           className={fieldClasses(Boolean(errors.keywords))} />
-        <p id="keywords-hint" className="text-small text-stone-600">Separate keywords with commas.</p>
+        <p id="keywords-hint" className="text-small text-ink-quiet">Separate keywords with commas.</p>
         {fieldNotes?.keywords}
       </Field>
       {!submitted && (
@@ -194,14 +194,14 @@ export function MetadataForm({
           <input id={ids.owner_emails} {...register("owner_emails")}
             aria-invalid={Boolean(errors.owner_emails)} aria-describedby={describedBy("owner_emails", "owner-emails-hint")}
             className={fieldClasses(Boolean(errors.owner_emails))} />
-          <p id="owner-emails-hint" className="text-small text-stone-600">Existing account emails, separated by commas. Include yourself and exclude the Adviser.</p>
+          <p id="owner-emails-hint" className="text-small text-ink-quiet">Existing account emails, separated by commas. Include yourself and exclude the Adviser.</p>
         </Field>
       )}
 
       <div>
         <div className="flex items-baseline justify-between gap-3">
           <FieldLabel htmlFor={ids.abstract} label="Abstract" className="mb-1" />
-          <span id={`${ids.abstract}-count`} className="text-small text-stone-600 tabular-nums">
+          <span id={`${ids.abstract}-count`} className="text-small text-ink-quiet tabular-nums">
             {abstract.length} / {MAX_ABSTRACT}
           </span>
         </div>
@@ -223,10 +223,10 @@ export function MetadataForm({
         {submitted ? (
           <div>
             <p className={LABEL}>Adviser</p>
-            <p id={ids.adviser} tabIndex={-1} aria-describedby={`${ids.adviser}-hint`} className="py-2 text-body text-stone-800">
+            <p id={ids.adviser} tabIndex={-1} aria-describedby={`${ids.adviser}-hint`} className="py-2 text-body text-ink">
               {adviser ? personName(adviser) : adviserId ? "Your adviser" : "None recorded"}
             </p>
-            <p id={`${ids.adviser}-hint`} className="mt-1 text-small text-stone-600">
+            <p id={`${ids.adviser}-hint`} className="mt-1 text-small text-ink-quiet">
               Your adviser can't be changed once the record is submitted.
             </p>
           </div>
@@ -253,7 +253,7 @@ export function MetadataForm({
           {errors.adviser ? (
             <FieldError id={errorId("adviser")}>{errors.adviser.message}</FieldError>
           ) : null}
-          <p id={`${ids.adviser}-hint`} className="mt-1 text-small text-stone-600">
+          <p id={`${ids.adviser}-hint`} className="mt-1 text-small text-ink-quiet">
             The faculty member who supervised this work. They review it first.
           </p>
         </div>
@@ -288,7 +288,7 @@ export function MetadataForm({
             {...register("publication_year", { setValueAs: (value) => value == null || value === "" ? null : Number(value) })}
             aria-invalid={Boolean(errors.publication_year) || undefined} aria-describedby={describedBy("publication_year")}
             className={fieldClasses(Boolean(errors.publication_year))} />
-          <p className="mt-1 text-small text-stone-600">Leave blank if not recorded. This is separate from the completion year.</p>
+          <p className="mt-1 text-small text-ink-quiet">Leave blank if not recorded. This is separate from the completion year.</p>
           {fieldNotes?.publication_year}
         </Field>
       </div>
@@ -316,7 +316,7 @@ export function MetadataForm({
             Add
           </button>
         </div>
-        <p id={`${ids.authors}-hint`} className="mt-1 text-small text-stone-600">
+        <p id={`${ids.authors}-hint`} className="mt-1 text-small text-ink-quiet">
           Yourself and every co-author, in the order they should be credited.
         </p>
         {authors.length > 0 && (
@@ -324,14 +324,14 @@ export function MetadataForm({
             {authors.map((name) => (
               <li
                 key={name}
-                className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 py-1 pl-3 pr-1 text-small text-stone-800"
+                className="inline-flex items-center gap-1.5 rounded-full bg-selected py-1 pl-3 pr-1 text-small text-ink"
               >
                 {name}
                 <button
                   type="button"
                   onClick={() => removeAuthor(name)}
                   aria-label={`Remove ${name}`}
-                  className={cn("rounded-full p-1 text-stone-600 hover:text-stone-900", FOCUS_RING)}
+                  className={cn("rounded-full p-1 text-ink-quiet hover:text-ink", FOCUS_RING)}
                 >
                   <i className="fas fa-xmark text-label" aria-hidden />
                 </button>
@@ -350,13 +350,13 @@ export function MetadataForm({
       <details
         open={moreOpen}
         onToggle={(e) => onMoreOpenChange((e.currentTarget as HTMLDetailsElement).open)}
-        className="rounded-card border border-stone-200"
+        className="rounded-card border border-divider"
       >
-        <summary className={cn("cursor-pointer select-none rounded-card px-4 py-3 text-body font-medium text-stone-800", FOCUS_RING)}>
+        <summary className={cn("cursor-pointer select-none rounded-card px-4 py-3 text-body font-medium text-ink", FOCUS_RING)}>
           More details
-          <span className="ml-2 font-normal text-stone-600">Field, PSCED and hints for your adviser</span>
+          <span className="ml-2 font-normal text-ink-quiet">Field, PSCED and hints for your adviser</span>
         </summary>
-        <div className="flex flex-col gap-section border-t border-stone-200 px-4 py-4">
+        <div className="flex flex-col gap-section border-t border-divider px-4 py-4">
           <div className="grid gap-section sm:grid-cols-2">
             <Select
               id={ids.classification}
@@ -384,31 +384,31 @@ export function MetadataForm({
 
           {submitted ? (
             <div>
-              <p className="text-body font-medium text-stone-800">Flagged for your adviser</p>
-              <p className="mt-1 text-small text-stone-600">
+              <p className="text-body font-medium text-ink">Flagged for your adviser</p>
+              <p className="mt-1 text-small text-ink-quiet">
                 These can't be changed once the record is submitted.
               </p>
               {flagged.length > 0 ? (
                 <ul aria-label="Flagged for your adviser" className="mt-3 flex flex-col gap-1.5">
                   {flagged.map(({ field, summary }) => (
-                    <li key={field} className="text-body text-stone-700">{summary}</li>
+                    <li key={field} className="text-body text-ink-quiet">{summary}</li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-body text-stone-700">Nothing was flagged.</p>
+                <p className="mt-3 text-body text-ink-quiet">Nothing was flagged.</p>
               )}
             </div>
           ) : (
           <fieldset aria-describedby="metadata-hints-note">
-            <legend className="text-body font-medium text-stone-800">Flag for your adviser</legend>
-            <p id="metadata-hints-note" className="mt-1 text-small text-stone-600">
+            <legend className="text-body font-medium text-ink">Flag for your adviser</legend>
+            <p id="metadata-hints-note" className="mt-1 text-small text-ink-quiet">
               Your adviser sees these. They decide which offices, if any, review your work.
             </p>
             <div className="mt-3 flex flex-col gap-2.5">
               {HINTS.map(({ field, label }) => (
                 <div key={field} className="flex items-start gap-2.5">
                   <input id={ids[field]} type="checkbox" {...register(field)} className={cn(CHECKBOX, "mt-1")} />
-                  <label htmlFor={ids[field]} className="text-body text-stone-700">{label}</label>
+                  <label htmlFor={ids[field]} className="text-body text-ink-quiet">{label}</label>
                 </div>
               ))}
             </div>

@@ -65,7 +65,7 @@ export default function GuidelinesPage() {
           onRetry={read.retry}
         />
       ) : read.status === "loading" ? (
-        <p role="status" className="flex items-center gap-2 text-small text-stone-600">
+        <p role="status" className="flex items-center gap-2 text-small text-ink-quiet">
           <Spinner size="sm" />
           Loading the guidelines…
         </p>
@@ -112,7 +112,7 @@ function TypeChooser({ types }: { types: GuidelineRecordType[] }) {
         id={TOUR_TARGETS.guidelines.types}
         role="tablist"
         aria-label="Record types"
-        className="mb-8 flex max-w-full flex-wrap gap-0.5 rounded-control bg-stone-200 p-0.5 sm:inline-flex"
+        className="mb-8 flex max-w-full flex-wrap gap-0.5 rounded-control bg-selected p-0.5 sm:inline-flex"
       >
         {types.map((rt) => {
           const on = rt.id === current.id;
@@ -130,7 +130,7 @@ function TypeChooser({ types }: { types: GuidelineRecordType[] }) {
               onKeyDown={onKey}
               className={cn(
                 "flex-1 rounded-control px-4 py-2 text-control font-semibold touch:min-h-11 sm:flex-none",
-                on ? SELECTED_SEGMENT : "text-stone-600 hover:text-stone-900",
+                on ? SELECTED_SEGMENT : "text-ink-quiet hover:text-ink",
                 COLOUR_TRANSITION,
                 FOCUS_RING,
               )}
@@ -159,9 +159,9 @@ function RecordTypePanel({ recordType }: { recordType: GuidelineRecordType }) {
       className="space-y-10"
     >
       <div>
-        <h2 id={headingId} className="font-display text-section font-semibold text-stone-900">{name}</h2>
+        <h2 id={headingId} className="font-display text-section font-semibold text-ink">{name}</h2>
         {description && (
-          <PlainTextWithLinks text={description} className="mt-2 text-body text-justified text-stone-700" />
+          <PlainTextWithLinks text={description} className="mt-2 text-body text-justified text-ink-quiet" />
         )}
       </div>
 
@@ -169,7 +169,7 @@ function RecordTypePanel({ recordType }: { recordType: GuidelineRecordType }) {
         title="What you submit"
         lead="The only thing you need to submit. Upload it in Publish."
       >
-        <div id={TOUR_TARGETS.guidelines.manuscript} className="rounded-card bg-stone-100 px-5 py-4">
+        <div id={TOUR_TARGETS.guidelines.manuscript} className="rounded-card bg-selected px-5 py-4">
           <Requirement
             name="Manuscript"
             description={manuscript.description}
@@ -199,8 +199,8 @@ function Group({ title, lead, children }: { title: string; lead: string; childre
   const id = useId();
   return (
     <section aria-labelledby={id}>
-      <h3 id={id} className="font-display text-title font-semibold text-stone-900">{title}</h3>
-      <p className="mt-1 text-small text-stone-600">{lead}</p>
+      <h3 id={id} className="font-display text-title font-semibold text-ink">{title}</h3>
+      <p className="mt-1 text-small text-ink-quiet">{lead}</p>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -223,14 +223,14 @@ function OptionalGroup({ name, items }: { name: string; items: GuidelineRequirem
         aria-controls={open ? listId : undefined}
         onClick={() => setOpen((was) => !was)}
         className={cn(
-          "-ml-2 inline-flex items-center gap-2 rounded-control px-2 py-1.5 text-small font-semibold text-stone-800",
-          "hover:bg-stone-100 touch:min-h-11",
+          "-ml-2 inline-flex items-center gap-2 rounded-control px-2 py-1.5 text-small font-semibold text-ink",
+          "hover:bg-selected touch:min-h-11",
           COLOUR_TRANSITION,
           FOCUS_RING,
         )}
       >
         <i
-          className={cn("fas fa-chevron-right text-2xs text-stone-500 transition-transform duration-200 motion-reduce:transition-none",
+          className={cn("fas fa-chevron-right text-2xs text-ink-quiet transition-transform duration-200 motion-reduce:transition-none",
                         open && "rotate-90")}
           aria-hidden
         />
@@ -247,7 +247,7 @@ function OptionalGroup({ name, items }: { name: string; items: GuidelineRequirem
 
 function RequirementList({ label, items }: { label: string; items: GuidelineRequirement[] }) {
   return (
-    <ul aria-label={label} className="divide-y divide-stone-200 border-y border-stone-200">
+    <ul aria-label={label} className="divide-y divide-divider border-y border-divider">
       {items.map((req) => (
         <li key={req.id} className="py-4">
           <Requirement
@@ -272,8 +272,8 @@ function Requirement({ name, description, templateName, download }: {
   return (
     <div role="group" aria-label={name} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
       <div className="min-w-0 flex-1 basis-64 space-y-1">
-        <h4 className="text-heading font-semibold text-stone-900">{name}</h4>
-        {description && <PlainTextWithLinks text={description} className="text-small text-justified text-stone-700" />}
+        <h4 className="text-heading font-semibold text-ink">{name}</h4>
+        {description && <PlainTextWithLinks text={description} className="text-small text-justified text-ink-quiet" />}
       </div>
       {templateName && (
         <div className="min-w-0 sm:max-w-[16rem] sm:pt-0.5">
@@ -314,8 +314,8 @@ function AdvisersTemplates() {
     <section aria-labelledby={headingId} className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-72">
-          <h3 id={headingId} className="font-display text-title font-semibold text-stone-900">Advisers&apos; Templates</h3>
-          <p className="mt-1 text-small text-stone-600">
+          <h3 id={headingId} className="font-display text-title font-semibold text-ink">Advisers&apos; Templates</h3>
+          <p className="mt-1 text-small text-ink-quiet">
             Proposal formats Advisers share from My Templates. Ask your Adviser which one to follow.
           </p>
         </div>
@@ -342,23 +342,23 @@ function AdvisersTemplates() {
           onRetry={read.retry}
         />
       ) : read.status === "loading" ? (
-        <p role="status" className="flex items-center gap-2 text-small text-stone-600">
+        <p role="status" className="flex items-center gap-2 text-small text-ink-quiet">
           <Spinner size="sm" />
           Loading Advisers&apos; Templates…
         </p>
       ) : advisers.length === 0 ? (
-        <p className="text-small text-stone-600">No Adviser shares a Template yet.</p>
+        <p className="text-small text-ink-quiet">No Adviser shares a Template yet.</p>
       ) : (
         <>
           <div aria-live="polite" className="sr-only">
             {wanted ? `${shown.length} ${shown.length === 1 ? "Adviser matches" : "Advisers match"}.` : ""}
           </div>
           {shown.length === 0 ? (
-            <p className="text-small text-stone-600">
+            <p className="text-small text-ink-quiet">
               No Adviser&apos;s name matches &ldquo;{query.trim()}&rdquo;.
             </p>
           ) : (
-            <div className="divide-y divide-stone-200 border-y border-stone-200">
+            <div className="divide-y divide-divider border-y border-divider">
               {shown.map((adviser) => (
                 <AdviserGroup key={adviser.id} name={adviser.name} templates={adviser.templates} />
               ))}
@@ -374,13 +374,13 @@ function AdvisersTemplates() {
 function AdviserGroup({ name, templates }: { name: string; templates: SharedTemplate[] }) {
   return (
     <div className="space-y-3 py-4">
-      <h4 className="text-heading font-semibold text-stone-900">{name}</h4>
+      <h4 className="text-heading font-semibold text-ink">{name}</h4>
       <ul aria-label={`${name}'s Templates`} className="space-y-3">
         {templates.map((t) => (
           <li key={t.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
             <div className="min-w-0 flex-1 basis-64 space-y-0.5">
-              <h5 className="text-small font-semibold text-stone-800">{t.title}</h5>
-              {t.description && <PlainTextWithLinks text={t.description} className="text-small text-justified text-stone-700" />}
+              <h5 className="text-small font-semibold text-ink">{t.title}</h5>
+              {t.description && <PlainTextWithLinks text={t.description} className="text-small text-justified text-ink-quiet" />}
             </div>
             <div className="min-w-0 sm:max-w-[16rem]">
               <TemplateDownload
