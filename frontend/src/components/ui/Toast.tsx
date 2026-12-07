@@ -11,19 +11,19 @@ type Kind = Toast["type"];
 // (IR-558): the quiet tone has no fill of its own, and an outline over page
 // text would let that text show through. `info` takes the `overlay` role and
 // the quiet tone's text and outline.
-const INFO_TONE = "bg-overlay text-stone-700 ring-1 ring-stone-300";
+const INFO_TONE = "bg-overlay text-ink ring-1 ring-divider";
 const KIND: Record<Kind, { tone: string; icon: string; word: string; dismiss: string }> = {
   success: {
     tone: TONES.settled, icon: "fa-circle-check", word: "Success:",
-    dismiss: "text-stone-600 hover:text-stone-900",
+    dismiss: "text-ink-quiet hover:text-ink",
   },
   error: {
     tone: TONES.attention, icon: "fa-circle-xmark", word: "Error:",
-    dismiss: "text-stone-600 hover:text-stone-900",
+    dismiss: "text-ink-quiet hover:text-ink",
   },
   info: {
     tone: INFO_TONE, icon: "fa-circle-info", word: "Notice:",
-    dismiss: "text-stone-600 hover:text-stone-900",
+    dismiss: "text-ink-quiet hover:text-ink",
   },
 };
 

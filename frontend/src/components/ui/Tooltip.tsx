@@ -89,11 +89,11 @@ export function Tooltip({ label, disabled = false, className, shortcut, children
         >
           <span
             role="tooltip"
-            className="flex w-max max-w-[min(18rem,calc(100vw-5rem))] items-center gap-2 break-words rounded-control bg-stone-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-card-md animate-fade-in motion-reduce:animate-none"
+            className="flex w-max max-w-[min(18rem,calc(100vw-5rem))] items-center gap-2 break-words rounded-control bg-ink px-2.5 py-1.5 text-xs font-medium text-canvas shadow-card-md animate-fade-in motion-reduce:animate-none"
           >
             {label}
             {shortcut && (
-              <kbd className="inline-flex h-5 min-w-5 items-center justify-center border border-b-2 border-white/40 px-1 font-sans text-3xs font-semibold leading-none text-white">
+              <kbd className="inline-flex h-5 min-w-5 items-center justify-center border border-b-2 border-canvas/40 px-1 font-sans text-3xs font-semibold leading-none text-canvas">
                 {shortcut}
               </kbd>
             )}

@@ -13,15 +13,15 @@
  */
 export const TONES = {
   /** Not yet with a reviewer. */
-  quiet:     "bg-transparent text-stone-700 ring-1 ring-stone-300",
+  quiet:     "bg-transparent text-ink ring-1 ring-divider",
   /** With a reviewer, or recoverable. Amber text and outline on white (IR-1290). */
   active:    "bg-surface text-review ring-1 ring-review-line",
   /** An office cleared it or kept its clearance. Green text and outline on white (IR-1290). */
   cleared:   "bg-surface text-cleared ring-1 ring-cleared-line",
   /** Terminal or blocking: someone must act. A maroon outline, never a fill (IR-1290). */
-  attention: "bg-surface text-brand ring-[1.5px] ring-brand",
+  attention: "bg-surface text-attention ring-[1.5px] ring-focus",
   /** Finished. An Ink outline on white, so it never out-shouts a title (IR-1097). */
-  settled:   "bg-surface text-stone-900 ring-1 ring-stone-900",
+  settled:   "bg-surface text-ink ring-1 ring-ink",
 } as const;
 
 export type Tone = keyof typeof TONES;

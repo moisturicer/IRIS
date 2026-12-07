@@ -3,4 +3,4 @@
  * Conversations, Ask IRIS. One look, in the title face, so the three read as
  * one line across the page.
  */
-export const PANE_TITLE = "font-display text-title font-semibold tracking-tight text-stone-900";
+export const PANE_TITLE = "font-display text-title font-semibold tracking-tight text-ink";

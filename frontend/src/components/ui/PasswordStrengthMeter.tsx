@@ -18,11 +18,11 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
         {[1, 2, 3, 4].map((segment) => (
           <span
             key={segment}
-            className={`h-1 flex-1 rounded-full ${segment <= score ? "bg-stone-800" : "bg-stone-200"}`}
+            className={`h-1 flex-1 rounded-full ${segment <= score ? "bg-ink" : "bg-selected/55"}`}
           />
         ))}
       </div>
-      <p className="mt-1 text-small text-stone-600" aria-live="polite">
+      <p className="mt-1 text-small text-ink-quiet" aria-live="polite">
         Password strength: {label}
       </p>
     </div>

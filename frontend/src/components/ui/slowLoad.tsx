@@ -70,7 +70,7 @@ interface SlowLoadNoticeProps {
 export function SlowLoadNotice({ stage, onRetry, onRestart, className = "" }: SlowLoadNoticeProps) {
   if (stage === "loading") return null;
   return (
-    <div className={`flex flex-col items-center gap-2 text-center text-small text-stone-700 ${className}`}>
+    <div className={`flex flex-col items-center gap-2 text-center text-small text-ink ${className}`}>
       <p>{stage === "slow" ? "Still working…" : "This is taking too long."}</p>
       {stage === "stuck" && onRetry && (
         <Button

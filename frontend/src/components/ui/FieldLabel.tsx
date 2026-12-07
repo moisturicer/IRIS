@@ -17,13 +17,13 @@ interface FieldLabelProps {
 
 export function FieldLabel({ htmlFor, label, optional, className = "" }: FieldLabelProps) {
   return (
-    <label htmlFor={htmlFor} className={`block text-sm font-medium text-stone-700 ${className}`}>
+    <label htmlFor={htmlFor} className={`block text-sm font-medium text-ink ${className}`}>
       {label}
       {/* Stone-600 on white is 7.6:1, so the marker passes 4.5:1 as text. */}
       {optional && (
         <>
           {" "}
-          <span className="text-small font-normal text-stone-600">(optional)</span>
+          <span className="text-small font-normal text-ink-quiet">(optional)</span>
         </>
       )}
     </label>

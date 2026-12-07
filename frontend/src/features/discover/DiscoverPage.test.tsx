@@ -397,7 +397,7 @@ describe("the toolbar row (IR-1080, IR-1190)", () => {
 // loads no Tailwind, so fill and height are asserted as the class tokens that give them; the
 // "three results at 1440 x 900" criterion is a measured one (see the traceability file).
 describe("the toolbar and the result rows (IR-1082)", () => {
-  const FILLED = /(^|\s)bg-brand(\s|$)/;
+  const FILLED = /(^|\s)bg-action(\s|$)/;
   /** Every height token a control may carry: the one control height, or a segment filling its track. */
   const HEIGHT_TOKENS = new Set(["h-11", "min-h-11", "sm:h-11", "sm:min-h-0", "h-full"]);
 

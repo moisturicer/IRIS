@@ -87,13 +87,13 @@ export function ResearchCard({
   const grid = layout === "grid";
   const hasFooter = Boolean(footer || actions);
   const footerContent = <>
-    {footer && <div className="flex flex-wrap items-center gap-4 text-small text-stone-600">{footer}</div>}
+    {footer && <div className="flex flex-wrap items-center gap-4 text-small text-ink-quiet">{footer}</div>}
     {actions && <div className="relative z-10 ml-auto flex items-center gap-1.5">{actions}</div>}
   </>;
 
   const content = <>
     {(eyebrow || meta) && (
-      <div className="flex items-start justify-between gap-3 mb-1.5 text-label font-medium text-stone-600">
+      <div className="flex items-start justify-between gap-3 mb-1.5 text-label font-medium text-ink-quiet">
         {eyebrow && <span className="min-w-0">{eyebrow}</span>}
         {meta && <span className="shrink-0 whitespace-nowrap ml-auto">{meta}</span>}
       </div>
@@ -102,14 +102,14 @@ export function ResearchCard({
     <Heading
       id={titleId}
       className={cn(
-        "font-display font-semibold text-stone-900",
+        "font-display font-semibold text-ink",
         grid ? "text-title break-words" : compact ? "text-title" : "text-title md:text-display",
       )}
     >
       <Link
         to={href}
         className={cn(
-          "rounded-control hover:text-brand",
+          "rounded-control hover:text-attention",
           COLOUR_TRANSITION,
           STRETCHED_FOCUS_RING,
           "after:absolute after:inset-0 after:rounded-card after:content-['']",
@@ -119,10 +119,10 @@ export function ResearchCard({
       </Link>
     </Heading>
 
-    {byline && <p className="mt-1 break-words text-small font-medium text-brand">{byline}</p>}
+    {byline && <p className="mt-1 break-words text-small font-medium text-attention">{byline}</p>}
 
     {summary && (
-      <p className={cn(thumbnail ? "mt-1" : "mt-2", "text-body text-stone-600", summaryClassName ?? (grid ? "line-clamp-4" : "line-clamp-3"))}>
+      <p className={cn(thumbnail ? "mt-1" : "mt-2", "text-body text-ink-quiet", summaryClassName ?? (grid ? "line-clamp-4" : "line-clamp-3"))}>
         {summary}
       </p>
     )}
@@ -131,8 +131,8 @@ export function ResearchCard({
       <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 text-small", grid ? "mt-auto pt-4" : "mt-3")}>
         {status && <span className="relative z-10 inline-flex flex-wrap items-center gap-2">{status}</span>}
         {nextStep && (
-          <p className="inline-flex items-start gap-1.5 text-stone-700">
-            <i className="fas fa-arrow-right mt-1 text-stone-500" aria-hidden="true" />
+          <p className="inline-flex items-start gap-1.5 text-ink">
+            <i className="fas fa-arrow-right mt-1 text-ink-quiet" aria-hidden="true" />
             <span>
               <span className="font-semibold">Next step:</span> {nextStep}
             </span>
@@ -146,10 +146,10 @@ export function ResearchCard({
     <article
       aria-labelledby={titleId}
       className={cn(
-        "group relative flex flex-col bg-surface rounded-card border border-stone-200",
+        "group relative flex flex-col bg-surface rounded-card border border-divider",
         COLOUR_TRANSITION,
-        "hover:border-stone-300 hover:shadow-card-md",
-        "focus-within:border-stone-400",
+        "hover:border-divider hover:shadow-card-md",
+        "focus-within:border-divider",
         grid && "h-full",
       )}
     >
@@ -164,7 +164,7 @@ export function ResearchCard({
       </div>
 
       {hasFooter && !thumbnail && (
-        <div className={cn("flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 px-card-compact py-3", !compact && "md:px-card", footerClassName)}>
+        <div className={cn("flex flex-wrap items-center justify-between gap-3 border-t border-divider px-card-compact py-3", !compact && "md:px-card", footerClassName)}>
           {footerContent}
         </div>
       )}
