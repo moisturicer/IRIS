@@ -38,7 +38,7 @@ function Ring({ used, reserved = 0, size, stroke }: { used: number; reserved?: n
         const fill = Math.max(0, Math.min(1, used * SEGMENTS - i));
         const reservedBead = SEGMENTS - i <= held;
         return <g key={i} fill="none" strokeLinecap="round" strokeWidth={stroke}>
-          <path d={arc(r, from, to, centre)} className={reservedBead ? "stroke-accent/30" : "stroke-stone-300"}
+          <path d={arc(r, from, to, centre)} className={reservedBead ? "stroke-accent/30" : "stroke-field"}
             strokeDasharray={reservedBead ? "2 2" : undefined} />
           {fill > 0 && <path d={arc(r, from, from + (to - from) * fill, centre)} className="stroke-accent" />}
         </g>;
@@ -93,3 +93,4 @@ export function TokenUsageMeter({ usage }: { usage: ReaderUsage }) {
     </span>
   );
 }
+
