@@ -90,12 +90,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const message = (
       <>
         {error && (
-          <p id={errorId} className="flex items-start gap-1.5 text-small text-brand">
+          <p id={errorId} className="flex items-start gap-1.5 text-small text-attention">
             <i className="fas fa-circle-exclamation mt-0.5 shrink-0" aria-hidden />
             {error}
           </p>
         )}
-        {hint && !error && <p id={hintId} className="text-small text-stone-600">{hint}</p>}
+        {hint && !error && <p id={hintId} className="text-small text-ink-quiet">{hint}</p>}
       </>
     );
 
@@ -114,13 +114,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               aria-describedby={describedByIds || undefined}
               aria-required={required || undefined}
               className={`w-full appearance-none border rounded-control bg-surface outline-none transition-colors
-                text-stone-900 cursor-pointer
+                text-ink cursor-pointer
                 ${SIZES[size].control}
                 ${invalid
-                  ? "border-brand focus:border-brand focus:ring-2 focus:ring-brand"
-                  : "border-field focus:border-brand focus:ring-1 focus:ring-brand"
+                  ? "border-attention focus:border-attention focus:ring-2 focus:ring-focus"
+                  : "border-field focus:border-attention focus:ring-1 focus:ring-focus"
                 }
-                disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500
+                disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-ink
                 ${className}`}
               {...rest}
             >
@@ -130,7 +130,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                 is decoration: the combobox role already says it opens. */}
             <span
               aria-hidden
-              className={`pointer-events-none absolute inset-y-0 right-0 flex items-center ${SIZES[size].chevron} text-xs text-stone-500`}
+              className={`pointer-events-none absolute inset-y-0 right-0 flex items-center ${SIZES[size].chevron} text-xs text-ink-quiet`}
             >
               <i className="fas fa-chevron-down" />
             </span>

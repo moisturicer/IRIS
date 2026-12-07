@@ -32,7 +32,7 @@ export function Handbook({ rail, children }: { rail: ReactNode; children: ReactN
 /** The rail's caption, e.g. "Record types". Plain words, sentence case. */
 export function RailCaption({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <p id={id} className="mb-2 hidden text-small font-medium text-stone-600 handbook-wide:block">
+    <p id={id} className="mb-2 hidden text-small font-medium text-ink-quiet handbook-wide:block">
       {children}
     </p>
   );
@@ -48,11 +48,11 @@ export const RAIL_LIST = "flex flex-wrap gap-2 handbook-wide:flex-col handbook-w
  */
 export function railItemClass(here: boolean): string {
   return cn(
-    "block rounded-full px-3 py-1.5 text-small ring-1 ring-stone-300 touch:min-h-11 touch:py-2.5",
+    "block rounded-full px-3 py-1.5 text-small ring-1 ring-divider touch:min-h-11 touch:py-2.5",
     "handbook-wide:rounded-control handbook-wide:py-2 handbook-wide:ring-0",
     here
       ? HERE
-      : "font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900",
+      : "font-medium text-ink hover:bg-disabled-surface hover:text-ink",
     COLOUR_TRANSITION,
     FOCUS_RING,
   );

@@ -2111,7 +2111,7 @@ describe("the Review section (IR-412)", () => {
 
     const region = await screen.findByRole("region", { name: "Review pane content" });
     expect(region).toHaveAttribute("tabindex", "0");
-    expect(region).toHaveClass("focus-visible:ring-2", "focus-visible:ring-brand");
+    expect(region).toHaveClass("focus-visible:ring-2", "focus-visible:ring-focus");
   });
 
   it("resizes the pane by 24px with arrow keys and restores it on double click (IR-681, IR-1094)", async () => {
@@ -2155,7 +2155,7 @@ describe("the Review section (IR-412)", () => {
     renderPaper(`/records/${RECORD_ID}?section=review`);
     const foot = await screen.findByRole("contentinfo", { name: "Your part" });
     const claim = within(foot).getByRole("button", { name: "Claim review" });
-    expect(within(foot).getAllByRole("button").filter((b) => b.classList.contains("bg-brand"))).toEqual([claim]);
+    expect(within(foot).getAllByRole("button").filter((b) => b.classList.contains("bg-action"))).toEqual([claim]);
     // Claimed, not yet opened, as the server leaves it: the cover offers Start
     // review (changed for IR-1336; it was the footer's Open review, IR-875).
     shownRecord = { ...inReview, ...reviewing, capabilities: ["open_review"],
@@ -2176,7 +2176,7 @@ describe("the Review section (IR-412)", () => {
     renderPaper(`/records/${RECORD_ID}?section=review`);
     const foot = await screen.findByRole("contentinfo", { name: "Your part" });
     expect(within(foot).getByText(/Your review: In review/)).toBeInTheDocument();
-    expect(within(foot).getAllByRole("button").filter((b) => b.classList.contains("bg-brand")))
+    expect(within(foot).getAllByRole("button").filter((b) => b.classList.contains("bg-action")))
       .toEqual([within(foot).getByRole("button", { name: primary })]);
   });
 
@@ -3824,7 +3824,7 @@ describe("the Overview's header (IR-569)", () => {
 
     const view = screen.getByRole("button", { name: "View" });
     expect(view).toHaveClass(...PILL_PRIMARY.split(" "));
-    expect(screen.getByRole("button", { name: "Save" })).not.toHaveClass("bg-brand");
+    expect(screen.getByRole("button", { name: "Save" })).not.toHaveClass("bg-action");
 
     await userEvent.click(view);
 
@@ -3838,7 +3838,7 @@ describe("the Overview's header (IR-569)", () => {
     await waitForRecord(record.title);
 
     expect(screen.queryByRole("button", { name: "View" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save" })).toHaveClass("bg-brand");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveClass("bg-action");
   });
 
   it("lists the authors as chips, and leaves what the record is to Record details (IR-1089)", async () => {

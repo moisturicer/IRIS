@@ -149,22 +149,22 @@ export function GuidedTour({ steps, label, opener, onClose, onShown, container, 
             boxShadow: "0 0 0 9999px rgb(41 37 36 / .4)" }} />
       )}
       <div ref={panel} role="dialog" aria-label={label} tabIndex={-1}
-        className="fixed z-[61] rounded-card bg-white ring-1 ring-stone-200 shadow-card-md p-4 text-stone-700"
+        className="fixed z-[61] rounded-card bg-overlay ring-1 ring-divider shadow-card-md p-4 text-ink"
         style={{ top: place.top, left: place.left, width: place.width, maxHeight: `calc(100vh - ${MARGIN * 2}px)`, overflowY: "auto" }}>
         <div aria-live="polite">
-          <p className="text-2xs font-semibold text-stone-600">Step {at + 1} of {usable.length}</p>
-          <h2 className="font-display text-lg font-semibold text-stone-900 mt-1">{step.title}</h2>
+          <p className="text-2xs font-semibold text-ink-quiet">Step {at + 1} of {usable.length}</p>
+          <h2 className="font-display text-lg font-semibold text-ink mt-1">{step.title}</h2>
           <p className="mt-1.5 text-small">{step.body}</p>
           {step.items && (
             <ul className="mt-2 space-y-1.5 text-small">
               {step.items.map((item) => (
-                <li key={item.name}><strong className="font-semibold text-stone-900">{item.name}</strong>{" "}{item.text}</li>
+                <li key={item.name}><strong className="font-semibold text-ink">{item.name}</strong>{" "}{item.text}</li>
               ))}
             </ul>
           )}
         </div>
         {optOut && (
-          <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2.5 border-t border-stone-200 pt-1 text-small text-stone-700">
+          <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2.5 border-t border-divider pt-1 text-small text-ink">
             <input type="checkbox" checked={optOut.checked}
               onChange={(event) => optOut.onChange(event.target.checked)}
               className={cn(CHECKBOX, "shrink-0", FOCUS_RING)} />
@@ -173,7 +173,7 @@ export function GuidedTour({ steps, label, opener, onClose, onShown, container, 
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" onClick={onClose}
-            className={cn("inline-flex items-center min-h-11 px-2 rounded-full text-sm font-semibold text-stone-700 hover:text-stone-900 underline underline-offset-2", FOCUS_RING)}>
+            className={cn("inline-flex items-center min-h-11 px-2 rounded-full text-sm font-semibold text-ink hover:text-ink underline underline-offset-2", FOCUS_RING)}>
             Skip tour
           </button>
           <span className="flex-1" />

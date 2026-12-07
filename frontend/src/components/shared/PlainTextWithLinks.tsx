@@ -30,7 +30,7 @@ export function PlainTextWithLinks({ text, className }: { text: string; classNam
             href={part.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-brand underline underline-offset-2 break-all"
+            className="font-medium text-attention underline underline-offset-2 break-all"
           >
             {part.text}
           </a>

@@ -15,7 +15,7 @@ export function DialogCloseX({ onClose }: DialogCloseXProps) {
     <button
       type="button"
       onClick={onClose}
-      className="absolute right-2 top-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-control p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-700"
+      className="absolute right-2 top-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-control p-1 text-ink-quiet hover:bg-disabled-surface hover:text-ink"
       aria-label="Close"
     >
       <CloseIcon />

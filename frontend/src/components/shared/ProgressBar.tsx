@@ -21,7 +21,7 @@ interface ProgressBarProps {
   label:     string;
   /** Any number; clamped to 0–100 and rounded. */
   progress:  number;
-  /** Size and track colour, e.g. "h-1.5 w-20 bg-stone-200". */
+  /** Size and track colour, e.g. "h-1.5 w-20 bg-selected". */
   className?: string;
   /** Focusable from script only, for a caller that moves keyboard focus onto it. */
   focusable?: boolean;
@@ -45,7 +45,7 @@ export const ProgressBar = forwardRef<HTMLSpanElement, ProgressBarProps>(functio
     >
       {/* Moved by transform, not width (01-design-system §0, motion). */}
       <span
-        className="block h-full w-full origin-left rounded-full bg-brand transition-transform duration-200 motion-reduce:transition-none"
+        className="block h-full w-full origin-left rounded-full bg-action transition-transform duration-200 motion-reduce:transition-none"
         style={{ transform: `scaleX(${percent / 100})` }}
       />
     </span>

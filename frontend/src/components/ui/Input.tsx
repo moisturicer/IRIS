@@ -92,12 +92,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const message = (
       <>
         {error && (
-          <p id={errorId} className="flex items-start gap-1.5 text-small text-brand">
+          <p id={errorId} className="flex items-start gap-1.5 text-small text-attention">
             <i className="fas fa-circle-exclamation mt-0.5 shrink-0" aria-hidden />
             {error}
           </p>
         )}
-        {hint && !error && <p id={hintId} className="text-small text-stone-600">{hint}</p>}
+        {hint && !error && <p id={hintId} className="text-small text-ink-quiet">{hint}</p>}
       </>
     );
 
@@ -106,7 +106,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && <FieldLabel htmlFor={inputId} label={label} optional={optional} />}
         <div className="relative">
           {leading && (
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-500">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-quiet">
               {leading}
             </div>
           )}
@@ -117,7 +117,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-describedby={describedByIds || undefined}
             aria-required={required || undefined}
             className={`w-full border rounded-control outline-none transition-colors
-              placeholder:text-stone-600 text-stone-900
+              placeholder:text-ink-quiet text-ink
               ${SIZE_CLASSES[size]}
               ${leading ? "pl-9" : ""}
               ${trailing ? "pr-16" : ""}
@@ -125,10 +125,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 // Maroon is also the focus colour (IR-359), so an invalid field
                 // keeps a maroon border at rest and takes a heavier ring on
                 // focus; the glyph on its message says the rest.
-                ? "border-brand focus:border-brand focus:ring-2 focus:ring-brand"
-                : "border-field focus:border-brand focus:ring-1 focus:ring-brand"
+                ? "border-attention focus:border-attention focus:ring-2 focus:ring-focus"
+                : "border-field focus:border-attention focus:ring-1 focus:ring-focus"
               }
-              disabled:bg-stone-50 disabled:text-stone-500
+              disabled:bg-disabled-surface disabled:text-disabled-ink
               ${className}`}
             {...rest}
           />

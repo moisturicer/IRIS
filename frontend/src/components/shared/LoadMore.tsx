@@ -20,7 +20,7 @@ export function LoadMore({ hasMore, error, loading, onLoadMore, className = "" }
   if (!hasMore && !error) return null;
   return (
     <div className={`flex flex-col items-center gap-2 ${className}`}>
-      {error && <p role="alert" className="text-small text-stone-700">{error}</p>}
+      {error && <p role="alert" className="text-small text-ink">{error}</p>}
       <Button type="button" variant="outline" size="sm" onClick={onLoadMore} loading={loading}>
         Load more
       </Button>

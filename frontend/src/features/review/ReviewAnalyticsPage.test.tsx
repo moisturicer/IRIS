@@ -208,14 +208,14 @@ describe("ReviewAnalyticsPage", () => {
     expect(openRegion).toHaveAttribute("role", "region");
     expect(openRegion).toHaveAttribute("tabindex", "0");
     expect(openRegion).toHaveAccessibleName("Open now table");
-    expect(openRegion).toHaveClass("focus-visible:ring-2", "focus-visible:ring-brand");
+    expect(openRegion).toHaveClass("focus-visible:ring-2", "focus-visible:ring-focus");
 
     const timeTable = screen.getByRole("table", { name: /time in stage/i });
     const timeRegion = timeTable.parentElement;
     expect(timeRegion).toHaveAttribute("role", "region");
     expect(timeRegion).toHaveAttribute("tabindex", "0");
     expect(timeRegion).toHaveAccessibleName("Time in stage table");
-    expect(timeRegion).toHaveClass("focus-visible:ring-2", "focus-visible:ring-brand");
+    expect(timeRegion).toHaveClass("focus-visible:ring-2", "focus-visible:ring-focus");
   });
 
   it("has no blocking accessibility violations", async () => {

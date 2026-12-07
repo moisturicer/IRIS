@@ -6,7 +6,6 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
-import defaultColors from "tailwindcss/colors";
 
 import { renderScreen, screen, userEvent } from "@/test/render";
 
@@ -41,18 +40,6 @@ describe("Button", () => {
 const VARIANTS = ["primary", "secondary", "danger", "ghost", "outline"] as const;
 const TEXT_SIZES = ["sm", "md", "lg", "page", "full"] as const;
 
-/** WCAG relative luminance of a #rrggbb colour. */
-function luminance(hex: string): number {
-  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const [r, g, b] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
 describe("Button shape", () => {
   it.each(VARIANTS)("is a pill in the %s variant, with no uppercase tracking", (variant) => {
     renderScreen(<Button variant={variant}>Save</Button>);
@@ -83,12 +70,12 @@ describe("Button shape", () => {
 });
 
 describe("Button disabled state", () => {
-  it.each([...VARIANTS])("is Desk Stone with Faint Ink in the %s variant, never faded", (variant) => {
+  it.each([...VARIANTS])("uses the shared disabled palette in the %s variant, never faded", (variant) => {
     renderScreen(<Button variant={variant} disabled>Save</Button>);
 
     const button = screen.getByRole("button", { name: "Save" });
     expect(button).toBeDisabled();
-    expect(button).toHaveClass("disabled:bg-stone-200", "disabled:text-stone-500");
+    expect(button).toHaveClass("disabled:bg-disabled-surface", "disabled:text-disabled-ink");
     expect(button.className).not.toMatch(/disabled:opacity-/);
   });
 
@@ -96,20 +83,16 @@ describe("Button disabled state", () => {
     renderScreen(<Button size="full" disabled>Sign in</Button>);
 
     const button = screen.getByRole("button", { name: "Sign in" });
-    expect(button).toHaveClass("disabled:bg-stone-200", "disabled:text-stone-500");
-    expect(button.className).not.toMatch(/disabled:(bg|text)-stone-(100|700)/);
+    expect(button).toHaveClass("disabled:bg-disabled-surface", "disabled:text-disabled-ink");
+    expect(button.className).not.toMatch(/disabled:(bg|text)-stone-/);
   });
 
-  it("meets 3:1 between its label and its fill, read from the classes it actually carries", () => {
+  it("uses the disabled semantic roles in every theme", () => {
     renderScreen(<Button disabled>Save</Button>);
 
-    // Desk Stone and Faint Ink are stone-200 and stone-500; the colours come
-    // from the classes, so changing a class without changing the contrast fails.
-    const shade = (property: "bg" | "text") => {
-      const step = screen.getByRole("button", { name: "Save" }).className.match(new RegExp(`disabled:${property}-stone-([0-9]+)`))?.[1];
-      return (defaultColors.stone as Record<string, string>)[step ?? ""];
-    };
-    expect(contrast(shade("text"), shade("bg"))).toBeGreaterThanOrEqual(3);
+    expect(screen.getByRole("button", { name: "Save" })).toHaveClass(
+      "disabled:bg-disabled-surface", "disabled:text-disabled-ink",
+    );
   });
 
   it("shows the reason beside a disabled button and ties it to the button", () => {

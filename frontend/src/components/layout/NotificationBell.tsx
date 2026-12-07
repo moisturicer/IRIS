@@ -125,11 +125,11 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="dialog"
         title="Notifications"
-        className="relative w-11 h-11 md:w-[34px] md:h-[34px] touch:w-11 touch:h-11 rounded-control border border-stone-200 flex items-center justify-center text-stone-600 hover:bg-stone-50 transition-colors"
+        className="relative w-11 h-11 md:w-[34px] md:h-[34px] touch:w-11 touch:h-11 rounded-control border border-divider flex items-center justify-center text-ink-quiet hover:bg-disabled-surface transition-colors"
       >
         <i className="fas fa-bell text-body" aria-hidden />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-label font-bold flex items-center justify-center">
+          <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-action text-action-ink text-label font-bold flex items-center justify-center">
             {unreadBadge}
           </span>
         )}
@@ -139,14 +139,14 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-0 top-full mt-2 w-[380px] max-w-[calc(100vw-2rem)] max-h-[60vh] flex flex-col bg-overlay rounded-card border border-stone-200 shadow-card-md z-50 overflow-hidden"
+          className="absolute right-0 top-full mt-2 w-[380px] max-w-[calc(100vw-2rem)] max-h-[60vh] flex flex-col bg-overlay rounded-card border border-divider shadow-card-md z-50 overflow-hidden"
         >
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-stone-100">
-            <p className="text-body font-semibold text-stone-900">Notifications</p>
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-divider">
+            <p className="text-body font-semibold text-ink">Notifications</p>
             <Link
               to="/notifications"
               onClick={() => close(false)}
-              className="inline-flex items-center min-h-11 md:min-h-0 touch:min-h-11 text-label font-semibold text-brand hover:underline"
+              className="inline-flex items-center min-h-11 md:min-h-0 touch:min-h-11 text-label font-semibold text-attention hover:underline"
             >
               See all
             </Link>
@@ -154,7 +154,7 @@ export function NotificationBell() {
 
           <div className="min-h-0 overflow-y-auto pb-1.5">
             {latest.length === 0 ? (
-              <p className="px-4 py-6 text-center text-small text-stone-600">
+              <p className="px-4 py-6 text-center text-small text-ink-quiet">
                 Nothing new. You&apos;re all caught up.
               </p>
             ) : (
@@ -168,18 +168,18 @@ export function NotificationBell() {
                         <>
                           <UnreadDot unread={unread} className="mt-2" />
                           <span className="min-w-0 flex-1">
-                            <span className={cn("block text-body leading-snug", unread ? "text-stone-900 font-medium" : "text-stone-600")}>
+                            <span className={cn("block text-body leading-snug", unread ? "text-ink font-medium" : "text-ink-quiet")}>
                               <UnreadWord unread={unread} />
                               {n.message}
                             </span>
-                            <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-stone-500">
+                            <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-ink-quiet">
                               <time dateTime={n.created_at}>{when(n.created_at, new Date())}</time>
                               {n.resolved_at != null && <ResolvedPill label={n.resolved_label} />}
                             </span>
                           </span>
                         </>
                       );
-                      const rowClass = "flex items-start gap-3 w-full text-left px-4 py-3 hover:bg-stone-50 transition-colors";
+                      const rowClass = "flex items-start gap-3 w-full text-left px-4 py-3 hover:bg-disabled-surface transition-colors";
                       const href = notificationHref(n);
                       return (
                         <li key={n.id}>

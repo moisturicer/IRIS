@@ -217,8 +217,8 @@ export function UploadDropzone({
               ? cn(SMALL_ACTION_TARGET, "select-none")
               : cn(
                 "flex flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-6 py-10 select-none",
-                dragging ? "border-brand bg-stone-100" : "border-stone-300 bg-stone-50",
-                !disabled && "hover:border-stone-500",
+                dragging ? "border-attention bg-selected" : "border-divider bg-disabled-surface",
+                !disabled && "hover:border-divider",
               ),
             COLOUR_TRANSITION,
             FOCUS_RING,
@@ -226,20 +226,20 @@ export function UploadDropzone({
           )}
         >
           {compact ? (
-            <span className={cn(SMALL_ACTION_PILL, dragging && "bg-stone-100 ring-brand")}>
+            <span className={cn(SMALL_ACTION_PILL, dragging && "bg-selected ring-focus")}>
               <i className="fas fa-upload text-2xs" aria-hidden="true" />
               {/* "Upload" is drawn, so the name starts with it (WCAG 2.5.3, IR-908). */}
               {label ? <><span aria-hidden="true">Upload</span><span className="sr-only">{label}</span></> : "Upload"}
             </span>
           ) : (
             <>
-              <i className="fas fa-cloud-arrow-up text-3xl text-stone-500" aria-hidden="true" />
+              <i className="fas fa-cloud-arrow-up text-3xl text-ink-quiet" aria-hidden="true" />
               {/* The name is the content, so it contains every word drawn on the zone (WCAG 2.5.3 Label in Name, IR-908); the label leads it. */}
               {label && <span className="sr-only">{label}</span>}
-              <p className="text-body text-stone-700 font-medium">
-                Drag and drop here, or <span className="text-brand underline underline-offset-2">browse</span>
+              <p className="text-body text-ink font-medium">
+                Drag and drop here, or <span className="text-attention underline underline-offset-2">browse</span>
               </p>
-              {shownHint && <p className="text-small text-stone-600">{shownHint}</p>}
+              {shownHint && <p className="text-small text-ink-quiet">{shownHint}</p>}
             </>
           )}
           <input
@@ -261,7 +261,7 @@ export function UploadDropzone({
       )}
 
       {failure && (
-        <div role="alert" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-brand">
+        <div role="alert" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-attention">
           <span className="flex items-start gap-1.5">
             <i className="fas fa-circle-exclamation mt-1" aria-hidden="true" />
             <span>{failure}</span>
@@ -301,13 +301,13 @@ const ProgressPanel = forwardRef<HTMLDivElement, ProgressPanelProps>(function Pr
       role="group"
       aria-label="Upload in progress"
       tabIndex={-1}
-      className={cn("rounded-card border border-stone-200 bg-surface px-5 py-4", FOCUS_RING)}
+      className={cn("rounded-card border border-divider bg-surface px-5 py-4", FOCUS_RING)}
     >
       <div className="flex items-center justify-between gap-3 text-small" aria-hidden="true">
-        <span className="min-w-0 break-words font-medium text-stone-800">{name}</span>
-        <span className="shrink-0 text-stone-600 tabular-nums">{percent}%</span>
+        <span className="min-w-0 break-words font-medium text-ink">{name}</span>
+        <span className="shrink-0 text-ink-quiet tabular-nums">{percent}%</span>
       </div>
-      <ProgressBar label={name} progress={progress} className="mt-2 h-1.5 bg-stone-100" />
+      <ProgressBar label={name} progress={progress} className="mt-2 h-1.5 bg-disabled-surface" />
     </div>
   );
 });

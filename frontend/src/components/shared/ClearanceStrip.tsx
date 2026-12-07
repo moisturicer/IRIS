@@ -19,9 +19,9 @@ const KIND_META: Record<ClearanceStripKind, { icon: string; tone: string }> = {
   kept:        { icon: "fa-shield-halved", tone: "text-cleared" },
   cleared:     { icon: "fa-check",         tone: "text-cleared" },
   reviewing:   { icon: "fa-hourglass-half", tone: "text-review" },
-  unclaimed:   { icon: "fa-inbox",         tone: "text-stone-700" },
-  revision:    { icon: "fa-rotate-left",   tone: "text-brand" },
-  not_cleared: { icon: "fa-ban",           tone: "text-brand" },
+  unclaimed:   { icon: "fa-inbox",         tone: "text-ink" },
+  revision:    { icon: "fa-rotate-left",   tone: "text-attention" },
+  not_cleared: { icon: "fa-ban",           tone: "text-attention" },
 };
 
 interface ClearanceStripProps {
@@ -66,7 +66,7 @@ export function ClearanceStrip({ entries, stacked = false, className }: Clearanc
               <span className="sr-only">:</span>
               {" "}
               {entry.text}
-              {entry.note && <span className="font-normal text-stone-600"> · {entry.note}</span>}
+              {entry.note && <span className="font-normal text-ink-quiet"> · {entry.note}</span>}
             </span>
           </li>
         );

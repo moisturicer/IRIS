@@ -36,17 +36,17 @@ type ButtonProps =
 const VARIANT_CLASSES: Record<Variant, string> = {
   // Tokens, not hex: 01-design-system.md section 2 asks any component being
   // touched to adopt them, and names Button's hardcoded brand as an example.
-  primary:   "bg-brand text-white hover:bg-brand-light active:bg-brand-press",
-  secondary: "bg-stone-100 text-stone-700 hover:bg-stone-200",
+  primary:   "bg-action text-action-ink hover:bg-action-hover active:bg-action-press",
+  secondary: "bg-disabled-surface text-ink hover:bg-selected",
   // Maroon, like primary (IR-359: the palette has no red), so it is told apart
   // by the glyph the component adds below and by the verb the caller writes
   // ("Decline", "Lock"), never by colour alone.
-  danger:    "bg-brand-dark text-white hover:bg-brand",
+  danger:    "bg-action text-action-ink hover:bg-action-hover",
   // `aria-pressed:` for a toggle (IR-352): the attribute selector outranks the
   // base colour whatever the stylesheet order, which a caller's className
   // would not (no tailwind-merge; see the note on Size above).
-  ghost:     "text-stone-600 hover:bg-stone-100 aria-pressed:bg-surface aria-pressed:text-stone-900 aria-pressed:ring-2 aria-pressed:ring-stone-900",
-  outline:   "border border-stone-300 text-stone-700 hover:bg-stone-50 disabled:border-stone-200",
+  ghost:     "text-ink-quiet hover:bg-disabled-surface aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:ring-2 aria-pressed:ring-ink",
+  outline:   "border border-divider text-ink hover:bg-disabled-surface disabled:border-divider",
 };
 
 /**
@@ -57,7 +57,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
  * `disabled:` variant after `hover:`, so a hover never revives it.
  */
 const DISABLED_CLASSES =
-  "disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500 disabled:shadow-none";
+  "disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-ink disabled:shadow-none";
 
 // Radius and weight ride on the size, not the base: the pill (`rounded-full`)
 // is every text button's shape, and a page action is semibold where the
@@ -122,7 +122,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <>
         {button}
-        <span id={reasonId} className="block w-full basis-full text-small text-stone-600">{disabledReason}</span>
+        <span id={reasonId} className="block w-full basis-full text-small text-ink-quiet">{disabledReason}</span>
       </>
     );
   }

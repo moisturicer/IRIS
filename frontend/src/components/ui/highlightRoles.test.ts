@@ -29,7 +29,7 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const INK = (colors.stone as Record<string, string>)[900];
+const INK = resolveLightColor((colors.ink as { DEFAULT: string }).DEFAULT);
 const hl = colors.hl as Record<string, string>;
 const pen = colors.pen as Record<string, string>;
 
@@ -44,7 +44,7 @@ expect(contrast(INK, resolveLightColor(hl.now)))
 
   it("is Ink on the yellow", () => {
     expect(MATCH).toContain("bg-hl");
-    expect(MATCH).toContain("text-stone-900");
+    expect(MATCH).toContain("text-ink");
   });
 });
 
@@ -64,15 +64,15 @@ describe("the roles tell each other apart", () => {
     }
   });
 
-  it("draw a selection as an Ink outline, and here as a stone fill", () => {
-    expect(SELECTED).toContain("ring-stone-900");
-    expect(SELECTED_RING).toContain("ring-stone-900");
-    expect(HERE).toContain("bg-stone-200");
+  it("draw a selection as an Ink outline, and here as a selected fill", () => {
+    expect(SELECTED).toContain("ring-ink");
+    expect(SELECTED_RING).toContain("ring-ink");
+    expect(HERE).toContain("bg-selected");
     expect(HERE).not.toMatch(/\b(?:border|ring)-/);
   });
 
   it("draw a reference as maroon text on white, filled only on hover", () => {
-    expect(REFERENCE).toContain("text-brand");
+    expect(REFERENCE).toContain("text-attention");
     expect(REFERENCE).toContain("bg-surface");
     expect(REFERENCE).not.toMatch(/(?<!hover:)\bbg-brand\b/);
   });

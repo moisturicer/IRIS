@@ -50,22 +50,22 @@ describe("the quiet tone and the secondary pill", () => {
     expect(PILL_SECONDARY).not.toMatch(/(?<!hover:)\bbg-(?!transparent)/);
   });
 
-  it("are outlined in stone-300", () => {
-    expect(TONES.quiet).toContain("ring-stone-300");
-    expect(PILL_SECONDARY).toContain("ring-stone-300");
+  it("use the semantic divider outline", () => {
+    expect(TONES.quiet).toContain("ring-divider");
+    expect(PILL_SECONDARY).toContain("ring-divider");
   });
 
   // IR-1290: five tones, each told apart by its text and outline colour.
   it("stay told apart from the other tones by text and outline once quiet loses its fill", () => {
     expect(new Set(Object.values(TONES)).size).toBe(5);
-    expect(TONES.quiet).toContain("text-stone-700");
+    expect(TONES.quiet).toContain("text-ink");
     expect(TONES.active).toContain("text-review");
     expect(TONES.active).toContain("ring-review-line");
     expect(TONES.cleared).toContain("text-cleared");
     expect(TONES.cleared).toContain("ring-cleared-line");
-    expect(TONES.attention).toContain("text-brand");
-    expect(TONES.attention).toMatch(/\bring-brand\b/);
-    expect(TONES.settled).toContain("ring-stone-900");
+    expect(TONES.attention).toContain("text-attention");
+    expect(TONES.attention).toMatch(/\bring-focus\b/);
+    expect(TONES.settled).toContain("ring-ink");
   });
 
   // IR-1290 replaces IR-1097's "only Attention is filled": a status is always

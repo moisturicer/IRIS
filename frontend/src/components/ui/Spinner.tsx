@@ -34,14 +34,14 @@ export function Spinner({ size = "md", className = "", label, onRetry }: Spinner
   if (size !== "sm") {
     return (
       <div aria-live="polite" className="flex flex-col items-center gap-3">
-        <IrisLoader className={`${SIZE[size]} text-brand ${className}`} label={label} />
+        <IrisLoader className={`${SIZE[size]} text-attention ${className}`} label={label} />
         <SlowLoadNotice stage={stage} onRetry={onRetry} onRestart={restart} />
       </div>
     );
   }
   return (
     <svg
-      className={`animate-spin motion-reduce:animate-none ${SIZE.sm} text-brand ${className}`}
+      className={`animate-spin motion-reduce:animate-none ${SIZE.sm} text-attention ${className}`}
       fill="none"
       viewBox="0 0 24 24"
       aria-hidden

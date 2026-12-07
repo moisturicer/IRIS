@@ -87,17 +87,17 @@ export function Modal({
         aria-describedby={describedBy}
       >
         {title && (
-          <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-divider">
             <h2
               id={titleId}
-              className={displayTitle ? "font-display text-title text-stone-900" : "text-heading font-semibold text-stone-900"}
+              className={displayTitle ? "font-display text-title text-ink" : "text-heading font-semibold text-ink"}
             >
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center p-1 rounded-control text-stone-500 hover:text-stone-700 hover:bg-stone-100"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center p-1 rounded-control text-ink-quiet hover:text-ink hover:bg-disabled-surface"
               aria-label="Close"
             >
               <CloseIcon />
@@ -107,7 +107,7 @@ export function Modal({
         <div className="overflow-y-auto flex-1 p-5">
           {children}
         </div>
-        {footer && <div className="border-t border-stone-200 px-5 py-3">{footer}</div>}
+        {footer && <div className="border-t border-divider px-5 py-3">{footer}</div>}
       </div>
     </div>
   );

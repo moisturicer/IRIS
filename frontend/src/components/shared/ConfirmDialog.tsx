@@ -64,9 +64,9 @@ export function ConfirmDialog({
         </div>
       }
     >
-      <p className="text-body text-stone-600">{message}</p>
+      <p className="text-body text-ink-quiet">{message}</p>
       {error && (
-        <p role="alert" className="mt-3 text-small text-brand">
+        <p role="alert" className="mt-3 text-small text-attention">
           {error}
         </p>
       )}

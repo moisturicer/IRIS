@@ -61,9 +61,9 @@ describe("the shared field primitives", () => {
   it("outlines Input in Field Stone and sets its placeholder and hint in Quiet Ink", () => {
     render(<Input label="Title" placeholder="A title" hint="Up to 200 characters" />);
     const field = screen.getByRole("textbox", { name: "Title" });
-    expect(field).toHaveClass("border-field", "placeholder:text-stone-600", "text-control");
+    expect(field).toHaveClass("border-field", "placeholder:text-ink-quiet", "text-control");
     expect(field).not.toHaveClass("border-stone-300", "placeholder:text-stone-500");
-    expect(screen.getByText("Up to 200 characters")).toHaveClass("text-stone-600");
+    expect(screen.getByText("Up to 200 characters")).toHaveClass("text-ink-quiet");
   });
 
   it("outlines Select in Field Stone and sets its hint in Quiet Ink", () => {
@@ -75,15 +75,15 @@ describe("the shared field primitives", () => {
     const field = screen.getByRole("combobox", { name: "Area" });
     expect(field).toHaveClass("border-field", "text-control");
     expect(field).not.toHaveClass("border-stone-300");
-    expect(screen.getByText("Pick one")).toHaveClass("text-stone-600");
+    expect(screen.getByText("Pick one")).toHaveClass("text-ink-quiet");
   });
 
   it("gives hand-built fields and checkboxes the same outline", () => {
     expect(fieldClasses(false)).toContain("border-field");
-    expect(fieldClasses(false)).toContain("placeholder:text-stone-600");
+    expect(fieldClasses(false)).toContain("placeholder:text-ink-quiet");
     expect(fieldClasses(false)).toContain("text-control");
     expect(fieldClasses(false)).not.toMatch(/border-stone-\d/);
-    expect(fieldClasses(true)).toContain("border-brand");
+    expect(fieldClasses(true)).toContain("border-attention");
     expect(CHECKBOX).toContain("border-field");
   });
 });

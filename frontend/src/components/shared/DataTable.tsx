@@ -68,14 +68,14 @@ export function DataTable<T>({
       <div className="relative overflow-x-auto">
         <table className="w-full text-body">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-stone-50 border-b border-stone-200">
+          <thead className="bg-disabled-surface border-b border-divider">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((header) => (
                   <th
                     key={header.id}
                     scope="col"
-                    className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap"
+                    className="text-left px-4 py-3 font-semibold text-ink-quiet whitespace-nowrap"
                   >
                     {header.isPlaceholder
                       ? null
@@ -96,15 +96,15 @@ export function DataTable<T>({
               </tr>
             ) : table.getRowModel().rows.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="py-12 text-center text-stone-500 text-body">
+                <td colSpan={columns.length} className="py-12 text-center text-ink-quiet text-body">
                   No records found.
                 </td>
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="border-b border-stone-100 hover:bg-stone-50">
+                <tr key={row.id} className="border-b border-divider hover:bg-disabled-surface">
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-4 py-3 text-stone-700">
+                    <td key={cell.id} className="px-4 py-3 text-ink">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -117,7 +117,7 @@ export function DataTable<T>({
 
       {/* Pagination bar */}
       {totalCount > 0 && (
-        <div className="flex items-center justify-between px-4 py-3 border-t border-stone-200 text-small text-stone-500">
+        <div className="flex items-center justify-between px-4 py-3 border-t border-divider text-small text-ink-quiet">
           <span>{start}-{end} of {totalCount}</span>
           <div className="flex gap-1">
             <Button
@@ -129,7 +129,7 @@ export function DataTable<T>({
             >
               <i className="fa fa-chevron-left text-label" aria-hidden />
             </Button>
-            <span className="px-2 py-1 font-medium text-stone-700">{page} / {totalPages}</span>
+            <span className="px-2 py-1 font-medium text-ink">{page} / {totalPages}</span>
             <Button
               variant="ghost"
               size="sm"

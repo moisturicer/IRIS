@@ -36,7 +36,7 @@ export function SkeletonBlock({ tone = "soft", shape = "control", className = ""
 }) {
   return (
     <div
-      className={`${SHAPE[shape]} animate-pulse motion-reduce:animate-none ${tone === "strong" ? "bg-stone-200" : "bg-stone-100"} ${className}`}
+      className={`${SHAPE[shape]} animate-pulse motion-reduce:animate-none ${tone === "strong" ? "bg-selected" : "bg-disabled-surface"} ${className}`}
       style={style}
     />
   );

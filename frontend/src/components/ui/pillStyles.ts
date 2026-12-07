@@ -14,7 +14,7 @@ const PILL =
   "transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed";
 
 /** The one filled action in a row. */
-export const PILL_PRIMARY = `${PILL} bg-brand text-white shadow-card hover:bg-brand-light active:bg-brand-press`;
+export const PILL_PRIMARY = `${PILL} bg-action text-action-ink shadow-card hover:bg-action-hover active:bg-action-press`;
 
 /**
  * A small row action, such as a document's Download or Upload (IR-1325): a
@@ -25,11 +25,11 @@ export const PILL_PRIMARY = `${PILL} bg-brand text-white shadow-card hover:bg-br
 export const SMALL_ACTION_TARGET =
   "group inline-flex items-center min-h-11 reading-split:min-h-9 rounded-full disabled:cursor-not-allowed disabled:opacity-60";
 export const SMALL_ACTION_PILL =
-  "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-stone-700 ring-1 ring-stone-300 " +
-  "transition-colors duration-200 group-hover:bg-stone-100 group-hover:text-stone-900";
+  "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-ink ring-1 ring-divider " +
+  "transition-colors duration-200 group-hover:bg-disabled-surface group-hover:text-ink";
 
 /** Every other action. */
-export const PILL_SECONDARY = `${PILL} bg-transparent text-stone-700 ring-1 ring-stone-300 hover:bg-stone-100 hover:text-stone-900`;
+export const PILL_SECONDARY = `${PILL} bg-transparent text-ink ring-1 ring-divider hover:bg-disabled-surface hover:text-ink`;
 
 /** A toggle that is on (a paper saved to a collection). */
 export const PILL_SELECTED = `${PILL} ${SELECTED_RING}`;
