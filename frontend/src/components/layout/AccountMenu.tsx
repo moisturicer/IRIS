@@ -93,9 +93,11 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         triggerRef.current?.focus();
       }}
       onBlur={(e) => {
-        // A press on radio label text can blur to null before focusing its input.
-        // Outside pointer presses are already handled by the document listener.
-        if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        if (!open) return;
+        const container = e.currentTarget;
+        window.setTimeout(() => {
+          if (!container.contains(document.activeElement)) setOpen(false);
+        }, 0);
       }}
     >
       {/* The rail's tooltip (IR-1086), on hover and focus; not while the menu is

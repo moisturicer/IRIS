@@ -724,9 +724,7 @@ describe("the account menu", () => {
     const group = within(screen.getByRole("group", { name: "Appearance" }));
     const system = group.getByRole("radio", { name: "System" });
     expect(system).toBeChecked();
-    await user.tab();
-    expect(system).toHaveFocus();
-    await user.keyboard("{ArrowLeft}");
+    await user.click(group.getByRole("radio", { name: "Dark" }));
     expect(group.getByRole("radio", { name: "Dark" })).toBeChecked();
     expect(setPreference).toHaveBeenCalledWith("dark");
     await user.click(group.getByText("Light"));

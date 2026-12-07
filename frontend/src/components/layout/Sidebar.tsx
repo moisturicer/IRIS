@@ -17,7 +17,7 @@ import { AskIrisGlyph, IrisMark, IrisWordmark } from "@/components/brand/IrisBra
 import { Tooltip } from "@/components/ui/Tooltip";
 import { isRail, useSidebarMode } from "@/lib/layout";
 import { landingPathFor } from "@/lib/landing";
-import { HERE } from "@/components/ui/highlightRoles";
+import { SHELL_HERE } from "@/components/ui/highlightRoles";
 import { preloadScreen } from "@/router/lazyScreens";
 
 interface NavItem {
@@ -68,7 +68,7 @@ function NavItemLink({ item, collapsed, onNavigate, nested }: { item: NavItem; c
             // Active is "here" (a Desk Stone fill); hover is the lighter Bar Stone, so a
             // hovered row can never be mistaken for the page you are on (IR-1097).
             isActive
-              ? HERE
+              ? SHELL_HERE
               : "font-medium text-ink hover:bg-selected/60 hover:text-ink",
             COLOUR_TRANSITION,
           )

@@ -67,7 +67,7 @@ describe("the roles tell each other apart", () => {
   it("draw a selection as an Ink outline, and here as a stone fill", () => {
     expect(SELECTED).toContain("ring-stone-900");
     expect(SELECTED_RING).toContain("ring-stone-900");
-    expect(HERE).toContain("bg-selected");
+    expect(HERE).toContain("bg-stone-200");
     expect(HERE).not.toMatch(/\b(?:border|ring)-/);
   });
 
