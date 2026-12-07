@@ -724,8 +724,14 @@ describe("the account menu", () => {
     const group = within(screen.getByRole("group", { name: "Appearance" }));
     const system = group.getByRole("radio", { name: "System" });
     expect(system).toBeChecked();
-    await user.click(group.getByRole("radio", { name: "Dark" }));
-    expect(group.getByRole("radio", { name: "Dark" })).toBeChecked();
+    const dark = group.getByRole("radio", { name: "Dark" });
+    const darkOption = dark.closest("label");
+    expect(darkOption).not.toBeNull();
+    expect(darkOption).toHaveClass("min-h-11", "min-w-11");
+    expect(dark).toHaveClass("h-5", "w-5");
+    // Click the option surface, away from the tiny radio control itself.
+    await user.click(darkOption!);
+    expect(dark).toBeChecked();
     expect(setPreference).toHaveBeenCalledWith("dark");
     await user.click(group.getByText("Light"));
     expect(group.getByRole("radio", { name: "Light" })).toBeChecked();
