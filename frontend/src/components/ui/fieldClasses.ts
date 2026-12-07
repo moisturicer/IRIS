@@ -18,7 +18,7 @@ export function fieldClasses(invalid: boolean): string {
 export const LABEL = "block text-body font-medium text-ink mb-1";
 
 /**
- * A checkbox in the palette. `accent-brand` colours the tick: with no
+ * A checkbox in the palette. `accent-accent` colours the tick: with no
  * @tailwindcss/forms, `text-attention` alone leaves a checked box the browser's blue.
  */
 export const CHECKBOX = "w-4 h-4 rounded-control border-field text-attention accent-accent focus:ring-focus";

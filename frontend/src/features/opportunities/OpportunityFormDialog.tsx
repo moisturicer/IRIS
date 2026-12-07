@@ -195,7 +195,7 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
         className="space-y-section-sm"
       >
         {opportunity?.edit_returns_to_pending && (
-          <p className="text-small text-stone-600">
+          <p className="text-small text-ink-quiet">
             Saving sends this call back to RDCO. It leaves the board until RDCO confirms it again.
           </p>
         )}
@@ -246,7 +246,7 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
           />
           {errors.description
             ? <FieldError id={ids.descError}>{errors.description}</FieldError>
-            : <p id={ids.descHint} className="text-small text-stone-600">The board shows the first two lines.</p>}
+            : <p id={ids.descHint} className="text-small text-ink-quiet">The board shows the first two lines.</p>}
         </div>
 
         <div className="grid gap-section-sm sm:grid-cols-3">
@@ -277,18 +277,18 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
 
         <fieldset aria-describedby={errors.areas ? ids.areasError : ids.areasHint}>
           <legend className={LABEL}>Areas</legend>
-          <p id={ids.areasHint} className="text-small text-stone-600 mb-1">Choose at least one.</p>
+          <p id={ids.areasHint} className="text-small text-ink-quiet mb-1">Choose at least one.</p>
           {areas === "failed" ? (
             <p className={LOAD_ERROR}>
               <i className="fas fa-circle-exclamation mt-0.5 shrink-0" aria-hidden />
               The Areas could not be loaded. Close this and try again.
             </p>
           ) : areas === null ? (
-            <p className="text-small text-stone-600">Loading Areas…</p>
+            <p className="text-small text-ink-quiet">Loading Areas…</p>
           ) : (
             <div className="grid gap-x-section gap-y-1 sm:grid-cols-2">
               {areas.map((area, i) => (
-                <label key={area.id} className="flex items-center gap-2 min-h-11 sm:min-h-0 text-small text-stone-700">
+                <label key={area.id} className="flex items-center gap-2 min-h-11 sm:min-h-0 text-small text-ink-quiet">
                   <input
                     type="checkbox"
                     // The first box carries the field's name, so a missing
@@ -365,7 +365,7 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
         />
 
         {canFeature && (
-        <label className="flex items-start gap-2 min-h-11 sm:min-h-0 text-small text-stone-700">
+        <label className="flex items-start gap-2 min-h-11 sm:min-h-0 text-small text-ink-quiet">
           <input
             type="checkbox"
             name="is_featured"
@@ -374,8 +374,8 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
             className={`${CHECKBOX} mt-0.5`}
           />
           <span>
-            <span className="font-medium text-stone-900">Feature this call</span>
-            <span className="block text-stone-600">Adds a star and the label Featured. It doesn't move the call.</span>
+            <span className="font-medium text-ink">Feature this call</span>
+            <span className="block text-ink-quiet">Adds a star and the label Featured. It doesn't move the call.</span>
           </span>
         </label>
         )}

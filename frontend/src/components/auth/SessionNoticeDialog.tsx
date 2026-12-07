@@ -29,20 +29,20 @@ export function SessionNoticeDialog({ notice, onClose }: SessionNoticeDialogProp
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative max-h-screen overflow-y-auto bg-white rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center outline-none"
+        className="relative max-h-screen overflow-y-auto bg-surface rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center outline-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
       >
-        <div className="mx-auto w-14 h-14 rounded-full bg-stone-100 flex items-center justify-center mb-5">
-          <i className="fas fa-clock-rotate-left text-heading text-brand" aria-hidden />
+        <div className="mx-auto w-14 h-14 rounded-full bg-selected flex items-center justify-center mb-5">
+          <i className="fas fa-clock-rotate-left text-heading text-accent" aria-hidden />
         </div>
 
-        <h2 id={titleId} className="text-title font-bold text-stone-900">
+        <h2 id={titleId} className="text-title font-bold text-ink">
           {notice.title}
         </h2>
-        <p id={descriptionId} className="mt-3 text-body text-stone-600 leading-relaxed">
+        <p id={descriptionId} className="mt-3 text-body text-ink-quiet leading-relaxed">
           {notice.text}
         </p>
 

@@ -93,7 +93,7 @@ export default function SessionsPage() {
 
       {/* Empty state */}
       {!loading && !error && sessions.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-16 text-stone-500">
+        <div className="flex flex-col items-center justify-center py-16 text-ink-quiet">
           <i className="fas fa-shield-alt text-4xl mb-3" aria-hidden />
           <p className="text-body font-medium">No active sessions</p>
           <p className="text-small mt-1">All users are currently logged out.</p>
@@ -102,10 +102,10 @@ export default function SessionsPage() {
 
       {/* Sessions table */}
       {!loading && sessions.length > 0 && (
-        <div className="bg-white rounded-card border border-stone-200 overflow-hidden">
+        <div className="bg-surface rounded-card border border-divider overflow-hidden">
           {/* Count badge */}
-          <div className="px-4 py-3 border-b border-stone-100 flex items-center justify-between">
-            <span className="text-small text-stone-500 font-medium">
+          <div className="px-4 py-3 border-b border-divider flex items-center justify-between">
+            <span className="text-small text-ink-quiet font-medium">
               {sessions.length} active session{sessions.length !== 1 ? "s" : ""}
             </span>
           </div>
@@ -113,25 +113,25 @@ export default function SessionsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-body">
               <thead>
-                <tr className="bg-stone-50 border-b border-stone-200 text-left">
-                  <th className="px-4 py-3 font-semibold text-stone-600">User</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Email</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Issued</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Expires</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600 text-right">Action</th>
+                <tr className="bg-selected border-b border-divider text-left">
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">User</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Email</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Issued</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Expires</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-divider">
                 {sessions.map(s => (
-                  <tr key={s.jti} className="hover:bg-stone-50 transition-colors">
-                    <td className="px-4 py-3 font-medium text-stone-800">
-                      {s.user_name || <span className="text-stone-500 italic">Unknown</span>}
+                  <tr key={s.jti} className="hover:bg-selected transition-colors">
+                    <td className="px-4 py-3 font-medium text-ink">
+                      {s.user_name || <span className="text-ink-quiet italic">Unknown</span>}
                     </td>
-                    <td className="px-4 py-3 text-stone-500">{s.user_email ?? "—"}</td>
-                    <td className="px-4 py-3 text-stone-500">
+                    <td className="px-4 py-3 text-ink-quiet">{s.user_email ?? "—"}</td>
+                    <td className="px-4 py-3 text-ink-quiet">
                       {formatDate(s.created_at, "MMM d, yyyy · HH:mm")}
                     </td>
-                    <td className="px-4 py-3 text-stone-500">
+                    <td className="px-4 py-3 text-ink-quiet">
                       {formatDate(s.expires_at, "MMM d, yyyy · HH:mm")}
                     </td>
                     <td className="px-4 py-3 text-right">

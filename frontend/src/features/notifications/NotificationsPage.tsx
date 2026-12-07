@@ -31,7 +31,7 @@ import { notificationsTourSteps, TOUR_TARGETS } from "@/features/onboarding/stud
 import { useStudentTour } from "@/features/onboarding/useStudentTour";
 
 // Inset, so the ring is not clipped by the list's rounded, overflow-hidden frame.
-const FOCUS_RING_INSET = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand";
+const FOCUS_RING_INSET = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus";
 
 const FAILED_LEAD = "Couldn't update your notifications.";
 
@@ -117,7 +117,7 @@ export default function NotificationsPage() {
         "min-h-8 touch:min-h-11 px-3 rounded-control text-small font-semibold inline-flex items-center gap-1.5",
         COLOUR_TRANSITION,
         FOCUS_RING,
-        filter === value ? SELECTED_SEGMENT : "text-stone-600 hover:text-stone-900",
+        filter === value ? SELECTED_SEGMENT : "text-ink-quiet hover:text-ink",
       )}
     >
       {label}
@@ -147,7 +147,7 @@ export default function NotificationsPage() {
       />
 
       {actionError && (
-        <p role="alert" className="mb-section-sm text-small font-medium text-brand-dark">
+        <p role="alert" className="mb-section-sm text-small font-medium text-accent">
           {actionError}
         </p>
       )}
@@ -157,14 +157,14 @@ export default function NotificationsPage() {
           id={TOUR_TARGETS.notifications.show}
           role="group"
           aria-label="Show"
-          className="inline-flex gap-0.5 p-0.5 mb-section-sm rounded-card bg-stone-100 border border-stone-200"
+          className="inline-flex gap-0.5 p-0.5 mb-section-sm rounded-card bg-selected border border-divider"
         >
           {filterButton("all", "All")}
           {filterButton("unread", "Unread")}
         </div>
       )}
 
-      <div id={TOUR_TARGETS.notifications.feed} className="bg-surface rounded-card border border-stone-200 overflow-hidden">
+      <div id={TOUR_TARGETS.notifications.feed} className="bg-surface rounded-card border border-divider overflow-hidden">
         {loading ? (
           <Skeleton onRetry={load} />
         ) : loadFailed ? (
@@ -191,7 +191,7 @@ export default function NotificationsPage() {
                 <h2 id={`notif-group-${i}`} className={cn(GROUP_BAND, "mt-1.5")}>
                   {label}
                 </h2>
-                <ul className="divide-y divide-stone-200">
+                <ul className="divide-y divide-divider">
                   {items.map((n) => (
                     <NotificationRow
                       key={n.id}
@@ -232,13 +232,13 @@ function NotificationRow({ n, time, onOpen, onMarkRead }: RowProps) {
         <span
           className={cn(
             "block break-words text-body",
-            unread ? "text-stone-900 font-medium" : "text-stone-600",
+            unread ? "text-ink font-medium" : "text-ink-quiet",
           )}
         >
           <UnreadWord unread={unread} />
           {n.message}
         </span>
-        <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-stone-500">
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-ink-quiet">
           <time dateTime={n.created_at}>{time}</time>
           {/* The server's own words, never worked out here (ADR-069). */}
           {resolved && <ResolvedPill label={n.resolved_label} />}
@@ -255,14 +255,14 @@ function NotificationRow({ n, time, onOpen, onMarkRead }: RowProps) {
           to={href}
           onClick={onOpen}
           className={cn(
-            "group flex items-start gap-3 px-5 py-4 hover:bg-stone-50",
+            "group flex items-start gap-3 px-5 py-4 hover:bg-selected",
             COLOUR_TRANSITION,
             FOCUS_RING_INSET,
           )}
         >
           {body}
           <i
-            className="fas fa-chevron-right self-center shrink-0 text-small text-stone-400 group-hover:text-stone-700"
+            className="fas fa-chevron-right self-center shrink-0 text-small text-ink-quiet group-hover:text-ink-quiet"
             aria-hidden
           />
         </Link>
@@ -281,7 +281,7 @@ function NotificationRow({ n, time, onOpen, onMarkRead }: RowProps) {
           aria-label="Mark as read"
           title="Mark as read"
           className={cn(
-            "w-9 h-9 touch:w-11 touch:h-11 shrink-0 self-center rounded-control flex items-center justify-center text-stone-500 hover:bg-stone-100 hover:text-stone-900",
+            "w-9 h-9 touch:w-11 touch:h-11 shrink-0 self-center rounded-control flex items-center justify-center text-ink-quiet hover:bg-selected hover:text-ink",
             COLOUR_TRANSITION,
             FOCUS_RING,
           )}

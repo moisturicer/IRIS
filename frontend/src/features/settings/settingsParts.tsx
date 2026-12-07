@@ -13,9 +13,9 @@ export function Panel({
 }: { title: string; caption: string; children: ReactNode }) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="bg-white rounded-card border border-stone-200 p-5 sm:p-6">
-      <h2 id={titleId} className="text-heading font-semibold text-stone-900">{title}</h2>
-      <p className="text-small text-stone-600 mt-1">{caption}</p>
+    <section aria-labelledby={titleId} className="bg-surface rounded-card border border-divider p-5 sm:p-6">
+      <h2 id={titleId} className="text-heading font-semibold text-ink">{title}</h2>
+      <p className="text-small text-ink-quiet mt-1">{caption}</p>
       <div className="mt-5">{children}</div>
     </section>
   );

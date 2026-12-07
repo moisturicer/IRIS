@@ -61,7 +61,7 @@ export function DocumentsStep({ recordId, typeId, typeName, manuscriptName, slot
   return (
     <div className="flex flex-col gap-section">
       <div className="space-y-2">
-        <p className="text-body text-stone-700">
+        <p className="text-body text-ink-quiet">
           Only the manuscript is needed to submit. Add any other document now, or later when an office asks for it.
           Uploads are PDF only, so save a Word or Excel file as a PDF first.
         </p>
@@ -81,7 +81,7 @@ export function DocumentsStep({ recordId, typeId, typeName, manuscriptName, slot
         </div>
       )}
       {list && (
-        <ul aria-label="Documents" className="divide-y divide-stone-200 rounded-card border border-stone-200 bg-white">
+        <ul aria-label="Documents" className="divide-y divide-divider rounded-card border border-divider bg-surface">
           <DocumentRow
             name="Manuscript"
             required={guide ? true : undefined}
@@ -116,12 +116,12 @@ function AdviserTemplates({ adviser }: { adviser: { id: number; name: string } }
   const headingId = useId();
   const read = useApiRead((signal) => guidelinesApi.advisersTemplates({ signal }).then((r) => r.data), []);
   if (read.status === "loading") {
-    return <p role="status" className="text-small text-stone-600">Loading your Adviser's Templates…</p>;
+    return <p role="status" className="text-small text-ink-quiet">Loading your Adviser's Templates…</p>;
   }
   const shared = read.status === "ready" && isSharedList(read.data) ? read.data : null;
   if (!shared) {
     return (
-      <p className="text-small text-stone-600">
+      <p className="text-small text-ink-quiet">
         Your Adviser's Templates didn't load.{" "}
         <Button type="button" variant="ghost" size="sm" onClick={read.retry}>Try again</Button>
       </p>
@@ -130,16 +130,16 @@ function AdviserTemplates({ adviser }: { adviser: { id: number; name: string } }
   const theirs = shared.filter((t: SharedTemplate) => t.shared_by.id === adviser.id);
   if (theirs.length === 0) return null;
   return (
-    <section aria-labelledby={headingId} className="rounded-card border border-stone-200 bg-surface p-card-compact">
-      <h3 id={headingId} className="text-body font-semibold text-stone-900">
+    <section aria-labelledby={headingId} className="rounded-card border border-divider bg-surface p-card-compact">
+      <h3 id={headingId} className="text-body font-semibold text-ink">
         Templates from your Adviser, {adviser.name}
       </h3>
-      <p className="mt-1 text-small text-stone-600">Shared for Proposals. Follow them where they apply.</p>
+      <p className="mt-1 text-small text-ink-quiet">Shared for Proposals. Follow them where they apply.</p>
       <ul className="mt-3 space-y-3">
         {theirs.map((t) => (
           <li key={t.id} className="space-y-1">
-            <p className="break-words text-small font-semibold text-stone-900">{t.title}</p>
-            {t.description && <PlainTextWithLinks text={t.description} className="text-small text-stone-700" />}
+            <p className="break-words text-small font-semibold text-ink">{t.title}</p>
+            {t.description && <PlainTextWithLinks text={t.description} className="text-small text-ink-quiet" />}
             <TemplateDownload
               fileName={t.file_name}
               label={`Download ${t.title} by ${adviser.name}, ${t.file_name}`}

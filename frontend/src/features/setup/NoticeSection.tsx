@@ -56,7 +56,7 @@ export default function NoticeSection() {
 
   return (
     <div className="space-y-6">
-      <p className="text-body text-stone-700">
+      <p className="text-body text-ink-quiet">
         The privacy notice every account answers. Publishing a new version asks everyone to read it again.
       </p>
 
@@ -71,13 +71,13 @@ export default function NoticeSection() {
       {read.status === "interrupted" && !list ? (
         <InterruptedState what="notices" onRetry={read.retry} framed />
       ) : read.status === "loading" && !list ? (
-        <p role="status" className="flex items-center gap-2 text-small text-stone-600">
+        <p role="status" className="flex items-center gap-2 text-small text-ink-quiet">
           <Spinner size="sm" />
           Loading the notices…
         </p>
       ) : !list || !current ? (
-        <div className="space-y-3 rounded-card border border-stone-200 bg-white p-5">
-          <p role="alert" className="text-small text-stone-700">{failureMessage(read.error, { lead: "The notices didn't load." })}</p>
+        <div className="space-y-3 rounded-card border border-divider bg-surface p-5">
+          <p role="alert" className="text-small text-ink-quiet">{failureMessage(read.error, { lead: "The notices didn't load." })}</p>
           <div className="flex flex-wrap gap-3">
             <Button type="button" variant="outline" onClick={read.retry}>Try again</Button>
           </div>
@@ -87,15 +87,15 @@ export default function NoticeSection() {
           <aside
             role="group"
             aria-label="Current version"
-            className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-card bg-stone-100 px-5 py-4"
+            className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-card bg-selected px-5 py-4"
           >
-            <h2 className="font-display text-title font-semibold text-stone-900">Live now</h2>
-            <p className="text-small font-semibold text-stone-800">
+            <h2 className="font-display text-title font-semibold text-ink">Live now</h2>
+            <p className="text-small font-semibold text-ink">
               Version {current.version}, {published(current)}
             </p>
           </aside>
 
-          <div className="divide-y divide-stone-200">
+          <div className="divide-y divide-divider">
             <PublishForm current={current} onPublished={read.retry} />
             <VersionHistory versions={list} />
           </div>
@@ -216,12 +216,12 @@ function PublishForm({ current, onPublished }: { current: NoticeVersion; onPubli
 
   return (
     <section aria-labelledby={`${fieldId}-title`} className="space-y-4 pb-8">
-      <h2 id={`${fieldId}-title`} className="font-display text-section font-semibold text-stone-900">Publish a new version</h2>
+      <h2 id={`${fieldId}-title`} className="font-display text-section font-semibold text-ink">Publish a new version</h2>
 
       {alert && <p role="alert" className={WARNING_NOTICE}>{alert}</p>}
-      {done && <p role="status" className="text-small text-stone-700">{done}</p>}
+      {done && <p role="status" className="text-small text-ink-quiet">{done}</p>}
       {draft && (
-        <p className="text-label text-stone-600">
+        <p className="text-label text-ink-quiet">
           Draft saved {formatDate(draft.updated_at)}{draft.updated_by ? ` by ${draft.updated_by}` : ""}.
           {draft.based_on_version < current.version &&
             ` It started from version ${draft.based_on_version}; version ${current.version} is live now.`}
@@ -229,8 +229,8 @@ function PublishForm({ current, onPublished }: { current: NoticeVersion; onPubli
       )}
 
       <div>
-        <label htmlFor={fieldId} className="block text-small font-semibold text-stone-900">Notice text</label>
-        <p className="mt-1 text-label text-stone-600">
+        <label htmlFor={fieldId} className="block text-small font-semibold text-ink">Notice text</label>
+        <p className="mt-1 text-label text-ink-quiet">
           Paste the whole notice. It is shown exactly as written, line breaks included, with no formatting or links.
         </p>
         <textarea
@@ -240,9 +240,9 @@ function PublishForm({ current, onPublished }: { current: NoticeVersion; onPubli
           rows={16}
           aria-invalid={textError ? true : undefined}
           aria-describedby={textError ? errorId : undefined}
-          className="mt-2 w-full rounded-control border border-field bg-surface px-3 py-2 font-mono text-small text-stone-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+          className="mt-2 w-full rounded-control border border-field bg-surface px-3 py-2 font-mono text-small text-ink outline-none focus:border-accent focus:ring-1 focus:ring-focus"
         />
-        {textError && <p id={errorId} className="mt-1.5 text-small text-brand">{textError}</p>}
+        {textError && <p id={errorId} className="mt-1.5 text-small text-accent">{textError}</p>}
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -271,7 +271,7 @@ function PublishForm({ current, onPublished }: { current: NoticeVersion; onPubli
       </div>
 
       {preview && (
-        <section aria-label="Preview" className="rounded-card border border-stone-200 bg-stone-50 px-4 py-3">
+        <section aria-label="Preview" className="rounded-card border border-divider bg-selected px-4 py-3">
           <NoticeText notice={{ version: next, text, published_at: null }} headingLevel={3} />
         </section>
       )}
@@ -304,14 +304,14 @@ function VersionHistory({ versions }: { versions: NoticeVersion[] }) {
 
   return (
     <section aria-labelledby={titleId} className="pt-8">
-      <h2 id={titleId} className="font-display text-section font-semibold text-stone-900">Version history</h2>
-      <ul className="mt-4 divide-y divide-stone-200 border-y border-stone-200">
+      <h2 id={titleId} className="font-display text-section font-semibold text-ink">Version history</h2>
+      <ul className="mt-4 divide-y divide-divider border-y border-divider">
         {versions.map((v) => {
           const expanded = open === v.version;
           return (
             <li key={v.version} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-small text-stone-900">
+                <p className="text-small text-ink">
                   <span className="font-semibold">Version {v.version}</span>, {published(v)}
                 </p>
                 <div className="flex flex-wrap gap-3">
@@ -327,7 +327,7 @@ function VersionHistory({ versions }: { versions: NoticeVersion[] }) {
                 </div>
               </div>
               {expanded && (
-                <div className="mt-3 rounded-card border border-stone-200 bg-stone-50 px-4 py-3">
+                <div className="mt-3 rounded-card border border-divider bg-selected px-4 py-3">
                   <NoticeText notice={v} headingLevel={3} />
                 </div>
               )}

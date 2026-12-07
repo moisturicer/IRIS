@@ -13,6 +13,7 @@
     --iris-canvas: 255 255 255;
     --iris-surface: 255 255 255;
     --iris-overlay: 255 255 255;
+    --iris-scrim: 28 25 23;
     --iris-selected: 231 229 228;
     --iris-divider: 214 211 209;
     --iris-ink: 28 25 23;
@@ -49,6 +50,7 @@
     --iris-canvas: 24 23 22;
     --iris-surface: 32 30 29;
     --iris-overlay: 41 38 36;
+    --iris-scrim: 0 0 0;
     --iris-selected: 52 48 46;
     --iris-divider: 56 52 49;
     --iris-ink: 238 233 228;
@@ -98,7 +100,7 @@
     color: rgb(var(--iris-ink-quiet));
   }
 
-  /* Replace default focus outline with brand ring */
+  /* Replace default focus outline with the theme-aware focus color. */
   *:focus-visible {
     outline: 2px solid rgb(var(--iris-focus));
     outline-offset: 2px;
@@ -107,7 +109,7 @@
 
 @layer components {
   /* The label's concave return continues its right edge into the sheet's
-     top border. The white underlay also masks the straight border below it. */
+     top border. The surface underlay also masks the straight border below it. */
   .entry-label {
     @apply relative;
   }
@@ -121,11 +123,11 @@
   }
 
   .entry-label::before {
-    @apply bg-white;
+    @apply bg-surface;
   }
 
   .entry-label::after {
-    @apply rounded-bl-card border-b border-l border-stone-200 bg-canvas;
+    @apply rounded-bl-card border-b border-l border-divider bg-canvas;
   }
 
   .chat-markdown pre {
@@ -200,7 +202,7 @@
   /* Thin scrollbar for sidebar and panels */
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #e5e7eb transparent;
+    scrollbar-color: rgb(var(--iris-divider)) transparent;
   }
 
   .scrollbar-thin::-webkit-scrollbar {
@@ -209,7 +211,7 @@
   }
 
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: #e5e7eb;
+    background-color: rgb(var(--iris-divider));
     border-radius: theme("borderRadius.control");
   }
 }

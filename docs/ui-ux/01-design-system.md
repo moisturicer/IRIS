@@ -15,6 +15,7 @@ The token foundation for [IR-1370](https://citiris.atlassian.net/browse/IR-1370)
 | `canvas` | #FFFFFF | #181716 |
 | `surface` | #FFFFFF | #201E1D |
 | `overlay` | #FFFFFF | #292624 |
+| `scrim` | #1C1917 | #000000 |
 | `selected` | #E7E5E4 | #34302E |
 | `divider` | #D6D3D1 | #383431 |
 | `ink` | #1C1917 | #EEE9E4 |
@@ -46,7 +47,7 @@ The token foundation for [IR-1370](https://citiris.atlassian.net/browse/IR-1370)
 | `paper` | #FFFFFF | #FFFFFF |
 | `paper-ink` | #1C1917 | #1C1917 |
 
-Use `action` for the primary fill, `action-ink` for its label, and `action-line` for its boundary (in dark mode the fill alone is 2.06:1 on overlay). Use `accent` for maroon text, `attention` for outlined blocking status, `focus` for keyboard indicators, `field` for essential boundaries and `divider` for decoration only. Disabled roles are for actually inactive controls, not helper text. IR-1290 cleared/kept green and review/reset amber remain outlined, icon-and-word statuses. No gold, retired wash or colour-only status. Fixed paper, match yellow and review pen rose roles remain unchanged; use the explicit matching ink, not dark chrome ink, on these backgrounds. No PDF page inversion or overlay recolouring.
+Use `action` for the primary fill, `action-ink` for its label, and `action-line` for its boundary (in dark mode the fill alone is 2.06:1 on overlay). Use `scrim` only for a dimming modal or drawer backdrop; it stays dark in both themes so it does not brighten the warm charcoal canvas. Use `accent` for maroon text, `attention` for outlined blocking status, `focus` for keyboard indicators, `field` for essential boundaries and `divider` for decoration only. Disabled roles are for actually inactive controls, not helper text. IR-1290 cleared/kept green and review/reset amber remain outlined, icon-and-word statuses. No gold, retired wash or colour-only status. Fixed paper, match yellow and review pen rose roles remain unchanged; use the explicit matching ink, not dark chrome ink, on these backgrounds. No PDF page inversion or annotation recolouring.
 
 Independent relative-luminance checks: 53 pairs per theme meet 4.5:1 text or 3:1 non-text. Minimum ratios (text/non-text): light 5.60/3.49, dark 5.51/3.90. This is not a browser audit. Actual component usage, focus offsets, alpha compositing and annotation behaviour require later verification. No appearance preference is enabled here.
 

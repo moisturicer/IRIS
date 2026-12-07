@@ -1,9 +1,9 @@
 /**
  * Surface roles and the quiet tone (IR-558; 01-design-system.md section 0).
  *
- * One canvas, one content white and one overlay treatment, defined once in
- * the Tailwind theme, so a chip on a card inherits the card's white rather
- * than adding a grey of its own.
+ * Theme-aware canvas, content surfaces, overlays and scrims, defined once in
+ * Tailwind, so a chip on a card inherits the card's white rather than adding
+ * a grey of its own.
  */
 import { describe, expect, it } from "vitest";
 import resolveConfig from "tailwindcss/resolveConfig";
@@ -115,6 +115,7 @@ describe("semantic themes (IR-1371)", () => {
       "canvas": "#FFFFFF",
       "surface": "#FFFFFF",
       "overlay": "#FFFFFF",
+      "scrim": "#1C1917",
       "selected": "#E7E5E4",
       "divider": "#D6D3D1",
       "ink": "#1C1917",
@@ -156,6 +157,7 @@ describe("semantic themes (IR-1371)", () => {
     expect(dark.canvas).toBe("#181716");
     expect(dark.surface).toBe("#201E1D");
     expect(dark.overlay).toBe("#292624");
+    expect(dark.scrim).toBe("#000000");
     expect(dark.selected).toBe("#34302E");
     for (const palette of [light, dark]) expect(palette.divider).not.toBe(palette.field);
     for (const role of ["paper", "paper-ink", "hl", "hl-now", "hl-ink", "pen", "pen-wash", "pen-now", "pen-ink"]) {

@@ -60,28 +60,28 @@ export function PendingApprovalPage() {
 
   return (
     <EntryFrame tabs={<EntryTab>Account status</EntryTab>}>
-      <h2 className="text-balance font-display text-display font-semibold text-stone-900">{title}</h2>
-      <p className="mt-3 text-pretty text-body text-stone-700">{message}</p>
+      <h2 className="text-balance font-display text-display font-semibold text-ink">{title}</h2>
+      <p className="mt-3 text-pretty text-body text-ink-quiet">{message}</p>
 
       <div
         role="group"
         aria-labelledby={registeredId}
-        className="mt-section-lg border border-stone-200 bg-surface px-5 py-4"
+        className="mt-section-lg border border-divider bg-surface px-5 py-4"
       >
-        <p id={registeredId} className="text-label font-semibold text-stone-600">
+        <p id={registeredId} className="text-label font-semibold text-ink-quiet">
           Registered as
         </p>
         <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-small sm:grid-cols-3">
-          <dt className="text-stone-600">Name</dt>
-          <dd className="font-semibold text-stone-900 sm:col-span-2">
+          <dt className="text-ink-quiet">Name</dt>
+          <dd className="font-semibold text-ink sm:col-span-2">
             {user.first_name} {user.last_name}
           </dd>
-          <dt className="mt-1 text-stone-600 sm:mt-0">Email</dt>
-          <dd className="break-all text-stone-900 sm:col-span-2">{user.email}</dd>
+          <dt className="mt-1 text-ink-quiet sm:mt-0">Email</dt>
+          <dd className="break-all text-ink sm:col-span-2">{user.email}</dd>
           {request && (
             <>
-              <dt className="mt-1 text-stone-600 sm:mt-0">Requested role</dt>
-              <dd className="text-stone-900 sm:col-span-2">{request.requested_role}</dd>
+              <dt className="mt-1 text-ink-quiet sm:mt-0">Requested role</dt>
+              <dd className="text-ink sm:col-span-2">{request.requested_role}</dd>
             </>
           )}
         </dl>
@@ -92,7 +92,7 @@ export function PendingApprovalPage() {
           Sign out
         </Button>
         {request?.status === "pending" && (
-          <p className="mt-3 text-center text-small text-stone-600">
+          <p className="mt-3 text-center text-small text-ink-quiet">
             Signing out doesn&apos;t withdraw your request.
           </p>
         )}

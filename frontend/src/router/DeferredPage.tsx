@@ -21,7 +21,7 @@ export function DeferredPage({ message, children }: DeferredPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-52 flex-col items-center justify-center gap-3 text-stone-600">
+        <div className="flex min-h-52 flex-col items-center justify-center gap-3 text-ink-quiet">
           <Spinner size="lg" label={message} onRetry={reloadPage} />
           <p aria-hidden="true" className="text-sm">{message}…</p>
         </div>

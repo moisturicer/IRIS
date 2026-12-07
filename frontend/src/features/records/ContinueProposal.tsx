@@ -37,6 +37,6 @@ export function ContinueProposal({ recordId }: { recordId: number }) {
       </button>
     ))}
     {busy && <span role="status">Creating your draft…</span>}
-    {error && <p role="alert" className="text-small text-brand">{error}</p>}
+    {error && <p role="alert" className="text-small text-accent">{error}</p>}
   </div>;
 }

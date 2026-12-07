@@ -101,7 +101,7 @@ export function ManuscriptStep({ recordTypes, typeId, onTypeChange, upload, onFi
         aria-invalid={typeError ? true : undefined}
         aria-describedby={typeError ? "publish-type-error" : undefined}
       >
-        <legend className="text-heading font-semibold text-stone-900">What are you publishing?</legend>
+        <legend className="text-heading font-semibold text-ink">What are you publishing?</legend>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {recordTypes.map((type) => {
             const checked = type.id === typeId;
@@ -111,8 +111,8 @@ export function ManuscriptStep({ recordTypes, typeId, onTypeChange, upload, onFi
                 key={type.id}
                 className={cn(
                   "flex cursor-pointer items-start gap-3 rounded-card border p-card-compact transition-colors duration-150 motion-reduce:transition-none",
-                  "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2",
-                  checked ? SELECTED : "border-stone-200 bg-white hover:border-stone-400",
+                  "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus has-[:focus-visible]:ring-offset-2",
+                  checked ? SELECTED : "border-divider bg-surface hover:border-field",
                   uploading && "cursor-not-allowed opacity-60",
                 )}
               >
@@ -124,12 +124,12 @@ export function ManuscriptStep({ recordTypes, typeId, onTypeChange, upload, onFi
                   disabled={uploading}
                   onChange={() => onTypeChange(type.id)}
                   aria-describedby={sentence ? `publish-type-${type.id}-note` : undefined}
-                  className="mt-1 h-4 w-4 shrink-0 accent-brand focus:outline-none"
+                  className="mt-1 h-4 w-4 shrink-0 accent-accent focus:outline-none"
                 />
                 <span>
-                  <span className="block text-body font-semibold text-stone-900">{type.name}</span>
+                  <span className="block text-body font-semibold text-ink">{type.name}</span>
                   {sentence && (
-                    <span id={`publish-type-${type.id}-note`} className="mt-0.5 block text-small text-stone-600">
+                    <span id={`publish-type-${type.id}-note`} className="mt-0.5 block text-small text-ink-quiet">
                       {sentence}
                     </span>
                   )}
@@ -148,7 +148,7 @@ export function ManuscriptStep({ recordTypes, typeId, onTypeChange, upload, onFi
 
       <section id={TOUR_TARGETS.publish.manuscript} aria-labelledby="publish-manuscript-heading">
         {exactMatches.length > 0 && (
-          <div role="alert" className="rounded-card border border-stone-300 bg-surface p-4">
+          <div role="alert" className="rounded-card border border-field bg-surface p-4">
             <p className="font-semibold">This manuscript is already attached to a record you can read.</p>
             <ul className="mt-2 space-y-2">
               {exactMatches.map((match) => <li key={match.id}>
@@ -159,10 +159,10 @@ export function ManuscriptStep({ recordTypes, typeId, onTypeChange, upload, onFi
             </ul>
           </div>
         )}
-        <h3 id="publish-manuscript-heading" className="text-heading font-semibold text-stone-900">
+        <h3 id="publish-manuscript-heading" className="text-heading font-semibold text-ink">
           Manuscript file
         </h3>
-        <p className="mt-1 text-small text-stone-600">
+        <p className="mt-1 text-small text-ink-quiet">
           The full paper as a PDF. It's the only document you need to submit: step 3 lists the others your type asks for, to add now or later.
         </p>
 
@@ -178,17 +178,17 @@ export function ManuscriptStep({ recordTypes, typeId, onTypeChange, upload, onFi
         </span>
 
         {accepted && (
-          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-stone-200 bg-white px-4 py-3">
-            <i className="fas fa-file-pdf text-xl text-stone-600" aria-hidden />
-            <p className="min-w-0 flex-1 text-body text-stone-800">
-              <i className="fas fa-circle-check mr-1.5 text-stone-900" aria-hidden />
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-divider bg-surface px-4 py-3">
+            <i className="fas fa-file-pdf text-xl text-ink-quiet" aria-hidden />
+            <p className="min-w-0 flex-1 text-body text-ink">
+              <i className="fas fa-circle-check mr-1.5 text-ink" aria-hidden />
               <span className="font-medium break-all">{accepted.fileName ?? "Your manuscript"}</span>{" "}
               {upload.status === "failed"
                 ? "is still attached"
                 : accepted.fileName
                   ? "uploaded"
                   : "was uploaded earlier"}
-              {accepted.size != null && <span className="text-stone-600"> · {formatBytes(accepted.size)}</span>}
+              {accepted.size != null && <span className="text-ink-quiet"> · {formatBytes(accepted.size)}</span>}
             </p>
             {upload.status === "done" && !replacing && (
               <Button ref={replaceRef} type="button" variant="outline" size="sm" onClick={() => setReplacing(true)}>
@@ -233,12 +233,12 @@ export function ManuscriptStep({ recordTypes, typeId, onTypeChange, upload, onFi
  */
 export function GuidelinesLink({ typeName }: { typeName: string | null }) {
   return (
-    <p className="mt-3 text-small text-stone-600">
+    <p className="mt-3 text-small text-ink-quiet">
       <a
         href={guidelinesHref(typeName)}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn("font-medium text-brand underline underline-offset-2", FOCUS_RING)}
+        className={cn("font-medium text-accent underline underline-offset-2", FOCUS_RING)}
       >
         {typeName ? `What a ${typeName} needs, and its Templates` : "What each record type needs, and its Templates"}
         <span className="sr-only"> (opens in a new tab)</span>

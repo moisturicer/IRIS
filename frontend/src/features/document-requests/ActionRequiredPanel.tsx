@@ -64,7 +64,7 @@ export function ActionRequiredPanel({ recordId, id, onOpenDocuments }: ActionReq
     return (
       <p
         role="alert"
-        className="rounded-card border border-stone-300 bg-surface p-4 text-sm text-brand-dark"
+        className="rounded-card border border-field bg-surface p-4 text-sm text-accent"
       >
         {failed}
       </p>
@@ -79,9 +79,9 @@ export function ActionRequiredPanel({ recordId, id, onOpenDocuments }: ActionReq
       id={id}
       tabIndex={id ? -1 : undefined}
       aria-labelledby={headingId}
-      className="rounded-card border border-stone-300 bg-surface p-4 space-y-4 scroll-mt-20 focus:outline-none"
+      className="rounded-card border border-field bg-surface p-4 space-y-4 scroll-mt-20 focus:outline-none"
     >
-      <h2 id={headingId} className="text-sm font-bold text-brand-dark flex items-center gap-2">
+      <h2 id={headingId} className="text-sm font-bold text-accent flex items-center gap-2">
         <i className="fas fa-file-circle-exclamation text-xs" aria-hidden />
         Action required
       </h2>
@@ -91,7 +91,7 @@ export function ActionRequiredPanel({ recordId, id, onOpenDocuments }: ActionReq
           <i className="fas fa-folder-open text-2xs" aria-hidden />
           Upload in Documents
         </button>
-        <p className="text-xs text-stone-600">Nothing is sent until you submit in Documents.</p>
+        <p className="text-xs text-ink-quiet">Nothing is sent until you submit in Documents.</p>
       </div>
     </section>
   );
@@ -120,22 +120,22 @@ function RequestEntry({
 }) {
   const listId = useId();
   return (
-    <article className="bg-white border border-stone-300 rounded-card p-3.5">
-      <h3 className="text-sm font-bold text-stone-900">
+    <article className="bg-surface border border-field rounded-card p-3.5">
+      <h3 className="text-sm font-bold text-ink">
         {request.label} requested documents
       </h3>
-      <p className="text-2xs text-stone-500 mt-0.5">
+      <p className="text-2xs text-ink-quiet mt-0.5">
         {request.requested_by && `${request.requested_by} · `}
         {formatDate(request.created_at, "MMM d")}
       </p>
       {/* A text node, never innerHTML: the reviewer's words, exactly (ADR-022 §Security). */}
-      <p className="text-justified text-sm text-stone-700 leading-relaxed mt-2 whitespace-pre-line break-words">
+      <p className="text-justified text-sm text-ink-quiet leading-relaxed mt-2 whitespace-pre-line break-words">
         {request.message}
       </p>
       <p id={listId} className="sr-only">
         Documents requested by {request.label}
       </p>
-      <ul aria-labelledby={listId} className="mt-3 divide-y divide-stone-100">
+      <ul aria-labelledby={listId} className="mt-3 divide-y divide-divider">
         {request.items.map((item) => (
           <ItemRow key={item.id} item={item} asker={request.label} requirement={requirement(item.slot)} />
         ))}
@@ -158,14 +158,14 @@ function ItemRow({
   return (
     <li className="py-2 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <span className="text-sm font-semibold text-stone-800 min-w-0 break-words">
+        <span className="text-sm font-semibold text-ink min-w-0 break-words">
           {item.label}
         </span>
         <ItemStatusChip item={item} />
       </div>
       {requirement?.template_name && <div className="mt-1"><RequirementTemplate requirement={requirement} /></div>}
       {item.state === "missing" && item.rejection_reason && (
-        <p className="text-xs text-brand mt-1 break-words">
+        <p className="text-xs text-accent mt-1 break-words">
           {asker} did not accept your last upload: “{item.rejection_reason}”
         </p>
       )}

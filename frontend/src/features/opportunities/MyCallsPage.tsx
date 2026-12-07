@@ -65,7 +65,7 @@ export function MyCallsPage() {
 
       {loading ? (
         <LoadingRegion label="Loading your calls…">
-          <div className="bg-white rounded-card border border-stone-200 p-card space-y-2.5">
+          <div className="bg-surface rounded-card border border-divider p-card space-y-2.5">
             <SkeletonBlock className="h-3 w-28" />
             <SkeletonBlock tone="strong" className="h-5 w-3/4" />
           </div>
@@ -88,7 +88,7 @@ export function MyCallsPage() {
           action={<ButtonLink to="/opportunities" variant="outline">Go to Calls & Conferences</ButtonLink>}
         />
       ) : (
-        <ol className="bg-white rounded-card border border-stone-200 divide-y divide-stone-200">
+        <ol className="bg-surface rounded-card border border-divider divide-y divide-divider">
           {items.map((o) => (
             <li key={o.id}>
               <MyCallRow call={o} onEdit={() => setEditing(o)} onDelete={() => deletion.ask(o)} />
@@ -130,7 +130,7 @@ function MyCallRow({ call: o, onEdit, onDelete }: { call: Opportunity; onEdit: (
         <span className={cn("inline-flex items-center px-2.5 py-1 rounded-full text-label font-semibold", STATUS_TONE[o.status])}>
           {o.status_label}
         </span>
-        <span className="text-small text-stone-600">Paper deadline {formatDueDate(o.due_date)}</span>
+        <span className="text-small text-ink-quiet">Paper deadline {formatDueDate(o.due_date)}</span>
       </p>
 
       <div className="min-w-0">
@@ -139,8 +139,8 @@ function MyCallRow({ call: o, onEdit, onDelete }: { call: Opportunity; onEdit: (
 
       {o.status === "rejected" && o.review_reason && (
         <p className="text-small break-words">
-          <span className="font-semibold text-stone-900">RDCO's reason: </span>
-          <span className="text-stone-700">{o.review_reason}</span>
+          <span className="font-semibold text-ink">RDCO's reason: </span>
+          <span className="text-ink-quiet">{o.review_reason}</span>
         </p>
       )}
 

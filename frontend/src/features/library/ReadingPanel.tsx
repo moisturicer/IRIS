@@ -56,8 +56,8 @@ interface FolderShelfProps {
 function FolderGlyph() {
   return (
     <svg viewBox="0 0 48 40" className="h-10 w-12" aria-hidden>
-      <path d="M2 6a4 4 0 0 1 4-4h11.5l5 5H42a4 4 0 0 1 4 4v3H2z" className="fill-stone-300" />
-      <path d="M2 12h44v22a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" className={cn("fill-stone-400 group-hover:fill-stone-500", COLOUR_TRANSITION)} />
+      <path d="M2 6a4 4 0 0 1 4-4h11.5l5 5H42a4 4 0 0 1 4 4v3H2z" className="fill-selected" />
+      <path d="M2 12h44v22a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" className={cn("fill-divider group-hover:fill-field", COLOUR_TRANSITION)} />
     </svg>
   );
 }

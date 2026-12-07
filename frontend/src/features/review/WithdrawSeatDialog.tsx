@@ -65,12 +65,12 @@ export function WithdrawSeatDialog({
       }
     >
       <div className="space-y-5">
-        <p className="text-body text-stone-700">
-          {who} stops reviewing <span className="font-semibold text-stone-900">{recordTitle}</span>. Nobody takes
+        <p className="text-body text-ink-quiet">
+          {who} stops reviewing <span className="font-semibold text-ink">{recordTitle}</span>. Nobody takes
           their place. To hand it to someone, use Reassign instead.
         </p>
         {completesOffice && (
-          <p className="text-body font-semibold text-stone-900">
+          <p className="text-body font-semibold text-ink">
             This finishes {officeLabel}&apos;s review, using the reviews already done.
           </p>
         )}

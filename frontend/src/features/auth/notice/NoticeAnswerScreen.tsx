@@ -146,17 +146,17 @@ export function NoticeAnswerScreen() {
   };
 
   return (
-    <main className="min-h-screen bg-stone-50 px-4 py-8 sm:py-12">
-      <div className="mx-auto max-w-2xl rounded-card border border-stone-200 bg-white p-5 sm:p-8">
-        <h1 ref={headingRef} tabIndex={-1} className="text-title font-bold text-stone-900 focus:outline-none">
+    <main className="min-h-screen bg-selected px-4 py-8 sm:py-12">
+      <div className="mx-auto max-w-2xl rounded-card border border-divider bg-surface p-5 sm:p-8">
+        <h1 ref={headingRef} tabIndex={-1} className="text-title font-bold text-ink focus:outline-none">
           Read and answer the data notice
         </h1>
-        <p className="mt-2 text-small text-stone-600">
+        <p className="mt-2 text-small text-ink-quiet">
           IRIS needs your answer to the current notice before you continue.
         </p>
 
         {phase === "loading" && (
-          <div role="status" className="flex items-center gap-2 py-10 text-small text-stone-600">
+          <div role="status" className="flex items-center gap-2 py-10 text-small text-ink-quiet">
             <Spinner size="sm" />
             Loading the notice…
           </div>
@@ -180,7 +180,7 @@ export function NoticeAnswerScreen() {
                 {alert.message}
               </AuthAlert>
             )}
-            <div className="max-h-[50vh] overflow-y-auto rounded-card border border-stone-200 bg-stone-50 px-4 py-3" tabIndex={0} role="region" aria-label="Data notice">
+            <div className="max-h-[50vh] overflow-y-auto rounded-card border border-divider bg-selected px-4 py-3" tabIndex={0} role="region" aria-label="Data notice">
               <NoticeText notice={notice} />
             </div>
             <NoticeAnswerFields value={answers} onChange={setAnswers} errors={errors} previousAi={previousAi} />
@@ -190,8 +190,8 @@ export function NoticeAnswerScreen() {
           </form>
         )}
 
-        <div className="mt-8 border-t border-stone-200 pt-5">
-          <h2 className="text-small font-semibold text-stone-900">Not ready to answer?</h2>
+        <div className="mt-8 border-t border-divider pt-5">
+          <h2 className="text-small font-semibold text-ink">Not ready to answer?</h2>
           <div className="mt-3 flex flex-wrap gap-3">
             <Button type="button" variant="secondary" onClick={() => void signOut()}>
               Sign out
@@ -203,12 +203,12 @@ export function NoticeAnswerScreen() {
             )}
           </div>
           {(deletion === "confirming" || deletion === "sending") && (
-            <div className="mt-4 rounded-control border border-stone-200 px-4 py-3" role="group" aria-label="Request account deletion">
-              <p className="text-small text-stone-700">
+            <div className="mt-4 rounded-control border border-divider px-4 py-3" role="group" aria-label="Request account deletion">
+              <p className="text-small text-ink-quiet">
                 Your account is deleted once the System Admin confirms it, which they do only when nobody is waiting
                 on you. Send the request?
               </p>
-              {deletionError && <p role="alert" className="mt-2 text-small text-brand">{deletionError}</p>}
+              {deletionError && <p role="alert" className="mt-2 text-small text-accent">{deletionError}</p>}
               <div className="mt-3 flex flex-wrap gap-3">
                 <Button type="button" variant="danger" loading={deletion === "sending"} onClick={() => void requestDeletion()}>
                   Send the request
@@ -220,7 +220,7 @@ export function NoticeAnswerScreen() {
             </div>
           )}
           {deletion === "sent" && (
-            <p role="status" className="mt-4 text-small text-stone-700">
+            <p role="status" className="mt-4 text-small text-ink-quiet">
               Your request was sent. The System Admin will confirm it once nobody is waiting on you.
             </p>
           )}

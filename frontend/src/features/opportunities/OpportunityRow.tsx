@@ -28,7 +28,7 @@ interface OpportunityRowProps {
 /** The outbound link: an outline pill, 44 px on touch screens, compact beside a pointer. */
 const LINK =
   "inline-flex items-center gap-1.5 min-h-11 lg:min-h-8 px-3.5 rounded-full text-small font-semibold " +
-  "bg-white text-stone-800 ring-1 ring-stone-300 hover:ring-brand/40 hover:text-brand";
+  "bg-surface text-ink ring-1 ring-field hover:ring-focus/40 hover:text-accent";
 
 /**
  * One call on the deadline board (IR-530, IR-764).
@@ -74,21 +74,21 @@ export function OpportunityRow({
           // beside the content from `sm`, where there is room for both.
           "flex items-center justify-center self-start shrink-0 rounded-control border px-2.5 py-1",
           "sm:w-16 sm:px-0 sm:py-2 sm:text-center",
-          urgent ? "border-stone-300 bg-surface" : "border-stone-200 bg-white",
+          urgent ? "border-field bg-surface" : "border-divider bg-surface",
         )}
       >
         {date ? (
           <span aria-hidden="true" className="flex items-baseline gap-1.5 sm:flex-col sm:items-center sm:gap-0">
-            <span className={cn("text-label font-semibold", closed ? "text-stone-600" : "text-brand")}>
+            <span className={cn("text-label font-semibold", closed ? "text-ink-quiet" : "text-accent")}>
               {date.month}
             </span>
-            <span className={cn("font-display font-semibold text-heading sm:text-display", closed ? "text-stone-600" : "text-stone-900")}>
+            <span className={cn("font-display font-semibold text-heading sm:text-display", closed ? "text-ink-quiet" : "text-ink")}>
               {date.day}
             </span>
-            <span className="text-label text-stone-600">{date.weekday}</span>
+            <span className="text-label text-ink-quiet">{date.weekday}</span>
           </span>
         ) : (
-          <span aria-hidden="true" className="text-label text-stone-600">{o.due_date}</span>
+          <span aria-hidden="true" className="text-label text-ink-quiet">{o.due_date}</span>
         )}
         <span className="sr-only">
           Paper deadline {formatDueDate(o.due_date)}
@@ -154,7 +154,7 @@ export function OpportunityRow({
       {/* Last in the row, so the deadline and "View & apply" come before Delete
           in reading and tab order. From `xl` it lines up under the content. */}
       {(o.posted_by_name || o.can_edit || o.can_delete || o.can_remove || o.can_feature) && (
-        <div className="basis-full xl:pl-20 flex flex-wrap items-center gap-x-1 gap-y-1 text-label text-stone-600">
+        <div className="basis-full xl:pl-20 flex flex-wrap items-center gap-x-1 gap-y-1 text-label text-ink-quiet">
           {o.posted_by_name && <span className="mr-2">Posted by {o.posted_by_name}</span>}
           {o.can_edit && (
               <Button

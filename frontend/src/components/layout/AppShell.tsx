@@ -165,7 +165,7 @@ export function AppShell() {
         // tree rather than announced as a second "Close menu".
         <div
           aria-hidden
-          className="fixed inset-0 bg-stone-900/40 z-40"
+          className="fixed inset-0 bg-scrim/40 z-40"
           onClick={dismiss}
         />
       )}

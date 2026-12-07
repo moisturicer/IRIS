@@ -74,7 +74,7 @@ function ProfileSkeleton() {
           <SkeletonBlock className="h-4 w-2/3" />
         </div>
       </div>
-      <div className="mt-8 space-y-3 border-t border-stone-200 pt-8">
+      <div className="mt-8 space-y-3 border-t border-divider pt-8">
         <SkeletonBlock className="h-3 w-full" />
         <SkeletonBlock className="h-3 w-11/12" />
         <SkeletonBlock className="h-3 w-2/3" />

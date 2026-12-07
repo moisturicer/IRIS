@@ -148,7 +148,7 @@ export function AdviserCombobox({
         role="listbox"
         aria-label="Advisers"
         hidden={!listShown}
-        className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-control border border-stone-200 bg-white py-1 shadow-lg"
+        className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-control border border-divider bg-surface py-1 shadow-lg"
       >
         {options.map((adviser) => {
           const isSelf = adviser.id === selfId;
@@ -166,8 +166,8 @@ export function AdviserCombobox({
               }}
               className={cn(
                 "px-3 py-2 text-body",
-                isSelf ? "cursor-not-allowed text-stone-500" : "cursor-pointer text-stone-800",
-                adviser.id === active && "bg-stone-100",
+                isSelf ? "cursor-not-allowed text-ink-quiet" : "cursor-pointer text-ink",
+                adviser.id === active && "bg-selected",
                 adviser.id === value && "font-semibold",
               )}
             >
@@ -176,7 +176,7 @@ export function AdviserCombobox({
                 <span className="block text-small">That's you. You can't be your own adviser.</span>
               ) : (
                 adviser.department_name && (
-                  <span className="block text-small text-stone-600">{adviser.department_name}</span>
+                  <span className="block text-small text-ink-quiet">{adviser.department_name}</span>
                 )
               )}
             </li>
@@ -184,7 +184,7 @@ export function AdviserCombobox({
         })}
       </ul>
       {open && options.length === 0 && (
-        <p className="absolute z-10 mt-1 w-full rounded-control border border-stone-200 bg-white px-3 py-2 text-small text-stone-600 shadow-lg">
+        <p className="absolute z-10 mt-1 w-full rounded-control border border-divider bg-surface px-3 py-2 text-small text-ink-quiet shadow-lg">
           {advisers.length === 0 ? "No advisers are registered yet. Contact RDCO." : "No adviser matches that name."}
         </p>
       )}

@@ -57,7 +57,7 @@ export function AccountLockedModal({ open, onClose, lock, returnTo }: AccountLoc
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative max-h-screen overflow-y-auto bg-white rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center outline-none"
+        className="relative max-h-screen overflow-y-auto bg-surface rounded-dialog shadow-xl w-full max-w-sm px-8 py-8 text-center outline-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -66,8 +66,8 @@ export function AccountLockedModal({ open, onClose, lock, returnTo }: AccountLoc
         {/* Closed by the X, Escape or a click outside (IR-1327). */}
         <DialogCloseX onClose={onClose} />
 
-        <div className="mx-auto w-14 h-14 rounded-full bg-stone-100 flex items-center justify-center mb-5">
-          <svg className="w-7 h-7 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+        <div className="mx-auto w-14 h-14 rounded-full bg-selected flex items-center justify-center mb-5">
+          <svg className="w-7 h-7 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -76,10 +76,10 @@ export function AccountLockedModal({ open, onClose, lock, returnTo }: AccountLoc
           </svg>
         </div>
 
-        <h2 id={titleId} className="text-title font-bold text-stone-900">
+        <h2 id={titleId} className="text-title font-bold text-ink">
           Account Locked
         </h2>
-        <p id={descriptionId} className="mt-3 text-body text-stone-600 leading-relaxed text-justified">
+        <p id={descriptionId} className="mt-3 text-body text-ink-quiet leading-relaxed text-justified">
           {lock.by === "admin" ? (
             <>
               An administrator has locked this account, and it stays locked until they unlock it, so
@@ -93,7 +93,7 @@ export function AccountLockedModal({ open, onClose, lock, returnTo }: AccountLoc
           ) : (
             <>
               Too many failed sign-in attempts. Please try again in{" "}
-              <span className="font-bold text-brand tabular-nums">{formatCountdown(remaining)}</span>
+              <span className="font-bold text-accent tabular-nums">{formatCountdown(remaining)}</span>
             </>
           )}
         </p>

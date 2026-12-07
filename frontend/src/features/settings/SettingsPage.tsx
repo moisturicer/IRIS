@@ -89,7 +89,7 @@ export default function SettingsPage() {
         {/* Below lg the sections wrap rather than scroll sideways, so the open one
             is always in view, Help included (IR-1246). */}
         <nav
-          className="w-full lg:w-[260px] shrink-0 bg-white rounded-card border border-stone-200 p-2
+          className="w-full lg:w-[260px] shrink-0 bg-surface rounded-card border border-divider p-2
             flex flex-wrap lg:flex-col lg:flex-nowrap gap-1"
           aria-label="Settings sections"
         >
@@ -106,10 +106,10 @@ export default function SettingsPage() {
                   "whitespace-nowrap transition-colors text-left",
                   active
                     ? HERE
-                    : "text-stone-600 hover:bg-stone-50",
+                    : "text-ink-quiet hover:bg-selected",
                 )}
               >
-                <i className={cn("fas", t.icon, "text-small w-4 shrink-0", active && "text-brand")} aria-hidden />
+                <i className={cn("fas", t.icon, "text-small w-4 shrink-0", active && "text-accent")} aria-hidden />
                 {t.label}
               </button>
             );
@@ -148,21 +148,21 @@ function Field({
 }: { label: string; children: React.ReactNode; hint?: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-label font-bold text-stone-500 mb-1.5">
+      <span className="block text-label font-bold text-ink-quiet mb-1.5">
         {label}
       </span>
       {children}
-      {hint && <span className="block text-label text-stone-600 mt-1.5">{hint}</span>}
+      {hint && <span className="block text-label text-ink-quiet mt-1.5">{hint}</span>}
     </label>
   );
 }
 
 const inputClass =
-  "w-full px-3 py-2 rounded-control border border-field text-control text-stone-900 " +
+  "w-full px-3 py-2 rounded-control border border-field text-control text-ink " +
   FOCUS_RING;
 
 const readOnlyClass =
-  "w-full px-3 py-2 rounded-control border border-field bg-stone-50 text-control text-stone-600";
+  "w-full px-3 py-2 rounded-control border border-field bg-selected text-control text-ink-quiet";
 
 function Notice({ tone, children }: { tone: "ok" | "error"; children: React.ReactNode }) {
   return (
@@ -233,8 +233,8 @@ function SecurityTab({ email, isVerified }: { email: string; isVerified: boolean
           <Field label="Sign-in email">
             <input className={readOnlyClass} value={email} readOnly aria-readonly />
           </Field>
-          <p className="flex items-start gap-1.5 text-label text-stone-500 mt-1.5">
-            <i className="fas fa-circle-check text-stone-900 text-label mt-0.5" aria-hidden />
+          <p className="flex items-start gap-1.5 text-label text-ink-quiet mt-1.5">
+            <i className="fas fa-circle-check text-ink text-label mt-0.5" aria-hidden />
             <span>
               {isVerified ? "Verified · " : ""}
               Managed by {INSTITUTION.name}. Your email is your sign-in identity and the name attached to
@@ -259,7 +259,7 @@ function SecurityTab({ email, isVerified }: { email: string; isVerified: boolean
           </Field>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-stone-100">
+        <div className="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-divider">
           {error && <Notice tone="error">{error}</Notice>}
           <Button
             type="submit"
@@ -287,19 +287,19 @@ function PrivacyTab({ user }: { user: NonNullable<ReturnType<typeof useAuth>["us
         title="Data privacy & consent"
         caption="The consent recorded against your account under the Data Privacy Act of 2012 (RA 10173)."
       >
-        <div className="flex items-start gap-3 rounded-control border border-stone-200 p-4">
+        <div className="flex items-start gap-3 rounded-control border border-divider p-4">
           <i
             className={cn(
               "fas text-body mt-0.5",
-              user.consent_given ? "fa-circle-check text-stone-900" : "fa-circle-exclamation text-stone-600",
+              user.consent_given ? "fa-circle-check text-ink" : "fa-circle-exclamation text-ink-quiet",
             )}
             aria-hidden
           />
           <div className="min-w-0">
-            <p className="text-body font-semibold text-stone-900">
+            <p className="text-body font-semibold text-ink">
               {user.consent_given ? "Consent on record" : "No consent recorded"}
             </p>
-            <p className="text-small text-stone-600 mt-0.5">
+            <p className="text-small text-ink-quiet mt-0.5">
               {user.consent_given
                 ? `Recorded when your account was created on ${formatDate(user.date_joined)}.`
                 : "This account has no consent recorded against it."}
@@ -310,7 +310,7 @@ function PrivacyTab({ user }: { user: NonNullable<ReturnType<typeof useAuth>["us
         {/* Read-only by design. `consent_given` is read-only server-side and
             FR-M6-06 records it at registration. Withdrawing it means deleting
             the account (ADR-051 decision 18), which the panel below offers. */}
-        <p className="text-small text-stone-500 mt-3">
+        <p className="text-small text-ink-quiet mt-3">
           Consent is recorded once, when your account is created. Withdrawing it means deleting your
           account, which you can ask for below.
         </p>
@@ -337,20 +337,20 @@ function RoleTab({ user }: { user: NonNullable<ReturnType<typeof useAuth>["user"
     <div className="space-y-4">
       <Panel title="Role & access" caption="What your role lets you do in IRIS.">
         <div className="flex items-center gap-3 flex-wrap">
-          <span className="px-3 py-1.5 rounded-control bg-brand text-white text-small font-bold">
+          <span className="px-3 py-1.5 rounded-control bg-action text-action-ink text-small font-bold">
             {user.role_name ?? "No role assigned"}
           </span>
           {user.is_superuser && (
-            <span className="px-2.5 py-1 rounded-control border border-stone-200 text-label font-semibold text-stone-600">
+            <span className="px-2.5 py-1 rounded-control border border-divider text-label font-semibold text-ink-quiet">
               Superuser
             </span>
           )}
           {user.is_staff && !user.is_superuser && (
-            <span className="px-2.5 py-1 rounded-control border border-stone-200 text-label font-semibold text-stone-600">
+            <span className="px-2.5 py-1 rounded-control border border-divider text-label font-semibold text-ink-quiet">
               Django admin
             </span>
           )}
-          <span className="text-small text-stone-500">
+          <span className="text-small text-ink-quiet">
             Member since {formatDate(user.date_joined)}
           </span>
         </div>
@@ -358,8 +358,8 @@ function RoleTab({ user }: { user: NonNullable<ReturnType<typeof useAuth>["user"
         {capabilities.length > 0 && (
           <ul className="mt-5 space-y-2">
             {capabilities.map((c) => (
-              <li key={c} className="flex items-start gap-2.5 text-small text-stone-700">
-                <i className="fas fa-check text-stone-900 text-label mt-0.5 shrink-0" aria-hidden />
+              <li key={c} className="flex items-start gap-2.5 text-small text-ink-quiet">
+                <i className="fas fa-check text-ink text-label mt-0.5 shrink-0" aria-hidden />
                 <span>{c}</span>
               </li>
             ))}
@@ -367,7 +367,7 @@ function RoleTab({ user }: { user: NonNullable<ReturnType<typeof useAuth>["user"
         )}
 
         {/* Role changes are administrative acts, with no self-service request endpoint. */}
-        <p className="text-small text-stone-500 mt-5 pt-4 border-t border-stone-100">
+        <p className="text-small text-ink-quiet mt-5 pt-4 border-t border-divider">
           RDCO approves Student and Adviser roles. The System Admin assigns office roles and office
           coordinators. If your role is wrong, contact the Research and Development Coordinating
           Office. Your role cannot be changed from this screen.

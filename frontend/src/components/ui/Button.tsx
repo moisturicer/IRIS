@@ -41,7 +41,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   // Maroon, like primary (IR-359: the palette has no red), so it is told apart
   // by the glyph the component adds below and by the verb the caller writes
   // ("Decline", "Lock"), never by colour alone.
-  danger:    "bg-brand-dark text-action-ink hover:bg-action",
+  danger:    "bg-action-dark text-action-ink hover:bg-action",
   // `aria-pressed:` for a toggle (IR-352): the attribute selector outranks the
   // base colour whatever the stylesheet order, which a caller's className
   // would not (no tailwind-merge; see the note on Size above).

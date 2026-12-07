@@ -27,7 +27,7 @@ type Load = "loading" | "ready" | "interrupted" | "failed" | "refused";
 type Acting = { act: OfficeConsoleAction; row: OfficeConsoleRow };
 
 const BACK_LINK = cn(
-  "inline-flex min-h-9 items-center rounded-control border border-stone-200 px-3 text-small font-semibold text-stone-700 hover:border-stone-400",
+  "inline-flex min-h-9 items-center rounded-control border border-divider px-3 text-small font-semibold text-ink-quiet hover:border-field",
   COLOUR_TRANSITION,
   FOCUS_RING,
 );
@@ -132,17 +132,17 @@ export default function OfficeConsolePage() {
         <div className="space-y-6">
           {members.length > 0 && (
             <section aria-labelledby="console-workload">
-              <h2 id="console-workload" className="mb-2 text-small font-semibold text-stone-700">Workload</h2>
+              <h2 id="console-workload" className="mb-2 text-small font-semibold text-ink-quiet">Workload</h2>
               <ul aria-labelledby="console-workload" className="flex flex-wrap gap-2">
                 {members.map((m) => (
                   <li
                     key={m.reviewer}
                     className={cn(
-                      "rounded-full px-3 py-1 text-small text-stone-700 ring-1",
-                      m.overdue > 0 ? "text-brand ring-brand" : "ring-stone-300",
+                      "rounded-full px-3 py-1 text-small text-ink-quiet ring-1",
+                      m.overdue > 0 ? "text-accent ring-focus" : "ring-field",
                     )}
                   >
-                    <span className="font-semibold text-stone-900">{m.name}</span>
+                    <span className="font-semibold text-ink">{m.name}</span>
                     {` · ${m.open_count} open`}
                     {m.overdue > 0 && ` · ${m.overdue} overdue`}
                   </li>
@@ -169,12 +169,12 @@ export default function OfficeConsolePage() {
                 ))}
               </ul>
             ) : (
-              <div className="rounded-card border border-stone-200">
+              <div className="rounded-card border border-divider">
                 <table className="w-full text-small">
                   <caption className="sr-only">
                     {label} open reviews: who holds each, when it is due, and what you can do
                   </caption>
-                  <thead className="bg-stone-50 text-left text-stone-600">
+                  <thead className="bg-selected text-left text-ink-quiet">
                     <tr>
                       <th scope="col" className="px-4 py-2 font-semibold">Paper</th>
                       <th scope="col" className="px-4 py-2 font-semibold">Reviewer</th>
@@ -283,21 +283,21 @@ function ConsoleRow({ row, onAct }: { row: OfficeConsoleRow; onAct: (act: Office
   const items = menuItems(row, onAct);
 
   return (
-    <tr className="border-t border-stone-100">
+    <tr className="border-t border-divider">
       <td className={CELL}>
         <Link
           to={`/records/${row.record}?section=review`}
-          className={cn("font-semibold text-stone-900 hover:text-brand", FOCUS_RING)}
+          className={cn("font-semibold text-ink hover:text-accent", FOCUS_RING)}
         >
           {row.title}
         </Link>
-        {row.authors_line && <p className="mt-0.5 text-stone-600">{row.authors_line}</p>}
+        {row.authors_line && <p className="mt-0.5 text-ink-quiet">{row.authors_line}</p>}
         {hasStrip(row.clearance_strip) && (
           <div className="mt-2"><ClearanceStrip entries={row.clearance_strip} /></div>
         )}
       </td>
       <td className={CELL}>
-        <span className={cn(row.kind === "pool" && "text-stone-500")}>{reviewerName(row)}</span>
+        <span className={cn(row.kind === "pool" && "text-ink-quiet")}>{reviewerName(row)}</span>
       </td>
       <td className={CELL}>
         <span>{row.due_at ? formatDate(row.due_at) : "—"}</span>
@@ -333,15 +333,15 @@ function ConsoleCard({ row, onAct }: { row: OfficeConsoleRow; onAct: (act: Offic
   const stacked = hasStrip(row.clearance_strip) && row.clearance_strip.some((entry) => Boolean(entry.note));
 
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)] gap-2.5 rounded-card border border-stone-200 p-3">
-      <h2 className="break-words font-display text-heading font-semibold text-stone-900">
-        <Link to={`/records/${row.record}?section=review`} className={cn("hover:text-brand", FOCUS_RING)}>
+    <li className="grid grid-cols-[minmax(0,1fr)] gap-2.5 rounded-card border border-divider p-3">
+      <h2 className="break-words font-display text-heading font-semibold text-ink">
+        <Link to={`/records/${row.record}?section=review`} className={cn("hover:text-accent", FOCUS_RING)}>
           {row.title}
         </Link>
       </h2>
-      {row.authors_line && <p className="break-words text-small text-stone-600">{row.authors_line}</p>}
-      <p className="flex flex-wrap gap-x-3 gap-y-1 text-small text-stone-600">
-        <span className={cn(row.kind === "pool" && "text-stone-500")}>
+      {row.authors_line && <p className="break-words text-small text-ink-quiet">{row.authors_line}</p>}
+      <p className="flex flex-wrap gap-x-3 gap-y-1 text-small text-ink-quiet">
+        <span className={cn(row.kind === "pool" && "text-ink-quiet")}>
           <span className="sr-only">Reviewer: </span>
           {reviewerName(row)}
         </span>

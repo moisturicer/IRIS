@@ -153,7 +153,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         </p>
         <p>
           What each type needs, and the Templates to follow, are on{" "}
-          <Link to={guidelinesHref()} className="font-medium text-brand underline underline-offset-2">Guidelines</Link>,
+          <Link to={guidelinesHref()} className="font-medium text-accent underline underline-offset-2">Guidelines</Link>,
           including the proposal formats Advisers share. Only the manuscript is needed to submit.
         </p>
         <p>

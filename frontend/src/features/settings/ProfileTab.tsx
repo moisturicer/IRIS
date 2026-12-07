@@ -33,7 +33,7 @@ import { Message } from "./settingsParts";
  * change, and Save leaves the person on the tab, saying it saved.
  */
 
-const HINT = "text-small text-stone-600 mt-1";
+const HINT = "text-small text-ink-quiet mt-1";
 
 const sameInterest = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
 
@@ -157,7 +157,7 @@ export function ProfileTab() {
           <FieldLabel htmlFor={affiliationId} label="Affiliation" />
           <input
             id={affiliationId}
-            className={cn(fieldClasses(false), "bg-stone-50 text-stone-600")}
+            className={cn(fieldClasses(false), "bg-selected text-ink-quiet")}
             value={affiliation || "Not recorded for this account"}
             readOnly
             aria-readonly
@@ -189,7 +189,7 @@ export function ProfileTab() {
 
       {error && <p role="alert" className={cn(LOAD_ERROR, "mt-6")}>{error}</p>}
 
-      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-stone-200 pt-4">
+      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-divider pt-4">
         {saved && !dirty && (
           <Message tone="ok" role="status">
             Profile saved.{" "}
@@ -225,9 +225,9 @@ function Section({
   id, title, caption, children,
 }: { id: string; title: string; caption: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="border-t border-stone-200 py-6 first:border-t-0 first:pt-0">
-      <h3 id={id} className="font-display text-title font-semibold text-stone-900">{title}</h3>
-      <p className="mt-1 text-small text-stone-600">{caption}</p>
+    <section aria-labelledby={id} className="border-t border-divider py-6 first:border-t-0 first:pt-0">
+      <h3 id={id} className="font-display text-title font-semibold text-ink">{title}</h3>
+      <p className="mt-1 text-small text-ink-quiet">{caption}</p>
       <div className="mt-5">{children}</div>
     </section>
   );
@@ -277,14 +277,14 @@ function InterestsField({ interests, onChange }: { interests: string[]; onChange
           {interests.map((tag) => (
             <li
               key={tag}
-              className="inline-flex items-center gap-1 rounded-full ring-1 ring-stone-300 pl-3 pr-1 py-0.5 text-small font-semibold text-stone-800"
+              className="inline-flex items-center gap-1 rounded-full ring-1 ring-field pl-3 pr-1 py-0.5 text-small font-semibold text-ink"
             >
               {tag}
               <button
                 type="button"
                 onClick={() => onChange(interests.filter((t) => t !== tag))}
                 aria-label={`Remove ${tag}`}
-                className={cn("w-7 h-7 rounded-full grid place-items-center text-stone-600 hover:bg-stone-100 hover:text-brand", COLOUR_TRANSITION, FOCUS_RING)}
+                className={cn("w-7 h-7 rounded-full grid place-items-center text-ink-quiet hover:bg-selected hover:text-accent", COLOUR_TRANSITION, FOCUS_RING)}
               >
                 <i className="fas fa-xmark text-label" aria-hidden />
               </button>
@@ -320,7 +320,7 @@ function InterestsField({ interests, onChange }: { interests: string[]; onChange
 
       {offered.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span id={suggestedId} className="text-small text-stone-600">Others use:</span>
+          <span id={suggestedId} className="text-small text-ink-quiet">Others use:</span>
           <ul className="contents" aria-labelledby={suggestedId}>
             {offered.map((s) => (
               <li key={s}>
@@ -329,7 +329,7 @@ function InterestsField({ interests, onChange }: { interests: string[]; onChange
                   onClick={() => add(s)}
                   aria-label={`Add ${s}`}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full ring-1 ring-stone-300 px-2.5 py-1 text-small text-stone-700 hover:ring-brand/40 hover:text-brand",
+                    "inline-flex items-center gap-1 rounded-full ring-1 ring-field px-2.5 py-1 text-small text-ink-quiet hover:ring-focus/40 hover:text-accent",
                     COLOUR_TRANSITION, FOCUS_RING,
                   )}
                 >

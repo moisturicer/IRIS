@@ -93,7 +93,7 @@ const allMessages = (val: unknown) => (Array.isArray(val) ? val.map(String).join
 const ROLES: Role[] = ["Student", "Adviser"];
 
 const LEDE = {
-  headline: <>Begin with your <span className="text-brand">research identity.</span></>,
+  headline: <>Begin with your <span className="text-accent">research identity.</span></>,
   sentence: "Register once with your institutional email. You verify the address, then an administrator reviews the role you ask for.",
 };
 
@@ -489,16 +489,16 @@ export default function SignupPage() {
           <h2
             ref={confirmationRef}
             tabIndex={-1}
-            className="text-balance font-display text-display font-semibold text-stone-900 outline-none"
+            className="text-balance font-display text-display font-semibold text-ink outline-none"
           >
             Check your email
           </h2>
-          <p className="mt-3 text-pretty text-body text-stone-700">
+          <p className="mt-3 text-pretty text-body text-ink-quiet">
             Your account was created. We sent a verification link to{" "}
-            <strong className="font-semibold text-stone-900">{registered.email}</strong>.
+            <strong className="font-semibold text-ink">{registered.email}</strong>.
           </p>
-          <p id={nextStepsId} className="mt-section text-small font-semibold text-stone-700">What happens next</p>
-          <ol aria-labelledby={nextStepsId} className="mt-1 list-decimal space-y-2 pl-5 text-body text-stone-700">
+          <p id={nextStepsId} className="mt-section text-small font-semibold text-ink-quiet">What happens next</p>
+          <ol aria-labelledby={nextStepsId} className="mt-1 list-decimal space-y-2 pl-5 text-body text-ink-quiet">
             <li>Open the link in that email to verify your address.</li>
             <li>
               An administrator reviews your request to join as {registered.role === "Adviser" ? "an Adviser" : "a Student"}, and
@@ -506,16 +506,16 @@ export default function SignupPage() {
             </li>
           </ol>
           {/* Sign in works before RDCO decides: it opens the pending screen (IR-537). */}
-          <p className="mt-section text-pretty text-body text-stone-700">
+          <p className="mt-section text-pretty text-body text-ink-quiet">
             You can sign in once it is verified. Signing in shows that your request is waiting.
           </p>
           {/* ADR-045 §7: a lost or expired link never means registering again (IR-643). */}
-          <p className="mt-section text-pretty text-body text-stone-700">
+          <p className="mt-section text-pretty text-body text-ink-quiet">
             No email after a few minutes? Check spam, or{" "}
             <Link
               to="/verify-email/resend"
               state={{ email: registered.email }}
-              className="font-semibold text-brand hover:underline"
+              className="font-semibold text-accent hover:underline"
             >
               resend verification email
             </Link>
@@ -525,7 +525,7 @@ export default function SignupPage() {
               RDCO's included, so the only fix IRIS offers is a fresh registration.
               An unverified account is deleted after UNVERIFIED_REGISTRATION_DAYS
               (30), and registering again on its address replaces it (IR-705). */}
-          <p className="mt-section text-pretty text-small text-stone-600">
+          <p className="mt-section text-pretty text-small text-ink-quiet">
             If that address is wrong, register again with the right one. An account that is never verified is
             deleted after 30 days.
           </p>
@@ -556,7 +556,7 @@ export default function SignupPage() {
   const aside: ReactNode = [
     <>Use the email your institution gave you. We send a verification link to it.</>,
     <>
-      Registering as <strong className="font-semibold text-stone-900">{roleArticle}</strong>
+      Registering as <strong className="font-semibold text-ink">{roleArticle}</strong>
       {fullName && <>: {fullName}</>}{form.email.trim() && <>, {form.email.trim()}</>}.
     </>,
     null,
@@ -584,7 +584,7 @@ export default function SignupPage() {
       <EntryErrorDialog error={formAlert} onClose={closeFormAlert} />
       <form ref={formRef} onSubmit={handleSubmit} noValidate className="grid gap-section lg:grid-cols-5 lg:gap-12">
         <div className="lg:col-span-2">
-          <h2 className="text-balance font-display text-display font-semibold text-stone-900">
+          <h2 className="text-balance font-display text-display font-semibold text-ink">
             Create an Account
           </h2>
           {/* The index tabs above already show the steps (audit US-08), so this
@@ -598,26 +598,26 @@ export default function SignupPage() {
             Step {step + 1} of {STEPS.length} · {STEPS[step].name}
           </h3>
           {aside && (
-            <p className="mt-section border-t border-stone-200 pt-section text-body text-stone-700">
+            <p className="mt-section border-t border-divider pt-section text-body text-ink-quiet">
               {aside}
             </p>
           )}
           {step === LAST_STEP && (
-            <section aria-labelledby={summaryId} className="mt-section border-t border-stone-200 pt-section">
-              <h4 id={summaryId} className="text-small font-semibold text-stone-900">Check your details</h4>
-              <dl className="mt-2 divide-y divide-stone-200">
+            <section aria-labelledby={summaryId} className="mt-section border-t border-divider pt-section">
+              <h4 id={summaryId} className="text-small font-semibold text-ink">Check your details</h4>
+              <dl className="mt-2 divide-y divide-divider">
                 {summary.map(({ term, value, owner }) => (
                   // dt and dd sit directly in the div, as a dl group must; the
                   // Change link rides in the dd beside the value it changes.
                   <div key={term} className="py-1">
-                    <dt className="text-label font-semibold text-stone-600">{term}</dt>
+                    <dt className="text-label font-semibold text-ink-quiet">{term}</dt>
                     <dd className="flex items-center gap-3">
-                      <span className="min-w-0 flex-1 break-words text-small text-stone-900">{value}</span>
+                      <span className="min-w-0 flex-1 break-words text-small text-ink">{value}</span>
                       <Link
                         to={pathname}
                         onClick={(e) => { e.preventDefault(); goTo(owner); }}
                         className={cn(
-                          "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control text-small font-semibold text-brand hover:underline",
+                          "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control text-small font-semibold text-accent hover:underline",
                           FOCUS_RING,
                         )}
                       >
@@ -653,7 +653,7 @@ export default function SignupPage() {
                   choices and which one is chosen, and the arrow keys move
                   between them. */}
               <fieldset role="radiogroup" aria-describedby={roleRefusal ? roleRefusalId : undefined}>
-                <legend className="mb-1 text-sm font-medium text-stone-700">I am registering as</legend>
+                <legend className="mb-1 text-sm font-medium text-ink-quiet">I am registering as</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {ROLES.map((value) => (
                     <label
@@ -662,7 +662,7 @@ export default function SignupPage() {
                         text-sm font-semibold transition-colors
                         ${role === value
                           ? SELECTED
-                          : "border-stone-300 bg-surface text-stone-700 hover:border-stone-400"}`}
+                          : "border-field bg-surface text-ink-quiet hover:border-field"}`}
                     >
                       <input
                         type="radio"
@@ -670,7 +670,7 @@ export default function SignupPage() {
                         value={value}
                         checked={role === value}
                         onChange={() => switchRole(value)}
-                        className="h-4 w-4 shrink-0 cursor-pointer accent-brand"
+                        className="h-4 w-4 shrink-0 cursor-pointer accent-accent"
                       />
                       {value}
                     </label>
@@ -679,7 +679,7 @@ export default function SignupPage() {
                 {/* The same one-line slot as the fields' (IR-1303). */}
                 <div className="mt-1.5 min-h-5">
                   {roleRefusal && (
-                    <p id={roleRefusalId} className="flex items-start gap-1.5 text-small text-brand">
+                    <p id={roleRefusalId} className="flex items-start gap-1.5 text-small text-accent">
                       <i className="fas fa-circle-exclamation mt-0.5 shrink-0" aria-hidden />
                       {roleRefusal}
                     </p>
@@ -702,7 +702,7 @@ export default function SignupPage() {
           {step === 1 && (
             <>
               {roleChangedTo && (
-                <div role="status" className="rounded-card border border-stone-200 bg-stone-50 px-4 py-3 text-stone-800">
+                <div role="status" className="rounded-card border border-divider bg-selected px-4 py-3 text-ink">
                   <p className="font-semibold">Your role changed to {roleChangedTo}</p>
                   <p className="mt-1 text-small">
                     Your college is kept. Choose a {roleChangedTo === "Adviser" ? "department" : "program"} instead
@@ -788,7 +788,7 @@ export default function SignupPage() {
                   IR-790): the same notice and questions a signed-in person
                   answers. The notice opens in place, so reading it clears
                   nothing. */}
-              <div className="border-t border-stone-200 pt-5">
+              <div className="border-t border-divider pt-5">
                 <button
                   type="button"
                   id={noticeTriggerId}
@@ -796,7 +796,7 @@ export default function SignupPage() {
                   aria-controls={noticeId}
                   onClick={() => setNoticeOpen((v) => !v)}
                   // 44px tall, as sign-in's "Forgot password?" is (2.5.5).
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-control text-small font-semibold text-brand hover:underline ${FOCUS_RING}`}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-control text-small font-semibold text-accent hover:underline ${FOCUS_RING}`}
                 >
                   <i className={`fas ${noticeOpen ? "fa-chevron-up" : "fa-chevron-down"} text-label`} aria-hidden />
                   Read the data notice
@@ -809,7 +809,7 @@ export default function SignupPage() {
                     // It scrolls, so the keyboard must be able to reach it (axe
                     // scrollable-region-focusable).
                     tabIndex={0}
-                    className="mb-4 max-h-80 overflow-y-auto rounded-control border border-stone-200 bg-stone-50 px-4 py-3"
+                    className="mb-4 max-h-80 overflow-y-auto rounded-control border border-divider bg-selected px-4 py-3"
                   >
                     <NoticeText notice={notice} headingLevel={3} />
                   </div>
@@ -829,8 +829,8 @@ export default function SignupPage() {
 
               {/* Said before anything is sent, so the wait after it surprises no one (IR-533). */}
               <div>
-                <p id={nextStepsId} className="text-small font-semibold text-stone-700">What happens next</p>
-                <ol aria-labelledby={nextStepsId} className="mt-1 list-decimal space-y-0.5 pl-5 text-small text-stone-600">
+                <p id={nextStepsId} className="text-small font-semibold text-ink-quiet">What happens next</p>
+                <ol aria-labelledby={nextStepsId} className="mt-1 list-decimal space-y-0.5 pl-5 text-small text-ink-quiet">
                   <li>You verify your email with the link we send you.</li>
                   <li>An administrator reviews your request, and emails you when they decide.</li>
                 </ol>
@@ -864,13 +864,13 @@ export default function SignupPage() {
         </div>
       </form>
 
-      <div className="mt-section-lg border-t border-stone-200 pt-section">
-        <p className="text-center text-sm text-stone-600">
+      <div className="mt-section-lg border-t border-divider pt-section">
+        <p className="text-center text-sm text-ink-quiet">
           Already have an account?{" "}
           <Link
             to="/login"
             className={cn(
-              "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control font-semibold text-brand hover:underline",
+              "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control font-semibold text-accent hover:underline",
               FOCUS_RING,
             )}
           >
@@ -893,7 +893,7 @@ function PasswordToggle({ shown, onToggle, what }: { shown: boolean; onToggle: (
       type="button"
       onClick={onToggle}
       aria-label={`${shown ? "Hide" : "Show"} ${what}`}
-      className="flex min-h-11 min-w-11 items-center justify-center px-1 text-sm font-semibold text-brand hover:underline"
+      className="flex min-h-11 min-w-11 items-center justify-center px-1 text-sm font-semibold text-accent hover:underline"
     >
       {shown ? "Hide" : "Show"}
     </button>

@@ -59,13 +59,13 @@ function Provenance({ field, entry }: { field: string; entry: SuggestionEntry<un
   return (
     <>
       {entry.low_confidence && (
-        <p className="mt-1 flex items-center gap-1.5 text-small font-medium text-stone-800">
+        <p className="mt-1 flex items-center gap-1.5 text-small font-medium text-ink">
           <i className="fas fa-circle-exclamation text-label" aria-hidden />
           Check this against your PDF.
         </p>
       )}
       {quote && (
-        <blockquote className="mt-1 break-words border-l-2 border-stone-300 pl-2 text-small italic text-stone-600">
+        <blockquote className="mt-1 break-words border-l-2 border-field pl-2 text-small italic text-ink-quiet">
           {quote}
         </blockquote>
       )}
@@ -74,7 +74,7 @@ function Provenance({ field, entry }: { field: string; entry: SuggestionEntry<un
           type="button"
           onClick={() => showInPreview(page, entry.region)}
           aria-label={`Show the ${field} in your PDF, page ${page}`}
-          className={cn("mt-1 rounded-full text-small font-medium text-stone-800 underline underline-offset-2 hover:text-stone-900", FOCUS_RING)}
+          className={cn("mt-1 rounded-full text-small font-medium text-ink underline underline-offset-2 hover:text-ink", FOCUS_RING)}
         >
           Show in PDF
         </button>
@@ -85,15 +85,15 @@ function Provenance({ field, entry }: { field: string; entry: SuggestionEntry<un
 
 export function PrefillChip({ field, suggestion, replaces, page, tooLong = false, entry, onUse, onDismiss }: PrefillChipProps) {
   return (
-    <div role="group" aria-label={`Suggested ${field}`} className="mt-2 rounded-card border border-stone-200 bg-stone-50 p-3">
-      <p className="flex items-center gap-1.5 text-label font-medium text-stone-600">
+    <div role="group" aria-label={`Suggested ${field}`} className="mt-2 rounded-card border border-divider bg-selected p-3">
+      <p className="flex items-center gap-1.5 text-label font-medium text-ink-quiet">
         <i className="fas fa-file-lines" aria-hidden />
         {foundIn(page)}
       </p>
-      <p className="mt-1 break-words whitespace-pre-line text-small text-stone-800">{suggestion}</p>
+      <p className="mt-1 break-words whitespace-pre-line text-small text-ink">{suggestion}</p>
       <Provenance field={field} entry={entry} />
       {tooLong && (
-        <p className="mt-1 text-small text-stone-600">This is longer than the field allows. Shorten it after using it.</p>
+        <p className="mt-1 text-small text-ink-quiet">This is longer than the field allows. Shorten it after using it.</p>
       )}
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" onClick={onUse} className={cn(PILL_SECONDARY, FOCUS_RING, "min-h-9 px-4")}>
@@ -102,7 +102,7 @@ export function PrefillChip({ field, suggestion, replaces, page, tooLong = false
         <button
           type="button"
           onClick={onDismiss}
-          className={cn("min-h-9 rounded-full px-4 text-small text-stone-600 hover:text-stone-900", FOCUS_RING)}
+          className={cn("min-h-9 rounded-full px-4 text-small text-ink-quiet hover:text-ink", FOCUS_RING)}
         >
           Dismiss
         </button>
@@ -122,13 +122,13 @@ interface AutofilledNoteProps {
 
 export function AutofilledNote({ field, page, stale = false, entry, onUndo }: AutofilledNoteProps) {
   return (
-    <div role="group" aria-label={`Filled in ${field}`} className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-stone-600">
+    <div role="group" aria-label={`Filled in ${field}`} className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-ink-quiet">
       <span className="flex items-center gap-1.5">
         <i className="fas fa-file-lines text-label" aria-hidden />
         {stale ? "From your previous file. Check it still applies." : foundIn(page)}
       </span>
       {onUndo && (
-        <button type="button" onClick={onUndo} className={cn("rounded-full font-medium text-stone-800 underline underline-offset-2 hover:text-stone-900", FOCUS_RING)}>
+        <button type="button" onClick={onUndo} className={cn("rounded-full font-medium text-ink underline underline-offset-2 hover:text-ink", FOCUS_RING)}>
           Undo
         </button>
       )}

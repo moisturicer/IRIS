@@ -193,8 +193,8 @@ export default function UserListPage() {
       id: "user",
       cell: ({ row }) => (
         <div className="min-w-0">
-          <div className="font-medium text-stone-900">{displayName(row.original)}</div>
-          <div className="text-small text-stone-600">{row.original.email}</div>
+          <div className="font-medium text-ink">{displayName(row.original)}</div>
+          <div className="text-small text-ink-quiet">{row.original.email}</div>
         </div>
       ),
     },
@@ -214,7 +214,7 @@ export default function UserListPage() {
       header: "Unit",
       id: "unit",
       cell: ({ row }) => (
-        <span className="text-stone-700">{row.original.department_name || row.original.college_name || "—"}</span>
+        <span className="text-ink-quiet">{row.original.department_name || row.original.college_name || "—"}</span>
       ),
     },
     {
@@ -305,7 +305,7 @@ export default function UserListPage() {
           action={<Button variant="outline" size="sm" onClick={() => load(page)}>Try again</Button>}
         />
       ) : (
-      <div className="bg-white rounded-card border border-stone-200 overflow-hidden">
+      <div className="bg-surface rounded-card border border-divider overflow-hidden">
         <DataTable
           caption="User accounts"
           data={users}
@@ -361,13 +361,13 @@ export default function UserListPage() {
         title="Change role"
       >
         <div className="flex flex-col gap-4">
-          <p className="text-body text-stone-600">
+          <p className="text-body text-ink-quiet">
             Changing role for <strong>{roleTarget?.email}</strong>.
           </p>
           {/* `User.assign_role` drops the grant on every role change, even to
               the same role, because it was for the office the old role staffed. */}
           {roleTarget?.is_office_coordinator && (
-            <p className="text-body text-stone-700 border-l-2 border-brand pl-3">
+            <p className="text-body text-ink-quiet border-l-2 border-accent pl-3">
               {roleTarget.email} coordinates {roleTarget.role_name}. Saving a role
               removes their coordinator status, even if you keep {roleTarget.role_name}.
             </p>

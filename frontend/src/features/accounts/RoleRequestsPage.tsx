@@ -83,29 +83,29 @@ export default function RoleRequestsPage() {
           message="When someone asks for a new role from their Settings, the request appears here for you to approve or decline."
         />
       ) : (
-        <div className="relative bg-white rounded-card border border-stone-200 overflow-x-auto">
+        <div className="relative bg-surface rounded-card border border-divider overflow-x-auto">
           <table className="w-full text-body">
             <thead>
-              <tr className="border-b border-stone-100 bg-stone-50">
-                <th className="text-left px-5 py-3 font-semibold text-stone-600">User</th>
-                <th className="text-left px-5 py-3 font-semibold text-stone-600">Requested role</th>
-                <th className="text-left px-5 py-3 font-semibold text-stone-600">Submitted</th>
-                <th className="text-left px-5 py-3 font-semibold text-stone-600">Status</th>
+              <tr className="border-b border-divider bg-selected">
+                <th className="text-left px-5 py-3 font-semibold text-ink-quiet">User</th>
+                <th className="text-left px-5 py-3 font-semibold text-ink-quiet">Requested role</th>
+                <th className="text-left px-5 py-3 font-semibold text-ink-quiet">Submitted</th>
+                <th className="text-left px-5 py-3 font-semibold text-ink-quiet">Status</th>
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-divider">
               {requests.map((req) => (
-                <tr key={req.id} className="hover:bg-stone-50 transition-colors">
+                <tr key={req.id} className="hover:bg-selected transition-colors">
                   <td className="px-5 py-3.5">
-                    <div className="font-medium text-stone-900">{req.user_name}</div>
+                    <div className="font-medium text-ink">{req.user_name}</div>
                   </td>
                   <td className="px-5 py-3.5">
                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label font-semibold ${TONES.active}`}>
                       {req.role_name}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 text-stone-500">
+                  <td className="px-5 py-3.5 text-ink-quiet">
                     {new Date(req.created_at).toLocaleDateString("en-PH", {
                       year: "numeric", month: "short", day: "numeric",
                     })}
@@ -142,7 +142,7 @@ export default function RoleRequestsPage() {
             error={read.moreError}
             loading={read.loadingMore}
             onLoadMore={read.loadMore}
-            className="border-t border-stone-100 px-5 py-3"
+            className="border-t border-divider px-5 py-3"
           />
         </div>
       )}

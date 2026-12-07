@@ -33,14 +33,14 @@ export function HelpGuide() {
     // the contents and a readable measure (IR-1245).
     <div className="xl:grid xl:grid-cols-[12rem_minmax(0,68ch)] xl:gap-8">
       <nav aria-label="Help contents" className="mb-section-lg xl:sticky xl:top-6 xl:mb-0 xl:self-start">
-        <h3 className="px-3 text-label font-semibold text-stone-500">On this page</h3>
+        <h3 className="px-3 text-label font-semibold text-ink-quiet">On this page</h3>
         <ul className="mt-1 flex flex-wrap gap-x-1 xl:grid xl:gap-0.5">
           {sections.map((s) => (
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
                 className={cn(
-                  "block rounded-control px-3 py-2 text-body text-stone-700 hover:bg-stone-100 hover:text-brand",
+                  "block rounded-control px-3 py-2 text-body text-ink-quiet hover:bg-selected hover:text-accent",
                   FOCUS_RING,
                 )}
               >
@@ -54,10 +54,10 @@ export function HelpGuide() {
       <div className="min-w-0">
         {sections.map((s) => (
           <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="scroll-mt-6 pb-section-lg">
-            <h3 id={`${s.id}-title`} className="mb-3 font-display text-section font-semibold text-stone-900">
+            <h3 id={`${s.id}-title`} className="mb-3 font-display text-section font-semibold text-ink">
               {s.title}
             </h3>
-            <div className="text-body leading-[1.75] text-stone-700 [&_p]:text-justified [&_li]:mt-1 [&_li]:marker:text-brand [&_p+p]:mt-4 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5">
+            <div className="text-body leading-[1.75] text-ink-quiet [&_p]:text-justified [&_li]:mt-1 [&_li]:marker:text-accent [&_p+p]:mt-4 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5">
               {s.body}
             </div>
           </section>

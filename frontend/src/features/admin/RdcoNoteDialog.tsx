@@ -33,10 +33,10 @@ export const NO_NOTE = "No note recorded";
 export function RdcoNoteLine({ note }: { note: string }) {
   return (
     <p className="mt-1 text-label break-words">
-      <span className="text-stone-500">RDCO's note: </span>
+      <span className="text-ink-quiet">RDCO's note: </span>
       {note
-        ? <span className="text-stone-700">{note}</span>
-        : <span className="text-stone-500 italic">{NO_NOTE}</span>}
+        ? <span className="text-ink-quiet">{note}</span>
+        : <span className="text-ink-quiet italic">{NO_NOTE}</span>}
     </p>
   );
 }
@@ -122,8 +122,8 @@ export function RdcoNoteDialog({
       }
     >
       <form id={formId} onSubmit={submit} noValidate className="space-y-4">
-        <p className="text-sm text-stone-700 leading-relaxed">
-          <span className="font-semibold text-stone-900">{requester}</span>
+        <p className="text-sm text-ink-quiet leading-relaxed">
+          <span className="font-semibold text-ink">{requester}</span>
           {" · "}
           {recordTitle}. {intro}
         </p>
@@ -145,7 +145,7 @@ export function RdcoNoteDialog({
           {textError
             ? <FieldError id={`${noteId}-error`}>{textError}</FieldError>
             : (
-              <p id={`${noteId}-help`} className="mt-1 text-small text-stone-600">
+              <p id={`${noteId}-help`} className="mt-1 text-small text-ink-quiet">
                 The {audience} sees this as you write it. Up to {maxLength.toLocaleString("en")} characters.
               </p>
             )}

@@ -87,7 +87,7 @@ export default function MyTemplatesPage() {
       <div aria-live="polite">
         {outcome && (
           outcome.kind === "done"
-            ? <p role="status" className="text-small text-stone-700">{outcome.text}</p>
+            ? <p role="status" className="text-small text-ink-quiet">{outcome.text}</p>
             : <p role="alert" className={WARNING_NOTICE}>{outcome.text}</p>
         )}
       </div>
@@ -97,12 +97,12 @@ export default function MyTemplatesPage() {
         <LoadFailedAlert message={failureMessage(read.error, { lead: "Your Templates didn't load." })} onRetry={read.retry} />
       ) : !templates ? (
         read.status === "ready" ? (
-          <div className="space-y-3 rounded-card border border-stone-200 bg-white p-5">
-            <p role="alert" className="text-small text-stone-700">Your Templates didn&apos;t load: IRIS sent an answer this page can&apos;t read. Try again.</p>
+          <div className="space-y-3 rounded-card border border-divider bg-surface p-5">
+            <p role="alert" className="text-small text-ink-quiet">Your Templates didn&apos;t load: IRIS sent an answer this page can&apos;t read. Try again.</p>
             <Button type="button" variant="outline" onClick={read.retry}>Try again</Button>
           </div>
         ) : (
-          <p role="status" className="flex items-center gap-2 text-small text-stone-600">
+          <p role="status" className="flex items-center gap-2 text-small text-ink-quiet">
             <Spinner size="sm" />
             Loading your Templates…
           </p>
@@ -145,12 +145,12 @@ function TemplateList({ templates, act }: { templates: MyTemplate[]; act: Act })
   };
 
   return (
-    <section aria-labelledby={titleId} className="rounded-card border border-stone-200 bg-white p-5">
-      <h2 id={titleId} className="text-heading font-semibold text-stone-900">Your Templates</h2>
+    <section aria-labelledby={titleId} className="rounded-card border border-divider bg-surface p-5">
+      <h2 id={titleId} className="text-heading font-semibold text-ink">Your Templates</h2>
       {templates.length === 0 ? (
-        <p className="mt-2 text-small text-stone-600">You haven&apos;t shared any Templates yet.</p>
+        <p className="mt-2 text-small text-ink-quiet">You haven&apos;t shared any Templates yet.</p>
       ) : (
-        <ol aria-label="Your Templates" className="mt-2 divide-y divide-stone-100">
+        <ol aria-label="Your Templates" className="mt-2 divide-y divide-divider">
           {templates.map((template, index) => (
             <li key={template.id} className="py-4">
               <TemplateRow
@@ -210,9 +210,9 @@ function TemplateRow({
 
   return (
     <div role="group" aria-label={template.title} className="space-y-2">
-      <h3 className="text-small font-semibold text-stone-900">{template.title}</h3>
+      <h3 className="text-small font-semibold text-ink">{template.title}</h3>
       {template.description && (
-        <PlainTextWithLinks text={template.description} className="text-small text-stone-700" />
+        <PlainTextWithLinks text={template.description} className="text-small text-ink-quiet" />
       )}
       <FileControls template={template} act={act} />
       <div className="flex flex-wrap gap-2">
@@ -265,13 +265,13 @@ function FileControls({ template, act }: { template: MyTemplate; act: Act }) {
   };
 
   return (
-    <div className="rounded-card bg-stone-50 px-3 py-2">
-      <div className="flex flex-wrap items-center gap-2 text-small text-stone-700">
-        <i className="fas fa-file-arrow-down text-stone-500" aria-hidden />
+    <div className="rounded-card bg-selected px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 text-small text-ink-quiet">
+        <i className="fas fa-file-arrow-down text-ink-quiet" aria-hidden />
         <button
           type="button"
           onClick={() => void save()}
-          className="font-medium text-brand underline underline-offset-2"
+          className="font-medium text-accent underline underline-offset-2"
           aria-label={`Download ${template.title}, ${template.file_name}`}
         >
           {template.file_name}
@@ -291,8 +291,8 @@ function FileControls({ template, act }: { template: MyTemplate; act: Act }) {
           Replace
         </Button>
       </div>
-      <p className="mt-1 text-label text-stone-600">{FILE_RULES}</p>
-      {problem && <p role="alert" className="mt-1 text-small text-brand">{problem}</p>}
+      <p className="mt-1 text-label text-ink-quiet">{FILE_RULES}</p>
+      {problem && <p role="alert" className="mt-1 text-small text-accent">{problem}</p>}
     </div>
   );
 }
@@ -312,7 +312,7 @@ function AddTemplate({ act }: { act: Act }) {
   }
 
   return (
-    <div className="mt-4 rounded-card border border-stone-200 p-4">
+    <div className="mt-4 rounded-card border border-divider p-4">
       <TemplateForm
         title="Add a Template"
         initial={{ title: "", description: "" }}
@@ -364,7 +364,7 @@ function TemplateForm({
 
   return (
     <form onSubmit={(e) => void submit(e)} aria-labelledby={`${id}-title`} className="space-y-3">
-      <h3 id={`${id}-title`} className="text-small font-semibold text-stone-900">{title}</h3>
+      <h3 id={`${id}-title`} className="text-small font-semibold text-ink">{title}</h3>
       <div>
         <label htmlFor={`${id}-name`} className={LABEL}>Title</label>
         <input
@@ -376,11 +376,11 @@ function TemplateForm({
           aria-describedby={titleError ? `${id}-name-error` : undefined}
           className={fieldClasses(Boolean(titleError))}
         />
-        {titleError && <p id={`${id}-name-error`} className="mt-1.5 text-small text-brand">{titleError}</p>}
+        {titleError && <p id={`${id}-name-error`} className="mt-1.5 text-small text-accent">{titleError}</p>}
       </div>
       <div>
         <label htmlFor={`${id}-description`} className={LABEL}>Description</label>
-        <p className="mb-2 text-label text-stone-600">Plain text: line breaks are kept and web links become clickable.</p>
+        <p className="mb-2 text-label text-ink-quiet">Plain text: line breaks are kept and web links become clickable.</p>
         <textarea
           id={`${id}-description`}
           value={description}
@@ -393,7 +393,7 @@ function TemplateForm({
       {withFile && (
         <div>
           <label htmlFor={`${id}-file`} className={LABEL}>File</label>
-          <p className="mb-2 text-label text-stone-600">{FILE_RULES}</p>
+          <p className="mb-2 text-label text-ink-quiet">{FILE_RULES}</p>
           <input
             id={`${id}-file`}
             type="file"
@@ -401,9 +401,9 @@ function TemplateForm({
             onChange={(e) => { setFile(e.target.files?.[0] ?? null); setFileError(null); }}
             aria-invalid={fileError ? true : undefined}
             aria-describedby={fileError ? `${id}-file-error` : undefined}
-            className="block w-full text-small text-stone-700 file:mr-3 file:rounded-control file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 file:text-small file:font-medium"
+            className="block w-full text-small text-ink-quiet file:mr-3 file:rounded-control file:border file:border-field file:bg-surface file:px-3 file:py-1.5 file:text-small file:font-medium"
           />
-          {fileError && <p id={`${id}-file-error`} className="mt-1.5 text-small text-brand">{fileError}</p>}
+          {fileError && <p id={`${id}-file-error`} className="mt-1.5 text-small text-accent">{fileError}</p>}
         </div>
       )}
       <div className="flex flex-wrap gap-3">

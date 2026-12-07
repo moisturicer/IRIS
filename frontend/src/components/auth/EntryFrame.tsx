@@ -60,7 +60,7 @@ export function EntryFrame({ lede, tabs, before, wide, children }: EntryFramePro
       aria-haspopup="dialog"
       onClick={(event) => { event.preventDefault(); setInformation(label); }}
       className={cn(
-        "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control font-semibold text-brand underline underline-offset-4 hover:text-brand-light",
+        "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control font-semibold text-accent underline underline-offset-4 hover:text-accent",
         FOCUS_RING,
       )}
     >
@@ -81,24 +81,24 @@ export function EntryFrame({ lede, tabs, before, wide, children }: EntryFramePro
       >
         {information === "Data privacy" && <DataNotice />}
         {information === "Terms" && (
-          <p className="text-small text-stone-700">
+          <p className="text-small text-ink-quiet">
             Terms of Service are pending institutional review. Approved terms have
             not yet been published. The data notice, under Data privacy, describes how IRIS
             uses your details.
           </p>
         )}
       </Modal>
-      <header className="border-b border-stone-200 bg-white">
+      <header className="border-b border-divider bg-surface">
         <div className="mx-auto flex max-w-page items-center justify-between gap-3 px-4 py-2 sm:px-8 lg:px-12">
           <Masthead className="flex min-w-0 items-center gap-2.5 sm:gap-4">
             <span className="flex shrink-0 items-center gap-2">
-              <IrisMark className="size-7 text-brand sm:size-9" />
-              <span className="text-brand">
+              <IrisMark className="size-7 text-accent sm:size-9" />
+              <span className="text-accent">
                 <IrisWordmark className="h-3.5 w-auto sm:h-4" />
                 <span className="sr-only">IRIS</span>
               </span>
             </span>
-            <span className="h-7 shrink-0 border-l border-stone-200 sm:h-9" aria-hidden />
+            <span className="h-7 shrink-0 border-l border-divider sm:h-9" aria-hidden />
             {/* Below 480 px the full logo's words are about 10 px tall, so
                 only the seal is shown there (audit RES-05). */}
             <picture className="min-w-0">
@@ -118,14 +118,14 @@ export function EntryFrame({ lede, tabs, before, wide, children }: EntryFramePro
       <main className="flex flex-1 flex-col items-center px-4 pb-12 pt-section sm:px-8 sm:pt-10 lg:pt-12 short:pt-6">
         {/* Capped at 48px (IR-1265): 60px crowded the form on a laptop. */}
         {lede && (
-          <h1 className="order-1 text-balance font-display text-4xl font-semibold leading-tight text-stone-900 sm:text-5xl md:text-center short:text-4xl">
+          <h1 className="order-1 text-balance font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl md:text-center short:text-4xl">
             {lede.headline}
           </h1>
         )}
         {/* A readable measure (IR-1263), now the sheet's own width and body
             size (IR-1265), so it reads as the headline's caption. */}
         {lede && (
-          <p className="order-3 mt-section max-w-xl text-pretty text-body text-stone-700 md:order-2 md:mt-4 md:text-balance md:text-center short:mt-3">
+          <p className="order-3 mt-section max-w-xl text-pretty text-body text-ink-quiet md:order-2 md:mt-4 md:text-balance md:text-center short:mt-3">
             {lede.sentence}
           </p>
         )}
@@ -140,17 +140,17 @@ export function EntryFrame({ lede, tabs, before, wide, children }: EntryFramePro
         >
           <div className="relative z-10 flex gap-1">{tabs}</div>
           <div
-            className="absolute inset-x-0 bottom-0 top-11 -z-10 translate-x-2 translate-y-2 rounded-card border border-stone-200 bg-stone-100"
+            className="absolute inset-x-0 bottom-0 top-11 -z-10 translate-x-2 translate-y-2 rounded-card border border-divider bg-selected"
             aria-hidden
           />
-          <div className="rounded-b-card rounded-tr-card border border-stone-200 bg-white px-5 py-8 shadow-card-md sm:px-11 sm:py-10 short:py-7">
+          <div className="rounded-b-card rounded-tr-card border border-divider bg-surface px-5 py-8 shadow-card-md sm:px-11 sm:py-10 short:py-7">
             {children}
           </div>
         </div>
       </main>
 
-      <footer className="border-t border-stone-200">
-        <div className="mx-auto flex max-w-page flex-col gap-1 px-4 py-6 text-small text-stone-600 sm:flex-row sm:justify-between sm:px-8 lg:px-12">
+      <footer className="border-t border-divider">
+        <div className="mx-auto flex max-w-page flex-col gap-1 px-4 py-6 text-small text-ink-quiet sm:flex-row sm:justify-between sm:px-8 lg:px-12">
           <nav aria-label="Privacy and terms" className="flex flex-wrap gap-x-5">
             {informationLink("Data privacy", "data-privacy")}
             {informationLink("Terms", "terms")}
@@ -172,7 +172,7 @@ export function EntryFrame({ lede, tabs, before, wide, children }: EntryFramePro
  */
 export function EntryTab({ children }: { children: ReactNode }) {
   return (
-    <span className="entry-label -mb-px rounded-tl-card rounded-tr-card border border-b-0 border-t-2 border-stone-200 border-t-brand bg-white px-5 py-3 text-small font-semibold text-brand">
+    <span className="entry-label -mb-px rounded-tl-card rounded-tr-card border border-b-0 border-t-2 border-divider border-t-accent bg-surface px-5 py-3 text-small font-semibold text-accent">
       {children}
     </span>
   );

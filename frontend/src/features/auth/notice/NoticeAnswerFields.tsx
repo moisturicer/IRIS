@@ -79,9 +79,9 @@ export function NoticeAnswerFields({
             onChange={(e) => onChange({ ...value, agree: e.target.checked })}
             aria-invalid={errors.agree ? true : undefined}
             aria-describedby={errors.agree ? agreeErrorId : undefined}
-            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-brand"
+            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
           />
-          <label htmlFor={agreeId} className="flex min-h-11 cursor-pointer items-center text-small text-stone-700">
+          <label htmlFor={agreeId} className="flex min-h-11 cursor-pointer items-center text-small text-ink-quiet">
             I have read the data notice and agree to the data-privacy agreement.
           </label>
         </div>
@@ -92,7 +92,7 @@ export function NoticeAnswerFields({
         aria-describedby={[recallId, errors.ai ? aiErrorId : ""].filter(Boolean).join(" ")}
         aria-invalid={errors.ai ? true : undefined}
       >
-        <legend id={aiLegendId} className="text-small font-semibold text-stone-900">
+        <legend id={aiLegendId} className="text-small font-semibold text-ink">
           May AI use your papers?
         </legend>
         <div className="mt-2 space-y-2">
@@ -113,7 +113,7 @@ export function NoticeAnswerFields({
             help="Your account works normally, and AI doesn't touch your papers: you fill in their details yourself. Your own Ask IRIS questions still go to AI companies."
           />
         </div>
-        <p id={recallId} className="mt-2 text-label text-stone-500">
+        <p id={recallId} className="mt-2 text-label text-ink-quiet">
           Text already sent to an AI company can&apos;t be recalled. You can change this answer later in Settings.
         </p>
         {errors.ai && <FieldMessage id={aiErrorId}>{errors.ai}</FieldMessage>}
@@ -143,7 +143,7 @@ export function WhichPapers({
   const fromNowHelpId = useId();
   return (
     <fieldset aria-describedby={error ? errorId : undefined} aria-invalid={error ? true : undefined}>
-      <legend className="text-small font-semibold text-stone-900">
+      <legend className="text-small font-semibold text-ink">
         You said No before. Which papers does your Yes cover?
       </legend>
       <div className="mt-2 space-y-2">
@@ -176,7 +176,7 @@ function Choice({
 }) {
   const id = useId();
   return (
-    <div className="flex items-start gap-2.5 rounded-control border border-stone-200 px-3 py-2">
+    <div className="flex items-start gap-2.5 rounded-control border border-divider px-3 py-2">
       <input
         type="radio"
         id={id}
@@ -184,13 +184,13 @@ function Choice({
         checked={checked}
         onChange={onSelect}
         aria-describedby={helpId}
-        className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-brand"
+        className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-accent"
       />
       <div>
-        <label htmlFor={id} className="flex min-h-6 cursor-pointer items-center text-small font-semibold text-stone-900">
+        <label htmlFor={id} className="flex min-h-6 cursor-pointer items-center text-small font-semibold text-ink">
           {label}
         </label>
-        <p id={helpId} className="text-label text-stone-600">{help}</p>
+        <p id={helpId} className="text-label text-ink-quiet">{help}</p>
       </div>
     </div>
   );
@@ -198,7 +198,7 @@ function Choice({
 
 function FieldMessage({ id, children }: { id: string; children: string }) {
   return (
-    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-small text-brand">
+    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-small text-accent">
       <i className="fas fa-circle-exclamation mt-0.5 shrink-0" aria-hidden />
       {children}
     </p>

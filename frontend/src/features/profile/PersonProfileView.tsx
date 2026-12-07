@@ -69,22 +69,22 @@ export function PersonProfileView({ profile, lists, self = false }: PersonProfil
         <header className="flex flex-wrap items-start gap-6">
           <PersonAvatar photoUrl={profile.photo_url} initials={initialsOf(profile)} alt={name} size="lg" />
           <div className="min-w-0 flex-1 basis-48">
-            <h1 className="font-display text-title font-semibold text-stone-900 sm:text-display">{name}</h1>
-            {roleAndUnit && <p className="mt-1 text-body text-stone-700">{roleAndUnit}</p>}
-            <p className="text-small text-stone-600">{INSTITUTION.name}</p>
+            <h1 className="font-display text-title font-semibold text-ink sm:text-display">{name}</h1>
+            {roleAndUnit && <p className="mt-1 text-body text-ink-quiet">{roleAndUnit}</p>}
+            <p className="text-small text-ink-quiet">{INSTITUTION.name}</p>
           </div>
         </header>
 
         <div
           className={cn(
-            "mt-8 border-t border-stone-200 pt-8",
+            "mt-8 border-t border-divider pt-8",
             showsRail && "grid gap-y-8 [@container_profile_(min-width:48rem)]:grid-cols-[minmax(0,1fr)_16rem] [@container_profile_(min-width:48rem)]:gap-x-10",
           )}
         >
-          <div className="min-w-0 divide-y divide-stone-200">
+          <div className="min-w-0 divide-y divide-divider">
             {profile.bio && (
               <Section title="About">
-                <p className="whitespace-pre-line break-words text-body text-stone-700">{profile.bio}</p>
+                <p className="whitespace-pre-line break-words text-body text-ink-quiet">{profile.bio}</p>
               </Section>
             )}
 
@@ -92,7 +92,7 @@ export function PersonProfileView({ profile, lists, self = false }: PersonProfil
               <Section title="Research interests">
                 <ul aria-label="Research interests" className="flex flex-wrap gap-1.5">
                   {interests.map((tag) => (
-                    <li key={tag} className="rounded-full px-3 py-0.5 text-small font-semibold text-stone-800 ring-1 ring-stone-300">
+                    <li key={tag} className="rounded-full px-3 py-0.5 text-small font-semibold text-ink ring-1 ring-field">
                       {tag}
                     </li>
                   ))}
@@ -127,9 +127,9 @@ function Section({ title, count, children }: { title: string; count?: number | n
   const id = useId();
   return (
     <section aria-labelledby={id} className="py-6 first:pt-0 last:pb-0">
-      <h2 id={id} className="font-display text-title font-semibold text-stone-900">
+      <h2 id={id} className="font-display text-title font-semibold text-ink">
         {title}
-        {count != null && <>{" "}<span className="ml-1 text-body font-medium text-stone-600">{count}</span></>}
+        {count != null && <>{" "}<span className="ml-1 text-body font-medium text-ink-quiet">{count}</span></>}
       </h2>
       <div className="mt-3">{children}</div>
     </section>
@@ -155,7 +155,7 @@ function useFocusFirstNewRow(count: number) {
 function ListFooter({ list, label, onMore }: { list: ListState<unknown>; label: string; onMore: () => void }) {
   if (list.loading || list.loadingMore) {
     return (
-      <p role="status" className="mt-4 inline-flex items-center gap-2 text-small text-stone-700">
+      <p role="status" className="mt-4 inline-flex items-center gap-2 text-small text-ink-quiet">
         <Spinner size="sm" /> Loading…
       </p>
     );
@@ -163,7 +163,7 @@ function ListFooter({ list, label, onMore }: { list: ListState<unknown>; label: 
   if (list.error) {
     return (
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <p role="alert" className="text-small text-stone-700">{list.error}</p>
+        <p role="alert" className="text-small text-ink-quiet">{list.error}</p>
         <button type="button" onClick={onMore} className={cn(PILL_SECONDARY, FOCUS_RING)}>Try again</button>
       </div>
     );
@@ -194,7 +194,7 @@ function PaperSection({ title, list, onMore, empty }: {
   const shownCount = list.loading || list.error ? null : none ? 0 : list.count ?? (list.hasMore ? null : list.items.length);
   return (
     <Section title={title} count={shownCount}>
-      {none && <p className="text-body text-stone-600">{empty}</p>}
+      {none && <p className="text-body text-ink-quiet">{empty}</p>}
       {list.items.length > 0 && (
         <ul ref={rows} aria-label={title} className="space-y-3">
           {list.items.map((paper) => (
@@ -210,8 +210,8 @@ function PaperSection({ title, list, onMore, empty }: {
                 meta={paper.publication_year ? `Published ${paper.publication_year}` : undefined}
                 byline={paper.authors.join(", ")}
                 footer={
-                  <span className="inline-flex items-center gap-1.5 text-stone-700" title="Accounts that have opened this paper">
-                    <i className="fas fa-eye text-label text-brand" aria-hidden />
+                  <span className="inline-flex items-center gap-1.5 text-ink-quiet" title="Accounts that have opened this paper">
+                    <i className="fas fa-eye text-label text-accent" aria-hidden />
                     {paper.views} {paper.views === 1 ? "view" : "views"}
                   </span>
                 }
@@ -236,16 +236,16 @@ function CollaboratorRail({ list, onMore }: { list: ListState<Collaborator>; onM
   return (
     <aside
       aria-labelledby={id}
-      className="border-t border-stone-200 pt-6 [@container_profile_(min-width:48rem)]:border-l [@container_profile_(min-width:48rem)]:border-t-0 [@container_profile_(min-width:48rem)]:pl-8 [@container_profile_(min-width:48rem)]:pt-0"
+      className="border-t border-divider pt-6 [@container_profile_(min-width:48rem)]:border-l [@container_profile_(min-width:48rem)]:border-t-0 [@container_profile_(min-width:48rem)]:pl-8 [@container_profile_(min-width:48rem)]:pt-0"
     >
-      <h2 id={id} className="font-display text-title font-semibold text-stone-900">Collaborators</h2>
+      <h2 id={id} className="font-display text-title font-semibold text-ink">Collaborators</h2>
       {list.items.length > 0 && (
         <ul ref={rows} className="-mx-2 mt-3">
           {list.items.map((person) => (
             <li
               key={person.id}
               className={cn(
-                "relative flex min-h-11 items-center gap-3 rounded-control px-2 py-1.5 hover:bg-stone-100 focus-within:bg-stone-100",
+                "relative flex min-h-11 items-center gap-3 rounded-control px-2 py-1.5 hover:bg-selected focus-within:bg-selected",
                 COLOUR_TRANSITION,
               )}
             >
@@ -254,7 +254,7 @@ function CollaboratorRail({ list, onMore }: { list: ListState<Collaborator>; onM
                 <Link
                   to={personPath(person.id)}
                   className={cn(
-                    "block break-words rounded-control text-body font-semibold text-stone-900 hover:text-brand",
+                    "block break-words rounded-control text-body font-semibold text-ink hover:text-accent",
                     COLOUR_TRANSITION,
                     FOCUS_RING,
                     "after:absolute after:inset-0 after:content-['']",
@@ -262,7 +262,7 @@ function CollaboratorRail({ list, onMore }: { list: ListState<Collaborator>; onM
                 >
                   {displayName(person)}
                 </Link>
-                <p className="text-small text-stone-600">
+                <p className="text-small text-ink-quiet">
                   {person.shared_papers} shared {person.shared_papers === 1 ? "paper" : "papers"}
                 </p>
               </div>

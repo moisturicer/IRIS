@@ -38,7 +38,7 @@ export default function ProfilePage() {
     <div className="max-w-4xl space-y-6">
       <p
         role="note"
-        className="flex flex-wrap items-center gap-2 rounded-card border border-stone-200 bg-stone-100 px-4 py-2 text-small text-stone-700"
+        className="flex flex-wrap items-center gap-2 rounded-card border border-divider bg-selected px-4 py-2 text-small text-ink-quiet"
       >
         <i className="fas fa-eye" aria-hidden />
         <span>This is how other IRIS accounts see your profile. Change it in Settings.</span>

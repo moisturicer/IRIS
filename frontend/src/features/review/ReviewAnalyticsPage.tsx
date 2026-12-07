@@ -55,18 +55,18 @@ const SECTIONS = [
 ] as const;
 
 const TABLE = "w-full text-left text-small";
-const HEAD = "whitespace-nowrap border-b border-stone-300 bg-stone-50 px-3 py-2 font-medium text-stone-600 first:pl-4 last:pr-4";
-const CELL = "border-b border-stone-200 px-3 py-2.5 tabular-nums text-stone-800 first:pl-4 last:pr-4";
+const HEAD = "whitespace-nowrap border-b border-field bg-selected px-3 py-2 font-medium text-ink-quiet first:pl-4 last:pr-4";
+const CELL = "border-b border-divider px-3 py-2.5 tabular-nums text-ink first:pl-4 last:pr-4";
 // Numbers line up on their right edge, in figures of one width, so a column
 // reads down as a comparison (audit LAY-05).
 const NUM_HEAD = `${HEAD} text-right`;
 const NUM_CELL = `${CELL} text-right`;
-const ROW_HEAD = `${CELL} font-semibold text-stone-900`;
+const ROW_HEAD = `${CELL} font-semibold text-ink`;
 
 /** A count in a table: a zero steps back so the figures that matter stand out. */
 function Count({ n, emphasis = false }: { n: number; emphasis?: boolean }) {
-  if (n === 0) return <span className="text-stone-500">0</span>;
-  return <span className={emphasis ? "font-semibold text-stone-900" : undefined}>{n}</span>;
+  if (n === 0) return <span className="text-ink-quiet">0</span>;
+  return <span className={emphasis ? "font-semibold text-ink" : undefined}>{n}</span>;
 }
 
 /**
@@ -87,7 +87,7 @@ function MethodDisclosure({ children }: { children: ReactNode }) {
         onClick={() => setOpen((wasOpen) => !wasOpen)}
         className={cn(
           "-ml-2 inline-flex items-center gap-1.5 rounded-control px-2 py-1 touch:min-h-11",
-          "text-small font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900",
+          "text-small font-medium text-ink-quiet hover:bg-selected hover:text-ink",
           COLOUR_TRANSITION,
           FOCUS_RING,
         )}
@@ -103,7 +103,7 @@ function MethodDisclosure({ children }: { children: ReactNode }) {
       </button>
       {open && (
         <div id={bodyId} role="region" aria-label="How these numbers are counted"
-             className="mt-3 grid gap-x-8 gap-y-4 border-l border-stone-300 pl-4 text-small text-stone-700 sm:grid-cols-2">
+             className="mt-3 grid gap-x-8 gap-y-4 border-l border-field pl-4 text-small text-ink-quiet sm:grid-cols-2">
           {children}
         </div>
       )}
@@ -114,8 +114,8 @@ function MethodDisclosure({ children }: { children: ReactNode }) {
 function MethodNote({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="font-semibold text-stone-900">{title}</p>
-      <p className="mt-0.5 text-justified text-stone-600">{children}</p>
+      <p className="font-semibold text-ink">{title}</p>
+      <p className="mt-0.5 text-justified text-ink-quiet">{children}</p>
     </div>
   );
 }
@@ -125,7 +125,7 @@ function Section({ id, title, children, notes, scrollRegionLabel }: {
 }) {
   return (
     <section aria-labelledby={id} className="scroll-mt-6 py-8 first:pt-0 last:pb-0">
-      <h2 id={id} className="mb-4 font-display text-title font-semibold text-stone-900">{title}</h2>
+      <h2 id={id} className="mb-4 font-display text-title font-semibold text-ink">{title}</h2>
       <div
         className={cn("overflow-x-auto", scrollRegionLabel && FOCUS_RING)}
         {...(scrollRegionLabel
@@ -141,15 +141,15 @@ function Section({ id, title, children, notes, scrollRegionLabel }: {
 
 /** A quiet line under a table, e.g. what could not be measured. */
 function Notes({ children }: { children: ReactNode }) {
-  return <ul className="mt-3 space-y-1 text-small text-stone-600">{children}</ul>;
+  return <ul className="mt-3 space-y-1 text-small text-ink-quiet">{children}</ul>;
 }
 
 /** A figure's length against the table's longest: decoration beside the number. */
 function Bar({ hours, longest, strong }: { hours: number; longest: number; strong?: boolean }) {
   const share = longest > 0 ? Math.max(2, Math.round((hours / longest) * 100)) : 0;
   return (
-    <span aria-hidden className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-stone-100 sm:inline-block">
-      <span className={cn("block h-full rounded-full", strong ? "bg-stone-700" : "bg-stone-400")}
+    <span aria-hidden className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-selected sm:inline-block">
+      <span className={cn("block h-full rounded-full", strong ? "bg-ink" : "bg-divider")}
             style={{ width: `${share}%` }} />
     </span>
   );
@@ -226,7 +226,7 @@ export default function ReviewAnalyticsPage() {
       );
     }
     const needed = thresholds[which];
-    return <span className="text-stone-500">Too few records ({cell.records} of {needed})</span>;
+    return <span className="text-ink-quiet">Too few records ({cell.records} of {needed})</span>;
   };
 
   return (
@@ -236,7 +236,7 @@ export default function ReviewAnalyticsPage() {
         description="How long each office holds a record, what is open and overdue now, and how many new versions kept a clearance."
       />
 
-      <div className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-3 rounded-card bg-stone-100 px-4 py-3">
+      <div className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-3 rounded-card bg-selected px-4 py-3">
         {offices.length > 1 && (
           <div className="w-full sm:w-48">
             <Select label="Office" value={office} onChange={(e) => setOffice(e.target.value)}>
@@ -252,14 +252,14 @@ export default function ReviewAnalyticsPage() {
           <Input label="To" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
         {loading && data && (
-          <p role="status" className="flex items-center gap-2 pb-2 text-small text-stone-600 sm:ml-auto">
-            <i className="fas fa-circle-notch fa-spin text-stone-500 motion-reduce:animate-none" aria-hidden />
+          <p role="status" className="flex items-center gap-2 pb-2 text-small text-ink-quiet sm:ml-auto">
+            <i className="fas fa-circle-notch fa-spin text-ink-quiet motion-reduce:animate-none" aria-hidden />
             Updating…
           </p>
         )}
       </div>
 
-      {invalidRange && <p role="alert" className="mb-4 text-small text-brand">From must be on or before To.</p>}
+      {invalidRange && <p role="alert" className="mb-4 text-small text-accent">From must be on or before To.</p>}
 
       {loadError ? (
         <EmptyState tone="error" icon="fa-triangle-exclamation" title="Workflow analytics could not be loaded"
@@ -270,8 +270,8 @@ export default function ReviewAnalyticsPage() {
       ) : data && (
         <div aria-busy={loading} className="space-y-6">
           <div className="space-y-2">
-            <p className="flex items-start gap-2 text-small text-stone-700">
-              <i className="fas fa-clock-rotate-left mt-1 text-stone-500" aria-hidden />
+            <p className="flex items-start gap-2 text-small text-ink-quiet">
+              <i className="fas fa-clock-rotate-left mt-1 text-ink-quiet" aria-hidden />
               <span>
                 {data.data_since
                   ? <>Figures start on {formatDate(data.data_since)}, the first workflow event recorded for {data.parties.length > 1 ? "these offices" : "this office"}. Work before then was never logged, so it is absent from these figures, not counted as zero.</>
@@ -315,7 +315,7 @@ export default function ReviewAnalyticsPage() {
               </nav>
             }
           >
-            <div className="divide-y divide-stone-200">
+            <div className="divide-y divide-divider">
               <Section id="open-now" title="Open now" scrollRegionLabel="Open now table">
                 <table className={TABLE} aria-labelledby="open-now">
                   <thead>
@@ -357,7 +357,7 @@ export default function ReviewAnalyticsPage() {
                 )}
               >
                 {data.time_in_stage.length === 0 ? (
-                  <p className="text-small text-stone-600">No completed turns in this range.</p>
+                  <p className="text-small text-ink-quiet">No completed turns in this range.</p>
                 ) : (
                   <table className={TABLE} aria-labelledby="time-in-stage">
                     <thead>
@@ -370,7 +370,7 @@ export default function ReviewAnalyticsPage() {
                       {data.time_in_stage.map((cell) => (
                         <tr key={`${cell.party}:${cell.record_type ?? ""}`}>
                           <th scope="row" className={ROW_HEAD}>{label(cell.party)}</th>
-                          <td className={cn(CELL, !cell.record_type && "text-stone-600")}>{cell.record_type ?? "All record types"}</td>
+                          <td className={cn(CELL, !cell.record_type && "text-ink-quiet")}>{cell.record_type ?? "All record types"}</td>
                           <td className={NUM_CELL}>{cell.records}</td>
                           <td className={NUM_CELL}>{figure(cell, "median", data.thresholds)}</td>
                           <td className={NUM_CELL}>{figure(cell, "p90", data.thresholds)}</td>
@@ -383,7 +383,7 @@ export default function ReviewAnalyticsPage() {
 
               <Section id="throughput" title="Records entering and leaving, by week">
                 {data.throughput.length === 0 ? (
-                  <p className="text-small text-stone-600">No records entered or left in this range.</p>
+                  <p className="text-small text-ink-quiet">No records entered or left in this range.</p>
                 ) : (
                   <table className={TABLE} aria-labelledby="throughput">
                     <thead>
@@ -421,7 +421,7 @@ export default function ReviewAnalyticsPage() {
                 )}
               >
                 {data.revision_cycles.length === 0 ? (
-                  <p className="text-small text-stone-600">No new versions in this range.</p>
+                  <p className="text-small text-ink-quiet">No new versions in this range.</p>
                 ) : (
                   <table className={TABLE} aria-labelledby="revision-cycles">
                     <thead>

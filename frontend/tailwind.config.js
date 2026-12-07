@@ -90,6 +90,7 @@ export default {
         canvas: semantic("canvas"),
         surface: semantic("surface"),
         overlay: semantic("overlay"),
+        scrim: semantic("scrim"),
         selected: semantic("selected"),
         divider: semantic("divider"),
         ink: { DEFAULT: semantic("ink"), quiet: semantic("ink-quiet") },

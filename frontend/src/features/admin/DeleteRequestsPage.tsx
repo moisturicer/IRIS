@@ -148,7 +148,7 @@ export default function DeleteRequestsPage() {
             size="sm"
           >
             {label}
-            {counts && <>{" "}<span className="tabular-nums text-stone-500">{counts[s]}</span></>}
+            {counts && <>{" "}<span className="tabular-nums text-ink-quiet">{counts[s]}</span></>}
           </Button>
         ))}
         <Button
@@ -187,9 +187,9 @@ export default function DeleteRequestsPage() {
           }
         />
       ) : (
-        <div className="bg-white rounded-card border border-stone-200 overflow-hidden">
-          <div className="px-4 py-3 border-b border-stone-100">
-            <span className="text-small text-stone-500 font-medium">
+        <div className="bg-surface rounded-card border border-divider overflow-hidden">
+          <div className="px-4 py-3 border-b border-divider">
+            <span className="text-small text-ink-quiet font-medium">
               {requests.length} request{requests.length !== 1 ? "s" : ""}{read.hasMore ? " shown" : ""}
             </span>
           </div>
@@ -197,41 +197,41 @@ export default function DeleteRequestsPage() {
           <div className="relative overflow-x-auto">
             <table className="w-full text-body">
               <thead>
-                <tr className="bg-stone-50 border-b border-stone-200 text-left">
-                  <th className="px-4 py-3 font-semibold text-stone-600">Record</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Requested by</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Requested because</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Date</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600">Status</th>
-                  <th className="px-4 py-3 font-semibold text-stone-600 text-right">
+                <tr className="bg-selected border-b border-divider text-left">
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Record</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Requested by</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Requested because</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Date</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet">Status</th>
+                  <th className="px-4 py-3 font-semibold text-ink-quiet text-right">
                     {tab === "approved" || tab === "declined" ? "Decided on" : "Action"}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-divider">
                 {requests.map((req) => (
-                  <tr key={req.id} className="hover:bg-stone-50 transition-colors">
+                  <tr key={req.id} className="hover:bg-selected transition-colors">
                     <td className="px-4 py-3">
                       {/* Record may already be soft-deleted; link still works for detail if accessible */}
                       <Link
                         to={`/records/${req.record}`}
-                        className="break-words text-brand font-medium hover:underline leading-snug"
+                        className="break-words text-accent font-medium hover:underline leading-snug"
                       >
                         {req.record_title}
                       </Link>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-stone-800">{req.requested_by_name ?? "—"}</p>
-                      <p className="text-label text-stone-500">{req.requested_by_email}</p>
+                      <p className="font-medium text-ink">{req.requested_by_name ?? "—"}</p>
+                      <p className="text-label text-ink-quiet">{req.requested_by_email}</p>
                     </td>
                     <td className="px-4 py-3">
                       {req.reason ? (
-                        <p className="whitespace-pre-line break-words text-stone-600 text-small">{req.reason}</p>
+                        <p className="whitespace-pre-line break-words text-ink-quiet text-small">{req.reason}</p>
                       ) : (
-                        <span className="text-stone-500 italic text-small">No reason given</span>
+                        <span className="text-ink-quiet italic text-small">No reason given</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-stone-500 whitespace-nowrap">
+                    <td className="px-4 py-3 text-ink-quiet whitespace-nowrap">
                       {formatDate(req.created_at)}
                     </td>
                     <td className="px-4 py-3">
@@ -259,7 +259,7 @@ export default function DeleteRequestsPage() {
                           </Button>
                         </div>
                       ) : (
-                        <span className="text-small text-stone-500 italic">
+                        <span className="text-small text-ink-quiet italic">
                           {req.reviewed_at ? formatDate(req.reviewed_at) : "—"}
                         </span>
                       )}
@@ -274,7 +274,7 @@ export default function DeleteRequestsPage() {
             error={read.moreError}
             loading={read.loadingMore}
             onLoadMore={read.loadMore}
-            className="border-t border-stone-100 px-4 py-3"
+            className="border-t border-divider px-4 py-3"
           />
         </div>
       )}

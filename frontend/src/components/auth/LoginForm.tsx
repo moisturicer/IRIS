@@ -112,7 +112,7 @@ export function LoginForm({
             // px/min-w give the 44px target 2.5.5 asks for; the text
             // alone would be about 34x18.
             className="flex items-center justify-center min-h-11 min-w-11 px-1
-              text-body font-semibold text-brand hover:underline"
+              text-body font-semibold text-accent hover:underline"
           >
             {showPassword ? "Hide" : "Show"}
           </button>
@@ -134,9 +134,9 @@ export function LoginForm({
             type="checkbox"
             id="login-remember"
             disabled={disabled}
-            className="h-4 w-4 shrink-0 cursor-pointer accent-brand"
+            className="h-4 w-4 shrink-0 cursor-pointer accent-accent"
           />
-          <label htmlFor="login-remember" className="flex min-h-11 cursor-pointer items-center text-small text-stone-700">
+          <label htmlFor="login-remember" className="flex min-h-11 cursor-pointer items-center text-small text-ink-quiet">
             Keep me signed in for 30 days
           </label>
         </div>
@@ -144,7 +144,7 @@ export function LoginForm({
           to="/password/forgot"
           // The same 44px target as the Show toggle above (2.5.5).
           className="inline-flex items-center min-h-11 px-1 text-sm font-semibold
-            text-brand hover:underline"
+            text-accent hover:underline"
         >
           Forgot password?
         </Link>
