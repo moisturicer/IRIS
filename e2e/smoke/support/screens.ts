@@ -752,6 +752,26 @@ export const SCREENS: Screen[] = [
     heading: "Retention",
     primary: (p) => p.getByRole("button", { name: "Save period" }), primaryLabel: "Save period",
   },
+  // IR-1388: research performance by college and department, counts only.
+  {
+    id: "research-performance", path: "/admin/research-performance", route: "/admin/research-performance",
+    role: "System Admin",
+    mocks: wrap("System Admin", (api) => api.on("GET", "/records/performance/", {
+      year: null, years: [2025, 2024], papers: 3, min_measured: 5,
+      colleges: [{
+        id: 5, name: "College of Computer Studies", papers: 3, published_papers: 2, papers_in_review: 1,
+        ip_flagged: 1, commercialization_flagged: 0, median_days_to_publish: null, measured: 2,
+        departments: [{
+          id: 27, name: "Computer Science", papers: 3, published_papers: 2, papers_in_review: 1,
+          ip_flagged: 1, commercialization_flagged: 0, median_days_to_publish: null, measured: 2,
+        }],
+      }],
+      no_department: null,
+    })),
+    heading: "Research performance",
+    primary: (p) => p.getByRole("combobox", { name: "Year completed" }), primaryLabel: "Year completed",
+    table: (p) => p.getByRole("table").first(),
+  },
   // ADR-051 decisions 16-17 as amended by ADR-063 decision 9 (IR-800, IR-972):
   // RDCO publishes the next version of the data notice in Setup's Notice section.
   {

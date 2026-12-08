@@ -220,3 +220,17 @@ Decided by Hermoine Zozobrado while building IR-781.
 **Why.** Office accounts carry review authority over other people's papers, so they belong with the role that runs IRIS rather than with an office. Giving the first System Admin in Django's admin site needs no extra tool, because a superuser has to exist anyway to reach that site.
 
 **What it costs.** IRIS can't make its first System Admin without a Django superuser, so someone runs `createsuperuser` first. Until IR-783 builds the System Admin's own pages, it uses the Users page and the Audit Log under RDCO's old Administration addresses. And RDCO, which made office accounts until now, can't.
+
+## Amendment — 2026-12-08 (IR-1388): the System Admin reads research performance, as counts
+
+**Status: Proposed** — decided by Hermoine Zozobrado on 2026-12-08, while the MVP validation tickets were written. Transcribed by an agent. It is accepted when IR-1388's PR merges with a reviewer's approval. It adds a fifth item to decision 3 and qualifies decision 2.
+
+**The decision.**
+1. **The System Admin alone** opens *Research performance* (`GET /records/performance/`, `/admin/research-performance`). RDCO keeps its Workflow analytics (decision 4) and does not get this page; asked whether RDCO should share it, the owner chose the System Admin only.
+2. **Counts only.** Per college and department, by completion year: papers published, in review, flagged for IP, flagged for commercialization, and the median days from submission to publishing. No title, no person and no paper id. Decision 2 still holds for papers themselves: the System Admin opens nothing outside the public catalogue.
+3. **A paper counts toward its owners' departments**, once per department and once per college, since a paper stores no college. An owner with no department on file counts under "No department on file". Drafts never count (ADR-009 decision 6).
+4. **The median follows Workflow analytics' rule** (IR-626): it is computed from the workflow audit log, which has no backfill, so papers submitted before it, or added by Import Records, are unmeasured, and a row with fewer than five measured papers shows none.
+
+**Rejected alternatives.**
+- **RDCO and the System Admin.** RDCO already reads the workflow through its own analytics; the owner chose one reader.
+- **Count each paper once, by its Contact person's department.** Simpler totals, but a group from two departments would credit only one.

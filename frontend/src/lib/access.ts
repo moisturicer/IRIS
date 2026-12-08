@@ -255,6 +255,9 @@ export const SCREEN_ACCESS = {
   // ADR-051 §3 and §19: the System Admin sets retention periods (IR-795).
   retention:     { path: "/admin/retention", roles: SYSTEM_ADMIN,
                  nav: { label: "Retention", icon: "fa-clock-rotate-left", section: "Administration" } },
+  // Research performance by college and department, counts only (IR-1388).
+  researchPerformance: { path: "/admin/research-performance", roles: SYSTEM_ADMIN,
+                 nav: { label: "Research Performance", icon: "fa-chart-column", section: "Administration" } },
 } as const satisfies Record<string, ScreenDef>;
 
 export type ScreenKey = keyof typeof SCREEN_ACCESS;
