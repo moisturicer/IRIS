@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { recordsApi } from "@/api/records";
 import { PILL_SECONDARY } from "@/components/ui/pillStyles";
@@ -6,7 +6,12 @@ import { FOCUS_RING } from "@/components/ui/interaction";
 import { cn } from "@/lib/utils";
 import { describeFailure } from "@/features/publish/draft";
 import { usePublishHref } from "@/features/publish/publishLink";
-import type { ContinuationDraft } from "@/types/records";
+import type { ContinuationDraft, RecordType } from "@/types/records";
+
+/** Shown until the list arrives: the two defaults a Proposal has always continued as. */
+const DEFAULT_TYPES = ["Thesis / Research", "Project"];
+/** "Thesis / Research" reads "Thesis" on its button, as it always has. */
+const buttonLabel = (name: string) => (name === "Thesis / Research" ? "Thesis" : name);
 
 /**
  * Choose a continuation type, then edit the ordinary child draft in Publish,
@@ -20,6 +25,18 @@ export function ContinueProposal({ recordId, started = null }: { recordId: numbe
   const publishHref = usePublishHref();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Any type but a Proposal, RDCO's own included, and never a retired one (IR-1380).
+  const [types, setTypes] = useState<RecordType[] | null>(null);
+
+  useEffect(() => {
+    if (started) return;
+    let live = true;
+    // A failed read keeps the two defaults on screen: continuing still works.
+    Promise.resolve().then(() => recordsApi.recordTypes())
+      .then(({ data }) => { if (live) setTypes(data.results); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [started]);
 
   if (started) {
     const type = started.record_type_name ?? "continuation";
@@ -51,10 +68,10 @@ export function ContinueProposal({ recordId, started = null }: { recordId: numbe
   }
 
   return <div className="flex flex-wrap items-center gap-2" aria-busy={busy}>
-    {[["Thesis", "Thesis / Research"], ["Project", "Project"]].map(([label, name]) => (
+    {(types ? types.filter((t) => t.name !== "Proposal" && !t.retired).map((t) => t.name) : DEFAULT_TYPES).map((name) => (
       <button key={name} type="button" disabled={busy}
         className={cn(PILL_SECONDARY, FOCUS_RING)} onClick={() => void continueAs(name)}>
-        Continue as {label}
+        Continue as {buttonLabel(name)}
       </button>
     ))}
     {busy && <span role="status">Creating your draft…</span>}

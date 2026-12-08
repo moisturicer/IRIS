@@ -84,11 +84,17 @@ def manuscript_template_path(instance, filename: str) -> str:
 
 class RecordType(models.Model):
     """
-    Proposal, Thesis/Research, Project.
+    Proposal, Thesis/Research, Project, and any type RDCO adds.
 
     RDCO writes the descriptions and the Manuscript's Template on Setup
     (ADR-063 decisions 4 and 9, IR-971). The Manuscript is the paper itself,
     not an upload slot, so its description and Template live here.
+
+    RDCO adds, renames, retires and restores types of its own (IR-1380,
+    ADR-063 amendment 2026-12-08). The three defaults are fixed: the workflow
+    finds them by name (`RecordTypeName`). Every other type follows the
+    Thesis / Research rules, and a retired one takes no new paper while the
+    papers already filed under it keep it.
     """
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True, default="")
@@ -102,11 +108,24 @@ class RecordType(models.Model):
     #: moved it to the end. Proposal, Thesis / Research and Project are 1-3;
     #: any other type comes after them, oldest first.
     position = models.PositiveSmallIntegerField(default=100)
+    #: When RDCO retired it (IR-1380): no new paper may use it. Null while in use.
+    retired_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["position", "id"]
 
     def __str__(self): return self.name
+
+    @property
+    def is_default(self) -> bool:
+        """One of the three types the workflow finds by name: never renamed or retired."""
+        from core.enums import RecordTypeName
+
+        return self.name in RecordTypeName.values
+
+    @property
+    def is_retired(self) -> bool:
+        return self.retired_at is not None
 
 
 class AuthorRole(models.Model):

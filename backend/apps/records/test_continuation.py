@@ -341,9 +341,11 @@ class WhoMayContinueTests(ContinuationTestBase):
     def test_it_continues_as_a_thesis_or_a_project_never_a_proposal(self):
         proposal = self.accepted_proposal()
 
+        # Changed deliberately for IR-1380: a Proposal may continue as any type
+        # but a Proposal, RDCO's own types included, so the refusal says that.
         self.assert_refused(
             self.continue_as(proposal, self.owner, PROPOSAL), status.HTTP_400_BAD_REQUEST,
-            "A proposal continues as a Thesis / Research or a Project.",
+            "A proposal continues as any record type but another Proposal.",
         )
         response = self.post(continue_url(proposal), self.owner, {})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -473,3 +475,29 @@ class StartedContinuationTests(ContinuationTestBase):
         row = self.mine(self.owner)[proposal.pk]
         self.assertTrue(row["can_continue"])
         self.assertIsNone(row["continuation_draft"])
+
+
+# --- IR-1380: RDCO's own record types --------------------------------------------------
+
+class ContinuingAsAnAddedTypeTests(ContinuationTestBase):
+
+    def test_a_proposal_continues_as_a_type_rdco_added(self):
+        proposal = self.accepted_proposal()
+        RecordType.objects.create(name="Capstone Project")
+
+        response = self.continue_as(proposal, self.owner, "Capstone Project")
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(Record.objects.get(pk=response.data["id"]).record_type.name, "Capstone Project")
+
+    def test_a_retired_type_is_refused(self):
+        from django.utils import timezone
+
+        proposal = self.accepted_proposal()
+        RecordType.objects.create(name="Old Format", retired_at=timezone.now())
+
+        response = self.continue_as(proposal, self.owner, "Old Format")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+        self.assertEqual(response.data["detail"], "That record type is retired: RDCO no longer takes new papers of it.")
+        self.assertFalse(Record.objects.filter(derived_from=proposal).exists())

@@ -201,7 +201,8 @@ class ImportChoices:
     def __init__(self):
         from .models import Classification, PSCEDClassification, RecordType
 
-        self.record_types = {t.name.lower(): t for t in RecordType.objects.all()}
+        # A retired type takes no new paper, imported ones included (IR-1380).
+        self.record_types = {t.name.lower(): t for t in RecordType.objects.filter(retired_at__isnull=True)}
         self.classifications = {c.name.lower(): c for c in Classification.objects.all()}
         self.psced = {p.name.lower(): p for p in PSCEDClassification.objects.all()}
 

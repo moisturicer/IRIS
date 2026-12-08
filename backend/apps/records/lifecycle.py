@@ -234,6 +234,15 @@ def type_name_of(record) -> str:
     return record.record_type.name if record.record_type else ""
 
 
+def follows_research_rules(type_name: str) -> bool:
+    """
+    A type the Adviser sends to RDCO, offices review and RDCO decides: every
+    named type but a Proposal, so Thesis / Research, Project and any type RDCO
+    adds (IR-1380, ADR-063 amendment 2026-12-08). A record with no type does not.
+    """
+    return bool(type_name) and type_name != RecordTypeName.PROPOSAL
+
+
 def deciding_parties_for(record) -> frozenset:
     """The parties with decision authority over a record of this type."""
     return DECIDING_PARTIES.get(type_name_of(record), DEFAULT_DECIDING_PARTIES)

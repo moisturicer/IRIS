@@ -273,12 +273,76 @@ def remove_manuscript_template(record_type, user) -> bool:
 # -- the record type's own text ---------------------------------------------------
 
 
+# -- RDCO's own record types (IR-1380) -------------------------------------------
+
+DEFAULT_FIXED = "Proposal, Thesis / Research and Project are the defaults: they can't be renamed or retired."
+
+
+def _type_name(value, *, exclude_pk=None) -> str:
+    """A required, trimmed name, unique among record types whatever the case."""
+    from apps.records.models import RecordType
+
+    name = rules.name(value, what="record type's name", missing="Give the record type a name.", error=SetupError)
+    clash = RecordType.objects.filter(name__iexact=name)
+    if exclude_pk is not None:
+        clash = clash.exclude(pk=exclude_pk)
+    if clash.exists():
+        raise SetupError(f'There is already a record type called "{name}".')
+    return name
+
+
+def add_record_type(user, *, name, description=""):
+    """A new type of RDCO's own. It follows the Thesis / Research rules."""
+    from apps.records.models import RecordType
+
+    with transaction.atomic():
+        record_type = RecordType.objects.create(
+            name=_type_name(name), description=_description(description),
+        )
+        create_audit_event(AuditEvent.RECORD_TYPE_ADDED, user, metadata=_type_meta(record_type))
+    return record_type
+
+
+def _change_own_type(record_type, user, changes: dict):
+    """Rename, retire or restore a type RDCO added. The defaults refuse all three."""
+    if record_type.is_default:
+        raise SetupError(DEFAULT_FIXED)
+    if "name" in changes:
+        before = record_type.name
+        after = _type_name(changes["name"], exclude_pk=record_type.pk)
+        if after != before:
+            record_type.name = after
+            record_type.save(update_fields=["name"])
+            create_audit_event(AuditEvent.RECORD_TYPE_RENAMED, user, metadata={
+                **_type_meta(record_type), "changes": {"name": [before, after]},
+            })
+    if "retired" in changes:
+        retired = changes["retired"]
+        if isinstance(retired, str):
+            retired = retired.strip().lower() in ("true", "1", "yes")
+        if not isinstance(retired, bool):
+            raise SetupError("Say whether the record type is retired.")
+        if retired != record_type.is_retired:
+            record_type.retired_at = timezone.now() if retired else None
+            record_type.save(update_fields=["retired_at"])
+            create_audit_event(
+                AuditEvent.RECORD_TYPE_RETIRED if retired else AuditEvent.RECORD_TYPE_RESTORED,
+                user, metadata=_type_meta(record_type),
+            )
+
+
 def describe_record_type(record_type, user, changes: dict):
-    """Change a record type's description or its Manuscript's description."""
+    """
+    Change a record type's description or its Manuscript's description, and,
+    for a type RDCO added, its `name` or whether it is `retired` (IR-1380).
+    """
     allowed = {"description", "manuscript_description"}
-    rules.only_fields(changes, allowed, error=SetupError)
+    rules.only_fields(changes, allowed | {"name", "retired"}, error=SetupError)
     with transaction.atomic():
         record_type = _lock_type(record_type)
+        own = {key: changes[key] for key in ("name", "retired") if key in changes}
+        if own:
+            _change_own_type(record_type, user, own)
         diff = {}
         for field in allowed & set(changes):
             text = _description(changes[field])

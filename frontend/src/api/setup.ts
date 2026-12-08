@@ -4,7 +4,8 @@
  * downloads are open to anyone signed in and always arrive as a file.
  *
  *   GET    /documents/setup/record-types/
- *   PATCH  /documents/setup/record-types/<id>/                     {description?, manuscript_description?}
+ *   POST   /documents/setup/record-types/                          {name, description?}  (IR-1380)
+ *   PATCH  /documents/setup/record-types/<id>/                     {description?, manuscript_description?, name?, retired?}
  *   PUT    /documents/setup/record-types/<id>/manuscript-template/ multipart `file`
  *   DELETE /documents/setup/record-types/<id>/manuscript-template/
  *   POST   /documents/setup/record-types/<id>/requirements/        {name, is_required, description}
@@ -35,6 +36,10 @@ export interface SetupRecordType {
   id: number;
   name: string;
   description: string;
+  /** Proposal, Thesis / Research or Project: never renamed or retired (IR-1380). */
+  default: boolean;
+  /** RDCO retired it: no new paper may use it; papers already filed keep it. */
+  retired: boolean;
   /** The fixed first row (decision 4): always Required, never removable. */
   manuscript: { description: string; template_name: string };
   requirements: SetupRequirement[];
@@ -57,8 +62,16 @@ export const setupApi = {
   recordTypes: (options: { signal?: AbortSignal } = {}) =>
     apiClient.get<SetupRecordType[]>("/documents/setup/record-types/", options),
 
-  describe: (recordTypeId: number, changes: { description?: string; manuscript_description?: string }) =>
+  describe: (recordTypeId: number, changes: {
+    description?: string; manuscript_description?: string;
+    /** A type RDCO added only (IR-1380). */
+    name?: string; retired?: boolean;
+  }) =>
     apiClient.patch<SetupRecordType>(`/documents/setup/record-types/${recordTypeId}/`, changes),
+
+  /** A record type of RDCO's own, which follows the Thesis / Research rules (IR-1380). */
+  addRecordType: (fields: { name: string; description?: string }) =>
+    apiClient.post<SetupRecordType>("/documents/setup/record-types/", fields),
 
   setManuscriptTemplate: (recordTypeId: number, file: File) =>
     apiClient.put<SetupRecordType>(

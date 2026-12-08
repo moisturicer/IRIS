@@ -174,6 +174,20 @@ function RequirementsSection() {
     setOutcome(null);
   };
 
+  /** A type RDCO adds (IR-1380): it opens at once, ready for its requirements. */
+  const addType = async (name: string): Promise<string | null> => {
+    setOutcome(null);
+    try {
+      const { data } = await setupApi.addRecordType({ name });
+      await refresh();
+      setSelected(data.id);
+      setOutcome({ kind: "done", text: `${data.name} is added. It follows the Thesis / Research review steps.` });
+      return null;
+    } catch (err) {
+      return errorDetail(err, "The record type wasn't added. Try again.");
+    }
+  };
+
   /* The ARIA tabs pattern: arrows (either axis, since the rail turns) move between record types. */
   const onTypeKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!types?.length) return;
@@ -231,9 +245,11 @@ function RequirementsSection() {
                     className={cn(railItemClass(rt.id === selected), "text-left")}
                   >
                     {rt.name}
+                    {rt.retired && <span className="text-small text-ink-quiet"> (Retired)</span>}
                   </button>
                 ))}
               </div>
+              <AddRecordType onAdd={addType} />
             </div>
           }
         >
@@ -257,6 +273,7 @@ function RequirementsSection() {
               aria-labelledby={`${tabsId}-tab-${current.id}`}
               className="divide-y divide-divider"
             >
+              <TypeSettings key={`s-${current.id}`} recordType={current} act={act} />
               <TypeDescription key={`d-${current.id}`} recordType={current} act={act} />
               <Requirements key={`r-${current.id}`} recordType={current} act={act} />
             </div>
@@ -275,6 +292,147 @@ function RequirementsSection() {
 type Act = (
   work: () => Promise<unknown>, done: string, fallback: string, onFailed?: (text: string) => void,
 ) => Promise<boolean>;
+
+/* -------------------------------------------------------------------------- */
+/* RDCO's own record types (IR-1380)                                          */
+/* -------------------------------------------------------------------------- */
+
+function AddRecordType({ onAdd }: { onAdd: (name: string) => Promise<string | null> }) {
+  const id = useId();
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const add = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!name.trim()) {
+      setProblem("Give the record type a name.");
+      return;
+    }
+    setBusy(true);
+    const refused = await onAdd(name.trim());
+    setBusy(false);
+    setProblem(refused);
+    if (!refused) setName("");
+  };
+
+  return (
+    <form onSubmit={(e) => void add(e)} className="mt-4 space-y-2" noValidate>
+      <label htmlFor={id} className={LABEL}>New record type</label>
+      <input
+        id={id}
+        value={name}
+        maxLength={200}
+        onChange={(e) => setName(e.target.value)}
+        aria-invalid={Boolean(problem) || undefined}
+        aria-describedby={problem ? `${id}-problem` : undefined}
+        className={fieldClasses(Boolean(problem))}
+      />
+      {problem && <p id={`${id}-problem`} role="alert" className="text-small text-accent">{problem}</p>}
+      <Button type="submit" variant="outline" size="sm" loading={busy}>Add record type</Button>
+    </form>
+  );
+}
+
+/**
+ * Rename, retire or restore a type RDCO added. The three defaults are fixed:
+ * the review steps find them by name.
+ */
+function TypeSettings({ recordType, act }: { recordType: SetupRecordType; act: Act }) {
+  const fieldId = useId();
+  const [name, setName] = useState(recordType.name);
+  const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [retiring, setRetiring] = useState(false);
+
+  if (recordType.default) {
+    return (
+      <section aria-labelledby={`${fieldId}-title`} className="pb-8">
+        <h2 id={`${fieldId}-title`} className="font-display text-section font-semibold text-ink">Record type</h2>
+        <p className="mt-2 text-small text-ink-quiet">
+          {recordType.name} is one of the three default types, so it can&apos;t be renamed or retired.
+          Its description, documents and templates can still be changed below.
+        </p>
+      </section>
+    );
+  }
+
+  const rename = async (event: FormEvent) => {
+    event.preventDefault();
+    setSaving(true);
+    await act(
+      () => setupApi.describe(recordType.id, { name: name.trim() }),
+      `The record type is now called ${name.trim()}.`,
+      "The name wasn't saved. Try again.",
+    );
+    setSaving(false);
+  };
+
+  const setRetired = async (retired: boolean) => {
+    setRetiring(true);
+    await act(
+      () => setupApi.describe(recordType.id, { retired }),
+      retired
+        ? `${recordType.name} is retired. Papers already filed under it keep it.`
+        : `${recordType.name} is back in use.`,
+      retired ? "It wasn't retired. Try again." : "It wasn't restored. Try again.",
+    );
+    setRetiring(false);
+    setConfirming(false);
+  };
+
+  return (
+    <section aria-labelledby={`${fieldId}-title`} className="pb-8">
+      <h2 id={`${fieldId}-title`} className="font-display text-section font-semibold text-ink">Record type</h2>
+      <p className="mt-2 text-small text-ink-quiet">
+        A type RDCO added. It follows the Thesis / Research review steps: the Adviser sends it to RDCO,
+        offices review it and RDCO publishes it.
+      </p>
+      {recordType.retired && (
+        <p className={cn(WARNING_NOTICE, "mt-3")}>
+          Retired: Publish and Import Records don&apos;t offer it. Papers already filed under it keep it.
+        </p>
+      )}
+      <form onSubmit={(e) => void rename(e)} className="mt-4 space-y-3">
+        <div>
+          <label htmlFor={fieldId} className={LABEL}>Name</label>
+          <input
+            id={fieldId}
+            value={name}
+            maxLength={200}
+            onChange={(e) => setName(e.target.value)}
+            className={fieldClasses(false)}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" variant="outline" loading={saving}
+            disabled={!name.trim() || name.trim() === recordType.name}>
+            Save name
+          </Button>
+          {recordType.retired ? (
+            <Button type="button" variant="outline" loading={retiring} onClick={() => void setRetired(false)}>
+              Restore
+            </Button>
+          ) : (
+            <Button type="button" variant="outline" onClick={() => setConfirming(true)}>
+              Retire
+            </Button>
+          )}
+        </div>
+      </form>
+      <ConfirmDialog
+        open={confirming}
+        title={`Retire ${recordType.name}?`}
+        message="Publish and Import Records will stop offering it, and Guidelines will stop showing it. Papers already filed under it keep it, and you can restore it later."
+        confirmLabel="Retire"
+        danger
+        confirming={retiring}
+        onConfirm={() => void setRetired(true)}
+        onCancel={() => setConfirming(false)}
+      />
+    </section>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* The record type's description                                              */
