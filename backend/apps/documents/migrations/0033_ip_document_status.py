@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("documents", "0032_request_item_template"),
-        ("records", "0049_ip_kinds"),
+        ("records", "0050_ip_kinds"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

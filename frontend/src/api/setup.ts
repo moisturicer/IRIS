@@ -62,7 +62,23 @@ function fileForm(file: File): FormData {
 
 const multipart = { headers: { "Content-Type": "multipart/form-data" } };
 
+/** An Area as Setup shows it (IR-1397): how many papers and Calls carry it. */
+export interface SetupArea {
+  id: number;
+  name: string;
+  retired: boolean;
+  papers: number;
+  calls: number;
+}
+
 export const setupApi = {
+  /** RDCO's Areas (IR-1397): GET/POST /documents/setup/areas/, PATCH …/<id>/ {name?, retired?}. */
+  areas: (options: { signal?: AbortSignal } = {}) =>
+    apiClient.get<SetupArea[]>("/documents/setup/areas/", options),
+  addArea: (name: string) => apiClient.post<SetupArea>("/documents/setup/areas/", { name }),
+  changeArea: (id: number, changes: { name?: string; retired?: boolean }) =>
+    apiClient.patch<SetupArea>(`/documents/setup/areas/${id}/`, changes),
+
   recordTypes: (options: { signal?: AbortSignal } = {}) =>
     apiClient.get<SetupRecordType[]>("/documents/setup/record-types/", options),
 

@@ -9,7 +9,7 @@ from .views import (
     RecordFileDownloadView, RecordFileDeleteView, RecordFileDownloadAllView,
     )
 from .setup_views import (
-    SetupRecordTypeListView, SetupRecordTypeView, SetupRequirementCreateView,
+    SetupAreaListView, SetupAreaView, SetupRecordTypeListView, SetupRecordTypeView, SetupRequirementCreateView,
     SetupRequirementOrderView, SetupRequirementView, SetupRequirementTemplateView,
     SetupManuscriptTemplateView, RequirementTemplateDownloadView,
     ManuscriptTemplateDownloadView, GuidelinesView,
@@ -37,6 +37,9 @@ urlpatterns = [
     path("adviser-templates/",                   ShownAdviserTemplateListView.as_view(), name="adviser-templates"),
     path("adviser-templates/<int:pk>/file/",     AdviserTemplateDownloadView.as_view(), name="adviser-template-file"),
     # RDCO's Setup: Requirements & Templates (ADR-063 decisions 1-12, IR-971)
+    # RDCO's Areas (IR-1397).
+    path("setup/areas/",                         SetupAreaListView.as_view(),           name="setup-areas"),
+    path("setup/areas/<int:pk>/",                SetupAreaView.as_view(),               name="setup-area"),
     path("setup/record-types/",                  SetupRecordTypeListView.as_view(),     name="setup-record-types"),
     path("setup/record-types/<int:pk>/",         SetupRecordTypeView.as_view(),         name="setup-record-type"),
     path("setup/record-types/<int:pk>/manuscript-template/", SetupManuscriptTemplateView.as_view(),

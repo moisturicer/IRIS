@@ -298,3 +298,42 @@ class ManuscriptTemplateDownloadView(APIView):
         if record_type is None or not record_type.manuscript_template:
             return _missing("Template")
         return template_response(record_type.manuscript_template, record_type.manuscript_template_name)
+
+
+class SetupAreaListView(APIView):
+    """
+    GET  /documents/setup/areas/ -- every Area, retired ones too, with how many papers and Calls carry it.
+    POST /documents/setup/areas/ -- `{name}`: a new Area (IR-1397).
+    """
+
+    permission_classes = [IsAuthenticated, IsRDCO]
+
+    def get(self, request):
+        from apps.records.models import Classification
+
+        return Response([setup.area_payload(area) for area in Classification.objects.order_by("name")])
+
+    def post(self, request):
+        try:
+            area = setup.add_area(request.user, name=_body(request).get("name"))
+        except setup.SetupError as error:
+            return _refused(error)
+        return Response(setup.area_payload(area), status=status.HTTP_201_CREATED)
+
+
+class SetupAreaView(APIView):
+    """PATCH /documents/setup/areas/<id>/ -- `name` and `retired` (IR-1397)."""
+
+    permission_classes = [IsAuthenticated, IsRDCO]
+
+    def patch(self, request, pk):
+        from apps.records.models import Classification
+
+        area = Classification.objects.filter(pk=pk).first()
+        if area is None:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            area = setup.change_area(area, request.user, _body(request))
+        except setup.SetupError as error:
+            return _refused(error)
+        return Response(setup.area_payload(area))

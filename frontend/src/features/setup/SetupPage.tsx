@@ -1,6 +1,7 @@
 /**
- * RDCO's Setup page (ADR-063 decision 9): two sections, switched at the top
- * and kept in the address, Requirements & Templates (IR-971) and the Notice
+ * RDCO's Setup page (ADR-063 decision 9): three sections, switched at the top
+ * and kept in the address: Requirements & Templates (IR-971), Areas (`?section=areas`,
+ * IR-1397, in `AreasSection.tsx`) and the Notice
  * (`?section=notice`, IR-972, in `NoticeSection.tsx`). Only the open section
  * is read.
  *
@@ -44,6 +45,7 @@ import { cn, downloadBlob } from "@/lib/utils";
 import { setupTourSteps, STAFF_TOUR_TARGETS } from "@/features/admin/staffTours";
 import { usePageTour } from "@/features/onboarding/usePageTour";
 import { IP_KIND_LABELS, type IpKind } from "@/types/records";
+import AreasSection from "./AreasSection";
 import NoticeSection from "./NoticeSection";
 
 const MAX_TEMPLATE_BYTES = 50 * 1024 * 1024;
@@ -61,22 +63,24 @@ type Outcome = { kind: "done" | "failed"; text: string } | null;
 
 const SECTIONS = [
   { value: "requirements", label: "Requirements & Templates" },
+  { value: "areas", label: "Areas" },
   { value: "notice", label: "Notice" },
 ] as const;
 type Section = (typeof SECTIONS)[number]["value"];
 
 export default function SetupPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const section: Section = searchParams.get("section") === "notice" ? "notice" : "requirements";
+  const asked = searchParams.get("section");
+  const section: Section = asked === "notice" || asked === "areas" ? asked : "requirements";
   const sectionsId = useId();
-  const tabRefs = useRef<Record<Section, HTMLButtonElement | null>>({ requirements: null, notice: null });
+  const tabRefs = useRef<Record<Section, HTMLButtonElement | null>>({ requirements: null, areas: null, notice: null });
   // What Requirements & Templates has drawn: null while its first read is
   // out, then whether a record type's requirements are on screen.
   const [requirementsShown, setRequirementsShown] = useState<boolean | null>(null);
 
   // RDCO's tour (IR-1394), once the record types are read, so it walks them.
   const tour = usePageTour("setup", {
-    ready: section === "notice" || requirementsShown !== null,
+    ready: section !== "requirements" || requirementsShown !== null,
     steps: setupTourSteps({ requirements: section === "requirements" && requirementsShown === true }),
   });
 
@@ -102,7 +106,7 @@ export default function SetupPage() {
     <div>
       <PageHeader
         title="Setup"
-        description="What each record type asks for, the forms people download, how each type is described, and the data notice. Changes show at once wherever they appear."
+        description="What each record type asks for, the forms people download, how each type is described, the Areas papers and Calls are tagged with, and the data notice. Changes show at once wherever they appear."
       />
       <div
         id={STAFF_TOUR_TARGETS.setup.sections}
@@ -134,7 +138,9 @@ export default function SetupPage() {
         ))}
       </div>
       <div role="tabpanel" id={`${sectionsId}-panel`} aria-labelledby={`${sectionsId}-${section}`}>
-        {section === "notice" ? <NoticeSection /> : <RequirementsSection onShown={setRequirementsShown} />}
+        {section === "notice" ? <NoticeSection />
+          : section === "areas" ? <AreasSection />
+          : <RequirementsSection onShown={setRequirementsShown} />}
       </div>
       {tour}
     </div>

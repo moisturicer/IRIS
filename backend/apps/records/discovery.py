@@ -63,6 +63,15 @@ def put_interests(user, data):
     classification_ids = _validated_ids(data, "classification_ids", Classification)
     psced_ids = _validated_ids(data, "psced_ids", PSCEDClassification)
     interests = _locked_interests(user)
+    # A retired Area already chosen may stay; a newly chosen one is refused (IR-1397).
+    from .models import refuse_newly_retired
+
+    refusal = refuse_newly_retired(
+        Classification.objects.filter(pk__in=classification_ids),
+        interests.classifications.values_list("pk", flat=True),
+    )
+    if refusal:
+        raise ValidationError({"classification_ids": refusal})
     if (
         set(interests.classifications.values_list("pk", flat=True)) != classification_ids
         or set(interests.psced.values_list("pk", flat=True)) != psced_ids

@@ -80,6 +80,16 @@ class OpportunitySerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         return request is not None and is_call_moderator(request.user)
 
+    def validate_areas(self, areas):
+        """A retired Area the Call already carries may stay; a new one is refused (IR-1397)."""
+        from apps.records.models import refuse_newly_retired
+
+        kept = self.instance.areas.values_list("pk", flat=True) if self.instance else ()
+        refusal = refuse_newly_retired(areas, kept)
+        if refusal:
+            raise serializers.ValidationError(refusal)
+        return areas
+
     def validate(self, attrs):
         if self._by_moderator():
             self._check_featured(attrs)

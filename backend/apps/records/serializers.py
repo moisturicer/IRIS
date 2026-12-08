@@ -734,6 +734,16 @@ class RecordWriteSerializer(serializers.ModelSerializer):
             "error_messages": {"max_length": too_long_message("An abstract")},
         }}
 
+    def validate_classification(self, area):
+        """A retired Area the paper already has may stay; choosing one anew is refused (IR-1397)."""
+        from .models import refuse_newly_retired
+
+        kept = (self.instance.classification_id,) if self.instance is not None else ()
+        refusal = refuse_newly_retired([area], kept)
+        if refusal:
+            raise serializers.ValidationError(refusal)
+        return area
+
     def validate_metadata_sources(self, value):
         """The author's decisions, in the one shape Publish writes (IR-833).
 
@@ -1006,9 +1016,13 @@ class DeleteRequestSerializer(serializers.ModelSerializer):
 # ---- Reference data serializers -----------------------------------------
 
 class ClassificationSerializer(serializers.ModelSerializer):
+    # A retired Area stays listed so Discover can still filter by it; pickers
+    # leave it out (IR-1397).
+    retired = serializers.BooleanField(source="is_retired", read_only=True)
+
     class Meta:
         model  = Classification
-        fields = ["id", "name"]
+        fields = ["id", "name", "retired"]
 
 
 class PSCEDSerializer(serializers.ModelSerializer):

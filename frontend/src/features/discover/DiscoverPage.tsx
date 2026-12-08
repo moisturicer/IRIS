@@ -1,3 +1,4 @@
+import { choosableAreas } from "@/lib/areas";
 import { errorDetail } from "@/lib/errorDetail";
 import { failureMessage } from "@/lib/readFailure";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -287,7 +288,8 @@ export default function DiscoverPage() {
           psced_ids: saved.data.psced.map((x) => x.id),
         });
         setInterestOptions({
-          classifications: classes.data.results ?? [],
+          // A retired Area stays offered only to a reader who already chose it (IR-1397).
+          classifications: choosableAreas(classes.data.results ?? [], saved.data.classifications.map((x) => x.id)),
           psced: psced.data.results ?? [],
         });
       })

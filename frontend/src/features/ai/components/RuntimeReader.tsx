@@ -241,6 +241,8 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
     if (!request) return false;
     pending.current = request;
     sending.current = true;
+    // A new question follows its progress at the bottom (IR-1391).
+    pinned.current = true;
     setBusy(true); setError(undefined);
     const version = generation.current;
     try {
@@ -432,6 +434,17 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
     observer.observe(inner);
     return () => observer.disconnect();
   }, []);
+  // A new answer, or an opened conversation, starts at the top of the latest answer (IR-1391).
+  const latestRef = useRef<HTMLDivElement>(null);
+  const latestId = latestAnswer?.id;
+  useEffect(() => {
+    const box = scroller.current;
+    const answer = latestRef.current;
+    if (!latestId || !box || !answer) return;
+    answer.scrollIntoView?.({ block: "start" });
+    // A long answer lets go of the bottom, so late growth does not pull the reader past it.
+    pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  }, [latestId]);
 
   const blocked = busy || !!error || !!opening || !!(run && activeRun(run));
   useEffect(() => {
@@ -474,7 +487,8 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
           if (compactionRun(item)) return <CompactionStatus key={item.id} run={current} />;
           return <div key={item.id} className="space-y-5">
             {current.selection && <AskedPassage selection={current.selection} />}
-            {messages.filter(m => m.id === `q:${item.id}` || m.id === `a:${item.id}`).map(m => <div key={m.id}>
+            {messages.filter(m => m.id === `q:${item.id}` || m.id === `a:${item.id}`).map(m => <div key={m.id} ref={m.id === latestId ? latestRef : undefined}
+              className={m.id === latestId ? "scroll-mt-4" : undefined}>
               {m.role === "user" && editingRun === item.id
                 ? <EditQuestion question={m.content} compact={dense} onCancel={() => setEditingRun(null)}
                   onSend={question => void sendEdited(item.id, question)} />

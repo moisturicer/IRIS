@@ -1,3 +1,4 @@
+import { choosableAreas } from "@/lib/areas";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { opportunitiesApi } from "@/api/opportunities";
@@ -287,7 +288,7 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
             <p className="text-small text-ink-quiet">Loading Areas…</p>
           ) : (
             <div className="grid gap-x-section gap-y-1 sm:grid-cols-2">
-              {areas.map((area, i) => (
+              {choosableAreas(areas, draft.areas).map((area, i) => (
                 <label key={area.id} className="flex items-center gap-2 min-h-11 sm:min-h-0 text-small text-ink-quiet">
                   <input
                     type="checkbox"

@@ -33,8 +33,33 @@ from core.enums import (  # noqa: F401
 # ---- Reference / lookup tables ------------------------------------------
 
 class Classification(models.Model):
+    """
+    An Area: the topic a paper, a Call and a reader's interests are tagged with.
+    RDCO adds, renames, retires and restores them in Setup (IR-1397, ADR-050).
+    A retired Area leaves every picker; what already carries it keeps it.
+    """
+
     name = models.CharField(max_length=200, unique=True)
+    retired_at = models.DateTimeField(null=True, blank=True)
+
     def __str__(self): return self.name
+
+    @property
+    def is_retired(self) -> bool:
+        return self.retired_at is not None
+
+
+#: Said wherever a retired Area is newly chosen (IR-1397).
+RETIRED_AREA = "{name} is retired. Choose another Area."
+
+
+def refuse_newly_retired(chosen, kept_ids=()):
+    """The first retired Area in `chosen` not already kept, as the refusal; else None."""
+    kept = set(kept_ids)
+    for area in chosen:
+        if area is not None and area.is_retired and area.pk not in kept:
+            return RETIRED_AREA.format(name=area.name)
+    return None
 
 
 class PSCEDClassification(models.Model):

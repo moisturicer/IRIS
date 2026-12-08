@@ -59,7 +59,7 @@ describe("the Setup tour", () => {
       if (!next) break;
       await userEvent.click(next);
     }
-    expect(titles).toEqual(["Setup's two sections", "Record types", "Requirements & Templates"]);
+    expect(titles).toEqual(["Setup's sections", "Record types", "Requirements & Templates"]);
     expect(card).toHaveTextContent(/never stop anyone submitting/);
     expect(card).toHaveTextContent(/Settings › Help lists every tour/);
     await userEvent.click(screen.getByRole("button", { name: "Done" }));

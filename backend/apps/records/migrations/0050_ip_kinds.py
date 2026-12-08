@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("records", "0048_external_publication"),
+        ("records", "0049_area_retired"),
     ]
 
     operations = [
