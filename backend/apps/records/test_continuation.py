@@ -114,6 +114,28 @@ class ContinueCreatesALinkedDraftTests(ContinuationTestBase):
             response = self.client.patch(reverse("record-detail", args=[child_id]), {"owner_emails": emails}, format="json")
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
 
+    def test_owners_can_be_set_by_account_id_under_the_same_rules(self):
+        """IR-1386: Publish's name picker sends account ids, never addresses."""
+        proposal = self.accepted_proposal()
+        child_id = self.continue_as(proposal, self.owner).data["id"]
+        url = reverse("record-detail", args=[child_id])
+        self.client.force_authenticate(self.owner)
+
+        for ids in ([self.reader.pk], [self.owner.pk, self.adviser.pk], [self.owner.pk, 999999]):
+            with self.subTest(ids=ids):
+                response = self.client.patch(url, {"owner_ids": ids}, format="json")
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+        both = self.client.patch(url, {"owner_ids": [self.owner.pk], "owner_emails": [self.owner.email]}, format="json")
+        self.assertEqual(both.status_code, status.HTTP_400_BAD_REQUEST, both.data)
+
+        response = self.client.patch(url, {"owner_ids": [self.owner.pk, self.reader.pk]}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(
+            set(Record.objects.get(pk=child_id).owners.values_list("user_id", flat=True)),
+            {self.owner.pk, self.reader.pk},
+        )
+
     def test_mixed_case_owner_email_is_resolved_and_null_child_type_is_refused(self):
         proposal = self.accepted_proposal()
         self.owner.email = "MixedCase@cit.edu"

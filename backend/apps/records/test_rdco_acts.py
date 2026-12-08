@@ -289,6 +289,34 @@ class AddOwnerTests(RdcoActsTestBase):
                 self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(RecordOwner.objects.filter(record=record).count(), 1)
 
+    def test_the_name_picker_adds_an_owner_by_account_id(self):
+        """IR-1386: the picker knows the person, not their address."""
+        record = self.at_adviser()
+
+        response = self.post(add_owner_url(record), self.rdco, {"user": self.reader.pk})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertTrue(RecordOwner.objects.filter(record=record, user=self.reader).exists())
+
+    def test_by_account_id_the_same_people_are_refused_with_the_same_answers(self):
+        record = self.at_adviser()
+        inactive = make_user("rdco-acts-inactive-id@cit.edu", RoleName.STUDENT)
+        inactive.is_active = False
+        inactive.save()
+
+        for user, answer in (
+            (inactive.pk, "Use an existing, active, verified account."),
+            (999999, "Use an existing, active, verified account."),
+            ("seven", "Use an existing, active, verified account."),
+            (self.adviser.pk, "A paper's Adviser cannot also be one of its owners."),
+            (self.owner.pk, "That person already owns this paper."),
+        ):
+            with self.subTest(user=user):
+                response = self.post(add_owner_url(record), self.rdco, {"user": user})
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual([str(m) for m in response.data["email"]], [answer])
+        self.assertEqual(RecordOwner.objects.filter(record=record).count(), 1)
+
     def test_a_paper_not_in_review_is_refused(self):
         draft = self.make_record()
         published = self.at_adviser()

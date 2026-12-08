@@ -1500,6 +1500,8 @@ export interface RecordFormData {
   publication_year?: number | null;
   keywords?:             string[];
   owner_emails?:         string[];
+  /** The owners by account id, as Publish's name picker sends them (IR-1386). */
+  owner_ids?:            number[];
   title:                 string;
   year_accomplished?:    number;
   year_completed?:       number;

@@ -84,7 +84,7 @@ export function stateFromDraft(
       adviser: (record.adviser ?? undefined) as number,
       authors: (record.authors ?? []).map((a) => a.name).filter(Boolean),
       keywords: (record.keywords ?? []).join(", "),
-      owner_emails: record.owners?.map((owner) => owner.email).join(", "),
+      owners: record.owners?.map((owner) => ({ id: owner.user, name: owner.full_name || owner.email })),
       classification: byName(lists.classifications, record.classification),
       psced: byName(lists.psceds, record.psced),
       is_ip: Boolean(record.is_ip),

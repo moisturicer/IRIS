@@ -700,6 +700,9 @@ class RecordWriteSerializer(serializers.ModelSerializer):
     """
     keywords = serializers.ListField(child=serializers.CharField(max_length=100), max_length=30, required=False)
     owner_emails = serializers.ListField(child=serializers.EmailField(), max_length=30, required=False, write_only=True)
+    # The same owners by account id (IR-1386): Publish's name picker finds
+    # people through Discover's search, which never shows an address.
+    owner_ids = serializers.ListField(child=serializers.IntegerField(min_value=1), max_length=30, required=False, write_only=True)
     authors = serializers.ListField(
         child=serializers.CharField(max_length=200, allow_blank=False),
         write_only=True,
@@ -721,7 +724,7 @@ class RecordWriteSerializer(serializers.ModelSerializer):
             "is_ip", "for_commercialization", "community_extension",
             "requires_ethics_review", "requested_itso", "requested_ierc", "requested_ktto",
             "abstract_file",
-            "authors", "keywords", "owner_emails",
+            "authors", "keywords", "owner_emails", "owner_ids",
             "metadata_sources", "expected_details_revision", "details_revision",
         ]
         read_only_fields = ["id", "pipeline_status", "added_by", "details_revision"]
@@ -792,6 +795,12 @@ class RecordWriteSerializer(serializers.ModelSerializer):
             from .continuation import CONTINUATION_TYPES
             if attrs["record_type"] is None or attrs["record_type"].name not in CONTINUATION_TYPES:
                 raise serializers.ValidationError({"record_type": "A continuation must remain a Thesis / Research or Project."})
+        if "owner_emails" in attrs and "owner_ids" in attrs:
+            raise serializers.ValidationError({"owner_ids": "Send the owners once: by account or by email."})
+        if "owner_ids" in attrs:
+            # Resolved to the same accounts the emails would name, then held
+            # to the same rules below (IR-1386).
+            attrs["owner_emails"] = self._owner_emails_of(attrs.pop("owner_ids"))
         if "owner_emails" in attrs:
             from apps.accounts.models import User
 
@@ -817,6 +826,17 @@ class RecordWriteSerializer(serializers.ModelSerializer):
                 })
         return attrs
 
+    @staticmethod
+    def _owner_emails_of(ids):
+        """The addresses of `ids`, with one that names nobody kept as a refusal."""
+        from apps.accounts.models import User
+
+        wanted = set(ids)
+        found = dict(User.objects.filter(pk__in=wanted).values_list("pk", "email"))
+        # An id that names nobody stands in as an address no account has, so
+        # the one rule below refuses it with the one message (IR-1386).
+        return [found.get(pk, f"unknown-{pk}@invalid") for pk in wanted]
+
     def _sync_authors(self, record, authors_data: list[str]):
         """Replace all Author rows for a record with the provided name list."""
         from .models import Author
@@ -826,7 +846,7 @@ class RecordWriteSerializer(serializers.ModelSerializer):
         )
 
     def create(self, validated_data):
-        if "owner_emails" in validated_data:
+        if "owner_emails" in validated_data or "owner_ids" in validated_data:
             raise serializers.ValidationError({"owner_emails": "Save the draft before editing its owners."})
         authors_data = validated_data.pop("authors", [])
         validated_data.pop("expected_details_revision", None)

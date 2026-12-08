@@ -511,14 +511,17 @@ class RecordViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def add_owner(self, request, pk=None):
         """
-        POST /records/<id>/add-owner/  {"email": "..."}
+        POST /records/<id>/add-owner/  {"email": "..."} or {"user": <id>}
 
         RDCO adds an existing, active, verified account as an owner of a paper
         in review (ADR-051 §10, IR-797). The Contact person does not change.
+        `user` is the account the name picker chose (IR-1386).
         """
         record = self._paper_under_lock()
         body = request.data if isinstance(request.data, dict) else {}
-        return Response(rdco_acts.add_owner(record, body.get("email"), actor=request.user))
+        return Response(rdco_acts.add_owner(
+            record, body.get("email"), actor=request.user, user=body.get("user"),
+        ))
 
     @action(detail=True, methods=["post"], url_path="contact-person", url_name="contact-person")
     @transaction.atomic
