@@ -41,6 +41,8 @@ import { useApiRead } from "@/hooks/useApiRead";
 import { errorDetail } from "@/lib/errorDetail";
 import { failureMessage } from "@/lib/readFailure";
 import { cn, downloadBlob } from "@/lib/utils";
+import { setupTourSteps, STAFF_TOUR_TARGETS } from "@/features/admin/staffTours";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 import NoticeSection from "./NoticeSection";
 
 const MAX_TEMPLATE_BYTES = 50 * 1024 * 1024;
@@ -67,6 +69,15 @@ export default function SetupPage() {
   const section: Section = searchParams.get("section") === "notice" ? "notice" : "requirements";
   const sectionsId = useId();
   const tabRefs = useRef<Record<Section, HTMLButtonElement | null>>({ requirements: null, notice: null });
+  // What Requirements & Templates has drawn: null while its first read is
+  // out, then whether a record type's requirements are on screen.
+  const [requirementsShown, setRequirementsShown] = useState<boolean | null>(null);
+
+  // RDCO's tour (IR-1394), once the record types are read, so it walks them.
+  const tour = usePageTour("setup", {
+    ready: section === "notice" || requirementsShown !== null,
+    steps: setupTourSteps({ requirements: section === "requirements" && requirementsShown === true }),
+  });
 
   const open = (next: Section) => {
     const params = new URLSearchParams(searchParams);
@@ -93,6 +104,7 @@ export default function SetupPage() {
         description="What each record type asks for, the forms people download, how each type is described, and the data notice. Changes show at once wherever they appear."
       />
       <div
+        id={STAFF_TOUR_TARGETS.setup.sections}
         role="tablist"
         aria-label="Setup sections"
         className="mb-8 inline-flex max-w-full flex-wrap gap-0.5 rounded-control bg-selected p-0.5"
@@ -121,13 +133,15 @@ export default function SetupPage() {
         ))}
       </div>
       <div role="tabpanel" id={`${sectionsId}-panel`} aria-labelledby={`${sectionsId}-${section}`}>
-        {section === "notice" ? <NoticeSection /> : <RequirementsSection />}
+        {section === "notice" ? <NoticeSection /> : <RequirementsSection onShown={setRequirementsShown} />}
       </div>
+      {tour}
     </div>
   );
 }
 
-function RequirementsSection() {
+/** `onShown`: null while the first read is out, then whether a type's requirements are drawn (the tour's). */
+function RequirementsSection({ onShown }: { onShown?: (shown: boolean | null) => void }) {
   const read = useApiRead((signal) => setupApi.recordTypes({ signal }).then((r) => r.data), []);
   const [types, setTypes] = useState<SetupRecordType[] | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -167,6 +181,10 @@ function RequirementsSection() {
   };
 
   const current = types?.find((rt) => rt.id === selected) ?? null;
+  // A list that arrived but is not yet drawn is still loading, as far as the tour goes.
+  const waiting = !types && (read.status === "loading" || (read.status === "ready" && isRecordTypeList(read.data)));
+  const shown = waiting ? null : Boolean(current);
+  useEffect(() => { onShown?.(shown); }, [shown, onShown]);
   const typeTabs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   const choose = (id: number) => {
@@ -222,7 +240,7 @@ function RequirementsSection() {
       ) : (
         <Handbook
           rail={
-            <div>
+            <div id={STAFF_TOUR_TARGETS.setup.types}>
               <RailCaption id={`${tabsId}-caption`}>Record types</RailCaption>
               <div
                 role="tablist"
@@ -517,7 +535,7 @@ function Requirements({ recordType, act }: { recordType: SetupRecordType; act: A
   };
 
   return (
-    <section aria-labelledby={titleId} className="pt-8">
+    <section id={STAFF_TOUR_TARGETS.setup.requirements} aria-labelledby={titleId} className="pt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id={titleId} className="font-display text-section font-semibold text-ink">Requirements &amp; Templates</h2>
         <AddRequirement recordType={recordType} act={act} />

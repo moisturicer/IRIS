@@ -8,7 +8,7 @@
  * own controls use. Targets are DOM ids the pages put on their controls.
  */
 import type { TourStep } from "@/components/tour/types";
-import { TAKE_AGAIN } from "@/features/onboarding/tourPages";
+import { endWithTakeAgain } from "@/features/onboarding/tourPages";
 
 export const REVIEWER_TOUR_TARGETS = {
   reviews: {
@@ -23,13 +23,6 @@ export const REVIEWER_TOUR_TARGETS = {
     reviews: "tour-console-reviews",
   },
 } as const;
-
-/** The last step built says where the tour is taken again. */
-function endWithTakeAgain(steps: TourStep[]): TourStep[] {
-  const last = steps[steps.length - 1];
-  if (last) steps[steps.length - 1] = { ...last, body: `${last.body} ${TAKE_AGAIN}` };
-  return steps;
-}
 
 export function myReviewsTourSteps({ office, coordinator, listed, filters }: {
   /** The reader's office, as the page shows it (ITSO); none for an Adviser. */
