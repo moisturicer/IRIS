@@ -28,7 +28,7 @@ import type { Notification } from "@/types/notifications";
 import { SELECTED_SEGMENT } from "@/components/ui/highlightRoles";
 import { GROUP_BAND, groupByDay, isUnread, ResolvedPill, UnreadDot, UnreadWord, when } from "./unread";
 import { notificationsTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
-import { useStudentTour } from "@/features/onboarding/useStudentTour";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 
 // Inset, so the ring is not clipped by the list's rounded, overflow-hidden frame.
 const FOCUS_RING_INSET = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus";
@@ -100,7 +100,7 @@ export default function NotificationsPage() {
 
   const unreadCount = notifications.filter(isUnread).length;
   // The student's first-visit tour (IR-1342), once the feed has been read.
-  const tour = useStudentTour("notifications", { ready: !loading, steps: notificationsTourSteps() });
+  const tour = usePageTour("notifications", { ready: !loading, steps: notificationsTourSteps() });
 
   const groups = useMemo(() => {
     const now = new Date();

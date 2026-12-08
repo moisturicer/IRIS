@@ -27,7 +27,7 @@ import { ASK_PHONE_MAX_PX } from "./components/answerLayout";
 import { useConversationHistory } from "./hooks/useConversationHistory";
 import { CONNECTION_WIDE, type TroubleKind } from "./runtime/trouble";
 import { askTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
-import { useStudentTour } from "@/features/onboarding/useStudentTour";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 
 const RUNTIME_ID = /^[0-9a-f-]{36}$/i;
 const SIDEBAR_KEY = "iris-ask-sidebar-width";
@@ -142,7 +142,7 @@ function RuntimeAskPage() {
   }, [paneShown, openSearch]);
 
   // The student's first-visit tour (IR-1342). It starts once the question box is drawn.
-  const tour = useStudentTour("ask", { ready: true, steps: askTourSteps() });
+  const tour = usePageTour("ask", { ready: true, steps: askTourSteps() });
 
   // A conversation names the tab with its own title (IR-1073); an empty page keeps "Ask IRIS".
   usePageTitle(titleOf(conversationId));

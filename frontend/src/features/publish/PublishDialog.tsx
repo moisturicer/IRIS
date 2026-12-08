@@ -86,7 +86,7 @@ import { IrisLoader } from "@/components/brand/IrisBrand";
 import { PublishDetailsPreview } from "./PublishDetailsPreview";
 import { PUBLISH_PARAM } from "./publishLink";
 import { publishTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
-import { useStudentTour } from "@/features/onboarding/useStudentTour";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 
 export { PUBLISH_PARAM } from "./publishLink";
 
@@ -470,7 +470,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   // so it is part of the aria-modal tree. It waits for the form, on whichever
   // step the dialog opened, and never moves the dialog between steps.
   const [tourHost, setTourHost] = useState<HTMLDivElement | null>(null);
-  const tour = useStudentTour("publish", {
+  const tour = usePageTour("publish", {
     ready: phase.kind === "form" && tourHost !== null,
     steps: publishTourSteps({ step }),
     container: tourHost,

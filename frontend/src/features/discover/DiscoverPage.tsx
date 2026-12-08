@@ -19,7 +19,7 @@ import { useFocusRefresh } from "@/hooks/useFocusRefresh";
 import { canAuthor } from "@/lib/access";
 import { useSidebarMode } from "@/lib/layout";
 import { discoverTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
-import { useStudentTour } from "@/features/onboarding/useStudentTour";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 import { ASK_PATH, askHandoffState } from "@/lib/askHandoff";
 import { useAuthStore } from "@/store/auth.store";
 import { cn } from "@/lib/utils";
@@ -613,7 +613,7 @@ export default function DiscoverPage() {
   /** Ask IRIS is offered for a question once its results are in, not while they load or if they failed. */
   const suggestAsk = !loading && !failed && looksLikeQuestion(activeQuery);
   // The student's first-visit tour (IR-1342), once the first read has settled.
-  const tour = useStudentTour("discover", { ready: !loading, steps: discoverTourSteps({ canPublish, phone: sidebarMode === "drawer" }) });
+  const tour = usePageTour("discover", { ready: !loading, steps: discoverTourSteps({ canPublish, phone: sidebarMode === "drawer" }) });
 
   /* Papers / People, Sort, Filters, the column toggle and Publish are ONE row
      under search (IR-1190): it never wraps and never scrolls sideways. On a

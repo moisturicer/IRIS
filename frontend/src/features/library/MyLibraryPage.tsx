@@ -27,7 +27,7 @@ import { useLibrary, useReadingHistory } from "./useLibrary";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { PUBLISH_PARAM, usePublishHref } from "@/features/publish/publishLink";
 import { libraryTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
-import { useStudentTour } from "@/features/onboarding/useStudentTour";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 
 type Tab = "overview" | "research" | "saved" | "calls" | "downloads";
 type SavedViewKind = Exclude<LibraryView, { kind: "research" }>;
@@ -169,7 +169,7 @@ export default function MyLibraryPage() {
   };
 
   // The student's first-visit tour (IR-1342), once their research has been read.
-  const tour = useStudentTour("library", {
+  const tour = usePageTour("library", {
     ready: !loading,
     steps: libraryTourSteps({
       tabs: tabs.map((t) => ({ label: t.label, text: TAB_TOUR_TEXT[t.value] })),

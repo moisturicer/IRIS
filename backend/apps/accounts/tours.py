@@ -1,5 +1,5 @@
 """
-The student guided tours an account has been shown (IR-1342).
+The guided tours an account has been shown (IR-1342; other roles, IR-1385).
 
 A newly registered Student is walked through each main page the first time it
 opens it, and through the Publish dialog the first time it opens. Which tours
@@ -13,8 +13,8 @@ tourKeys.json`; `test_tours.py` fails if the two differ.
 **Adding a tour later.** Append its key here and to the JSON file. Migration
 `0025_tours_seen` marked every account that existed when it ran as having seen
 the keys *as they were then*, frozen inside that migration. So a key added
-afterwards is offered to every Student who has not seen it, including students
-who registered before it existed. If a new tour must reach new accounts only,
+afterwards is offered to every account it is for that has not seen it, including
+accounts registered before it existed. If a new tour must reach new accounts only,
 its change ships with its own data migration marking existing accounts, as
 `0025` did. That is decided per tour, in the change that adds it.
 """
@@ -30,6 +30,16 @@ TOUR_KEYS: tuple[str, ...] = (
     "guidelines",
     "notifications",
     "publish",
+    # The other roles' tours (IR-1385, keys added by IR-1392). Existing
+    # accounts are offered them on their next visit: no data migration, as
+    # decided on IR-1385 (2026-12-08).
+    "reviews",
+    "review",
+    "office_console",
+    "setup",
+    "admin_users",
+    "retention",
+    "audit",
 )
 
 

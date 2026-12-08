@@ -34,7 +34,7 @@ import {
 import { SearchGlyph } from "@/components/brand/IrisBrand";
 import { SELECTED } from "@/components/ui/highlightRoles";
 import { callsTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
-import { useStudentTour } from "@/features/onboarding/useStudentTour";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 
 /** A filter chip, as My Reviews draws them: soft maroon when on. */
 function chipClass(on: boolean) {
@@ -274,7 +274,7 @@ export function CallsAndConferencesPage() {
 
   const ready = !loading && !loadFailed;
   // The student's first-visit tour (IR-1342), once the board has been read.
-  const tour = useStudentTour("calls", { ready: !loading, steps: callsTourSteps() });
+  const tour = usePageTour("calls", { ready: !loading, steps: callsTourSteps() });
 
   // An empty board has nothing to search, filter or count (audit US-13):
   // its empty state says so instead.
