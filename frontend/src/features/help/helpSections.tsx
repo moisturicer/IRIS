@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 
 import { guidelinesHref } from "@/features/guidelines/sectionId";
 import { GuidedToursHelp } from "@/features/onboarding/GuidedToursHelp";
+import { toursFor } from "@/features/onboarding/tourPages";
 
 import { canAccess, hasReviewWork } from "@/lib/access";
-import { ROLES, type RoleName } from "@/lib/constants";
+import type { RoleName } from "@/lib/constants";
 import type { ReviewAccess } from "@/types/auth";
 
 /** Who is reading Help: enough to know which screens they can open. */
@@ -40,10 +41,11 @@ const reviews = (r: HelpReader) => canAccess(r.role, "reviewQueue") && hasReview
  */
 export const HELP_SECTIONS: HelpSection[] = [
   {
-    // The student tours are taken again only from here (IR-1342, AC 5).
+    // Tours are taken again only from here (IR-1342, AC 5), each reader's own
+    // (IR-1392); a role with no tour built yet has no section.
     id: "guided-tours",
     title: "Guided tours",
-    shownTo: (r) => r.role === ROLES.STUDENT,
+    shownTo: (r) => toursFor(r.role).length > 0,
     body: <GuidedToursHelp />,
   },
   {

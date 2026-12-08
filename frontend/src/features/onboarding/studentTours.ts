@@ -12,10 +12,7 @@
  * hide a step. Each page renders once per route, so the ids are fixed strings.
  */
 import type { TourStep } from "@/components/tour/types";
-import { pathFor } from "@/lib/access";
 
-import { TOUR_PARAM, type TourKey } from "./tourKeys";
-import { PUBLISH_PARAM } from "@/features/publish/publishLink";
 
 export const SIDEBAR_ID = "app-sidebar";
 /** The phone bar's Open menu, which stands in for the sidebar below `md` (AppShell). */
@@ -60,32 +57,6 @@ export const TOUR_TARGETS = {
     footer: "tour-publish-footer",
   },
 } as const;
-
-/** Each tour's accessible name, which is also the card's dialog name. */
-export const TOUR_LABELS: Record<TourKey, string> = {
-  discover: "Discover tour",
-  library: "My Library tour",
-  ask: "Ask IRIS tour",
-  calls: "Calls & Conferences tour",
-  guidelines: "Guidelines tour",
-  notifications: "Notifications tour",
-  publish: "Publish tour",
-};
-
-/**
- * Settings › Help's list (AC 5): each tour by its page's name and where taking
- * it again goes. Publish opens over Discover, as its button there does; the
- * dialog creates nothing until a file is chosen.
- */
-export const TOUR_PAGES: { key: TourKey; page: string; href: string }[] = [
-  { key: "discover", page: "Discover", href: `/?${TOUR_PARAM}=discover` },
-  { key: "publish", page: "Publish", href: `/?${PUBLISH_PARAM}=new&${TOUR_PARAM}=publish` },
-  { key: "library", page: "My Library", href: `/records/mine?${TOUR_PARAM}=library` },
-  { key: "ask", page: "Ask IRIS", href: `/ai?${TOUR_PARAM}=ask` },
-  { key: "calls", page: "Calls & Conferences", href: `/opportunities?${TOUR_PARAM}=calls` },
-  { key: "guidelines", page: "Guidelines", href: `${pathFor("guidelines")}?${TOUR_PARAM}=guidelines` },
-  { key: "notifications", page: "Notifications", href: `/notifications?${TOUR_PARAM}=notifications` },
-];
 
 const AGAIN = "Settings › Help lists every tour, to take one again whenever you like.";
 

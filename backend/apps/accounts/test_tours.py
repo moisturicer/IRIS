@@ -35,6 +35,32 @@ def test_the_frontend_reads_the_same_keys():
     assert json.loads(FRONTEND_KEYS.read_text(encoding="utf-8")) == list(TOUR_KEYS)
 
 
+# The tours for the other roles (IR-1385, keys added in IR-1392), each with a
+# role it is for. Existing accounts are offered them: no data migration.
+OTHER_ROLES_KEYS = [
+    ("reviews", RoleName.ADVISER),
+    ("review", RoleName.ITSO),
+    ("office_console", RoleName.KTTO),
+    ("setup", RoleName.RDCO),
+    ("admin_users", RoleName.SYSTEM_ADMIN),
+    ("retention", RoleName.SYSTEM_ADMIN),
+    ("audit", RoleName.SYSTEM_ADMIN),
+]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("key", "role"), OTHER_ROLES_KEYS)
+def test_another_roles_tour_is_marked_for_that_role(key, role):
+    from rest_framework.test import APIClient
+
+    user = make_user(f"{key}.reader@cit.edu", role)
+    client = APIClient()
+    client.force_authenticate(user)
+    response = client.post(tour_url(key))
+    assert response.status_code == 200
+    assert response.json() == {"tours_seen": [key]}
+
+
 class MarkSeenTests(APITestCase):
     def setUp(self):
         self.student = make_user("new.student@cit.edu", RoleName.STUDENT)
@@ -61,8 +87,9 @@ class MarkSeenTests(APITestCase):
         self.assertEqual(response.json(), {"tours_seen": ["discover", "publish"]})
 
     def test_an_unknown_key_is_refused(self):
+        # Not "review": IR-1392 made that a real key (the Review workspace tour).
         self.client.force_authenticate(self.student)
-        response = self.client.post(tour_url("review"))
+        response = self.client.post(tour_url("no-such-tour"))
         self.assertEqual(response.status_code, 400)
         self.student.refresh_from_db()
         self.assertEqual(self.student.tours_seen, [])

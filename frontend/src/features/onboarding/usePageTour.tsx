@@ -6,12 +6,11 @@ import { GuidedTour } from "@/components/tour/GuidedTour";
 import { reachable } from "@/components/tour/reachable";
 import type { TourStep } from "@/components/tour/types";
 import { PUBLISH_PARAM } from "@/features/publish/publishLink";
-import { ROLES } from "@/lib/constants";
 import { useAuthStore } from "@/store/auth.store";
 import { useUIStore } from "@/store/ui.store";
 
-import { TOUR_LABELS } from "./studentTours";
 import { TOUR_PARAM, type TourKey } from "./tourKeys";
+import { isTourFor, tourOf } from "./tourPages";
 import {
   GUIDED_TOURS_HREF,
   saveToursOff,
@@ -37,11 +36,12 @@ interface Options {
 }
 
 /**
- * A student's guided tour of one page (IR-1342). Returns the tour, or `null`.
+ * A guided tour of one page (IR-1342). Returns the tour, or `null`.
  *
- * It starts by itself the first time a Student opens the page, once the page
- * is `ready` and one of its steps is on screen, and never for any other role
- * or an account still waiting for one (AC 4). Settings › Help starts it again
+ * It starts by itself the first time someone the tour is for opens the page,
+ * once the page is `ready` and one of its steps is on screen. Who it is for is
+ * the tour table's row (`tourPages.ts`, IR-1392): Students for the student
+ * tours; never anyone else, nor an account still waiting for a role (AC 4). Settings › Help starts it again
  * with `?tour=<key>`, seen or not (AC 5); the parameter is then removed, so
  * Back does not replay it.
  *
@@ -75,7 +75,8 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
   const start = useTourSession((s) => s.start);
   const stop = useTourSession((s) => s.stop);
 
-  const isStudent = user?.role_name === ROLES.STUDENT;
+  // Only the roles the tour table names (IR-1392).
+  const isFor = isTourFor(key, user?.role_name);
   // A payload without the field is not "seen nothing": start no tour on it.
   const seen = markedHere || !user?.tours_seen || user.tours_seen.includes(key);
   const off = user?.tours_off === true;
@@ -110,7 +111,7 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
     }, { replace: true });
   }, [asked, setParams]);
 
-  const wanted = isStudent && ready && !publishOpen && !interrupted && active === null && (forced || (!seen && !off));
+  const wanted = isFor && ready && !publishOpen && !interrupted && active === null && (forced || (!seen && !off));
 
   useEffect(() => {
     if (!wanted) return;
@@ -226,7 +227,7 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
   return (
     <GuidedTour
       steps={steps}
-      label={TOUR_LABELS[key]}
+      label={tourOf(key)?.label ?? ""}
       opener={opener.current}
       onClose={end}
       onLost={lost}

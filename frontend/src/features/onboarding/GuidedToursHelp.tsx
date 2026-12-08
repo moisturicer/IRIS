@@ -6,12 +6,12 @@ import { FOCUS_RING } from "@/components/ui/interaction";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth.store";
 
-import { TOUR_PAGES } from "./studentTours";
+import { toursFor } from "./tourPages";
 import { saveToursOff, TOURS_OFF_LABEL, type TourReturnState } from "./toursOff";
 
 /**
- * Settings › Help's "Guided tours" (IR-1342, AC 5): the one place a student
- * takes a tour again. Each link opens its page with `?tour=<key>`, which
+ * Settings › Help's "Guided tours" (IR-1342, AC 5): the one place a tour is
+ * taken again. It lists the reader's own tours only (IR-1392). Each link opens its page with `?tour=<key>`, which
  * starts the tour whether or not it was seen. Pages have no tour button.
  *
  * Its first row is "Don't show tours again" (IR-1349), the same account
@@ -22,6 +22,7 @@ import { saveToursOff, TOURS_OFF_LABEL, type TourReturnState } from "./toursOff"
  */
 export function GuidedToursHelp() {
   const off = useAuthStore((s) => s.user?.tours_off === true);
+  const role = useAuthStore((s) => s.user?.role_name);
   const [saving, setSaving] = useState(false);
   const [said, setSaid] = useState("");
   const helpId = useId();
@@ -64,7 +65,7 @@ export function GuidedToursHelp() {
         <div role="status" className="ml-[1.625rem] min-h-5 text-small text-ink-quiet">{said}</div>
       </div>
       <ul>
-        {TOUR_PAGES.map(({ key, page, href }) => (
+        {toursFor(role).map(({ key, page, href }) => (
           <li key={key}>
             <strong className="font-semibold text-ink">{page}</strong>{" "}
             <Link to={href} ref={key === returned ? returnedLink : undefined} className="font-medium text-accent underline underline-offset-2">
