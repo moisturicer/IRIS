@@ -1335,3 +1335,23 @@ def notify_call_lapsed(call):
     )
 
 
+
+
+def notify_publication_entry_declined(entry, *, declined_by):
+    """
+    RDCO declined an "Also published in" entry, or a change to one (IR-1387):
+    each owner hears it in-app, with RDCO's reason.
+    """
+    try:
+        record = entry.record
+        notif_type = NotificationType.objects.get_or_create(name="Publication Entry Declined")[0]
+        for owner in record.owners.select_related("user"):
+            Notification.objects.create(
+                sender=declined_by, recipient=owner.user, record=record, notif_type=notif_type,
+                message=(
+                    f'RDCO declined "{entry.venue}" under Also published in on "{record.title}": '
+                    f"{entry.decline_reason}"
+                ),
+            )
+    except Exception:
+        _log_failure("notify_publication_entry_declined", record=entry.record)

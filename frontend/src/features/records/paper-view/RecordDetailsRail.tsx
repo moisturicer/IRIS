@@ -1,6 +1,7 @@
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { cn } from "@/lib/utils";
 import type { RecordDetail } from "@/types/records";
+import { AlsoPublishedIn } from "./AlsoPublishedIn";
 import { ContactPersonCard } from "./ContactPersonCard";
 import { EmbargoCard } from "./EmbargoCard";
 import { PaperGovernance } from "./PaperGovernance";
@@ -85,6 +86,7 @@ export function RecordDetailsRail({
           full={participant}
           showStatus={!participant}
         />
+        <AlsoPublishedIn record={record} />
         <ContactPersonCard record={record} onChanged={onChanged} />
         <EmbargoCard record={record} onChanged={onChanged} />
         <UnlistedCard record={record} onChanged={onChanged} />

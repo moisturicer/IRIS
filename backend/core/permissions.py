@@ -648,6 +648,12 @@ def record_capabilities(record, user, *, workflow, my_seats, routing, office_rev
         # paper in every state. Offered with one owner too, so Paper View can
         # show who it is; the screen hides the choice when there is none (IR-803).
         offered.append("change_contact_person")
+        # "Also published in" (IR-1387, ADR-076): any owner, at any time, on
+        # every paper but a Proposal. RDCO checks each entry before it is public.
+        from apps.records.external_publications import may_have_entries
+
+        if may_have_entries(record):
+            offered.append("add_publication_entry")
 
     # `embargo-set/` and `embargo-release/` (ADR-052 §5, §6), once submitted. A
     # draft has nothing to change: every paper starts embargoed (IR-882).
@@ -675,6 +681,12 @@ def record_capabilities(record, user, *, workflow, my_seats, routing, office_rev
     # `publish_unlisted` is Record detail's block, `unlisted.offer_payload`.
     if publish_unlisted is not None:
         offered.append("publish_unlisted")
+    # RDCO edits, removes, approves or declines any "Also published in" entry (IR-1387).
+    if rdco_acts.is_rdco(user):
+        from apps.records.external_publications import may_have_entries
+
+        if may_have_entries(record):
+            offered.append("manage_publication_entries")
 
     # `review-comments/`, once it is submitted (ADR-032 §7, IR-419; IR-1226):
     # Conversation and replies to an owner or a seat holder whose seat is open

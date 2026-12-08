@@ -91,6 +91,7 @@ export const DownloadRequestsPage = screen(() => import("@/features/admin/Downlo
 export const CallRequestsPage = screen(() => import("@/features/opportunities/CallRequestsPage"), pathFor("callRequests"));
 export const SetupPage = screen(() => import("@/features/setup/SetupPage"), pathFor("setup"));
 export const DeleteRequestsPage = screen(() => import("@/features/admin/DeleteRequestsPage"), pathFor("deleteRequests"));
+export const PublicationEntriesPage = screen(() => import("@/features/admin/PublicationEntriesPage"), pathFor("publicationEntries"));
 export const ReportedCommentsPage = screen(() => import("@/features/admin/ReportedCommentsPage"), pathFor("reportedComments"));
 export const AuditLogPage = screen(() => import("@/features/audit/AuditLogPage"), pathFor("audit"));
 export const AccountDeletionRequestsPage = screen(

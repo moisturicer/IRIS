@@ -1282,6 +1282,29 @@ class RecordViewSet(viewsets.ModelViewSet):
         reset_manuscript(record, retry=True)
         return Response(suggestions_payload(record), status=202)
 
+    @action(detail=True, methods=["get", "post"], url_path="external-publications",
+            url_name="external-publications")
+    def external_publications(self, request, pk=None):
+        """
+        GET  /records/<id>/external-publications/ -- "Also published in" (IR-1387):
+             every entry to the owners and RDCO, the approved ones to anyone else.
+        POST /records/<id>/external-publications/ -- an owner adds one, waiting for RDCO.
+
+        A paper the caller can't see is a 404; adding to one they don't own, a 403.
+        """
+        from . import external_publications as entries
+
+        record = self.get_object()
+        if request.method == "GET":
+            return Response(entries.entries_for(record, request.user))
+        try:
+            entry = entries.add(record, request.user, request.data)
+        except entries.NotYours as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+        except entries.EntryError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(entries.entry_payload(entry, full=True), status=status.HTTP_201_CREATED)
+
     @action(detail=True, methods=["get", "post"], url_path="document-requests")
     def document_requests(self, request, pk=None):
         """
@@ -2459,3 +2482,87 @@ class ResearchPerformanceView(APIView):
             return Response(research_performance(request.query_params))
         except PerformanceError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+def _publication_entry(request, pk):
+    """The entry, if its paper is one the caller can see; else None, answered as 404."""
+    from .models import ExternalPublication
+
+    entry = ExternalPublication.objects.select_related("record").filter(pk=pk).first()
+    if entry is None or not Record.objects.visible_to(request.user).filter(pk=entry.record_id).exists():
+        return None
+    return entry
+
+
+def _entry_refusal(exc):
+    from . import external_publications as entries
+
+    code = status.HTTP_403_FORBIDDEN if isinstance(exc, entries.NotYours) else status.HTTP_400_BAD_REQUEST
+    return Response({"detail": str(exc)}, status=code)
+
+
+class PublicationEntryQueueView(APIView):
+    """GET /records/publication-entries/ -- RDCO's list of entries waiting for it (IR-1387)."""
+    permission_classes = [IsAuthenticated, IsRDCO]
+
+    def get(self, request):
+        from .external_publications import waiting_queue
+
+        return Response(waiting_queue())
+
+
+class PublicationEntryView(APIView):
+    """
+    PATCH  /records/publication-entries/<id>/ -- an owner's change goes back to RDCO; RDCO's stands.
+    DELETE /records/publication-entries/<id>/ -- an owner or RDCO removes it at once.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        from . import external_publications as entries
+
+        entry = _publication_entry(request, pk)
+        if entry is None:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            entry = entries.edit(entry, request.user, request.data)
+        except (entries.NotYours, entries.EntryError) as exc:
+            return _entry_refusal(exc)
+        return Response(entries.entry_payload(entry, full=True))
+
+    def delete(self, request, pk):
+        from . import external_publications as entries
+
+        entry = _publication_entry(request, pk)
+        if entry is None:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            entries.remove(entry, request.user)
+        except entries.NotYours as exc:
+            return _entry_refusal(exc)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PublicationEntryDecisionView(APIView):
+    """
+    POST /records/publication-entries/<id>/approve/  -- RDCO makes it (or its change) public.
+    POST /records/publication-entries/<id>/decline/  {"reason"} -- RDCO declines; the owners are told.
+    """
+    permission_classes = [IsAuthenticated, IsRDCO]
+    decision = "approve"
+
+    def post(self, request, pk):
+        from . import external_publications as entries
+
+        entry = _publication_entry(request, pk)
+        if entry is None:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        body = request.data if isinstance(request.data, dict) else {}
+        try:
+            if self.decision == "approve":
+                entry = entries.approve(entry, request.user)
+            else:
+                entry = entries.decline(entry, request.user, body.get("reason"))
+        except entries.EntryError as exc:
+            return _entry_refusal(exc)
+        return Response(entries.entry_payload(entry, full=True))

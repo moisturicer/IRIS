@@ -496,6 +496,16 @@ export const DIALOGS: DialogCase[] = [
     dialog: anyDialog,
   },
   {
+    // IR-1387: an owner adds where else the paper was published.
+    id: "add where a paper was also published", screen: "paper-view",
+    sources: ["features/records/paper-view/AlsoPublishedIn.tsx"],
+    override: (api) => {
+      api.on("GET", `/records/${PAPER.id}/`, { ...PAPER_DETAIL, capabilities: ["cite", "add_publication_entry"] });
+    },
+    open: press("Add where it was published"),
+    dialog: anyDialog,
+  },
+  {
     // RDCO publishes an Unlisted paper once its embargo is released (IR-878).
     id: "publish an unlisted paper", screen: "paper-view", sources: ["features/records/paper-view/UnlistedCard.tsx"],
     override: (api) => {

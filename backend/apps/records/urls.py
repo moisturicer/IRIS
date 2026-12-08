@@ -1,6 +1,9 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import RecordViewSet, DownloadRequestViewSet, DeleteRequestViewSet, ResearchPerformanceView
+from .views import (
+    DeleteRequestViewSet, DownloadRequestViewSet, PublicationEntryDecisionView, PublicationEntryQueueView,
+    PublicationEntryView, RecordViewSet, ResearchPerformanceView,
+)
 from . import views_reference
 
 router = DefaultRouter()
@@ -9,6 +12,13 @@ router.register(r"", RecordViewSet, basename="record")
 urlpatterns = [
     # Before the router, whose detail route would read "performance" as an id.
     path("performance/", ResearchPerformanceView.as_view(), name="research-performance"),
+    # "Also published in" entries and RDCO's check of them (IR-1387).
+    path("publication-entries/", PublicationEntryQueueView.as_view(), name="publication-entries"),
+    path("publication-entries/<int:pk>/", PublicationEntryView.as_view(), name="publication-entry"),
+    path("publication-entries/<int:pk>/approve/",
+         PublicationEntryDecisionView.as_view(decision="approve"), name="publication-entry-approve"),
+    path("publication-entries/<int:pk>/decline/",
+         PublicationEntryDecisionView.as_view(decision="decline"), name="publication-entry-decline"),
     path("", include(router.urls)),
     path("download-requests/", include([
         path("", DownloadRequestViewSet.as_view({"get": "list", "post": "create"}), name="download-requests"),

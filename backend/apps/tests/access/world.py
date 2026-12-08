@@ -338,6 +338,12 @@ def build_world() -> World:
     o["download_request"] = DownloadRequest.objects.create(
         record=published, requested_by=other, note="For my thesis.",
     )
+    # An "Also published in" entry waiting for RDCO (IR-1387).
+    from apps.records.models import ExternalPublication
+    o["publication_entry"] = ExternalPublication.objects.create(
+        record=published, added_by=owner, kind="journal", venue="Matrix Journal", year=2026,
+        doi="10.1000/matrix",
+    )
     o["download_grant"] = DownloadRequest.objects.create(
         record=published, requested_by=other, status=RequestStatus.APPROVED, note="For my thesis.",
         grant_expires_at=timezone.now() + timedelta(days=30),

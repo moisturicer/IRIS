@@ -70,6 +70,8 @@ RELATIONS: dict[str, Rule] = {
     "records.Record.deleted_by":      Rule(KEEP, "Who deleted a paper"),
     "records.UnlistedPublication.published_by": Rule(KEEP, "Who published a paper from Unlisted"),
     "records.RecordVersion.created_by": Rule(KEEP, "Who submitted a version"),
+    "records.ExternalPublication.added_by":   Rule(KEEP, "Where a paper was also published belongs to the paper (IR-1387)"),
+    "records.ExternalPublication.decided_by": Rule(KEEP, "Who checked someone else's entry"),
     "records.RecordOwner.user":       Rule(KEEP, "Ownership history; sole-owner drafts are deleted and the Contact person passes on"),
     "records.DownloadRequest.requested_by": Rule(DELETE, "A pending download request is withdrawn", PENDING),
     "records.DownloadRequest.reviewed_by":  Rule(KEEP, "Who decided someone else's request"),

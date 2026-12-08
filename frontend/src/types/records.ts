@@ -354,6 +354,10 @@ export type Capability =
   | "withdraw_paper"
   /** Any owner names another owner the Contact person (ADR-051 decision 27, IR-803). */
   | "change_contact_person"
+  /** Any owner adds an "Also published in" entry, on every paper but a Proposal (IR-1387). */
+  | "add_publication_entry"
+  /** RDCO edits, removes, approves or declines any of them (IR-1387). */
+  | "manage_publication_entries"
   | "set_visibility"
   | "tag_ip"
   | "attach_file"
