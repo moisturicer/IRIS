@@ -19,7 +19,7 @@ import { act, renderScreen, screen, userEvent, waitFor } from "@/test/render";
 import { discoverTourSteps, MENU_BUTTON_ID, SIDEBAR_ID } from "./studentTours";
 import { TOUR_KEYS, TOUR_KEYS_JSON, type TourKey } from "./tourKeys";
 import { useTourSession } from "./tourSession";
-import { useStudentTour } from "./useStudentTour";
+import { usePageTour } from "./usePageTour";
 
 vi.mock("@/api/accounts", () => ({
   accountsApi: { markTourSeen: vi.fn(), setToursOff: vi.fn() },
@@ -49,7 +49,7 @@ function OpenPublish() {
 }
 
 function StandIn({ ready = true, drawn = true, tourKey = "discover" as TourKey }) {
-  const tour = useStudentTour(tourKey, { ready, steps: STEPS });
+  const tour = usePageTour(tourKey, { ready, steps: STEPS });
   return (
     <>
       <main id="main-content" tabIndex={-1}>

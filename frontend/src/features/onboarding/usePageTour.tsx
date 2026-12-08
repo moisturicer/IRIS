@@ -67,7 +67,7 @@ interface Options {
  * tour that started by itself never moves the student. Coming back, the
  * "Don't show tours again" toast has no Open Settings: they are already there.
  */
-export function useStudentTour(key: TourKey, { ready, steps, container }: Options): ReactNode {
+export function usePageTour(key: TourKey, { ready, steps, container }: Options): ReactNode {
   const user = useAuthStore((s) => s.user);
   const [params, setParams] = useSearchParams();
   const active = useTourSession((s) => s.active);

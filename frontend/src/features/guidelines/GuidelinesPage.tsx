@@ -38,7 +38,7 @@ import { isGuidelines, isSharedList } from "./requirementGuide";
 import { sectionId } from "./sectionId";
 import { TemplateDownload } from "./TemplateDownload";
 import { guidelinesTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
-import { useStudentTour } from "@/features/onboarding/useStudentTour";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 
 /** The record type whose section lists Advisers' Templates (`RecordTypeName.PROPOSAL`). */
 const PROPOSAL = "Proposal";
@@ -48,7 +48,7 @@ export default function GuidelinesPage() {
   const read = useApiRead((signal) => guidelinesApi.list({ signal }).then((r) => r.data), []);
   const types = read.status === "ready" && isGuidelines(read.data) ? read.data : null;
   // The student's first-visit tour (IR-1342), once the types have been read.
-  const tour = useStudentTour("guidelines", { ready: read.status !== "loading", steps: guidelinesTourSteps() });
+  const tour = usePageTour("guidelines", { ready: read.status !== "loading", steps: guidelinesTourSteps() });
 
   return (
     <div>
