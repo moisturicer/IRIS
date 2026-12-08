@@ -27,6 +27,7 @@ import type { AdviserOption } from "@/types/auth";
 import type { Classification, PSCEDClassification } from "@/types/records";
 
 import { AdviserCombobox } from "./AdviserCombobox";
+import { OwnerPicker } from "./OwnerPicker";
 import { HINTS, type MetadataValues } from "./metadataSchema";
 import { personName } from "./personName";
 
@@ -37,7 +38,7 @@ export const METADATA_FIELD_IDS: Record<keyof MetadataValues, string> = {
   adviser: "metadata-adviser",
   authors: "metadata-author-input",
   keywords: "metadata-keywords",
-  owner_emails: "metadata-owner-emails",
+  owners: "metadata-owners",
   year: "metadata-year",
   origin: "metadata-origin",
   publication_year: "metadata-publication-year",
@@ -50,7 +51,7 @@ export const METADATA_FIELD_IDS: Record<keyof MetadataValues, string> = {
 
 /** The order fields appear in, which is the order focus should try them. */
 export const METADATA_FIELD_ORDER: Array<keyof MetadataValues> = [
-  "title", "abstract", "adviser", "authors", "keywords", "owner_emails", "year", "origin", "publication_year", "classification", "psced",
+  "title", "abstract", "adviser", "authors", "keywords", "owners", "year", "origin", "publication_year", "classification", "psced",
 ];
 
 /** Fields that live inside More details, which must be open to be focused. */
@@ -65,7 +66,8 @@ export const FORM_FIELD: Record<string, keyof MetadataValues> = {
   adviser: "adviser",
   authors: "authors",
   keywords: "keywords",
-  owner_emails: "owner_emails",
+  owner_emails: "owners",
+  owner_ids: "owners",
   year_accomplished: "year",
   origin: "origin",
   publication_year: "publication_year",
@@ -190,11 +192,25 @@ export function MetadataForm({
         {fieldNotes?.keywords}
       </Field>
       {!submitted && (
-        <Field label="Owner emails" htmlFor={ids.owner_emails} error={errors.owner_emails?.message} errorId={errorId("owner_emails")}>
-          <input id={ids.owner_emails} {...register("owner_emails")}
-            aria-invalid={Boolean(errors.owner_emails)} aria-describedby={describedBy("owner_emails", "owner-emails-hint")}
-            className={fieldClasses(Boolean(errors.owner_emails))} />
-          <p id="owner-emails-hint" className="text-small text-ink-quiet">Existing account emails, separated by commas. Include yourself and exclude the Adviser.</p>
+        <Field label="Owners" htmlFor={ids.owners} error={errors.owners?.message} errorId={errorId("owners")}>
+          <Controller
+            name="owners"
+            control={control}
+            render={({ field }) => (
+              <OwnerPicker
+                id={ids.owners}
+                label="Add an owner"
+                mode="many"
+                value={field.value ?? []}
+                onChange={field.onChange}
+                adviserId={watch("adviser") ?? null}
+                lockedId={selfId}
+                invalid={Boolean(errors.owners)}
+                describedBy={describedBy("owners", "owners-hint")}
+              />
+            )}
+          />
+          <p id="owners-hint" className="text-small text-ink-quiet">Your group members, by name. You stay an owner; the Adviser can't be one.</p>
         </Field>
       )}
 

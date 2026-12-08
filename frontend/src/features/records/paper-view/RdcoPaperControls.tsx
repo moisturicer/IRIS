@@ -17,7 +17,6 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { accountsApi } from "@/api/accounts";
 import { recordsApi } from "@/api/records";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { LABEL, fieldClasses } from "@/components/ui/fieldClasses";
 import { capabilitiesFor } from "@/features/records/capabilities";
@@ -26,6 +25,8 @@ import { RemovalWarning } from "@/features/review/RemovalWarning";
 import { errorDetail, fieldError } from "@/lib/errorDetail";
 import type { AdviserOption } from "@/types/auth";
 import type { RecordDetail } from "@/types/records";
+
+import { OwnerPicker, type OwnerTag } from "@/features/records/metadata/OwnerPicker";
 
 import { RailHeading } from "./headings";
 
@@ -129,7 +130,7 @@ export function RdcoPaperControls({ record, onChanged, onWithdrawn }: RdcoPaperC
       )}
       {shown === "owner" && (
         <AddOwnerDialog
-          recordId={record.id}
+          record={record}
           onCancel={close}
           onDone={() => done("Owner added. The owners have been told.")}
           onRefused={refused}
@@ -341,25 +342,28 @@ function ReplaceAdviserDialog({ record, onCancel, onDone, onRefused }: ReplaceAd
 // --- add an owner --------------------------------------------------------------------
 
 interface AddOwnerDialogProps {
-  recordId: number;
+  record: Paper;
   onCancel: () => void;
   onDone: () => void;
   onRefused: (message: string) => void;
 }
 
-function AddOwnerDialog({ recordId, onCancel, onDone, onRefused }: AddOwnerDialogProps) {
-  const [email, setEmail] = useState("");
+function AddOwnerDialog({ record, onCancel, onDone, onRefused }: AddOwnerDialogProps) {
+  // Found by name, as Publish finds them (IR-1386); the owners already on the
+  // paper show greyed out, and the Adviser is never offered.
+  const [chosen, setChosen] = useState<OwnerTag | null>(null);
   const { busy, setBusy, error, setError } = useAct();
+  const current: OwnerTag[] = record.owners.map((o) => ({ id: o.user, name: o.full_name }));
 
   const submit = async () => {
-    if (!email.trim()) {
-      setError("Enter the new owner's email address.");
+    if (!chosen) {
+      setError("Find the new owner by name.");
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      await recordsApi.addOwner(recordId, email.trim());
+      await recordsApi.addOwner(record.id, { user: chosen.id });
       onDone();
     } catch (err) {
       const message = refusalOf(err, "email", "The owner couldn't be added. Try again.");
@@ -380,14 +384,24 @@ function AddOwnerDialog({ recordId, onCancel, onDone, onRefused }: AddOwnerDialo
         <li>The new owner, that they were added.</li>
         <li>The paper&apos;s current owners, who was added.</li>
       </WhoIsTold>
-      <Input
-        type="email"
-        label="Email address"
-        autoComplete="off"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        aria-invalid={Boolean(error) || undefined}
-      />
+      {chosen ? (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-ink">
+          <span>Adding <strong>{chosen.name}</strong>{chosen.detail ? `, ${chosen.detail}` : ""}.</span>
+          <button type="button" onClick={() => setChosen(null)} className="font-semibold text-accent underline underline-offset-2">
+            Choose someone else
+          </button>
+        </p>
+      ) : (
+        <OwnerPicker
+          id="rdco-add-owner"
+          label="Find the new owner"
+          mode="one"
+          value={current}
+          onPick={setChosen}
+          adviserId={record.adviser ?? null}
+          invalid={Boolean(error)}
+        />
+      )}
     </ActDialog>
   );
 }

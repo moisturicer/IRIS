@@ -186,9 +186,10 @@ def replace_adviser(record: Record, adviser_id, *, actor, reason="") -> dict:
 
 # --- add an owner ---------------------------------------------------------------------
 
-def add_owner(record: Record, email, *, actor) -> dict:
+def add_owner(record: Record, email=None, *, actor, user=None) -> dict:
     """
-    Add an existing, active, verified account as an owner of a paper in review.
+    Add an existing, active, verified account as an owner of a paper in review,
+    named by `email` or, from the name picker, by account id `user` (IR-1386).
 
     The Contact person does not change: the new owner is never primary. An
     account that does not qualify is one refusal, so it says nothing about
@@ -199,13 +200,19 @@ def add_owner(record: Record, email, *, actor) -> dict:
     from apps.notifications.services import notify_owner_added
 
     _require_in_review(record)
-    if not isinstance(email, str) or not email.strip():
+    if user not in (None, ""):
+        try:
+            owner = User.objects.filter(pk=int(user), is_active=True, is_verified=True).first()
+        except (TypeError, ValueError):
+            owner = None
+    elif not isinstance(email, str) or not email.strip():
         raise serializers.ValidationError({"email": [NOT_A_MEMBER]})
-    owner = (
-        User.objects.annotate(normalized_email=Lower("email"))
-        .filter(normalized_email=email.strip().lower(), is_active=True, is_verified=True)
-        .first()
-    )
+    else:
+        owner = (
+            User.objects.annotate(normalized_email=Lower("email"))
+            .filter(normalized_email=email.strip().lower(), is_active=True, is_verified=True)
+            .first()
+        )
     if owner is None:
         raise serializers.ValidationError({"email": [NOT_A_MEMBER]})
     if owner.pk == record.adviser_id:

@@ -22,6 +22,16 @@ import { RdcoPaperControls } from "./RdcoPaperControls";
 vi.mock("@/api/records", () => ({
   recordsApi: { replaceAdviser: vi.fn(), addOwner: vi.fn(), rdcoWithdraw: vi.fn() },
 }));
+// The new owner is found by name through Discover's people search (IR-1386):
+// Ana can be added; Owen already owns the paper; Ramon is its Adviser.
+vi.mock("@/api/people", () => ({
+  peopleApi: { search: vi.fn(() => Promise.resolve({ data: { count: 3, next: null, results: [
+    { id: 31, first_name: "Ana", middle_initial: "", last_name: "Lim", role_label: "Student", college_name: "", department_name: "Computer Science", course_name: "", photo_url: null, published_paper_count: 0 },
+    { id: 7, first_name: "Owen", middle_initial: "", last_name: "Reyes", role_label: "Student", college_name: "", department_name: "Computer Science", course_name: "", photo_url: null, published_paper_count: 0 },
+    { id: 5, first_name: "Ramon", middle_initial: "", last_name: "Cruz", role_label: "Student", college_name: "", department_name: "", course_name: "", photo_url: null, published_paper_count: 0 },
+  ] } })) },
+}));
+
 vi.mock("@/api/accounts", () => ({
   accountsApi: { listAdvisers: vi.fn() },
 }));
@@ -184,7 +194,9 @@ describe("replacing the Adviser", () => {
 });
 
 describe("adding an owner", () => {
-  it("says who is told and that the Contact person stays, then sends the address", async () => {
+  // Changed deliberately for IR-1386: RDCO finds the new owner by name and the
+  // account id is sent, not a typed address.
+  it("says who is told and that the Contact person stays, then sends the chosen account", async () => {
     vi.mocked(recordsApi.addOwner).mockResolvedValue({ data: { owners: [] } } as never);
     const { onChanged } = renderCard();
 
@@ -195,10 +207,12 @@ describe("adding an owner", () => {
     expect(within(told).getAllByRole("listitem")).toHaveLength(2);
     await expectNoBlockingA11yViolations(document.body);
 
-    await userEvent.type(within(dialog).getByRole("textbox", { name: "Email address" }), "  ana@cit.edu ");
+    await userEvent.type(within(dialog).getByRole("combobox", { name: "Find the new owner" }), "Ana");
+    await userEvent.click(await within(dialog).findByRole("option", { name: /Ana Lim/ }));
+    expect(dialog).toHaveTextContent("Adding Ana Lim, Computer Science.");
     await userEvent.click(within(dialog).getByRole("button", { name: "Add owner" }));
 
-    expect(recordsApi.addOwner).toHaveBeenCalledWith(7, "ana@cit.edu");
+    expect(recordsApi.addOwner).toHaveBeenCalledWith(7, { user: 31 });
     expect(await screen.findByRole("status")).toHaveTextContent("Owner added. The owners have been told.");
     expect(onChanged).toHaveBeenCalledTimes(1);
   });
@@ -210,11 +224,25 @@ describe("adding an owner", () => {
     renderCard();
     await userEvent.click(screen.getByRole("button", { name: "Add owner" }));
     const dialog = screen.getByRole("dialog");
-    await userEvent.type(within(dialog).getByRole("textbox", { name: "Email address" }), "who@cit.edu");
+    await userEvent.type(within(dialog).getByRole("combobox", { name: "Find the new owner" }), "Ana");
+    await userEvent.click(await within(dialog).findByRole("option", { name: /Ana Lim/ }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Add owner" }));
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Use an existing, active, verified account.");
-    expect(within(dialog).getByRole("textbox", { name: "Email address" })).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("greys out an existing owner and never offers the Adviser (IR-1386)", async () => {
+    renderCard();
+    await userEvent.click(screen.getByRole("button", { name: "Add owner" }));
+    const dialog = screen.getByRole("dialog");
+    await userEvent.type(within(dialog).getByRole("combobox", { name: "Find the new owner" }), "an");
+
+    const owen = await within(dialog).findByRole("option", { name: /Owen Reyes/ });
+    expect(owen).toHaveAttribute("aria-disabled", "true");
+    expect(owen).toHaveTextContent("Already an owner");
+    expect(within(dialog).queryByRole("option", { name: /Ramon Cruz/ })).not.toBeInTheDocument();
+    await userEvent.click(owen);
+    expect(within(dialog).getByRole("combobox", { name: "Find the new owner" })).toBeInTheDocument();
   });
 });
 

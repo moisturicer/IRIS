@@ -51,6 +51,15 @@ vi.mock("@/features/records/paper-view/PaperPdfReader", () => ({
   ),
 }));
 
+// Owners are found by name through Discover's people search (IR-1386).
+vi.mock("@/api/people", () => ({
+  peopleApi: { search: vi.fn(() => Promise.resolve({ data: { count: 1, next: null, results: [{
+    id: 77, first_name: "Ben", middle_initial: "", last_name: "Cruz", role_label: "Student",
+    college_name: "College of Computer Studies", department_name: "Computer Science", course_name: "BSCS",
+    photo_url: null, published_paper_count: 0,
+  }] } })) },
+}));
+
 vi.mock("@/api/accounts", () => ({
   accountsApi: { listAdvisers: vi.fn() },
 }));
@@ -252,13 +261,18 @@ it("opens a continuation in Publish, requires its manuscript, and keeps copied d
   expect(screen.getByRole("textbox", { name: /^Title/ })).toHaveValue(COMPLETE.title);
   expect(screen.getByRole("textbox", { name: /^Abstract/ })).toHaveValue(COMPLETE.abstract);
   expect(screen.getByRole("textbox", { name: "Keywords" })).toHaveValue("clearance");
-  expect(screen.getByRole("textbox", { name: "Owner emails" })).toHaveValue("ada@cit.edu");
+  // Changed deliberately for IR-1386: owners are tags found by name and sent
+  // as account ids, not typed emails.
+  expect(screen.getByRole("list", { name: "Owners" })).toHaveTextContent("ada@cit.edu");
   await user.clear(screen.getByRole("textbox", { name: "Keywords" }));
   await user.type(screen.getByRole("textbox", { name: "Keywords" }), "workflow, review");
-  await user.type(screen.getByRole("textbox", { name: "Owner emails" }), ", coauthor@cit.edu");
+  await user.type(screen.getByRole("combobox", { name: "Add an owner" }), "Ben");
+  await screen.findByRole("option", { name: /Ben Cruz/ });
+  await user.keyboard("{Enter}");
+  expect(screen.getByRole("list", { name: "Owners" })).toHaveTextContent("Ben Cruz");
   await user.click(screen.getByRole("button", { name: "Continue" }));
   expect(recordsApi.update).toHaveBeenCalledWith(42, expect.objectContaining({
-    keywords: ["workflow", "review"], owner_emails: ["ada@cit.edu", "coauthor@cit.edu"],
+    keywords: ["workflow", "review"], owner_ids: [SELF_ID, 77],
   }));
   expect(recordsApi.create).not.toHaveBeenCalled();
   expect(recordsApi.uploadManuscript).toHaveBeenCalledWith(42, expect.any(File), expect.any(Object));
@@ -753,7 +767,9 @@ describe("the review", () => {
       "Ada Reyes",
       String(new Date().getFullYear()),
     ]) {
-      expect(within(dialog).getByText(text)).toBeInTheDocument();
+      // Changed deliberately for IR-1386: "Ada Reyes" is the author and also,
+      // as the one who started the draft, its owner, so it shows twice.
+      expect(within(dialog).getAllByText(text).length).toBeGreaterThan(0);
     }
 
     await user.click(screen.getByRole("button", { name: "Edit details" }));

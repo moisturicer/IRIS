@@ -372,8 +372,9 @@ export const recordsApi = {
     apiClient.post<{ adviser: { id: number; name: string }; seat: number }>(
       `/records/${id}/replace-adviser/`, { adviser, reason },
     ),
-  addOwner:       (id: number, email: string) =>
-    apiClient.post<OwnersAnswer>(`/records/${id}/add-owner/`, { email }),
+  /** RDCO adds an owner: the account the name picker chose (IR-1386), or by email. */
+  addOwner:       (id: number, who: { user: number } | { email: string }) =>
+    apiClient.post<OwnersAnswer>(`/records/${id}/add-owner/`, who),
   /** Any owner names another owner, by their user id, the Contact person (ADR-051 decision 27, IR-801). */
   changeContactPerson: (id: number, ownerUserId: number) =>
     apiClient.post<OwnersAnswer>(`/records/${id}/contact-person/`, { owner: ownerUserId }),

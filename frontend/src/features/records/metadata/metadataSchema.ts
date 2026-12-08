@@ -63,7 +63,13 @@ export function metadataSchema(selfId: number | null, { submitted = false }: { s
     keywords: z.string().optional(),
     origin: z.enum(["unknown", "institutional", "imported_reference", "synthetic"]).optional(),
     publication_year: z.number().int().min(1).max(9999).nullable().optional(),
-    owner_emails: z.string().optional(),
+    // The co-owners, chosen by name (IR-1386). Sent as account ids.
+    owners: z.array(z.object({
+      id: z.number().int().positive(),
+      name: z.string(),
+      photo_url: z.string().nullable().optional(),
+      detail: z.string().optional(),
+    })).optional(),
 
     classification: z.number().int().positive().optional(),
     psced:          z.number().int().positive().optional(),
@@ -155,7 +161,7 @@ export function metadataPayload(
   if (unloaded.classification) delete payload.classification;
   const commaList = (value: string) => value.split(",").map((item) => item.trim()).filter(Boolean);
   if (values.keywords !== undefined) payload.keywords = commaList(values.keywords);
-  if (!submitted && values.owner_emails !== undefined) payload.owner_emails = commaList(values.owner_emails);
+  if (!submitted && values.owners !== undefined) payload.owner_ids = values.owners.map((owner) => owner.id);
   if (unloaded.psced) delete payload.psced;
   if (submitted) for (const field of FIXED_ONCE_SUBMITTED) delete payload[field];
   return payload;

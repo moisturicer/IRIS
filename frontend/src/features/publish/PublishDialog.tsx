@@ -269,7 +269,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   const schema = useMemo(() => metadataSchema(selfId), [selfId]);
   const form = useForm<MetadataValues>({
     resolver: zodResolver(schema),
-    defaultValues: { ...emptyMetadata(personName(user)), owner_emails: user.email },
+    defaultValues: { ...emptyMetadata(personName(user)), owners: [{ id: user.id, name: personName(user) }] },
     mode: "onTouched",
     // Focus is moved by hand: the adviser is a custom control, and a field
     // inside a closed More details must be opened before it can take focus.
@@ -972,7 +972,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
 
   const summary = {
     keywords: values.keywords,
-    ownerEmails: values.owner_emails,
+    owners: values.owners?.map((owner) => owner.name).join(", "),
     typeName,
     fileName: acceptedUpload?.fileName ?? null,
     documents: documentsRead.status === "ready" && isSlotList(documentsRead.data)
@@ -1317,8 +1317,8 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   );
 }
 
-/** Continue saves these, autosave does not: an owner list typed half-way is not one. */
-const UNSAVED_UNTIL_CONTINUE = new Set(["owner_emails"]);
+/** Continue saves these, autosave does not: who owns the draft changes when the author moves on. */
+const UNSAVED_UNTIL_CONTINUE = new Set(["owner_ids"]);
 
 /** Everything Details saves: its values, and the author's decision about each prefilled field. */
 function completeBody(
