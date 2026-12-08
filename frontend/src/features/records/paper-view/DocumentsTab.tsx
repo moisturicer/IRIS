@@ -50,9 +50,10 @@ import type { DocumentRequest, DocumentRequestItem, RecordDetail } from "@/types
 
 import { errorDetail } from "@/lib/errorDetail";
 import { ItemStatusChip, itemStatus } from "@/features/document-requests/itemStatus";
+import { RequestedTemplate } from "@/features/document-requests/RequestedTemplate";
 import { ReviewerDocumentRequests } from "@/features/document-requests/ReviewerDocumentRequests";
 import {
-  GuideUnavailable, ManuscriptTemplate, RequirementTemplate, useRequirementGuide,
+  GuideUnavailable, ManuscriptTemplate, useRequirementGuide,
 } from "@/features/guidelines/requirementGuide";
 
 import { CONTROL_SIZE } from "./controls";
@@ -366,7 +367,8 @@ export function DocumentsTab({
               key={slot.id}
               name={slot.name}
               required={requirement?.is_required}
-              template={<RequirementTemplate requirement={requirement} />}
+              // The requester's own Template wins while it is asked for (IR-1381).
+              template={<RequestedTemplate item={asked?.item ?? null} requirement={requirement} asker={asked?.asker ?? null} />}
               latest={latest ? byline(latest.version, latest.uploaded_by_name, latest.created_at) : null}
               status={(asked || slot.uploads.some(isNew)) && (
                 <span className="flex flex-wrap items-center gap-1.5">
@@ -427,6 +429,7 @@ export function DocumentsTab({
             <DocumentRow
               key={key}
               name={asked.item.label}
+              template={<RequestedTemplate item={asked.item} requirement={null} asker={asked.asker} />}
               // An Other item keeps no versions of its own: only whether it was answered.
               latest={itemStatus(asked.item) === "requested" ? null : "Uploaded"}
               status={<ItemStatusChip item={asked.item} />}

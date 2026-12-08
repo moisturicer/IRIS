@@ -285,7 +285,9 @@ def build_world() -> World:
     o["document_request"] = document_request = create_request(
         record, itso, party=requesting_party(record, itso, Party.ITSO),
         message="Please attach the signed endorsement.",
-        specs=[ItemSpec(slot=slot, label="")],
+        # It carries ITSO's own Template (IR-1381), so that route reads a file.
+        specs=[ItemSpec(slot=slot, label="", template=pdf("endorsement-form.pdf"),
+                        template_name="endorsement-form.pdf")],
     )
     o["document_request_item"] = document_request.items.get()
 

@@ -793,3 +793,22 @@ class DocumentRequestDecisionView(APIView):
             document_request, request.user, WithdrawSerializer(data=request.data),
             lambda data: withdraw_request(document_request, request.user),
         )
+
+
+class DocumentRequestItemTemplateView(APIView):
+    """
+    GET /api/v1/document-requests/items/<id>/template/ -- the requester's own
+    Template for one requested document, as a download (IR-1381, ADR-022
+    Amendment 11). Anyone who may read the request gets it; anyone else, and an
+    item with no Template, gets the 404 of a missing one.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        from .request_templates import readable_item
+        from .template_files import template_response
+
+        item = readable_item(pk, request.user)
+        if item is None:
+            return Response({"detail": "Template not found."}, status=status.HTTP_404_NOT_FOUND)
+        return template_response(item.template, item.template_name)

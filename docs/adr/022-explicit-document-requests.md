@@ -539,6 +539,24 @@ this work depends only on `RecordAssignment` existing (IR-256).
 Neutral now, positive later. The picklist is made of `UploadSlot` rows, which are already data
 per record type.
 
+## Amendment 11 — 2026-12-08: the requester may attach the document's Template
+
+**Status: Proposed** — decided by Hermoine Zozobrado on 2026-12-08, from the MVP validation (IR-1381). Transcribed by an agent. It is accepted when IR-1381's PR merges with a reviewer's approval. It changes §5's "no new download route" (below) and adds to §2.
+
+**The problem.** In the MVP validation Mr. Ralph Laviste, as a faculty adviser, asked that a requester be able to ask for any document *and give the form for it*. "Other document" (§2) already names anything, but the owner had to find the right form themselves; only RDCO's Templates for listed slots (ADR-063 decision 8) came with a request.
+
+**The decision.**
+1. **Any requested item may carry the requester's Template**, listed or Other, from anyone who can request documents (the Adviser and office reviewers). It is a file sent with the request, or, for an Adviser, one of their own My Templates. On a listed item it is offered instead of RDCO's Template, for that request only.
+2. **The item keeps its own copy** (`DocumentRequestItem.template`, `template_name`; `documents/0032`), made when the request is added. Editing or removing the My Templates file later changes nothing the owner was asked for. Removing an unsent request (Amendment 9) deletes its copies.
+3. **It is checked like My Templates**: Setup's file rules and the malware scan, before the request's transaction, so a refused file adds no request. A My Template that is not the asker's own is refused.
+4. **One new download route**, `GET /document-requests/items/<id>/template/`, read by whoever may read the request (§Amendment 5); an unsent draft only by its asker. Everyone else, and an item with no Template, gets the 404 of a missing one. It is served as a download, never inline.
+5. **The create body** stays JSON; an item may name `my_template`. A file goes as multipart, `items` as a JSON string, each file as `template_<index>`.
+
+**Rejected alternatives.**
+- **Point at the My Templates file instead of copying it.** The owner could be handed a different form from the one asked for, or none.
+- **Attach Templates after the request is created.** Two steps, and a request could go out without the form its asker meant to send.
+- **Only for "Other" items.** A listed item's RDCO Template may not be the version this reviewer wants filled in.
+
 ## Security Impact
 
 - **Amended 2026-09-24 (§Amendment 5).** Document-request data is internal workflow data.
@@ -574,4 +592,4 @@ FR-M2-01 (partially) · FR-M5-03 · NFR-U2. These IDs are stable labels only.
 
 ## Related Tasks
 
-IR-254 · IR-262 · IR-263 · IR-1322 · IR-346 · IR-349 · IR-118 (still deferred) · IR-144, IR-216 · ADR-018 §Status.
+IR-254 · IR-262 · IR-263 · IR-1322 · IR-346 · IR-349 · IR-1381 · IR-118 (still deferred) · IR-144, IR-216 · ADR-018 §Status.

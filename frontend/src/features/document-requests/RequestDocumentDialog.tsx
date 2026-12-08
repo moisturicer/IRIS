@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 
+import { myTemplatesApi, type MyTemplate } from "@/api/myTemplates";
 import { recordsApi } from "@/api/records";
 import { FieldLabel } from "@/components/ui/FieldLabel";
 import { Input } from "@/components/ui/Input";
@@ -27,6 +28,10 @@ interface RequestDocumentDialogProps {
  * free text for anything the list lacks. Nothing about the record's status or
  * clearances changes, and the dialog says so, because a reviewer used to
  * "Request Revision" for this would otherwise expect it to.
+ *
+ * Each chosen document may carry the asker's own Template (IR-1381): a file,
+ * or for an Adviser one of their My Templates. It is saved with the request,
+ * and the item keeps its own copy.
  */
 export function RequestDocumentDialog({
   recordId,
@@ -45,6 +50,9 @@ export function RequestDocumentDialog({
   const [party, setParty] = useState<Party>(parties[0]);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  // Each chosen document's Template, keyed "slot:<id>" or "other" (IR-1381).
+  const [templates, setTemplates] = useState<Map<string, Choice>>(new Map());
+  const [mine, setMine] = useState<MyTemplate[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,6 +68,32 @@ export function RequestDocumentDialog({
       cancelled = true;
     };
   }, [recordId]);
+
+  // Only an Adviser keeps My Templates; for anyone else the list stays empty
+  // and the picker never shows. A failed read just leaves the file choice.
+  const asAdviser = parties.includes("adviser");
+  useEffect(() => {
+    if (!asAdviser) return;
+    const controller = new AbortController();
+    myTemplatesApi.list({ signal: controller.signal })
+      .then(({ data }) => setMine(data))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [asAdviser]);
+
+  const choose = (key: string, choice: Choice | null) =>
+    setTemplates((prev) => {
+      const next = new Map(prev);
+      if (choice) next.set(key, choice);
+      else next.delete(key);
+      return next;
+    });
+
+  // The documents chosen so far, in the order they are sent.
+  const wanted: { key: string; name: string }[] = [
+    ...(slots ?? []).filter((s) => chosen.has(s.id)).map((s) => ({ key: `slot:${s.id}`, name: s.name })),
+    ...(other.trim() ? [{ key: "other", name: other.trim() }] : []),
+  ];
 
   // Escape, focus in, Tab kept inside, focus back to the opener (IR-158) —
   // the same hook as `Modal`. Escape still does nothing while sending.
@@ -81,10 +115,15 @@ export function RequestDocumentDialog({
     e.preventDefault();
     setError(null);
     // Picklist order, not click order, so the owner reads them as listed.
-    const items: DocumentRequestItemInput[] = (slots ?? [])
-      .filter((s) => chosen.has(s.id))
-      .map((s) => ({ slot: s.id }));
-    if (other.trim()) items.push({ label: other.trim() });
+    const files = new Map<number, File>();
+    const items: DocumentRequestItemInput[] = wanted.map(({ key }, index) => {
+      const item: DocumentRequestItemInput = key === "other"
+        ? { label: other.trim() } : { slot: Number(key.slice("slot:".length)) };
+      const choice = templates.get(key);
+      if (choice?.kind === "file") files.set(index, choice.file);
+      if (choice?.kind === "mine") item.my_template = choice.id;
+      return item;
+    });
     if (items.length === 0) {
       setError("Choose at least one document, or name one under Other.");
       return;
@@ -99,7 +138,8 @@ export function RequestDocumentDialog({
         message: message.trim(),
         items,
         ...(parties.length > 1 ? { party } : {}),
-      });
+      // A request with no file goes as JSON, exactly as before (IR-1381).
+      }, ...(files.size > 0 ? [files] : []));
       onCreated();
     } catch (err) {
       setError(errorDetail(err, "Something went wrong. Please try again."));
@@ -192,6 +232,27 @@ export function RequestDocumentDialog({
             </div>
           </fieldset>
 
+          {wanted.length > 0 && (
+            <fieldset>
+              <legend className="text-xs font-semibold text-ink-quiet mb-1.5">Templates (optional)</legend>
+              <p className="text-xs text-ink-quiet mb-2">
+                A form for the owner to fill in. It replaces RDCO's template for this request only.
+              </p>
+              <ul className="space-y-3">
+                {wanted.map(({ key, name }) => (
+                  <TemplateChoice
+                    key={key}
+                    id={`${ids}-${key}`}
+                    name={name}
+                    choice={templates.get(key) ?? null}
+                    mine={mine}
+                    onChange={(choice) => choose(key, choice)}
+                  />
+                ))}
+              </ul>
+            </fieldset>
+          )}
+
           <div className="flex flex-col gap-1">
             <FieldLabel htmlFor={`${ids}-message`} label="Message to the owner" />
             <textarea
@@ -231,5 +292,59 @@ export function RequestDocumentDialog({
         </form>
       </div>
     </div>
+  );
+}
+
+/** A file sent with the request, or one of the asker's My Templates (IR-1381). */
+type Choice = { kind: "file"; file: File } | { kind: "mine"; id: number };
+
+/** What a Template may be, as the server's `template_files` checks it. */
+const TEMPLATE_TYPES = ".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.png,.jpg,.jpeg";
+
+function TemplateChoice({ id, name, choice, mine, onChange }: {
+  id: string;
+  name: string;
+  choice: Choice | null;
+  mine: MyTemplate[];
+  onChange: (choice: Choice | null) => void;
+}) {
+  return (
+    <li className="space-y-1.5">
+      <p className="text-sm font-semibold text-ink break-words">{name}</p>
+      {choice?.kind === "file" ? (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-ink">
+          <span className="break-all">{choice.file.name}</span>
+          <button type="button" onClick={() => onChange(null)} aria-label={`Remove the template for ${name}`}
+            className="font-semibold text-accent underline underline-offset-2">
+            Remove
+          </button>
+        </div>
+      ) : (
+        <label htmlFor={`${id}-file`} className="block text-xs text-ink-quiet">
+          Template file for {name}
+          <input
+            id={`${id}-file`}
+            type="file"
+            accept={TEMPLATE_TYPES}
+            className="mt-1 block w-full text-xs"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) onChange({ kind: "file", file });
+            }}
+          />
+        </label>
+      )}
+      {mine.length > 0 && choice?.kind !== "file" && (
+        <Select
+          id={`${id}-mine`}
+          label={`Or one of My Templates for ${name}`}
+          value={choice?.kind === "mine" ? String(choice.id) : ""}
+          onChange={(e) => onChange(e.target.value ? { kind: "mine", id: Number(e.target.value) } : null)}
+        >
+          <option value="">None</option>
+          {mine.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+        </Select>
+      )}
+    </li>
   );
 }

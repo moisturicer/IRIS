@@ -174,10 +174,31 @@ export const recordsApi = {
   documentRequests: (id: number) =>
     apiClient.get<DocumentRequest[]>(`/records/${id}/document-requests/`),
   /** A holder asks the owner for documents. `party` only when holding two. */
+  /**
+   * A holder asks the owner for documents. `templates` maps an item's index to
+   * a file sent as that item's Template (IR-1381); with any, the body goes as
+   * multipart, `items` as JSON beside each `template_<index>`.
+   */
   createDocumentRequest: (
     id: number,
     body: { message: string; items: DocumentRequestItemInput[]; party?: Party },
-  ) => apiClient.post<DocumentRequest>(`/records/${id}/document-requests/`, body),
+    templates: Map<number, File> = new Map(),
+  ) => {
+    if (templates.size === 0) {
+      return apiClient.post<DocumentRequest>(`/records/${id}/document-requests/`, body);
+    }
+    const fd = new FormData();
+    fd.append("message", body.message);
+    fd.append("items", JSON.stringify(body.items));
+    if (body.party) fd.append("party", body.party);
+    templates.forEach((file, index) => fd.append(`template_${index}`, file));
+    return apiClient.post<DocumentRequest>(`/records/${id}/document-requests/`, fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+  /** The requester's own Template on one requested document (IR-1381). */
+  documentRequestTemplate: (itemId: number) =>
+    apiClient.get<Blob>(`/document-requests/items/${itemId}/template/`, { responseType: "blob" }),
   /** The requesting party withdraws an open request (IR-263). No reason is recorded. */
   withdrawDocumentRequest: (requestId: number) =>
     apiClient.patch<DocumentRequest>(`/document-requests/${requestId}/`, { action: "withdraw" }),

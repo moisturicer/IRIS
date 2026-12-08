@@ -46,12 +46,15 @@ class DocumentRequestItemSerializer(serializers.ModelSerializer):
     uploaded_at      = serializers.SerializerMethodField()
     rejection_reason = BlankAsNullField()
     decided_at       = IsoDateTimeField()
+    #: The requester's own Template's file name, or null (IR-1381). Where set,
+    #: it is offered instead of RDCO's Template for the slot.
+    template_name    = BlankAsNullField()
 
     class Meta:
         model  = DocumentRequestItem
         fields = [
             "id", "slot", "label", "state", "state_label", "upload", "uploaded_at",
-            "rejection_reason", "decided_at",
+            "rejection_reason", "decided_at", "template_name",
         ]
         read_only_fields = fields
 
@@ -115,7 +118,8 @@ def serialize_request(request: DocumentRequest, user) -> dict:
 # --- input --------------------------------------------------------------------
 
 class DocumentRequestItemInputSerializer(serializers.Serializer):
-    """`{"slot": id}` for a picklist slot, or `{"label": text}` for "Other"."""
+    """`{"slot": id}` for a picklist slot, or `{"label": text}` for "Other",
+    either with an optional `my_template` (IR-1381)."""
 
     slot  = serializers.IntegerField(
         required=False, allow_null=True,
@@ -124,6 +128,12 @@ class DocumentRequestItemInputSerializer(serializers.Serializer):
     label = serializers.CharField(
         required=False, allow_blank=True, max_length=200,
         error_messages={"max_length": "A document name is at most 200 characters."},
+    )
+    #: One of the asker's My Templates to copy onto this item (IR-1381). A
+    #: file sent with the request goes as `template_<index>` instead.
+    my_template = serializers.IntegerField(
+        required=False, allow_null=True,
+        error_messages={"invalid": "That template is not one of your My Templates."},
     )
 
     def to_internal_value(self, data):
