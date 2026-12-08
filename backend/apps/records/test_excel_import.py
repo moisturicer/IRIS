@@ -66,6 +66,31 @@ class ImportTestCase(APITestCase):
         return self.post(workbook(*rows))
 
 
+class ImportEndpointAccessTests(APITestCase):
+    """Publishing imports and its template are restricted to RDCO (IR-1390)."""
+
+    def test_other_offices_cannot_import_or_download_the_template(self):
+        for role_name in ("ITSO", "IERC", "KTTO"):
+            with self.subTest(role=role_name):
+                user = make_user(f"import_{role_name.lower()}@cit.edu", role_name)
+                self.client.force_authenticate(user)
+
+                ordinary_import = self.client.post(
+                    reverse("record-import-excel"), {}, format="multipart",
+                )
+                checked_import = self.client.post(
+                    reverse("record-import-excel"),
+                    {"file": SimpleUploadedFile("legacy.xlsx", workbook(), content_type=XLSX),
+                     "check": "true"},
+                    format="multipart",
+                )
+                template = self.client.get(reverse("record-download-template"))
+
+                self.assertEqual(ordinary_import.status_code, status.HTTP_403_FORBIDDEN)
+                self.assertEqual(checked_import.status_code, status.HTTP_403_FORBIDDEN)
+                self.assertEqual(template.status_code, status.HTTP_403_FORBIDDEN)
+
+
 class ExcelImportTests(ImportTestCase):
     def test_declared_external_origin_and_publication_year_survive_import(self):
         wb = openpyxl.Workbook()
