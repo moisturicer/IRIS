@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 import { FOCUS_RING } from "@/components/ui/interaction";
 import { PILL_PRIMARY } from "@/components/ui/pillStyles";
@@ -6,6 +7,8 @@ import { ActionRequiredPanel } from "@/features/document-requests/ActionRequired
 import type { Capability } from "@/features/records/capabilities";
 import { cn } from "@/lib/utils";
 import type { RecordDetail } from "@/types/records";
+import { countLabel } from "./threads/threadModel";
+import { useReviewThreads } from "./threads/useReviewThreads";
 import { WAITING_TARGET } from "../waitingOnYou";
 import { CommentsSection } from "./CommentsSection";
 import { SectionHeading } from "./headings";
@@ -23,7 +26,11 @@ interface OverviewSectionProps {
   viewerName: string | null;
   /** View, Save, Cite and Share, under the abstract. */
   actions: ReactNode;
-  /** Opens Review's Documents tab, where the owner uploads and submits (IR-1318). */
+  /** Opens Review → Threads filtered to the reviewer who asked. */
+  onOpenReviewerThreads: (party: string | null) => void;
+  /** Remembers the unfiltered Threads landing before the first step's Link navigates. */
+  onPrepareAllThreads: () => void;
+  /** Opens Review's Documents tab for document requests and new versions. */
   onOpenDocuments: () => void;
   /** A save returned the Record. */
   onRecordReplaced: (updated: RecordDetail) => void;
@@ -41,16 +48,20 @@ export function OverviewSection({
   viewerId,
   viewerName,
   actions,
+  onOpenReviewerThreads,
+  onPrepareAllThreads,
   onOpenDocuments,
   onRecordReplaced,
 }: OverviewSectionProps) {
+  const reviewerThreads = useReviewThreads(record.id, userIsOwner && record.revision.open.length > 0 && record.readiness !== null);
+
   return (
     <>
       {/* Action required (spec §4.10): what is waiting on the
           owner comes first. The revision banner and the document
           requests below are that, whole; a separate "Your
           submission" summary repeated them and the rail (IR-1264). */}
-      {/* Revision requests are answered through Submit new version, in Documents. */}
+      {/* Revision requests are answered with a new version in Documents. */}
       {userIsOwner && record.revision.open.length > 0 && (
         <section
           id={WAITING_TARGET.revision}
@@ -69,6 +80,11 @@ export function OverviewSection({
             Nothing can be decided on this record until you answer with a new version. Offices
             that already cleared it keep their clearance; only the reviewers who asked look again.
           </p>
+          {reviewerThreads.failed && (
+            <p role="alert" className="mt-2 text-small text-accent">
+              Could not load the reviewers&apos; comments. The reasons and next steps are still available.
+            </p>
+          )}
           <ul className="mt-3 space-y-3">
             {record.revision.open.map((r) => (
               <li key={r.id} className="text-sm text-ink">
@@ -81,19 +97,33 @@ export function OverviewSection({
                     {r.reason}
                   </p>
                 )}
+                {(() => {
+                  const open = reviewerThreads.sent.filter((thread) => thread.root.party === r.party && thread.root.state === "open");
+                  if (open.length === 0) return null;
+                  const summary = countLabel(open);
+                  const answered = open.filter((thread) => thread.root.answer != null).length;
+                  return (
+                    <div className="mt-2 space-y-2">
+                      <p className="text-small text-ink-quiet">
+                        {[summary, `${answered} answered`].filter(Boolean).join(" · ")}
+                      </p>
+                      <button type="button" onClick={() => onOpenReviewerThreads(r.party)} className={cn(PILL_PRIMARY, FOCUS_RING)}>
+                        <i className="fas fa-comments text-2xs" aria-hidden />
+                        Read the {r.label}&apos;s comments
+                      </button>
+                    </div>
+                  );
+                })()}
               </li>
             ))}
           </ul>
-          {/* Answered in the Documents tab, where the owner uploads and
-              submits (IR-1318); here only why, and the way there. */}
           <div className="mt-4 border-t border-field pt-3">
-            <p className="text-sm text-ink-quiet leading-relaxed">
-              Upload your changes and submit them in Documents.
-            </p>
-            <button type="button" onClick={onOpenDocuments} className={cn(PILL_PRIMARY, "mt-3", FOCUS_RING)}>
-              <i className="fas fa-folder-open text-2xs" aria-hidden />
-              Go to Documents
-            </button>
+            <h3 className="text-sm font-semibold text-ink">What to do next</h3>
+            <ol className="mt-2 space-y-2 text-sm">
+              <li><Link to={`/records/${record.id}?section=review`} onClick={onPrepareAllThreads} className={cn("text-accent hover:underline", FOCUS_RING)}>1. Read and answer the comments <span className="text-ink-quiet">→ Review → Threads</span></Link></li>
+              <li><Link to={`/records/${record.id}?section=review&documents=open`} className={cn("text-accent hover:underline", FOCUS_RING)}>2. Upload your changes <span className="text-ink-quiet">→ Documents</span></Link></li>
+              <li><Link to={`/records/${record.id}?section=review&documents=open`} className={cn("text-accent hover:underline", FOCUS_RING)}>3. Submit new version <span className="text-ink-quiet">→ Documents</span></Link></li>
+            </ol>
           </div>
         </section>
       )}

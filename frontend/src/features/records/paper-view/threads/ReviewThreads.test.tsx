@@ -54,6 +54,7 @@ function setup(comments: ReviewComment[], over: Partial<ReviewThreadsProps> & { 
     onShowDocument,
     party: null,
     onClearParty: vi.fn(),
+    onSelectParty: vi.fn(),
     focus: null,
     ...over,
   };
@@ -62,6 +63,19 @@ function setup(comments: ReviewComment[], over: Partial<ReviewThreadsProps> & { 
 }
 
 const thread = (name: RegExp | string) => screen.getByRole("article", { name });
+
+it("filters open threads by reviewer through the accessible reviewer selector (IR-1382)", async () => {
+  const comments = [
+    comment({ id: 1, party: "adviser", party_label: "Adviser" }),
+    comment({ id: 2, party: "ierc", party_label: "IERC" }),
+  ];
+  const view = setup(comments);
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Filter by reviewer" }), "ierc");
+  expect(view.props.onSelectParty).toHaveBeenCalledWith("ierc");
+  view.rerender(<ReviewThreads {...view.props} party="ierc" />);
+  expect(thread(/Thread 2, IERC/)).toBeInTheDocument();
+  expect(screen.queryByRole("article", { name: /Thread 1, Adviser/ })).not.toBeInTheDocument();
+});
 
 describe("a thread's controls follow its flags", () => {
   it("offers Resolve, Reply and a severity change only where the server allows them", () => {

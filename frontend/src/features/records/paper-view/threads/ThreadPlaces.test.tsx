@@ -44,6 +44,7 @@ function setup(comments: ReviewComment[], over: Partial<ReviewThreadsProps> & { 
     onShowInPaper: vi.fn(),
     party: null,
     onClearParty: vi.fn(),
+    onSelectParty: vi.fn(),
     focus: null,
     ...over,
   };

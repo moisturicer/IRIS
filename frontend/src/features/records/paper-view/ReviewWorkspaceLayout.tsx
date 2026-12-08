@@ -101,6 +101,9 @@ export interface ReviewWorkspaceProps {
    */
   showDocuments?: boolean;
   onDocumentsShown?: () => void;
+  /** A party selected from the Overview's revision request card. */
+  initialThreadParty?: string | null;
+  onThreadPartyShown?: () => void;
   /**
    * The viewer owns the paper (IR-1206): the same workspace as reviewers,
    * with the author's tabs -- Readiness first, then Documents, Conversation,
@@ -158,6 +161,7 @@ function SentBy({ version }: { version: RecordVersion }) {
 export function ReviewWorkspaceLayout({
   record, can, reader, timelineVersion, onChanged, documents, showDocuments = false, onDocumentsShown, onOpenReview,
   onShowVersion, authorView = false, authorDetails, onShowManuscript, onShowDocument,
+  initialThreadParty = null, onThreadPartyShown,
 }: ReviewWorkspaceProps) {
   const [observe, width] = useElementWidth<HTMLDivElement>();
   const [wanted, setWanted] = useState(readWidths);
@@ -236,6 +240,13 @@ export function ReviewWorkspaceLayout({
     showDocument: onShowDocument && ((document) => { onShowDocument(document); if (drawer && open) closeDrawer(); }),
     announce: setRouted,
   });
+  const initialPartyConsumed = useRef(false);
+  useEffect(() => {
+    if (initialThreadParty === null || initialPartyConsumed.current) return;
+    initialPartyConsumed.current = true;
+    tw.showParty(initialThreadParty === "all" ? null : initialThreadParty);
+    onThreadPartyShown?.();
+  }, [initialThreadParty, onThreadPartyShown, tw.showParty]);
   const finishing = can.has("finish_review");
   // A review not yet started is covered until Start review records it (IR-1336).
   // Claim comes first: an office review nobody holds is claimed, not started.

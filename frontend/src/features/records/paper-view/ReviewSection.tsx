@@ -30,6 +30,9 @@ interface ReviewSectionProps {
   onDocumentsShown: () => void;
   /** Opens *Submit new version*, for an owner who may submit one (IR-1318). */
   onSubmitNewVersion?: () => void;
+  /** A party selected from the Overview's revision request card. */
+  initialThreadParty?: string | null;
+  onThreadPartyShown?: () => void;
 }
 
 /**
@@ -56,6 +59,8 @@ export function ReviewSection({
   showDocuments,
   onDocumentsShown,
   onSubmitNewVersion,
+  initialThreadParty = null,
+  onThreadPartyShown,
 }: ReviewSectionProps) {
   const paper = hasPaper(record);
   return (
@@ -79,6 +84,8 @@ export function ReviewSection({
       showDocuments={showDocuments}
       // Once shown, the request is spent: the tab is the reviewer's to change.
       onDocumentsShown={onDocumentsShown}
+      initialThreadParty={initialThreadParty}
+      onThreadPartyShown={onThreadPartyShown}
       documents={
         <DocumentsTab
           record={record}
