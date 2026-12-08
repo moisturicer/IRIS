@@ -12,6 +12,8 @@ import { Select } from "@/components/ui/Select";
 import type { ColumnDef } from "@tanstack/react-table";
 import { AUDIT_EVENT_LABELS, type AuditEvent } from "@/types/audit";
 import { groupAuditEventTypes, type AuditEventTypeOption } from "@/lib/auditEventGroups";
+import { auditTourSteps, STAFF_TOUR_TARGETS } from "@/features/admin/staffTours";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 
 const WORDS: Record<string, string> = {
   adviser: "Adviser", itso: "ITSO", ierc: "IERC", ktto: "KTTO", rdco: "RDCO",
@@ -121,6 +123,9 @@ export default function AuditLogPage() {
     return () => { active = false; };
   }, [filters, page, attempt]);
 
+  // The System Admin's tour (IR-1394), once the first read has settled.
+  const tour = usePageTour("audit", { ready: !loading, steps: auditTourSteps() });
+
   async function exportCsv() {
     setExporting(true);
     setError("");
@@ -139,7 +144,7 @@ export default function AuditLogPage() {
   return <div>
     <PageHeader title="Audit Log" description="Read-only system activity and workflow history." />
     <p className="mb-4 text-sm text-ink-quiet">Only observed events are shown. Earlier activity and events that failed to log cannot be reconstructed; missing events do not prove that no action occurred.</p>
-    <form className="flex flex-wrap items-end gap-3 mb-4" onSubmit={(e) => {
+    <form id={STAFF_TOUR_TARGETS.audit.filters} className="flex flex-wrap items-end gap-3 mb-4" onSubmit={(e) => {
       e.preventDefault();
       if (from && to && from > to) { setError("From date must be on or before To date."); return; }
       setPage(1);
@@ -171,6 +176,7 @@ export default function AuditLogPage() {
     {error && loadFailed
       ? <LoadFailedAlert message={error} onRetry={() => setAttempt((n) => n + 1)} className="mb-4" />
       : error && <p role="alert" className="mb-4 text-danger">{error}</p>}
-    <div className="bg-surface rounded-card border border-divider overflow-hidden"><DataTable caption="Audit log events" data={events} columns={columns} loading={loading} onRetry={() => setAttempt((n) => n + 1)} page={page} pageSize={20} totalCount={total} onPageChange={setPage} /></div>
+    <div id={STAFF_TOUR_TARGETS.audit.list} className="bg-surface rounded-card border border-divider overflow-hidden"><DataTable caption="Audit log events" data={events} columns={columns} loading={loading} onRetry={() => setAttempt((n) => n + 1)} page={page} pageSize={20} totalCount={total} onPageChange={setPage} /></div>
+    {tour}
   </div>;
 }

@@ -31,6 +31,9 @@ import { failureMessage } from "@/lib/readFailure";
 import { useApiRead } from "@/hooks/useApiRead";
 import { errorDetail, fieldError } from "@/lib/errorDetail";
 import { formatDate } from "@/lib/utils";
+import { usePageTour } from "@/features/onboarding/usePageTour";
+
+import { retentionTourSteps, STAFF_TOUR_TARGETS } from "./staffTours";
 
 const FAILED = "That did not go through. Please try again.";
 
@@ -206,6 +209,11 @@ async function readPage(signal: AbortSignal) {
 export default function RetentionPage() {
   const read = useApiRead(readPage, []);
   const data = read.data;
+  // The System Admin's tour (IR-1394).
+  const tour = usePageTour("retention", {
+    ready: read.status !== "loading",
+    steps: retentionTourSteps({ listed: read.status === "ready" && Boolean(data) }),
+  });
 
   return (
     <div>
@@ -214,7 +222,7 @@ export default function RetentionPage() {
         description="How long IRIS keeps personal data before the daily cleanup erases it."
       />
 
-      <div className={`mb-4 ${WARNING_NOTICE}`}>
+      <div id={STAFF_TOUR_TARGETS.retention.warning} className={`mb-4 ${WARNING_NOTICE}`}>
         <i className="fas fa-exclamation-triangle mt-0.5 flex-shrink-0" aria-hidden />
         <div className="space-y-1">
           <p>
@@ -239,12 +247,13 @@ export default function RetentionPage() {
           onRetry={read.retry}
         />
       ) : (
-        <ul aria-label="Retention periods" className="space-y-3">
+        <ul id={STAFF_TOUR_TARGETS.retention.periods} aria-label="Retention periods" className="space-y-3">
           {RETENTION_TYPES.map((type, i) => (
             <RetentionItem key={type.key} type={type} saved={data.settings[i]} lastRun={data.lastRun} />
           ))}
         </ul>
       )}
+      {tour}
     </div>
   );
 }

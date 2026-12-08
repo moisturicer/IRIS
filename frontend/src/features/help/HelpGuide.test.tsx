@@ -149,12 +149,24 @@ describe("Guided tours (IR-1342, AC 5)", () => {
     expect(within(tours).getByRole("checkbox", { name: "Don't show tours again" })).toBeChecked();
   });
 
+  // RDCO left this list in IR-1394: every RDCO account has the Setup tour.
   it.each([
     ["an Adviser", ROLES.ADVISER],
-    ["RDCO", ROLES.RDCO],
     ["an office role", ROLES.ITSO],
-  ])("is not shown to %s", (_who, role) => {
+  ])("is not shown to %s with no review work", (_who, role) => {
     renderAs({ role_name: role });
     expect(section("Guided tours")).not.toBeInTheDocument();
+  });
+
+  it("lists RDCO the Setup tour even with no review work (IR-1394)", () => {
+    renderAs({ role_name: ROLES.RDCO });
+    const tours = section("Guided tours")!;
+    expect(within(tours).getByRole("link", { name: "Take the tour of Setup" })).toHaveAttribute("href", "/rdco/setup?tour=setup");
+  });
+
+  it("lists the System Admin Users, Retention and Audit Log (IR-1394)", () => {
+    renderAs({ role_name: ROLES.SYSTEM_ADMIN });
+    const links = within(section("Guided tours")!).getAllByRole("link", { name: /^Take the tour/ }).map((l) => l.getAttribute("href"));
+    expect(links).toEqual(["/admin/users?tour=admin_users", "/admin/retention?tour=retention", "/admin/audit?tour=audit"]);
   });
 });
