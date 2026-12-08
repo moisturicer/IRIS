@@ -176,6 +176,11 @@ class AuditEvent(models.Model):
     RECORD_TYPE_RENAMED   = "RECORD_TYPE_RENAMED"
     RECORD_TYPE_RETIRED   = "RECORD_TYPE_RETIRED"
     RECORD_TYPE_RESTORED  = "RECORD_TYPE_RESTORED"
+    # RDCO's Areas (IR-1397).
+    AREA_ADDED            = "AREA_ADDED"
+    AREA_RENAMED          = "AREA_RENAMED"
+    AREA_RETIRED          = "AREA_RETIRED"
+    AREA_RESTORED         = "AREA_RESTORED"
 
     # My Templates: an Adviser's proposal Templates (ADR-063 decisions 8 and 11,
     # IR-975). `user` is the Adviser, who alone may change them. Metadata:
@@ -285,6 +290,10 @@ class AuditEvent(models.Model):
         (RECORD_TYPE_RENAMED,          "Record Type Renamed"),
         (RECORD_TYPE_RETIRED,          "Record Type Retired"),
         (RECORD_TYPE_RESTORED,         "Record Type Restored"),
+        (AREA_ADDED,                   "Area Added"),
+        (AREA_RENAMED,                 "Area Renamed"),
+        (AREA_RETIRED,                 "Area Retired"),
+        (AREA_RESTORED,                "Area Restored"),
         (ADVISER_TEMPLATE_ADDED,       "Adviser Template Added"),
         (ADVISER_TEMPLATE_CHANGED,     "Adviser Template Changed"),
         (ADVISER_TEMPLATES_REORDERED,  "Adviser Templates Reordered"),

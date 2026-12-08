@@ -14,6 +14,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { INSTITUTION } from "@/config/institution";
+import { choosableAreas } from "@/lib/areas";
 import { Controller, useFormContext, type FieldErrors } from "react-hook-form";
 
 import { FieldError } from "@/components/ui/FieldError";
@@ -381,7 +382,7 @@ export function MetadataForm({
               {...registerOptionalSelect("classification")}
             >
               <option value="">Not set</option>
-              {classifications.map((c) => (
+              {choosableAreas(classifications, [watch("classification")]).map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </Select>

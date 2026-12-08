@@ -469,6 +469,10 @@ describe("Setup's sections", () => {
     await screen.findByRole("heading", { level: 2, name: "Version history" });
 
     within(sections()).getByRole("tab", { name: "Notice" }).focus();
+    // Areas sits between them since IR-1397.
+    vi.spyOn(setupApi, "areas").mockResolvedValue({ data: [] } as never);
+    await user.keyboard("{ArrowLeft}");
+    expect(within(sections()).getByRole("tab", { name: "Areas" })).toHaveAttribute("aria-selected", "true");
     await user.keyboard("{ArrowLeft}");
 
     const requirements = within(sections()).getByRole("tab", { name: "Requirements & Templates" });

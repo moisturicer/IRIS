@@ -41,6 +41,7 @@ import { useApiRead } from "@/hooks/useApiRead";
 import { errorDetail } from "@/lib/errorDetail";
 import { failureMessage } from "@/lib/readFailure";
 import { cn, downloadBlob } from "@/lib/utils";
+import AreasSection from "./AreasSection";
 import NoticeSection from "./NoticeSection";
 
 const MAX_TEMPLATE_BYTES = 50 * 1024 * 1024;
@@ -58,15 +59,17 @@ type Outcome = { kind: "done" | "failed"; text: string } | null;
 
 const SECTIONS = [
   { value: "requirements", label: "Requirements & Templates" },
+  { value: "areas", label: "Areas" },
   { value: "notice", label: "Notice" },
 ] as const;
 type Section = (typeof SECTIONS)[number]["value"];
 
 export default function SetupPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const section: Section = searchParams.get("section") === "notice" ? "notice" : "requirements";
+  const asked = searchParams.get("section");
+  const section: Section = asked === "notice" || asked === "areas" ? asked : "requirements";
   const sectionsId = useId();
-  const tabRefs = useRef<Record<Section, HTMLButtonElement | null>>({ requirements: null, notice: null });
+  const tabRefs = useRef<Record<Section, HTMLButtonElement | null>>({ requirements: null, areas: null, notice: null });
 
   const open = (next: Section) => {
     const params = new URLSearchParams(searchParams);
@@ -90,7 +93,7 @@ export default function SetupPage() {
     <div>
       <PageHeader
         title="Setup"
-        description="What each record type asks for, the forms people download, how each type is described, and the data notice. Changes show at once wherever they appear."
+        description="What each record type asks for, the forms people download, how each type is described, the Areas papers and Calls are tagged with, and the data notice. Changes show at once wherever they appear."
       />
       <div
         role="tablist"
@@ -121,7 +124,7 @@ export default function SetupPage() {
         ))}
       </div>
       <div role="tabpanel" id={`${sectionsId}-panel`} aria-labelledby={`${sectionsId}-${section}`}>
-        {section === "notice" ? <NoticeSection /> : <RequirementsSection />}
+        {section === "notice" ? <NoticeSection /> : section === "areas" ? <AreasSection /> : <RequirementsSection />}
       </div>
     </div>
   );

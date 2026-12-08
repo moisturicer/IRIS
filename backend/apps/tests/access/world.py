@@ -130,7 +130,8 @@ class World:
             return user is not None and obj.owner_id == user.pk
         # A record type and its listed Requirements are on Guidelines for
         # anyone signed in (ADR-063 decision 7, IR-971).
-        if isinstance(obj, RecordType) or (isinstance(obj, UploadSlot) and obj.record_id is None):
+        # An Area is on every picker and Discover's filter (IR-1397).
+        if isinstance(obj, (RecordType, Classification)) or (isinstance(obj, UploadSlot) and obj.record_id is None):
             return user is not None
         # An Adviser's shown Templates, likewise (ADR-063 decision 8, IR-975).
         from apps.documents.models import AdviserTemplate
@@ -404,7 +405,7 @@ def build_world() -> World:
         status=CallStatus.CONFIRMED,
     )
     # A complete Call, so an allowed edit is answered 200, not 400 (IR-760).
-    matrix_area = Classification.objects.get_or_create(name="Matrix Area")[0]
+    o["area"] = matrix_area = Classification.objects.get_or_create(name="Matrix Area")[0]
     o["opportunity"].areas.set([matrix_area])
     # IR-577: a saved feed is private to its owner, so every other account is
     # refused it as it would a missing one.

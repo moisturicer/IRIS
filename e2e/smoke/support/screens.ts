@@ -737,6 +737,17 @@ export const SCREENS: Screen[] = [
     heading: "Setup",
     primary: (p) => p.getByRole("button", { name: "Add a requirement" }), primaryLabel: "Add a requirement",
   },
+  // IR-1397: RDCO's Areas, the third Setup section.
+  {
+    id: "rdco-setup-areas", path: "/rdco/setup?section=areas", route: "/rdco/setup", role: "RDCO",
+    mocks: wrap("RDCO", (api) => api.on("GET", "/documents/setup/areas/", [
+      { id: 1, name: "Artificial Intelligence", retired: false, papers: 4, calls: 1 },
+      { id: 2, name: "Healthcare & Medical Technology for Rural Barangay Health Centers", retired: false, papers: 0, calls: 2 },
+      { id: 3, name: "Internet of Things", retired: true, papers: 2, calls: 0 },
+    ])),
+    heading: "Setup",
+    primary: (p) => p.getByRole("button", { name: "Add Area" }), primaryLabel: "Add Area",
+  },
   // IR-693: RDCO and the System Admin share this queue at one path, as Notices does.
   {
     id: "reported-comments", path: "/moderation/comments", route: "/moderation/comments", role: "RDCO",

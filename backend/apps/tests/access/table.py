@@ -547,6 +547,14 @@ DOCUMENTS_APP: dict[str, Entry | Shadowed] = {
 
     # -- RDCO's Setup (ADR-063 decision 9, IR-971): a role gate before lookup --
     # RDCO adds a record type of its own (IR-1380).
+    # RDCO's Areas (IR-1397): RDCO alone lists, adds, renames and retires them.
+    "setup-areas": Entry({
+        "GET": _case(RDCO_ONLY),
+        "POST": _case(RDCO_ONLY, data={"name": "Access Matrix Area"}),
+    }),
+    "setup-area": Entry({
+        "PATCH": _case(RDCO_ONLY, kwargs={"pk": Ref("area")}, data={"name": "Matrix Area Renamed"}),
+    }),
     "setup-record-types": Entry({
         "GET": _case(RDCO_ONLY),
         "POST": _case(RDCO_ONLY, data={"name": "Access Matrix Type"}),

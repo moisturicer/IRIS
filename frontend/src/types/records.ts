@@ -1532,6 +1532,8 @@ export interface RecordFormData {
 export interface Classification {
   id:   number;
   name: string;
+  /** Retired by RDCO (IR-1397): left out of every picker, kept where already chosen. */
+  retired?: boolean;
 }
 
 export interface PSCEDClassification {
