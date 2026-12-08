@@ -32,6 +32,23 @@ afterEach(() => {
   useAuthStore.setState({ user: null });
 });
 
+describe("coming back from a tour (IR-1384)", () => {
+  it("focuses the link of the tour just taken, so the next is one Tab away", async () => {
+    signIn(false);
+    renderScreen(<GuidedToursHelp />, { route: "/settings?tab=help#guided-tours", state: { tourReturned: "library" } });
+    const link = screen.getByRole("link", { name: "Take the tour of My Library" });
+    await waitFor(() => expect(link).toHaveFocus());
+    await userEvent.tab();
+    expect(screen.getByRole("link", { name: "Take the tour of Ask IRIS" })).toHaveFocus();
+  });
+
+  it("opened any other way, takes no focus", () => {
+    signIn(false);
+    renderScreen(<GuidedToursHelp />, { route: "/settings?tab=help" });
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
 describe("Don't show tours again in Settings › Help", () => {
   it("ticking it saves it to the account and says so", async () => {
     signIn(false);

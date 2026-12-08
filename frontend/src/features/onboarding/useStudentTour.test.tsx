@@ -32,8 +32,14 @@ const STEPS: TourStep[] = [
 ];
 
 function Address() {
-  const { pathname, search } = useLocation();
-  return <output aria-label="Address">{pathname}{search}</output>;
+  const { pathname, search, hash, state } = useLocation();
+  const returned = (state as { tourReturned?: string } | null)?.tourReturned ?? "";
+  return (
+    <>
+      <output aria-label="Address">{pathname}{search}{hash}</output>
+      <output aria-label="Returned from">{returned}</output>
+    </>
+  );
 }
 
 /** Opens Publish over the page, as its button does. */
@@ -232,6 +238,81 @@ describe("taking a tour again from Settings (AC 5)", () => {
     renderScreen(<StandIn />, { route: "/?tour=library" });
     await act(async () => {});
     expect(tour()).not.toBeInTheDocument();
+  });
+});
+
+describe("a tour from Help's list returns to the list (IR-1384)", () => {
+  const address = () => screen.getByRole("status", { name: "Address" });
+  const returnedFrom = () => screen.getByRole("status", { name: "Returned from" });
+  const LIST = "/settings?tab=help#guided-tours";
+
+  it("Done goes back to Guided tours, naming the tour just taken (AC 1)", async () => {
+    signIn(ROLES.STUDENT, [...TOUR_KEYS]);
+    renderScreen(<StandIn />, { route: "/?tour=discover" });
+    await screen.findByRole("dialog", { name: "Discover tour" });
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(tour()).not.toBeInTheDocument();
+    await waitFor(() => expect(address()).toHaveTextContent(LIST));
+    expect(returnedFrom()).toHaveTextContent("discover");
+  });
+
+  it("Skip tour goes back too (AC 1)", async () => {
+    signIn(ROLES.STUDENT, [...TOUR_KEYS]);
+    renderScreen(<StandIn tourKey="library" />, { route: "/records/mine?tour=library" });
+    await screen.findByRole("dialog", { name: "My Library tour" });
+    await userEvent.click(screen.getByRole("button", { name: "Skip tour" }));
+    await waitFor(() => expect(address()).toHaveTextContent(LIST));
+    expect(returnedFrom()).toHaveTextContent("library");
+  });
+
+  it("Escape goes back too (AC 1)", async () => {
+    signIn(ROLES.STUDENT, [...TOUR_KEYS]);
+    renderScreen(<StandIn />, { route: "/?tour=discover" });
+    await screen.findByRole("dialog", { name: "Discover tour" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(address()).toHaveTextContent(LIST));
+  });
+
+  it("a tour that started by itself leaves the person on the page (AC 2)", async () => {
+    signIn(ROLES.STUDENT);
+    renderScreen(<StandIn />);
+    await screen.findByRole("dialog", { name: "Discover tour" });
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(tour()).not.toBeInTheDocument();
+    await act(async () => {});
+    expect(address()).toHaveTextContent(/^\/$/);
+    expect(returnedFrom()).toBeEmptyDOMElement();
+  });
+
+  it("a tour whose page lost every step closes where it is", async () => {
+    signIn(ROLES.STUDENT, [...TOUR_KEYS]);
+    const { rerender } = renderScreen(<StandIn />, { route: "/?tour=discover" });
+    await screen.findByRole("dialog", { name: "Discover tour" });
+    // The card reads reachability as it renders, so it sees the steps gone
+    // on the render after the one that took them away.
+    rerender(<StandIn drawn={false} />);
+    rerender(<StandIn drawn={false} />);
+    await waitFor(() => expect(tour()).not.toBeInTheDocument());
+    await act(async () => {});
+    expect(address()).toHaveTextContent(/^\/$/);
+  });
+
+  it("ticked on the way back, the toast says so without a button to the page it is on", async () => {
+    signIn(ROLES.STUDENT, [...TOUR_KEYS]);
+    renderScreen(<StandIn />, { route: "/?tour=discover" });
+    await screen.findByRole("dialog", { name: "Discover tour" });
+    await userEvent.click(screen.getByRole("checkbox", { name: "Don't show tours again" }));
+    await userEvent.click(screen.getByRole("button", { name: "Skip tour" }));
+
+    expect(accountsApi.setToursOff).toHaveBeenCalledWith(true);
+    await waitFor(() => expect(useUIStore.getState().toasts).toHaveLength(1));
+    const [toast] = useUIStore.getState().toasts;
+    expect(toast.message).toMatch(/won't start by themselves/);
+    expect(toast.action).toBeUndefined();
+    await waitFor(() => expect(address()).toHaveTextContent(LIST));
   });
 });
 

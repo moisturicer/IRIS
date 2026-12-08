@@ -12,6 +12,20 @@ export const TOURS_OFF_LABEL = "Don't show tours again";
 export const TOURS_SETTINGS_HREF = "/settings?tab=help";
 
 /**
+ * Help's Guided tours list, where a tour taken from it returns (IR-1384). The
+ * anchor is the section's id in `helpSections.tsx`.
+ */
+export const GUIDED_TOURS_HREF = `${TOURS_SETTINGS_HREF}#guided-tours`;
+
+/**
+ * Router state a tour leaves on its way back to the list: which tour it was,
+ * so the list can focus that tour's link and the next is one Tab away.
+ */
+export interface TourReturnState {
+  tourReturned: string;
+}
+
+/**
  * Saves it on the account. The store changes at once, so the other place it
  * is shown agrees straight away, and goes back if the server refuses.
  * Resolves to whether it was saved.

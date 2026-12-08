@@ -12,7 +12,13 @@ import { useUIStore } from "@/store/ui.store";
 
 import { TOUR_LABELS } from "./studentTours";
 import { TOUR_PARAM, type TourKey } from "./tourKeys";
-import { saveToursOff, TOURS_OFF_LABEL, TOURS_SETTINGS_HREF } from "./toursOff";
+import {
+  GUIDED_TOURS_HREF,
+  saveToursOff,
+  TOURS_OFF_LABEL,
+  TOURS_SETTINGS_HREF,
+  type TourReturnState,
+} from "./toursOff";
 import { useTourSession } from "./tourSession";
 
 /** The app shell's `main`, where focus goes when a tour that started by itself closes. */
@@ -53,6 +59,13 @@ interface Options {
  * tickbox, and whatever it holds is saved when a tour that showed a step
  * closes, as `tours_seen` is. Ticking it says so in a toast that opens
  * Settings › Help, where it is turned back on.
+ *
+ * A tour started from Help's list (`?tour=`) goes back to the list when the
+ * student ends it with Skip tour, Escape or Done (IR-1384), naming itself in
+ * the router state so the list focuses its link. Leaving the page, Publish
+ * opening over it, or its steps leaving the screen close it where it is. A
+ * tour that started by itself never moves the student. Coming back, the
+ * "Don't show tours again" toast has no Open Settings: they are already there.
  */
 export function useStudentTour(key: TourKey, { ready, steps, container }: Options): ReactNode {
   const user = useAuthStore((s) => s.user);
@@ -72,6 +85,8 @@ export function useStudentTour(key: TourKey, { ready, steps, container }: Option
   const running = active === key;
 
   const [forced, setForced] = useState(false);
+  // Started from Help's list: ending it goes back there (IR-1384).
+  const fromList = useRef(false);
   // Publish opened over this tour: it waits for the page's next visit.
   const [interrupted, setInterrupted] = useState(false);
   const shown = useRef(false);
@@ -87,6 +102,7 @@ export function useStudentTour(key: TourKey, { ready, steps, container }: Option
   useEffect(() => {
     if (!asked) return;
     setForced(true);
+    fromList.current = true;
     setParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete(TOUR_PARAM);
@@ -140,13 +156,15 @@ export function useStudentTour(key: TourKey, { ready, steps, container }: Option
   }, [key]);
 
   // Saved as the tour closes, and only when it changed.
-  const saveTicked = useCallback(() => {
+  const saveTicked = useCallback((returning = false) => {
     const value = tickedRef.current;
     if (value === (useAuthStore.getState().user?.tours_off === true)) return;
     const { addToast } = useUIStore.getState();
     void saveToursOff(value).then((saved) => {
       if (!saved) {
         addToast({ type: "error", message: `Could not save ${TOURS_OFF_LABEL}. Try again in Settings › Help.` });
+      } else if (value && returning) {
+        addToast({ type: "info", message: "Tours won't start by themselves. Turn them back on here." });
       } else if (value) {
         addToast({
           type: "info",
@@ -157,19 +175,32 @@ export function useStudentTour(key: TourKey, { ready, steps, container }: Option
     });
   }, [navigate]);
 
-  const close = useCallback(() => {
+  // Closed where it is: its steps left the screen.
+  const close = useCallback((returning = false) => {
     stop(key);
+    fromList.current = false;
     if (shown.current) {
       markSeen();
-      saveTicked();
+      saveTicked(returning);
     }
   }, [key, stop, markSeen, saveTicked]);
+  // Skip tour, Escape or Done: a tour from Help's list goes back to it.
+  const end = useCallback(() => {
+    const returning = fromList.current;
+    close(returning);
+    if (returning) {
+      const state: TourReturnState = { tourReturned: key };
+      navigate(GUIDED_TOURS_HREF, { state });
+    }
+  }, [close, key, navigate]);
+  const lost = useCallback(() => close(), [close]);
   const onShown = useCallback(() => { shown.current = true; }, []);
 
   // Publish opened over the page: close this tour unmarked (one tour at a time).
   useEffect(() => {
     if (running && publishOpen) {
       stop(key);
+      fromList.current = false;
       setInterrupted(true);
     }
   }, [running, publishOpen, key, stop]);
@@ -197,7 +228,8 @@ export function useStudentTour(key: TourKey, { ready, steps, container }: Option
       steps={steps}
       label={TOUR_LABELS[key]}
       opener={opener.current}
-      onClose={close}
+      onClose={end}
+      onLost={lost}
       onShown={onShown}
       container={container}
       optOut={{ label: TOURS_OFF_LABEL, checked: ticked, onChange: setTicked }}
