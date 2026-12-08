@@ -76,7 +76,7 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
   const stop = useTourSession((s) => s.stop);
 
   // Only the roles the tour table names (IR-1392).
-  const isFor = isTourFor(key, user?.role_name);
+  const isFor = isTourFor(key, { role: user?.role_name, reviewAccess: user?.review_access });
   // A payload without the field is not "seen nothing": start no tour on it.
   const seen = markedHere || !user?.tours_seen || user.tours_seen.includes(key);
   const off = user?.tours_off === true;

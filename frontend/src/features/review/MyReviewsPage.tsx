@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { reviewsApi, seatsApi } from "@/api/reviews";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { InterruptedState } from "@/components/shared/InterruptedState";
 import { ClearanceStrip, hasStrip } from "@/components/shared/ClearanceStrip";
@@ -37,6 +38,7 @@ import {
   waitLabel,
   type MyReviewsView,
 } from "./myReviews";
+import { myReviewsTourSteps, REVIEWER_TOUR_TARGETS } from "./reviewerTours";
 import { SELECTED } from "@/components/ui/highlightRoles";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
@@ -188,6 +190,16 @@ export default function MyReviewsPage() {
   const rows = page?.rows ?? [];
   /** The tab has something listed, so a sort or an overdue filter has something to act on. */
   const listed = rows.length > 0;
+  // The guided tour (IR-1393): once per account, for a reader with review work.
+  const tour = usePageTour("reviews", {
+    ready: !loading,
+    steps: myReviewsTourSteps({
+      office: access?.offices[0]?.toUpperCase() ?? null,
+      coordinator: coordinatorOffice != null,
+      listed,
+      filters: tab === "done" || listed || overdue,
+    }),
+  });
 
   return (
     <div>
@@ -197,7 +209,7 @@ export default function MyReviewsPage() {
         actions={
           <>
             {coordinatorOffice && (
-              <ButtonLink to={pathFor("reviewOffice")} variant="secondary">
+              <ButtonLink id={REVIEWER_TOUR_TARGETS.reviews.console} to={pathFor("reviewOffice")} variant="secondary">
                 <i className="fas fa-table-cells-large" aria-hidden />
                 Office console
               </ButtonLink>
@@ -207,6 +219,7 @@ export default function MyReviewsPage() {
       />
 
       <div
+        id={REVIEWER_TOUR_TARGETS.reviews.tabs}
         role="tablist"
         aria-label="My Reviews"
         onKeyDown={onTabKeyDown}
@@ -253,7 +266,7 @@ export default function MyReviewsPage() {
       </p>
 
       <div id={`${ids}-panel`} role="tabpanel" aria-labelledby={`${ids}-tab-${tab}`}>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div id={REVIEWER_TOUR_TARGETS.reviews.sort} className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {tab === "done" ? (
             <div role="group" aria-label="Filter by outcome" className="flex flex-wrap gap-2">
               {[{ key: null, label: "All" }, ...OUTCOME_FILTERS].map((f) => {
@@ -328,7 +341,7 @@ export default function MyReviewsPage() {
           )}
 
           {coordinatorOffice && (
-            <div role="group" aria-label="Whose reviews" className="ml-auto inline-flex gap-1 rounded-control border border-divider bg-selected p-1">
+            <div id={REVIEWER_TOUR_TARGETS.reviews.whose} role="group" aria-label="Whose reviews" className="ml-auto inline-flex gap-1 rounded-control border border-divider bg-selected p-1">
               {[
                 { key: null, label: "Mine" },
                 { key: coordinatorOffice, label: `All of ${officeLabel}` },
@@ -377,7 +390,7 @@ export default function MyReviewsPage() {
         ) : rows.length === 0 ? (
           <EmptyState icon={EMPTY_ICON[tab]} {...emptyCopy(tab, outcome, overdue, coordinatorOffice ? officeLabel : undefined, office == null)} />
         ) : (
-          <ul className="space-y-3">
+          <ul id={REVIEWER_TOUR_TARGETS.reviews.list} className="space-y-3">
             {rows.map((r) => (
               <li key={r.key}>
                 <ReviewRow
@@ -418,6 +431,7 @@ export default function MyReviewsPage() {
           onAssigned={assigned}
         />
       )}
+      {tour}
     </div>
   );
 }

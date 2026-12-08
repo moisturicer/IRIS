@@ -45,7 +45,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     // (IR-1392); a role with no tour built yet has no section.
     id: "guided-tours",
     title: "Guided tours",
-    shownTo: (r) => toursFor(r.role).length > 0,
+    shownTo: (r) => toursFor(r).length > 0,
     body: <GuidedToursHelp />,
   },
   {
