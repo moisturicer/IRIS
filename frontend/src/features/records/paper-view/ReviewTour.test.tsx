@@ -7,11 +7,15 @@
  * which steps exist, what they say and what they leave untouched is.
  */
 import userEvent from "@testing-library/user-event";
+import { useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Capability } from "@/features/records/capabilities";
+import { useTourSession } from "@/features/onboarding/tourSession";
+import { useAuthStore } from "@/store/auth.store";
 import { expectNoBlockingA11yViolations } from "@/test/axe";
-import { renderScreen, screen, within } from "@/test/render";
+import { act, renderScreen, screen, waitFor, within } from "@/test/render";
+import type { User } from "@/types/auth";
 import type { RecordDetail } from "@/types/records";
 
 import { ReviewWorkspaceLayout } from "./ReviewWorkspaceLayout";
@@ -23,6 +27,24 @@ const api = vi.hoisted(() => ({
   responseLetters: vi.fn(() => new Promise(() => {})),
 }));
 vi.mock("@/api/records", () => ({ recordsApi: api }));
+vi.mock("@/api/accounts", () => ({
+  accountsApi: { markTourSeen: vi.fn(), setToursOff: vi.fn() },
+}));
+const { accountsApi } = await import("@/api/accounts");
+
+/** A reviewer with review work (IR-1396): the tour is offered once per account. */
+function signIn({ seen = [] as string[], off = false, role = "ITSO" } = {}) {
+  useAuthStore.setState({
+    user: {
+      id: 5, email: "reviewer@cit.edu", first_name: "Ana", middle_initial: "", last_name: "Reyes",
+      role: 3, role_name: role, is_staff: false, is_superuser: false, is_verified: true,
+      is_locked: false, consent_given: true, date_joined: "2026-01-01", college_name: "",
+      department_name: "", course_name: "",
+      review_access: { my_reviews: true, offices: ["itso"], is_coordinator: false },
+      tours_seen: seen, tours_off: off,
+    } as unknown as User,
+  });
+}
 
 const record = (versions: number) => ({
   id: 7,
@@ -51,11 +73,21 @@ function widthOf(width: number) {
   });
 }
 
-function openWorkspace({ versions = 2, reader = true, caps = ["comment_review"] as Capability[] } = {}) {
+function openWorkspace({ versions = 2, reader = true, caps = ["comment_review"] as Capability[], route = "/records/7", office = undefined as string | undefined } = {}) {
+  const rec = { ...record(versions), ...(office ? { office_review: { label: office } } : {}) } as RecordDetail;
   return renderScreen(
-    <ReviewWorkspaceLayout record={record(versions)} can={new Set(caps)} reader={reader ? <div>The paper</div> : null}
-      timelineVersion={0} onChanged={() => {}} documents={null} />,
+    <>
+      <ReviewWorkspaceLayout record={rec} can={new Set(caps)} reader={reader ? <div>The paper</div> : null}
+        timelineVersion={0} onChanged={() => {}} documents={null} />
+      <Where />
+    </>,
+    { route },
   );
+}
+
+function Where() {
+  const { pathname, search, hash } = useLocation();
+  return <output aria-label="Address">{pathname}{search}{hash}</output>;
 }
 
 const tourDialog = () => screen.queryByRole("dialog", { name: "Review workspace tour" });
@@ -64,23 +96,30 @@ const stepTitle = () => within(screen.getByRole("dialog", { name: "Review worksp
 
 beforeEach(() => {
   localStorage.clear();
+  useTourSession.getState().reset();
+  signIn();
+  vi.mocked(accountsApi.markTourSeen).mockImplementation(async (key: string) => ({ data: { tours_seen: [key] } }) as never);
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  useAuthStore.setState({ user: null });
 });
 
-describe("being offered the tour (IR-997)", () => {
-  it("offers it to a first-time reviewer without starting it", () => {
+describe("being offered the tour, once per account (IR-997, IR-1396)", () => {
+  it("offers it to a reviewer who has not seen it, without starting it", () => {
     openWorkspace();
     expect(screen.getByRole("button", { name: "Start tour" })).toBeInTheDocument();
     expect(tourDialog()).toBeNull();
   });
 
-  it("stops offering it once dismissed, across visits, and keeps Take a tour", async () => {
+  it("Not now uses it up on the account, and Take a tour stays", async () => {
     const user = userEvent.setup();
     const first = openWorkspace();
     await user.click(screen.getByRole("button", { name: "Not now" }));
     expect(screen.queryByRole("button", { name: "Start tour" })).toBeNull();
+    expect(accountsApi.markTourSeen).toHaveBeenCalledWith("review");
+    await waitFor(() => expect(useAuthStore.getState().user?.tours_seen).toContain("review"));
 
     first.unmount();
     openWorkspace();
@@ -88,13 +127,45 @@ describe("being offered the tour (IR-997)", () => {
     expect(screen.getByRole("button", { name: "Take a tour" })).toBeInTheDocument();
   });
 
-  it("still opens when the browser will not keep the choice", async () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+  it("is not offered once the account has seen it, though this browser never kept anything", () => {
+    signIn({ seen: ["review"] });
+    openWorkspace();
+    expect(screen.queryByRole("button", { name: "Start tour" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Take a tour" })).toBeInTheDocument();
+  });
+
+  it("is not offered while Don't show tours again is set, and Take a tour still opens it", async () => {
+    signIn({ off: true });
+    const user = userEvent.setup();
+    openWorkspace();
+    expect(screen.queryByRole("button", { name: "Start tour" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Take a tour" }));
+    expect(tourDialog()).toBeInTheDocument();
+  });
+
+  it("taken from the offer and skipped, it is marked seen on the account", async () => {
     const user = userEvent.setup();
     openWorkspace();
     await user.click(screen.getByRole("button", { name: "Start tour" }));
-    expect(tourDialog()).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Skip tour" }));
+    expect(accountsApi.markTourSeen).toHaveBeenCalledWith("review");
+    expect(screen.queryByRole("button", { name: "Start tour" })).toBeNull();
+  });
+
+  it("starts from Help's ?tour=review, seen or not, and ending it goes back to the list", async () => {
+    signIn({ seen: ["review"] });
+    const user = userEvent.setup();
+    openWorkspace({ route: "/records/7?section=review&review=open&tour=review" });
+    expect(await screen.findByRole("dialog", { name: "Review workspace tour" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Skip tour" }));
+    await waitFor(() => expect(screen.getByRole("status", { name: "Address" })).toHaveTextContent("/settings?tab=help#guided-tours"));
+  });
+
+  it("is never offered to someone without review work", async () => {
+    useAuthStore.setState({ user: { ...useAuthStore.getState().user!, review_access: { my_reviews: false, offices: [], is_coordinator: false } } as User });
+    openWorkspace();
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "Start tour" })).toBeNull();
   });
 });
 
@@ -349,5 +420,45 @@ describe("leaving the tour (IR-997)", () => {
     const { container } = openWorkspace();
     await user.click(screen.getByRole("button", { name: "Start tour" }));
     await expectNoBlockingA11yViolations(container);
+  });
+});
+
+describe("each role's own actions (IR-1396)", () => {
+  const ACTION_STEPS = ["Accept & send to RDCO", "Clear or record a finding", "Accept & publish", "Request documents", "Request review"];
+  const actionSteps = (titles: string[]) => titles.filter((t) => ACTION_STEPS.includes(t));
+
+  it("walks an Adviser to Accept & send to RDCO, and nothing of an office's or RDCO's", async () => {
+    const user = userEvent.setup();
+    openWorkspace({ caps: ["comment_review", "finish_review", "send_to_rdco", "request_revision"] });
+    await user.click(screen.getByRole("button", { name: "Take a tour" }));
+    const titles = await walk(user);
+    expect(actionSteps(titles)).toEqual(["Accept & send to RDCO"]);
+    expect(titles.indexOf("Accept & send to RDCO")).toBe(titles.indexOf("Your part") + 1);
+  });
+
+  it("tells an office reviewer how to clear for their office, and where to request documents", async () => {
+    const user = userEvent.setup();
+    openWorkspace({ caps: ["comment_review", "finish_review", "office_review", "request_document"], office: "ITSO" });
+    await user.click(screen.getByRole("button", { name: "Take a tour" }));
+    const titles = await walk(user);
+    expect(actionSteps(titles)).toEqual(["Request documents", "Clear or record a finding"]);
+    expect(titles.indexOf("Request documents")).toBe(titles.indexOf("Documents") + 1);
+  });
+
+  it("names the office's own Clear in its step", async () => {
+    const user = userEvent.setup();
+    openWorkspace({ caps: ["comment_review", "finish_review", "office_review"], office: "ITSO" });
+    await user.click(screen.getByRole("button", { name: "Take a tour" }));
+    const card = await stepNamed(user, "Clear or record a finding");
+    expect(card.getByText(/Clear for ITSO/)).toBeInTheDocument();
+  });
+
+  it("walks RDCO to Request review after Details, and to Accept & publish at the end", async () => {
+    const user = userEvent.setup();
+    openWorkspace({ caps: ["comment_review", "finish_review", "route", "accept_publish", "keep_unlisted"] });
+    await user.click(screen.getByRole("button", { name: "Take a tour" }));
+    const titles = await walk(user);
+    expect(actionSteps(titles)).toEqual(["Request review", "Accept & publish"]);
+    expect(titles.indexOf("Request review")).toBe(titles.indexOf("Details") + 1);
   });
 });

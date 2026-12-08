@@ -27,8 +27,7 @@ import { isDiscussion } from "./threads/threadModel";
 import { useThreadsWorkspace } from "./threads/useThreadsWorkspace";
 import { ReviewPaneContext, type ReviewPane } from "./reviewPane";
 import { DRAWER_BELOW_PX, fitWidths, maxWidth, minWidth, SIDE_TAB_MIN_PX, type Widths } from "./reviewGeometry";
-import { GuidedTour } from "@/components/tour/GuidedTour";
-import { markTourSeen, tourSeen } from "./tour/tourStorage";
+import { usePageTourOffer } from "@/features/onboarding/usePageTour";
 import { reviewTourSteps, tourTargets, type TourTab } from "./tour/tourSteps";
 import { YourPartFooter } from "./YourPartFooter";
 import { readinessFacts, yourPartSummary } from "./yourPart";
@@ -186,24 +185,9 @@ export function ReviewWorkspaceLayout({
   const tourButton = useRef<HTMLButtonElement>(null);
   const footTour = useRef<HTMLButtonElement>(null);
   const target = tourTargets(ids);
-  // The guided tour (IR-997): offered once per browser, startable any time. It
-  // holds only its own opener; it reads and changes nothing about the review.
-  // The tour walks a reviewer's tabs, so it is not offered to the author (IR-1206).
-  const [offered, setOffered] = useState(() => !authorView && !tourSeen());
-  const [tour, setTour] = useState<{ opener: HTMLElement | null } | null>(null);
   // Narrow, with the pane closed, the pane's own button is out of reach.
   const tourOpener = () => (drawer && !open ? footTour.current : tourButton.current);
-  const startTour = (opener: HTMLElement | null) => {
-    markTourSeen();
-    setOffered(false);
-    setTour({ opener });
-  };
-  const dismissOffer = () => {
-    markTourSeen();
-    setOffered(false);
-  };
   const closeTour = useCallback(() => {
-    setTour(null);
     // Focus goes back to the opener; if the pane closed under it, to a button in reach.
     requestAnimationFrame(() => {
       if (document.activeElement && document.activeElement !== document.body) return;
@@ -274,6 +258,33 @@ export function ReviewWorkspaceLayout({
   // version it says there is nothing to compare yet, instead of vanishing.
   const allTabs = authorView ? AUTHOR_TABS : REVIEWER_TABS;
   const sideTab = roomy && sideChoice !== null && allTabs.includes(sideChoice) ? sideChoice : null;
+
+  // The guided tour (IR-997), once per account since IR-1396: offered, not
+  // started by itself, while the account has not seen it and tours are on;
+  // Help's ?tour=review starts it, and Take a tour any time. It reads and
+  // changes nothing about the review. It walks a reviewer's tabs, so it is not
+  // the author's (IR-1206). Each role's own acts get a step (IR-1396).
+  const {
+    tour, offered, start: startTour, dismiss: dismissOffer,
+  } = usePageTourOffer("review", {
+    ready: true,
+    auto: false,
+    enabled: !authorView,
+    onClosed: closeTour,
+    steps: reviewTourSteps({ ids, hasPaper: Boolean(reader), drawer, paneOpen: open,
+      tabs: allTabs.filter((t): t is TourTab => t !== "readiness"), beside: roomy,
+      sideTab: sideTab === "readiness" ? null : sideTab, canStart: can.has("start_thread"),
+      canComment: can.has("comment_review"), drafting: finishing,
+      actions: {
+        finishing,
+        sendToRdco: can.has("send_to_rdco"),
+        clearFor: can.has("office_review") ? record.office_review?.label ?? "your office" : null,
+        publish: can.has("accept_publish"),
+        keepUnlisted: can.has("keep_unlisted"),
+        requestDocuments: can.has("request_document"),
+        requestReview: can.has("route"),
+      } }),
+  });
   const tabs = allTabs.filter((t) => t !== sideTab);
   const shown: Tab = tabs.includes(tab) ? tab : tabs[0]!;
   const sizes = fitWidths(width, wanted, sideTab !== null);
@@ -663,13 +674,7 @@ export function ReviewWorkspaceLayout({
             <button ref={launcher} id={target.launcher} type="button" className={cn("review-control text-accent font-semibold", FOCUS_RING)} onClick={() => setOpen(true)}>Open review pane</button>
           </div>
         )}
-        {tour && (
-          <GuidedTour label="Review workspace tour" opener={tour.opener} onClose={closeTour}
-            steps={reviewTourSteps({ ids, hasPaper: Boolean(reader), drawer, paneOpen: open,
-              tabs: allTabs.filter((t): t is TourTab => t !== "readiness"), beside: roomy,
-              sideTab: sideTab === "readiness" ? null : sideTab, canStart: can.has("start_thread"),
-              canComment: can.has("comment_review"), drafting: finishing })} />
-        )}
+        {tour}
       </div>
     </div>
     </ReviewPaneContext.Provider>

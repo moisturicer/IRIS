@@ -114,10 +114,36 @@ export interface TourContext {
   canComment?: boolean;
   /** New threads may wait as drafts until Finish review (`finish_review`). */
   drafting?: boolean;
+  /**
+   * The acts this viewer is granted that their role's review turns on
+   * (IR-1396), each from `can`. A step is added for each one granted, so an
+   * Adviser hears of Accept & send to RDCO, an office of Clear and Request
+   * documents, and RDCO of Request review and Accept & publish. Verdicts are
+   * taken in Finish review when it is granted, so the copy says so.
+   */
+  actions?: ReviewTourActions;
+}
+
+export interface ReviewTourActions {
+  /** `finish_review`: verdicts are chosen in Finish review…, not on buttons of their own. */
+  finishing?: boolean;
+  sendToRdco?: boolean;
+  /** `office_review`, with the office's name as Clear names it ("Clear for ITSO"). */
+  clearFor?: string | null;
+  publish?: boolean;
+  keepUnlisted?: boolean;
+  requestDocuments?: boolean;
+  requestReview?: boolean;
+}
+
+/** Where a verdict is taken: inside Finish review when it is granted, else its own button. */
+function verdictWhere(finishing: boolean | undefined, label: string): string {
+  return finishing ? `press Finish review… and choose ${label}` : `press ${label}…`;
 }
 
 export function reviewTourSteps({
   ids, hasPaper, drawer, paneOpen, beside, tabs, sideTab = null, canStart = false, canComment = false, drafting = false,
+  actions = {},
 }: TourContext): TourStep[] {
   const paneShown = !drawer || paneOpen;
   const at = tourTargets(ids);
@@ -164,6 +190,19 @@ export function reviewTourSteps({
       body: onRight ? `${step.body} You moved it to the right column; close it there to put it back in the row.` : step.body,
       items: step.items,
     });
+    const target = onRight ? at.side : at.tab(tab);
+    if (tab === "documents" && actions.requestDocuments) {
+      steps.push({
+        id: "act-documents", target, title: "Request documents",
+        body: "In Documents, Request documents asks the authors for a form or file your review needs. Each one asked for shows whether it has arrived.",
+      });
+    }
+    if (tab === "details" && actions.requestReview) {
+      steps.push({
+        id: "act-route", target, title: "Request review",
+        body: "In Details, under Reviewers, Request review (the sliders button) asks another office, such as ITSO or IERC, to review the paper.",
+      });
+    }
   }
   if (beside) {
     steps.push({
@@ -180,6 +219,27 @@ export function reviewTourSteps({
       { name: "See what it depends on", text: "Opens the full list in Details." },
     ],
   });
+  if (actions.sendToRdco) {
+    steps.push({
+      id: "act-send", target: at.foot, title: "Accept & send to RDCO",
+      body: `When the paper is ready, ${verdictWhere(actions.finishing, "Accept & send to RDCO")}. You suggest the offices that should review it next, and RDCO decides.`,
+    });
+  }
+  if (actions.clearFor) {
+    steps.push({
+      id: "act-clear", target: at.foot, title: "Clear or record a finding",
+      body: actions.finishing
+        ? `Finish review… offers Clear for ${actions.clearFor} once your office's question is settled for this version, or Record a finding for a reasoned concern, which goes to RDCO.`
+        : `Clear once your office's question is settled for this version, or Record finding for a reasoned concern, which goes to RDCO.`,
+    });
+  }
+  if (actions.publish) {
+    steps.push({
+      id: "act-publish", target: at.foot, title: "Accept & publish",
+      body: `To accept the record and put it in Discover, ${verdictWhere(actions.finishing, "Accept & publish")}.`
+        + (actions.keepUnlisted ? " Keep unlisted accepts it but keeps it out of Discover and Ask IRIS." : ""),
+    });
+  }
   steps.push({
     id: "flow", target: at.foot, title: "How a review goes",
     body: "Most reviews take three steps, each started from this footer.",

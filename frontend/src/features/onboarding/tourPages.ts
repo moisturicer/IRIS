@@ -6,7 +6,7 @@
  * IR-1385 AC 2), so a role is offered and listed the same tours. A key in
  * `TOUR_KEYS` with no row here is offered to no one: the other roles' tours
  * get their rows as they are built (IR-1393 the reviewers', IR-1394 RDCO's
- * Setup and the System Admin's; the Review workspace's is IR-1396).
+ * Setup and the System Admin's; IR-1396 the Review workspace's).
  *
  * A row's `roles` is the outer gate; `also`, when present, narrows it with
  * what the server says about the reader, asking the sidebar's own question
@@ -63,6 +63,12 @@ export const PAGE_TOURS: readonly PageTour[] = [
   // The reviewers' (IR-1393).
   {
     key: "reviews", page: "My Reviews", label: "My Reviews tour", href: `${pathFor("reviewQueue")}?${TOUR_PARAM}=reviews`,
+    roles: REVIEWERS, also: (r) => hasReviewWork(r.reviewAccess),
+  },
+  {
+    // The workspace is /records/<id>: Help finds a paper to open it on, and
+    // falls back to My Reviews (GuidedToursHelp). IR-1396.
+    key: "review", page: "Review workspace", label: "Review workspace tour", href: pathFor("reviewQueue"),
     roles: REVIEWERS, also: (r) => hasReviewWork(r.reviewAccess),
   },
   {
