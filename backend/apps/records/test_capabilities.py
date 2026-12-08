@@ -39,7 +39,7 @@ from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.records.models import Record
+from apps.records.models import ExternalPublication, Record
 from apps.records.testing import released_embargo
 from apps.reviews.models import RecordAssignment, ReviewerSeat
 from apps.reviews.test_decisions import DecisionTestBase
@@ -294,6 +294,16 @@ class CapabilitiesMatchTheEndpoints(DecisionTestBase):
             # RDCO publishes an Unlisted paper later (ADR-047 §10, IR-878).
             "publish_unlisted": lambda r, u, d: self._call(u, "post", url("record-publish-unlisted", r)),
             "release_ip": lambda r, u, d: self._call(u, "post", url("record-ip-release", r)),
+            # "Also published in" (IR-1387): an owner adds an entry; RDCO decides one.
+            "add_publication_entry": lambda r, u, d: self._call(
+                u, "post", url("record-external-publications", r),
+                {"kind": "journal", "venue": "ACM Digital Library", "year": 2026, "doi": "10.1145/1"},
+            ),
+            "manage_publication_entries": lambda r, u, d: self._call(
+                u, "post", reverse("publication-entry-approve", args=[ExternalPublication.objects.create(
+                    record=r, kind="journal", venue="Probe", year=2026, doi="10.1/probe",
+                ).pk]),
+            ),
             # RDCO's three acts on a paper in review (IR-797).
             "replace_adviser": lambda r, u, d: self._call(
                 u, "post", url("record-replace-adviser", r), {"adviser": self.other_adviser.pk},
@@ -373,6 +383,10 @@ class CapabilitiesMatchTheEndpoints(DecisionTestBase):
     # offers `cite`. A Proposal, a draft, a paper in review or kept unlisted
     # never does.
     CITE = {"cite"}
+    # "Also published in" (IR-1387, ADR-076): any owner adds entries, and RDCO
+    # manages them, on every paper but a Proposal. Added to each such cell below.
+    OWNER_ENTRIES = {"add_publication_entry"}
+    RDCO_ENTRIES = {"manage_publication_entries"}
     EXPECTED = {
         # A draft is its owner's alone (IR-1227, ADR-009 decision 6): its
         # Adviser and every office get the 404 a missing record gets.
@@ -470,6 +484,12 @@ class CapabilitiesMatchTheEndpoints(DecisionTestBase):
             "itso": OFFICE, "ierc": OFFICE, "rdco": RDCO_UNSEATED, "stranger": None,
         },
     }
+    for _state, _row in EXPECTED.items():
+        if "proposal" not in _state:
+            _row["owner"] = _row["owner"] | OWNER_ENTRIES
+            if _row["rdco"] is not None:
+                _row["rdco"] = _row["rdco"] | RDCO_ENTRIES
+    del _state, _row
 
     def _offer(self, record, user):
         self.client.force_authenticate(user)

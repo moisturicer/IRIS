@@ -148,6 +148,7 @@ test("RDCO's coordination screens, Import records included, are one RDCO group",
     "Main: Discover", "Main: Ask IRIS", "Main: My Library", "Main: Notifications", "Main: Calls & Conferences",
     "Main: Guidelines", "RDCO: My Reviews", "RDCO: Office Console", "RDCO: Import Records", "RDCO: Users",
     "RDCO: Role Requests", "RDCO: Download Requests", "RDCO: Call Requests", "RDCO: Delete Requests",
+    "RDCO: Publication Entries",
     "RDCO: Reported Comments", "RDCO: Workflow Analytics", "RDCO: Setup",
   ]);
 });
@@ -283,6 +284,7 @@ test("RDCO coordination links use the RDCO section and addresses", () => {
     { label: "Download Requests", to: "/rdco/download-requests", section: "RDCO" },
     { label: "Call Requests", to: "/rdco/call-requests", section: "RDCO" },
     { label: "Delete Requests", to: "/rdco/delete-requests", section: "RDCO" },
+    { label: "Publication Entries", to: "/rdco/publication-entries", section: "RDCO" },
     { label: "Reported Comments", to: "/moderation/comments", section: "RDCO" },
     { label: "Workflow Analytics", to: "/rdco/analytics", section: "RDCO" },
     { label: "Setup", to: "/rdco/setup", section: "RDCO" },

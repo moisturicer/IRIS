@@ -184,6 +184,7 @@ function mockReadyDraft(api: MockApi, initialDraft = draftDetail()) {
   }));
   api.on("GET", "/records/42/duplicate-matches/", { exact: [], likely: [], acknowledged: false });
   api.on("POST", "/records/42/increment_access/", {});
+  api.on("GET", "/records/42/external-publications/", []);
   api.on("GET", "/ai/records/42/overview/", { state: "not_indexed", overview: null });
   api.on("GET", "/records/42/similar/", { results: [] });
   mockDraftDocuments(api);

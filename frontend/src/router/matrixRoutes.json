@@ -25,6 +25,7 @@
   "/rdco/call-requests",
   "/rdco/delete-requests",
   "/rdco/download-requests",
+  "/rdco/publication-entries",
   "/rdco/role-requests",
   "/rdco/setup",
   "/rdco/users",

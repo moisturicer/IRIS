@@ -18,6 +18,9 @@ from core.enums import (  # noqa: F401
     CommentReportReason,
     CommentReportState,
     EmbargoState,
+    ExternalPublicationKind,
+    ExternalPublicationLevel,
+    ExternalPublicationState,
     IPType,
     PipelineStatus,
     RequestStatus,
@@ -805,6 +808,46 @@ class Author(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ExternalPublication(models.Model):
+    """
+    Somewhere else a paper appeared, such as the ACM Digital Library (IR-1387,
+    ADR-076). Its owners add entries at any time; RDCO approves each before it
+    is public, or declines it with a reason. A change to an approved entry
+    waits in `proposed` while the approved one stays public. Many per paper,
+    unlike the unused one-per-paper `Publication` from IPAMS.
+    """
+
+    record   = models.ForeignKey(Record, on_delete=models.CASCADE, related_name="external_publications")
+    kind     = models.CharField(max_length=20, choices=ExternalPublicationKind.choices)
+    venue    = models.CharField(max_length=300)
+    year     = models.PositiveSmallIntegerField()
+    doi      = models.CharField(max_length=200, blank=True, default="")
+    url      = models.URLField(max_length=500, blank=True, default="")
+    level    = models.CharField(max_length=20, choices=ExternalPublicationLevel.choices, blank=True, default="")
+    state    = models.CharField(
+        max_length=20, choices=ExternalPublicationState.choices, default=ExternalPublicationState.WAITING,
+    )
+    #: An owner's change to an approved entry, waiting for RDCO; null when none.
+    proposed = models.JSONField(null=True, blank=True)
+    #: Why RDCO declined the entry, or the last change to it. Plain text.
+    decline_reason = models.TextField(blank=True, default="")
+    added_by   = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+    )
+    decided_by = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-year", "pk"]
+        indexes = [models.Index(fields=["state"], name="external_pub_state")]
+
+    def __str__(self):
+        return f"{self.venue} ({self.year}) for record {self.record_id}"
 
 
 class Publication(models.Model):

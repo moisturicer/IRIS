@@ -162,7 +162,7 @@ def papers_owned(user) -> list[dict]:
     records = (
         Record.objects.with_deleted().filter(pk__in=memberships)
         .select_related("classification", "psced", "record_type")
-        .prefetch_related("authors__role", "conferences__level", "versions__documents")
+        .prefetch_related("authors__role", "conferences__level", "versions__documents", "external_publications")
         .select_related("publication__level", "linked_thesis", "linked_proposal")
         .order_by("id")
     )
@@ -252,6 +252,22 @@ def papers_owned(user) -> list[dict]:
                     "level": _name(conference.level),
                 }
                 for conference in sorted(record.conferences.all(), key=lambda c: c.pk)
+            ],
+            "also_published_in": [
+                {
+                    "kind": entry.kind,
+                    "venue": entry.venue,
+                    "year": entry.year,
+                    "doi": entry.doi,
+                    "url": entry.url,
+                    "level": entry.level,
+                    "state": entry.state,
+                    "decline_reason": entry.decline_reason,
+                    "proposed_change": entry.proposed,
+                    "added_by_you": entry.added_by_id == user.pk,
+                    "created_at": entry.created_at,
+                }
+                for entry in sorted(record.external_publications.all(), key=lambda e: e.pk)
             ],
             "versions": [
                 {

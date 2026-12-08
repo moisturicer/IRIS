@@ -41,6 +41,7 @@ INCLUDED: dict[str, str] = {
     "records.Record": "papers_owned",
     "records.Author": "papers_owned",
     "records.Publication": "papers_owned",
+    "records.ExternalPublication": "papers_owned",
     "records.Conference": "papers_owned",
     "records.ResearchLink": "papers_owned",
     "records.RecordVersion": "papers_owned",

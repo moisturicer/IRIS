@@ -225,6 +225,9 @@ export const SCREEN_ACCESS = {
                  nav: { label: "Call Requests", icon: "fa-bullhorn", section: "RDCO" } },
   deleteRequests: { path: "/rdco/delete-requests", roles: COORDINATOR,
                  nav: { label: "Delete Requests", icon: "fa-trash-alt", section: "RDCO" } },
+  // "Also published in" entries waiting for RDCO (IR-1387, ADR-076).
+  publicationEntries: { path: "/rdco/publication-entries", roles: COORDINATOR,
+                 nav: { label: "Publication Entries", icon: "fa-book-open", section: "RDCO" } },
   // One page for RDCO and the System Admin (IR-693, decision 2026-11-15), each
   // reaching it from their own section.
   reportedComments: { path: "/moderation/comments", roles: COORDINATOR,

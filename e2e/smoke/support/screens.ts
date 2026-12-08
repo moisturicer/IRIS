@@ -126,6 +126,8 @@ const reviewDocumentsMocks = (api: MockApi) => {
         owners: [{ id: 1, user: 1, email: "student@cit.edu", full_name: "Sam Student", is_primary: true }],
       });
       api.on("POST", `/records/${PAPER.id}/increment_access/`, {});
+      // "Also published in" (IR-1387): the Record details card reads it.
+      api.on("GET", `/records/${PAPER.id}/external-publications/`, []);
       api.on("GET", `/records/${PAPER.id}/tracker/`, {
         record_id: PAPER.id, record_type: "Thesis / Research", workflow_state: "in_review", workflow_state_label: "In review",
         current_holders: [], parties: [], routing_history: [], routing_recorded_from: null,
@@ -338,6 +340,8 @@ export const SCREENS: Screen[] = [
     mocks: wrap("Student", (api) => {
       api.on("GET", `/records/${PAPER.id}/`, PAPER_DETAIL);
       api.on("POST", `/records/${PAPER.id}/increment_access/`, {});
+      // "Also published in" (IR-1387): the Record details card reads it.
+      api.on("GET", `/records/${PAPER.id}/external-publications/`, []);
       api.on("GET", `/records/${PAPER.id}/comments/`, { comments: [], count: 0 });
       api.on("GET", "/library/saves/", { results: [] });
       // IR-572: folders are read with the saves.
@@ -371,6 +375,8 @@ export const SCREENS: Screen[] = [
         owners: [{ id: 1, user: 1, email: "student@cit.edu", full_name: "Sam Student", is_primary: true }],
       });
       api.on("POST", `/records/${PAPER.id}/increment_access/`, {});
+      // "Also published in" (IR-1387): the Record details card reads it.
+      api.on("GET", `/records/${PAPER.id}/external-publications/`, []);
       api.on("GET", `/records/${PAPER.id}/tracker/`, {
         record_id: PAPER.id, record_type: "Thesis / Research", workflow_state: "in_review", workflow_state_label: "In review",
         current_holders: [], parties: [], routing_history: [], routing_recorded_from: null,
@@ -712,6 +718,18 @@ export const SCREENS: Screen[] = [
     heading: "Delete requests",
     primary: (p) => p.getByRole("button", { name: "Refresh" }), primaryLabel: "Refresh",
     table: (p) => p.getByRole("table").first(),
+  },
+  // IR-1387: "Also published in" entries waiting for RDCO.
+  {
+    id: "publication-entries", path: "/rdco/publication-entries", route: "/rdco/publication-entries", role: "RDCO",
+    mocks: wrap("RDCO", (api) => api.on("GET", "/records/publication-entries/", [{
+      id: 4, kind: "journal", kind_label: "Journal", venue: "ACM Digital Library", year: 2026,
+      doi: "10.1145/3600000", url: "", level: "", level_label: "", state: "waiting",
+      state_label: "Waiting for RDCO", proposed: null, decline_reason: null, waiting: true,
+      record: { id: 12, title: "Flood alerts over LoRa" }, added_by: "Ana Cruz", created_at: "2026-12-01T08:00:00Z",
+    }])),
+    heading: "Publication entries",
+    primary: (p) => p.getByRole("button", { name: "Approve ACM Digital Library" }), primaryLabel: "Approve",
   },
   {
     id: "rdco-setup", path: "/rdco/setup", route: "/rdco/setup", role: "RDCO",

@@ -741,3 +741,31 @@ class RecoveryAuditOutcome(models.TextChoices):
     COMPLETED = "completed", "Completed"
     SENT = "sent", "Sent"
     FAILED = "failed", "Failed"
+
+
+class ExternalPublicationKind(models.TextChoices):
+    """Where else a paper appeared (IR-1387, ADR-076)."""
+
+    JOURNAL    = "journal", "Journal"
+    CONFERENCE = "conference", "Conference proceedings"
+    REPOSITORY = "repository", "Repository / index"
+
+
+class ExternalPublicationLevel(models.TextChoices):
+    """How wide that venue reaches. Optional on an entry (IR-1387)."""
+
+    LOCAL         = "local", "Local"
+    NATIONAL      = "national", "National"
+    INTERNATIONAL = "international", "International"
+
+
+class ExternalPublicationState(models.TextChoices):
+    """
+    An entry's standing with RDCO (IR-1387). A new entry waits; RDCO approves
+    it, which makes it public, or declines it with a reason. A change to an
+    approved entry waits as its `proposed` value while the approved one stays.
+    """
+
+    WAITING  = "waiting", "Waiting for RDCO"
+    APPROVED = "approved", "Approved"
+    DECLINED = "declined", "Declined"

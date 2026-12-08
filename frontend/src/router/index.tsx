@@ -22,7 +22,7 @@ import { DeferredPage } from "./DeferredPage";
 // sidebar prefetch it (IR-749, IR-1248).
 import {
   AccountDeletionRequestsPage, AuditLogPage, CallRequestsPage, CallsAndConferencesPage,
-  DeleteRequestsPage, DownloadRequestsPage, ForgotPasswordPage, GuidelinesPage,
+  DeleteRequestsPage, DownloadRequestsPage, PublicationEntriesPage, ForgotPasswordPage, GuidelinesPage,
   ImportRecordsPage, MyCallsPage, MyLibraryPage, MyReviewsPage, MyTemplatesPage, NotificationsPage,
   OfficeConsolePage, PaperViewPage, PersonProfilePage, ProfilePage, RAGChatPage, ReportedCommentsPage,
   ResearchPerformancePage, ResendVerificationPage, ResetPasswordPage, RetentionPage, ReviewAnalyticsPage, RoleRequestsPage,
@@ -188,6 +188,11 @@ export const routes: RouteObject[] = [{
                 path: pathFor("deleteRequests"),
                 element: <DeferredPage message="Loading delete requests"><DeleteRequestsPage /></DeferredPage>,
                 handle: { title: "Delete requests" },
+              },
+              {
+                path: pathFor("publicationEntries"),
+                element: <DeferredPage message="Loading publication entries"><PublicationEntriesPage /></DeferredPage>,
+                handle: { title: "Publication entries" },
               },
               {
                 path: pathFor("setup"),

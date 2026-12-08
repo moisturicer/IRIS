@@ -270,6 +270,34 @@ RECORDS: dict[str, Entry | Shadowed] = {
     }),
     "record-document-request-slots": Entry({"GET": _case(READS_RECORD, kwargs=RECORD)}),
 
+    # -- "Also published in" (IR-1387, ADR-076) ---------------------------
+    # Read as the paper is (the approved entries to anyone, all to owners and
+    # RDCO); an owner adds one. An owner or RDCO edits or removes one; RDCO
+    # alone sees the queue and approves or declines.
+    "record-external-publications": Entry({
+        "GET": _case(READS_RECORD, kwargs=RECORD),
+        "POST": _case(OWNER_ACTS, kwargs=RECORD, data={
+            "kind": "journal", "venue": "ACM Digital Library", "year": 2026, "doi": "10.1145/1",
+        }),
+    }),
+    "publication-entries": Entry({"GET": _case(RDCO_ONLY)}),
+    "publication-entry": Entry({
+        "PATCH": _case(
+            row(ANON, DENY, OK, DENY, DENY, DENY, DENY, OK, DENY, DENY),
+            kwargs={"pk": Ref("publication_entry")}, data={"venue": "Matrix Journal of Things"},
+        ),
+        "DELETE": _case(
+            row(ANON, DENY, OK, DENY, DENY, DENY, DENY, OK, DENY, DENY),
+            kwargs={"pk": Ref("publication_entry")},
+        ),
+    }),
+    "publication-entry-approve": Entry({"POST": _case(
+        RDCO_ONLY, kwargs={"pk": Ref("publication_entry")}, data={},
+    )}),
+    "publication-entry-decline": Entry({"POST": _case(
+        RDCO_ONLY, kwargs={"pk": Ref("publication_entry")}, data={"reason": "The DOI does not resolve."},
+    )}),
+
     # -- the review acts (ADR-032) -----------------------------------------
     # At the Adviser's step: only the record's Adviser accepts and routes, or decides.
     "record-accept-and-route": Entry({
