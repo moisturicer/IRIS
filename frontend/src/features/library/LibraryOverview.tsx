@@ -233,13 +233,13 @@ function WaitingOnYou({ waiting, loading, failed }: {
                 {item.title}
               </Link>
               <p className="mt-0.5 text-small text-ink-quiet">{item.submitter_status.line}</p>
-              {/* One short link per paper (IR-1324): every request is answered on its
-                  Documents tab, so the parties' requests share it. Their words stay for a screen reader. */}
+              {/* One short link per paper (IR-1324): revisions open their next steps;
+                  document requests open Documents. Their request names stay for a screen reader. */}
               <Link
                 to={waitingHref(item.id, item.submitter_status.waiting_on_you[0])}
                 className={cn("-mx-1 mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-control px-1 text-small font-semibold text-accent underline-offset-2 hover:underline", COLOUR_TRANSITION, FOCUS_RING)}
               >
-                Submit documents
+                {item.submitter_status.waiting_on_you[0]?.kind === "revision" ? "Read review comments" : "Submit documents"}
                 <span className="sr-only"> ({item.submitter_status.waiting_on_you.map((r) => r.label).join("; ")}, {item.title})</span>
                 <i className="fas fa-arrow-right text-label" aria-hidden />
               </Link>

@@ -728,6 +728,79 @@ describe("the new-version control follows revision requests", () => {
     expect(screen.queryByRole("button", RESUBMIT)).not.toBeInTheDocument();
   });
 
+  it("shows open-thread counts and opens one reviewer's open Threads (IR-1382)", async () => {
+    const revising = asked(null);
+    shownRecord = {
+      ...revising,
+      revision: { ...revising.revision, open: [
+        { id: 31, party: "adviser", label: "Adviser", reason: "Fix the method.", requested_by: "Ada Adviser", version: 2, created_at: "2026-10-08T02:00:00Z" },
+      ] },
+    };
+    vi.mocked(recordsApi.reviewComments).mockResolvedValue({ data: [
+      comment({ id: 101, party: "adviser", party_label: "Adviser", severity: "must_fix", answer: { kind: "addressed", note: "Fixed", by: "Rhea", at: null } }),
+      comment({ id: 102, party: "adviser", party_label: "Adviser", severity: "suggestion" }),
+      comment({ id: 103, party: "adviser", party_label: "Adviser", severity: "must_fix", state: "resolved" }),
+    ] } as never);
+    onTestFinished(() => { vi.mocked(recordsApi.reviewComments).mockImplementation(() => Promise.reject(new Error("not under test"))); });
+    signInAs(OWNER_ID, "Student");
+    renderPaperView();
+
+    const banner = await screen.findByRole("region", { name: "Revision requested" });
+    expect(await within(banner).findByText("1 must fix · 1 suggestion · 1 answered")).toBeInTheDocument();
+    await userEvent.click(within(banner).getByRole("button", { name: "Read the Adviser's comments" }));
+    expect(await screen.findByRole("tab", { name: /Threads/, selected: true })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Filter by reviewer" })).toHaveValue("adviser");
+    expect(screen.getByRole("article", { name: /Thread 1, Adviser/ })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /Thread 3, Adviser/ })).not.toBeInTheDocument();
+  });
+
+  it("shows each reviewer's counts, omits links for reviewers without open comments, and offers all three next steps (IR-1382)", async () => {
+    const revising = asked(null);
+    shownRecord = {
+      ...revising,
+      revision: { ...revising.revision, open: [
+        { id: 31, party: "adviser", label: "Adviser", reason: "Fix the method.", requested_by: "Ada Adviser", version: 2, created_at: "2026-10-08T02:00:00Z" },
+        { id: 32, party: "ierc", label: "IERC", reason: "Add consent.", requested_by: "Ivy Ethics", version: 2, created_at: "2026-10-08T02:00:00Z" },
+        { id: 33, party: "ktto", label: "KTTO", reason: "Clarify ownership.", requested_by: "Kai KTTO", version: 2, created_at: "2026-10-08T02:00:00Z" },
+      ] },
+    };
+    vi.mocked(recordsApi.reviewComments).mockResolvedValue({ data: [
+      comment({ id: 111, party: "adviser", party_label: "Adviser", severity: "must_fix" }),
+      comment({ id: 112, party: "ierc", party_label: "IERC", severity: "suggestion" }),
+      comment({ id: 113, party: "ierc", party_label: "IERC", severity: "must_fix", state: "resolved" }),
+      comment({ id: 114, party: "ktto", party_label: "KTTO", severity: "must_fix", state: "resolved" }),
+    ] } as never);
+    onTestFinished(() => { vi.mocked(recordsApi.reviewComments).mockImplementation(() => Promise.reject(new Error("not under test"))); });
+    signInAs(OWNER_ID, "Student");
+    renderPaperView();
+
+    const banner = await screen.findByRole("region", { name: "Revision requested" });
+    expect(await within(banner).findByText("1 must fix · 0 answered")).toBeInTheDocument();
+    expect(within(banner).getByText("1 suggestion · 0 answered")).toBeInTheDocument();
+    expect(within(banner).getByRole("button", { name: "Read the Adviser's comments" })).toBeInTheDocument();
+    expect(within(banner).getByRole("button", { name: "Read the IERC's comments" })).toBeInTheDocument();
+    expect(within(banner).getByText("Clarify ownership.").closest("li")).not.toHaveTextContent("answered");
+    expect(within(banner).queryByRole("button", { name: "Read the KTTO's comments" })).not.toBeInTheDocument();
+    expect(within(banner).getByRole("link", { name: /1\. Read and answer the comments/ })).toBeInTheDocument();
+    expect(within(banner).getByRole("link", { name: /2\. Upload your changes/ })).toHaveAttribute("href", `/records/${RECORD_ID}?section=review&documents=open`);
+    expect(within(banner).getByRole("link", { name: /3\. Submit new version/ })).toHaveAttribute("href", `/records/${RECORD_ID}?section=review&documents=open`);
+    await userEvent.click(within(banner).getByRole("link", { name: /1\. Read and answer the comments/ }));
+    expect(await screen.findByRole("tab", { name: /Threads/, selected: true })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Filter by reviewer" })).toHaveValue("all");
+  });
+
+  it("explains when reviewer comments cannot be loaded, while keeping the revision reason and next steps (IR-1382)", async () => {
+    shownRecord = asked(null);
+    vi.mocked(recordsApi.reviewComments).mockRejectedValue(new Error("offline"));
+    signInAs(OWNER_ID, "Student");
+    renderPaperView();
+
+    const banner = await screen.findByRole("region", { name: "Revision requested" });
+    expect(await within(banner).findByRole("alert")).toHaveTextContent("Could not load the reviewers' comments.");
+    expect(within(banner).getByText("Add the assent form.")).toBeInTheDocument();
+    expect(within(banner).getByRole("link", { name: /2\. Upload your changes/ })).toBeInTheDocument();
+  });
+
   /** The adviser-first model's revision, with the server offering a new version (IR-273). */
   const asked = (blocked: string | null): RecordDetail => ({
     ...inReview,
@@ -766,7 +839,7 @@ describe("the new-version control follows revision requests", () => {
     expect(screen.queryByRole("button", { name: "Submit new version" })).not.toBeInTheDocument();
     expect(within(banner).queryByLabelText(/revised manuscript/i)).not.toBeInTheDocument();
 
-    await userEvent.click(within(banner).getByRole("button", { name: "Go to Documents" }));
+    await userEvent.click(within(banner).getByRole("link", { name: /Upload your changes/ }));
 
     const bar = await screen.findByRole("region", { name: "Changes requested by IERC" });
     expect(bar).toHaveTextContent("1 change not sent yet: revised manuscript.");

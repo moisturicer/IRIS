@@ -7,7 +7,7 @@ import { FOCUS_RING } from "@/components/ui/interaction";
 import type { Capability } from "@/features/records/capabilities";
 import { errorDetail } from "@/lib/errorDetail";
 import { cn, formatDate } from "@/lib/utils";
-import type { MentionedPerson, ResponseLetter, ReviewComment, ThreadDocument, ThreadSeverity } from "@/types/records";
+import type { MentionedPerson, Party, ResponseLetter, ReviewComment, ThreadDocument, ThreadSeverity } from "@/types/records";
 
 import { RowMenu } from "@/features/accounts/RowMenu";
 
@@ -41,8 +41,9 @@ export interface ReviewThreadsProps {
   /** Show the document a thread is about in the reader (IR-1204); absent where nothing can. */
   onShowDocument?: (document: ThreadDocument) => void;
   /** A party Readiness pointed at ("owner" for the authors), or null for every party. */
-  party: string | null;
+  party: Party | "owner" | null;
   onClearParty: () => void;
+  onSelectParty: (party: Party | "owner" | null) => void;
   /** A thread to scroll to and focus, from a pin; bumped key so a second press works. */
   focus: { id: number; key: number } | null;
   /** The newest response to reviewers, shown first (IR-876); null for none. */
@@ -121,6 +122,21 @@ export function ReviewThreads(props: ReviewThreadsProps) {
             </button>
           ))}
         </div>
+        <label className="inline-flex items-center gap-2 text-small text-ink-quiet">
+          Reviewer
+          <select
+            aria-label="Filter by reviewer"
+            value={party ?? "all"}
+            onChange={(event) => props.onSelectParty(event.target.value === "all" ? null : event.target.value === "owner" ? "owner" : event.target.value as Party)}
+            className={cn("min-h-11 reading-split:min-h-9 rounded-control border border-field bg-surface px-2 text-ink", FOCUS_RING)}
+          >
+            <option value="all">All reviewers</option>
+            {threads.sent.some((t) => !t.root.party) && <option value="owner">Authors</option>}
+            {[...new Map(threads.sent.filter((t) => t.root.party).map((t) => [t.root.party!, t.root.party_label ?? t.root.party!])).entries()]
+              .sort((a, b) => a[1].localeCompare(b[1]))
+              .map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
         {canGeneral && !props.composing && (
           <Button variant="outline" size="sm" onClick={() => props.onCompose({ kind: "general" })}>
             <i className="fas fa-note-sticky" aria-hidden />

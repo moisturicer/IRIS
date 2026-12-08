@@ -284,10 +284,10 @@ describe("My Library: an author's research", () => {
 
     const waiting = section("Needs your action");
     expect(within(waiting).getByText("Revision requested by IERC: action needed")).toBeInTheDocument();
-    // The row itself opens Review's Documents tab, where both are answered
-    // (IR-1318); it carries no per-request button (IR-1321).
+    // The revision row opens its Overview card; the separate document request
+    // still opens Documents. Neither request has its own row button.
     expect(within(waiting).getByRole("link", { name: "Asked to revise" }))
-      .toHaveAttribute("href", "/records/14?section=review&documents=open");
+      .toHaveAttribute("href", "/records/14?section=overview#revision-requested");
     expect(within(waiting).getByRole("link", { name: "Asked for a form" }))
       .toHaveAttribute("href", "/records/15?section=review&documents=open");
     expect(within(waiting).queryByRole("link", { name: /^Submit a new version|^Upload the documents/ })).not.toBeInTheDocument();
@@ -395,9 +395,9 @@ describe("My Library: an author's research", () => {
   });
 
   it("opens an author on Overview: what waits on them, counted, in the right column, and a tab to every submission", async () => {
-    const document = { kind: "document", party: "adviser", label: "Changes requested by Adviser", action_label: "Upload the documents" } as const;
+    const revision = { kind: "revision", party: "ierc", label: "Changes requested by IERC", action_label: "Submit a new version" } as const;
     mine([
-      ownRecord({ id: 15, title: "Asked for a form", pipeline_status: "in_review", workflow_state: "awaiting_document", workflow_state_label: "Awaiting document", holders: [{ party: "adviser", label: "Adviser" }], submitter_status: { line: "Documents requested by Adviser: action needed", waiting_on_you: [document] } }),
+      ownRecord({ id: 15, title: "Asked to revise", pipeline_status: "in_review", workflow_state: "awaiting_resubmission", workflow_state_label: "Awaiting resubmission", holders: [{ party: "ierc", label: "IERC" }], submitter_status: { line: "Revision requested by IERC: action needed", waiting_on_you: [revision] } }),
       ownRecord({ id: 12 }),
     ]);
     const { container } = renderScreen(<MyLibraryPage />, { route: "/records/mine" });
@@ -406,9 +406,9 @@ describe("My Library: an author's research", () => {
     const waiting = screen.getByRole("region", { name: "Waiting on you" });
     expect(within(waiting).getByText("1")).toBeInTheDocument();
     // One short link per paper (IR-1324); the request's words stay for a screen reader.
-    expect(within(waiting).getByRole("link", { name: /^Submit documents/ }))
-      .toHaveAttribute("href", "/records/15?section=review&documents=open");
-    expect(within(waiting).getByRole("link", { name: /^Submit documents/ })).toHaveAccessibleName(/Changes requested by Adviser.*Asked for a form/);
+    expect(within(waiting).getByRole("link", { name: /^Read review comments/ }))
+      .toHaveAttribute("href", "/records/15?section=overview#revision-requested");
+    expect(within(waiting).getByRole("link", { name: /^Read review comments/ })).toHaveAccessibleName(/Changes requested by IERC.*Asked to revise/);
     // The draft's title opens Publish over My Library (IR-1258).
     expect(within(screen.getByRole("region", { name: "Recent submissions" })).getByRole("link", { name: "Community Water Monitoring" }))
       .toHaveAttribute("href", "/records/mine?publish=12");
@@ -550,7 +550,7 @@ describe("My Library: what each paper waits on (IR-1084, IR-1306)", () => {
     expect(screen.getByRole("link", { name: "Two offices" })).toHaveAttribute("href", "/records/21");
   });
 
-  it("opens a paper with an open request straight on its Documents tab, with no button of its own (IR-1321)", async () => {
+  it("opens a revision request on its Overview card, with no button of its own (IR-1382)", async () => {
     const revision = { kind: "revision", party: "ierc", label: "Changes requested by IERC", action_label: "Submit a new version" } as const;
     mine([inReview({ id: 14, title: "Asked to revise", workflow_state: "awaiting_resubmission",
       submitter_status: { line: "Revision requested by IERC: action needed", waiting_on_you: [revision] } })]);
@@ -559,7 +559,7 @@ describe("My Library: what each paper waits on (IR-1084, IR-1306)", () => {
     await screen.findByRole("link", { name: "Asked to revise" });
     expect(screen.getByText("Revision requested by IERC: action needed")).toBeInTheDocument();
     expect(screen.queryByText(/^Waiting on you:/)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Asked to revise" })).toHaveAttribute("href", "/records/14?section=review&documents=open");
+    expect(screen.getByRole("link", { name: "Asked to revise" })).toHaveAttribute("href", "/records/14?section=overview#revision-requested");
     expect(screen.queryByRole("link", { name: /^Submit a new version/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Open review/ })).not.toBeInTheDocument();
   });

@@ -103,6 +103,7 @@ export default function PaperViewPage() {
   /** *Submit new version* (IR-273): the dialog, and what the last one announced. */
   const [newVersionOpen, setNewVersionOpen] = useState(false);
   const [newVersionDone, setNewVersionDone] = useState<string | null>(null);
+  const [threadParty, setThreadParty] = useState<string | null>(null);
   /** Bumped when a document request changes, so the tracker reloads. */
   const [trackerVersion, setTrackerVersion] = useState(0);
   // The author's Review tab action bar, stuck over the bottom of the screen
@@ -598,6 +599,11 @@ export default function PaperViewPage() {
                 viewerId={user?.id ?? null}
                 viewerName={user ? `${user.first_name} ${user.last_name}`.trim() : null}
                 actions={<>{viewAction}{saveCiteShare}</>}
+                onOpenReviewerThreads={(party) => {
+                  setThreadParty(party);
+                  setViewParam("section", "review");
+                }}
+                onPrepareAllThreads={() => setThreadParty("all")}
                 onOpenDocuments={() => setViewParams({ section: "review", documents: "open" })}
                 onRecordReplaced={replaceRecord}
               />
@@ -622,6 +628,8 @@ export default function PaperViewPage() {
                 showDocuments={documentsWanted}
                 onDocumentsShown={() => setViewParams({ documents: null, section: "review" })}
                 onSubmitNewVersion={userIsOwner && can.has("create_version") ? () => setNewVersionOpen(true) : undefined}
+                initialThreadParty={threadParty}
+                onThreadPartyShown={() => setThreadParty(null)}
               />
             )}
             {/* Submit new version (IR-273), opened from the Documents tab

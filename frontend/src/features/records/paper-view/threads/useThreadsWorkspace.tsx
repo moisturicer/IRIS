@@ -107,6 +107,7 @@ export function useThreadsWorkspace({ record, can, onChanged, showThreads, showP
     viewer: { userId, party: record.revision?.party ?? null },
     composing, onCompose: setComposing, onChanged, onShowInPaper: showInPaper, onShowDocument: showDocument,
     party, onClearParty: () => setParty(null), focus, letter,
+    onSelectParty: (target) => setParty(target),
   };
 
   const done = (outcome: string) => {
