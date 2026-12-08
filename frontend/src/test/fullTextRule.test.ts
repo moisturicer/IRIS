@@ -1,5 +1,5 @@
 /**
- * The Full Text Rule's guard (IR-1219; DESIGN.md "The eight allowed cuts").
+ * The Full Text Rule's guard (IR-1219; DESIGN.md "The nine allowed cuts").
  *
  * Text is never cut off. It reads every non-test `.ts`, `.tsx` and `.css` file
  * under `src/` and fails naming each file and cut class that is not one of the
@@ -31,6 +31,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/features/ai/components/ConversationSidebar.tsx": ["truncate"],
   // The signed-in email in the account menu, whole on hover and on Profile (IR-1307).
   "src/components/layout/AccountMenu.tsx": ["truncate"],
+  // A Publish document description, whole through its More/Less control (IR-1383).
+  "src/features/publish/DocumentsStep.tsx": ["line-clamp-2"],
 };
 
 const SOURCES: Record<string, string> = Object.fromEntries(

@@ -314,7 +314,7 @@ The record page is a container named `reading`, and the Overview column is its o
    - Good: an abstract whose lines all end at the column's edge, at 360 px and at 1745 px.
    - Bad: a justified button label or table cell, or a heading stretched across its box.
 
-**The eight allowed cuts.** These, and only these, may end in an ellipsis. Anything else needs this rule changed first. The guard test `src/test/fullTextRule.test.ts` fails on any `truncate`, `text-ellipsis` or `line-clamp-*` that is not one of them (IR-1219).
+**The nine allowed cuts.** These, and only these, may end in an ellipsis. Anything else needs this rule changed first. The guard test `src/test/fullTextRule.test.ts` fails on any `truncate`, `text-ellipsis` or `line-clamp-*` that is not one of them (IR-1219).
 - **A long file name in a table cell** may stay on one line, so one name does not make its row tall. Its full name is shown on hover and on keyboard focus (a `title` alone is not enough: it does not show on focus), and is read in full by screen readers.
   - Good: `Final_Thesis_Manuscript_Revi…` whose cell shows the whole name when hovered or focused, and is announced whole.
 - **An abstract's preview in a list card** (Discover, a person's profile) may be clamped to its few lines. The card links to the paper's page, where the whole abstract is shown, never cut.
@@ -337,6 +337,9 @@ The record page is a container named `reading`, and the Overview column is its o
 - **The signed-in email in the account menu** (under the name, in the sidebar's account popover) stays on one line and may end in `…`. The full address shows on hover, screen readers read it whole, and Profile, the menu's first link, shows it in full. Added by IR-1307 (decided by Lee Jasmin Adolfo, 2026-11-23): the popover is as narrow as the sidebar, so a long address such as `hermoinejoyce.zozobrado@cit.edu` broke its `.edu` onto a second line under the name.
   - Good: `hermoinejoyce.zozobrado@cit.…` in the menu; resting on it shows the whole address, and Profile shows it.
   - Bad: the same cut on the Profile page, in Settings, or on any form field that holds an email.
+- **A document description in Publish** may be clamped to two lines beneath its document name, with a **More** control that reveals the whole description in place and becomes **Less**. Links remain usable while expanded. Added by IR-1383 (2026-12-08): the full requirement text helps students understand what to upload without making every document row tall.
+  - Good: a long description shows two lines and More; activating More reveals all text and its links.
+  - Bad: a cut description without More, or one whose full text or links cannot be reached.
 
 ## Elevation & Depth
 
@@ -438,8 +441,8 @@ Setup and Workflow analytics share one layout (`Handbook`): a Contents rail besi
 - **Don't** use any colour outside maroon, stone, white and black: no green, amber, blue, gradients or glows, and no `brand-400` to `brand-600`.
 - **Don't** use a `lg:` (window) breakpoint to size or arrange anything on the record page.
 - **Don't** give reading text its own narrow measure inside the Overview column, or leave a gap between it and the Ask IRIS panel.
-- **Don't** cut text off with an ellipsis, a line clamp or a fixed height, or cap it narrower than its box. The eight allowed cuts are named in the Full Text Rule.
+- **Don't** cut text off with an ellipsis, a line clamp or a fixed height, or cap it narrower than its box. The nine allowed cuts are named in the Full Text Rule.
 - **Don't** add a label explaining how AI text was made, or an outlined button where a ghost one is enough.
-- **Don't** cut text off with an ellipsis, a line clamp or a fixed height, or cap it narrower than its box. The seven allowed cuts are named in the Full Text Rule.
+- **Don't** cut text off with an ellipsis, a line clamp or a fixed height, or cap it narrower than its box. The nine allowed cuts are named in the Full Text Rule.
 - **Don't** add an outlined button where a ghost one is enough. The AI Overview does say it is AI-generated (IR-1306).
 - **Don't** put a thick accent border on a rounded shape. The one recorded exception is the entry folder's tab joined to the sheet (`EntryTab`, and register's current step), whose 2 px maroon top edge is the approved Dossier direction (the `border-accent-on-rounded` exception in `.impeccable/config.json`).

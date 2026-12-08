@@ -12,11 +12,12 @@
  * too). For a Proposal, the chosen Adviser's own Templates are pointed out
  * (decision 8): Advisers share them for Proposals.
  */
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { guidelinesApi, type SharedTemplate } from "@/api/guidelines";
 import { documentsApi } from "@/api/documents";
 import { Button } from "@/components/ui/Button";
+import { FOCUS_RING } from "@/components/ui/interaction";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PlainTextWithLinks } from "@/components/shared/PlainTextWithLinks";
 import { useApiRead, type ApiRead } from "@/hooks/useApiRead";
@@ -85,6 +86,7 @@ export function DocumentsStep({ recordId, typeId, typeName, manuscriptName, slot
           <DocumentRow
             name="Manuscript"
             required={guide ? true : undefined}
+            note={<DocumentDescription text={guide?.recordType({ id: typeId })?.manuscript.description ?? ""} />}
             template={<ManuscriptTemplate recordType={guide?.recordType({ id: typeId }) ?? null} />}
             latest={manuscriptName ?? "Uploaded"}
           />
@@ -98,6 +100,7 @@ export function DocumentsStep({ recordId, typeId, typeName, manuscriptName, slot
                 key={slot.id}
                 name={slot.name}
                 required={requirement?.is_required}
+                note={<DocumentDescription text={requirement?.description ?? ""} />}
                 template={<RequirementTemplate requirement={requirement} />}
                 latest={latest ? byline(latest.version, latest.uploaded_by_name, latest.created_at) : null}
                 actions={!slot.hidden && pdfUpload(`slot:${slot.id}`, `Upload ${slot.name}`,
@@ -107,6 +110,29 @@ export function DocumentsStep({ recordId, typeId, typeName, manuscriptName, slot
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** RDCO's Setup text, shown in full on request while keeping long rows compact. */
+function DocumentDescription({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!text.trim()) return null;
+
+  return (
+    <div>
+      <PlainTextWithLinks
+        text={text}
+        className={cn("text-small text-ink-quiet", !expanded && "line-clamp-2")}
+      />
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+        className={cn("rounded-control text-small font-semibold text-accent underline underline-offset-2", FOCUS_RING)}
+      >
+        {expanded ? "Less" : "More"}
+      </button>
     </div>
   );
 }
