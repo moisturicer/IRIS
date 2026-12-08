@@ -11,8 +11,7 @@ import { Skeleton } from "@/components/ui";
 import { FOCUS_RING } from "@/components/ui/interaction";
 import { PILL_SECONDARY } from "@/components/ui/pillStyles";
 import { ChatInput } from "./ChatInput";
-import { ANSWER_MARKDOWN, CHAT_COLUMN, CHAT_OPENING, CHAT_OPENING_COLUMN, CHAT_STREAM_CARET } from "./answerLayout";
-import { CitationText } from "./CitationText";
+import { CHAT_COLUMN, CHAT_OPENING, CHAT_OPENING_COLUMN } from "./answerLayout";
 import { ModelPill, type ModelPillOption } from "./ModelPill";
 import { ChatMessageBubble } from "./ChatMessageBubble";
 import { AskIrisMark } from "./AskIrisIcons";
@@ -23,8 +22,6 @@ import { ASK_STARTERS, PAPER_STARTERS } from "./askStarters";
 import { TokenUsageMeter } from "./TokenUsageMeter";
 import { AskedPassage, SELECTION_QUESTION, SELECTION_REFUSALS, SelectionChip, selectionRefusal, type AskSelection } from "./SelectionChip";
 import { conversationTotals, toMessages, useCitedRecords } from "../runtime/messages";
-import { useDraft } from "../runtime/useDraft";
-import { useTypewriter } from "../runtime/useTypewriter";
 import { trouble, type Trouble, type TroubleKind } from "../runtime/trouble";
 
 const DEPTHS: readonly ModelPillOption<Depth>[] = [
@@ -226,15 +223,16 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
 
   useEffect(() => {
     if (!run || !activeRun(run) || error) return;
-    const version = generation.current;
+    // Cancelled by this effect's own cleanup: moving to the new conversation's address must not stop the poll (IR-1379).
+    let cancelled = false;
     const timer = setTimeout(() => {
       void api.status(run.id).then(async next => {
-        if (version !== generation.current) return;
+        if (cancelled) return;
         setRun(next);
-        if (!activeRun(next)) await reopen(next.conversation_id, version);
-      }).catch((failure) => { if (version === generation.current) fail(failure); });
+        if (!activeRun(next)) await reopen(next.conversation_id);
+      }).catch((failure) => { if (!cancelled) fail(failure); });
     }, 1000);
-    return () => clearTimeout(timer);
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [api, run, error, fail, reopen]);
 
   const send = async (question: string, retry = false): Promise<boolean> => {
@@ -377,14 +375,6 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
 
   const centered = !conversation?.runs.length && !run && !busy && !error && !opening;
   const records = useCitedRecords(conversation);
-  const live = useDraft(run, scope);
-  // What each run streamed, kept on screen until the saved answer takes over.
-  const streamed = useRef<Record<string, string>>({});
-  if (run && live.text) streamed.current[run.id] = live.text;
-  // The answer types out as it arrives; the saved answer takes over only once it has finished.
-  const draftTarget = run ? live.text || streamed.current[run.id] || "" : "";
-  const typed = useTypewriter(draftTarget, run?.id);
-  const writing = !!run && !!draftTarget && !typed.done && (run.state === "running" || run.state === "completed");
   const messages = useMemo(() => toMessages(conversation, run, records), [conversation, run, records]);
   const usage = useMemo(() => conversationTotals(conversation, run), [conversation, run]);
   const latestAnswer = [...messages].reverse().find(m => m.role === "assistant" && !m.endedRun);
@@ -427,7 +417,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
   // Follows the newest text while the reader is at the bottom; scrolling up lets go until they return.
   const scroller = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
-  const followKey = `${messages.length}:${run?.state}:${run?.activity?.label}:${run?.activity?.step?.label}:${typed.text.length}:${writing}`;
+  const followKey = `${messages.length}:${run?.state}:${run?.activity?.label}:${run?.activity?.step?.label}`;
   const column = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = scroller.current;
@@ -484,7 +474,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
           if (compactionRun(item)) return <CompactionStatus key={item.id} run={current} />;
           return <div key={item.id} className="space-y-5">
             {current.selection && <AskedPassage selection={current.selection} />}
-            {messages.filter(m => m.id === `q:${item.id}` || (m.id === `a:${item.id}` && !(writing && item.id === run?.id))).map(m => <div key={m.id}>
+            {messages.filter(m => m.id === `q:${item.id}` || m.id === `a:${item.id}`).map(m => <div key={m.id}>
               {m.role === "user" && editingRun === item.id
                 ? <EditQuestion question={m.content} compact={dense} onCancel={() => setEditingRun(null)}
                   onSend={question => void sendEdited(item.id, question)} />
@@ -495,21 +485,15 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
                   onEdit={m.role === "user" && item.id === editable ? () => setEditingRun(item.id) : undefined} />}
             </div>)}
             {(() => {
-              // The streamed draft stays up until the checked answer lands, so it never blinks out between the two.
-              const isLatest = item.id === run?.id;
-              const hasAnswer = messages.some(m => m.id === `a:${item.id}`);
-              const showDraft = isLatest && !!draftTarget && (writing || !hasAnswer) && (current.state === "running" || current.state === "completed");
-              if (!activeRun(current) && !showDraft) return null;
-              const active = activeRun(current);
+              // Only checked answers are shown: while the run works, the reader sees its progress (IR-1379).
+              if (!activeRun(current)) return null;
               return <div className={cn("flex", dense ? "gap-2.5" : "gap-3")}>
                 <div className={cn("rounded-full shrink-0 flex items-center justify-center bg-selected/60 text-accent", dense ? "w-7 h-7" : "w-8 h-8")}>
                   <AskIrisMark className={dense ? "w-4 h-4" : "w-[18px] h-[18px]"} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  {active && <ReasoningBar compact={dense} activity={current.activity} plan={current.plan}
-                    deep={current.depth === "deep"} runStartedAt={current.created_at} />}
-                  {showDraft && <CitationText text={typed.text} citations={[]} streaming={!typed.done || active}
-                    className={cn(ANSWER_MARKDOWN, (active || !typed.done) && CHAT_STREAM_CARET, !typed.done && "answer-typing", active && "mt-3", dense ? "text-sm" : "text-md")} />}
+                  <ReasoningBar compact={dense} activity={current.activity} plan={current.plan}
+                    deep={current.depth === "deep"} runStartedAt={current.created_at} />
                   {current.awaiting_reader && <p className="mt-2 text-sm text-ink-quiet">Reconnect to continue research.</p>}
                 </div>
               </div>;
