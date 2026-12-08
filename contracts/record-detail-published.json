@@ -31,7 +31,7 @@
     "adviser_has_profile": true,
     "added_by": 1,
     "is_ip": false,
-    "ip_type": "",
+    "ip_kinds": [],
     "for_commercialization": false,
     "community_extension": false,
     "requires_ethics_review": false,

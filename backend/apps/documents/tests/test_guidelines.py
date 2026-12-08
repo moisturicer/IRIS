@@ -66,11 +66,12 @@ class GuidelinesTests(APITestCase):
 
     def test_only_listed_requirements_show_in_rdcos_order(self):
         thesis = next(rt for rt in self._guidelines() if rt["id"] == self.thesis.pk)
+        # Changed deliberately (IR-1356): each Requirement also says its IP kind, "" for none.
         self.assertEqual(thesis["requirements"], [
             {"id": self.first.pk, "name": "Community Extension", "is_required": False,
-             "description": "", "template_name": ""},
+             "description": "", "template_name": "", "ip_kind": ""},
             {"id": self.second.pk, "name": "Release Form", "is_required": True,
-             "description": "Signed by every author.", "template_name": "release.pdf"},
+             "description": "Signed by every author.", "template_name": "release.pdf", "ip_kind": ""},
         ])
 
     def test_it_only_reads(self):

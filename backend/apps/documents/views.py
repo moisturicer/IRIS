@@ -6,9 +6,8 @@ from django.http import FileResponse
 from django.db import transaction
 from core.enums import DocumentRequestState
 from core.permissions import IsStaff, hides_draft, may_read_record_documents, owns_or_staffs_record
-from core.text_limits import too_long, too_long_message
-from .models import RecordUpload, UploadSlot, UploadStatus, UploadReview, RecordFile
-from .serializers import RecordUploadSerializer, UploadSlotSerializer, RecordFileSerializer, PdfExtractionSerializer, UploadReviewSerializer
+from .models import RecordUpload, UploadSlot, RecordFile
+from .serializers import RecordUploadSerializer, UploadSlotSerializer, RecordFileSerializer, PdfExtractionSerializer
 from .services import create_upload, delete_upload
 from apps.audit.services import create_audit_event
 from .scanning import FILE_GONE, upload_problem
@@ -328,62 +327,6 @@ class RecordUploadListView(generics.ListAPIView):
             RecordUpload.objects.filter(record=record).visible_to(self.request.user, record)
             .select_related("slot", "status", "uploaded_by")
         )
-
-
-class UploadReviewCreateView(APIView):
-    """
-    POST /documents/upload-reviews/
-
-    Staff creates a review on a specific upload, simultaneously updating the
-    upload's current status to the chosen UploadStatus.
-
-    Request body:
-        upload  — RecordUpload PK
-        status  — UploadStatus PK  (e.g. Reviewed, Filed, Approved, Disapproved)
-        comment — free-text notes (optional)
-
-    Response 201: UploadReview data
-    """
-    permission_classes = [IsAuthenticated, IsStaff]
-
-    def post(self, request):
-        upload_id  = request.data.get("upload")
-        status_id  = request.data.get("status")
-        comment    = request.data.get("comment", "")
-
-        if not all([upload_id, status_id]):
-            return Response(
-                {"detail": "upload and status are required."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if not isinstance(comment, str):
-            return Response({"comment": ["A comment is text."]}, status=status.HTTP_400_BAD_REQUEST)
-        if too_long(comment):
-            return Response({"comment": [too_long_message("A comment")]}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            # A held upload is not there to review (ADR-022 Amendment 8).
-            upload        = RecordUpload.objects.sent().select_related("record").get(pk=upload_id)
-            upload_status = UploadStatus.objects.get(pk=status_id)
-        except (RecordUpload.DoesNotExist, UploadStatus.DoesNotExist):
-            return Response(
-                {"detail": "Upload or status not found."},
-                status=status.HTTP_404_NOT_FOUND,
-            )
-
-        review = UploadReview.objects.create(
-            upload=upload,
-            reviewed_by=request.user,
-            status=upload_status,
-            comment=comment,
-        )
-
-        # Mirror the new status on the upload itself so queries don't need to
-        # chase through the review history to find the current status.
-        upload.status = upload_status
-        upload.save(update_fields=["status"])
-
-        return Response(UploadReviewSerializer(review).data, status=status.HTTP_201_CREATED)
 
 
 class RecordUploadCreateView(APIView):

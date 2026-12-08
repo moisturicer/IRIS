@@ -703,6 +703,13 @@ def record_capabilities(record, user, *, workflow, my_seats, routing, office_rev
             if not is_record_owner(user, record):
                 offered.append("open_general_thread")
 
+    # A paper's IP documents (IR-1356, ADR-077): read as its documents are,
+    # and moved by any ITSO member once it is submitted.
+    if may_read_record_documents(user, record):
+        offered.append("read_ip_documents")
+    if get_role_name(user) == RoleName.ITSO and record.pipeline_status != PipelineStatus.DRAFT:
+        offered.append("set_ip_status")
+
     # Both role-gated endpoints refuse anyone who is not office staff
     # (`IsStaff`) before any other check, so the offers do too.
     office_staff = is_office_staff(user)

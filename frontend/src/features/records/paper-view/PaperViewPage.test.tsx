@@ -80,7 +80,7 @@ const record: RecordDetail = {
   record_type: "Thesis/Research",
   pipeline_status: "published",
   is_ip: false,
-  ip_type: "",
+  ip_kinds: [],
   for_commercialization: false,
   community_extension: false,
   access_count: 0,
@@ -137,7 +137,7 @@ const approvedProposal: RecordDetail = {
   record_type: "Proposal",
   pipeline_status: "approved",
   is_ip: false,
-  ip_type: "",
+  ip_kinds: [],
   for_commercialization: false,
   community_extension: false,
   access_count: 0,
@@ -3990,7 +3990,7 @@ describe("the Overview's header (IR-569)", () => {
 
   it("keeps governance fields in Record details and out of the header (IR-1089)", async () => {
     shownRecord = {
-      ...record, is_ip: true, ip_type: "patent", for_commercialization: true, community_extension: true,
+      ...record, is_ip: true, ip_kinds: ["patent"], for_commercialization: true, community_extension: true,
       psced: "0613", publication_year: 2025, access_count: 3,
     };
     renderPaperView();
@@ -4442,7 +4442,7 @@ describe("the embargo in Record details (IR-817)", () => {
   // IR-1355 changed this deliberately: no office is named, since KTTO released
   // marks before ITSO took IP over, and a fixed name would misreport those.
   it("says in About this record whether the IP mark was released", async () => {
-    shownRecord = { ...underEmbargo, is_ip: true, ip_type: "patent", ip_release: { released: true, released_at: "2026-11-03T02:00:00Z" } };
+    shownRecord = { ...underEmbargo, is_ip: true, ip_kinds: ["patent"], ip_release: { released: true, released_at: "2026-11-03T02:00:00Z" } };
     workspaceAt(1400);
     renderPaperView();
     await waitForRecord(record.title);

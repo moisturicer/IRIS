@@ -51,7 +51,7 @@ function record(overrides: Partial<RecordDetail> = {}): RecordDetail {
     record_type: "Thesis/Research",
     pipeline_status: "published",
     is_ip: false,
-    ip_type: "",
+    ip_kinds: [],
     for_commercialization: false,
     community_extension: false,
     access_count: 0,

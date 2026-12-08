@@ -83,6 +83,8 @@ class AuditEvent(models.Model):
     EMBARGO_RELEASED = "EMBARGO_RELEASED"
     # ITSO's release of an IP-marked paper (ADR-052 §11, IR-813; KTTO's until IR-1355).
     IP_RELEASED      = "IP_RELEASED"
+    #: ITSO moved one IP document's application (IR-1356, ADR-077).
+    IP_DOCUMENT_STATUS_SET = "IP_DOCUMENT_STATUS_SET"
 
     # Account recovery (ADR-045 §8, IR-642). Metadata is an allowlist --
     # purpose, correlation_id, outcome, reason, attempt -- written only by
@@ -245,6 +247,7 @@ class AuditEvent(models.Model):
         (EMBARGO_EXTENDED,           "Embargo Date Moved"),
         (EMBARGO_RELEASED,           "Embargo Released"),
         (IP_RELEASED,                "IP Mark Released"),
+        (IP_DOCUMENT_STATUS_SET,     "IP Document Status Set"),
         (DOCUMENT_REQUESTED,         "Documents Requested"),
         (DOCUMENT_REQUEST_FULFILLED, "Document Request Fulfilled"),
         (DOCUMENT_REQUEST_ACCEPTED,  "Requested Document Accepted"),

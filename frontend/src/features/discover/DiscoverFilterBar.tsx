@@ -13,7 +13,7 @@ import { SELECTED } from "@/components/ui/highlightRoles";
  * the list endpoint already understands; `DiscoverPage` does that mapping.
  *
  * `ip` is one control for two params: "has IP" is `is_ip=true`, and a single
- * IP type is `ip_type=<code>` (which implies IP).
+ * IP type is `ip_type=<kind>`: papers with an IP document of that kind Filed or Approved (IR-1356).
  */
 export interface DiscoverFilters {
   recordType:      string;

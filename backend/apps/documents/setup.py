@@ -123,7 +123,17 @@ def _lock_type(record_type):
 # -- Requirements ---------------------------------------------------------------
 
 
-def add_requirement(record_type, user, *, name, is_required, description="") -> UploadSlot:
+def _ip_kind(value) -> str:
+    """An IP kind or blank: which IP a Requirement is a document for (IR-1356, ADR-077)."""
+    from core.enums import IpKind
+
+    kind = value or ""
+    if kind not in ("", *IpKind.values):
+        raise SetupError("Choose Patent, Utility Model, Industrial Design, Trademark, Copyright, or none.")
+    return kind
+
+
+def add_requirement(record_type, user, *, name, is_required, description="", ip_kind="") -> UploadSlot:
     with transaction.atomic():
         record_type = _lock_type(record_type)
         clean_name = _name(name, record_type.pk)
@@ -134,17 +144,18 @@ def add_requirement(record_type, user, *, name, is_required, description="") -> 
             is_required=_required(is_required),
             description=_description(description),
             position=(last or 0) + 1,
+            ip_kind=_ip_kind(ip_kind),
         )
         create_audit_event(AuditEvent.REQUIREMENT_ADDED, user, metadata={
-            **_slot_meta(slot), "is_required": slot.is_required,
+            **_slot_meta(slot), "is_required": slot.is_required, "ip_kind": slot.ip_kind,
             "description_characters": len(slot.description),
         })
     return slot
 
 
 def edit_requirement(slot, user, changes: dict) -> UploadSlot:
-    """Change a Requirement's name, label or description. Unknown fields are refused."""
-    rules.only_fields(changes, {"name", "is_required", "description"}, error=SetupError)
+    """Change a Requirement's name, label, description or IP kind. Unknown fields are refused."""
+    rules.only_fields(changes, {"name", "is_required", "description", "ip_kind"}, error=SetupError)
     with transaction.atomic():
         slot = UploadSlot.objects.select_for_update().select_related("record_type").get(pk=slot.pk)
         diff = {}
@@ -163,8 +174,17 @@ def edit_requirement(slot, user, changes: dict) -> UploadSlot:
             if description != slot.description:
                 diff["description_characters"] = [len(slot.description), len(description)]
                 slot.description = description
+        if "ip_kind" in changes:
+            kind = _ip_kind(changes["ip_kind"])
+            if kind != slot.ip_kind:
+                diff["ip_kind"] = [slot.ip_kind, kind]
+                slot.ip_kind = kind
         if diff:
-            slot.save(update_fields=["name", "is_required", "description"])
+            slot.save(update_fields=["name", "is_required", "description", "ip_kind"])
+            if "ip_kind" in diff:
+                from .ip_documents import refresh_for_slot
+
+                refresh_for_slot(slot)
             create_audit_event(AuditEvent.REQUIREMENT_CHANGED, user, metadata={
                 **_slot_meta(slot), "changes": diff,
             })

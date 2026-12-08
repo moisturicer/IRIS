@@ -197,12 +197,13 @@ class TagsPermissionTests(APITestCase):
         return self.client.patch(reverse("record-tags", args=[self.record.id]), data, format="json")
 
     def test_staff_can_set_tags(self):
+        # Changed deliberately (IR-1356): the IP kind is no longer set here; it
+        # comes from IP documents ITSO marks Filed (`test_ip_documents.py`).
         self.client.force_authenticate(self.ktto)
-        response = self._patch_tags(is_ip=True, ip_type="patent")
+        response = self._patch_tags(is_ip=True)
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.record.refresh_from_db()
         self.assertTrue(self.record.is_ip)
-        self.assertEqual(self.record.ip_type, "patent")
 
     def test_owner_cannot_set_tags(self):
         """Owning the record is not enough -- only staff may classify IP."""

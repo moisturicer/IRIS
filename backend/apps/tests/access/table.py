@@ -253,6 +253,14 @@ RECORDS: dict[str, Entry | Shadowed] = {
     # Any office, on any record it can see (decided 2026-10-11). A role gate
     # before lookup, so a non-office caller's 403 is the same for a missing id.
     "record-tags": Entry({"PATCH": _case(OFFICE_ONLY, kwargs=RECORD, data={"is_ip": True})}),
+    # A paper's IP documents (IR-1356, ADR-077): read as its documents are, once
+    # the paper is visible; any ITSO member sets a status, seated or not. The
+    # world's slot is no IP document, so ITSO is answered 400, still allowed.
+    "record-ip-documents": Entry({"GET": _case(row(ANON, HIDE, OK, OK, OK, OK, OK, OK, HIDE, HIDE), kwargs=RECORD)}),
+    "record-ip-document": Entry({"PUT": _case(
+        row(ANON, HIDE, DENY, DENY, OK, OK, OK, DENY, HIDE, HIDE),
+        kwargs={"pk": Ref("record"), "slot_id": Ref("slot")}, data={"state": "filed"},
+    )}),
 
     # -- document requests (ADR-022 Â§5, Â§Amendment 5) --------------------
     # Read by participation, never by role: the owner, and anyone who can
@@ -652,11 +660,6 @@ DOCUMENTS_APP: dict[str, Entry | Shadowed] = {
         )},
         waiver=DOCUMENTS_EXCEPTION,
     ),
-    "upload-reviews": Entry({
-        "POST": _case(
-            OFFICE_ONLY, data={"upload": Ref("upload"), "status": Ref("upload_status")},
-        ),
-    }),
 
     # -- deciding a document request (ADR-022 Â§Amendment 4) -------------
     # 404 off a visible Record; 403 to a visible reader who is not the

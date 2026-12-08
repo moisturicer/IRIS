@@ -79,7 +79,7 @@ def test_a_reader_gets_everything_the_publish_form_recorded(research):
         record_type="Thesis / Research", classification="Hydrology",
         psced="Engineering and engineering trades", keywords=("floods", "neural networks"),
         abstract="We predicted 87 floods from 12 gauges.", origin="institutional",
-        is_ip=False, ip_type=None, for_commercialization=True, community_extension=False,
+        is_ip=False, ip_kinds=(), for_commercialization=True, community_extension=False,
         requires_ethics_review=False, requested_offices=("KTTO",),
         # The campus day it was added (IR-1316).
         date_added=flood.created_at.astimezone(recency.MANILA).date(),

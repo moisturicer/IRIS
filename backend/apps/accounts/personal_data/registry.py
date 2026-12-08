@@ -84,6 +84,7 @@ INCLUDED: dict[str, str] = {
     "reviews.ResubmissionRequest": "workflow_acts",
     "reviews.RoutingEvent": "workflow_acts",
     "documents.UploadReview": "workflow_acts",
+    "documents.IpDocumentStatus": "workflow_acts",
     "documents.DocumentRequest": "workflow_acts",
     "documents.DocumentRequestItem": "workflow_acts",
     "documents.DocumentRejection": "workflow_acts",

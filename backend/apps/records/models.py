@@ -1,6 +1,7 @@
 import uuid
 from pathlib import Path
 
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils import timezone
@@ -18,10 +19,10 @@ from core.enums import (  # noqa: F401
     CommentReportReason,
     CommentReportState,
     EmbargoState,
+    IpKind,
     ExternalPublicationKind,
     ExternalPublicationLevel,
     ExternalPublicationState,
-    IPType,
     PipelineStatus,
     RequestStatus,
     ReviewTextState,
@@ -299,16 +300,14 @@ class Record(models.Model):
     requested_ierc           = models.BooleanField(default=False)
     requested_ktto           = models.BooleanField(default=False)
 
-    # Structured IP classification type (FR-M5-05)
-    IP_TYPE_CHOICES = IPType.choices
-    ip_type = models.CharField(
-        max_length=20,
-        choices=IPType.choices,
-        blank=True,
-        default="",
-        db_index=True,
-        help_text="Specific IP classification set by RDCO/KTTO after final review.",
+    #: The public IP label (IR-1356, ADR-077): the kinds of this paper's IP
+    #: documents ITSO marked Filed or Approved, in IpKind's order. Stored so
+    #: Discover and the AI runtime read it as a column; only
+    #: `apps.documents.ip_documents.refresh_public_kinds` writes it.
+    ip_kinds = ArrayField(
+        models.CharField(max_length=20, choices=IpKind.choices), default=list, blank=True,
     )
+
 
     # Where the record is: draft, in review, or a Decision's outcome (ADR-032).
     # Who holds a record in review is its active assignments, not this value.

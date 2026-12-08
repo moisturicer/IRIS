@@ -25,7 +25,8 @@ class RecordFilter(django_filters.FilterSet):
     psced           = django_filters.NumberFilter(field_name="psced_id")
     record_type     = django_filters.NumberFilter(field_name="record_type_id")
     is_ip           = django_filters.BooleanFilter()
-    ip_type         = django_filters.CharFilter()          # FR-M5-05: filter by IP type
+    # FR-M5-05: by IP kind, now the kinds of Filed or Approved IP documents (IR-1356, ADR-077).
+    ip_type         = django_filters.CharFilter(method="filter_ip_kind")
     pipeline_status = django_filters.CharFilter()
     department      = django_filters.NumberFilter(
         field_name="owners__user__student_profile__course__department_id", distinct=True
@@ -38,6 +39,11 @@ class RecordFilter(django_filters.FilterSet):
         distinct=True,
     )
     for_commercialization = django_filters.BooleanFilter()   # KTTO commercial-ready feed
+
+    def filter_ip_kind(self, queryset, name, value):
+        from apps.documents.ip_documents import records_filed_as
+
+        return records_filed_as(queryset, value) if value else queryset
 
     def filter_completed(self, queryset, name, value):
         bound = "gte" if name == "year_from" else "lte"

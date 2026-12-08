@@ -243,7 +243,7 @@ class RecoveredTurn:
 
 @dataclass(frozen=True)
 class PaperDetails:
-    """What the Publish form recorded for one readable Record, plus its IP type (IR-1278).
+    """What the Publish form recorded for one readable Record, plus its IP kinds (IR-1278, IR-1356).
 
     Entered by the submitter, never read from the Manuscript. None is not recorded.
     """
@@ -265,7 +265,8 @@ class PaperDetails:
     abstract: str = ""
     origin: str | None = None
     is_ip: bool = False
-    ip_type: str | None = None
+    #: The public IP label: kinds whose IP document ITSO marked Filed or Approved (IR-1356).
+    ip_kinds: tuple[str, ...] = ()
     for_commercialization: bool = False
     community_extension: bool = False
     requires_ethics_review: bool = False
@@ -468,7 +469,7 @@ def shown_bytes(text: str) -> int:
 #: through `research_advisers`, which answers for Records this grant may read (IR-1278).
 DETAILS_SQL = f"""
     SELECT r.id, r.title, r.year_completed, r.year_accomplished, r.publication_year, r.abstract,
-           r.keywords, r.origin, r.is_ip, r.ip_type, r.for_commercialization, r.community_extension,
+           r.keywords, r.origin, r.is_ip, r.ip_kinds, r.for_commercialization, r.community_extension,
            r.requires_ethics_review, r.requested_itso, r.requested_ierc, r.requested_ktto,
            {DATE_ADDED} AS date_added,
            c.name AS classification, p.name AS psced, t.name AS record_type,
@@ -493,7 +494,7 @@ def _paper_details_from_row(handle: str, row) -> PaperDetails:
         record_type=row["record_type"], classification=row["classification"], psced=row["psced"],
         keywords=tuple(k for k in keywords if isinstance(k, str) and k.strip()) if isinstance(keywords, list) else (),
         abstract=row["abstract"] or "", origin=row["origin"] or None,
-        is_ip=row["is_ip"], ip_type=row["ip_type"] or None,
+        is_ip=row["is_ip"], ip_kinds=tuple(row["ip_kinds"] or ()),
         for_commercialization=row["for_commercialization"], community_extension=row["community_extension"],
         requires_ethics_review=row["requires_ethics_review"],
         requested_offices=tuple(office for column, office in REQUESTED_OFFICES if row[column]),

@@ -169,7 +169,8 @@ The Adviser's entry seat writes no seat event: `SUBMITTED` is that act.
 | `EMBARGO_SET` | An owner or the Adviser puts a submitted paper under an embargo, including a paper released before | `until`, `previous_state` (`unknown`, `none` or `released`) |
 | `EMBARGO_EXTENDED` | An owner or the Adviser moves an active embargo's date, earlier or later | `until`, `previous_until` |
 | `EMBARGO_RELEASED` | The Adviser or RDCO ends an active embargo | `until`, the date it held |
-| `IP_RELEASED` | ITSO releases an IP-marked paper for the AI (KTTO until IR-1355). The mark stays (IR-813) | `ip_type`, or null when none is set |
+| `IP_RELEASED` | ITSO releases an IP-marked paper for the AI (KTTO until IR-1355). The mark stays (IR-813) | `ip_kinds`: the kinds whose IP document is Filed or Approved, `[]` for none (IR-1356; `ip_type` before) |
+| `IP_DOCUMENT_STATUS_SET` | ITSO moves one of a paper's IP documents (IR-1356, ADR-077) | `slot`, `slot_name`, `kind`, `changes.state` (before, after; before is null the first time) |
 
 There is no backfill: answers saved before this have no row. The Record holds only who gave the latest answer or set the current date, and when.
 

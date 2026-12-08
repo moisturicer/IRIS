@@ -34,6 +34,15 @@ const WARNING_CALLOUT = "rounded-control border border-field bg-surface p-3 text
  * Why RDCO isn't offered *Publish* (ADR-052 §14 as amended, IR-882): an
  * embargoed paper is never published, so it is released first.
  */
+/** RDCO's warning before publishing while an IP document is still in application (IR-1356). */
+function ipWarning(documents: string[]): string {
+  const named = documents.length === 1 ? documents[0] : `${documents.slice(0, -1).join(", ")} and ${documents.at(-1)}`;
+  return (
+    `ITSO hasn't filed ${named} yet. Publishing before an IP application is filed can cost the ` +
+    "invention its novelty. You can still publish, but check with ITSO first."
+  );
+}
+
 function embargoWarning(until: string | null): string {
   const dated = until ? ` until ${formatDate(until)}` : "";
   return (
@@ -147,6 +156,7 @@ export function DecisionDialog({ record, outcome, onClose, onDone }: DecisionDia
   // embargo reason and no fresh `decision`, and the server refuses every retry.
   const embargo = flags.embargo && flags.embargo.state !== "released" ? flags.embargo : null;
   const warnEmbargo = embargo !== null && (outcome === "keep_unlisted" || outcome === "publish");
+  const ipUnfiled = outcome === "publish" ? flags.ip_in_application ?? [] : [];
   const ready = (!reject || text.trim() !== "") && !(outcome === "publish" && embargo !== null);
   const { title, body } = wording(outcome, kind);
   const stillReviewing = (flags.closes?.assignments ?? []).map((a) => a.label);
@@ -222,6 +232,12 @@ export function DecisionDialog({ record, outcome, onClose, onDone }: DecisionDia
           <section aria-label="Under embargo" className={WARNING_CALLOUT}>
             <i className="fas fa-lock mr-1.5" aria-hidden />
             {embargoWarning(embargo.until)}
+          </section>
+        )}
+        {ipUnfiled.length > 0 && (
+          <section aria-label="IP not yet filed" className={WARNING_CALLOUT}>
+            <i className="fas fa-shield-halved mr-1.5" aria-hidden />
+            {ipWarning(ipUnfiled)}
           </section>
         )}
         {!!flags.closes?.findings?.length && <section aria-label="Recorded findings">

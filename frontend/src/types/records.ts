@@ -2,14 +2,35 @@ import type { PipelineStatus } from "@/lib/constants";
 
 export type ResearchOrigin = "unknown" | "institutional" | "imported_reference" | "synthetic";
 
-export type IpType = "patent" | "copyright" | "trade_secret" | "utility_model" | "";
+/**
+ * The kind of IP an IP document is for (IR-1356, ADR-077). A paper's public
+ * label is the kinds whose document ITSO marked Filed or Approved; nothing sets
+ * it by hand. Trade Secret is gone: it has no document and is never filed.
+ */
+export type IpKind = "patent" | "utility_model" | "industrial_design" | "trademark" | "copyright";
 
-export const IP_TYPE_LABELS: Record<Exclude<IpType, "">, string> = {
-  patent:        "Patent",
-  copyright:     "Copyright",
-  trade_secret:  "Trade Secret",
-  utility_model: "Utility Model",
+export const IP_KIND_LABELS: Record<IpKind, string> = {
+  patent:            "Patent",
+  utility_model:     "Utility Model",
+  industrial_design: "Industrial Design",
+  trademark:         "Trademark",
+  copyright:         "Copyright",
 };
+
+/** Where one IP document's application stands, as ITSO sets it. */
+export type IpFiling = "for_application" | "reviewed" | "filed" | "approved" | "disapproved";
+
+export const IP_FILING_LABELS: Record<IpFiling, string> = {
+  for_application: "For Application",
+  reviewed:        "Reviewed",
+  filed:           "Filed",
+  approved:        "Approved",
+  disapproved:     "Disapproved",
+};
+
+/** A paper's IP kinds in words, or what to say when it has none filed. */
+export const ipKindsLabel = (kinds: readonly IpKind[] | undefined, none = "IP Protected") =>
+  kinds && kinds.length ? kinds.map((kind) => IP_KIND_LABELS[kind] ?? kind).join(", ") : none;
 
 export interface RecordOwner {
   id:         number;
@@ -52,7 +73,8 @@ export interface RecordListItem {
   record_type_name:      string | null;
   pipeline_status:       PipelineStatus;
   is_ip:                 boolean;
-  ip_type:               IpType;
+  /** The public IP label: kinds whose IP document is Filed or Approved (IR-1356). */
+  ip_kinds:              IpKind[];
   for_commercialization: boolean;
   community_extension:   boolean;
   access_count:          number;
@@ -354,6 +376,10 @@ export type Capability =
   | "withdraw_paper"
   /** Any owner names another owner the Contact person (ADR-051 decision 27, IR-803). */
   | "change_contact_person"
+  /** Read a paper's IP documents and their status: whoever reads its documents (IR-1356). */
+  | "read_ip_documents"
+  /** ITSO moves an IP document's status (IR-1356). */
+  | "set_ip_status"
   /** Any owner adds an "Also published in" entry, on every paper but a Proposal (IR-1387). */
   | "add_publication_entry"
   /** RDCO edits, removes, approves or declines any of them (IR-1387). */
@@ -712,6 +738,12 @@ export interface DecisionFlags {
   author_hints: string[];
   /** For RDCO only: while it is `active` RDCO can't publish, only keep unlisted or reject (ADR-052 §14). */
   embargo?:     RecordEmbargo | null;
+  /**
+   * For RDCO only: IP documents still For Application or Reviewed (IR-1356).
+   * A warning before publishing, never a block: publishing before filing can
+   * cost an invention its novelty.
+   */
+  ip_in_application?: string[];
 }
 
 /** What someone taken off a paper leaves unresolved (IR-1226), counted by the server. */
@@ -1684,4 +1716,18 @@ export type DocumentRequestItemInput = ({ slot: number } | { label: string }) & 
 export interface DocumentRequestSlot {
   id:   number;
   name: string;
+}
+
+
+/** One IP document on a paper (IR-1356): `GET /records/<id>/ip-documents/`. */
+export interface IpDocument {
+  slot:        number;
+  name:        string;
+  kind:        IpKind;
+  kind_label:  string;
+  /** A file was sent for it; ITSO can only set a status on one that was. */
+  sent:        boolean;
+  state:       IpFiling | null;
+  state_label: string | null;
+  set_at:      string | null;
 }

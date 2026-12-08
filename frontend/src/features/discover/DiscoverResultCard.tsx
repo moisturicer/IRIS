@@ -44,7 +44,7 @@ export function DiscoverResultCard({ record, searchHighlight, onCite, reason, ro
   const abstract = record.abstract?.trim() ?? "";
 
   const flags = [
-    record.is_ip && { key: "ip", icon: "fa-shield-halved", label: ipTypeLabel(record.ip_type) },
+    record.is_ip && { key: "ip", icon: "fa-shield-halved", label: ipTypeLabel(record.ip_kinds) },
     record.for_commercialization && { key: "commercial", icon: "fa-store", label: "Commercialization" },
     record.community_extension && { key: "extension", icon: "fa-people-group", label: "Community extension" },
   ].filter(Boolean) as { key: string; icon: string; label: string }[];

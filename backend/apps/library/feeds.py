@@ -18,7 +18,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.accounts.models import College
 from apps.records.models import Classification, RecordType
-from core.enums import IPType
+from core.enums import IpKind
 
 from .models import SavedFeed
 
@@ -30,8 +30,8 @@ MAX_SEARCH_LENGTH = 200
 SORTS = ("newest", "viewed")
 #: Discover's default sort. Left out of a stored query, as it is from the URL.
 DEFAULT_SORT = "newest"
-#: `has_ip` is Discover's "any IP" option; the rest are the IP types.
-IP_VALUES = frozenset({"has_ip", *IPType.values})
+#: `has_ip` is Discover's "any IP" option; the rest are the IP kinds (IR-1356).
+IP_VALUES = frozenset({"has_ip", *IpKind.values})
 #: `year_from` and `year_to` are Discover's year range, either end open
 #: (IR-947); the single `year` key they replaced is refused.
 QUERY_KEYS = ("q", "type", "college", "classification", "year_from", "year_to", "ip", "sort")

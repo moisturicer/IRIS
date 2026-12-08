@@ -371,7 +371,7 @@ def decision_flags(record, user) -> dict:
     empty = {
         "party": None, "outcomes": [], "blocked": None, "blocked_outcomes": {},
         "reason_required": False, "closes": None,
-        "token": None, "author_hints": [], "embargo": None,
+        "token": None, "author_hints": [], "embargo": None, "ip_in_application": [],
     }
     if not _decidable(record):
         return empty
@@ -397,7 +397,17 @@ def decision_flags(record, user) -> dict:
         "token": decision_token(record, user),
         "author_hints": author_hints(record) if party == Party.ADVISER and routable else [],
         "embargo": embargo_payload(record) if party == Party.RDCO else None,
+        # RDCO is warned, never stopped, before publishing a paper whose IP
+        # document is still in application: publishing first can cost an
+        # invention its novelty (IR-1356, ADR-077 decision 7).
+        "ip_in_application": _ip_in_application(record) if party == Party.RDCO else [],
     }
+
+
+def _ip_in_application(record) -> list[str]:
+    from apps.documents.ip_documents import in_application
+
+    return in_application(record)
 
 
 def _embargo_holds_publish(record, party) -> bool:

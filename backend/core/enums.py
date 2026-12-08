@@ -574,13 +574,38 @@ class SessionEndReason(models.TextChoices):
     DELETED = "deleted", "Account deleted"
 
 
-class IPType(models.TextChoices):
-    """Specific IP classification set by RDCO/KTTO after final review. `Record.ip_type`."""
+class IpKind(models.TextChoices):
+    """
+    The kind of IP an IP document is for (IR-1356, ADR-077). RDCO sets it on a
+    Requirement in Setup (`UploadSlot.ip_kind`). A paper's public IP label is
+    the kinds of its IP documents that are Filed or Approved; nothing else sets
+    it. Trade Secret is gone: it has no document and is never filed.
+    """
 
     PATENT = "patent", "Patent"
-    COPYRIGHT = "copyright", "Copyright"
-    TRADE_SECRET = "trade_secret", "Trade Secret"
     UTILITY_MODEL = "utility_model", "Utility Model"
+    INDUSTRIAL_DESIGN = "industrial_design", "Industrial Design"
+    TRADEMARK = "trademark", "Trademark"
+    COPYRIGHT = "copyright", "Copyright"
+
+
+class IpFiling(models.TextChoices):
+    """
+    Where one IP document's application stands, as ITSO sets it (IR-1356,
+    ADR-077): For Application, Reviewed, Filed, then Approved or Disapproved.
+    """
+
+    FOR_APPLICATION = "for_application", "For Application"
+    REVIEWED = "reviewed", "Reviewed"
+    FILED = "filed", "Filed"
+    APPROVED = "approved", "Approved"
+    DISAPPROVED = "disapproved", "Disapproved"
+
+
+#: The statuses that make a document's IP kind public (ADR-077 decision 5).
+IP_FILED_STATES = (IpFiling.FILED, IpFiling.APPROVED)
+#: Still in application: RDCO is warned before publishing (decision 7).
+IP_UNFILED_STATES = (IpFiling.FOR_APPLICATION, IpFiling.REVIEWED)
 
 
 class EmbargoState(models.TextChoices):

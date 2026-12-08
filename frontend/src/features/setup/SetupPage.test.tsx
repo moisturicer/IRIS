@@ -110,7 +110,23 @@ describe("the list RDCO keeps", () => {
     await user.click(within(form).getByRole("radio", { name: "Required" }));
     await user.click(within(form).getByRole("button", { name: "Save" }));
 
-    expect(edit).toHaveBeenCalledWith(12, { name: "Ethics Clearance", is_required: true, description: "" });
+    // Changed deliberately (IR-1356): the form now also sends the IP kind, "" for none.
+    expect(edit).toHaveBeenCalledWith(12, { name: "Ethics Clearance", is_required: true, description: "", ip_kind: "" });
+  });
+
+  it("marks a requirement as an IP document of a kind (IR-1356)", async () => {
+    load();
+    const edit = vi.spyOn(setupApi, "editRequirement").mockResolvedValue({ data: {} } as never);
+    const { user } = await openPage();
+
+    await user.click(within(requirement("Ethics Clearance")).getByRole("button", { name: "Edit" }));
+    const form = screen.getByRole("form", { name: "Edit Ethics Clearance" });
+    const kind = within(form).getByRole("combobox", { name: "IP document" });
+    expect(kind).toHaveDisplayValue("Not an IP document");
+    await user.selectOptions(kind, "patent");
+    await user.click(within(form).getByRole("button", { name: "Save" }));
+
+    expect(edit).toHaveBeenCalledWith(12, expect.objectContaining({ ip_kind: "patent" }));
   });
 
   it("moves a requirement, sending the whole new order", async () => {
@@ -203,8 +219,9 @@ describe("adding a requirement (IR-1315)", () => {
     await user.type(within(dialog).getByRole("textbox", { name: "Description" }), "Signed by the Adviser.");
     await user.click(within(dialog).getByRole("button", { name: "Add requirement" }));
 
+    // Changed deliberately (IR-1356): the IP kind is sent too, "" when it is no IP document.
     expect(add).toHaveBeenCalledWith(2, {
-      name: "Adviser's Endorsement", is_required: true, description: "Signed by the Adviser.",
+      name: "Adviser's Endorsement", is_required: true, description: "Signed by the Adviser.", ip_kind: "",
     });
     expect(await screen.findByRole("status")).toHaveTextContent("Adviser's Endorsement is added to Thesis / Research.");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

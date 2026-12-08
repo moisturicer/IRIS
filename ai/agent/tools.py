@@ -204,7 +204,7 @@ def shown_details(found: PaperDetails, *, dated: bool = False) -> dict:
         "year_completed": found.year_completed, "year_accomplished": found.year_accomplished,
         "publication_year": found.publication_year, "record_type": found.record_type,
         "classification": found.classification, "psced": found.psced, "keywords": list(found.keywords),
-        "abstract": found.abstract or None, "origin": found.origin, "is_ip": found.is_ip, "ip_type": found.ip_type,
+        "abstract": found.abstract or None, "origin": found.origin, "is_ip": found.is_ip, "ip_kinds": list(found.ip_kinds),
         "for_commercialization": found.for_commercialization, "community_extension": found.community_extension,
         "requires_ethics_review": found.requires_ethics_review,
         "requested_offices": list(found.requested_offices),

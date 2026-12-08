@@ -356,7 +356,7 @@ def embargo_released(record, actor, *, until) -> None:
 
 
 def ip_released(record, actor) -> None:
-    _write(AuditEvent.IP_RELEASED, actor, record, ip_type=record.ip_type or None)
+    _write(AuditEvent.IP_RELEASED, actor, record, ip_kinds=list(record.ip_kinds))
 
 
 # --- review threads (ADR-032 §7, 2026-11-04; IR-874) -------------------------------

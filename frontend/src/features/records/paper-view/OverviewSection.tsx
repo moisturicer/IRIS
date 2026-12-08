@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
+import { recordsApi } from "@/api/records";
+
 import { FOCUS_RING } from "@/components/ui/interaction";
 import { PILL_PRIMARY } from "@/components/ui/pillStyles";
 import { ActionRequiredPanel } from "@/features/document-requests/ActionRequiredPanel";
@@ -12,7 +14,7 @@ import { useReviewThreads } from "./threads/useReviewThreads";
 import { WAITING_TARGET } from "../waitingOnYou";
 import { CommentsSection } from "./CommentsSection";
 import { SectionHeading } from "./headings";
-import { IpTagger } from "./IpTagger";
+import { IpDocuments } from "./IpDocuments";
 import { PaperAiOverview } from "./PaperAiOverview";
 import { RelatedPublishedResearch } from "./RelatedPublishedResearch";
 import { RelatedWorks } from "./RelatedWorks";
@@ -43,7 +45,6 @@ interface OverviewSectionProps {
  */
 export function OverviewSection({
   record,
-  can,
   userIsOwner,
   viewerId,
   viewerName,
@@ -168,13 +169,15 @@ export function OverviewSection({
 
       <PaperAiOverview record={record} />
 
-      {can.has("tag_ip") && (
-        <IpTagger
-          recordId={record.id}
-          currentIpType={record.ip_type}
-          onSaved={onRecordReplaced}
-        />
-      )}
+      {/* Where each IP application stands (IR-1356): ITSO sets it; the
+          hand-set IP type it replaced is gone. */}
+      <IpDocuments
+        record={record}
+        // A Filed or Approved document changes the paper's IP label, so read it again.
+        onChanged={() => {
+          recordsApi.detail(record.id).then(({ data }) => onRecordReplaced(data)).catch(() => undefined);
+        }}
+      />
 
       {/* The Novelty check (IR-312): the owner's own Proposal only,
           per ADR-029's 2026-09-26 amendment, item 9. */}

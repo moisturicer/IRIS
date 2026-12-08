@@ -243,15 +243,17 @@ class IndependentFactsTests(ReleaseBase):
 
 
 class AuditTests(ReleaseBase):
-    def test_a_release_is_recorded_with_who_and_the_ip_type(self):
+    def test_a_release_is_recorded_with_who_and_the_ip_kinds(self):
+        # Changed deliberately (IR-1356): the hand-set ip_type is gone; the event
+        # carries the paper's filed IP kinds.
         record = self._paper()
-        Record.objects.filter(pk=record.pk).update(ip_type="patent")
+        Record.objects.filter(pk=record.pk).update(ip_kinds=["patent"])
 
         self._release(record, self.itso)
 
         event = AuditEvent.objects.get(event_type=AuditEvent.IP_RELEASED, record=record)
         self.assertEqual(event.user, self.itso)
-        self.assertEqual(event.metadata["ip_type"], "patent")
+        self.assertEqual(event.metadata["ip_kinds"], ["patent"])
 
     def test_a_refused_release_records_nothing(self):
         record = self._paper(is_ip=False)
@@ -284,10 +286,10 @@ class TagsCannotClearTheMarkTests(IpReleaseFixtures, APITestCase):
     def test_a_refused_clear_changes_nothing_else_it_carried(self):
         record = self._paper()
 
-        self._tags(record, self.ktto, is_ip=False, ip_type="patent", for_commercialization=True)
+        # Changed deliberately (IR-1356): no ip_type to send any more.
+        self._tags(record, self.ktto, is_ip=False, for_commercialization=True)
 
         record.refresh_from_db()
-        self.assertEqual(record.ip_type, "")
         self.assertFalse(record.for_commercialization)
 
     def test_a_released_mark_cannot_be_cleared_either(self):
@@ -300,13 +302,11 @@ class TagsCannotClearTheMarkTests(IpReleaseFixtures, APITestCase):
     def test_the_other_fields_keep_working(self):
         record = self._paper()
 
-        response = self._tags(
-            record, self.rdco, ip_type="patent", for_commercialization=True, is_ip=True,
-        )
+        # Changed deliberately (IR-1356): the IP kind is no longer a tag.
+        response = self._tags(record, self.rdco, for_commercialization=True, is_ip=True)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         record.refresh_from_db()
-        self.assertEqual(record.ip_type, "patent")
         self.assertTrue(record.for_commercialization)
         self.assertTrue(record.is_ip)
 

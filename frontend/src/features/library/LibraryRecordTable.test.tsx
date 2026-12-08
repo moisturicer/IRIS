@@ -12,7 +12,7 @@ import { LibraryRecordTable } from "./LibraryRecordTable";
 
 const paper = (overrides: Partial<RecordListItem>): RecordListItem => ({
   id: 1, title: "A paper", abstract: "An abstract.", year_accomplished: 2026, classification_name: "Applied Research",
-  record_type_name: "Thesis/Research", pipeline_status: "published", is_ip: false, ip_type: "",
+  record_type_name: "Thesis/Research", pipeline_status: "published", is_ip: false, ip_kinds: [],
   for_commercialization: false, community_extension: false, access_count: 0, file_count: 0,
   created_at: "2026-09-01T08:00:00Z", authors: [{ id: 1, name: "Mateo Villanueva", role: null }],
   ...overrides,
