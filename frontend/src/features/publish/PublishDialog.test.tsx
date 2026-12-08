@@ -93,9 +93,9 @@ const GUIDE = [
   { id: 1, name: "Proposal", description: "", manuscript: { description: "", template_name: "proposal-format.docx" }, requirements: [] },
   {
     id: 2, name: "Thesis / Research", description: "",
-    manuscript: { description: "", template_name: "thesis-format.docx" },
+    manuscript: { description: "Upload the complete manuscript as a PDF.", template_name: "thesis-format.docx" },
     requirements: [
-      { id: APPROVAL, name: "Approval Sheet", is_required: true, description: "", template_name: "approval-sheet.docx" },
+      { id: APPROVAL, name: "Approval Sheet", is_required: true, description: "Complete the signed approval sheet and include it with your submission. Check https://example.edu/approval for signature instructions and make sure every panel member has signed before uploading.", template_name: "approval-sheet.docx" },
       { id: PATENT_SEARCH, name: "Patent Search Report", is_required: false, description: "", template_name: "" },
     ],
   },
@@ -811,6 +811,35 @@ describe("documents", () => {
     expect(within(row("Patent Search Report")).getByText("Optional")).toBeInTheDocument();
     expect(within(row("Patent Search Report")).queryByRole("button", { name: /Template/ })).not.toBeInTheDocument();
     expect(screen.getByText(/Only the manuscript is needed to submit/)).toBeInTheDocument();
+  });
+
+  it("shows a long RDCO description in two lines, expands it, and keeps its links clickable", async () => {
+    const user = userEvent.setup();
+    await openNew();
+    await completeManuscript(user);
+    await toDocuments(user);
+
+    const approval = within(row("Approval Sheet"));
+    const description = approval.getByText(/Complete the signed approval sheet/).closest("p");
+    expect(description).not.toBeNull();
+    expect(description).toHaveClass("line-clamp-2");
+    expect(approval.getByRole("link", { name: "https://example.edu/approval" })).toHaveAttribute("href", "https://example.edu/approval");
+    const more = approval.getByRole("button", { name: "More" });
+    await user.click(more);
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    expect(description).not.toHaveClass("line-clamp-2");
+    expect(approval.getByRole("button", { name: "Less" })).toBeInTheDocument();
+  });
+
+  it("shows a short manuscript description and no extra content for an empty description", async () => {
+    const user = userEvent.setup();
+    await openNew();
+    await completeManuscript(user);
+    await toDocuments(user);
+
+    expect(within(row("Manuscript")).getByText("Upload the complete manuscript as a PDF.")).toBeInTheDocument();
+    expect(within(row("Patent Search Report")).queryByText(/description/i)).not.toBeInTheDocument();
+    expect(within(row("Patent Search Report")).queryByRole("button", { name: "More" })).not.toBeInTheDocument();
   });
 
   it("uploads a document into the draft's slot, and its row then shows it", async () => {
