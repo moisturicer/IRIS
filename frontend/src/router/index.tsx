@@ -25,7 +25,7 @@ import {
   DeleteRequestsPage, DownloadRequestsPage, ForgotPasswordPage, GuidelinesPage,
   ImportRecordsPage, MyCallsPage, MyLibraryPage, MyReviewsPage, MyTemplatesPage, NotificationsPage,
   OfficeConsolePage, PaperViewPage, PersonProfilePage, ProfilePage, RAGChatPage, ReportedCommentsPage,
-  ResendVerificationPage, ResetPasswordPage, RetentionPage, ReviewAnalyticsPage, RoleRequestsPage,
+  ResearchPerformancePage, ResendVerificationPage, ResetPasswordPage, RetentionPage, ReviewAnalyticsPage, RoleRequestsPage,
   SettingsPage, SetupPage, SignupPage, UserListPage, VerifyEmailPage,
 } from "./lazyScreens";
 
@@ -242,6 +242,15 @@ export const routes: RouteObject[] = [{
               path: pathFor("retention"),
               element: <DeferredPage message="Loading retention"><RetentionPage /></DeferredPage>,
               handle: { title: "Retention" },
+            }],
+          },
+          {
+            // The System Admin alone: counts by college and department (IR-1388).
+            element: <ProtectedRoute allowedRoles={rolesFor("researchPerformance")} />,
+            children: [{
+              path: pathFor("researchPerformance"),
+              element: <DeferredPage message="Loading research performance"><ResearchPerformancePage /></DeferredPage>,
+              handle: { title: "Research performance" },
             }],
           },
           {

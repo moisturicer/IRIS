@@ -5,6 +5,7 @@ from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
 from rest_framework.settings import api_settings
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse
@@ -29,6 +30,7 @@ from core.permissions import (
     IsRDCO,
     IsRecordOwner,
     IsStaff,
+    IsSystemAdmin,
     MayReleaseEmbargo,
     MayReleaseIp,
     MaySetEmbargo,
@@ -2441,3 +2443,19 @@ class DeleteRequestViewSet(viewsets.ReadOnlyModelViewSet):
             )
         notify_delete_declined(dr, reviewed_by=request.user)
         return Response({"detail": "Delete request declined. The record has been restored."})
+
+
+class ResearchPerformanceView(APIView):
+    """
+    GET /records/performance/?year=  -- research performance by college and
+    department (IR-1388): counts only, the System Admin alone.
+    """
+    permission_classes = [IsAuthenticated, IsSystemAdmin]
+
+    def get(self, request):
+        from .performance import PerformanceError, research_performance
+
+        try:
+            return Response(research_performance(request.query_params))
+        except PerformanceError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)

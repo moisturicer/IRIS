@@ -1,12 +1,14 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import RecordViewSet, DownloadRequestViewSet, DeleteRequestViewSet
+from .views import RecordViewSet, DownloadRequestViewSet, DeleteRequestViewSet, ResearchPerformanceView
 from . import views_reference
 
 router = DefaultRouter()
 router.register(r"", RecordViewSet, basename="record")
 
 urlpatterns = [
+    # Before the router, whose detail route would read "performance" as an id.
+    path("performance/", ResearchPerformanceView.as_view(), name="research-performance"),
     path("", include(router.urls)),
     path("download-requests/", include([
         path("", DownloadRequestViewSet.as_view({"get": "list", "post": "create"}), name="download-requests"),

@@ -98,3 +98,7 @@ export const AccountDeletionRequestsPage = screen(
   pathFor("accountDeletionRequests"),
 );
 export const RetentionPage = screen(() => import("@/features/admin/RetentionPage"), pathFor("retention"));
+export const ResearchPerformancePage = screen(
+  () => import("@/features/admin/ResearchPerformancePage"),
+  pathFor("researchPerformance"),
+);
