@@ -426,7 +426,7 @@ export default function PaperViewPage() {
   // What left the owners' header for their Review's Details tab (IR-1206):
   // fixing the title or abstract during a revision, and where the paper
   // came from or went next. Each only where the server offers it.
-  const authorDetails = (can.has("edit_details") || can.has("continue_as") || record.lineage?.derived_from || record.lineage?.continued_as) ? (
+  const authorDetails = (can.has("edit_details") || can.has("continue_as") || record.continuation_draft || record.lineage?.derived_from || record.lineage?.continued_as) ? (
     <div className="flex flex-col items-start gap-3">
       {can.has("edit_details") && (
         <button type="button" onClick={() => setViewParam("edit", "details")} className={PILL_SECONDARY}>
@@ -434,8 +434,12 @@ export default function PaperViewPage() {
           Edit details
         </button>
       )}
-      <LineageLinks lineage={record.lineage} />
-      {can.has("continue_as") && <ContinueProposal recordId={record.id} />}
+      {/* While the continuation is a draft, Resume stands in for its link (IR-1389). */}
+      <LineageLinks lineage={record.continuation_draft && record.lineage
+        ? { ...record.lineage, continued_as: null } : record.lineage} />
+      {(can.has("continue_as") || record.continuation_draft) && (
+        <ContinueProposal recordId={record.id} started={record.continuation_draft} />
+      )}
     </div>
   ) : null;
 

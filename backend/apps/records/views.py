@@ -1825,13 +1825,14 @@ class RecordViewSet(viewsets.ModelViewSet):
         """
         from apps.reviews.clearance_strip import clearance_strips
         from apps.reviews.tracker import workflow_facts
+        from .continuation import continuation_drafts
 
         from django.db.models import Exists, OuterRef
 
         qs = (
             Record.objects.owned_by(request.user)
             .annotate(has_continuation=Exists(
-                Record.objects.with_deleted().filter(derived_from_id=OuterRef("pk"))
+                Record.objects.filter(derived_from_id=OuterRef("pk"))
             ))
             .select_related("record_type", "adviser")
             .prefetch_related("authors")
@@ -1847,6 +1848,7 @@ class RecordViewSet(viewsets.ModelViewSet):
                 "request": request,
                 "workflow_facts": workflow_facts(records),
                 "clearance_strips": clearance_strips(r.pk for r in records),
+                "continuation_drafts": continuation_drafts(r.pk for r in records if r.has_continuation),
             },
         )
         return Response(serializer.data)

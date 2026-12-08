@@ -231,7 +231,10 @@ class OneContinuationTests(ContinuationTestBase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Record.objects.create(title="A second child", derived_from=proposal)
 
-    def test_a_discarded_draft_does_not_allow_a_second_continuation(self):
+    # Changed deliberately for IR-1389: a deleted, never-submitted draft used to
+    # hold the Proposal's one continuation for good, so the Continue buttons
+    # never came back. Only a live continuation counts now (ADR-032 §6 as amended).
+    def test_a_discarded_draft_lets_the_proposal_be_continued_again(self):
         proposal = self.accepted_proposal()
         first = self.continue_as(proposal, self.owner).data["id"]
         self.client.force_authenticate(self.owner)
@@ -242,7 +245,22 @@ class OneContinuationTests(ContinuationTestBase):
 
         response = self.continue_as(proposal, self.owner, RecordTypeName.PROJECT)
 
-        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT, response.data)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(
+            list(Record.objects.filter(derived_from=proposal).values_list("pk", flat=True)),
+            [response.data["id"]],
+        )
+
+    def test_the_database_allows_a_new_continuation_only_beside_a_deleted_one(self):
+        proposal = self.accepted_proposal()
+        first = Record.objects.get(pk=self.continue_as(proposal, self.owner).data["id"])
+        first.is_deleted = True
+        first.save(update_fields=["is_deleted"])
+
+        Record.objects.create(title="A new child", derived_from=proposal)
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Record.objects.create(title="A second live child", derived_from=proposal)
 
 
 # --- AC: only an owner of an approved Proposal ---------------------------------------
@@ -358,3 +376,78 @@ class LineageTests(ContinuationTestBase):
         self.client.delete(reverse("record-detail", args=[first]))
 
         self.assertIsNone(self.lineage(proposal, self.owner)["continued_as"])
+
+
+# --- IR-1389: a started continuation is resumed, not lost ---------------------------
+
+class StartedContinuationTests(ContinuationTestBase):
+
+    def started(self, record, as_user):
+        data = self.detail(record, as_user)
+        return data["continuation_draft"], "continue_as" in data["capabilities"]
+
+    def mine(self, as_user):
+        self.client.force_authenticate(as_user)
+        return {row["id"]: row for row in self.client.get(reverse("record-mine")).data}
+
+    def test_the_owner_who_started_it_can_resume_it_instead_of_continuing_again(self):
+        proposal = self.accepted_proposal()
+        child = self.continue_as(proposal, self.owner).data["id"]
+
+        draft, offered = self.started(proposal, self.owner)
+
+        self.assertEqual(draft, {
+            "record_type_name": RecordTypeName.THESIS_RESEARCH,
+            "started_by": self.owner.get_full_name().strip() or self.owner.email,
+            "draft_id": child,
+        })
+        self.assertFalse(offered)
+
+    def test_a_co_owner_learns_who_started_it_but_gets_nothing_to_open(self):
+        proposal = self.accepted_proposal()
+        RecordOwner.objects.create(record=proposal, user=self.reader)
+        self.continue_as(proposal, self.owner, RecordTypeName.PROJECT)
+
+        draft, offered = self.started(proposal, self.reader)
+
+        self.assertEqual(draft, {
+            "record_type_name": RecordTypeName.PROJECT,
+            "started_by": self.owner.get_full_name().strip() or self.owner.email,
+            "draft_id": None,
+        })
+        self.assertFalse(offered)
+
+    def test_someone_who_does_not_own_the_proposal_is_told_nothing(self):
+        proposal = self.accepted_proposal()
+        self.continue_as(proposal, self.owner)
+
+        self.assertIsNone(self.started(proposal, self.adviser)[0])
+
+    def test_a_submitted_continuation_is_no_longer_a_draft_to_resume(self):
+        proposal = self.accepted_proposal()
+        child = Record.objects.get(pk=self.continue_as(proposal, self.owner).data["id"])
+        child.pipeline_status = PipelineStatus.PUBLISHED
+        child.save(update_fields=["pipeline_status"])
+
+        self.assertEqual(self.started(proposal, self.owner), (None, False))
+
+    def test_deleting_the_draft_brings_the_continue_buttons_back(self):
+        proposal = self.accepted_proposal()
+        child = self.continue_as(proposal, self.owner).data["id"]
+        self.client.force_authenticate(self.owner)
+        self.client.delete(reverse("record-detail", args=[child]))
+
+        self.assertEqual(self.started(proposal, self.owner), (None, True))
+
+    def test_my_library_offers_resume_and_then_continue_again(self):
+        proposal = self.accepted_proposal()
+        child = self.continue_as(proposal, self.owner).data["id"]
+
+        row = self.mine(self.owner)[proposal.pk]
+        self.assertFalse(row["can_continue"])
+        self.assertEqual(row["continuation_draft"]["draft_id"], child)
+
+        self.client.delete(reverse("record-detail", args=[child]))
+        row = self.mine(self.owner)[proposal.pk]
+        self.assertTrue(row["can_continue"])
+        self.assertIsNone(row["continuation_draft"])

@@ -85,12 +85,26 @@ export interface ForYouPage {
 }
 
 /**
+ * An approved Proposal's continuation that has not been submitted yet
+ * (IR-1389). `draft_id` is set only for the owner who started it: a draft is
+ * its creator's alone (ADR-009 decision 6), so a co-owner learns only who
+ * started it and of what type.
+ */
+export interface ContinuationDraft {
+  record_type_name: string | null;
+  started_by:       string | null;
+  draft_id:         number | null;
+}
+
+/**
  * One row of `/records/mine/`: what a *My research* card shows, and nothing
  * else (IR-410, spec §4.9). Not Record detail -- the per-viewer review blocks
  * stay on Paper View, so the list costs the same queries for any length.
  */
 export interface MyResearchItem {
   can_continue?:        boolean;
+  /** An approved Proposal's unsubmitted continuation (IR-1389). */
+  continuation_draft?:  ContinuationDraft | null;
   id:                   number;
   title:                string;
   record_type_name:     string | null;
@@ -493,6 +507,8 @@ export interface RecordDetail extends RecordListItem {
     derived_from: { id: number; title: string; record_type_name: string | null } | null;
     continued_as: { id: number; title: string; record_type_name: string | null } | null;
   };
+  /** To an owner of an approved Proposal: its continuation while still a draft (IR-1389). */
+  continuation_draft?: ContinuationDraft | null;
   /** Server-computed action offers (ADR-032 §10); every action re-checks authority. */
   capabilities:   Capability[];
   year_completed:  number | null;

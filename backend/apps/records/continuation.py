@@ -31,8 +31,56 @@ class ContinuationRefused(Exception):
 
 
 def existing_continuation(proposal):
-    """The one continuation, including a discarded child for uniqueness."""
-    return Record.objects.with_deleted().filter(derived_from=proposal).first()
+    """
+    The one live continuation. A deleted child no longer counts, so deleting an
+    unsubmitted continuation lets the Proposal be continued again (IR-1389);
+    `record_one_continuation` holds only among records that are not deleted.
+    """
+    return Record.objects.filter(derived_from=proposal).first()
+
+
+def started_continuation(proposal, viewer):
+    """
+    The Proposal's continuation while it is still an unsubmitted draft, as its
+    owners see it, or None (IR-1389).
+
+    `{record_type_name, started_by, draft_id}`. A draft is its creator's alone
+    (ADR-009 decision 6), so only the creator gets `draft_id` to resume it; a
+    co-owner learns who started it and of what type, and nothing they could
+    open. Anyone who does not own the Proposal gets None.
+    """
+    if not is_record_owner(viewer, proposal):
+        return None
+    child = (
+        Record.objects.filter(derived_from=proposal, pipeline_status=PipelineStatus.DRAFT)
+        .select_related("record_type", "added_by").first()
+    )
+    return draft_payload(child, viewer) if child is not None else None
+
+
+def continuation_drafts(proposal_ids):
+    """
+    `{proposal id: draft child}` for the given Proposals' unsubmitted
+    continuations, in one query: My Library lists only its viewer's own
+    records, so each answer is an owner's (`started_continuation`).
+    """
+    ids = list(proposal_ids)
+    if not ids:
+        return {}
+    children = Record.objects.filter(
+        derived_from_id__in=ids, pipeline_status=PipelineStatus.DRAFT,
+    ).select_related("record_type", "added_by")
+    return {child.derived_from_id: child for child in children}
+
+
+def draft_payload(child, viewer):
+    """`started_continuation`'s answer for a known draft child."""
+    creator = child.added_by
+    return {
+        "record_type_name": child.record_type.name if child.record_type else None,
+        "started_by": (creator.get_full_name().strip() or creator.email) if creator else None,
+        "draft_id": child.pk if creator is not None and creator.pk == viewer.pk else None,
+    }
 
 
 def continuable(record) -> bool:
@@ -76,7 +124,8 @@ def continue_proposal(proposal, user, record_type: RecordType) -> Record:
     Make `proposal`'s continuation: a `draft` of `record_type` carrying its
     title, abstract, classification, PSCED, Adviser, owners and authors, all
     editable afterwards. The manuscript is not copied: a Proposal's is not the
-    full paper.
+    full paper. The draft exists from this call, so an owner who closes
+    Publish resumes it rather than continuing again (IR-1389).
 
     The Proposal's row is locked first, so two requests at once are taken one
     after the other and the second finds the first's child. The constraint on

@@ -46,4 +46,20 @@ describe("Proposal continuation", () => {
     expect(screen.getByRole("button", { name: "Continue as Project" })).toBeEnabled();
     expect(screen.getByLabelText("Address")).toHaveTextContent("/");
   });
+
+  it("offers its creator Resume instead of the Continue buttons, and opens the draft (IR-1389)", async () => {
+    renderScreen(<><ContinueProposal recordId={12}
+      started={{ record_type_name: "Thesis / Research", started_by: "Juan Dela Cruz", draft_id: 42 }} /><Address /></>);
+    expect(screen.queryByRole("button", { name: /Continue as/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Resume your Thesis / Research draft" }));
+    expect(recordsApi.continueAs).not.toHaveBeenCalled();
+    expect(await screen.findByText("/?publish=42")).toBeInTheDocument();
+  });
+
+  it("tells a co-owner who started it, with nothing to open (IR-1389)", () => {
+    renderScreen(<ContinueProposal recordId={12}
+      started={{ record_type_name: "Project", started_by: "Juan Dela Cruz", draft_id: null }} />);
+    expect(screen.getByText("Juan Dela Cruz started a Project draft from this proposal.")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
 });

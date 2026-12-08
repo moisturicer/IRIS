@@ -113,7 +113,7 @@ export function SubmissionRow({ item, brief = false, onDeleted }: SubmissionRowP
         </div>
 
         {!brief && <ClearanceStrip entries={item.clearance_strip} className="mt-2" />}
-        {item.can_continue && <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2"><ContinueProposal recordId={item.id} /></div>}
+        {(item.can_continue || item.continuation_draft) && <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2"><ContinueProposal recordId={item.id} started={item.continuation_draft} /></div>}
       </div>
 
       <i
