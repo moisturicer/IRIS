@@ -389,9 +389,9 @@ RECORDS: dict[str, Entry | Shadowed] = {
         ),
     }),
 
-    # -- bulk import: staff file on others' behalf --------------------------
-    "record-import-excel": Entry({"POST": _case(OFFICE_ONLY, data={}, format="multipart")}),
-    "record-download-template": Entry({"GET": _case(OFFICE_ONLY)}),
+    # -- bulk import: RDCO alone publishes legacy imports (ADR-047, IR-1390) --
+    "record-import-excel": Entry({"POST": _case(RDCO_ONLY, data={}, format="multipart")}),
+    "record-download-template": Entry({"GET": _case(RDCO_ONLY)}),
 
     # -- download requests ------------------------------------------------
     "download-requests": Entry({

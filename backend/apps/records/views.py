@@ -1851,7 +1851,7 @@ class RecordViewSet(viewsets.ModelViewSet):
         )
         return Response(serializer.data)
 
-    @action(detail=False, methods=["post"], permission_classes=[IsAuthenticated, IsStaff])
+    @action(detail=False, methods=["post"], permission_classes=[IsAuthenticated, IsAdmin])
     def import_excel(self, request):
         """
         POST /records/import_excel/
@@ -1967,7 +1967,7 @@ class RecordViewSet(viewsets.ModelViewSet):
             "skipped": failed,
         })
 
-    @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated, IsStaff])
+    @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated, IsAdmin])
     def download_template(self, request):
         """
         GET /records/download_template/
