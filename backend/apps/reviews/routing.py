@@ -39,7 +39,7 @@ from django.utils import timezone
 
 from apps.audit import workflow as audit
 from apps.records import versions
-from apps.records.lifecycle import type_name_of
+from apps.records.lifecycle import follows_research_rules, type_name_of
 
 from core.enums import (
     OPEN_SEAT_STATES,
@@ -71,9 +71,6 @@ ROUTE_TARGETS = {
 #: The parties a seat holder can route onward *as*, in the order checked.
 ONWARD_PARTIES = (str(Party.ITSO), str(Party.IERC), str(Party.KTTO), str(Party.RDCO))
 
-#: The record types the Adviser may route. A Proposal is decided by its
-#: Adviser alone and never routed (ADR-032 §2).
-ROUTABLE_TYPES = (RecordTypeName.THESIS_RESEARCH, RecordTypeName.PROJECT)
 
 #: The author's flags on the publish form, in the form's order, and the office
 #: each hints at (ADR-032 §3): shown to the router, routing nothing by itself.
@@ -177,7 +174,9 @@ def _seated_office(record, user):
 
 
 def _routable(record) -> bool:
-    return is_in_review(record) and type_name_of(record) in ROUTABLE_TYPES
+    # Every type but a Proposal, which its Adviser decides alone and never
+    # routes (ADR-032 §2): RDCO's own types too (IR-1380).
+    return is_in_review(record) and follows_research_rules(type_name_of(record))
 
 
 def _may_accept_and_route(record, user) -> bool:

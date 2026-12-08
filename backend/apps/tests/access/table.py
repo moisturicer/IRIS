@@ -518,7 +518,11 @@ DOCUMENTS_APP: dict[str, Entry | Shadowed] = {
     "record-type-manuscript-template": Entry({"GET": _case(SIGNED_IN, kwargs=RECORD_TYPE)}),
 
     # -- RDCO's Setup (ADR-063 decision 9, IR-971): a role gate before lookup --
-    "setup-record-types": Entry({"GET": _case(RDCO_ONLY)}),
+    # RDCO adds a record type of its own (IR-1380).
+    "setup-record-types": Entry({
+        "GET": _case(RDCO_ONLY),
+        "POST": _case(RDCO_ONLY, data={"name": "Access Matrix Type"}),
+    }),
     "setup-record-type": Entry({
         "PATCH": _case(RDCO_ONLY, kwargs=RECORD_TYPE, data={"description": "Needs a Proposal first."}),
     }),

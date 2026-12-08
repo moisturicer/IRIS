@@ -1134,7 +1134,9 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
           <div ref={stepRef} tabIndex={-1} className="outline-none">
           {step === 1 && (
             <ManuscriptStep
-              recordTypes={isContinuation ? lists.recordTypes.filter((type) => !isProposal(type.name)) : lists.recordTypes}
+              // A retired type takes no new paper; a draft already of one keeps showing it (IR-1380).
+              recordTypes={lists.recordTypes.filter((type) =>
+                (!type.retired || type.id === typeId) && !(isContinuation && isProposal(type.name)))}
               typeId={typeId}
               onTypeChange={setTypeId}
               upload={upload}

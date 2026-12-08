@@ -61,6 +61,10 @@ def shown_record_type(record_type, requirements: list[dict]) -> dict:
         "id": record_type.pk,
         "name": record_type.name,
         "description": record_type.description,
+        # The three the workflow finds by name, which can't be renamed or
+        # retired; and whether RDCO retired one of its own (IR-1380).
+        "default": record_type.is_default,
+        "retired": record_type.is_retired,
         # The fixed first row (decision 4): always Required, never removable.
         "manuscript": {
             "description": record_type.manuscript_description,
@@ -96,7 +100,10 @@ def record_type_payload(record_type) -> dict:
 
 
 class SetupRecordTypeListView(APIView):
-    """GET /documents/setup/record-types/ -- every record type with its Requirements."""
+    """
+    GET  /documents/setup/record-types/ -- every record type with its Requirements, retired ones too.
+    POST /documents/setup/record-types/ -- `{name, description?}`: a type of RDCO's own (IR-1380).
+    """
 
     permission_classes = [IsAuthenticated, IsRDCO]
 
@@ -105,9 +112,22 @@ class SetupRecordTypeListView(APIView):
 
         return Response([record_type_payload(rt) for rt in RecordType.objects.all()])
 
+    def post(self, request):
+        body = _body(request)
+        try:
+            record_type = setup.add_record_type(
+                request.user, name=body.get("name"), description=body.get("description", ""),
+            )
+        except setup.SetupError as error:
+            return _refused(error)
+        return Response(record_type_payload(record_type), status=status.HTTP_201_CREATED)
+
 
 class SetupRecordTypeView(APIView):
-    """PATCH /documents/setup/record-types/<id>/ -- `description`, `manuscript_description`."""
+    """
+    PATCH /documents/setup/record-types/<id>/ -- `description`, `manuscript_description`,
+    and for a type RDCO added, `name` and `retired` (IR-1380).
+    """
 
     permission_classes = [IsAuthenticated, IsRDCO]
 
@@ -248,7 +268,8 @@ class GuidelinesView(APIView):
 
         return Response([
             shown_record_type(rt, [shown_requirement(slot) for slot in setup.listed_slots(rt.pk)])
-            for rt in RecordType.objects.all()
+            # A retired type takes no new paper, so Guidelines no longer shows it (IR-1380).
+            for rt in RecordType.objects.filter(retired_at__isnull=True)
         ])
 
 

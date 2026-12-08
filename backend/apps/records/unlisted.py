@@ -49,12 +49,12 @@ def was_published_from_unlisted(record: Record) -> bool:
 
 
 def is_unlisted(record: Record) -> bool:
-    """A Thesis/Research or Project RDCO kept unlisted. A Proposal never is."""
-    from apps.reviews.routing import ROUTABLE_TYPES
+    """A paper RDCO kept unlisted: any type but a Proposal, which never is."""
+    from .lifecycle import follows_research_rules
 
     return (
         record.pipeline_status == PipelineStatus.COMPLETED
-        and type_name_of(record) in ROUTABLE_TYPES
+        and follows_research_rules(type_name_of(record))
     )
 
 

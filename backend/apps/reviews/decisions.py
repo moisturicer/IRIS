@@ -76,7 +76,7 @@ from django.utils import timezone
 
 from apps.audit import workflow as audit
 from apps.records.embargo import state_payload as embargo_payload
-from apps.records.lifecycle import type_name_of
+from apps.records.lifecycle import follows_research_rules, type_name_of
 from apps.records.versions import latest_version
 from core.enums import (
     OPEN_SEAT_STATES,
@@ -111,9 +111,6 @@ OUTCOMES = {
     REJECT: (ReviewDecision.REJECTED, PipelineStatus.REJECTED),
 }
 
-#: The record types a Decision is taken on: a Proposal (ADR-032 §2) and the
-#: two types the Adviser may route (§3).
-DECIDABLE_TYPES = (RecordTypeName.PROPOSAL, *routing.ROUTABLE_TYPES)
 
 #: Who may take which outcome on a Thesis/Research or Project, in the order
 #: the action bar offers them. Only RDCO publishes or keeps one unlisted (ADR-047 §5).
@@ -244,7 +241,7 @@ def _refusal(record, user) -> str:
 
 def _decidable(record) -> bool:
     """In review, and a type a Decision is taken on."""
-    return routing.is_in_review(record) and type_name_of(record) in DECIDABLE_TYPES
+    return routing.is_in_review(record) and bool(type_name_of(record))
 
 
 def _require_decidable(record):
@@ -384,7 +381,7 @@ def decision_flags(record, user) -> dict:
     seat = _decider_seat(record, user, party)
     # The hints say which offices the author thought were needed: a question
     # for the Adviser sending it to RDCO, which a Proposal never is.
-    routable = type_name_of(record) in routing.ROUTABLE_TYPES
+    routable = follows_research_rules(type_name_of(record))
     return {
         "party": party,
         # RDCO's *publish* is offered while the paper is embargoed, so the

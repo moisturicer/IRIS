@@ -1538,6 +1538,8 @@ export interface PSCEDClassification {
 export interface RecordType {
   id:   number;
   name: string;
+  /** RDCO retired it (IR-1380): offered for no new paper, but papers filed under it keep it. */
+  retired?: boolean;
 }
 
 /**

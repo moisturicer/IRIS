@@ -792,9 +792,9 @@ class RecordWriteSerializer(serializers.ModelSerializer):
 
         record = self.instance
         if record.derived_from_id and "record_type" in attrs:
-            from .continuation import CONTINUATION_TYPES
-            if attrs["record_type"] is None or attrs["record_type"].name not in CONTINUATION_TYPES:
-                raise serializers.ValidationError({"record_type": "A continuation must remain a Thesis / Research or Project."})
+            from .continuation import continues_as
+            if attrs["record_type"] is None or not continues_as(attrs["record_type"]):
+                raise serializers.ValidationError({"record_type": "A continuation can't be a Proposal."})
         if "owner_emails" in attrs and "owner_ids" in attrs:
             raise serializers.ValidationError({"owner_ids": "Send the owners once: by account or by email."})
         if "owner_ids" in attrs:
@@ -825,6 +825,14 @@ class RecordWriteSerializer(serializers.ModelSerializer):
                     for field in changed
                 })
         return attrs
+
+    def validate_record_type(self, value):
+        """A retired type takes no new paper; a paper already filed under it keeps it (IR-1380)."""
+        if value is not None and value.is_retired and (
+            self.instance is None or self.instance.record_type_id != value.pk
+        ):
+            raise serializers.ValidationError("That record type is retired: choose another.")
+        return value
 
     @staticmethod
     def _owner_emails_of(ids):
@@ -1010,6 +1018,10 @@ class PSCEDSerializer(serializers.ModelSerializer):
 
 
 class RecordTypeSerializer(serializers.ModelSerializer):
+    #: RDCO retired it (IR-1380): no new paper may use it, but Discover still
+    #: filters by it, since papers already filed under it keep it.
+    retired = serializers.BooleanField(source="is_retired", read_only=True)
+
     class Meta:
         model  = RecordType
-        fields = ["id", "name"]
+        fields = ["id", "name", "retired"]

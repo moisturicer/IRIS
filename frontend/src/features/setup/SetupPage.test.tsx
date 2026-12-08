@@ -19,6 +19,9 @@ function thesis(overrides: Partial<SetupRecordType> = {}): SetupRecordType {
     id: 2,
     name: "Thesis / Research",
     description: "Needs a Proposal first.",
+    // The server's IR-1380 fields: a default type, in use.
+    default: true,
+    retired: false,
     manuscript: { description: "Use the CIT-U format.", template_name: "" },
     requirements: [
       { id: 11, name: "Release Form", is_required: true, description: "Signed by every author.\nSee https://cit.edu/forms.",
@@ -31,7 +34,8 @@ function thesis(overrides: Partial<SetupRecordType> = {}): SetupRecordType {
 }
 
 const PROPOSAL: SetupRecordType = {
-  id: 1, name: "Proposal", description: "", manuscript: { description: "", template_name: "" },
+  id: 1, name: "Proposal", description: "", default: true, retired: false,
+  manuscript: { description: "", template_name: "" },
   requirements: [{ id: 21, name: "Thesis Revision Form", is_required: true, description: "", position: 1,
                    template_name: "", in_use: false }],
 };
@@ -472,5 +476,76 @@ describe("Setup's sections", () => {
     expect(requirements).toHaveFocus();
     expect(await screen.findByRole("heading", { level: 2, name: "Requirements & Templates" })).toBeInTheDocument();
     expect(address()).toBe("/rdco/setup");
+  });
+});
+
+describe("RDCO's own record types (IR-1380)", () => {
+  const CAPSTONE: SetupRecordType = {
+    id: 9, name: "Capstone Project", description: "", default: false, retired: false,
+    manuscript: { description: "", template_name: "" }, requirements: [],
+  };
+
+  it("says a default type can't be renamed or retired, and offers neither", async () => {
+    load();
+    await openPage();
+
+    expect(screen.getByText(/one of the three default types, so it can't be renamed or retired/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retire" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save name" })).not.toBeInTheDocument();
+  });
+
+  it("adds a type and opens it", async () => {
+    const list = load();
+    const add = vi.spyOn(setupApi, "addRecordType").mockResolvedValue({ data: CAPSTONE } as never);
+    const { user } = await openPage();
+    list.mockResolvedValue({ data: [thesis(), PROPOSAL, CAPSTONE] } as never);
+
+    await user.type(screen.getByRole("textbox", { name: "New record type" }), "Capstone Project");
+    await user.click(screen.getByRole("button", { name: "Add record type" }));
+
+    expect(add).toHaveBeenCalledWith({ name: "Capstone Project" });
+    expect(await screen.findByRole("tab", { name: "Capstone Project", selected: true })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Capstone Project is added.");
+  });
+
+  it("shows the server's refusal beside the new type's name", async () => {
+    load();
+    vi.spyOn(setupApi, "addRecordType").mockRejectedValue(Object.assign(new Error("refused"), {
+      response: { status: 400, data: { detail: 'There is already a record type called "Project".' } },
+    }));
+    const { user } = await openPage();
+
+    await user.type(screen.getByRole("textbox", { name: "New record type" }), "project");
+    await user.click(screen.getByRole("button", { name: "Add record type" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent('There is already a record type called "Project".');
+  });
+
+  it("renames its own type, and retires it after confirming", async () => {
+    load([CAPSTONE, thesis()]);
+    const describe = vi.spyOn(setupApi, "describe").mockResolvedValue({ data: CAPSTONE } as never);
+    const { user } = await openPage();
+
+    const name = screen.getByRole("textbox", { name: "Name" });
+    await user.clear(name);
+    await user.type(name, "Capstone");
+    await user.click(screen.getByRole("button", { name: "Save name" }));
+    expect(describe).toHaveBeenCalledWith(9, { name: "Capstone" });
+
+    await user.click(screen.getByRole("button", { name: "Retire" }));
+    const dialog = await screen.findByRole("dialog", { name: "Retire Capstone Project?" });
+    expect(dialog).toHaveTextContent("Papers already filed under it keep it");
+    await user.click(within(dialog).getByRole("button", { name: "Retire" }));
+    expect(describe).toHaveBeenLastCalledWith(9, { retired: true });
+  });
+
+  it("marks a retired type in the list and offers Restore", async () => {
+    load([{ ...CAPSTONE, retired: true }, thesis()]);
+    const describe = vi.spyOn(setupApi, "describe").mockResolvedValue({ data: CAPSTONE } as never);
+    const { user } = await openPage();
+
+    expect(screen.getByRole("tab", { name: /^Capstone Project\s*\(Retired\)$/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Restore" }));
+    expect(describe).toHaveBeenCalledWith(9, { retired: false });
   });
 });

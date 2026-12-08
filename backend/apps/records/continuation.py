@@ -17,8 +17,17 @@ from core.permissions import is_record_owner
 from . import lifecycle
 from .models import Author, Record, RecordOwner, RecordType
 
-#: What a Proposal may continue as. Never another Proposal.
-CONTINUATION_TYPES = (RecordTypeName.THESIS_RESEARCH, RecordTypeName.PROJECT)
+NOT_A_PROPOSAL = "A proposal continues as any record type but another Proposal."
+RETIRED = "That record type is retired: RDCO no longer takes new papers of it."
+
+
+def continues_as(record_type) -> bool:
+    """
+    May a Proposal continue as `record_type`? Any type but a Proposal, RDCO's
+    own types included, and not a retired one (IR-1380; ADR-063 amendment
+    2026-12-08). It was Thesis / Research and Project alone.
+    """
+    return lifecycle.follows_research_rules(record_type.name) and not record_type.is_retired
 
 
 class ContinuationRefused(Exception):
@@ -133,8 +142,10 @@ def continue_proposal(proposal, user, record_type: RecordType) -> Record:
     """
     if not is_record_owner(user, proposal):
         raise ContinuationRefused("Only an owner of this proposal may continue it.", 403)
-    if record_type.name not in CONTINUATION_TYPES:
-        raise ContinuationRefused("A proposal continues as a Thesis / Research or a Project.", 400)
+    if not lifecycle.follows_research_rules(record_type.name):
+        raise ContinuationRefused(NOT_A_PROPOSAL, 400)
+    if record_type.is_retired:
+        raise ContinuationRefused(RETIRED, 400)
 
     try:
         with transaction.atomic():

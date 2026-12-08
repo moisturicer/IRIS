@@ -62,4 +62,20 @@ describe("Proposal continuation", () => {
     expect(screen.getByText("Juan Dela Cruz started a Project draft from this proposal.")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
+
+  it("offers every type but a Proposal, RDCO's own included, and no retired one (IR-1380)", async () => {
+    vi.mocked(recordsApi.recordTypes).mockResolvedValue({ data: {
+      count: 5, next: null, previous: null, results: [
+        { id: 1, name: "Proposal" }, { id: 2, name: "Thesis / Research" }, { id: 3, name: "Project" },
+        { id: 9, name: "Capstone Project" }, { id: 10, name: "Old Format", retired: true },
+      ],
+    } } as never);
+    renderScreen(<ContinueProposal recordId={12} />);
+
+    expect(await screen.findByRole("button", { name: "Continue as Capstone Project" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "Continue as Thesis", "Continue as Project", "Continue as Capstone Project",
+    ]);
+  });
 });
+

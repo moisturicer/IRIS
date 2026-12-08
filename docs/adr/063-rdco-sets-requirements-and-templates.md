@@ -14,6 +14,8 @@ It **amends [ADR-051](051-system-admin-account-deletion-and-consent.md)** decisi
 
 **Amended 2026-12-06 (IR-1366; Accepted, 2026-12-06, Ashlee Sean), see [Amendment](#amendment--2026-12-06-ir-1366-advisers-set-their-own-required-documents).** An Adviser keeps their own list of required documents, each with its own Template and purpose, shown on their advisees' papers beside RDCO's list. Not built yet: SRS v3 FR-2.9 specifies it.
 
+**Amended 2026-12-08 (IR-1380; Proposed), see [Amendment](#amendment--2026-12-08-ir-1380-rdco-adds-renames-and-retires-record-types).** RDCO adds, renames, retires and restores record types of its own. Proposal, Thesis / Research and Project stay fixed, and every type RDCO adds follows the Thesis / Research rules.
+
 It leaves [ADR-018](018-conditional-parallel-office-routing.md) and [ADR-022](022-explicit-document-requests.md) standing, since offices still ask for what they need through document requests. It does not bring back IR-118's request presets, which stay deferred.
 
 ## Context
@@ -192,3 +194,23 @@ A8. **Audited** like decision 11: adding, editing, reordering or removing an Adv
 **Settled at acceptance (Ashlee Sean, 2026-12-06):** RDCO does **not** approve an Adviser's list, and there is **no** targeting by Area or any other subset: a requirement applies per record type to all of that Adviser's papers.
 
 **Related:** SRS v3 FR-2.9 and SDD v3 Section 3.2.9 (IR-1366).
+
+## Amendment — 2026-12-08 (IR-1380): RDCO adds, renames and retires record types
+
+**Status: Proposed** — decided by Hermoine Zozobrado on 2026-12-08, from the MVP validation (Mr. Ralph Laviste, as RDCO). Transcribed by an agent. It is accepted when IR-1380's PR merges with a reviewer's approval. It extends decision 1 (Setup manages each record type's requirements) to the record types themselves.
+
+**The problem.** RDCO asked to set up record types itself. Setup let it manage each type's documents and templates, but only for the three types the seed created; a new kind of paper needed a developer.
+
+**The decision.**
+1. **RDCO adds a record type** on Setup with a name, unique whatever the case, and then gives it a description, documents and templates as for any type.
+2. **The three defaults are fixed.** Proposal, Thesis / Research and Project can't be renamed or retired, because the review steps find them by name (`RecordTypeName`). Their descriptions, documents and templates can still be changed.
+3. **Every type RDCO adds follows the Thesis / Research rules.** The Adviser sends it to RDCO, offices review it, and RDCO publishes it or keeps it unlisted. In code, the rules that named Thesis / Research and Project (`ROUTABLE_TYPES`, `DECIDABLE_TYPES`, `CONTINUATION_TYPES`) now read "any type but a Proposal" (`lifecycle.follows_research_rules`).
+4. **RDCO renames its own types, and retires and restores them.** A retired type (`RecordType.retired_at`, `records/0047`) is offered by neither Publish nor Import Records, and Guidelines stops showing it. A paper can't be moved to it, but papers already filed under it keep it and still appear under it in Discover's type filter. Retiring is never deleting: a type papers point to is never removed.
+5. **A Proposal continues as any type but a Proposal**, RDCO's own included, and never a retired one. This replaces IR-417's Thesis / Research or Project.
+6. **Every change is audited** (decision 11): `RECORD_TYPE_ADDED`, `RECORD_TYPE_RENAMED`, `RECORD_TYPE_RETIRED` and `RECORD_TYPE_RESTORED` (`audit/0035`).
+
+**Rejected alternatives.**
+- **RDCO chooses whether a new type works like a Proposal or a Thesis.** More flexible, but it moves the workflow's rules into a setting; the owner chose the Thesis rules for every added type.
+- **Delete a type no paper uses.** Retiring covers it and is undone by Restore; a deleted type can't come back.
+- **Let RDCO rename the defaults.** The review steps would stop recognising them.
+
