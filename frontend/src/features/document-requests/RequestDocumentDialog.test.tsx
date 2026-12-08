@@ -17,24 +17,35 @@ import { RequestDocumentDialog } from "./RequestDocumentDialog";
 
 const documentRequestSlots = vi.fn();
 const createDocumentRequest = vi.fn();
+// The files sent as Templates, by item index (IR-1381), kept apart so the
+// body assertions above read as they always did.
+const sentTemplates = vi.fn();
+const listMyTemplates = vi.fn();
 
 vi.mock("@/api/records", () => ({
   recordsApi: {
     documentRequestSlots: (id: number) => documentRequestSlots(id),
-    createDocumentRequest: (id: number, body: unknown) => createDocumentRequest(id, body),
+    createDocumentRequest: (id: number, body: unknown, templates?: Map<number, File>) => {
+      sentTemplates(templates ?? new Map());
+      return createDocumentRequest(id, body);
+    },
   },
+}));
+
+vi.mock("@/api/myTemplates", () => ({
+  myTemplatesApi: { list: () => listMyTemplates() },
 }));
 
 const RECORD_ID = 7;
 
-function open(parties: Array<"ierc" | "intake" | "rdco"> = ["ierc"]) {
+function open(parties: Array<"ierc" | "intake" | "rdco" | "adviser"> = ["ierc"]) {
   const onClose = vi.fn();
   const onCreated = vi.fn();
   renderScreen(
     <RequestDocumentDialog
       recordId={RECORD_ID}
       parties={parties}
-      partyLabels={{ ierc: "IERC", intake: "Intake & Triage", rdco: "RDCO Final" }}
+      partyLabels={{ ierc: "IERC", intake: "Intake & Triage", rdco: "RDCO Final", adviser: "Adviser" }}
       onClose={onClose}
       onCreated={onCreated}
     />,
@@ -50,6 +61,10 @@ beforeEach(() => {
     ],
   });
   createDocumentRequest.mockReset().mockResolvedValue({ data: { id: 1 } });
+  sentTemplates.mockReset();
+  listMyTemplates.mockReset().mockResolvedValue({
+    data: [{ id: 21, title: "Endorsement form", description: "", file_name: "endorsement.docx", position: 1, updated_at: "" }],
+  });
 });
 
 describe("RequestDocumentDialog", () => {
@@ -229,5 +244,70 @@ describe("RequestDocumentDialog", () => {
     );
     await screen.findByRole("checkbox", { name: "Ethics Clearance" });
     await expectNoBlockingA11yViolations(container);
+  });
+
+  describe("templates (IR-1381)", () => {
+    it("sends a file as a chosen document's template", async () => {
+      const user = userEvent.setup();
+      const { onCreated } = open();
+      const form = new File(["form"], "consent form.docx");
+
+      await user.click(await screen.findByRole("checkbox", { name: "Patent Draft" }));
+      await user.type(screen.getByRole("textbox", { name: /other document/i }), "Consent form");
+      await user.upload(screen.getByLabelText("Template file for Consent form"), form);
+      expect(screen.getByText("consent form.docx")).toBeInTheDocument();
+      await user.type(screen.getByRole("textbox", { name: /message to the owner/i }), "Please fill these in.");
+      await user.click(screen.getByRole("button", { name: "Add to review" }));
+
+      await waitFor(() => expect(onCreated).toHaveBeenCalled());
+      expect(createDocumentRequest).toHaveBeenCalledWith(RECORD_ID, {
+        message: "Please fill these in.",
+        items: [{ slot: 4 }, { label: "Consent form" }],
+      });
+      expect([...sentTemplates.mock.calls[0][0].entries()]).toEqual([[1, form]]);
+    });
+
+    it("lets an Adviser pick one of My Templates instead", async () => {
+      const user = userEvent.setup();
+      const { onCreated } = open(["adviser"]);
+
+      await user.click(await screen.findByRole("checkbox", { name: "Ethics Clearance" }));
+      await user.selectOptions(
+        await screen.findByRole("combobox", { name: "Or one of My Templates for Ethics Clearance" }),
+        "Endorsement form",
+      );
+      await user.type(screen.getByRole("textbox", { name: /message to the owner/i }), "Use my form.");
+      await user.click(screen.getByRole("button", { name: "Add to review" }));
+
+      await waitFor(() => expect(onCreated).toHaveBeenCalled());
+      expect(createDocumentRequest).toHaveBeenCalledWith(RECORD_ID, {
+        message: "Use my form.",
+        items: [{ slot: 3, my_template: 21 }],
+      });
+      expect(sentTemplates.mock.calls[0][0].size).toBe(0);
+    });
+
+    it("offers My Templates only to an Adviser", async () => {
+      const user = userEvent.setup();
+      open(["ierc"]);
+
+      await user.click(await screen.findByRole("checkbox", { name: "Ethics Clearance" }));
+
+      expect(screen.getByLabelText("Template file for Ethics Clearance")).toBeInTheDocument();
+      expect(screen.queryByRole("combobox", { name: /My Templates/ })).not.toBeInTheDocument();
+      expect(listMyTemplates).not.toHaveBeenCalled();
+    });
+
+    it("removes a chosen file", async () => {
+      const user = userEvent.setup();
+      open();
+
+      await user.click(await screen.findByRole("checkbox", { name: "Ethics Clearance" }));
+      await user.upload(screen.getByLabelText("Template file for Ethics Clearance"), new File(["x"], "form.pdf"));
+      await user.click(screen.getByRole("button", { name: "Remove the template for Ethics Clearance" }));
+
+      expect(screen.queryByText("form.pdf")).not.toBeInTheDocument();
+      expect(screen.getByLabelText("Template file for Ethics Clearance")).toBeInTheDocument();
+    });
   });
 });

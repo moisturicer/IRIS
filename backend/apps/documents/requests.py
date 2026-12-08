@@ -41,6 +41,10 @@ class NotAHolder(Exception):
 class ItemSpec:
     slot: Optional[UploadSlot]
     label: str
+    #: The requester's Template for this item (IR-1381): a checked upload or a
+    #: copy of one of their My Templates, from `request_templates.template_for`.
+    template: Optional[object] = None
+    template_name: str = ""
 
 
 def picklist(record):
@@ -107,10 +111,15 @@ def create_request(record, user, *, party, message, specs: list[ItemSpec], draft
             message=message,
             state=DocumentRequestState.DRAFT if draft else DocumentRequestState.OPEN,
         )
-        DocumentRequestItem.objects.bulk_create(
-            DocumentRequestItem(request=request, slot=s.slot, label=s.label, sort_order=i)
-            for i, s in enumerate(specs)
-        )
+        for i, s in enumerate(specs):
+            item = DocumentRequestItem(request=request, slot=s.slot, label=s.label, sort_order=i)
+            if s.template is not None:
+                # Each item keeps its own copy (IR-1381). Who may ask is
+                # settled above, so only a database failure can roll this back,
+                # leaving a stored file no row names and no route serves.
+                item.template.save(s.template.name, s.template, save=False)
+                item.template_name = s.template_name
+            item.save()
         if not draft:
             audit.document_requested(request, user)
     return request
@@ -166,6 +175,10 @@ def discard_draft(request: DocumentRequest, user) -> None:
         request = DocumentRequest.objects.select_for_update().get(pk=request.pk)
         if request.state != DocumentRequestState.DRAFT or request.requested_by_id != user.pk:
             raise DocumentRequestError("Only your own unsent request can be removed.")
+        from .template_files import drop_file_after_commit
+
+        for item in request.items.exclude(template=""):
+            drop_file_after_commit(item.template)
         request.delete()
 
 

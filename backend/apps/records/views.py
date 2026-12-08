@@ -72,6 +72,27 @@ from apps.reviews.routing import RoutingError, enter_at_adviser
 logger = logging.getLogger(__name__)
 
 
+def _request_fields(request):
+    """
+    A document request's body as plain fields, and the files sent with it.
+
+    JSON as it always was; or multipart (IR-1381), where `items` arrives as a
+    JSON string beside each item's Template as `template_<index>`. Anything
+    that is not valid JSON is left for the serializer to refuse.
+    """
+    import json
+
+    if not request.FILES and not isinstance(request.data.get("items"), str):
+        return request.data, {}
+    fields = {key: request.data.get(key) for key in ("message", "party") if key in request.data}
+    items = request.data.get("items")
+    try:
+        fields["items"] = json.loads(items) if isinstance(items, str) else items
+    except ValueError:
+        fields["items"] = items
+    return fields, request.FILES
+
+
 class RecordViewSet(viewsets.ModelViewSet):
     """
     GET    /records/           -- published records (anyone authenticated)
@@ -1271,7 +1292,10 @@ class RecordViewSet(viewsets.ModelViewSet):
 
         POST body: `{"message": str, "items": [{"slot": id} | {"label": str}],
         "party"?: str}`. `party` is needed only by someone holding the record
-        as two parties at once (RDCO as Intake and as RDCO Final).
+        as two parties at once (RDCO as Intake and as RDCO Final). An item may
+        name `my_template`, one of the asker's My Templates; to send a file as
+        an item's Template, post multipart with `items` as JSON and the file
+        as `template_<index>` (IR-1381).
 
         A new request is a **draft** (ADR-022 Amendment 9, IR-1325): only its
         asker sees it, nobody is told, and their *Finish review* sends it with
@@ -1305,16 +1329,33 @@ class RecordViewSet(viewsets.ModelViewSet):
         except document_requests.DocumentRequestError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
-        body = DocumentRequestCreateSerializer(data=request.data, context={"record": record})
+        fields, files = _request_fields(request)
+        body = DocumentRequestCreateSerializer(data=fields, context={"record": record})
         if not body.is_valid():
             return Response(
                 {"detail": first_error(body.errors)}, status=status.HTTP_400_BAD_REQUEST
             )
+        # Each item's Template (IR-1381), checked and scanned before the
+        # request's transaction opens.
+        from dataclasses import replace
+
+        from apps.documents.request_templates import template_for
+
+        specs = []
+        try:
+            for index, (spec, given) in enumerate(zip(body.validated_data["items"], body.initial_data["items"])):
+                file, name = template_for(
+                    request.user, file=files.get(f"template_{index}"),
+                    my_template=given.get("my_template") if isinstance(given, dict) else None,
+                )
+                specs.append(replace(spec, template=file, template_name=name) if file is not None else spec)
+        except document_requests.DocumentRequestError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         try:
             created = document_requests.create_request(
                 record, request.user, party=party,
                 message=body.validated_data["message"],
-                specs=body.validated_data["items"],
+                specs=specs,
                 draft=True,
             )
         except document_requests.NotAHolder as exc:

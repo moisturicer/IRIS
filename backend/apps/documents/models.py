@@ -573,6 +573,13 @@ class DocumentRequestItem(models.Model):
     rejection_reason = models.TextField(blank=True, default="")
     #: When the requesting party last accepted or rejected an upload.
     decided_at = models.DateTimeField(null=True, blank=True)
+    #: The requester's own Template for this item (IR-1381, ADR-022 Amendment
+    #: 11): a file they uploaded or a copy of one from their My Templates, kept
+    #: here so a later change to My Templates never changes what was asked for.
+    #: Where set, it is offered instead of RDCO's Template for the slot.
+    template      = models.FileField(upload_to=template_path, blank=True, default="")
+    #: The name it downloads under.
+    template_name = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
         ordering = ["request", "sort_order", "pk"]

@@ -6,9 +6,10 @@ import { PILL_PRIMARY } from "@/components/ui/pillStyles";
 import { cn, formatDate } from "@/lib/utils";
 import { errorDetail } from "@/lib/errorDetail";
 import { ItemStatusChip } from "./itemStatus";
+import { RequestedTemplate } from "./RequestedTemplate";
 import type { GuidelineRequirement } from "@/api/guidelines";
 import {
-  GuideUnavailable, RequirementTemplate, useRequirementGuide,
+  GuideUnavailable, useRequirementGuide,
 } from "@/features/guidelines/requirementGuide";
 import type { DocumentRequest, DocumentRequestItem } from "@/types/records";
 
@@ -163,7 +164,9 @@ function ItemRow({
         </span>
         <ItemStatusChip item={item} />
       </div>
-      {requirement?.template_name && <div className="mt-1"><RequirementTemplate requirement={requirement} /></div>}
+      {(item.template_name || requirement?.template_name) && (
+        <div className="mt-1"><RequestedTemplate item={item} requirement={requirement} asker={asker} /></div>
+      )}
       {item.state === "missing" && item.rejection_reason && (
         <p className="text-xs text-accent mt-1 break-words">
           {asker} did not accept your last upload: “{item.rejection_reason}”

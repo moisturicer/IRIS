@@ -1642,6 +1642,11 @@ export interface DocumentRequestItem {
   rejection_reason: string | null;
   /** When the requesting party last accepted or rejected an upload. */
   decided_at:  string | null;
+  /**
+   * The requester's own Template's file name, or null (IR-1381). Where set,
+   * it is offered instead of RDCO's Template for the slot.
+   */
+  template_name?: string | null;
 }
 
 export interface DocumentRequest {
@@ -1665,7 +1670,8 @@ export interface DocumentRequest {
 }
 
 /** One entry of a new request: a picklist slot, or free text for "Other". */
-export type DocumentRequestItemInput = { slot: number } | { label: string };
+/** One requested document; `my_template` copies one of the asker's My Templates onto it (IR-1381). */
+export type DocumentRequestItemInput = ({ slot: number } | { label: string }) & { my_template?: number };
 
 export interface DocumentRequestSlot {
   id:   number;

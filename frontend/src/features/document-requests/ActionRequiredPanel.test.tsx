@@ -19,8 +19,12 @@ const documentRequests = vi.fn();
 const uploadForRequestItem = vi.fn();
 const openDocuments = vi.fn();
 
+const documentRequestTemplate = vi.fn();
 vi.mock("@/api/records", () => ({
-  recordsApi: { documentRequests: (id: number) => documentRequests(id) },
+  recordsApi: {
+    documentRequests: (id: number) => documentRequests(id),
+    documentRequestTemplate: (itemId: number) => documentRequestTemplate(itemId),
+  },
 }));
 vi.mock("@/api/documents", () => ({
   documentsApi: {
@@ -110,6 +114,25 @@ describe("ActionRequiredPanel", () => {
 
     fireEvent.click(template);
     await waitFor(() => expect(downloadRequirementTemplate).toHaveBeenCalledWith(3));
+  });
+
+  it("offers the requester's own Template instead of RDCO's, and on an Other item (IR-1381)", async () => {
+    documentRequestTemplate.mockResolvedValue({ data: new Blob(["form"]) });
+    const [slotItem, otherItem] = request().items;
+    documentRequests.mockResolvedValue({ data: [request({ items: [
+      { ...slotItem, template_name: "ierc ethics form.docx" },
+      { ...otherItem, template_name: "consent.pdf" },
+    ] })] });
+    renderScreen(<ActionRequiredPanel recordId={RECORD_ID} onOpenDocuments={openDocuments} />);
+
+    const items = await screen.findByRole("list", { name: /documents requested by IERC/i });
+    const [missing, other] = within(items).getAllByRole("listitem");
+    const own = within(missing).getByRole("button", { name: "Download IERC's Ethics Clearance Template, ierc ethics form.docx" });
+    expect(within(missing).queryByRole("button", { name: /ethics-form\.docx/ })).not.toBeInTheDocument();
+    expect(within(other).getByRole("button", { name: "Download IERC's Consent form Template, consent.pdf" })).toBeInTheDocument();
+
+    fireEvent.click(own);
+    await waitFor(() => expect(documentRequestTemplate).toHaveBeenCalledWith(11));
   });
 
   it("uploads nothing itself: Upload in Documents opens the review's Documents tab (IR-1318)", async () => {

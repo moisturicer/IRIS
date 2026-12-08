@@ -633,6 +633,15 @@ DOCUMENTS_APP: dict[str, Entry | Shadowed] = {
             kwargs={"pk": Ref("document_request")}, data={"action": "withdraw"},
         ),
     }),
+    # The requester's own Template on one requested document (IR-1381): read
+    # by whoever may read the request, exactly as the list above; everyone
+    # else gets the 404 of a missing item, never a 403 that confirms it.
+    "document-request-item-template": Entry({
+        "GET": _case(
+            row(ANON, HIDE, OK, OK, OK, OK, OK, OK, HIDE, HIDE),
+            kwargs={"pk": Ref("document_request_item")},
+        ),
+    }),
 }
 
 REVIEW_DEADLINES: dict[str, Entry | Shadowed] = {
