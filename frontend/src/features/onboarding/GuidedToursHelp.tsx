@@ -23,6 +23,7 @@ import { saveToursOff, TOURS_OFF_LABEL, type TourReturnState } from "./toursOff"
 export function GuidedToursHelp() {
   const off = useAuthStore((s) => s.user?.tours_off === true);
   const role = useAuthStore((s) => s.user?.role_name);
+  const reviewAccess = useAuthStore((s) => s.user?.review_access);
   const [saving, setSaving] = useState(false);
   const [said, setSaid] = useState("");
   const helpId = useId();
@@ -65,7 +66,7 @@ export function GuidedToursHelp() {
         <div role="status" className="ml-[1.625rem] min-h-5 text-small text-ink-quiet">{said}</div>
       </div>
       <ul>
-        {toursFor(role).map(({ key, page, href }) => (
+        {toursFor({ role, reviewAccess }).map(({ key, page, href }) => (
           <li key={key}>
             <strong className="font-semibold text-ink">{page}</strong>{" "}
             <Link to={href} ref={key === returned ? returnedLink : undefined} className="font-medium text-accent underline underline-offset-2">

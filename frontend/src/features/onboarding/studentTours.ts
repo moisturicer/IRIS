@@ -13,6 +13,8 @@
  */
 import type { TourStep } from "@/components/tour/types";
 
+import { TAKE_AGAIN } from "./tourPages";
+
 
 export const SIDEBAR_ID = "app-sidebar";
 /** The phone bar's Open menu, which stands in for the sidebar below `md` (AppShell). */
@@ -58,7 +60,7 @@ export const TOUR_TARGETS = {
   },
 } as const;
 
-const AGAIN = "Settings › Help lists every tour, to take one again whenever you like.";
+const AGAIN = TAKE_AGAIN;
 
 const PAGES = [
   { name: "My Library", text: "Your submissions, saved papers and saved calls." },

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { reviewsApi } from "@/api/reviews";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { InterruptedState } from "@/components/shared/InterruptedState";
 import { ClearanceStrip, hasStrip } from "@/components/shared/ClearanceStrip";
@@ -32,6 +33,7 @@ const BACK_LINK = cn(
   FOCUS_RING,
 );
 
+import { officeConsoleTourSteps, REVIEWER_TOUR_TARGETS } from "./reviewerTours";
 /**
  * The coordinator console (IR-623, IR-1136): one office's open reviews in one
  * table -- paper, reviewer, due date, status -- and each member's load, so a
@@ -91,6 +93,15 @@ export default function OfficeConsolePage() {
   const label = data?.office_label;
   const rows = data?.rows ?? [];
   const members = data?.load ?? [];
+  // The guided tour (IR-1393): once per account, for the office's coordinator.
+  const tour = usePageTour("office_console", {
+    ready: state !== "loading",
+    steps: officeConsoleTourSteps({
+      office: label ?? "your office",
+      workload: state === "ready" && members.length > 0,
+      reviews: state === "ready" && rows.length > 0,
+    }),
+  });
 
   return (
     <div>
@@ -131,7 +142,7 @@ export default function OfficeConsolePage() {
       ) : (
         <div className="space-y-6">
           {members.length > 0 && (
-            <section aria-labelledby="console-workload">
+            <section id={REVIEWER_TOUR_TARGETS.officeConsole.workload} aria-labelledby="console-workload">
               <h2 id="console-workload" className="mb-2 text-small font-semibold text-ink-quiet">Workload</h2>
               <ul aria-labelledby="console-workload" className="flex flex-wrap gap-2">
                 {members.map((m) => (
@@ -161,6 +172,7 @@ export default function OfficeConsolePage() {
           ) : (
             phone ? (
               <ul
+                id={REVIEWER_TOUR_TARGETS.officeConsole.reviews}
                 aria-label={`${label} open reviews: who holds each, when it is due, and what you can do`}
                 className="space-y-3"
               >
@@ -169,7 +181,7 @@ export default function OfficeConsolePage() {
                 ))}
               </ul>
             ) : (
-              <div className="rounded-card border border-divider">
+              <div id={REVIEWER_TOUR_TARGETS.officeConsole.reviews} className="rounded-card border border-divider">
                 <table className="w-full text-small">
                   <caption className="sr-only">
                     {label} open reviews: who holds each, when it is due, and what you can do
@@ -238,6 +250,7 @@ export default function OfficeConsolePage() {
           onExtended={() => done("Due date extended.")}
         />
       )}
+      {tour}
     </div>
   );
 }
