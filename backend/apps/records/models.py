@@ -470,8 +470,11 @@ class Record(models.Model):
         ordering = ["-created_at"]
         indexes  = [GinIndex(fields=["search_vector"])]
         constraints = [
+            # One live continuation per Proposal (ADR-032 §6). A deleted one no
+            # longer counts, so a discarded draft can be started again (IR-1389).
             models.UniqueConstraint(
                 fields=["derived_from"],
+                condition=models.Q(is_deleted=False),
                 name="record_one_continuation",
             ),
             # A release is stamped exactly when the paper is not embargoed, and a

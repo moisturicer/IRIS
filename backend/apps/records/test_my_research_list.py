@@ -35,6 +35,8 @@ LIST_FIELDS = {
     "holders", "cleared_offices", "clearance_strip", "submitter_status", "created_at", "updated_at", "can_continue",
     # Which delete a row's trash can does (IR-1282).
     "delete_act",
+    # An approved Proposal's unsubmitted continuation, for Resume (IR-1389).
+    "continuation_draft",
 }
 
 

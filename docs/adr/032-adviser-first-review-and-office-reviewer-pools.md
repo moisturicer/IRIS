@@ -370,6 +370,7 @@ EXT  Record  + derived_from (FK Record, nullable, unique)
 - **The Proposal is never mutated.** Its versions, reviews and discussion stay on it.
 - **The two records point at each other.** The Thesis shows *"Developed from Proposal #123 — View proposal"*. The Proposal shows *"Continued as Thesis #456"*.
 - **One continuation per Proposal.** That is what `unique` enforces. *Confirmed at acceptance. A Proposal that genuinely splits into two outputs would need the constraint lifted, and nothing else would change.*
+  - *Amendment, 2026-12-08 (IR-1389), decided by Hermoine Zozobrado on 2026-12-08.* **One *live* continuation.** `record_one_continuation` now holds only among records that are not deleted, so deleting a continuation that was never submitted lets the Proposal be continued again. Before, the deleted draft held the Proposal's one continuation for good, and the Continue buttons never came back. **While the continuation is an unsubmitted draft, the Proposal offers no Continue buttons:** the owner who started it sees *Resume your … draft*, which opens it in Publish, and the other owners, who cannot open someone else's draft (ADR-009 decision 6), see *"<name> started a … draft from this proposal"*. Once it is submitted, *"Continued as …"* shows as before. Record detail and `/records/mine/` carry this as `continuation_draft`.
 - **Direct submission still exists.** A Thesis or Project can be submitted with no Proposal behind it. It then has no origin, and nothing else differs.
 
 ### 7. Two discussions, never mixed

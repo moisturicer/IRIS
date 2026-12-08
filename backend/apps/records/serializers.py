@@ -85,6 +85,7 @@ class MyResearchSerializer(serializers.ModelSerializer):
     on detail.
     """
     can_continue         = serializers.SerializerMethodField()
+    continuation_draft   = serializers.SerializerMethodField()
     delete_act           = serializers.SerializerMethodField()
     record_type_name     = serializers.CharField(source="record_type.name", read_only=True)
 
@@ -105,6 +106,14 @@ class MyResearchSerializer(serializers.ModelSerializer):
                 and obj.record_type.name == RecordTypeName.PROPOSAL
                 and obj.pipeline_status == PipelineStatus.APPROVED
                 and not obj.has_continuation)
+
+    def get_continuation_draft(self, obj):
+        """An approved Proposal's unsubmitted continuation, from
+        `context["continuation_drafts"]` (one query for the whole list)."""
+        from .continuation import draft_payload
+
+        child = self.context.get("continuation_drafts", {}).get(obj.pk)
+        return draft_payload(child, self.context["request"].user) if child is not None else None
     authors              = AuthorSerializer(many=True, read_only=True)
     adviser_name         = serializers.SerializerMethodField()
     workflow_state       = serializers.SerializerMethodField()
@@ -162,7 +171,7 @@ class MyResearchSerializer(serializers.ModelSerializer):
         fields = [
             "id", "title", "record_type_name", "authors", "adviser_name",
             "pipeline_status", "workflow_state", "workflow_state_label",
-            "holders", "cleared_offices", "clearance_strip", "submitter_status", "created_at", "updated_at", "can_continue",
+            "holders", "cleared_offices", "clearance_strip", "submitter_status", "created_at", "updated_at", "can_continue", "continuation_draft",
             "delete_act",
         ]
         read_only_fields = fields
@@ -300,6 +309,8 @@ class RecordDetailSerializer(serializers.ModelSerializer):
     # `{derived_from, continued_as}`: the Proposal this continues and what
     # continues it (ADR-032 §6, IR-417), each only if the viewer may open it.
     lineage              = serializers.SerializerMethodField()
+    #: An owner's view of an approved Proposal's unsubmitted continuation (IR-1389).
+    continuation_draft   = serializers.SerializerMethodField()
     # The review sidebar's paper details and profile cards (IR-686);
     # participants and due dates are `None` to a viewer refused the review.
     paper_details        = serializers.SerializerMethodField()
@@ -526,6 +537,11 @@ class RecordDetailSerializer(serializers.ModelSerializer):
 
         return lineage_payload(obj, self._viewer())
 
+    def get_continuation_draft(self, obj):
+        from .continuation import started_continuation
+
+        return started_continuation(obj, self._viewer())
+
     def get_submitter_status(self, obj):
         from apps.reviews.submitter_status import detail_status
         from core.permissions import is_record_owner
@@ -659,7 +675,7 @@ class RecordDetailSerializer(serializers.ModelSerializer):
             "dpa_accepted", "dpa_accepted_at", "details_revision", "metadata_sources",
             "created_at", "updated_at",
             "owners", "authors", "reviews", "clearances", "resubmission", "files",
-            "versions", "manuscript_unsubmitted", "submitter_status", "lineage",
+            "versions", "manuscript_unsubmitted", "submitter_status", "lineage", "continuation_draft",
             "paper_details", "embargo", "ip_release",
         ]
         # Consent is stamped by `RecordViewSet.submit` and read everywhere else
