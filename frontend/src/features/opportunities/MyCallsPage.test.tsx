@@ -86,6 +86,22 @@ describe("My Calls", () => {
     expect(await screen.findByText(/sent to RDCO\. It appears on the board once RDCO confirms it\./)).toBeInTheDocument();
   });
 
+  it("offers a retired Area only where the call already has it (IR-1397)", async () => {
+    await open([rejected()]);
+    classifications.mockResolvedValue({ data: { results: [
+      { id: 1, name: "Artificial Intelligence", retired: true },
+      { id: 4, name: "Clean Energy", retired: false },
+      { id: 5, name: "Old Topic", retired: true },
+    ] } });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole("button", { name: "Edit and send again Rejected call" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit call" });
+    expect(await within(dialog).findByRole("checkbox", { name: "Artificial Intelligence" })).toBeChecked();
+    expect(within(dialog).getByRole("checkbox", { name: "Clean Energy" })).toBeInTheDocument();
+    expect(within(dialog).queryByRole("checkbox", { name: "Old Topic" })).toBeNull();
+  });
+
   it("deletes a call only after asking", async () => {
     remove.mockResolvedValue({});
     await open([waiting(), rejected()]);

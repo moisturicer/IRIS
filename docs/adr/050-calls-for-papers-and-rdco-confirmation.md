@@ -161,3 +161,17 @@ IR-758 (spec, under IR-671), IR-759 (this ADR), IR-760, IR-761, IR-762, IR-763, 
 
 1. **Only a confirmed Call can be saved, and a saved Call is available only while it is confirmed, for everyone** (decision 13). A waiting or rejected Call can't be saved, even by its Adviser or RDCO, who can open it; the refusal is the same 404 as for a missing Call. A saved Call that returns to waiting or is rejected is listed as unavailable for its poster and RDCO too, not only for other readers. One rule for every reader, so a Call never reads in full for one and as unavailable for another. A poster still sees their own requests under My Calls.
 2. **Point 4 of the 2026-11-12 (IR-758) amendment is confirmed.** Deleting an account deletes the person's saved Calls. The personal-data download lists them in a `saved_calls` section: each Call's id and when it was saved, and its title only while it is confirmed, as the saved list shows it.
+
+## Amendment — 2026-12-08 (IR-1397): RDCO keeps the list of Areas in Setup
+
+**Status of this amendment: Proposed** — decided by Hermoine Zozobrado, 2026-12-08. Accepted when the IR-1397 PR merges with a reviewer's approval.
+
+The 2026-11-12 (IR-758) amendment made a Call's Areas Classifications, but nothing in IRIS could add one: the list came only from `seed_demo` and `load_corpus`. Papers, Calls, readers' interests, Discover and Ask IRIS all use this one list.
+
+1. **RDCO adds, renames, retires and restores Areas** in a new *Areas* section of Setup (`GET/POST /documents/setup/areas/`, `PATCH …/<id>/`). Nobody else changes the list; everyone signed in still reads it (`/records/classifications/`, which now says whether each Area is `retired`).
+2. **A name is unique ignoring case and repeated spaces**, and is tidied before it is saved.
+3. **A rename shows everywhere at once**, since papers, Calls and interests point at the Area, not at its name. Setup says how many papers and Calls carry each Area, so RDCO sees what a change touches.
+4. **Retire, never delete.** A retired Area leaves every picker (Publish and Edit details, a Call's form, For You interests, the records import), and the server refuses it when it is newly chosen. A paper, Call or reader that already has it keeps it, and Discover's filter still lists it. RDCO can restore it.
+5. **Each change is audited**: `AREA_ADDED`, `AREA_RENAMED` (with the old and new name), `AREA_RETIRED`, `AREA_RESTORED`.
+
+**Gains:** RDCO can grow the list as research topics change without a developer, and one list keeps "AI" from becoming two filters. **Costs:** a rename changes the topic on old papers too, which is intended but can't be scoped to new work only; retired names linger on older papers; advisers can't suggest an Area and must ask RDCO.

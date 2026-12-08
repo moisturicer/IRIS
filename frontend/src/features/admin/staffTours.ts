@@ -37,10 +37,11 @@ export function setupTourSteps({ requirements }: {
 }): TourStep[] {
   const at = STAFF_TOUR_TARGETS.setup;
   const steps: TourStep[] = [{
-    id: "sections", target: at.sections, title: "Setup's two sections",
+    id: "sections", target: at.sections, title: "Setup's sections",
     body: "Changes here show at once wherever they appear.",
     items: [
       { name: "Requirements & Templates", text: "What each record type asks for, and the forms people download." },
+      { name: "Areas", text: "The topics papers, Calls and interests are tagged with." },
       { name: "Notice", text: "The data notice everyone reads and agrees to." },
     ],
   }];

@@ -203,7 +203,10 @@ class ImportChoices:
 
         # A retired type takes no new paper, imported ones included (IR-1380).
         self.record_types = {t.name.lower(): t for t in RecordType.objects.filter(retired_at__isnull=True)}
-        self.classifications = {c.name.lower(): c for c in Classification.objects.all()}
+        # A retired Area takes no new paper either (IR-1397).
+        self.classifications = {
+            c.name.lower(): c for c in Classification.objects.filter(retired_at__isnull=True)
+        }
         self.psced = {p.name.lower(): p for p in PSCEDClassification.objects.all()}
 
 

@@ -318,6 +318,12 @@ export const DIALOGS: DialogCase[] = [
     dialog: anyDialog,
   },
   {
+    // IR-1397: renaming an Area says how much carries it.
+    id: "rename an Area", screen: "rdco-setup-areas", sources: ["features/setup/AreasSection.tsx"],
+    open: async (page) => { await page.getByRole("button", { name: "Rename Artificial Intelligence" }).click(); },
+    dialog: anyDialog,
+  },
+  {
     id: "remove one of my Templates", screen: "my-templates",
     sources: ["features/myTemplates/MyTemplatesPage.tsx", "components/shared/ConfirmDialog.tsx"],
     open: async (page) => { await page.getByRole("button", { name: "Remove Budget sheet" }).click(); },

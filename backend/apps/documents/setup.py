@@ -356,3 +356,76 @@ def describe_record_type(record_type, user, changes: dict):
                 **_type_meta(record_type), "changes": diff,
             })
     return record_type
+
+
+# -- RDCO's Areas (IR-1397, ADR-050 amendment 2026-12-08) -----------------------
+
+
+def _area_meta(area) -> dict:
+    return {"area": area.pk, "area_name": area.name}
+
+
+def _area_name(value, *, exclude_pk=None) -> str:
+    """A required, trimmed name, unique among Areas whatever the case."""
+    from apps.records.models import Classification
+
+    name = rules.name(value, what="Area's name", missing="Give the Area a name.", error=SetupError)
+    name = " ".join(name.split())
+    clash = Classification.objects.filter(name__iexact=name)
+    if exclude_pk is not None:
+        clash = clash.exclude(pk=exclude_pk)
+    if clash.exists():
+        raise SetupError(f'There is already an Area called "{name}".')
+    return name
+
+
+def area_payload(area) -> dict:
+    """An Area as Setup shows it: how many papers and Calls carry it, so RDCO knows what a change touches."""
+    return {
+        "id": area.pk,
+        "name": area.name,
+        "retired": area.is_retired,
+        "papers": area.records.filter(is_deleted=False).count(),
+        "calls": area.calls.count(),
+    }
+
+
+def add_area(user, *, name):
+    from apps.records.models import Classification
+
+    with transaction.atomic():
+        area = Classification.objects.create(name=_area_name(name))
+        create_audit_event(AuditEvent.AREA_ADDED, user, metadata=_area_meta(area))
+    return area
+
+
+def change_area(area, user, changes: dict):
+    """Rename, retire or restore an Area. A rename shows everywhere the Area is used."""
+    from apps.records.models import Classification
+
+    rules.only_fields(changes, {"name", "retired"}, error=SetupError)
+    with transaction.atomic():
+        area = Classification.objects.select_for_update().get(pk=area.pk)
+        if "name" in changes:
+            before = area.name
+            after = _area_name(changes["name"], exclude_pk=area.pk)
+            if after != before:
+                area.name = after
+                area.save(update_fields=["name"])
+                create_audit_event(AuditEvent.AREA_RENAMED, user, metadata={
+                    **_area_meta(area), "changes": {"name": [before, after]},
+                })
+        if "retired" in changes:
+            retired = changes["retired"]
+            if isinstance(retired, str):
+                retired = retired.strip().lower() in ("true", "1", "yes")
+            if not isinstance(retired, bool):
+                raise SetupError("Say whether the Area is retired.")
+            if retired != area.is_retired:
+                area.retired_at = timezone.now() if retired else None
+                area.save(update_fields=["retired_at"])
+                create_audit_event(
+                    AuditEvent.AREA_RETIRED if retired else AuditEvent.AREA_RESTORED,
+                    user, metadata=_area_meta(area),
+                )
+    return area
