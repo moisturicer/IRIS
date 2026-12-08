@@ -68,10 +68,18 @@ describe("the reviewers' tours (IR-1393)", () => {
     expect(isTourFor("office_console", { role: ROLES.ADVISER, reviewAccess: work(true) })).toBe(false);
   });
 
-  it("lists a coordinator both, in Help's order, with their links", () => {
+  it("lists a coordinator all three, in Help's order, with their links", () => {
     expect(toursFor({ role: ROLES.ITSO, reviewAccess: work(true) }).map((t) => [t.key, t.href])).toEqual([
       ["reviews", "/review?tour=reviews"],
+      // The Review workspace has no address of its own: Help finds a paper (IR-1396).
+      ["review", "/review"],
       ["office_console", "/review/office?tour=office_console"],
     ]);
+  });
+
+  it.each([ROLES.ADVISER, ROLES.ITSO, ROLES.RDCO])("the Review workspace tour is for %s with review work (IR-1396)", (role) => {
+    expect(isTourFor("review", { role, reviewAccess: work() })).toBe(true);
+    expect(isTourFor("review", { role })).toBe(false);
+    expect(tourOf("review")).toMatchObject({ page: "Review workspace", label: "Review workspace tour" });
   });
 });

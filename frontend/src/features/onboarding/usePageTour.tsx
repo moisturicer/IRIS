@@ -33,6 +33,27 @@ interface Options {
   steps: readonly TourStep[];
   /** Where to draw it; a dialog's panel for Publish (see `GuidedTour`). */
   container?: Element | null;
+  /**
+   * `false`: the tour never starts by itself; it is offered instead, and the
+   * page draws the offer (`usePageTourOffer`). Help's `?tour=` still starts it.
+   * The Review workspace's (IR-1396). Default `true`.
+   */
+  auto?: boolean;
+  /** `false` offers and starts nothing, not even from `?tour=` (the author's own view, IR-1206). */
+  enabled?: boolean;
+  /** After the tour closes, however it closed; the page may move focus. */
+  onClosed?: () => void;
+}
+
+/** What a page that offers its tour, instead of starting it, draws from. */
+export interface PageTourOffer {
+  tour: ReactNode;
+  /** Show the offer: the tour is for this reader, unseen, tours are on and none is running. */
+  offered: boolean;
+  /** Start it now, from the page's own button; focus goes back to `opener`. */
+  start: (opener: HTMLElement | null) => void;
+  /** Not now: uses the offer up on the account, as seeing the tour does. */
+  dismiss: () => void;
 }
 
 /**
@@ -67,7 +88,21 @@ interface Options {
  * tour that started by itself never moves the student. Coming back, the
  * "Don't show tours again" toast has no Open Settings: they are already there.
  */
-export function usePageTour(key: TourKey, { ready, steps, container }: Options): ReactNode {
+export function usePageTour(key: TourKey, options: Options): ReactNode {
+  return usePageTourOffer(key, options).tour;
+}
+
+/**
+ * `usePageTour`, for a page that draws its own offer and start button (the
+ * Review workspace, IR-1396). Everything else is the same rule: once per
+ * account, "Don't show tours again", one tour at a time, back to Help's list
+ * when Help started it. A page's own start button works whatever the account
+ * holds, for anyone `enabled` lets in.
+ */
+export function usePageTourOffer(
+  key: TourKey,
+  { ready, steps, container, auto = true, enabled = true, onClosed }: Options,
+): PageTourOffer {
   const user = useAuthStore((s) => s.user);
   const [params, setParams] = useSearchParams();
   const active = useTourSession((s) => s.active);
@@ -76,7 +111,7 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
   const stop = useTourSession((s) => s.stop);
 
   // Only the roles the tour table names (IR-1392).
-  const isFor = isTourFor(key, { role: user?.role_name, reviewAccess: user?.review_access });
+  const isFor = enabled && isTourFor(key, { role: user?.role_name, reviewAccess: user?.review_access });
   // A payload without the field is not "seen nothing": start no tour on it.
   const seen = markedHere || !user?.tours_seen || user.tours_seen.includes(key);
   const off = user?.tours_off === true;
@@ -101,7 +136,7 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
 
   // Settings › Help's link: take it, then take it out of the address.
   useEffect(() => {
-    if (!asked) return;
+    if (!asked || !enabled) return;
     setForced(true);
     fromList.current = true;
     setParams((prev) => {
@@ -109,9 +144,9 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
       next.delete(TOUR_PARAM);
       return next;
     }, { replace: true });
-  }, [asked, setParams]);
+  }, [asked, enabled, setParams]);
 
-  const wanted = isFor && ready && !publishOpen && !interrupted && active === null && (forced || (!seen && !off));
+  const wanted = isFor && ready && !publishOpen && !interrupted && active === null && (forced || (auto && !seen && !off));
 
   useEffect(() => {
     if (!wanted) return;
@@ -177,6 +212,8 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
   }, [navigate]);
 
   // Closed where it is: its steps left the screen.
+  const onClosedRef = useRef(onClosed);
+  onClosedRef.current = onClosed;
   const close = useCallback((returning = false) => {
     stop(key);
     fromList.current = false;
@@ -184,6 +221,7 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
       markSeen();
       saveTicked(returning);
     }
+    onClosedRef.current?.();
   }, [key, stop, markSeen, saveTicked]);
   // Skip tour, Escape or Done: a tour from Help's list goes back to it.
   const end = useCallback(() => {
@@ -221,10 +259,21 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
     }
   }, [key]);
 
+  // The page's own button (Start tour, Take a tour): no account check, since
+  // asking for it is the reason; one tour at a time still holds.
+  const startHere = useCallback((from: HTMLElement | null) => {
+    if (!enabled) return;
+    opener.current = from;
+    shown.current = false;
+    fromList.current = false;
+    if (start(key)) setTicked(useAuthStore.getState().user?.tours_off === true);
+  }, [enabled, key, start]);
+
+  const offered = !auto && isFor && ready && !seen && !off && !forced && active === null;
+
   // Hidden in the same render Publish opens, so this tour hands focus back
   // before the dialog takes it, never after.
-  if (!running || publishOpen) return null;
-  return (
+  const tour = !running || publishOpen ? null : (
     <GuidedTour
       steps={steps}
       label={tourOf(key)?.label ?? ""}
@@ -236,4 +285,5 @@ export function usePageTour(key: TourKey, { ready, steps, container }: Options):
       optOut={{ label: TOURS_OFF_LABEL, checked: ticked, onChange: setTicked }}
     />
   );
+  return { tour, offered, start: startHere, dismiss: markSeen };
 }

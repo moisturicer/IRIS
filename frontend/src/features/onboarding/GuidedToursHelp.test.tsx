@@ -16,6 +16,8 @@ vi.mock("@/api/accounts", () => ({
   accountsApi: { setToursOff: vi.fn() },
 }));
 const { accountsApi } = await import("@/api/accounts");
+const mine = vi.fn();
+vi.mock("@/api/reviews", () => ({ reviewsApi: { mine: (q: unknown) => mine(q) } }));
 
 function signIn(toursOff: boolean) {
   useAuthStore.setState({ user: { ...makeUser({ role_name: ROLES.STUDENT }), tours_off: toursOff } });
@@ -46,6 +48,41 @@ describe("coming back from a tour (IR-1384)", () => {
     signIn(false);
     renderScreen(<GuidedToursHelp />, { route: "/settings?tab=help" });
     expect(document.activeElement).toBe(document.body);
+  });
+});
+
+describe("the Review workspace's row (IR-1396)", () => {
+  function signInReviewer() {
+    useAuthStore.setState({ user: {
+      ...makeUser({ role_name: ROLES.ITSO }), tours_off: false,
+      review_access: { my_reviews: true, offices: ["itso"], is_coordinator: false },
+    } } as never);
+  }
+  const row = (record: number) => ({ record, opens: "review" });
+
+  it("opens the first paper waiting in My Reviews, with the tour", async () => {
+    signInReviewer();
+    mine.mockImplementation(async (q: { tab: string }) => ({ data: { rows: q.tab === "to_review" ? [row(8), row(9)] : [] } }));
+    renderScreen(<GuidedToursHelp />);
+    const link = await screen.findByRole("link", { name: "Take the tour of Review workspace" });
+    expect(link).toHaveAttribute("href", "/records/8?section=review&review=open&tour=review");
+  });
+
+  it("falls back to a paper in review when nothing is waiting", async () => {
+    signInReviewer();
+    mine.mockImplementation(async (q: { tab: string }) => ({ data: { rows: q.tab === "in_review" ? [row(11)] : [] } }));
+    renderScreen(<GuidedToursHelp />);
+    const link = await screen.findByRole("link", { name: "Take the tour of Review workspace" });
+    expect(link).toHaveAttribute("href", "/records/11?section=review&review=open&tour=review");
+  });
+
+  it("with no paper to review, says so and links to My Reviews", async () => {
+    signInReviewer();
+    mine.mockResolvedValue({ data: { rows: [] } });
+    renderScreen(<GuidedToursHelp />);
+    expect(await screen.findByText(/Open a paper you review/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "My Reviews" })).toHaveAttribute("href", "/review");
+    expect(screen.queryByRole("link", { name: "Take the tour of Review workspace" })).toBeNull();
   });
 });
 
