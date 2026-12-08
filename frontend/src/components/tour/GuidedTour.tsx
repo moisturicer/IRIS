@@ -40,6 +40,11 @@ export interface GuidedTourProps {
   opener: HTMLElement | null;
   onClose: () => void;
   /**
+   * Called instead of `onClose` when no step is left on screen: the page took
+   * the tour's targets away, which nobody chose (IR-1384). Defaults to `onClose`.
+   */
+  onLost?: () => void;
+  /**
    * Called once, when the first step is drawn (IR-1342). A tour that closes
    * itself because no target was reachable never calls it, so a caller can
    * tell a tour that was shown from one that never was.
@@ -74,7 +79,7 @@ export interface GuidedTourProps {
  * drops or restores steps rather than pointing at nothing. With none left it
  * closes itself.
  */
-export function GuidedTour({ steps, label, opener, onClose, onShown, container, optOut }: GuidedTourProps) {
+export function GuidedTour({ steps, label, opener, onClose, onLost, onShown, container, optOut }: GuidedTourProps) {
   const panel = useRef<HTMLDivElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
   // The step is remembered by id, not position: opening the pane or resizing
@@ -102,8 +107,8 @@ export function GuidedTour({ steps, label, opener, onClose, onShown, container, 
     if (!panel.current?.contains(document.activeElement)) primary.current?.focus();
   }, [at]);
   useEffect(() => {
-    if (!step) onClose();
-  }, [step, onClose]);
+    if (!step) (onLost ?? onClose)();
+  }, [step, onClose, onLost]);
   const shownRef = useRef(false);
   const hasStep = Boolean(step);
   useEffect(() => {

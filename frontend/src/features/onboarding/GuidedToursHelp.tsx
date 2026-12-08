@@ -1,5 +1,5 @@
-import { useId, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 import { CHECKBOX } from "@/components/ui/fieldClasses";
 import { FOCUS_RING } from "@/components/ui/interaction";
@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth.store";
 
 import { TOUR_PAGES } from "./studentTours";
-import { saveToursOff, TOURS_OFF_LABEL } from "./toursOff";
+import { saveToursOff, TOURS_OFF_LABEL, type TourReturnState } from "./toursOff";
 
 /**
  * Settings › Help's "Guided tours" (IR-1342, AC 5): the one place a student
@@ -16,12 +16,21 @@ import { saveToursOff, TOURS_OFF_LABEL } from "./toursOff";
  *
  * Its first row is "Don't show tours again" (IR-1349), the same account
  * setting as the tickbox on each tour's card, saved as soon as it changes.
+ *
+ * A tour taken from here comes back here when it ends (IR-1384), and its link
+ * takes focus, so the next tour is one Tab away.
  */
 export function GuidedToursHelp() {
   const off = useAuthStore((s) => s.user?.tours_off === true);
   const [saving, setSaving] = useState(false);
   const [said, setSaid] = useState("");
   const helpId = useId();
+  const returned = (useLocation().state as Partial<TourReturnState> | null)?.tourReturned;
+  const returnedLink = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    returnedLink.current?.focus();
+  }, [returned]);
 
   const change = async (next: boolean) => {
     setSaving(true);
@@ -58,7 +67,7 @@ export function GuidedToursHelp() {
         {TOUR_PAGES.map(({ key, page, href }) => (
           <li key={key}>
             <strong className="font-semibold text-ink">{page}</strong>{" "}
-            <Link to={href} className="font-medium text-accent underline underline-offset-2">
+            <Link to={href} ref={key === returned ? returnedLink : undefined} className="font-medium text-accent underline underline-offset-2">
               Take the tour{" "}<span className="sr-only">of {page}</span>
             </Link>
           </li>
