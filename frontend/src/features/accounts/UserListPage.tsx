@@ -31,6 +31,8 @@ import { RowMenu, type RowMenuItem } from "./RowMenu";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { UserListItem } from "@/types/auth";
 import { SearchGlyph } from "@/components/brand/IrisBrand";
+import { STAFF_TOUR_TARGETS, usersTourSteps } from "@/features/admin/staffTours";
+import { usePageTour } from "@/features/onboarding/usePageTour";
 
 /** What a person is called in a dialog: their name, or their email when they have none. */
 function displayName(user: UserListItem): string {
@@ -265,11 +267,17 @@ export default function UserListPage() {
 
   const coordAction = coordTarget?.is_office_coordinator ? "Remove coordinator" : "Make coordinator";
 
+  // The System Admin's tour (IR-1394); RDCO opens this page too and has none.
+  const tour = usePageTour("admin_users", {
+    ready: !loading,
+    steps: usersTourSteps({ listed: !loadFailed && users.length > 0 }),
+  });
+
   return (
     <div>
       <PageHeader title="Users" description="Everyone with an IRIS account." />
 
-      <div className="flex gap-3 mb-4">
+      <div id={STAFF_TOUR_TARGETS.users.filters} className="flex gap-3 mb-4">
         <Input
           aria-label="Search users"
           placeholder="Search by name or email"
@@ -305,7 +313,7 @@ export default function UserListPage() {
           action={<Button variant="outline" size="sm" onClick={() => load(page)}>Try again</Button>}
         />
       ) : (
-      <div className="bg-surface rounded-card border border-divider overflow-hidden">
+      <div id={STAFF_TOUR_TARGETS.users.list} className="bg-surface rounded-card border border-divider overflow-hidden">
         <DataTable
           caption="User accounts"
           data={users}
@@ -383,6 +391,7 @@ export default function UserListPage() {
           </div>
         </div>
       </Modal>
+      {tour}
     </div>
   );
 }

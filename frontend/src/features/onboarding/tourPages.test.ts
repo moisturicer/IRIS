@@ -39,9 +39,42 @@ describe("the tour table", () => {
     expect(isTourFor("discover", { role: null })).toBe(false);
   });
 
-  it("a key with no tour built yet is for no one", () => {
-    expect(tourOf("setup")).toBeUndefined();
-    expect(isTourFor("setup", { role: ROLES.RDCO })).toBe(false);
+  // Was "a key with no tour built yet is for no one", on "setup": since IR-1394
+  // every key the server knows has its tour.
+  it("every key the server knows has its tour (IR-1394)", () => {
+    expect(TOUR_KEYS.filter((key) => !tourOf(key))).toEqual([]);
+  });
+});
+
+describe("RDCO's Setup and the System Admin's tours (IR-1394)", () => {
+  const none = { my_reviews: false, offices: [], is_coordinator: false } as ReviewAccess;
+
+  it("Setup is every RDCO account's, and no one else's", () => {
+    expect(isTourFor("setup", { role: ROLES.RDCO, reviewAccess: none })).toBe(true);
+    for (const role of [ROLES.ITSO, ROLES.ADVISER, ROLES.STUDENT, ROLES.SYSTEM_ADMIN]) {
+      expect(isTourFor("setup", { role, reviewAccess: none })).toBe(false);
+    }
+    expect(tourOf("setup")).toMatchObject({ page: "Setup", label: "Setup tour", href: "/rdco/setup?tour=setup" });
+  });
+
+  it("lists an RDCO coordinator Setup after the review tours", () => {
+    const coordinator = { my_reviews: true, offices: ["rdco"], is_coordinator: true } as ReviewAccess;
+    expect(toursFor({ role: ROLES.RDCO, reviewAccess: coordinator }).map((t) => t.key))
+      .toEqual(["reviews", "review", "office_console", "setup"]);
+  });
+
+  it("lists the System Admin Users, Retention and Audit Log, with their links", () => {
+    expect(toursFor({ role: ROLES.SYSTEM_ADMIN, reviewAccess: none }).map((t) => [t.key, t.page, t.href])).toEqual([
+      ["admin_users", "Users", "/admin/users?tour=admin_users"],
+      ["retention", "Retention", "/admin/retention?tour=retention"],
+      ["audit", "Audit Log", "/admin/audit?tour=audit"],
+    ]);
+  });
+
+  it.each(["admin_users", "retention", "audit"] as const)("%s is the System Admin's alone", (key) => {
+    for (const role of [ROLES.RDCO, ROLES.ITSO, ROLES.ADVISER, ROLES.STUDENT]) {
+      expect(isTourFor(key, { role, reviewAccess: none })).toBe(false);
+    }
   });
 });
 

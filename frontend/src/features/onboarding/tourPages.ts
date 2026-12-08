@@ -5,8 +5,9 @@
  * Settings › Help's Guided tours (each reader is listed only their own tours,
  * IR-1385 AC 2), so a role is offered and listed the same tours. A key in
  * `TOUR_KEYS` with no row here is offered to no one: the other roles' tours
- * get their rows as they are built (IR-1393 the reviewers', IR-1394 RDCO's
- * Setup and the System Admin's; IR-1396 the Review workspace's).
+ * got their rows as they were built (IR-1393 the reviewers', IR-1396 the
+ * Review workspace's, IR-1394 RDCO's Setup and the System Admin's); every key
+ * now has one.
  *
  * A row's `roles` is the outer gate; `also`, when present, narrows it with
  * what the server says about the reader, asking the sidebar's own question
@@ -18,7 +19,8 @@
  * back to the list when it ends (IR-1384). Publish opens over Discover, as its
  * button there does; the dialog creates nothing until a file is chosen.
  */
-import { hasReviewWork, isCoordinator, pathFor } from "@/lib/access";
+import type { TourStep } from "@/components/tour/types";
+import { hasReviewWork, isCoordinator, pathFor, rolesFor } from "@/lib/access";
 import { ROLES, type RoleName } from "@/lib/constants";
 import type { ReviewAccess } from "@/types/auth";
 import { PUBLISH_PARAM } from "@/features/publish/publishLink";
@@ -33,6 +35,13 @@ export interface TourReader {
 
 /** Ends each tour's last step: where it is taken again. */
 export const TAKE_AGAIN = "Settings › Help lists every tour, to take one again whenever you like.";
+
+/** The last step built says where the tour is taken again. */
+export function endWithTakeAgain(steps: TourStep[]): TourStep[] {
+  const last = steps[steps.length - 1];
+  if (last) steps[steps.length - 1] = { ...last, body: `${last.body} ${TAKE_AGAIN}` };
+  return steps;
+}
 
 export interface PageTour {
   key: TourKey;
@@ -76,6 +85,11 @@ export const PAGE_TOURS: readonly PageTour[] = [
     href: `${pathFor("reviewOffice")}?${TOUR_PARAM}=office_console`,
     roles: OFFICES, also: (r) => isCoordinator(r.reviewAccess),
   },
+  // RDCO's and the System Admin's (IR-1394), for the roles their pages are shown to.
+  { key: "setup", page: "Setup", label: "Setup tour", href: `${pathFor("setup")}?${TOUR_PARAM}=setup`, roles: rolesFor("setup") },
+  { key: "admin_users", page: "Users", label: "Users tour", href: `${pathFor("adminUsers")}?${TOUR_PARAM}=admin_users`, roles: rolesFor("adminUsers") },
+  { key: "retention", page: "Retention", label: "Retention tour", href: `${pathFor("retention")}?${TOUR_PARAM}=retention`, roles: rolesFor("retention") },
+  { key: "audit", page: "Audit Log", label: "Audit Log tour", href: `${pathFor("audit")}?${TOUR_PARAM}=audit`, roles: rolesFor("audit") },
 ];
 
 /** The built tour under `key`, if there is one. */
