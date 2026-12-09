@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "RIGHT",
  "title": "T-1  Test levels and what records each result",
- "caption": "From docs/testing/TEST_PLAN.md section 3, .github/workflows/ and e2e/ at 93bf89f4 (IR-1367). User validation is a different activity and is not a level of this document.",
+ "caption": "From docs/testing/TEST_PLAN.md section 3, .github/workflows/ and e2e/ at 78c45730 (IR-1367). User validation is a different activity and is not a level of this document.",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "70",
   "elk.spacing.nodeNode": "16"
@@ -75,7 +75,7 @@
    "id": "ci",
    "shape": "box",
    "tag": "Run",
-   "label": "CI run 46623136367 at 93bf89f4 (L-01 to L-06)",
+   "label": "CI run 48227307701 at 78c45730 (L-01 to L-06)",
    "plain": true,
    "tone": "core",
    "wrap": 150
@@ -84,7 +84,7 @@
    "id": "pr",
    "shape": "box",
    "tag": "Run",
-   "label": "Smoke run 46617445552 at f360b798 (L-08)",
+   "label": "Smoke run 48110845659 on #1084's test merge, tree identical to 78c45730 (L-08)",
    "plain": true,
    "tone": "core",
    "wrap": 150
@@ -93,7 +93,7 @@
    "id": "cj",
    "shape": "box",
    "tag": "Run",
-   "label": "Journeys run 47538070753 at 25ff944d (L-11); the run at the pin (L-07) found two stale scripts",
+   "label": "Journeys run 48368653603 at 78c45730 (L-07)",
    "plain": true,
    "tone": "core",
    "wrap": 170

@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "T-2  The commits the evidence comes from, against the pin",
- "caption": "Trees compared with git rev-parse <commit>^{tree} and git diff --stat (IR-1367). Every result was produced on the pin's product code; L-11 differs from the pin only in two journey scripts and docs/.",
+ "caption": "Trees compared with git rev-parse <commit>^{tree} and git diff --name-only (IR-1367). Every result was produced on the pin's tree.",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "40",
   "elk.spacing.nodeNode": "40"
@@ -11,17 +11,17 @@
   {
    "id": "s",
    "shape": "box",
-   "tag": "f360b798, test merge of #1051",
-   "label": "Smoke run 46617445552: 599 passed",
+   "tag": "0217f525, head of #1084 (its test merge has the same tree)",
+   "label": "Smoke run 48110845659: 622 passed",
    "plain": true,
    "tone": "plain",
-   "wrap": 190
+   "wrap": 210
   },
   {
    "id": "p",
    "shape": "box",
-   "tag": "93bf89f4, the pin",
-   "label": "CI run 46623136367: 8,016 backend and 3,913 frontend tests passed. Journeys run 47531501695 (L-07): 49 passed, 2 failed on out-of-date scripts",
+   "tag": "78c45730, the pin",
+   "label": "CI run 48227307701: 8,099 backend and 4,054 frontend tests passed. Journeys run 48368653603 (L-07): 60 passed, 2 skipped by design, 0 failed",
    "plain": true,
    "tone": "core",
    "wrap": 230
@@ -29,19 +29,10 @@
   {
    "id": "m",
    "shape": "box",
-   "tag": "32bde477, main on 5 December",
-   "label": "Started the journeys run, which checked out the pin",
+   "tag": "7a2bb33f, main on 10 December",
+   "label": "SRS v2, SDD v2 and STD 2.0 re-fixed; no product file differs",
    "plain": true,
    "tone": "plain",
-   "wrap": 190
-  },
-  {
-   "id": "f",
-   "shape": "box",
-   "tag": "25ff944d, pull request #1055",
-   "label": "Journeys run 47538070753 (L-11): 60 passed, 2 skipped by design, 0 failed",
-   "plain": true,
-   "tone": "core",
    "wrap": 190
   }
  ],
@@ -54,12 +45,7 @@
   {
    "from": "p",
    "to": "m",
-   "label": "only docs/ differs (#1044, #1054)"
-  },
-  {
-   "from": "p",
-   "to": "f",
-   "label": "two journey scripts corrected; product code unchanged"
+   "label": "only docs/ differs (#1085, #1086)"
   }
  ]
 }
