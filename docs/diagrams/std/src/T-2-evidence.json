@@ -1,15 +1,65 @@
 {
- "format": "portrait", "direction": "DOWN",
+ "format": "portrait",
+ "direction": "DOWN",
  "title": "T-2  The commits the evidence comes from, against the pin",
- "caption": "git diff --stat between each pair of commits (IR-1358). The trees of backend/, frontend/ and ai/ are identical at each of them.",
- "elk": {"elk.layered.spacing.nodeNodeBetweenLayers": "40", "elk.spacing.nodeNode": "40"},
+ "caption": "Trees compared with git rev-parse <commit>^{tree} and git diff --stat (IR-1358). Every result was produced on the pin's product code; L-11 differs from the pin only in two journey scripts and docs/.",
+ "elk": {
+  "elk.layered.spacing.nodeNodeBetweenLayers": "40",
+  "elk.spacing.nodeNode": "40"
+ },
  "nodes": [
-  {"id":"s","shape":"box","tag":"60b80162 = tree of c8e75efa","label":"Smoke run 45512020005: 562 passed","plain":true,"tone":"plain","wrap":190},
-  {"id":"p","shape":"box","tag":"2d8d4e4a, the pin","label":"CI run 45531494691: 7,981 backend and 3,809 frontend tests passed","plain":true,"tone":"core","wrap":220},
-  {"id":"j","shape":"box","tag":"f0bf529c","label":"Journeys run 45541836431, attempt 2: 60 passed, 2 skipped","plain":true,"tone":"plain","wrap":190}
+  {
+   "id": "s",
+   "shape": "box",
+   "tag": "f360b798, test merge of #1051",
+   "label": "Smoke run 46617445552: 599 passed",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 190
+  },
+  {
+   "id": "p",
+   "shape": "box",
+   "tag": "93bf89f4, the pin",
+   "label": "CI run 46623136367: 8,016 backend and 3,913 frontend tests passed. Journeys run 47531501695 (L-07): 49 passed, 2 failed on out-of-date scripts",
+   "plain": true,
+   "tone": "core",
+   "wrap": 230
+  },
+  {
+   "id": "m",
+   "shape": "box",
+   "tag": "32bde477, main on 5 December",
+   "label": "Started the journeys run, which checked out the pin",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 190
+  },
+  {
+   "id": "f",
+   "shape": "box",
+   "tag": "25ff944d, pull request #1055",
+   "label": "Journeys run 47538070753 (L-11): 60 passed, 2 skipped by design, 0 failed",
+   "plain": true,
+   "tone": "core",
+   "wrap": 190
+  }
  ],
  "edges": [
-  {"from":"s","to":"p","label":"9 files, all under docs/"},
-  {"from":"p","to":"j","label":"9 files, all under e2e/"}
+  {
+   "from": "s",
+   "to": "p",
+   "label": "identical tree"
+  },
+  {
+   "from": "p",
+   "to": "m",
+   "label": "only docs/ differs (#1044, #1054)"
+  },
+  {
+   "from": "p",
+   "to": "f",
+   "label": "two journey scripts corrected; product code unchanged"
+  }
  ]
 }
