@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-3.5  Use cases: explicit document requests (FR-3.5)",
- "caption": "SRS v2 §3.2.3.5. From apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-9 at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.3.5. From apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-10 at 93bf89f4 (IR-1275).",
  "system": "Document requests",
  "left": [
   {
@@ -38,7 +38,7 @@
   },
   {
    "id": "UC5",
-   "label": "Accept or reject each upload",
+   "label": "Open a supplied document: New until opened",
    "wrap": 160
   },
   {

@@ -12,7 +12,7 @@ COLLEGE OF COMPUTER STUDIES
 
 **Version 2.0 (MVP as built)**
 
-> **How to read this version.** This document is derived from the Architecture Decision Records in `docs/adr/` and from the code at commit `2d8d4e4a` on `main`. **Where they differ from this document, they win.** It is a thesis deliverable that describes the Minimum Viable Product (MVP) as built. It is not an engineering authority: the ADRs are. Requirement status lines are copied from `docs/testing/TRACEABILITY.md` at the same commit, and nothing here is called VERIFIED unless that file says so.
+> **How to read this version.** This document is derived from the Architecture Decision Records in `docs/adr/` and from the code at commit `93bf89f4` on `main`. **Where they differ from this document, they win.** It is a thesis deliverable that describes the Minimum Viable Product (MVP) as built. It is not an engineering authority: the ADRs are. Requirement status lines are copied from `docs/testing/TRACEABILITY.md` at the same commit, and nothing here is called VERIFIED unless that file says so.
 
 **Change History**
 
@@ -24,6 +24,7 @@ COLLEGE OF COMPUTER STUDIES
 | November 2026 | **v2: rewritten to the built MVP; see Appendix A: v1 → v2 mapping.** Hosting, extraction, embedding, language model, authentication transport, live updates, roles, record states and workflow routing are corrected to the ADRs and the code. Requirements are renumbered into seven modules. Features the team cut are listed in Appendix B with the reason. | Pending review (IR-1275) |
 | November 24, 2026 | Re-pinned from `a46d7fc4` to `c01f0ef1`, after IR-1322. Review workflow reworded for *Request changes* and held uploads (ADR-022 Amendment 8); Ask IRIS research tools and its quality caveat added; MVP defined as what is built at that commit; screens retaken from a local build. No requirement status changed. | Pending review (IR-1275) |
 | November 25, 2026 | Re-pinned from `c01f0ef1` to `2d8d4e4a`, after IR-1325. Document requests are drafted in the Documents tab and sent by *Finish review*; *Request changes* always asks for a new version; the owner uploads only what was asked (ADR-022 Amendment 9). Notes and highlights on published papers only (IR-1326); reading history cleared by choice (IR-1331). No requirement status changed. | Pending review (IR-1275) |
+| December 10, 2026 | **Re-fixed from `2d8d4e4a` to `93bf89f4`** (1 December 2026), the last commit before any work that came from the MVP validation, so that version 2 covers this semester up to the validation and version 3 covers the validation (the team's version rule, as decided on 2026-12-10). The version number stays 2.0. Adds what was built between the two commits: ITSO handles IP and releases IP-marked papers (IR-1355); a sent document is *Supplied* with no Accept or Reject (ADR-022 Amendment 10); the review workspace's *Start review*, one *Finish review* for RDCO and a published paper's reader view; which pages are live; guided tours for new students; proposed votes and comment retraction (Section 3.4). Applies the six IR-1359 corrections (FR-2.6, 5.4, 5.8, 7.1, 7.2, and SDD §3), adds Appendix C items 11 to 13 and Appendix D on IEEE 830, and retakes the screens from a local build at the new commit. No requirement status changed. The users' validation and the requirements it called for are in version 3. | Pending review (IR-1275) |
 
 **Table of Contents**
 
@@ -102,6 +103,7 @@ COLLEGE OF COMPUTER STUDIES
 - Appendix A: v1 → v2 Requirement Mapping
 - Appendix B: Removed v1 Features
 - Appendix C: Known Gaps
+- Appendix D: Conformance to IEEE Std 830-1998
 
 ---
 
@@ -111,7 +113,7 @@ COLLEGE OF COMPUTER STUDIES
 
 This document is the Software Requirements Specification (SRS) for the Intelligent Research & IP System (IRIS). IRIS is a ground-up reimplementation of the Intellectual Property Asset Management System at Cebu Institute of Technology – University (CIT-U). It does not modify or extend the earlier IPAMS v2.0 codebase. It replaces it with a new backend, database schema and frontend.
 
-Version 2 describes **the MVP as it is built**: what a person can do in IRIS today, which rules the server enforces, and what the system depends on. Version 1 (May 2026) described a planned system, and several of its plans changed during construction. Section 1.2 and Appendix A list the changes.
+Version 2 describes **the MVP as it is built** at commit `93bf89f4`: what a person can do in IRIS, which rules the server enforces, and what the system depends on. Version 1 (May 2026) described a planned system, and several of its plans changed during construction; Section 1.2 and Appendix A list those changes. Version 2 was first fixed at `2d8d4e4a` (25 November 2026) and was re-fixed on 10 December 2026 at `93bf89f4`, the last commit before any work that came from the users' validation of the MVP. It includes the corrections found while writing the Software Test Document (IR-1359). The validation, and what was built after it, are described in version 3.
 
 The intended audience of this SRS includes:
 
@@ -129,7 +131,7 @@ The intended audience of this SRS includes:
 
 IPAMS v2.0 had three limitations that made incremental repair unfeasible: (1) it degraded badly when more than about ten people used it at once; (2) its AI module was a stateless language-model wrapper with no institutional context, so its answers could not be checked; and (3) it had no structured approval workflow matching CIT-U's governance, and no technical controls for the Data Privacy Act of 2012 (RA 10173).
 
-IRIS is a web-based platform for submitting, reviewing, publishing and searching the research and intellectual-property (IP) outputs of CIT-U's students, faculty and research offices. Its MVP, what is built on `main` at commit `2d8d4e4a`, covers:
+IRIS is a web-based platform for submitting, reviewing, publishing and searching the research and intellectual-property (IP) outputs of CIT-U's students, faculty and research offices. Its MVP, what is built on `main` at commit `93bf89f4`, covers:
 
 **Type-differentiated submission and review (the research contribution).** IRIS accepts three record types, each reviewed differently ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md), [ADR-047](adr/047-rdco-routes-and-decides-at-any-time.md)):
 
@@ -163,7 +165,7 @@ Table 1: Definitions, Acronyms and Abbreviations
 | :---: | ----- |
 | **IPAMS** | Intellectual Property Asset Management System, the legacy CIT-U platform IRIS replaces. |
 | **IRIS** | Intelligent Research & IP System, the reimplemented platform. |
-| **MVP** | Minimum Viable Product. In this document: what is built on `main` at commit `2d8d4e4a` (Section 3.2). Work accepted but not built is in Section 3.4. The commit the deployed server runs is not recorded here: the iris-demo server has been off since 2026-11-15 to save cost, and the screens in this document are local builds. |
+| **MVP** | Minimum Viable Product. In this document: what is built on `main` at commit `93bf89f4` (Section 3.2). Work accepted but not built is in Section 3.4. The commit the deployed server runs is not recorded here: the iris-demo server was last recorded off since 2026-11-15 to save cost (not checked for this version, so AWS was not started), and the screens in this document are local builds. |
 | **ADR** | Architecture Decision Record, a short document in `docs/adr/` that records one design decision, its alternatives and its consequences. The ADRs are IRIS's requirements authority. |
 | **Record** | One research or IP output in IRIS (a Proposal, Thesis / Research or Project), with its metadata, owners, Adviser and files. |
 | **Version** | One submitted state of a Record. Every resubmission creates a new Version that keeps its own manuscript, text and documents ([ADR-058](adr/058-each-version-keeps-its-text-and-its-files.md)). |
@@ -178,7 +180,7 @@ Table 1: Definitions, Acronyms and Abbreviations
 | **Clearance-aware resubmission** | On a new Version, only the clearances of the parties that asked for revisions are reset; every other clearance is preserved. |
 | **Embargo** | A hold on a paper's release, for example under a sponsor agreement. A person ends it; a date never does ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md)). |
 | **AI consent** | A person's Yes or No to AI using their papers, answered with the data notice ([ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)). |
-| **Disclosure gate** | The check that a paper is published, its embargo is released, any IP mark is released by KTTO, and its Contact person answered Yes to AI use, before any of its text or details are sent to an AI vendor or a model. |
+| **Disclosure gate** | The check that a paper is published, its embargo is released, any IP mark is released by ITSO, and its Contact person answered Yes to AI use, before any of its text or details are sent to an AI vendor or a model. |
 | **RAG** | Retrieval-Augmented Generation: answering a question by first retrieving relevant passages, then having a language model write an answer grounded in them. |
 | **LLM** | Large Language Model, a model that reads and writes natural language. |
 | **Chunk / Passage** | A short, contiguous piece of a manuscript (about 700 tokens) that is retrieved and cited. "Passage" is the reader-facing word. |
@@ -194,8 +196,8 @@ Table 1: Definitions, Acronyms and Abbreviations
 | **SSE** | Server-Sent Events, a one-way stream from server to browser over HTTP. IRIS uses it for streamed answers and live-update hints. |
 | **RBAC** | Role-Based Access Control: permissions decided by a person's role. |
 | **RDCO** | Research and Development Coordinating Office: publishes records and coordinates the workflow. |
-| **KTTO** | Knowledge and Technology Transfer Office: evaluates IP and commercialization. |
-| **ITSO** | Innovation & Technology Support Office: technical and patentability review. |
+| **KTTO** | Knowledge and Technology Transfer Office: evaluates commercial potential. Shown as "KTTO / TBI" once TBI shares its step (accepted, not built). |
+| **ITSO** | Innovation & Technology Support Office: IP and patents (what to protect, prior art, whether to file), and the release of an IP-marked paper for the AI. |
 | **IERC** | Institutional Ethics Review Committee: ethics review. |
 | **System Admin** | The role that runs IRIS itself, with no workflow access ([ADR-051](adr/051-system-admin-account-deletion-and-consent.md)). |
 | **Office coordinator** | A flag on an office member who may assign, reassign and extend that office's reviews. |
@@ -233,7 +235,9 @@ Hatif, M., & Lee, S. (2025). Ethical governance and scalable role structures in 
 
 Huamaní, E. L., et al. (2025). Development of a university research information system using React and Flask: A case study in a developing country. *International Journal of Advanced Computer Science and Applications*, *16*(1), 450–462.
 
-IEEE Computer Society. (1998). *IEEE recommended practice for software requirements specifications* (IEEE Std 830-1998). Institute of Electrical and Electronics Engineers.
+IEEE Computer Society. (1998). *IEEE recommended practice for software requirements specifications* (IEEE Std 830-1998). Institute of Electrical and Electronics Engineers. Superseded (Appendix D).
+
+ISO/IEC/IEEE. (2018). *ISO/IEC/IEEE 29148:2018: Systems and software engineering — Life cycle processes — Requirements engineering*.
 
 Jayaraman, P., & Goel, S. (2025). Resilient authentication architectures: A hybrid approach using OAuth 2.0 and SAML. *Computer Standards and Interfaces*, *91*, 103–118. [https://doi.org/10.1016/j.csi.2024.103118](https://doi.org/10.1016/j.csi.2024.103118)
 
@@ -255,9 +259,9 @@ Zhang, Y., et al. (2025). Adaptive load balancing in microservices-based institu
 
 Django Software Foundation. (2025). *Django documentation* (Version 5.2). https://docs.djangoproject.com/en/5.2/
 
-IRIS Architecture Decision Records, `docs/adr/001`–`074`, at commit `2d8d4e4a`. The ADR cited for a requirement is its authority.
+IRIS Architecture Decision Records, `docs/adr/001`–`075`, at commit `93bf89f4`. The ADR cited for a requirement is its authority.
 
-IRIS Requirements Traceability, `docs/testing/TRACEABILITY.md`, at commit `2d8d4e4a`.
+IRIS Requirements Traceability, `docs/testing/TRACEABILITY.md`, at commit `93bf89f4`.
 
 pgvector. (n.d.). *Open-source vector similarity search for Postgres*. https://github.com/pgvector/pgvector
 
@@ -286,7 +290,7 @@ A record's journey through IRIS:
 
 * **Everything IRIS stores** (database, uploaded files, vectors and audit log) is on the AWS EC2 instance in region **[region]** (to be confirmed), on an encrypted disk.
 * **Three vendors receive paper content:** **Unstructured** receives the whole manuscript PDF to extract it ([ADR-067](adr/067-unstructured-replaces-llamaparse.md)). **Voyage** receives chunk text to embed and rerank it ([ADR-015](adr/015-voyage-embedding-and-reranking.md)). A **language model reached through OpenRouter** receives passages to answer questions ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md)).
-* **The control is the disclosure gate (FR-5.3):** a paper reaches no AI vendor until it is **published** ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md) §Amendment 2026-11-21, IR-1252), a person has released its embargo ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md)) and its Contact person has consented to AI use ([ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)). An IP-marked paper also needs KTTO's release. Disclosure is decided once, at indexing. IR-996 removed an earlier requirement that the vendor must not train on the data ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09).
+* **The control is the disclosure gate (FR-5.3):** a paper reaches no AI vendor until it is **published** ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md) §Amendment 2026-11-21, IR-1252), a person has released its embargo ([ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md)) and its Contact person has consented to AI use ([ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)). An IP-marked paper also needs ITSO's release. Disclosure is decided once, at indexing. IR-996 removed an earlier requirement that the vendor must not train on the data ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09).
 * **Personal data** in the database is covered by consent at sign-up, and by each person's right to export their data and to delete their account ([ADR-051](adr/051-system-admin-account-deletion-and-consent.md)).
 
 **External software dependencies:** Django 5 and Django REST Framework; PostgreSQL 16 with pgvector; Redis and Celery for background work; ClamAV; FastAPI for the AI runtime; Caddy and nginx; and the cloud services Unstructured, Voyage, OpenRouter and an SMTP email provider (versions in Section 3.1.2).
@@ -300,8 +304,8 @@ Table 2: User Characteristics
 | **Students / Researchers** | Low–Medium | Sign up, publish records, answer reviewers' requested changes (a new Version, documents or both), search and read the library, ask Ask IRIS, keep a private reading library. |
 | **Advisers (faculty)** | Medium | Review their advisees' records first: decide Proposals; accept a Thesis / Research or Project and send it to RDCO, or request changes or reject. May also submit their own work, naming a different Adviser. Post Calls & Conferences for RDCO to confirm. |
 | **IERC members** | Medium | Ethics review of records RDCO or another office routes to them; record a clearance or a finding. |
-| **ITSO officers** | Medium–High | Technical and patentability review of routed records. |
-| **KTTO officers** | Medium | IP and commercialization review of routed records; release an IP mark so a paper may reach AI. |
+| **ITSO officers** | Medium–High | IP and patent review of routed records; release an IP mark so a paper may reach AI. |
+| **KTTO officers** | Medium | Commercialization review of routed records. |
 | **RDCO** | Low–Medium | Route records to offices, decide and publish them, grant Student and Adviser roles, handle role, download and delete requests, set requirements and templates, and see workflow analytics. |
 | **Office coordinators** | Medium | Office members who assign, reassign and extend their office's reviews. |
 | **System Admin** | High | Runs IRIS itself: gives office roles and the coordinator flag, reads the audit log, sets system settings and retention, confirms account deletions. Has no workflow access. |
@@ -323,7 +327,7 @@ Figure D-1 (Section D, `docs/diagrams/section-d/png/D-01-usecase-overview.png`) 
 ## 2.4 Constraints
 
 * **Regulatory compliance:** IRIS must implement the technical controls RA 10173 requires: recorded consent, access control, audit logging, and the data subject's rights to access and erasure ([ADR-051](adr/051-system-admin-account-deletion-and-consent.md)).
-* **Hosting:** production is **one AWS EC2 instance running the Docker Compose stack**, created by CloudFormation (`deploy/aws/iris-demo.yaml`). **No ADR records this decision yet.** [ADR-010](adr/010-deployment-topology.md) still says "interim VPS, then CIT-U hardware", and rejects AWS *managed* services on cost. An amendment recording EC2 as production is **proposed** with this document ([ADR-010](adr/010-deployment-topology.md) §Amendment 2026-11-23, Proposed). To save cost, the server is switched off when it is not in use, with the adviser's approval (2026-11-15).
+* **Hosting:** production is **one AWS EC2 instance running the Docker Compose stack**, created by CloudFormation (`deploy/aws/iris-demo.yaml`). **No ADR records this decision yet.** [ADR-010](adr/010-deployment-topology.md) still says "interim VPS, then CIT-U hardware", and rejects AWS *managed* services on cost. An amendment recording EC2 as production was **proposed** with v2 and is still awaiting approval ([ADR-010](adr/010-deployment-topology.md) §Amendment 2026-11-23, Proposed). To save cost, the server is switched off when it is not in use, with the adviser's approval (2026-11-15).
 * **Framework:** Django on a new codebase; IPAMS v2.0 was not extended.
 * **Cloud AI by design:** running local models is out of scope on cost ([ADR-008](adr/008-ai-degradation-to-fts.md), [ADR-015](adr/015-voyage-embedding-and-reranking.md)). Extraction, embedding and answering use cloud vendors, behind the disclosure gate.
 * **Paid calls are bounded:** provider admission ([ADR-041](adr/041-shared-provider-admission.md), **proposed**) can limit every paid AI call against a campaign budget. The code ships off by default, and no limit value is approved.
@@ -730,7 +734,7 @@ Table 32: External Cloud Services
 
 ## 3.2 Functional Requirements
 
-Table 33 lists every MVP functional requirement. Each subsection then gives its use-case diagram, use cases, activity diagrams and screens, as v1 did. Each entry's **Status** is copied from `docs/testing/TRACEABILITY.md` at commit `2d8d4e4a`, using its vocabulary: VERIFIED (tested, evidence recorded), IMPLEMENTED (code exists, no recorded test evidence), PARTIAL (some of the requirement is met). Where a requirement has no `FR-` label in the matrix, its status is the matrix's row for the ticket that built it.
+Table 33 lists every MVP functional requirement. Each subsection then gives its use-case diagram, use cases, activity diagrams and screens, as v1 did. Each entry's **Status** is copied from `docs/testing/TRACEABILITY.md` at commit `93bf89f4`, using its vocabulary: VERIFIED (tested, evidence recorded), IMPLEMENTED (code exists, no recorded test evidence), PARTIAL (some of the requirement is met). Where a requirement has no `FR-` label in the matrix, its status is the matrix's row for the ticket that built it.
 
 Table 33: Functional Requirements
 
@@ -748,7 +752,7 @@ Table 33: Functional Requirements
 | **FR-2.3** | Upload Checks | Every uploaded file shall be checked before it is stored. |
 | **FR-2.4** | Versions | Every submission and resubmission shall create a new **Version** of the same record. |
 | **FR-2.5** | Download Requests and Watermarked Copies | Reading a paper in the browser shall stay open to everyone the visibility rule admits. |
-| **FR-2.6** | Delete Requests | The system shall let a record's owner ask for its deletion. |
+| **FR-2.6** | Delete Requests | The system shall let a record's owner delete it: a Published, Accepted or Unlisted record waits for RDCO's approval; any other is soft-deleted at once. |
 | **FR-2.7** | Bulk Import from Excel | Office staff shall be able to download a styled `.xlsx` template (the Import records page is shown to RDCO; the API admits any office staff, Appendix C) (`GET /api/v1/records/download_template/`) and upload an `.xls` or `.xlsx` workbook (`POST /api/v1/records/import_excel/`) to import legacy records. |
 | **FR-2.8** | Discover: Browse and Search Published Records | The system shall let any signed-in person browse published records and search them by keyword. |
 | **FR-3.1** | Adviser-First Review | Every record shall enter review with its Adviser. |
@@ -768,14 +772,14 @@ Table 33: Functional Requirements
 | **FR-5.5** | Paper Chat | From a paper's page, a reader shall be able to ask questions about **that paper only**. This is Ask IRIS with its reader grant scoped to one record. |
 | **FR-5.6** | AI Overview | Each published paper the gate admits shall have a **stored, cited summary** (`RecordOverview`), generated once on the `embedding` queue after its passages are embedded, and regenerated when the manuscript changes. |
 | **FR-5.7** | Degradation When AI Is Unavailable | When an AI vendor or the AI runtime is unavailable, all non-AI features shall keep working. |
-| **FR-5.8** | Index Administration | Office staff shall be able to see the index's status, re-embed one record or all records, and read the embedding job log filtered by status (`/api/v1/ai/embed/…`). |
+| **FR-5.8** | Index Administration | Office staff shall be able to see the index's status, re-embed one record, queue every record that has no record vector, and read the 50 newest embedding jobs (`/api/v1/ai/embed/…`). |
 | **FR-6.1** | Saved Records and Reading Status | A reader shall be able to save records to **My Library** with a reading status (*Want to read*, *Reading*, *Completed*). |
 | **FR-6.2** | Folders | A reader shall be able to group saved records into their own **folders**. Folders are visible only to their owner, hold saves only, and are never a discovery signal. |
 | **FR-6.3** | Private Notes and Highlights | A reader shall be able to keep **private notes** on a record, which autosave. |
 | **FR-6.4** | Calls & Conferences | The system shall list **calls for papers and conferences**. Each has a type, description, paper deadline, location, Areas, link, and optional event dates and fee. |
 | **FR-6.5** | Personal Discovery | Discover shall offer a **For you** ordering built from a **transparent recipe** of account signals: the reader's chosen Areas, plus the Areas of records they saved and may still read. |
-| **FR-7.1** | Audit Log | The system shall write an `AuditEvent` for every security-relevant and workflow event, **in the same database transaction as the act**, so an act and its record succeed or fail together. |
-| **FR-7.2** | System Admin and RDCO Consoles | * **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; publishing data notices and moderating comments, both shared with RDCO. |
+| **FR-7.1** | Audit Log | The system shall write an `AuditEvent` for every security-relevant and workflow event, **inside the act's own database transaction**. A rolled-back act leaves no event; a failed audit write is rolled back alone and logged, and the act stands. |
+| **FR-7.2** | System Admin and RDCO Consoles | * **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; moderating comments, shared with RDCO. **RDCO** (`/rdco/…`): users, role requests, sessions, download and delete requests, Setup, Calls & Conferences, workflow analytics, and publishing data notices, which only RDCO may do. |
 | **FR-7.3** | Settings and Help | Each person shall have a **Settings** page for their profile, password, AI answer, data export and account deletion. |
 
 > **Note on FR-3.2 and FR-3.3.** The matrix tracks the whole workflow as one row, FR-M5-01, which is VERIFIED. Its evidence covers routing, parallel clearance and clearance-aware resubmission together. FR-3.1 is listed by its own ticket rows, which are IMPLEMENTED.
@@ -1295,7 +1299,7 @@ Use Case M2-5.1: Request a Download
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
 ![Figure 43](diagrams/srs-sdd-v2/screens/S-2.5a-download-request.png)
-*Figure 43: Paper View: saving a copy needs a request (local build)*
+*Figure 43: Paper View, Paper tab: "Request download" for a reader who does not own the paper; the manuscript is a placeholder file (local build)*
 
 ![Figure 44](diagrams/srs-sdd-v2/screens/S-2.5b-download-requests.png)
 *Figure 44: Download requests (RDCO) (local build)*
@@ -1304,7 +1308,14 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **FR-ID: FR-2.6** · **Status: PARTIAL** (FR-M2-02/03)
 
-The system shall let a record's owner ask for its deletion. The record moves to `pending_delete` and RDCO approves or declines the request, with a note. A declined request returns the record to its previous status. Deletion keeps the audit history. An unsubmitted draft is its creator's own and needs no request.
+The system shall let a record's owner delete it. What happens depends on its status ([ADR-021](adr/021-reviewer-directed-routing.md); `DELETE_REVIEW_STATUSES`):
+
+- **Published, Accepted or Unlisted:** the owner asks, with a reason. The record moves to `pending_delete`, and RDCO approves or declines the request with a note. A declined request returns the record to its previous status.
+- **In review:** the record is withdrawn from its review and soft-deleted at once, and the people whose review work ends are told.
+- **Archived:** soft-deleted at once, and its owners are told.
+- **Draft:** its creator deletes it; nobody else saw it, so nobody is told.
+
+Deletion keeps the audit history.
 
 **Use Case Diagram**
 
@@ -1318,10 +1329,10 @@ Use Case M2-6.1: Request a Record's Deletion
 | Use Case | Request a Record's Deletion |
 | :---- | :---- |
 | **Actors** | Record owner; RDCO |
-| **Description** | An owner asks for a submitted or published record to be removed, and RDCO decides. |
-| **Preconditions** | The owner owns a record that is not a draft. |
+| **Description** | An owner asks for a published, accepted or unlisted record to be removed, and RDCO decides. |
+| **Preconditions** | The owner owns a record that is Published, Accepted or Unlisted. |
 | **Main Flow** | 1. The owner requests deletion with a reason. 2. IRIS keeps the record's previous status and sets pending_delete; RDCO's queue updates. 3. RDCO reviews the request. 4. RDCO approves. 5. IRIS deletes the record, keeping its audit history, and notifies the owner. |
-| **Alternative Flow** | **RDCO declines (with a note):** IRIS restores the previous status and tells the owner why. **Draft:** the creator deletes it directly; no request is needed. |
+| **Alternative Flow** | **RDCO declines (with a note):** IRIS restores the previous status and tells the owner why. **In review, Archived or Draft:** no request is made; IRIS soft-deletes the record at once, withdrawing it from review if it is in review. |
 | **Postconditions** | The record is gone, or back as it was, and the decision is audited. |
 
 **Activity Diagram**
@@ -1424,6 +1435,13 @@ This module is the thesis's research contribution. v1's fixed route ("RDCO intak
 ![Figure 57](diagrams/srs-sdd-v2/png/V-03-record-states.png)
 *Figure 57: Record lifecycle and review states*
 
+**The review workspace** ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §10, as amended 2026-11-25 to 2026-11-27). These are rules for the screen; what the server allows is unchanged. Each is IMPLEMENTED in the matrix, under its ticket and no FR- id.
+
+* **Start review** (IR-1336). A review not yet started is covered by a grey layer over the Review tab's pane, with *Start review* in its middle. It replaces *Open review* and records when the reviewer started (`opened_at`). Nothing under the cover can be reached until then, but the paper beside it can be read. A failed start keeps the cover and says so. An office review nobody holds is claimed first.
+* **Comment waits for the start** (IR-1341). Until the viewer's own review is started, the reader's *Comment* is greyed out with "Start your review to comment", and the C shortcut and *Comment on this document* do nothing.
+* **One *Finish review…* for every reviewer** (IR-1340). RDCO, like the offices and the Adviser, finishes with one *Finish review…*, and chooses *Accept & publish*, *Keep unlisted*, *Request changes* or *Reject* in its dialog. An embargo that holds publishing is stated under the button, with *Release embargo…* for a viewer allowed to release it. *+ Add a colleague* is a link under the viewer's own office in Details → Reviewers.
+* **A published paper reads like anyone's** (IR-1339). Opened from Discover or any plain link, a published paper shows its author and reviewers what a reader sees: Overview and Paper, with no Review tab. Opened for its review (from My Library, My Reviews or the office console), it shows Overview, Paper and Review. Before publication nothing changes.
+
 #### 3.2.3.1 Adviser-First Review
 
 **FR-ID: FR-3.1** · **Status: IMPLEMENTED** (IR-271, IR-270) · Source: [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §1–§3, [ADR-047](adr/047-rdco-routes-and-decides-at-any-time.md) §1
@@ -1468,7 +1486,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 *Figure 61: Review workspace (Adviser) (local build)*
 
 ![Figure 62](diagrams/srs-sdd-v2/screens/S-3.1c-request-changes.png)
-*Figure 62: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser) (local build)*
+*Figure 62: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (Appendix C) (local build)*
 
 #### 3.2.3.2 RDCO Routes and Decides at Any Time
 
@@ -1482,7 +1500,7 @@ From the Adviser's send onward, RDCO holds the record. The routing graph is:
 | RDCO | ITSO, IERC, KTTO |
 | ITSO / IERC / KTTO | the other two specialist offices |
 
-Every request carries a required reason and names an office (its Pool) or specific officers in it. One request may name several offices, so reviews start in parallel. A specialist office tells RDCO it is done by finishing, never by routing to it. **Only RDCO** may *accept & publish* (`published`), *keep unlisted* (`completed`, shown as *Unlisted*) or *reject* a Thesis / Research or Project. RDCO may decide **at any time**, even while offices are still reviewing or a revision request is open. The Decision dialog names each office still reviewing and each finding recorded, as a warning, not a block. A Decision withdraws every open assignment, Seat, document request and revision request, and records the Decision as the reason. Completed rounds keep their clearance. RDCO may later publish an Unlisted paper, and RDCO publishes only a paper whose embargo is released.
+Every request carries a required reason and names an office (its Pool) or specific officers in it. One request may name several offices, so reviews start in parallel. A specialist office tells RDCO it is done by finishing, never by routing to it. **Only RDCO** may *accept & publish* (`published`), *keep unlisted* (`completed`, shown as *Unlisted*) or *reject* a Thesis / Research or Project. RDCO may decide **at any time**, even while offices are still reviewing or a revision request is open. RDCO makes a Decision in its *Finish review* dialog (IR-1340), which names each office still reviewing and each finding recorded, as a warning, not a block. A Decision withdraws every open assignment, Seat, document request and revision request, and records the Decision as the reason. Completed rounds keep their clearance. RDCO may later publish an Unlisted paper, and RDCO publishes only a paper whose embargo is released.
 
 **Use Case Diagram**
 
@@ -1528,16 +1546,19 @@ Screens of a production build of this repository on a local machine, with `seed_
 ![Figure 66](diagrams/srs-sdd-v2/screens/S-3.2b-rdco-offices-reviewing.png)
 *Figure 66: RDCO's view while IERC and KTTO still review (local build)*
 
+![Figure 67](diagrams/srs-sdd-v2/screens/S-3.2c-rdco-finish-review.png)
+*Figure 67: RDCO's Finish review: every decision in one dialog; Accept & publish is unavailable while the paper is under embargo (local build)*
+
 #### 3.2.3.3 Parallel Office Clearance
 
 **FR-ID: FR-3.3** · **Status: VERIFIED** (FR-M5-01) · Sources: [ADR-018](adr/018-conditional-parallel-office-routing.md) as superseded by [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §4, [ADR-021](adr/021-reviewer-directed-routing.md)
 
-Each routed office shall review in parallel, through its own **reviewer pool**. An office's assignment lands in its Pool; a member **claims** it, or a coordinator **assigns** or reassigns it, as a **Seat**. A reviewer may **add a colleague** from their own office. When the office completes, its **clearance** is recorded separately per office (`RecordClearance`, unique per record and office): `cleared`, or `not_cleared` for a recorded negative finding. Specialist offices never reject and never publish. Routing never resets a cleared clearance.
+Each routed office shall review in parallel, through its own **reviewer pool**. An office's assignment lands in its Pool; a member **claims** it, or a coordinator **assigns** or reassigns it, as a **Seat**. A reviewer may **add a colleague** from their own office (*+ Add a colleague*, under their office in Details → Reviewers). When the office completes, its **clearance** is recorded separately per office (`RecordClearance`, unique per record and office): `cleared`, or `not_cleared` for a recorded negative finding. Specialist offices never reject and never publish. Routing never resets a cleared clearance.
 
 **Use Case Diagram**
 
-![Figure 67](diagrams/srs-sdd-v2/png/U-3.3-clearance.png)
-*Figure 67: Parallel Office Clearance Use Case Diagram*
+![Figure 68](diagrams/srs-sdd-v2/png/U-3.3-clearance.png)
+*Figure 68: Parallel Office Clearance Use Case Diagram*
 
 **Use Case Description**
 
@@ -1554,15 +1575,15 @@ Use Case M3-3.1: Review for an Office
 
 **Activity Diagram**
 
-![Figure 68](diagrams/srs-sdd-v2/png/A-3.3-office.png)
-*Figure 68: An office's review Activity Diagram*
+![Figure 69](diagrams/srs-sdd-v2/png/A-3.3-office.png)
+*Figure 69: An office's review Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 69](diagrams/srs-sdd-v2/screens/S-3.3-office-console.png)
-*Figure 69: IERC office console: ITSO and KTTO clearances kept from v1 (local build)*
+![Figure 70](diagrams/srs-sdd-v2/screens/S-3.3-office-console.png)
+*Figure 70: IERC office console: ITSO and KTTO clearances kept from v1 (local build)*
 
 #### 3.2.3.4 Clearance-Aware Resubmission
 
@@ -1580,8 +1601,8 @@ A new Version is refused if nothing changed since the newest request (a held upl
 
 **Use Case Diagram**
 
-![Figure 70](diagrams/srs-sdd-v2/png/U-3.4-resubmission.png)
-*Figure 70: Clearance-Aware Resubmission Use Case Diagram*
+![Figure 71](diagrams/srs-sdd-v2/png/U-3.4-resubmission.png)
+*Figure 71: Clearance-Aware Resubmission Use Case Diagram*
 
 **Use Case Description**
 
@@ -1598,37 +1619,37 @@ Use Case M3-4.1: Resubmit After a Revision Request
 
 **Activity Diagram**
 
-![Figure 71](diagrams/srs-sdd-v2/png/A-3.4-resubmit.png)
-*Figure 71: Clearance-aware resubmission Activity Diagram*
+![Figure 72](diagrams/srs-sdd-v2/png/A-3.4-resubmit.png)
+*Figure 72: Clearance-aware resubmission Activity Diagram*
 
-![Figure 72](diagrams/srs-sdd-v2/png/V-04-clearance-aware-resubmission.png)
-*Figure 72: Clearance-Aware Resubmission Sequence (the thesis contribution)*
+![Figure 73](diagrams/srs-sdd-v2/png/V-04-clearance-aware-resubmission.png)
+*Figure 73: Clearance-Aware Resubmission Sequence (the thesis contribution)*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 73](diagrams/srs-sdd-v2/screens/S-3.1c-request-changes.png)
-*Figure 73: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser) (local build)*
+![Figure 74](diagrams/srs-sdd-v2/screens/S-3.1c-request-changes.png)
+*Figure 74: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (Appendix C) (local build)*
 
-![Figure 74](diagrams/srs-sdd-v2/screens/S-3.4-owner-revision.png)
-*Figure 74: Owner's Documents tab: changes requested by IERC; "Submit new version" waits for a change, and ITSO and KTTO keep their clearances (local build)*
+![Figure 75](diagrams/srs-sdd-v2/screens/S-3.4-owner-revision.png)
+*Figure 75: Owner's Documents tab: changes requested by IERC; "Submit new version" waits for a change, and ITSO and KTTO keep their clearances (local build)*
 
-![Figure 75](diagrams/srs-sdd-v2/screens/S-3.4b-preserved-clearances.png)
-*Figure 75: Review details: ITSO and KTTO kept on v2 while IERC reviews again; the demo record has no manuscript file (local build)*
+![Figure 76](diagrams/srs-sdd-v2/screens/S-3.4b-preserved-clearances.png)
+*Figure 76: Review details: ITSO and KTTO kept on v2 while IERC reviews again; the demo record has no manuscript file (local build)*
 
 #### 3.2.3.5 Explicit Document Requests
 
-**FR-ID: FR-3.5** · **Status: IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325) · Source: [ADR-022](adr/022-explicit-document-requests.md), including Amendments 8 and 9
+**FR-ID: FR-3.5** · **Status: IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325, IR-1338) · Source: [ADR-022](adr/022-explicit-document-requests.md), including Amendments 8, 9 and 10
 
 A reviewer who needs files shall ask for them in a **document request**, distinct from a revision request ([ADR-022](adr/022-explicit-document-requests.md) Amendment 9). The reviewer picks the documents with *Request documents* in the Documents tab. The request is a **draft**: only that reviewer sees it, nobody is notified, and they can delete it. Their *Finish review* sends every draft, with *Request changes* (a revision and documents) or *Comment only* (documents alone). Every other verdict is refused while drafts wait. Once sent, the record stays in review (`awaiting_document`). No clearance resets, no assignment closes, and no new Version is needed.
 
-Once the record is submitted, the owner gets *Upload* only on what an open request names, while it still needs a file. **An owner's upload is held**: only the owners see it, and it answers nothing and notifies nobody until the owner presses *Submit added documents* (`POST /api/v1/records/<id>/documents/send/`). That send answers each requested item from its slot, fulfils each request with nothing left missing, and tells each requesting party once. It is refused while a revision is open (the files then go with *Submit new version*), when nothing is held, and for anyone but an owner. The owner may delete a held file. The reviewer then accepts or rejects each upload with a reason, and a rejection reopens the request. The requesting party's turnaround clock pauses while its own request is open (FR-3.7).
+Once the record is submitted, the owner gets *Upload* only on what an open request names, while it still needs a file. **An owner's upload is held**: only the owners see it, and it answers nothing and notifies nobody until the owner presses *Submit added documents* (`POST /api/v1/records/<id>/documents/send/`). That send answers each requested item from its slot, fulfils each request with nothing left missing, and tells each requesting party once. It is refused while a revision is open (the files then go with *Submit new version*), when nothing is held, and for anyone but an owner. The owner may delete a held file. **A sent document is *Supplied*** (Amendment 10): there is no Accept or Reject. A reviewer sees **New** on each supplied document until they open that version in the reader (`POST /api/v1/documents/uploads/<id>/seen/`; a download does not count), and each reviewer's mark is their own. If a file is wrong, the reviewer asks for it again with a new request. Rejections recorded before Amendment 10 still read *Replacement needed*, with their reason. The requesting party's turnaround clock pauses while its own request is open (FR-3.7).
 
 **Use Case Diagram**
 
-![Figure 76](diagrams/srs-sdd-v2/png/U-3.5-document-requests.png)
-*Figure 76: Explicit Document Requests Use Case Diagram*
+![Figure 77](diagrams/srs-sdd-v2/png/U-3.5-document-requests.png)
+*Figure 77: Explicit Document Requests Use Case Diagram*
 
 **Use Case Description**
 
@@ -1639,24 +1660,27 @@ Use Case M3-5.1: Ask for a Missing Document
 | **Actors** | Reviewer; record owner |
 | **Description** | A reviewer asks for a file without sending the paper back for resubmission. |
 | **Preconditions** | The reviewer holds an open review of the record. |
-| **Main Flow** | 1. In the Documents tab the reviewer picks the documents needed and writes a message; the request waits as their draft. 2. The reviewer finishes their review with *Request changes* or *Comment only*. 3. IRIS sends the draft, shows awaiting_document, pauses the reviewer's clock and notifies the owners. 4. The owner uploads each item asked for; each upload is held, seen only by the owners. 5. The owner presses *Submit added documents*. 6. IRIS sends the held uploads, answers the items, fulfils the request, restarts the clock and notifies the reviewer once. 7. The reviewer accepts each upload. |
-| **Alternative Flow** | **Reviewer chooses another verdict while a draft waits:** refused, until the draft is removed or the verdict is *Request changes* or *Comment only*. **Reviewer rejects an item (with a reason):** the request reopens; the owner uploads and sends again. **A revision is also open:** the owner sends the files with *Submit new version* (FR-3.4). **A Decision ends the review:** open requests are withdrawn. |
+| **Main Flow** | 1. In the Documents tab the reviewer picks the documents needed and writes a message; the request waits as their draft. 2. The reviewer finishes their review with *Request changes* or *Comment only*. 3. IRIS sends the draft, shows awaiting_document, pauses the reviewer's clock and notifies the owners. 4. The owner uploads each item asked for; each upload is held, seen only by the owners. 5. The owner presses *Submit added documents*. 6. IRIS sends the held uploads, answers the items, fulfils the request, restarts the clock and notifies the reviewer once. 7. The reviewer sees each document as *Supplied* and *New*, and opens it in the reader, which clears *New* for them. |
+| **Alternative Flow** | **Reviewer chooses another verdict while a draft waits:** refused, until the draft is removed or the verdict is *Request changes* or *Comment only*. **The file is wrong:** the reviewer makes a new request for it in the Documents tab; there is no Reject. **A revision is also open:** the owner sends the files with *Submit new version* (FR-3.4). **A Decision ends the review:** open requests are withdrawn. |
 | **Postconditions** | The reviewer has the document; no clearance changed. |
 
 **Activity Diagram**
 
-![Figure 77](diagrams/srs-sdd-v2/png/A-3.5-doc-request.png)
-*Figure 77: A document request Activity Diagram*
+![Figure 78](diagrams/srs-sdd-v2/png/A-3.5-doc-request.png)
+*Figure 78: A document request Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 78](diagrams/srs-sdd-v2/screens/S-3.5-document-request.png)
-*Figure 78: Owner's Documents tab: an upload held as "Added, not sent yet", and "Submit added documents" (local build)*
+![Figure 79](diagrams/srs-sdd-v2/screens/S-3.5-document-request.png)
+*Figure 79: Owner's Documents tab: an upload held as "Added, not sent yet", and "Submit added documents" (local build)*
 
-![Figure 79](diagrams/srs-sdd-v2/screens/S-3.5b-request-documents.png)
-*Figure 79: Request documents: added to the reviewer's review as a draft, sent when they finish it (Adviser) (local build)*
+![Figure 80](diagrams/srs-sdd-v2/screens/S-3.5b-request-documents.png)
+*Figure 80: Request documents: added to the reviewer's review as a draft, sent when they finish it (Adviser) (local build)*
+
+![Figure 81](diagrams/srs-sdd-v2/screens/S-3.5c-supplied-new.png)
+*Figure 81: The Adviser's Documents tab after the owner sent the upload: the request reads "Supplied", and the upload "New" until the Adviser opens it. The demo record has no manuscript, so the reader shows the upload (local build)*
 
 #### 3.2.3.6 Review Threads and Comments
 
@@ -1666,8 +1690,8 @@ Reviewers shall discuss a Version in **threads** that may be anchored to a passa
 
 **Use Case Diagram**
 
-![Figure 80](diagrams/srs-sdd-v2/png/U-3.6-threads.png)
-*Figure 80: Review Threads and Comments Use Case Diagram*
+![Figure 82](diagrams/srs-sdd-v2/png/U-3.6-threads.png)
+*Figure 82: Review Threads and Comments Use Case Diagram*
 
 **Use Case Description**
 
@@ -1684,15 +1708,15 @@ Use Case M3-6.1: Discuss a Passage in a Thread
 
 **Activity Diagram**
 
-![Figure 81](diagrams/srs-sdd-v2/png/A-3.6-thread.png)
-*Figure 81: A review thread Activity Diagram*
+![Figure 83](diagrams/srs-sdd-v2/png/A-3.6-thread.png)
+*Figure 83: A review thread Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 82](diagrams/srs-sdd-v2/screens/S-3.1b-adviser-review.png)
-*Figure 82: Review workspace: the Threads tab beside Documents; the demo data has no threads (local build)*
+![Figure 84](diagrams/srs-sdd-v2/screens/S-3.1b-adviser-review.png)
+*Figure 84: Review workspace: the Threads tab beside Documents; the demo data has no threads (local build)*
 
 #### 3.2.3.7 Turnaround, Reminders and Escalation
 
@@ -1702,8 +1726,8 @@ Each party's assignment shall carry a **due date** computed from that party's tu
 
 **Use Case Diagram**
 
-![Figure 83](diagrams/srs-sdd-v2/png/U-3.7-turnaround.png)
-*Figure 83: Turnaround, Reminders and Escalation Use Case Diagram*
+![Figure 85](diagrams/srs-sdd-v2/png/U-3.7-turnaround.png)
+*Figure 85: Turnaround, Reminders and Escalation Use Case Diagram*
 
 **Use Case Description**
 
@@ -1720,26 +1744,26 @@ Use Case M3-7.1: Follow Due Dates
 
 **Activity Diagram**
 
-![Figure 84](diagrams/srs-sdd-v2/png/A-3.7-reminders.png)
-*Figure 84: Reminders and escalation Activity Diagram*
+![Figure 86](diagrams/srs-sdd-v2/png/A-3.7-reminders.png)
+*Figure 86: Reminders and escalation Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 85](diagrams/srs-sdd-v2/screens/S-3.7-analytics.png)
-*Figure 85: Workflow analytics (RDCO) (local build)*
+![Figure 87](diagrams/srs-sdd-v2/screens/S-3.7-analytics.png)
+*Figure 87: Workflow analytics (RDCO) (local build)*
 
 #### 3.2.3.8 IP Type on Published Records
 
 **FR-ID: FR-3.8** · **Status: IMPLEMENTED** (FR-M5-05)
 
-Office staff shall be able to tag a record with an IP type: **Patent**, **Copyright**, **Trade Secret** or **Utility Model** (`IPType`). The type is shown on the record and filterable in Discover. An IP-marked paper is kept from AI until **KTTO** releases the mark (FR-5.3, ADR-052 decisions 11–12).
+Office staff shall be able to tag a record with an IP type: **Patent**, **Copyright**, **Trade Secret** or **Utility Model** (`IPType`). The type is shown on the record and filterable in Discover. An IP-marked paper is kept from AI until **ITSO** releases the mark (FR-5.3, ADR-052 decisions 11–12, amended by IR-1355: it was KTTO). On the publish form the author's IP flag (`is_ip`) suggests ITSO to the router, and the commercialization flag suggests KTTO; neither routes by itself.
 
 **Use Case Diagram**
 
-![Figure 86](diagrams/srs-sdd-v2/png/U-3.8-ip-type.png)
-*Figure 86: IP Type on Published Records Use Case Diagram*
+![Figure 88](diagrams/srs-sdd-v2/png/U-3.8-ip-type.png)
+*Figure 88: IP Type on Published Records Use Case Diagram*
 
 **Use Case Description**
 
@@ -1747,24 +1771,27 @@ Use Case M3-8.1: Tag and Release IP
 
 | Use Case | Tag and Release IP |
 | :---- | :---- |
-| **Actors** | Office staff; KTTO |
-| **Description** | A record's IP type is recorded and, for an IP-marked paper, KTTO decides when it may reach AI. |
+| **Actors** | Office staff; ITSO |
+| **Description** | A record's IP type is recorded and, for an IP-marked paper, ITSO decides when it may reach AI. |
 | **Preconditions** | The staff member may see the record. |
-| **Main Flow** | 1. Office staff set the IP type (Patent, Copyright, Trade Secret, Utility Model). 2. IRIS marks the paper as IP and keeps it from AI. 3. KTTO releases the IP mark. 4. IRIS records and audits the release. |
+| **Main Flow** | 1. Office staff set the IP type (Patent, Copyright, Trade Secret, Utility Model). 2. IRIS marks the paper as IP and keeps it from AI. 3. ITSO releases the IP mark. 4. IRIS records and audits the release. |
 | **Alternative Flow** | **Embargo still active or no consent:** the paper still does not reach AI (FR-5.3). |
 | **Postconditions** | The IP type shows on the record and filters Discover. |
 
 **Activity Diagram**
 
-![Figure 87](diagrams/srs-sdd-v2/png/A-3.8-ip.png)
-*Figure 87: Tag and release IP Activity Diagram*
+![Figure 89](diagrams/srs-sdd-v2/png/A-3.8-ip.png)
+*Figure 89: Tag and release IP Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 88](diagrams/srs-sdd-v2/screens/S-3.2a-rdco-decide.png)
-*Figure 88: RDCO's view of a record ready to decide, with its embargo card (local build)*
+![Figure 90](diagrams/srs-sdd-v2/screens/S-3.2a-rdco-decide.png)
+*Figure 90: RDCO's view of a record ready to decide, with its embargo card (local build)*
+
+![Figure 91](diagrams/srs-sdd-v2/screens/S-3.8-itso-ip-release.png)
+*Figure 91: An IP-marked paper as ITSO sees it: "IP Release: Not released for the AI", and "Release IP mark" (local build)*
 
 ### Module 4: Notifications
 
@@ -1776,8 +1803,8 @@ The system shall notify the relevant people in-app at each workflow event, for e
 
 **Use Case Diagram**
 
-![Figure 89](diagrams/srs-sdd-v2/png/U-4.1-notifications.png)
-*Figure 89: In-App and Email Notifications Use Case Diagram*
+![Figure 92](diagrams/srs-sdd-v2/png/U-4.1-notifications.png)
+*Figure 92: In-App and Email Notifications Use Case Diagram*
 
 **Use Case Description**
 
@@ -1794,15 +1821,15 @@ Use Case M4-1.1: Receive and Settle a Notification
 
 **Activity Diagram**
 
-![Figure 90](diagrams/srs-sdd-v2/png/A-4.1-notify.png)
-*Figure 90: Notify and resolve Activity Diagram*
+![Figure 93](diagrams/srs-sdd-v2/png/A-4.1-notify.png)
+*Figure 93: Notify and resolve Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 91](diagrams/srs-sdd-v2/screens/S-4.1-notifications.png)
-*Figure 91: Notifications, with answered requests marked (local build)*
+![Figure 94](diagrams/srs-sdd-v2/screens/S-4.1-notifications.png)
+*Figure 94: Notifications, with answered requests marked (local build)*
 
 #### 3.2.4.2 Live Updates
 
@@ -1810,10 +1837,18 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 Pages shall update themselves. Each tab holds one stream, `GET /api/v1/live/`. The server publishes **hints** that name what changed, never data, on channels it chooses from the account: the person's own channel, their offices' channels and their role's channel. A hint is published only after the change commits. On a hint, a reconnect or a return to the tab, the page refetches through the normal API. If Redis is down, the change still succeeds and pages refresh on the next manual load. This replaces v1's 30-second polling. There are no WebSockets.
 
+Which pages are live follows one rule (ADR-073 amendment 2026-11-28):
+
+* **Live by hint:** pages where several people act on the same items. Since IR-1350 this includes the two staff queues, Reported comments (RDCO and the System Admin) and Account deletions (the System Admin), which also keeps the sidebar's Reported comments count current.
+* **Read again when the tab is shown, never on a hint** (IR-1351): Discover, the Audit log, Workflow analytics, Users and people pages. Each keeps its filters, page, search and scroll, and a failed read keeps what is shown.
+* **Neither:** pages that show only the viewer's own data, or settings that rarely change. A form never refetches while it is open.
+
+IR-1350 and IR-1351 are PARTIAL in the matrix, until their browser hand test is recorded.
+
 **Use Case Diagram**
 
-![Figure 92](diagrams/srs-sdd-v2/png/U-4.2-live.png)
-*Figure 92: Live Updates Use Case Diagram*
+![Figure 95](diagrams/srs-sdd-v2/png/U-4.2-live.png)
+*Figure 95: Live Updates Use Case Diagram*
 
 **Use Case Description**
 
@@ -1830,8 +1865,8 @@ Use Case M4-2.1: See a Page Update Itself
 
 **Activity Diagram**
 
-![Figure 93](diagrams/srs-sdd-v2/png/A-4.2-live.png)
-*Figure 93: A live update Activity Diagram*
+![Figure 96](diagrams/srs-sdd-v2/png/A-4.2-live.png)
+*Figure 96: A live update Activity Diagram*
 
 ### Module 5: Indexing and AI (Thesis-Critical)
 
@@ -1845,8 +1880,8 @@ When a record is **published** (or a published record's embargo is released agai
 
 **Use Case Diagram**
 
-![Figure 94](diagrams/srs-sdd-v2/png/U-5.1-extraction.png)
-*Figure 94: Extraction Use Case Diagram*
+![Figure 97](diagrams/srs-sdd-v2/png/U-5.1-extraction.png)
+*Figure 97: Extraction Use Case Diagram*
 
 **Use Case Description**
 
@@ -1863,8 +1898,8 @@ Use Case M5-1.1: Extract a Published Manuscript
 
 **Activity Diagram**
 
-![Figure 95](diagrams/srs-sdd-v2/png/A-5.1-extract.png)
-*Figure 95: Extract a published manuscript Activity Diagram*
+![Figure 98](diagrams/srs-sdd-v2/png/A-5.1-extract.png)
+*Figure 98: Extract a published manuscript Activity Diagram*
 
 #### 3.2.5.2 Chunking and Embedding
 
@@ -1874,8 +1909,8 @@ After extraction, the system shall split the text into **chunks**, the retrievab
 
 **Use Case Diagram**
 
-![Figure 96](diagrams/srs-sdd-v2/png/U-5.2-indexing.png)
-*Figure 96: Chunking and Embedding Use Case Diagram*
+![Figure 99](diagrams/srs-sdd-v2/png/U-5.2-indexing.png)
+*Figure 99: Chunking and Embedding Use Case Diagram*
 
 **Use Case Description**
 
@@ -1892,8 +1927,8 @@ Use Case M5-2.1: Index a Paper's Passages
 
 **Activity Diagram**
 
-![Figure 97](diagrams/srs-sdd-v2/png/A-5.2-index.png)
-*Figure 97: Chunk and embed Activity Diagram*
+![Figure 100](diagrams/srs-sdd-v2/png/A-5.2-index.png)
+*Figure 100: Chunk and embed Activity Diagram*
 
 #### 3.2.5.3 Disclosure Gate
 
@@ -1903,15 +1938,15 @@ Use Case M5-2.1: Index a Paper's Passages
 
 1. it is **published** and not deleted. A paper in review, or accepted but kept unlisted, reaches nothing, for every reader, its own authors and office staff included;
 2. its **embargo is released by a person**: the Adviser or RDCO. A date is only a reminder, and never ends an embargo;
-3. if it is **IP-marked**, **KTTO** has released the mark;
+3. if it is **IP-marked**, **ITSO** has released the mark;
 4. its **Contact person answered Yes** to AI use. The paper keeps the answer it had when its draft was created.
 
 The gate is one module (`apps/ai/policy/disclosure.py`) consulted at every outbound call, and the AI runtime applies the same conditions to its reads. **Publishing** queues the paper's reading and indexing; releasing the embargo of an already-published paper queues it again. Since an embargo stops RDCO publishing, a published paper has always been released first. An embargo never unpublishes: a published paper put under embargo again stays in Discover, and the AI stops reading it until it is released. Asking about a paper whose owner said No says that the owner did not consent; an embargo is never named to a reader who may not see the paper. This replaces v1's claim that only "anonymized text" is sent.
 
 **Use Case Diagram**
 
-![Figure 98](diagrams/srs-sdd-v2/png/U-5.3-gate.png)
-*Figure 98: Disclosure Gate Use Case Diagram*
+![Figure 101](diagrams/srs-sdd-v2/png/U-5.3-gate.png)
+*Figure 101: Disclosure Gate Use Case Diagram*
 
 **Use Case Description**
 
@@ -1928,15 +1963,15 @@ Use Case M5-3.1: Release an Embargo
 
 **Activity Diagram**
 
-![Figure 99](diagrams/srs-sdd-v2/png/A-5.3-gate.png)
-*Figure 99: The disclosure gate Activity Diagram*
+![Figure 102](diagrams/srs-sdd-v2/png/A-5.3-gate.png)
+*Figure 102: The disclosure gate Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 100](diagrams/srs-sdd-v2/screens/S-3.2a-rdco-decide.png)
-*Figure 100: RDCO's view of a record ready to decide, with its embargo card (local build)*
+![Figure 103](diagrams/srs-sdd-v2/screens/S-3.2a-rdco-decide.png)
+*Figure 103: RDCO's view of a record ready to decide, with its embargo card (local build)*
 
 #### 3.2.5.4 Ask IRIS
 
@@ -1948,8 +1983,8 @@ The system shall let a signed-in person ask questions about the library in a con
 
 **Use Case Diagram**
 
-![Figure 101](diagrams/srs-sdd-v2/png/U-5.4-ask-iris.png)
-*Figure 101: Ask IRIS Use Case Diagram*
+![Figure 104](diagrams/srs-sdd-v2/png/U-5.4-ask-iris.png)
+*Figure 104: Ask IRIS Use Case Diagram*
 
 **Use Case Description**
 
@@ -1960,21 +1995,21 @@ Use Case M5-4.1: Ask a Question
 | **Actors** | Signed-in person |
 | **Description** | The person asks a question and receives a cited, streamed answer. |
 | **Preconditions** | The person is signed in and has answered the current notice. |
-| **Main Flow** | 1. The person types a question in Ask IRIS. 2. The browser asks nginx's runtime edge; nginx gets a reader grant from Django and forwards the run to `ai-gateway`. 3. The run is stored as queued and a worker is woken. 4. The worker searches and reads passages the reader may read, drafts an answer, checks every cited sentence against its source, and repairs a failing draft once. 5. The answer streams to the page with citations. 6. The Turn and its citations are stored in the conversation. |
+| **Main Flow** | 1. The person types a question in Ask IRIS. 2. The browser asks nginx's runtime edge; nginx gets a reader grant from Django and forwards the run to `ai-gateway`. 3. The run is stored as queued and a worker is woken. 4. The worker searches and reads passages the reader may read, drafts an answer, checks every cited sentence against its source, and repairs a failing draft, up to twice. 5. The answer streams to the page with citations. 6. The Turn and its citations are stored in the conversation. |
 | **Alternative Flow** | **Nothing found:** the answer says so and gives no made-up content. **AI unavailable or busy:** the page says so (FR-5.7) and the person may retry. **Page closed mid-answer:** the run continues; reopening resumes from the cursor. **Source changed during the run:** the run stops rather than cite a replaced passage. |
 | **Postconditions** | The conversation holds the question and the cited answer. |
 
 **Activity Diagram**
 
-![Figure 102](diagrams/srs-sdd-v2/png/A-5.4-ask.png)
-*Figure 102: Answer an Ask IRIS question Activity Diagram*
+![Figure 105](diagrams/srs-sdd-v2/png/A-5.4-ask.png)
+*Figure 105: Answer an Ask IRIS question Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 103](diagrams/srs-sdd-v2/screens/S-5.4-ask-iris.png)
-*Figure 103: Ask IRIS: the conversation history on the left; it cannot load conversations because the AI runtime is not running locally (local build)*
+![Figure 106](diagrams/srs-sdd-v2/screens/S-5.4-ask-iris.png)
+*Figure 106: Ask IRIS: the conversation history on the left; it cannot load conversations because the AI runtime is not running locally (local build)*
 
 #### 3.2.5.5 Paper Chat
 
@@ -1984,8 +2019,8 @@ From a paper's page, a reader shall be able to ask questions about **that paper 
 
 **Use Case Diagram**
 
-![Figure 104](diagrams/srs-sdd-v2/png/U-5.5-paper-chat.png)
-*Figure 104: Paper Chat Use Case Diagram*
+![Figure 107](diagrams/srs-sdd-v2/png/U-5.5-paper-chat.png)
+*Figure 107: Paper Chat Use Case Diagram*
 
 **Use Case Description**
 
@@ -2002,15 +2037,15 @@ Use Case M5-5.1: Ask About One Paper
 
 **Activity Diagram**
 
-![Figure 105](diagrams/srs-sdd-v2/png/A-5.5-paper-chat.png)
-*Figure 105: Paper Chat Activity Diagram*
+![Figure 108](diagrams/srs-sdd-v2/png/A-5.5-paper-chat.png)
+*Figure 108: Paper Chat Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 106](diagrams/srs-sdd-v2/screens/S-2.4-paper-view.png)
-*Figure 106: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally (local build)*
+![Figure 109](diagrams/srs-sdd-v2/screens/S-2.4-paper-view.png)
+*Figure 109: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally (local build)*
 
 #### 3.2.5.6 AI Overview
 
@@ -2020,8 +2055,8 @@ Each published paper the gate admits shall have a **stored, cited summary** (`Re
 
 **Use Case Diagram**
 
-![Figure 107](diagrams/srs-sdd-v2/png/U-5.6-overview.png)
-*Figure 107: AI Overview Use Case Diagram*
+![Figure 110](diagrams/srs-sdd-v2/png/U-5.6-overview.png)
+*Figure 110: AI Overview Use Case Diagram*
 
 **Use Case Description**
 
@@ -2038,15 +2073,15 @@ Use Case M5-6.1: Read a Paper's AI Overview
 
 **Activity Diagram**
 
-![Figure 108](diagrams/srs-sdd-v2/png/A-5.6-overview.png)
-*Figure 108: The AI Overview Activity Diagram*
+![Figure 111](diagrams/srs-sdd-v2/png/A-5.6-overview.png)
+*Figure 111: The AI Overview Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 109](diagrams/srs-sdd-v2/screens/S-2.4-paper-view.png)
-*Figure 109: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally (local build)*
+![Figure 112](diagrams/srs-sdd-v2/screens/S-2.4-paper-view.png)
+*Figure 112: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally (local build)*
 
 #### 3.2.5.7 Degradation When AI Is Unavailable
 
@@ -2056,8 +2091,8 @@ When an AI vendor or the AI runtime is unavailable, all non-AI features shall ke
 
 **Use Case Diagram**
 
-![Figure 110](diagrams/srs-sdd-v2/png/U-5.7-degradation.png)
-*Figure 110: Degradation When AI Is Unavailable Use Case Diagram*
+![Figure 113](diagrams/srs-sdd-v2/png/U-5.7-degradation.png)
+*Figure 113: Degradation When AI Is Unavailable Use Case Diagram*
 
 **Use Case Description**
 
@@ -2074,26 +2109,26 @@ Use Case M5-7.1: Use IRIS While AI Is Down
 
 **Activity Diagram**
 
-![Figure 111](diagrams/srs-sdd-v2/png/A-5.7-degrade.png)
-*Figure 111: Degrade when AI is unavailable Activity Diagram*
+![Figure 114](diagrams/srs-sdd-v2/png/A-5.7-degrade.png)
+*Figure 114: Degrade when AI is unavailable Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 112](diagrams/srs-sdd-v2/screens/S-2.5a-download-request.png)
-*Figure 112: Paper View: saving a copy needs a request (local build)*
+![Figure 115](diagrams/srs-sdd-v2/screens/S-2.5a-download-request.png)
+*Figure 115: Paper View, Paper tab: "Request download" for a reader who does not own the paper; the manuscript is a placeholder file (local build)*
 
 #### 3.2.5.8 Index Administration
 
 **FR-ID: FR-5.8** · **Status: IMPLEMENTED** (FR-M8-03)
 
-Office staff shall be able to see the index's status, re-embed one record or all records, and read the embedding job log filtered by status (`/api/v1/ai/embed/…`). AI configuration is held in environment variables. v1's `RAGConfiguration` singleton was never built and is not a requirement.
+Office staff shall be able to see the index's status, re-embed one record, queue an embedding job for every record that has no record vector (`POST /api/v1/ai/embed/all/`), and read the 50 newest embedding jobs (`GET /api/v1/ai/embed/jobs/`, unfiltered). A status filter and a re-embed of every record are not requirements (IR-1359); the whole corpus is re-embedded with `backfill_embeddings`. AI configuration is held in environment variables. v1's `RAGConfiguration` singleton was never built and is not a requirement.
 
 **Use Case Diagram**
 
-![Figure 113](diagrams/srs-sdd-v2/png/U-5.8-index-admin.png)
-*Figure 113: Index Administration Use Case Diagram*
+![Figure 116](diagrams/srs-sdd-v2/png/U-5.8-index-admin.png)
+*Figure 116: Index Administration Use Case Diagram*
 
 **Use Case Description**
 
@@ -2104,14 +2139,14 @@ Use Case M5-8.1: Re-embed Records
 | **Actors** | Office staff |
 | **Description** | Staff rebuild vectors for one record or all, and watch the jobs. |
 | **Preconditions** | The staff member is signed in (API only; there is no screen). |
-| **Main Flow** | 1. Staff ask to re-embed one record, or all. 2. IRIS queues an embedding job per record. 3. Each job embeds through Voyage, within the gate. 4. Staff read the job log. |
+| **Main Flow** | 1. Staff ask to re-embed one record, or every record that has no record vector. 2. IRIS queues an embedding job per record. 3. Each job embeds through Voyage, within the gate. 4. Staff read the job log. |
 | **Alternative Flow** | **A job fails:** it is marked failed with the error. |
 | **Postconditions** | The index is current. |
 
 **Activity Diagram**
 
-![Figure 114](diagrams/srs-sdd-v2/png/A-5.8-reembed.png)
-*Figure 114: Re-embed records Activity Diagram*
+![Figure 117](diagrams/srs-sdd-v2/png/A-5.8-reembed.png)
+*Figure 117: Re-embed records Activity Diagram*
 
 ### Module 6: Reader Library and Discovery
 
@@ -2125,8 +2160,8 @@ A reader shall be able to save records to **My Library** with a reading status (
 
 **Use Case Diagram**
 
-![Figure 115](diagrams/srs-sdd-v2/png/U-6.1-saved.png)
-*Figure 115: Saved Records and Reading Status Use Case Diagram*
+![Figure 118](diagrams/srs-sdd-v2/png/U-6.1-saved.png)
+*Figure 118: Saved Records and Reading Status Use Case Diagram*
 
 **Use Case Description**
 
@@ -2143,21 +2178,21 @@ Use Case M6-1.1: Save a Paper and Read It Later
 
 **Activity Diagram**
 
-![Figure 116](diagrams/srs-sdd-v2/png/A-6.1-save.png)
-*Figure 116: Save and read Activity Diagram*
+![Figure 119](diagrams/srs-sdd-v2/png/A-6.1-save.png)
+*Figure 119: Save and read Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 117](diagrams/srs-sdd-v2/screens/S-6.1-my-library.png)
-*Figure 117: My Library: the count badge, and Waiting on you in the right column (local build)*
+![Figure 120](diagrams/srs-sdd-v2/screens/S-6.1-my-library.png)
+*Figure 120: My Library: the count badge, and Waiting on you in the right column (local build)*
 
-![Figure 118](diagrams/srs-sdd-v2/screens/S-6.1b-my-library-empty.png)
-*Figure 118: My Library with nothing submitted yet (Adviser) (local build)*
+![Figure 121](diagrams/srs-sdd-v2/screens/S-6.1b-my-library-empty.png)
+*Figure 121: My Library with nothing submitted yet (Adviser) (local build)*
 
-![Figure 119](diagrams/srs-sdd-v2/screens/S-6.1c-reading-history.png)
-*Figure 119: My Library: the reading history pop-up, cleared by choice (local build)*
+![Figure 122](diagrams/srs-sdd-v2/screens/S-6.1c-reading-history.png)
+*Figure 122: My Library: the reading history pop-up, cleared by choice (local build)*
 
 #### 3.2.6.2 Folders
 
@@ -2167,8 +2202,8 @@ A reader shall be able to group saved records into their own **folders**. Folder
 
 **Use Case Diagram**
 
-![Figure 120](diagrams/srs-sdd-v2/png/U-6.2-folders.png)
-*Figure 120: Folders Use Case Diagram*
+![Figure 123](diagrams/srs-sdd-v2/png/U-6.2-folders.png)
+*Figure 123: Folders Use Case Diagram*
 
 **Use Case Description**
 
@@ -2185,15 +2220,15 @@ Use Case M6-2.1: File Saves in Folders
 
 **Activity Diagram**
 
-![Figure 121](diagrams/srs-sdd-v2/png/A-6.2-folders.png)
-*Figure 121: File a save in a folder Activity Diagram*
+![Figure 124](diagrams/srs-sdd-v2/png/A-6.2-folders.png)
+*Figure 124: File a save in a folder Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 122](diagrams/srs-sdd-v2/screens/S-6.1-my-library.png)
-*Figure 122: My Library: the count badge, and Waiting on you in the right column (local build)*
+![Figure 125](diagrams/srs-sdd-v2/screens/S-6.1-my-library.png)
+*Figure 125: My Library: the count badge, and Waiting on you in the right column (local build)*
 
 #### 3.2.6.3 Private Notes and Highlights
 
@@ -2203,8 +2238,8 @@ A reader shall be able to keep **private notes** on a record, which autosave. A 
 
 **Use Case Diagram**
 
-![Figure 123](diagrams/srs-sdd-v2/png/U-6.3-notes.png)
-*Figure 123: Private Notes and Highlights Use Case Diagram*
+![Figure 126](diagrams/srs-sdd-v2/png/U-6.3-notes.png)
+*Figure 126: Private Notes and Highlights Use Case Diagram*
 
 **Use Case Description**
 
@@ -2221,8 +2256,8 @@ Use Case M6-3.1: Keep a Private Note
 
 **Activity Diagram**
 
-![Figure 124](diagrams/srs-sdd-v2/png/A-6.3-note.png)
-*Figure 124: A private note Activity Diagram*
+![Figure 127](diagrams/srs-sdd-v2/png/A-6.3-note.png)
+*Figure 127: A private note Activity Diagram*
 
 #### 3.2.6.4 Calls & Conferences
 
@@ -2232,8 +2267,8 @@ The system shall list **calls for papers and conferences**. Each has a type, des
 
 **Use Case Diagram**
 
-![Figure 125](diagrams/srs-sdd-v2/png/U-6.4-calls.png)
-*Figure 125: Calls & Conferences Use Case Diagram*
+![Figure 128](diagrams/srs-sdd-v2/png/U-6.4-calls.png)
+*Figure 128: Calls & Conferences Use Case Diagram*
 
 **Use Case Description**
 
@@ -2250,18 +2285,18 @@ Use Case M6-4.1: Post and Confirm a Call
 
 **Activity Diagram**
 
-![Figure 126](diagrams/srs-sdd-v2/png/A-6.4-call.png)
-*Figure 126: Post a call Activity Diagram*
+![Figure 129](diagrams/srs-sdd-v2/png/A-6.4-call.png)
+*Figure 129: Post a call Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 127](diagrams/srs-sdd-v2/screens/S-6.4-calls.png)
-*Figure 127: Calls & Conferences: the empty board (local build)*
+![Figure 130](diagrams/srs-sdd-v2/screens/S-6.4-calls.png)
+*Figure 130: Calls & Conferences: the empty board (local build)*
 
-![Figure 128](diagrams/srs-sdd-v2/screens/S-6.4b-call-requests.png)
-*Figure 128: Call requests (RDCO) (local build)*
+![Figure 131](diagrams/srs-sdd-v2/screens/S-6.4b-call-requests.png)
+*Figure 131: Call requests (RDCO) (local build)*
 
 #### 3.2.6.5 Personal Discovery
 
@@ -2271,8 +2306,8 @@ Discover shall offer a **For you** ordering built from a **transparent recipe** 
 
 **Use Case Diagram**
 
-![Figure 129](diagrams/srs-sdd-v2/png/U-6.5-discovery.png)
-*Figure 129: Personal Discovery Use Case Diagram*
+![Figure 132](diagrams/srs-sdd-v2/png/U-6.5-discovery.png)
+*Figure 132: Personal Discovery Use Case Diagram*
 
 **Use Case Description**
 
@@ -2289,15 +2324,15 @@ Use Case M6-5.1: Get Suggestions For You
 
 **Activity Diagram**
 
-![Figure 130](diagrams/srs-sdd-v2/png/A-6.5-for-you.png)
-*Figure 130: Personal discovery Activity Diagram*
+![Figure 133](diagrams/srs-sdd-v2/png/A-6.5-for-you.png)
+*Figure 133: Personal discovery Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 131](diagrams/srs-sdd-v2/screens/S-2.8-discover.png)
-*Figure 131: Discover (local build)*
+![Figure 134](diagrams/srs-sdd-v2/screens/S-2.8-discover.png)
+*Figure 134: Discover (local build)*
 
 ### Module 7: Audit and Administration
 
@@ -2305,12 +2340,12 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **FR-ID: FR-7.1** · **Status: VERIFIED for immutability** (NFR-S5); **PARTIAL for retention** (FR-M8-02)
 
-The system shall write an `AuditEvent` for every security-relevant and workflow event, **in the same database transaction as the act**, so an act and its record succeed or fail together. Security events include sign-in, sign-out, failed sign-in, lock, unlock, role change, session revocation, password change and recovery. Workflow events include submission, routing, clearance, revision request, new Version, Decision, embargo, IP release, download and refused upload. Each event records the actor, type, time and target. The audit log is **read-only to every role**: no endpoint edits or deletes an event. Acts from before IR-144 have no workflow rows, because there is no backfill.
+The system shall write an `AuditEvent` for every security-relevant and workflow event, **inside the act's own database transaction**, so an act that is rolled back leaves no event. The audit write has its own savepoint: if it fails, only the audit row is rolled back, the failure is logged with the event type and record, and the act stands (`apps/audit/services.py`; `docs/evaluation/AUDIT_EXPORT.md`). So an act can, rarely, stand without its event; the team chose that over letting an audit failure block the workflow (IR-1359). Security events include sign-in, sign-out, failed sign-in, lock, unlock, role change, session revocation, password change and recovery. Workflow events include submission, routing, clearance, revision request, new Version, Decision, embargo, IP release, download and refused upload. Each event records the actor, type, time and target. The audit log is **read-only to every role**: no endpoint edits or deletes an event. Acts from before IR-144 have no workflow rows, because there is no backfill.
 
 **Use Case Diagram**
 
-![Figure 132](diagrams/srs-sdd-v2/png/U-7.1-audit.png)
-*Figure 132: Audit Log Use Case Diagram*
+![Figure 135](diagrams/srs-sdd-v2/png/U-7.1-audit.png)
+*Figure 135: Audit Log Use Case Diagram*
 
 **Use Case Description**
 
@@ -2327,29 +2362,29 @@ Use Case M7-1.1: Read the Audit Log
 
 **Activity Diagram**
 
-![Figure 133](diagrams/srs-sdd-v2/png/A-7.1-audit.png)
-*Figure 133: Write and read the audit log Activity Diagram*
+![Figure 136](diagrams/srs-sdd-v2/png/A-7.1-audit.png)
+*Figure 136: Write and read the audit log Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 134](diagrams/srs-sdd-v2/screens/S-7.1-audit-log.png)
-*Figure 134: Audit Log (System Admin) (local build)*
+![Figure 137](diagrams/srs-sdd-v2/screens/S-7.1-audit-log.png)
+*Figure 137: Audit Log (System Admin) (local build)*
 
 #### 3.2.7.2 System Admin and RDCO Consoles
 
 **FR-ID: FR-7.2** · **Status: PARTIAL** (FR-M8-02; IR-795) · Source: [ADR-051](adr/051-system-admin-account-deletion-and-consent.md)
 
-* **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; publishing data notices and moderating comments, both shared with RDCO.
-* **RDCO** (`/rdco/…`): users, role requests, active sessions, download and delete requests, requirements and templates (Setup), Calls & Conferences confirmations, and workflow analytics.
+* **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; moderating comments, shared with RDCO.
+* **RDCO** (`/rdco/…`): users, role requests, active sessions, download and delete requests, requirements and templates (Setup), Calls & Conferences confirmations, workflow analytics, and **publishing data notices**, which only RDCO may do ([ADR-063](adr/063-rdco-sets-requirements-and-templates.md), amending ADR-051).
 
 Django's own admin site (`/django-admin/`) is closed to outside networks and is not the System Admin's console.
 
 **Use Case Diagram**
 
-![Figure 135](diagrams/srs-sdd-v2/png/U-7.2-consoles.png)
-*Figure 135: System Admin and RDCO Consoles Use Case Diagram*
+![Figure 138](diagrams/srs-sdd-v2/png/U-7.2-consoles.png)
+*Figure 138: System Admin and RDCO Consoles Use Case Diagram*
 
 **Use Case Description**
 
@@ -2366,21 +2401,21 @@ Use Case M7-2.1: Run IRIS as System Admin
 
 **Activity Diagram**
 
-![Figure 136](diagrams/srs-sdd-v2/png/A-7.2-console.png)
-*Figure 136: The consoles Activity Diagram*
+![Figure 139](diagrams/srs-sdd-v2/png/A-7.2-console.png)
+*Figure 139: The consoles Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 137](diagrams/srs-sdd-v2/screens/S-7.2a-retention.png)
-*Figure 137: Retention (System Admin) (local build)*
+![Figure 140](diagrams/srs-sdd-v2/screens/S-7.2a-retention.png)
+*Figure 140: Retention (System Admin) (local build)*
 
-![Figure 138](diagrams/srs-sdd-v2/screens/S-7.2b-deletion-requests.png)
-*Figure 138: Account deletion requests (System Admin) (local build)*
+![Figure 141](diagrams/srs-sdd-v2/screens/S-7.2b-deletion-requests.png)
+*Figure 141: Account deletion requests (System Admin) (local build)*
 
-![Figure 139](diagrams/srs-sdd-v2/screens/S-1.6-users.png)
-*Figure 139: Users page (RDCO) (local build)*
+![Figure 142](diagrams/srs-sdd-v2/screens/S-1.6-users.png)
+*Figure 142: Users page (RDCO) (local build)*
 
 #### 3.2.7.3 Settings and Help
 
@@ -2388,10 +2423,12 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 Each person shall have a **Settings** page for their profile, password, AI answer, data export and account deletion. **Help lives inside Settings** (`/settings?tab=help`); opening it never leaves Settings, and `/help` redirects there, keeping its section.
 
+**Guided tours for students** (IR-1342, IR-1349; IMPLEMENTED, no ADR and no FR- id). A newly registered Student is walked through Discover, My Library, Ask IRIS, Calls & Conferences, Guidelines and Notifications the first time they open each, and through Publish the first time its dialog opens. Each tour runs once and is remembered on the account, on any browser. Accounts that existed when the tours shipped count as toured, and other roles get none. Every tour card has *Don't show tours again*, one account setting that Settings › Help switches back; while it is set no tour starts by itself, and Help's links still start one. The Review workspace's own tour is unchanged.
+
 **Use Case Diagram**
 
-![Figure 140](diagrams/srs-sdd-v2/png/U-7.3-settings.png)
-*Figure 140: Settings and Help Use Case Diagram*
+![Figure 143](diagrams/srs-sdd-v2/png/U-7.3-settings.png)
+*Figure 143: Settings and Help Use Case Diagram*
 
 **Use Case Description**
 
@@ -2402,21 +2439,21 @@ Use Case M7-3.1: Change My Settings
 | **Actors** | Signed-in person |
 | **Description** | A person manages their account and finds help. |
 | **Preconditions** | The person is signed in. |
-| **Main Flow** | 1. The person opens Settings. 2. The person edits the profile, changes the password, changes the AI answer, downloads their data or requests deletion. 3. The person opens Help inside Settings. |
-| **Alternative Flow** | **/help:** redirects to Settings' Help, keeping its section. |
+| **Main Flow** | 1. The person opens Settings. 2. The person edits the profile, changes the password, changes the AI answer, downloads their data or requests deletion. 3. The person opens Help inside Settings, and may take a guided tour again or switch tours back on. |
+| **Alternative Flow** | **/help:** redirects to Settings' Help, keeping its section. **A new Student opens a page for the first time:** its tour runs once; *Don't show tours again* stops every tour from starting by itself. |
 | **Postconditions** | The person's choices are saved. |
 
 **Activity Diagram**
 
-![Figure 141](diagrams/srs-sdd-v2/png/A-7.3-help.png)
-*Figure 141: Settings and Help Activity Diagram*
+![Figure 144](diagrams/srs-sdd-v2/png/A-7.3-help.png)
+*Figure 144: Settings and Help Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 142](diagrams/srs-sdd-v2/screens/S-7.3-settings-help.png)
-*Figure 142: Settings: Help (local build)*
+![Figure 145](diagrams/srs-sdd-v2/screens/S-7.3-settings-help.png)
+*Figure 145: Settings: Help, with the guided tours and "Don't show tours again" (local build)*
 
 ## 3.3 Non-functional Requirements
 
@@ -2490,8 +2527,8 @@ A ***first-time user shall*** complete a submission in under 10 minutes; five of
 **NFR-U3 - Responsive Layout**  
 ***Every screen shall*** work at 360 px wide and above with no horizontal scroll. *Validation:* The viewport matrix in the smoke tier (360, 768, 1280, 1745 px). *Status:* PARTIAL
 
-![Figure 143](diagrams/srs-sdd-v2/v1-kept/SRS-v1-image15-responsive-activity.png)
-*Figure 143: Responsive layout activity diagram (v1, kept; v1 FR-M1-03 is now NFR-U3)*
+![Figure 146](diagrams/srs-sdd-v2/v1-kept/SRS-v1-image15-responsive-activity.png)
+*Figure 146: Responsive layout activity diagram (v1, kept; v1 FR-M1-03 is now NFR-U3)*
 
 **NFR-A1 - Accessibility (new)**  
 ***Interactive controls shall*** meet WCAG 2.1 AA. axe-core runs in the frontend tests and fails on serious or critical issues; colour contrast stays a manual check. *Validation:* axe-core in Vitest and in a real browser (smoke tier). *Status:* PARTIAL
@@ -2511,8 +2548,10 @@ v1 said pydocstyle runs in CI. ***It does not.*** Docstrings are a review standa
 
 These are accepted or proposed, but not built or built only as a stub. They have no use-case tables and no SDD design.
 
-* **IP applications beside publishing, owned by KTTO** ([ADR-066](adr/066-ip-applications-beside-publishing.md), accepted, **not built**). A paper's IP applications (patent search report, patent draft, utility model and others) would run beside its publishing, as KTTO's work. No model exists yet.
-* **TBI as a specialist office for commercialization** ([ADR-068](adr/068-tbi-is-a-specialist-office.md), accepted, not built). The `Office` enum still holds only ITSO, IERC and KTTO.
+* **IP document statuses set by ITSO** (IR-1356, under [ADR-068](adr/068-tbi-is-a-specialist-office.md)'s amendment of 2026-11-28, accepted, **not built**). There are no separate IP applications: ITSO would move each IP document through For Application → Reviewed → Filed → Approved / Disapproved in the main paper flow, and RDCO would be warned before publishing a paper whose IP document is not yet Filed. [ADR-066](adr/066-ip-applications-beside-publishing.md), which planned IP applications owned by KTTO, was superseded on 2026-11-28.
+* **TBI sharing KTTO's commercialization step** ([ADR-068](adr/068-tbi-is-a-specialist-office.md), amendments of 2026-11-28 and 2026-12-01, accepted, **not built**). One step, shown as "KTTO / TBI", staffed by a KTTO role and a new TBI role from one shared pool, where either office's clearance is enough. The `Office` enum and `RoleName` still have no TBI.
+* **Useful and Not useful votes on published papers** ([ADR-075](adr/075-votes-on-published-papers.md), proposed 2026-11-28, **not built**). A signed-in reader who can read a published paper could mark it Useful or Not useful, once, anonymously; both counts would be shown, with no net score, and votes would never be a ranking or retrieval signal (ADR-026 and ADR-062 amendments, also proposed). Its owners, its Adviser and the System Admin could not vote.
+* **Retracting a sent review comment** (IR-1343, an [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §10 amendment of 2026-11-28, proposed, **not built**). The writer of a discussion comment or a reply could retract it, leaving a placeholder that names them; a thread could not be retracted. Today a sent comment can only be edited.
 * **Proposal similarity and opt-in collaboration** ([ADR-029](adr/029-proposal-similarity-and-collaboration.md); collaboration consent in ADR-051, not built). Novelty checks for proposals by default, and matching with others who opt in.
 * **More than one backend container behind nginx** ([ADR-071](adr/071-backend-replicas-behind-nginx.md), proposed). Load balancing is not built and is not claimed.
 * **Durable queued questions and enforced provider admission** ([ADR-040](adr/040-durable-queued-ask-iris-questions.md), [ADR-041](adr/041-shared-provider-admission.md), both proposed). The admission code ships off, and no limit value is approved.
@@ -2591,7 +2630,7 @@ The v1 SRS numbered its requirements differently in its table and its contents (
 | NGINX least-connections load balancing, 100 requests/s per IP | Not built. Backend replicas are only proposed (ADR-071). Caddy terminates TLS. |
 | Polling KPI dashboard every 30 s; WebSockets later | Replaced by server-sent hints (ADR-073). |
 | Refresh token stored in the browser ("no cookies") | Replaced by an HttpOnly cookie (ADR-072). |
-| Fixed route "RDCO intake → IERC + KTTO → RDCO final"; per-document "For Application / Reviewed / Filed" status | Superseded by adviser-first review, RDCO-directed routing and per-office clearance (ADR-021, ADR-032, ADR-047). |
+| Fixed route "RDCO intake → IERC + KTTO → RDCO final"; per-document "For Application / Reviewed / Filed" status | Superseded by adviser-first review, RDCO-directed routing and per-office clearance (ADR-021, ADR-032, ADR-047). The per-document IP status is planned again, set by ITSO (Section 3.4). |
 | "Faculty" role at sign-up | The role is "Adviser". |
 | "Django Admin" / `is_staff` as the administrator model | Replaced by the System Admin role (ADR-051); `is_staff` is not the permission model (ADR-009). |
 | Lockout after 3 tries for 10 minutes | Configurable django-axes values instead (NFR-S6). |
@@ -2604,7 +2643,7 @@ The v1 SRS numbered its requirements differently in its table and its contents (
 
 Contradictions found while writing this version are recorded here, not silently reconciled. Where an ADR and the code disagree, the ADR wins.
 
-1. **Production hosting has no ADR.** AWS EC2 is production, but [ADR-010](adr/010-deployment-topology.md) still describes an interim VPS followed by CIT-U hardware. An amendment is proposed with this document and awaits approval.
+1. **Production hosting has no accepted ADR.** AWS EC2 is production, but [ADR-010](adr/010-deployment-topology.md) still describes an interim VPS followed by CIT-U hardware. Its amendment, proposed with v2 on 2026-11-23, still awaits approval at `93bf89f4`.
 2. **django-axes is off by default** (`AXES_ENABLED=False`, IR-865, "must be on before launch"). NFR-S6 depends on it being switched on in production.
 3. **No backup is configured** (NFR-R4).
 4. **The AWS region** for the data-residency paragraph is not yet confirmed and is shown as [region].
@@ -2612,8 +2651,27 @@ Contradictions found while writing this version are recorded here, not silently 
    - `TRACEABILITY.md` row IR-667 says system settings are readable and writable by RDCO only. The code (`SystemSettingView`, `IsSystemAdmin`) and ADR-051 decision 3 give them to the System Admin.
    - `TRACEABILITY.md`'s header still names the v1 SRS as its baseline (already recorded in that file).
 6. **ADR-051 names the demo System Admin login as `admin@cit.edu`.** The demo logins moved to `@iris.test` with IR-1067.
-7. **Section D diagrams predated ADR-067 and ADR-074.** D-1, D-3, D-16 and D-17 named LlamaParse and D-16 had no ClamAV container. Corrected in this change (IR-1275).
+7. **Section D diagrams predated ADR-067 and ADR-074.** D-1, D-3, D-16 and D-17 named LlamaParse and D-16 had no ClamAV container. Corrected in v2 (IR-1275).
 8. **`backend/apps/storage` no longer exists.** The v2 handoff expected an empty leftover app; it has already been removed.
 9. **The Import page is RDCO's, the import API is any office's.** `RecordViewSet.import_excel` admits `IsStaff` (KTTO, RDCO, ITSO, IERC), but the frontend route shows Import records to RDCO only. FR-2.7 describes both.
 10. **Ask IRIS answers two readers with different access worse than the path it replaced.** IR-957 switched Ask IRIS to the AI runtime before IR-955's bar was met; IR-995's agent-only rerun scored 43.8% on F12 against Django's 62.5% ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09). FR-5.4 and FR-5.5 stay PARTIAL.
+11. **The *Finish review* dialog still describes *Request changes* as before Amendment 9.** Its line reads "The authors revise, send documents you name, or both" (`threadModel.ts`), but since [ADR-022](adr/022-explicit-document-requests.md) Amendment 9 *Request changes* always asks for a new version, and documents are asked for in the Documents tab. FR-3.1 and FR-3.5 follow the ADR.
+12. **The core journeys had two failures on this build, both from out-of-date test scripts.** One still accepted a document, which IR-1338 removed; the other did not close the Discover tour a new student now sees (IR-1342). IR-1369 corrected both after this commit, and with them every journey passed on the same product code (SDD v2 Section 3).
+13. **No ADR records that an act may stand without its audit event** (FR-7.1). The behaviour is the code's and `docs/evaluation/AUDIT_EXPORT.md`'s, and IR-1359 confirmed it as intended; an ADR amendment needs the team's acceptance.
 
+---
+
+# Appendix D: Conformance to IEEE Std 830-1998
+
+This document is **structured on** IEEE Std 830-1998, *IEEE Recommended Practice for Software Requirements Specifications*, because the CIT-U template is. It does not claim certification or full conformance. IEEE 830-1998 is superseded: ISO/IEC/IEEE 29148:2011 replaced it, and ISO/IEC/IEEE 29148:2018, *Systems and software engineering — Life cycle processes — Requirements engineering*, replaced that edition and is the current one.
+
+| IEEE 830-1998 section | Here |
+| --- | --- |
+| 1 Introduction (purpose, scope, definitions, references, overview) | Section 1. The overview is the Table of Contents. |
+| 2 Overall description (perspective, functions, user characteristics, constraints, assumptions) | Section 2 |
+| 3.1 External interfaces | Section 3.1 (hardware, software, communications). User interfaces are shown per feature as screens. |
+| 3.2 Functional requirements, organized by feature | Section 3.2, by module and feature, each with use cases, activity diagrams and screens |
+| 3.3–3.6 Performance, design constraints, software system attributes | Section 3.3, Non-functional Requirements |
+| Appendixes | Appendices A to D, and Section 3.4 for what is planned but not built |
+
+Each requirement carries a status copied from `docs/testing/TRACEABILITY.md`, which IEEE 830's "verifiable" and "traceable" qualities ask for. Where IEEE 830 says a requirement should be ranked for importance, this document records its MVP status instead.

@@ -5,7 +5,7 @@ Each entry: title, caption, system boundary, actors (left), external systems
 (from, to, "include"|"extend"), notes (case, text).
 """
 
-C = "at 2d8d4e4a (IR-1275)."
+C = "at 93bf89f4 (IR-1275)."
 
 
 def fig(fr, sec, name, src, **kw):
@@ -204,12 +204,12 @@ FIGURES = {
         notes=[("UC4", "sends every held upload with the Version"),
                ("UC5", "restart-all resets every office (comparison arm)")]),
     "U-3.5-document-requests": fig("3.5", "3.2.3.5", "explicit document requests",
-        "apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-9",
+        "apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-10",
         system="Document requests",
         left=[("Reviewer", "Reviewer"), ("Owner", "Record owner")],
         cases=[("UC1", "Draft a request (Documents tab)"), ("UC2", "Finish review: send the drafts"),
                ("UC3", "Upload what was asked; held, seen by the owners only"), ("UC4", "Submit added documents"),
-               ("UC5", "Accept or reject each upload"), ("UC6", "Pause the requesting party's clock")],
+               ("UC5", "Open a supplied document: New until opened"), ("UC6", "Pause the requesting party's clock")],
         links={"Reviewer": ["UC1", "UC2", "UC5"], "Owner": ["UC3", "UC4"]},
         deps=[("UC2", "UC6", "include")],
         notes=[("UC2", "only with Request changes or Comment only"),
@@ -235,10 +235,10 @@ FIGURES = {
     "U-3.8-ip-type": fig("3.8", "3.2.3.8", "IP type and IP release",
         "RecordViewSet.tags, records/ip_release.py, ADR-052 decisions 11-12",
         system="IP type",
-        left=[("Staff", "Office staff"), ("KTTO", "KTTO"), ("Reader", "Reader")],
+        left=[("Staff", "Office staff"), ("ITSO", "ITSO"), ("Reader", "Reader")],
         cases=[("UC1", "Tag the IP type (Patent, Copyright, Trade Secret, Utility Model)"),
                ("UC2", "Release an IP mark so the paper may reach AI"), ("UC3", "Filter Discover by IP type")],
-        links={"Staff": ["UC1"], "KTTO": ["UC1", "UC2"], "Reader": ["UC3"]}),
+        links={"Staff": ["UC1"], "ITSO": ["UC1", "UC2"], "Reader": ["UC3"]}),
     # ---------------------------------------------------------------- Module 4
     "U-4.1-notifications": fig("4.1", "3.2.4.1", "notifications",
         "apps/notifications (services.py, settling.py), ADR-069",
@@ -280,11 +280,11 @@ FIGURES = {
     "U-5.3-gate": fig("5.3", "3.2.5.3", "disclosure gate",
         "apps/ai/policy/disclosure.py, records/embargo.py, ADR-052 (2026-11-21), ADR-054",
         system="Disclosure gate",
-        left=[("Adviser", "Adviser or RDCO"), ("KTTO", "KTTO"), ("Person", "Contact person")],
+        left=[("Adviser", "Adviser or RDCO"), ("ITSO", "ITSO"), ("Person", "Contact person")],
         cases=[("UC1", "Release an embargo"), ("UC2", "Release an IP mark"),
                ("UC3", "Answer Yes or No to AI use"), ("UC4", "Check: published, released, consented"),
                ("UC5", "Send the paper to AI vendors")],
-        links={"Adviser": ["UC1"], "KTTO": ["UC2"], "Person": ["UC3"]},
+        links={"Adviser": ["UC1"], "ITSO": ["UC2"], "Person": ["UC3"]},
         deps=[("UC5", "UC4", "include")],
         notes=[("UC4", "publishing queues the read")]),
     "U-5.4-ask-iris": fig("5.4", "3.2.5.4", "Ask IRIS",

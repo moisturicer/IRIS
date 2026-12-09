@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-3.5  Sequence: a document request",
- "caption": "SDD v2 §3.3.5. From apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-9 at 2d8d4e4a (IR-1275).",
+ "caption": "SDD v2 §3.3.5. From apps/documents/requests.py, reviews/finish_review.py, records/views.py send_documents, ADR-022 Amendments 8-10 at 93bf89f4 (IR-1275).",
  "participants": [
   {
    "id": "rv",
@@ -75,12 +75,12 @@
   {
    "from": "rv",
    "to": "dj",
-   "label": "PATCH /document-request-items/<id>/ (accept / reject + reason)"
+   "label": "open the version in the reader: POST /documents/uploads/<id>/seen/"
   },
   {
    "from": "dj",
    "to": "db",
-   "label": "reject: item missing again; the request reopens"
+   "label": "UploadSeen for this reviewer (204); is_new false for them"
   }
  ],
  "legend": [

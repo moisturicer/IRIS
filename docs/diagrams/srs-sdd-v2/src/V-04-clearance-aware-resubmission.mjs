@@ -5,7 +5,7 @@ export default {
   kind: 'sequence',
   format: 'portrait',
   title: 'V-4  Clearance-aware resubmission (the thesis contribution)',
-  caption: 'From apps/reviews/finish_review.py, revisions.py and new_version.py submit_new_version at 2d8d4e4a (IR-1275). ADR-003, ADR-004, ADR-032 §5 and §7, ADR-022 Amendments 8 and 9. Example: RDCO routed ITSO, IERC and KTTO; IERC and KTTO have cleared; ITSO requests changes, asking for a new version. Under the restart-all comparison arm (ADR-004, WORKFLOW_TABLE) the reset step resets every office instead.',
+  caption: 'From apps/reviews/finish_review.py, revisions.py and new_version.py submit_new_version at 93bf89f4 (IR-1275). ADR-003, ADR-004, ADR-032 §5 and §7, ADR-022 Amendments 8 and 9. Example: RDCO routed ITSO, IERC and KTTO; IERC and KTTO have cleared; ITSO requests changes, asking for a new version. Under the restart-all comparison arm (ADR-004, WORKFLOW_TABLE) the reset step resets every office instead.',
   participants: [
     { id: 'itso', label: 'ITSO reviewer', tone: 'plain' },
     { id: 'owner', label: 'Owner', tone: 'plain' },

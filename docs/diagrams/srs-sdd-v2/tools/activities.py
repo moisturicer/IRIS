@@ -6,7 +6,7 @@ UML alternative instead: each action names who does it on its first line.
 
 ACTORS = {"Guest", "Person", "Author", "Owner", "Adviser", "RDCO", "KTTO", "Reviewer", "Office member",
           "Coordinator", "Reader", "Staff", "System Admin", "Contact person", "Browser"}
-C = "at 2d8d4e4a (IR-1275)."
+C = "at 93bf89f4 (IR-1275)."
 
 
 def fig(fid, sec, name, src, steps, aspect=0.7):
@@ -233,15 +233,16 @@ FIGURES = {
             ("Reviewer", "Review the new Version"),
         ], [(S, "Refuse, saying what is missing"), "end"]),
     ]),
-    "A-3.5-doc-request": fig("3.5", "3.2.3.5", "a document request", "apps/documents/requests.py, reviews/finish_review.py, ADR-022 Amendments 8-9", [
+    "A-3.5-doc-request": fig("3.5", "3.2.3.5", "a document request", "apps/documents/requests.py, reviews/finish_review.py, ADR-022 Amendments 8-10", [
         ("Reviewer", "Request documents on the Documents tab: a draft only they see"),
         ("Reviewer", "Finish review: Request changes or Comment only"),
         (S, "Send the drafts: open each request; awaiting_document; pause this party's clock; notify the owners"),
         ("Owner", "Upload each item asked for: held, seen by the owners only"),
         ("Owner", "Submit added documents"),
         (S, "Send the held uploads; answer the items; fulfil the request; notify the party once"),
-        ("Reviewer", "Accept or reject each upload, with a reason"),
-        ("?", "Any rejected?", [(S, "Reopen the request: the item is missing again"), ("Owner", "Upload again and send")],
+        (S, "Each item reads Supplied, and New to each reviewer"),
+        ("Reviewer", "Open each supplied version in the reader; New clears for them"),
+        ("?", "A file is wrong?", [("Reviewer", "Make a new request for it")],
          [(S, "Request stays fulfilled")]),
     ]),
     "A-3.6-thread": fig("3.6", "3.2.3.6", "a review thread", "apps/reviews/threads.py, ADR-032 §7", [
@@ -262,7 +263,7 @@ FIGURES = {
     "A-3.8-ip": fig("3.8", "3.2.3.8", "tag and release IP", "RecordViewSet.tags, records/ip_release.py", [
         ("Staff", "Tag the IP type on the paper"),
         (S, "Mark it IP; keep it from AI"),
-        ("KTTO", "Release the IP mark (audited)"),
+        ("ITSO", "Release the IP mark (audited)"),
         ("?", "Embargo released and consent given?", [(S, "Paper may reach AI once published")],
          [(S, "Still kept from AI")]),
     ]),
@@ -305,7 +306,7 @@ FIGURES = {
         (S, "An AI path asks to send a paper"),
         ("?", "Published and not deleted?", [
             ("?", "Embargo released?", [
-                ("?", "IP mark absent or released by KTTO?", [
+                ("?", "IP mark absent or released by ITSO?", [
                     ("?", "Contact person said Yes?", [(S, "Allow")], [(S, "Refuse: no_consent (may be shown)"), "end"]),
                 ], [(S, "Refuse: unreleased_ip"), "end"]),
             ], [(S, "Refuse: embargoed"), "end"]),
