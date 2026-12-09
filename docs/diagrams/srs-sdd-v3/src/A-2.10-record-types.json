@@ -74,10 +74,40 @@
    "id": "q8",
    "shape": "diamond",
    "wrap": 150,
+   "label": "Later: rename it?"
+  },
+  {
+   "id": "q9",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "A default type, or a name already used?"
+  },
+  {
+   "id": "a10",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Refuse, with the reason",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "a11",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Rename it everywhere; audit RECORD_TYPE_RENAMED",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "q12",
+   "shape": "diamond",
+   "wrap": 150,
    "label": "Later: retire it?"
   },
   {
-   "id": "a9",
+   "id": "a13",
    "shape": "box",
    "tag": "IRIS",
    "label": "Stop offering it; papers under it keep it; audit",
@@ -86,13 +116,13 @@
    "wrap": 150
   },
   {
-   "id": "q10",
+   "id": "q14",
    "shape": "diamond",
    "wrap": 150,
    "label": "Restore?"
   },
   {
-   "id": "a11",
+   "id": "a15",
    "shape": "box",
    "tag": "IRIS",
    "label": "Offer it again; audit",
@@ -142,29 +172,57 @@
   },
   {
    "from": "q8",
-   "to": "a9",
+   "to": "q9",
    "label": "yes"
   },
   {
-   "from": "a9",
-   "to": "q10"
+   "from": "q9",
+   "to": "a10",
+   "label": "yes"
   },
   {
-   "from": "q10",
+   "from": "q9",
    "to": "a11",
-   "label": "yes"
+   "label": "no"
+  },
+  {
+   "from": "a10",
+   "to": "q12"
   },
   {
    "from": "a11",
+   "to": "q12"
+  },
+  {
+   "from": "q8",
+   "to": "q12",
+   "label": "no"
+  },
+  {
+   "from": "q12",
+   "to": "a13",
+   "label": "yes"
+  },
+  {
+   "from": "a13",
+   "to": "q14"
+  },
+  {
+   "from": "q14",
+   "to": "a15",
+   "label": "yes"
+  },
+  {
+   "from": "a15",
    "to": "stop"
   },
   {
-   "from": "q10",
+   "from": "q14",
    "to": "stop",
    "label": "no"
   },
   {
-   "from": "q8",
+   "from": "q12",
    "to": "stop",
    "label": "no"
   }

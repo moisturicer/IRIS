@@ -204,6 +204,10 @@ FIGURES = {
             ("RDCO", "Set its description, requirements and Templates"),
             (S, "Offer it in Publish; review it as Thesis / Research"),
         ]),
+        ("?", "Later: rename it?", [
+            ("?", "A default type, or a name already used?", [(S, "Refuse, with the reason")],
+             [(S, "Rename it everywhere; audit RECORD_TYPE_RENAMED")]),
+        ], []),
         ("?", "Later: retire it?", [
             (S, "Stop offering it; papers under it keep it; audit"),
             ("?", "Restore?", [(S, "Offer it again; audit")], []),
