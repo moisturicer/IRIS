@@ -9,4 +9,4 @@ cd docs/diagrams/section-d/tools && npm ci
 cd ../../spmp-v2 && DIAGRAM_SRC=src DIAGRAM_OUT=png node ../spmp/render.mjs
 ```
 
-Version 2.1 (10 December 2026) changes only Figure 5.2-2: the second-semester bar runs to 9 December, and two rows add the work after the validation (7–9 December) and commit `78c45730`. The other four figures are unchanged.
+Version 2.1 (10 December 2026) changes only Figure 5.2-2: the second-semester bar runs to 9 December, two rows add the work after the validation (7–9 December) and commit `78c45730`, and the SRS v2 row says it was re-fixed on 10 December. The other four figures are unchanged.

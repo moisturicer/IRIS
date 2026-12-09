@@ -13,7 +13,7 @@ export default {
     { name: 'ADR-001 to ADR-011; SDLC; CI', at: '2026-09-01', label: '1 Sep' },
     { name: 'Deployment epic and demonstration server', from: '2026-11-01', to: '2026-11-11', label: '1 – 11 Nov' },
     { name: 'Validation form', from: '2026-11-23', to: '2026-12-04', tone: 'ai', label: '23 Nov – 4 Dec' },
-    { name: 'SRS v2, SDD v2 merged', at: '2026-11-28', label: '28 Nov' },
+    { name: 'SRS v2, SDD v2 merged; re-fixed 10 Dec', at: '2026-11-28', label: '28 Nov' },
     { name: 'Presentation of the current version', at: '2026-12-01', label: '1 Dec' },
     { name: 'SPMP 1.0 merged; cut-off of version 2.0', at: '2026-12-05', label: '5 Dec' },
     { name: 'Work after the validation (26 pull requests)', from: '2026-12-07', to: '2026-12-09', label: '7 – 9 Dec' },
