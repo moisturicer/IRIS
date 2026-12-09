@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-3.1  Use cases: adviser-first review (FR-3.1)",
- "caption": "SRS v2 §3.2.3.1. From apps/reviews/decisions.py, routing.py (accept_and_route), ADR-032 §2-§3, ADR-047 §1 at 2d8d4e4a (IR-1275).",
+ "caption": "SRS v2 §3.2.3.1. From apps/reviews/decisions.py, routing.py (accept_and_route), ADR-032 §2-§3, ADR-047 §1 at 93bf89f4 (IR-1275).",
  "system": "Adviser review",
  "left": [
   {

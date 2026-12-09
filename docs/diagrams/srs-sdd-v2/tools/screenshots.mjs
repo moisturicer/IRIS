@@ -58,7 +58,9 @@ const SHOTS = [
   ['S-6.1-my-library', 'student', '/records/mine'],
   ['S-6.1b-my-library-empty', 'adviser', '/records/mine'],
   ['S-2.4-paper-view', 'student', '/records/1'],
-  ['S-2.5a-download-request', 'student', '/records/2'],
+  // Paper 2 is given a placeholder manuscript first (seed papers carry no file), so its Paper tab
+  // exists and its reader offers "Request download" to a reader who does not own it (ADR-048).
+  ['S-2.5a-download-request', 'student', '/records/2?section=paper'],
   // After S-2.4 and S-2.5a have opened two papers, so history has rows (ADR-044, IR-1331).
   ['S-6.1c-reading-history', 'student', '/records/mine', async (p) => {
     await p.getByRole('button', { name: /Manage (reading )?history/ }).filter({ visible: true }).first().click();
@@ -78,8 +80,9 @@ const SHOTS = [
   ['S-3.1a-my-reviews', 'adviser', '/review'],
   ['S-3.1b-adviser-review', 'adviser', '/records/15?section=review'],
   ['S-3.1c-request-changes', 'adviser', '/records/15?section=review', async (p) => {
-    // Opening the review first is what a reviewer does; it changes only this throwaway database.
-    const open = p.getByRole('button', { name: 'Open review' }).filter({ visible: true });
+    // Starting the review first is what a reviewer does (IR-1336: Start review on the cover);
+    // it changes only this throwaway database.
+    const open = p.getByRole('button', { name: 'Start review' }).filter({ visible: true });
     if (await open.count()) { await open.first().click(); await p.waitForTimeout(2000); }
     await p.getByRole('button', { name: /^Finish review/ }).filter({ visible: true }).first().click();
     await p.waitForTimeout(1000);
@@ -98,6 +101,22 @@ const SHOTS = [
       await p.waitForTimeout(4000);
     }
   }],
+  // The owner sends the held upload (not a figure: ids starting with '_' take no picture).
+  ['_send-held-upload', 'student', '/records/16?section=review', async (p) => {
+    await p.getByRole('tab', { name: 'Documents' }).filter({ visible: true }).first().click();
+    await p.waitForTimeout(1500);
+    await p.getByRole('button', { name: /Submit added documents/ }).filter({ visible: true }).first().click();
+    await p.waitForTimeout(1500);
+    const confirm = p.getByRole('dialog').getByRole('button', { name: /Submit|Send/ });
+    if (await confirm.count()) { await confirm.first().click(); await p.waitForTimeout(2500); }
+  }],
+  // The Adviser who asked sees it Supplied, and New until they open it (ADR-022 Amendment 10, IR-1338).
+  ['S-3.5c-supplied-new', 'adviser', '/records/16?section=review', async (p) => {
+    const start = p.getByRole('button', { name: 'Start review' }).filter({ visible: true });
+    if (await start.count()) { await start.first().click(); await p.waitForTimeout(2000); }
+    await p.getByRole('tab', { name: 'Documents' }).filter({ visible: true }).first().click();
+    await p.waitForTimeout(1500);
+  }],
   // A reviewer drafts a document request in the Documents tab (ADR-022 Amendment 9).
   ['S-3.5b-request-documents', 'adviser', '/records/15?section=review', async (p) => {
     await p.getByRole('tab', { name: 'Documents' }).filter({ visible: true }).first().click();
@@ -107,6 +126,15 @@ const SHOTS = [
   }],
   ['S-3.2a-rdco-decide', 'rdco', '/records/17?section=review'],
   ['S-3.2b-rdco-offices-reviewing', 'rdco', '/records/19?section=review'],
+  // RDCO's one Finish review, its decisions in one dialog (IR-1341). Opened, never sent.
+  ['S-3.2c-rdco-finish-review', 'rdco', '/records/17?section=review', async (p) => {
+    const start = p.getByRole('button', { name: 'Start review' }).filter({ visible: true });
+    if (await start.count()) { await start.first().click(); await p.waitForTimeout(2000); }
+    await p.getByRole('button', { name: /^Finish review/ }).filter({ visible: true }).first().click();
+    await p.waitForTimeout(1500);
+  }],
+  // ITSO releases an IP-marked paper's mark for the AI (IR-1355; KTTO's until then).
+  ['S-3.8-itso-ip-release', 'itso', '/records/1'],
   ['S-3.4b-preserved-clearances', 'rdco', '/records/14?section=review', async (p) => {
     await p.getByRole('tab', { name: 'Details' }).filter({ visible: true }).first().click();
     await p.waitForTimeout(1500);
@@ -162,7 +190,7 @@ async function main() {
       await page.goto(`${BASE}${url}`, { waitUntil: 'load', timeout: 30000 });
       await page.waitForTimeout(3500);
       if (act) await act(page);
-      await page.screenshot({ path: path.join(OUT, `${id}.png`) });
+      if (!id.startsWith('_')) await page.screenshot({ path: path.join(OUT, `${id}.png`) });
       console.log(`ok   ${id}  ${url}`);
     } catch (e) {
       console.log(`FAIL ${id}  ${url}  ${String(e.message).split('\n')[0]}`);
