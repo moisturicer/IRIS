@@ -20,10 +20,11 @@ COLLEGE OF COMPUTER STUDIES
 | November 2026 | **v2: rewritten to the built MVP; see SRS v2 Appendix A: v1 → v2 mapping.** Re-shaped into the seven SRS v2 modules. Architecture, technology stack, data model and every sequence are redrawn from the code. Designs for removed features (Auth PIN, file storage, KPI dashboard, `RAGConfiguration`) are dropped. | Pending review (IR-1275) |
 | November 24, 2026 | Re-pinned from `a46d7fc4` to `c01f0ef1`, after IR-1322. Review workflow components, sequences and schema updated for *Request changes* and held uploads (ADR-022 Amendment 8); `ai-migrate` added to the services; screens retaken from a local build. | Pending review (IR-1275) |
 | November 25, 2026 | Re-pinned from `c01f0ef1` to `2d8d4e4a`, after IR-1325. Document requests are drafts that *Finish review* sends (`send_drafts`, `documents.0030`); `RequestChangesFields` removed; notes and highlights on published papers only (IR-1326, `library.0009`); reading history as a pop-up (IR-1331). Each feature gains a seventh part, Tests. | Pending review (IR-1275) |
+| December 10, 2026 | **Re-fixed from `2d8d4e4a` to `93bf89f4`** (1 December 2026), the last commit before any work that came from the MVP validation; see SRS v2's change history. The version number stays 2.0. IP release moves to ITSO (`records.0045`); document requests lose accept and reject and gain `UploadSeen` (`documents.0031`); the review workspace's *Start review* cover, *Finish review* footer, *Add a colleague* link and `useViewLocation`; `useFocusRefresh` and the queue hints; student tours (`accounts.0025`, `0026`); the frontend shell's page frame, sidebar groups and close X. §3 gives the test runs at the new commit (IR-1359), and Annex A maps IEEE 1016. Diagrams redrawn at the new commit and screens retaken from a local build. | Pending review (IR-1275) |
 
 **Preface**
 
-This Software Design Description (SDD) describes how IRIS is built: its services, data model, components and the main interactions between them. It is derived from the Architecture Decision Records in `docs/adr/` and from the code at commit `2d8d4e4a` on `main`. **Where they differ from this document, they win.** It is a thesis deliverable, not an engineering authority. Requirements are those of SRS v2 (`docs/SRS-v2.md`), and its requirement IDs (FR-1.1 … FR-7.3) are used here.
+This Software Design Description (SDD) describes how IRIS is built: its services, data model, components and the main interactions between them. It is derived from the Architecture Decision Records in `docs/adr/` and from the code at commit `93bf89f4` on `main`. **Where they differ from this document, they win.** It is a thesis deliverable, not an engineering authority. Requirements are those of SRS v2 (`docs/SRS-v2.md`), and its requirement IDs (FR-1.1 … FR-7.3) are used here.
 
 **Table of Contents**
 
@@ -86,6 +87,7 @@ This Software Design Description (SDD) describes how IRIS is built: its services
       - 3.7.1 Audit Log (FR-7.1)
       - 3.7.2 System Admin and RDCO Consoles (FR-7.2)
       - 3.7.3 Settings and Help (FR-7.3)
+- Annex A: Conformance to IEEE Std 1016-2009
 
 ---
 
@@ -128,9 +130,10 @@ Work planned beyond the MVP (SRS v2 §3.4) has no design here.
 
 ## 1.4 References
 
-* Institute of Electrical and Electronics Engineers. (2009). *IEEE Std 1016-2009: IEEE standard for information technology — Systems design — Software design descriptions*.
+* Institute of Electrical and Electronics Engineers. (2009). *IEEE Std 1016-2009: IEEE standard for information technology — Systems design — Software design descriptions*. Inactive-reserved since 2020 (Annex A).
+* ISO/IEC/IEEE. (2022). *ISO/IEC/IEEE 42010:2022: Software, systems and enterprise — Architecture description*.
 * Abac, A. S. B., Adolfo, L. J. R., Revalde, J. T. I., & Zozobrado, H. J. J. (2026). *Software requirements specification for I.R.I.S. – Intelligent Research & IP System* (Version 2.0). College of Computer Studies, Cebu Institute of Technology – University. (`docs/SRS-v2.md`)
-* IRIS Architecture Decision Records, `docs/adr/`, at commit `2d8d4e4a`.
+* IRIS Architecture Decision Records, `docs/adr/`, at commit `93bf89f4`.
 * Django Software Foundation. *Django 5.2 documentation*. https://docs.djangoproject.com/en/5.2/
 * Encode. *Django REST Framework documentation*. https://www.django-rest-framework.org/
 * The PostgreSQL Global Development Group. *PostgreSQL 16 documentation*. https://www.postgresql.org/docs/16/
@@ -178,7 +181,15 @@ Work planned beyond the MVP (SRS v2 §3.4) has no design here.
 
 **Fail closed for paid AI.** Every outbound AI call passes the disclosure gate. When `AI_PROVIDER_ADMISSION=enforce`, each call also reserves its worst-case cost against campaign limits through a separate `admission` database alias, and an unset limit refuses all paid work (ADR-041, proposed, off by default).
 
-**Frontend shell (NFR-U3).** The app shell keeps the sidebar state in `useUIStore` (`frontend/src/store/ui.store.ts`): full sidebar on desktop, icon rail on tablets, a drawer on phones.
+**Frontend shell (NFR-U3).** The app shell keeps the sidebar state in `useUIStore` (`frontend/src/store/ui.store.ts`): full sidebar on desktop, icon rail on tablets, a drawer on phones. Since v2:
+
+- **Sidebar groups** (IR-1337): My Reviews, and an Adviser's My Templates, sit in a group named for the user's role (Adviser, ITSO, IERC or KTTO; for RDCO the group comes first); a Student's sidebar is unchanged. The sidebar and the sign-in screens' footer say what IRIS stands for, "Intelligent Research and IP System" (IR-1360).
+- **One page frame** (IR-1353): every page and role has the same margin and width, a 16 / 28 px gutter outside a centred 1440 px cap, defined once in `PageContainer`. Only Ask IRIS, the PDF reader and the review workspace fill the window. A page keeps its width whether or not it scrolls (`scrollbar-gutter: stable`, IR-1335).
+- **Sign in and register** (IR-1352): tighter spacing between fields, and no *Help* link, so `EntryFrame` has none.
+- **Pop-ups close with one X** (IR-1364, IR-1365): `Modal` and `DialogCloseX` share one inline drawing, `CloseIcon`, so the X shows even when the icon font's CDN fails; Data privacy and Terms have one close button, and the entry error pop-up opens with no outline on its X.
+- **The account menu** keeps a long email on one line with "…", whole on hover, to screen readers and on Profile (IR-1307, PARTIAL).
+
+IR-1360, IR-1364 and IR-1365 have no matrix row; the others are IMPLEMENTED unless marked.
 
 ![Figure 2](diagrams/srs-sdd-v2/v1-kept/SDD-v1-image21-mobile-sidebar-sequence.png)
 *Figure 2: Mobile sidebar sequence (v1, kept)*
@@ -233,11 +244,15 @@ Removed from v1's table: LUKS, Qdrant Cloud, LangChain, Cohere Rerank, OpenDataL
 
 # 3. Detailed Design
 
-Each feature follows v1's six parts: user interface design, frontend components, backend components, class diagram, sequence diagram(s) and schema. v2 adds a seventh, **Tests**, which traces the feature to the tests that check it: the files its rows in `docs/testing/TRACEABILITY.md` name, each confirmed to exist at `2d8d4e4a`, and the Playwright tests that drive it. How they run, and the latest results at the time of writing:
+Each feature follows v1's six parts: user interface design, frontend components, backend components, class diagram, sequence diagram(s) and schema. v2 adds a seventh, **Tests**, which traces the feature to the tests that check it: the files its rows in `docs/testing/TRACEABILITY.md` name, each confirmed to exist at `93bf89f4`, and the Playwright tests that drive it. How they run, and the latest results at the time of writing:
 
-- **Backend (pytest) and frontend (Vitest, with axe-core accessibility checks)** run in CI on every pull request and on `main`. On `main` at `2d8d4e4a` every job passed, including the four backend shards ([run 45531494691](https://github.com/moisturicer/IRIS/actions/runs/45531494691)).
-- **Smoke tests** (`e2e/smoke/`, Playwright, IR-904) run on every pull request. They passed on #1018, the last pull request merged into `2d8d4e4a`.
-- **Core journeys** (`e2e/specs/`, Playwright, IR-631) drive a production-settings stack end to end and are run by hand and on a schedule ([plan](testing/CORE_JOURNEYS.md)). They passed on 2026-11-16 (`b9f0777f`) and failed on 2026-11-23 (`82705eef`). No run has finished on `2d8d4e4a` itself: the one started on main on 2026-11-25 was cancelled, and the four after it tested the branch `test/IR-1334-core-journeys`, not main. The only run with a written record, 2026-11-07, had 23 tests passed, 5 failed and 24 not run.
+- **Backend (pytest) and frontend (Vitest, with axe-core accessibility checks)** run in CI on every pull request and on `main`. On `main` at `93bf89f4` every job passed, including the four backend shards ([run 46623136367](https://github.com/moisturicer/IRIS/actions/runs/46623136367)).
+- **Smoke tests** (`e2e/smoke/`, Playwright, IR-904) run on every pull request. On #1051, the last pull request merged into `93bf89f4`, 599 passed ([run 46617445552](https://github.com/moisturicer/IRIS/actions/runs/46617445552)), on a tree identical to `93bf89f4`.
+- **Core journeys** (`e2e/specs/`, Playwright, IR-631) drive a production-settings stack end to end and are run by hand and on a schedule ([plan](testing/CORE_JOURNEYS.md)). The run on `93bf89f4` itself, on 2026-12-05 ([run 47531501695](https://github.com/moisturicer/IRIS/actions/runs/47531501695)), had 49 passed, 2 failed and 11 skipped (2 opt-in by design, 9 not run because a journey file stops at its first failure). Both failures were **out-of-date test scripts**, not product faults:
+  - `01-thesis-project.spec.ts:60`, "the Adviser requests a document and the owner fulfils it", called the endpoint that accepted a supplied document, which IR-1338 removed (404);
+  - `07-discover.spec.ts:173`, "a card opens its paper, and Back returns to the same search", timed out because the student it registers is shown the Discover tour (IR-1342), which the script did not close.
+
+  IR-1369 corrected both scripts (pull request #1055, merged 2026-12-06). Its run ([run 47538070753](https://github.com/moisturicer/IRIS/actions/runs/47538070753), on `25ff944d`, whose files outside `docs/` differ from `93bf89f4` only in those two scripts) had **60 passed, 2 skipped (opt-in by design) and none failed**. So the review workflow's end-to-end journey, parallel offices and clearance-aware resubmission included, passes on this build's product code.
 
 A test listed here shows where a requirement is checked. It is not a claim that the requirement is VERIFIED: that is the status the matrix records. Paths are relative to the repository root. Screens are from a production build of this repository on a local machine with `seed_demo` data (local build, not the live site).
 
@@ -289,7 +304,7 @@ A person needs an account tied to an institutional email, with the data notice a
 
 7. Tests
 
-Requirement status **PARTIAL**, from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M6-06](testing/traceability/FR-M6-06.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL**, from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M6-06](testing/traceability/FR-M6-06.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -347,7 +362,7 @@ See Figure 6 (Database Schema for accounts, notice and recovery).
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M6-01; IR-1222), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M6-01](testing/traceability/FR-M6-01.md), [IR-1222](testing/traceability/IR-1222.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M6-01; IR-1222), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M6-01](testing/traceability/FR-M6-01.md), [IR-1222](testing/traceability/IR-1222.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -408,7 +423,7 @@ Password guessing must be slow and visible, without hard-coding limits (NFR-S6).
 
 7. Tests
 
-Requirement status **PARTIAL** (NFR-S6), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([NFR-S6](testing/traceability/NFR-S6.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (NFR-S6), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([NFR-S6](testing/traceability/NFR-S6.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -457,7 +472,7 @@ See Figure 6 (Database Schema for accounts, notice and recovery).
 
 7. Tests
 
-Requirement status **VERIFIED** (IR-641), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-641](testing/traceability/IR-641.md), [IR-642](testing/traceability/IR-642.md), [IR-643](testing/traceability/IR-643.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-641), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-641](testing/traceability/IR-641.md), [IR-642](testing/traceability/IR-642.md), [IR-643](testing/traceability/IR-643.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -519,7 +534,7 @@ Who may give which role is a rule, not a screen: RDCO gives Student and Adviser,
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M6-03 role-based access; IR-478), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M6-03](testing/traceability/FR-M6-03.md), [IR-478](testing/traceability/IR-478.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M6-03 role-based access; IR-478), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M6-03](testing/traceability/FR-M6-03.md), [IR-478](testing/traceability/IR-478.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -569,7 +584,7 @@ See Figure 22 (Database Schema for roles, requests, deletion and settings).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M6-05), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M6-05](testing/traceability/FR-M6-05.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M6-05), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M6-05](testing/traceability/FR-M6-05.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -617,7 +632,7 @@ See Figure 22 (Database Schema for roles, requests, deletion and settings).
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-794, IR-795), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-794](testing/traceability/IR-794.md), [IR-795](testing/traceability/IR-795.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (IR-794, IR-795), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-794](testing/traceability/IR-794.md), [IR-795](testing/traceability/IR-795.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -676,7 +691,7 @@ A record must enter review with a named Adviser who is not an owner, starting em
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M2-01), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M2-01](testing/traceability/FR-M2-01.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M2-01), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M2-01](testing/traceability/FR-M2-01.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -736,7 +751,7 @@ RDCO, not a deployment, decides what each record type asks for (ADR-063).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-971), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-971](testing/traceability/IR-971.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-971), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-971](testing/traceability/IR-971.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -787,7 +802,7 @@ See Figure 38 (Database Schema for requirements and uploads).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-665, IR-666), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-665](testing/traceability/IR-665.md), [IR-666](testing/traceability/IR-666.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-665, IR-666), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-665](testing/traceability/IR-665.md), [IR-666](testing/traceability/IR-666.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -839,7 +854,7 @@ See Figure 32 (Database Schema for records and Versions).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-871), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-871](testing/traceability/IR-871.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-871), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-871](testing/traceability/IR-871.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -861,7 +876,7 @@ Reading stays open, saving a copy needs RDCO's approval, and every copy names wh
 1. User Interface Design
 
 ![Figure 44](diagrams/srs-sdd-v2/screens/S-2.5a-download-request.png)
-*Figure 44: Paper View: saving a copy needs a request (local build)*
+*Figure 44: Paper View, Paper tab: "Request download" for a reader who does not own the paper; the manuscript is a placeholder file (local build)*
 
 ![Figure 45](diagrams/srs-sdd-v2/screens/S-2.5b-download-requests.png)
 *Figure 45: Download requests (RDCO) (local build)*
@@ -902,7 +917,7 @@ Reading stays open, saving a copy needs RDCO's approval, and every copy names wh
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M2-02/03; IR-676 PARTIAL), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M2-02](testing/traceability/FR-M2-02-03.md), [IR-676](testing/traceability/IR-676.md), [IR-674](testing/traceability/IR-674.md), [IR-675](testing/traceability/IR-675.md), [IR-677](testing/traceability/IR-677.md), [IR-688](testing/traceability/IR-688.md), [IR-743](testing/traceability/IR-743.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M2-02/03; IR-676 PARTIAL), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M2-02](testing/traceability/FR-M2-02-03.md), [IR-676](testing/traceability/IR-676.md), [IR-674](testing/traceability/IR-674.md), [IR-675](testing/traceability/IR-675.md), [IR-677](testing/traceability/IR-677.md), [IR-688](testing/traceability/IR-688.md), [IR-743](testing/traceability/IR-743.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -958,7 +973,7 @@ See Figure 48 (Database Schema for download and delete requests).
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M2-02/03), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M2-02](testing/traceability/FR-M2-02-03.md), [IR-1076](testing/traceability/IR-1076.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M2-02/03), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M2-02](testing/traceability/FR-M2-02-03.md), [IR-1076](testing/traceability/IR-1076.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1012,7 +1027,7 @@ See Figure 32 (Database Schema for records and Versions).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M2-04; IR-639 VERIFIED), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M2-04](testing/traceability/FR-M2-04.md), [IR-639](testing/traceability/IR-639.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M2-04; IR-639 VERIFIED), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M2-04](testing/traceability/FR-M2-04.md), [IR-639](testing/traceability/IR-639.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1068,7 +1083,7 @@ See Figure 32 (Database Schema for records and Versions).
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-902; IR-697, IR-1082 and IR-1187 IMPLEMENTED), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-902](testing/traceability/IR-902.md), [IR-697](testing/traceability/IR-697.md), [IR-1082](testing/traceability/IR-1082.md), [IR-1187](testing/traceability/IR-1187.md), [IR-1188](testing/traceability/IR-1188.md), [IR-947](testing/traceability/IR-947.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (IR-902; IR-697, IR-1082 and IR-1187 IMPLEMENTED), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-902](testing/traceability/IR-902.md), [IR-697](testing/traceability/IR-697.md), [IR-1082](testing/traceability/IR-1082.md), [IR-1187](testing/traceability/IR-1187.md), [IR-1188](testing/traceability/IR-1188.md), [IR-947](testing/traceability/IR-947.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1104,14 +1119,16 @@ Every record enters with its Adviser, who alone decides a Proposal and sends a T
 *Figure 63: Review workspace (Adviser) (local build)*
 
 ![Figure 64](diagrams/srs-sdd-v2/screens/S-3.1c-request-changes.png)
-*Figure 64: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser) (local build)*
+*Figure 64: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (SRS v2 Appendix C) (local build)*
 
 2. ##### Frontend Components
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **MyReviewsPage** frontend/src/features/review/MyReviewsPage.tsx | To review, In review, Done; sort; Overdue only. | React page component |
-| **ReviewWorkspaceLayout, ReviewActionBar, DecisionDialog, RouteDialog** frontend/src/features/records/paper-view/ | The review workspace and its acts. | React component |
+| **ReviewWorkspaceLayout, ReviewActionBar, DecisionDialog, RouteDialog** frontend/src/features/records/paper-view/ | The review workspace and its acts. An unstarted review is covered by a grey layer with *Start review*, which records `opened_at` and keeps the cover if it fails (IR-1336); the reader's *Comment* waits for the start (IR-1341, `DocumentInReader`, `readerAnnotations`). | React component |
+| **ReviewFooterActions, YourPartFooter, AddColleagueLink, ReviewDetails** frontend/src/features/records/paper-view/ | Every reviewer's footer has one *Finish review…*; RDCO picks its Decision in the dialog, and a held embargo is stated under the button (IR-1340). *+ Add a colleague* sits under the viewer's own office in Details → Reviewers. | React component |
+| **useViewLocation** frontend/src/features/records/paper-view/useViewLocation.ts | A published paper shows its Review tab only when the address asks for the review (`?review=open` and the older forms); otherwise its author and reviewers see a reader's Overview and Paper (IR-1339). | React hook |
 | **FinishReviewDialog** frontend/src/features/records/paper-view/threads/FinishReviewDialog.tsx | *Finish review*: summary and verdict; shows verdicts other than *Request changes* and *Comment only* as unavailable while document requests wait. | React dialog component |
 
 3. ##### Backend Components
@@ -1142,7 +1159,7 @@ Every record enters with its Adviser, who alone decides a Proposal and sends a T
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-271, IR-270), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-271](testing/traceability/IR-271.md), [IR-270](testing/traceability/IR-270.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-271, IR-270), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-271](testing/traceability/IR-271.md), [IR-270](testing/traceability/IR-270.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature. The review workspace's own rows, IR-1336, IR-1339, IR-1340 and IR-1341 (all IMPLEMENTED, no FR- id), are listed here too.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1155,6 +1172,12 @@ Requirement status **IMPLEMENTED** (IR-271, IR-270), from `TRACEABILITY.md` at `
 | `frontend/src/features/records/capabilities.test.ts` | Frontend (Vitest) | [IR-271](testing/traceability/IR-271.md) |
 | `frontend/src/features/records/paper-view/DecisionDialog.test.tsx` | Frontend (Vitest) | [IR-271](testing/traceability/IR-271.md) |
 | `frontend/src/features/records/paper-view/ReviewActionBar.test.tsx` | Frontend (Vitest) | [IR-271](testing/traceability/IR-271.md) |
+| `frontend/src/features/records/paper-view/threads/ThreadsWorkspace.test.tsx` | Frontend (Vitest) | [IR-1336](testing/traceability/IR-1336.md), [IR-1341](testing/traceability/IR-1341.md) |
+| `frontend/src/features/records/paper-view/PaperPdfReader.test.tsx` | Frontend (Vitest) | [IR-1341](testing/traceability/IR-1341.md) |
+| `frontend/src/features/records/paper-view/ReviewFooterActions.test.tsx` | Frontend (Vitest) | [IR-1340](testing/traceability/IR-1340.md) |
+| `frontend/src/features/records/paper-view/PaperViewPage.test.tsx` | Frontend (Vitest) | [IR-1336](testing/traceability/IR-1336.md), [IR-1339](testing/traceability/IR-1339.md), [IR-1340](testing/traceability/IR-1340.md) |
+| `frontend/src/features/review/MyReviewsPage.test.tsx` | Frontend (Vitest) | [IR-1339](testing/traceability/IR-1339.md) |
+| `e2e/smoke/forced-cells.spec.ts` | Smoke (Playwright) | [IR-1339](testing/traceability/IR-1339.md) |
 | `e2e/specs/01-thesis-project.spec.ts`: "the Adviser sends to RDCO, and RDCO routes to three offices in parallel pools" | End-to-end journey (Playwright) | [IR-631 core journeys](testing/CORE_JOURNEYS.md) |
 | `e2e/specs/03-proposal-continuation.spec.ts`: "the Adviser accepts the Proposal, and it rests as Accepted" | End-to-end journey (Playwright) | [IR-631 core journeys](testing/CORE_JOURNEYS.md) |
 
@@ -1169,6 +1192,9 @@ RDCO routes to offices and alone publishes; a Decision closes all open work with
 
 ![Figure 69](diagrams/srs-sdd-v2/screens/S-3.2b-rdco-offices-reviewing.png)
 *Figure 69: RDCO's view while IERC and KTTO still review (local build)*
+
+![Figure 70](diagrams/srs-sdd-v2/screens/S-3.2c-rdco-finish-review.png)
+*Figure 70: RDCO's Finish review: every decision in one dialog; Accept & publish is unavailable while the paper is under embargo (local build)*
 
 2. ##### Frontend Components
 
@@ -1192,8 +1218,8 @@ See Figure 65 (Class Diagram for Workflow core classes (Section D-20)).
 
 5. Sequence Diagrams
 
-![Figure 70](diagrams/srs-sdd-v2/png/Q-3.2-rdco.png)
-*Figure 70: Sequence Diagram for RDCO routes, then decides*
+![Figure 71](diagrams/srs-sdd-v2/png/Q-3.2-rdco.png)
+*Figure 71: Sequence Diagram for RDCO routes, then decides*
 
 6. Schema
 
@@ -1201,7 +1227,7 @@ See Figure 67 (Database Schema for assignments, Seats, clearances and revision r
 
 7. Tests
 
-Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1235,8 +1261,8 @@ Each office reviews through its own Pool and records its own clearance (ADR-032 
 
 1. User Interface Design
 
-![Figure 71](diagrams/srs-sdd-v2/screens/S-3.3-office-console.png)
-*Figure 71: IERC office console: ITSO and KTTO clearances kept from v1 (local build)*
+![Figure 72](diagrams/srs-sdd-v2/screens/S-3.3-office-console.png)
+*Figure 72: IERC office console: ITSO and KTTO clearances kept from v1 (local build)*
 
 2. ##### Frontend Components
 
@@ -1261,8 +1287,8 @@ See Figure 65 (Class Diagram for Workflow core classes (Section D-20)).
 
 5. Sequence Diagrams
 
-![Figure 72](diagrams/srs-sdd-v2/png/Q-3.3-office.png)
-*Figure 72: Sequence Diagram for an office claims and clears*
+![Figure 73](diagrams/srs-sdd-v2/png/Q-3.3-office.png)
+*Figure 73: Sequence Diagram for an office claims and clears*
 
 6. Schema
 
@@ -1270,7 +1296,7 @@ See Figure 67 (Database Schema for assignments, Seats, clearances and revision r
 
 7. Tests
 
-Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1305,13 +1331,13 @@ The thesis contribution: on a new Version, only the asking parties' clearances r
 
 1. User Interface Design
 
-See Figure 64 (Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser) (local build)).
+See Figure 64 (Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (SRS v2 Appendix C) (local build)).
 
-![Figure 73](diagrams/srs-sdd-v2/screens/S-3.4-owner-revision.png)
-*Figure 73: Owner's Documents tab: changes requested by IERC; "Submit new version" waits for a change, and ITSO and KTTO keep their clearances (local build)*
+![Figure 74](diagrams/srs-sdd-v2/screens/S-3.4-owner-revision.png)
+*Figure 74: Owner's Documents tab: changes requested by IERC; "Submit new version" waits for a change, and ITSO and KTTO keep their clearances (local build)*
 
-![Figure 74](diagrams/srs-sdd-v2/screens/S-3.4b-preserved-clearances.png)
-*Figure 74: Review details: ITSO and KTTO kept on v2 while IERC reviews again; the demo record has no manuscript file (local build)*
+![Figure 75](diagrams/srs-sdd-v2/screens/S-3.4b-preserved-clearances.png)
+*Figure 75: Review details: ITSO and KTTO kept on v2 while IERC reviews again; the demo record has no manuscript file (local build)*
 
 2. ##### Frontend Components
 
@@ -1339,11 +1365,11 @@ See Figure 65 (Class Diagram for Workflow core classes (Section D-20)).
 
 5. Sequence Diagrams
 
-![Figure 75](diagrams/srs-sdd-v2/png/Q-3.4-resubmission.png)
-*Figure 75: Sequence Diagram for clearance-aware resubmission*
+![Figure 76](diagrams/srs-sdd-v2/png/Q-3.4-resubmission.png)
+*Figure 76: Sequence Diagram for clearance-aware resubmission*
 
-![Figure 76](diagrams/srs-sdd-v2/png/V-04-clearance-aware-resubmission.png)
-*Figure 76: Sequence Diagram for Clearance-aware resubmission (the thesis contribution)*
+![Figure 77](diagrams/srs-sdd-v2/png/V-04-clearance-aware-resubmission.png)
+*Figure 77: Sequence Diagram for Clearance-aware resubmission (the thesis contribution)*
 
 How `submit_new_version` (`apps/reviews/new_version.py`) works, in one transaction:
 
@@ -1361,7 +1387,7 @@ See Figure 67 (Database Schema for assignments, Seats, clearances and revision r
 
 7. Tests
 
-Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1390,52 +1416,56 @@ Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `2d8d4e4a`
 
 #### 3.3.5 Explicit Document Requests (FR-3.5)
 
-Asking for a file must not send the paper back for resubmission (ADR-022). Since Amendment 8 an owner's uploads are held until the owner sends them; since Amendment 9 a request is the reviewer's draft until their *Finish review* sends it.
+Asking for a file must not send the paper back for resubmission (ADR-022). Since Amendment 8 an owner's uploads are held until the owner sends them; since Amendment 9 a request is the reviewer's draft until their *Finish review* sends it; since Amendment 10 (IR-1338) a sent document is *Supplied*, with no Accept or Reject, and is *New* to each reviewer until they open it.
 
 1. User Interface Design
 
-![Figure 77](diagrams/srs-sdd-v2/screens/S-3.5-document-request.png)
-*Figure 77: Owner's Documents tab: an upload held as "Added, not sent yet", and "Submit added documents" (local build)*
+![Figure 78](diagrams/srs-sdd-v2/screens/S-3.5-document-request.png)
+*Figure 78: Owner's Documents tab: an upload held as "Added, not sent yet", and "Submit added documents" (local build)*
 
-![Figure 78](diagrams/srs-sdd-v2/screens/S-3.5b-request-documents.png)
-*Figure 78: Request documents: added to the reviewer's review as a draft, sent when they finish it (Adviser) (local build)*
+![Figure 79](diagrams/srs-sdd-v2/screens/S-3.5b-request-documents.png)
+*Figure 79: Request documents: added to the reviewer's review as a draft, sent when they finish it (Adviser) (local build)*
+
+![Figure 80](diagrams/srs-sdd-v2/screens/S-3.5c-supplied-new.png)
+*Figure 80: The Adviser's Documents tab after the owner sent the upload: the request reads "Supplied", and the upload "New" until the Adviser opens it. The demo record has no manuscript, so the reader shows the upload (local build)*
 
 2. ##### Frontend Components
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
-| **RequestDocumentDialog, ReviewerDocumentRequests, ActionRequiredPanel** frontend/src/features/document-requests/ | Draft a request in the Documents tab, decide each upload, and the owner's to-do. | React component |
-| **DocumentsTab, SubmitChangesBar** frontend/src/features/records/paper-view/ | *Upload* only on what an open request names; *Added, not sent yet* with a trash can; *Submit added documents*. | React component |
+| **RequestDocumentDialog, ReviewerDocumentRequests, ActionRequiredPanel** frontend/src/features/document-requests/ | Draft a request in the Documents tab, see each item *Supplied*, and the owner's to-do. | React component |
+| **DocumentsTab, SubmitChangesBar** frontend/src/features/records/paper-view/ | *Upload* only on what an open request names; *Added, not sent yet* with a trash can; *Submit added documents*; *New* on a supplied version until the reviewer opens it in the reader, which tells the server. | React component |
 
 3. ##### Backend Components
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
-| **requests** backend/apps/documents/requests.py | create_request (a draft), send_drafts, send_held_uploads, accept_item, reject_item, withdraw_request (deletes a draft). Migration `documents.0030` adds the `draft` state. | Service module |
+| **requests** backend/apps/documents/requests.py | create_request (a draft), send_drafts, send_held_uploads, withdraw_request (deletes a draft). Migration `documents.0030` adds the `draft` state. IR-1338 removed accept_item and reject_item: an answered item stays `uploaded`. | Service module |
 | **RecordViewSet.send_documents** backend/apps/records/views.py | *Submit added documents*: 409 while a revision is open, 400 when nothing is held, 403 for anyone but an owner. | DRF ViewSet action |
 | **DocumentRequest, DocumentRequestItem** backend/apps/documents/models.py | The request and its items. | Django model |
 | **RecordUpload.sent_at, RecordUploadQuerySet.visible_to** backend/apps/documents/models.py | Null while held; a held upload is the owners' alone, a 404 to anyone else. Migration `documents.0029` adds it, with existing uploads marked sent. | Django model |
+| **UploadSeen, RecordUpload.is_new, RecordUploadSeenView** backend/apps/documents/ | One reviewer's mark of having opened one upload (`documents.0031`); `is_new` is true for a non-owner on a sent upload that answered a request, until they have a mark. Personal data: exported as `uploads_seen` and deleted with the account. | Django model, serializer field and APIView |
 
-**API:** `POST /api/v1/records/<id>/document-requests/` · `POST /api/v1/records/<id>/documents/send/` · `PATCH /api/v1/document-requests/<id>/` · `PATCH /api/v1/document-request-items/<id>/`
+**API:** `POST /api/v1/records/<id>/document-requests/` · `POST /api/v1/records/<id>/documents/send/` · `PATCH /api/v1/document-requests/<id>/` · `POST /api/v1/documents/uploads/<id>/seen/` (204; 404 for a paper the caller can't see, 403 without document access). `PATCH /api/v1/document-request-items/<id>/` is removed (404).
 
 4. Class Diagram
 
-![Figure 79](diagrams/srs-sdd-v2/png/C-3.5-doc-requests.png)
-*Figure 79: Classes: document requests*
+![Figure 81](diagrams/srs-sdd-v2/png/C-3.5-doc-requests.png)
+*Figure 81: Classes: document requests*
 
 5. Sequence Diagrams
 
-![Figure 80](diagrams/srs-sdd-v2/png/Q-3.5-doc-request.png)
-*Figure 80: Sequence Diagram for a document request*
+![Figure 82](diagrams/srs-sdd-v2/png/Q-3.5-doc-request.png)
+*Figure 82: Sequence Diagram for a document request*
 
 6. Schema
 
-![Figure 81](diagrams/srs-sdd-v2/png/E-3.5-doc-requests.png)
-*Figure 81: Database Schema for document requests*
+![Figure 83](diagrams/srs-sdd-v2/png/E-3.5-doc-requests.png)
+*Figure 83: Database Schema for document requests*
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M5-03](testing/traceability/FR-M5-03.md), [IR-1322](testing/traceability/IR-1322.md), [IR-1325](testing/traceability/IR-1325.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325, IR-1338), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M5-03](testing/traceability/FR-M5-03.md), [IR-1322](testing/traceability/IR-1322.md), [IR-1325](testing/traceability/IR-1325.md), [IR-1338](testing/traceability/IR-1338.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1443,6 +1473,7 @@ Requirement status **IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325), from `TRACEABIL
 | `backend/apps/documents/tests/test_document_request_read_access.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `backend/apps/documents/tests/test_document_requests.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `backend/apps/documents/tests/test_held_uploads.py` | Backend (pytest) | [IR-1322](testing/traceability/IR-1322.md) |
+| `backend/apps/documents/tests/test_supplied_documents.py` | Backend (pytest) | [IR-1338](testing/traceability/IR-1338.md) |
 | `backend/apps/notifications/test_delete_notifications.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `backend/apps/records/test_tracker.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `backend/apps/reviews/test_decisions.py` | Backend (pytest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
@@ -1459,7 +1490,7 @@ Requirement status **IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325), from `TRACEABIL
 | `frontend/src/features/records/paper-view/PaperViewPage.test.tsx` | Frontend (Vitest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `frontend/src/features/records/paper-view/ReviewRoutingTracker.test.tsx` | Frontend (Vitest) | [FR-M5-03](testing/traceability/FR-M5-03.md) |
 | `frontend/src/features/records/paper-view/threads/FinishReviewDialog.test.tsx` | Frontend (Vitest) | [IR-1322](testing/traceability/IR-1322.md) |
-| `e2e/specs/01-thesis-project.spec.ts`: "the Adviser requests a document and the owner fulfils it" | End-to-end journey (Playwright) | [IR-631 core journeys](testing/CORE_JOURNEYS.md) |
+| `e2e/specs/01-thesis-project.spec.ts`: "the Adviser requests a document and the owner fulfils it" (out of date since IR-1338: it still accepts the document; Section 3) | End-to-end journey (Playwright) | [IR-631 core journeys](testing/CORE_JOURNEYS.md) |
 
 #### 3.3.6 Review Threads and Comments (FR-3.6)
 
@@ -1488,22 +1519,22 @@ See Figure 63 (Review workspace (Adviser) (local build)): its Threads tab. The d
 
 4. Class Diagram
 
-![Figure 82](diagrams/srs-sdd-v2/png/C-3.6-threads.png)
-*Figure 82: Classes: review threads*
+![Figure 84](diagrams/srs-sdd-v2/png/C-3.6-threads.png)
+*Figure 84: Classes: review threads*
 
 5. Sequence Diagrams
 
-![Figure 83](diagrams/srs-sdd-v2/png/Q-3.6-threads.png)
-*Figure 83: Sequence Diagram for a review thread*
+![Figure 85](diagrams/srs-sdd-v2/png/Q-3.6-threads.png)
+*Figure 85: Sequence Diagram for a review thread*
 
 6. Schema
 
-![Figure 84](diagrams/srs-sdd-v2/png/E-3.6-threads.png)
-*Figure 84: Database Schema for review threads*
+![Figure 86](diagrams/srs-sdd-v2/png/E-3.6-threads.png)
+*Figure 86: Database Schema for review threads*
 
 7. Tests
 
-Requirement status **VERIFIED** (IR-877), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-877](testing/traceability/IR-877.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-877), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-877](testing/traceability/IR-877.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1525,8 +1556,8 @@ Late reviews must be visible, but a date never decides anything (ADR-043).
 
 1. User Interface Design
 
-![Figure 85](diagrams/srs-sdd-v2/screens/S-3.7-analytics.png)
-*Figure 85: Workflow analytics (RDCO) (local build)*
+![Figure 87](diagrams/srs-sdd-v2/screens/S-3.7-analytics.png)
+*Figure 87: Workflow analytics (RDCO) (local build)*
 
 2. ##### Frontend Components
 
@@ -1548,22 +1579,22 @@ Late reviews must be visible, but a date never decides anything (ADR-043).
 
 4. Class Diagram
 
-![Figure 86](diagrams/srs-sdd-v2/png/C-3.7-deadlines.png)
-*Figure 86: Classes: turnaround and reminders*
+![Figure 88](diagrams/srs-sdd-v2/png/C-3.7-deadlines.png)
+*Figure 88: Classes: turnaround and reminders*
 
 5. Sequence Diagrams
 
-![Figure 87](diagrams/srs-sdd-v2/png/Q-3.7-reminders.png)
-*Figure 87: Sequence Diagram for reminders and escalation*
+![Figure 89](diagrams/srs-sdd-v2/png/Q-3.7-reminders.png)
+*Figure 89: Sequence Diagram for reminders and escalation*
 
 6. Schema
 
-![Figure 88](diagrams/srs-sdd-v2/png/E-3.7-deadlines.png)
-*Figure 88: Database Schema for turnaround*
+![Figure 90](diagrams/srs-sdd-v2/png/E-3.7-deadlines.png)
+*Figure 90: Database Schema for turnaround*
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-1216), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-1216](testing/traceability/IR-1216.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-1216), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-1216](testing/traceability/IR-1216.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1577,11 +1608,12 @@ Requirement status **IMPLEMENTED** (IR-1216), from `TRACEABILITY.md` at `2d8d4e4
 
 #### 3.3.8 IP Type on Published Records (FR-3.8)
 
-The IP type is recorded and filterable; an IP-marked paper waits for KTTO before AI (ADR-052).
+The IP type is recorded and filterable; an IP-marked paper waits for ITSO before AI (ADR-052, amended by IR-1355; it was KTTO).
 
 1. User Interface Design
 
-See Figure 68 (RDCO's view of a record ready to decide, with its embargo card (local build)).
+![Figure 91](diagrams/srs-sdd-v2/screens/S-3.8-itso-ip-release.png)
+*Figure 91: An IP-marked paper as ITSO sees it: "IP Release: Not released for the AI", and "Release IP mark" (local build)*
 
 2. ##### Frontend Components
 
@@ -1593,29 +1625,29 @@ See Figure 68 (RDCO's view of a record ready to decide, with its embargo card (l
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
-| **RecordViewSet.tags** backend/apps/records/views.py | Set ip_type; only KTTO clears is_ip. | DRF ViewSet action |
-| **ip_release, embargo** backend/apps/records/ | Release the IP mark; set and release embargoes. | Service module |
+| **RecordViewSet.tags** backend/apps/records/views.py | Set ip_type. No office clears `is_ip`; ITSO releases the paper instead (`ip-release/`). | DRF ViewSet action |
+| **ip_release, embargo** backend/apps/records/ | Release the IP mark (ITSO's since IR-1355; migration `records.0045` relabels it); set and release embargoes. | Service module |
 
 **API:** `PATCH /api/v1/records/<id>/tags/` · `POST /api/v1/records/<id>/ip-release/` · `POST /api/v1/records/<id>/embargo-set/ · /embargo-release/`
 
 4. Class Diagram
 
-![Figure 89](diagrams/srs-sdd-v2/png/C-3.8-ip-embargo.png)
-*Figure 89: Classes: IP and embargo on a record*
+![Figure 92](diagrams/srs-sdd-v2/png/C-3.8-ip-embargo.png)
+*Figure 92: Classes: IP and embargo on a record*
 
 5. Sequence Diagrams
 
-![Figure 90](diagrams/srs-sdd-v2/png/Q-3.8-ip.png)
-*Figure 90: Sequence Diagram for tag and release IP*
+![Figure 93](diagrams/srs-sdd-v2/png/Q-3.8-ip.png)
+*Figure 93: Sequence Diagram for tag and release IP*
 
 6. Schema
 
-![Figure 91](diagrams/srs-sdd-v2/png/E-3.8-embargo.png)
-*Figure 91: Database Schema for IP and embargo*
+![Figure 94](diagrams/srs-sdd-v2/png/E-3.8-embargo.png)
+*Figure 94: Database Schema for IP and embargo*
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M5-05), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M5-05](testing/traceability/FR-M5-05.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M5-05), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M5-05](testing/traceability/FR-M5-05.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1629,8 +1661,8 @@ People hear about events that concern them, and an action notice settles when it
 
 1. User Interface Design
 
-![Figure 92](diagrams/srs-sdd-v2/screens/S-4.1-notifications.png)
-*Figure 92: Notifications, with answered requests marked (local build)*
+![Figure 95](diagrams/srs-sdd-v2/screens/S-4.1-notifications.png)
+*Figure 95: Notifications, with answered requests marked (local build)*
 
 2. ##### Frontend Components
 
@@ -1651,22 +1683,22 @@ People hear about events that concern them, and an action notice settles when it
 
 4. Class Diagram
 
-![Figure 93](diagrams/srs-sdd-v2/png/C-4.1-notifications.png)
-*Figure 93: Classes: notifications and live hints*
+![Figure 96](diagrams/srs-sdd-v2/png/C-4.1-notifications.png)
+*Figure 96: Classes: notifications and live hints*
 
 5. Sequence Diagrams
 
-![Figure 94](diagrams/srs-sdd-v2/png/Q-4.1-notify.png)
-*Figure 94: Sequence Diagram for notify and settle*
+![Figure 97](diagrams/srs-sdd-v2/png/Q-4.1-notify.png)
+*Figure 97: Sequence Diagram for notify and settle*
 
 6. Schema
 
-![Figure 95](diagrams/srs-sdd-v2/png/E-4.1-notifications.png)
-*Figure 95: Database Schema for notifications*
+![Figure 98](diagrams/srs-sdd-v2/png/E-4.1-notifications.png)
+*Figure 98: Database Schema for notifications*
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-1075), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-1075](testing/traceability/IR-1075.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (IR-1075), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-1075](testing/traceability/IR-1075.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1687,27 +1719,28 @@ No screen of its own: every wired page refreshes itself.
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **live** frontend/src/lib/live.ts | One fetch stream per tab; maps topics to refetches; reconnects. | Utility module |
+| **useFocusRefresh, useLiveRefresh** frontend/src/hooks/ | Read again when the tab is shown, coalesced (IR-1351); `useLiveRefresh` reuses it for its own focus handling, so the two can't drift apart. | React hook |
 
 3. ##### Backend Components
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **LiveStreamView, live.stream** backend/apps/live/ | Async text/event-stream; one PSUBSCRIBE per worker. | Async Django view |
-| **live.channels, live.publish, live.signals** backend/apps/live/ | Server-chosen channels; publish on commit. | Service module |
+| **live.channels, live.publish, live.signals** backend/apps/live/ | Server-chosen channels; publish on commit. A comment report made or closed publishes `queues` to RDCO and the System Admin (`close_reports` publishes itself, since its `update()` sends no signal); an account deletion act publishes `queues` to the System Admin (IR-1350). | Service module |
 
 **API:** `GET /api/v1/live/`
 
 4. Class Diagram
 
-See Figure 93 (Classes: notifications and live hints).
+See Figure 96 (Classes: notifications and live hints).
 
 5. Sequence Diagrams
 
-![Figure 96](diagrams/srs-sdd-v2/png/Q-4.2-live.png)
-*Figure 96: Sequence Diagram for a live hint*
+![Figure 99](diagrams/srs-sdd-v2/png/Q-4.2-live.png)
+*Figure 99: Sequence Diagram for a live hint*
 
-![Figure 97](diagrams/srs-sdd-v2/png/V-06-live-hints.png)
-*Figure 97: Sequence Diagram for Live updates by server-sent hints*
+![Figure 100](diagrams/srs-sdd-v2/png/V-06-live-hints.png)
+*Figure 100: Sequence Diagram for Live updates by server-sent hints*
 
 6. Schema
 
@@ -1715,7 +1748,7 @@ No tables: hints travel over Redis channels (`live:user:<id>`, `live:office:<par
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-1213), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-1213](testing/traceability/IR-1213.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (IR-1213), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-1213](testing/traceability/IR-1213.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature. IR-1350 and IR-1351 (both PARTIAL, no FR- id) extend which pages are live, and their tests are listed here too.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1724,6 +1757,15 @@ Requirement status **PARTIAL** (IR-1213), from `TRACEABILITY.md` at `2d8d4e4a`. 
 | `frontend/src/hooks/useApiRead.test.ts` | Frontend (Vitest) | [IR-1213](testing/traceability/IR-1213.md) |
 | `frontend/src/hooks/useLiveRefresh.test.ts` | Frontend (Vitest) | [IR-1213](testing/traceability/IR-1213.md) |
 | `frontend/src/lib/live.test.ts` | Frontend (Vitest) | [IR-1213](testing/traceability/IR-1213.md) |
+| `backend/apps/live/test_moderation_hints.py` | Backend (pytest) | [IR-1350](testing/traceability/IR-1350.md) |
+| `frontend/src/features/admin/ReportedCommentsPage.test.tsx` | Frontend (Vitest) | [IR-1350](testing/traceability/IR-1350.md) |
+| `frontend/src/features/admin/AccountDeletionRequestsPage.test.tsx` | Frontend (Vitest) | [IR-1350](testing/traceability/IR-1350.md) |
+| `frontend/src/hooks/useFocusRefresh.test.ts` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/discover/DiscoverPage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/audit/AuditLogPage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/review/ReviewAnalyticsPage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/accounts/UserListPage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
+| `frontend/src/features/profile/PersonProfilePage.test.tsx` | Frontend (Vitest) | [IR-1351](testing/traceability/IR-1351.md) |
 
 ### Module 5: Indexing and AI (Thesis-Critical)
 
@@ -1754,22 +1796,22 @@ No screen of its own.
 
 4. Class Diagram
 
-![Figure 98](diagrams/srs-sdd-v2/png/C-5.1-extraction.png)
-*Figure 98: Classes: extraction*
+![Figure 101](diagrams/srs-sdd-v2/png/C-5.1-extraction.png)
+*Figure 101: Classes: extraction*
 
 5. Sequence Diagrams
 
-![Figure 99](diagrams/srs-sdd-v2/png/Q-5.1-extract.png)
-*Figure 99: Sequence Diagram for extract a published manuscript*
+![Figure 102](diagrams/srs-sdd-v2/png/Q-5.1-extract.png)
+*Figure 102: Sequence Diagram for extract a published manuscript*
 
 6. Schema
 
-![Figure 100](diagrams/srs-sdd-v2/png/E-5.1-extraction.png)
-*Figure 100: Database Schema for extraction*
+![Figure 103](diagrams/srs-sdd-v2/png/E-5.1-extraction.png)
+*Figure 103: Database Schema for extraction*
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M3-01; the Unstructured cutover, IR-988, is PARTIAL), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M3-01](testing/traceability/FR-M3-01.md), [IR-988](testing/traceability/IR-988.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M3-01; the Unstructured cutover, IR-988, is PARTIAL), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M3-01](testing/traceability/FR-M3-01.md), [IR-988](testing/traceability/IR-988.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1807,22 +1849,22 @@ None: this feature has no screen.
 
 4. Class Diagram
 
-![Figure 101](diagrams/srs-sdd-v2/png/C-5.2-indexing.png)
-*Figure 101: Classes: chunks and vectors*
+![Figure 104](diagrams/srs-sdd-v2/png/C-5.2-indexing.png)
+*Figure 104: Classes: chunks and vectors*
 
 5. Sequence Diagrams
 
-![Figure 102](diagrams/srs-sdd-v2/png/Q-5.2-index.png)
-*Figure 102: Sequence Diagram for chunk and embed*
+![Figure 105](diagrams/srs-sdd-v2/png/Q-5.2-index.png)
+*Figure 105: Sequence Diagram for chunk and embed*
 
 6. Schema
 
-![Figure 103](diagrams/srs-sdd-v2/png/E-5.2-indexing.png)
-*Figure 103: Database Schema for chunks and vectors*
+![Figure 106](diagrams/srs-sdd-v2/png/E-5.2-indexing.png)
+*Figure 106: Database Schema for chunks and vectors*
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M3-03), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M3-03](testing/traceability/FR-M3-03.md), [FR-M3-02](testing/traceability/FR-M3-02.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M3-03), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M3-03](testing/traceability/FR-M3-03.md), [FR-M3-02](testing/traceability/FR-M3-02.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1872,20 +1914,20 @@ See Figure 68 (RDCO's view of a record ready to decide, with its embargo card (l
 
 4. Class Diagram
 
-See Figure 89 (Classes: IP and embargo on a record).
+See Figure 92 (Classes: IP and embargo on a record).
 
 5. Sequence Diagrams
 
-![Figure 104](diagrams/srs-sdd-v2/png/Q-5.3-gate.png)
-*Figure 104: Sequence Diagram for release an embargo, then publish*
+![Figure 107](diagrams/srs-sdd-v2/png/Q-5.3-gate.png)
+*Figure 107: Sequence Diagram for release an embargo, then publish*
 
 6. Schema
 
-See Figure 91 (Database Schema for IP and embargo).
+See Figure 94 (Database Schema for IP and embargo).
 
 7. Tests
 
-Requirement status **VERIFIED** (IR-1252; IR-882 and IR-791 IMPLEMENTED), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-1252](testing/traceability/IR-1252.md), [IR-882](testing/traceability/IR-882.md), [IR-791](testing/traceability/IR-791.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-1252; IR-882 and IR-791 IMPLEMENTED), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-1252](testing/traceability/IR-1252.md), [IR-882](testing/traceability/IR-882.md), [IR-791](testing/traceability/IR-791.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1923,8 +1965,8 @@ Questions are answered by the AI runtime from passages the reader may read, stre
 
 1. User Interface Design
 
-![Figure 105](diagrams/srs-sdd-v2/screens/S-5.4-ask-iris.png)
-*Figure 105: Ask IRIS: the conversation history on the left; it cannot load conversations because the AI runtime is not running locally (local build)*
+![Figure 108](diagrams/srs-sdd-v2/screens/S-5.4-ask-iris.png)
+*Figure 108: Ask IRIS: the conversation history on the left; it cannot load conversations because the AI runtime is not running locally (local build)*
 
 2. ##### Frontend Components
 
@@ -1946,27 +1988,27 @@ Questions are answered by the AI runtime from passages the reader may read, stre
 
 4. Class Diagram
 
-![Figure 106](diagrams/section-d/png/D-21-component-ai-runtime.png)
-*Figure 106: Class Diagram for AI runtime classes: ports and adapters (Section D-21)*
+![Figure 109](diagrams/section-d/png/D-21-component-ai-runtime.png)
+*Figure 109: Class Diagram for AI runtime classes: ports and adapters (Section D-21)*
 
 5. Sequence Diagrams
 
-![Figure 107](diagrams/srs-sdd-v2/png/Q-5.4-ask.png)
-*Figure 107: Sequence Diagram for an Ask IRIS run*
+![Figure 110](diagrams/srs-sdd-v2/png/Q-5.4-ask.png)
+*Figure 110: Sequence Diagram for an Ask IRIS run*
 
-![Figure 108](diagrams/section-d/png/D-18-architecture-ask-iris-flow.png)
-*Figure 108: Sequence Diagram for Ask IRIS request flow (Section D-18)*
+![Figure 111](diagrams/section-d/png/D-18-architecture-ask-iris-flow.png)
+*Figure 111: Sequence Diagram for Ask IRIS request flow (Section D-18)*
 
-**Run lifecycle:** submitted → `queued` → claimed by a worker (leased, fenced) → tool loop within Bounds → final draft checked (repaired once if needed) and sources rechecked → Turn and citations committed under the fence → delivered. A page that closes does not cancel the run, and reconnecting replays the journal from the cursor. A run that ended `cancelled`, `expired` or `failed` can be retried as a new linked run with fresh limits. A source replaced during the run stops it with `source_changed` rather than cite stale text. Django's old answer routes (`/ai/ask/`, `/ai/ask/stream/`, `/ai/search/`) answer **410 Gone**.
+**Run lifecycle:** submitted → `queued` → claimed by a worker (leased, fenced) → tool loop within Bounds → final draft checked (repaired up to twice if needed) and sources rechecked → Turn and citations committed under the fence → delivered. A page that closes does not cancel the run, and reconnecting replays the journal from the cursor. A run that ended `cancelled`, `expired` or `failed` can be retried as a new linked run with fresh limits. A source replaced during the run stops it with `source_changed` rather than cite stale text. Django's old answer routes (`/ai/ask/`, `/ai/ask/stream/`, `/ai/search/`) answer **410 Gone**.
 
 6. Schema
 
-![Figure 109](diagrams/section-d/png/D-14-erd-iris-ai.png)
-*Figure 109: Database Schema for AI runtime schema iris_ai (Section D-14)*
+![Figure 112](diagrams/section-d/png/D-14-erd-iris-ai.png)
+*Figure 112: Database Schema for AI runtime schema iris_ai (Section D-14)*
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M4-01; IR-957, IR-1278, IR-1316), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M4-01](testing/traceability/FR-M4-01.md), [IR-957](testing/traceability/IR-957.md), [IR-1278](testing/traceability/IR-1278.md), [IR-1316](testing/traceability/IR-1316.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M4-01; IR-957, IR-1278, IR-1316), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M4-01](testing/traceability/FR-M4-01.md), [IR-957](testing/traceability/IR-957.md), [IR-1278](testing/traceability/IR-1278.md), [IR-1316](testing/traceability/IR-1316.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2025,20 +2067,20 @@ See Figure 41 (Paper View: a published paper's Overview; its AI Overview is unav
 
 4. Class Diagram
 
-See Figure 106 (Class Diagram for AI runtime classes: ports and adapters (Section D-21)).
+See Figure 109 (Class Diagram for AI runtime classes: ports and adapters (Section D-21)).
 
 5. Sequence Diagrams
 
-![Figure 110](diagrams/srs-sdd-v2/png/Q-5.5-paper-chat.png)
-*Figure 110: Sequence Diagram for Paper Chat*
+![Figure 113](diagrams/srs-sdd-v2/png/Q-5.5-paper-chat.png)
+*Figure 113: Sequence Diagram for Paper Chat*
 
 6. Schema
 
-See Figure 109 (Database Schema for AI runtime schema iris_ai (Section D-14)).
+See Figure 112 (Database Schema for AI runtime schema iris_ai (Section D-14)).
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M4-01; IR-957), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M4-01](testing/traceability/FR-M4-01.md), [IR-957](testing/traceability/IR-957.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M4-01; IR-957), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M4-01](testing/traceability/FR-M4-01.md), [IR-957](testing/traceability/IR-957.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2083,22 +2125,22 @@ See Figure 41 (Paper View: a published paper's Overview; its AI Overview is unav
 
 4. Class Diagram
 
-![Figure 111](diagrams/srs-sdd-v2/png/C-5.6-overview.png)
-*Figure 111: Classes: AI Overview, paper brief and index jobs*
+![Figure 114](diagrams/srs-sdd-v2/png/C-5.6-overview.png)
+*Figure 114: Classes: AI Overview, paper brief and index jobs*
 
 5. Sequence Diagrams
 
-![Figure 112](diagrams/srs-sdd-v2/png/Q-5.6-overview.png)
-*Figure 112: Sequence Diagram for the AI Overview*
+![Figure 115](diagrams/srs-sdd-v2/png/Q-5.6-overview.png)
+*Figure 115: Sequence Diagram for the AI Overview*
 
 6. Schema
 
-![Figure 113](diagrams/srs-sdd-v2/png/E-5.6-overview.png)
-*Figure 113: Database Schema for overviews, briefs and index jobs*
+![Figure 116](diagrams/srs-sdd-v2/png/E-5.6-overview.png)
+*Figure 116: Database Schema for overviews, briefs and index jobs*
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M4-02), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M4-02](testing/traceability/FR-M4-02.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M4-02), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M4-02](testing/traceability/FR-M4-02.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2110,7 +2152,7 @@ Non-AI features keep working and no answer is ever made up (ADR-008).
 
 1. User Interface Design
 
-See Figure 44 (Paper View: saving a copy needs a request (local build)).
+See Figure 44 (Paper View, Paper tab: "Request download" for a reader who does not own the paper; the manuscript is a placeholder file (local build)).
 
 2. ##### Frontend Components
 
@@ -2128,12 +2170,12 @@ See Figure 44 (Paper View: saving a copy needs a request (local build)).
 
 4. Class Diagram
 
-See Figure 106 (Class Diagram for AI runtime classes: ports and adapters (Section D-21)).
+See Figure 109 (Class Diagram for AI runtime classes: ports and adapters (Section D-21)).
 
 5. Sequence Diagrams
 
-![Figure 114](diagrams/srs-sdd-v2/png/Q-5.7-degrade.png)
-*Figure 114: Sequence Diagram for when AI is unavailable*
+![Figure 117](diagrams/srs-sdd-v2/png/Q-5.7-degrade.png)
+*Figure 117: Sequence Diagram for when AI is unavailable*
 
 6. Schema
 
@@ -2141,7 +2183,7 @@ No tables of its own.
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (NFR-R2), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([NFR-R2](testing/traceability/NFR-R2.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (NFR-R2), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([NFR-R2](testing/traceability/NFR-R2.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2171,20 +2213,20 @@ None: this feature has no screen.
 
 4. Class Diagram
 
-See Figure 111 (Classes: AI Overview, paper brief and index jobs).
+See Figure 114 (Classes: AI Overview, paper brief and index jobs).
 
 5. Sequence Diagrams
 
-![Figure 115](diagrams/srs-sdd-v2/png/Q-5.8-index-admin.png)
-*Figure 115: Sequence Diagram for re-embed records*
+![Figure 118](diagrams/srs-sdd-v2/png/Q-5.8-index-admin.png)
+*Figure 118: Sequence Diagram for re-embed records*
 
 6. Schema
 
-See Figure 113 (Database Schema for overviews, briefs and index jobs).
+See Figure 116 (Database Schema for overviews, briefs and index jobs).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M8-03), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M8-03](testing/traceability/FR-M8-03.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M8-03), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M8-03](testing/traceability/FR-M8-03.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2199,14 +2241,14 @@ A reader's library follows the account (ADR-044).
 
 1. User Interface Design
 
-![Figure 116](diagrams/srs-sdd-v2/screens/S-6.1-my-library.png)
-*Figure 116: My Library: the count badge, and Waiting on you in the right column (local build)*
+![Figure 119](diagrams/srs-sdd-v2/screens/S-6.1-my-library.png)
+*Figure 119: My Library: the count badge, and Waiting on you in the right column (local build)*
 
-![Figure 117](diagrams/srs-sdd-v2/screens/S-6.1b-my-library-empty.png)
-*Figure 117: My Library with nothing submitted yet (Adviser) (local build)*
+![Figure 120](diagrams/srs-sdd-v2/screens/S-6.1b-my-library-empty.png)
+*Figure 120: My Library with nothing submitted yet (Adviser) (local build)*
 
-![Figure 118](diagrams/srs-sdd-v2/screens/S-6.1c-reading-history.png)
-*Figure 118: My Library: the reading history pop-up, cleared by choice (local build)*
+![Figure 121](diagrams/srs-sdd-v2/screens/S-6.1c-reading-history.png)
+*Figure 121: My Library: the reading history pop-up, cleared by choice (local build)*
 
 2. ##### Frontend Components
 
@@ -2225,22 +2267,22 @@ A reader's library follows the account (ADR-044).
 
 4. Class Diagram
 
-![Figure 119](diagrams/srs-sdd-v2/png/C-6.1-library.png)
-*Figure 119: Classes: the reader's library*
+![Figure 122](diagrams/srs-sdd-v2/png/C-6.1-library.png)
+*Figure 122: Classes: the reader's library*
 
 5. Sequence Diagrams
 
-![Figure 120](diagrams/srs-sdd-v2/png/Q-6.1-library.png)
-*Figure 120: Sequence Diagram for save, file and annotate*
+![Figure 123](diagrams/srs-sdd-v2/png/Q-6.1-library.png)
+*Figure 123: Sequence Diagram for save, file and annotate*
 
 6. Schema
 
-![Figure 121](diagrams/srs-sdd-v2/png/E-6.1-library.png)
-*Figure 121: Database Schema for the reader's library*
+![Figure 124](diagrams/srs-sdd-v2/png/E-6.1-library.png)
+*Figure 124: Database Schema for the reader's library*
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-579, IR-756, IR-573, IR-1331), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-579](testing/traceability/IR-579.md), [IR-756](testing/traceability/IR-756.md), [IR-573](testing/traceability/IR-573.md), [IR-1331](testing/traceability/IR-1331.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-579, IR-756, IR-573, IR-1331), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-579](testing/traceability/IR-579.md), [IR-756](testing/traceability/IR-756.md), [IR-573](testing/traceability/IR-573.md), [IR-1331](testing/traceability/IR-1331.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2266,7 +2308,7 @@ Folders are the reader's alone and never a discovery signal (ADR-070).
 
 1. User Interface Design
 
-See Figure 116 (My Library: the count badge, and Waiting on you in the right column (local build)).
+See Figure 119 (My Library: the count badge, and Waiting on you in the right column (local build)).
 
 2. ##### Frontend Components
 
@@ -2285,19 +2327,19 @@ See Figure 116 (My Library: the count badge, and Waiting on you in the right col
 
 4. Class Diagram
 
-See Figure 119 (Classes: the reader's library).
+See Figure 122 (Classes: the reader's library).
 
 5. Sequence Diagrams
 
-See Figure 120 (Sequence Diagram for save, file and annotate).
+See Figure 123 (Sequence Diagram for save, file and annotate).
 
 6. Schema
 
-See Figure 121 (Database Schema for the reader's library).
+See Figure 124 (Database Schema for the reader's library).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-579), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-579](testing/traceability/IR-579.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-579), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-579](testing/traceability/IR-579.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2329,19 +2371,19 @@ No screen of its own.
 
 4. Class Diagram
 
-See Figure 119 (Classes: the reader's library).
+See Figure 122 (Classes: the reader's library).
 
 5. Sequence Diagrams
 
-See Figure 120 (Sequence Diagram for save, file and annotate).
+See Figure 123 (Sequence Diagram for save, file and annotate).
 
 6. Schema
 
-See Figure 121 (Database Schema for the reader's library).
+See Figure 124 (Database Schema for the reader's library).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-580, IR-583, IR-1326), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-580](testing/traceability/IR-580.md), [IR-583](testing/traceability/IR-583.md), [IR-1326](testing/traceability/IR-1326.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-580, IR-583, IR-1326), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-580](testing/traceability/IR-580.md), [IR-583](testing/traceability/IR-583.md), [IR-1326](testing/traceability/IR-1326.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2361,11 +2403,11 @@ Calls are listed after RDCO confirms them (ADR-050).
 
 1. User Interface Design
 
-![Figure 122](diagrams/srs-sdd-v2/screens/S-6.4-calls.png)
-*Figure 122: Calls & Conferences: the empty board (local build)*
+![Figure 125](diagrams/srs-sdd-v2/screens/S-6.4-calls.png)
+*Figure 125: Calls & Conferences: the empty board (local build)*
 
-![Figure 123](diagrams/srs-sdd-v2/screens/S-6.4b-call-requests.png)
-*Figure 123: Call requests (RDCO) (local build)*
+![Figure 126](diagrams/srs-sdd-v2/screens/S-6.4b-call-requests.png)
+*Figure 126: Call requests (RDCO) (local build)*
 
 2. ##### Frontend Components
 
@@ -2385,22 +2427,22 @@ Calls are listed after RDCO confirms them (ADR-050).
 
 4. Class Diagram
 
-![Figure 124](diagrams/srs-sdd-v2/png/C-6.4-calls.png)
-*Figure 124: Classes: Calls & Conferences*
+![Figure 127](diagrams/srs-sdd-v2/png/C-6.4-calls.png)
+*Figure 127: Classes: Calls & Conferences*
 
 5. Sequence Diagrams
 
-![Figure 125](diagrams/srs-sdd-v2/png/Q-6.4-calls.png)
-*Figure 125: Sequence Diagram for post and confirm a call*
+![Figure 128](diagrams/srs-sdd-v2/png/Q-6.4-calls.png)
+*Figure 128: Sequence Diagram for post and confirm a call*
 
 6. Schema
 
-![Figure 126](diagrams/srs-sdd-v2/png/E-6.4-calls.png)
-*Figure 126: Database Schema for Calls & Conferences*
+![Figure 129](diagrams/srs-sdd-v2/png/E-6.4-calls.png)
+*Figure 129: Database Schema for Calls & Conferences*
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-760 to IR-763), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-760](testing/traceability/IR-760.md), [IR-763](testing/traceability/IR-763.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (IR-760 to IR-763), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-760](testing/traceability/IR-760.md), [IR-763](testing/traceability/IR-763.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2437,22 +2479,22 @@ See Figure 56 (Discover (local build)).
 
 4. Class Diagram
 
-![Figure 127](diagrams/srs-sdd-v2/png/C-6.5-discovery.png)
-*Figure 127: Classes: personal discovery*
+![Figure 130](diagrams/srs-sdd-v2/png/C-6.5-discovery.png)
+*Figure 130: Classes: personal discovery*
 
 5. Sequence Diagrams
 
-![Figure 128](diagrams/srs-sdd-v2/png/Q-6.5-discovery.png)
-*Figure 128: Sequence Diagram for personal discovery*
+![Figure 131](diagrams/srs-sdd-v2/png/Q-6.5-discovery.png)
+*Figure 131: Sequence Diagram for personal discovery*
 
 6. Schema
 
-![Figure 129](diagrams/srs-sdd-v2/png/E-6.5-discovery.png)
-*Figure 129: Database Schema for personal discovery*
+![Figure 132](diagrams/srs-sdd-v2/png/E-6.5-discovery.png)
+*Figure 132: Database Schema for personal discovery*
 
 7. Tests
 
-Requirement status **VERIFIED** (IR-576), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-576](testing/traceability/IR-576.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-576), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-576](testing/traceability/IR-576.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2467,8 +2509,8 @@ Every act and its audit row commit together; no role can edit the log (NFR-S5).
 
 1. User Interface Design
 
-![Figure 130](diagrams/srs-sdd-v2/screens/S-7.1-audit-log.png)
-*Figure 130: Audit Log (System Admin) (local build)*
+![Figure 133](diagrams/srs-sdd-v2/screens/S-7.1-audit-log.png)
+*Figure 133: Audit Log (System Admin) (local build)*
 
 2. ##### Frontend Components
 
@@ -2488,22 +2530,22 @@ Every act and its audit row commit together; no role can edit the log (NFR-S5).
 
 4. Class Diagram
 
-![Figure 131](diagrams/srs-sdd-v2/png/C-7.1-audit.png)
-*Figure 131: Classes: audit and administration*
+![Figure 134](diagrams/srs-sdd-v2/png/C-7.1-audit.png)
+*Figure 134: Classes: audit and administration*
 
 5. Sequence Diagrams
 
-![Figure 132](diagrams/srs-sdd-v2/png/Q-7.1-audit.png)
-*Figure 132: Sequence Diagram for write and read audit events*
+![Figure 135](diagrams/srs-sdd-v2/png/Q-7.1-audit.png)
+*Figure 135: Sequence Diagram for write and read audit events*
 
 6. Schema
 
-![Figure 133](diagrams/srs-sdd-v2/png/E-7.1-audit.png)
-*Figure 133: Database Schema for audit and settings*
+![Figure 136](diagrams/srs-sdd-v2/png/E-7.1-audit.png)
+*Figure 136: Database Schema for audit and settings*
 
 7. Tests
 
-Requirement status **VERIFIED for immutability** (NFR-S5); **PARTIAL for retention** (FR-M8-02), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([NFR-S5](testing/traceability/NFR-S5.md), [FR-M8-02](testing/traceability/FR-M8-02.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED for immutability** (NFR-S5); **PARTIAL for retention** (FR-M8-02), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([NFR-S5](testing/traceability/NFR-S5.md), [FR-M8-02](testing/traceability/FR-M8-02.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2517,11 +2559,11 @@ The System Admin runs IRIS with no workflow access; RDCO runs the workflow (ADR-
 
 1. User Interface Design
 
-![Figure 134](diagrams/srs-sdd-v2/screens/S-7.2a-retention.png)
-*Figure 134: Retention (System Admin) (local build)*
+![Figure 137](diagrams/srs-sdd-v2/screens/S-7.2a-retention.png)
+*Figure 137: Retention (System Admin) (local build)*
 
-![Figure 135](diagrams/srs-sdd-v2/screens/S-7.2b-deletion-requests.png)
-*Figure 135: Account deletion requests (System Admin) (local build)*
+![Figure 138](diagrams/srs-sdd-v2/screens/S-7.2b-deletion-requests.png)
+*Figure 138: Account deletion requests (System Admin) (local build)*
 
 See Figure 23 (Users page (RDCO) (local build)).
 
@@ -2543,20 +2585,20 @@ See Figure 23 (Users page (RDCO) (local build)).
 
 4. Class Diagram
 
-See Figure 131 (Classes: audit and administration).
+See Figure 134 (Classes: audit and administration).
 
 5. Sequence Diagrams
 
-![Figure 136](diagrams/srs-sdd-v2/png/Q-7.2-consoles.png)
-*Figure 136: Sequence Diagram for a System Admin setting*
+![Figure 139](diagrams/srs-sdd-v2/png/Q-7.2-consoles.png)
+*Figure 139: Sequence Diagram for a System Admin setting*
 
 6. Schema
 
-See Figure 133 (Database Schema for audit and settings).
+See Figure 136 (Database Schema for audit and settings).
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M8-02; IR-795), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([FR-M8-02](testing/traceability/FR-M8-02.md), [IR-795](testing/traceability/IR-795.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M8-02; IR-795), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([FR-M8-02](testing/traceability/FR-M8-02.md), [IR-795](testing/traceability/IR-795.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2575,22 +2617,24 @@ Each person manages their account in one place, with Help inside it.
 
 1. User Interface Design
 
-![Figure 137](diagrams/srs-sdd-v2/screens/S-7.3-settings-help.png)
-*Figure 137: Settings: Help (local build)*
+![Figure 140](diagrams/srs-sdd-v2/screens/S-7.3-settings-help.png)
+*Figure 140: Settings: Help, with the guided tours and "Don't show tours again" (local build)*
 
 2. ##### Frontend Components
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **SettingsPage** frontend/src/features/settings/SettingsPage.tsx | Account & security, privacy & consent, role & access, Help. | React page component |
+| **GuidedTour, useStudentTour, GuidedToursHelp** frontend/src/components/tour/, frontend/src/features/onboarding/ | A Student's first-visit tour per page and for Publish; *Don't show tours again*; Help's list of tours to take again (IR-1342, IR-1349). The highlight's corner is the `rounded-spotlight` token (IR-1344). | React component and hook |
 
 3. ##### Backend Components
 
 | Component Name | Description & Purpose | Component Format |
 | :---: | ----- | ----- |
 | **MeView, ChangePasswordView, AiAnswerView** backend/apps/accounts/views.py | Profile, password, AI answer. | DRF APIView |
+| **User.tours_seen, User.tours_off, apps/accounts/tours** backend/apps/accounts/ | The tours a Student has seen (a closed list of keys, `TOUR_KEYS`) and the one setting that stops them (migrations `0025_tours_seen` and `0026_tours_off`). Both are in the personal data export. | Django model fields, service module |
 
-**API:** `GET|PATCH /api/v1/users/me/` · `POST /api/v1/auth/password/change/` · `PATCH /api/v1/users/me/ai-answer/`
+**API:** `GET|PATCH /api/v1/users/me/` · `POST /api/v1/auth/password/change/` · `PATCH /api/v1/users/me/ai-answer/` · `POST /api/v1/users/me/tours/<key>/` (idempotent; 400 for an unknown key) · `/api/v1/users/me/tours-off/`
 
 4. Class Diagram
 
@@ -2598,8 +2642,8 @@ See Figure 26 (Classes: personal data rights).
 
 5. Sequence Diagrams
 
-![Figure 138](diagrams/srs-sdd-v2/png/Q-7.3-settings.png)
-*Figure 138: Sequence Diagram for change the AI answer*
+![Figure 141](diagrams/srs-sdd-v2/png/Q-7.3-settings.png)
+*Figure 141: Sequence Diagram for change the AI answer*
 
 6. Schema
 
@@ -2607,11 +2651,32 @@ See Figure 6 (Database Schema for accounts, notice and recovery).
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-1245), from `TRACEABILITY.md` at `2d8d4e4a`. The tests below are the ones its matrix rows name ([IR-1245](testing/traceability/IR-1245.md)), each found in the repository at `2d8d4e4a`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (IR-1245), from `TRACEABILITY.md` at `93bf89f4`. The tests below are the ones its matrix rows name ([IR-1245](testing/traceability/IR-1245.md)), each found in the repository at `93bf89f4`, plus the Playwright tests that drive the feature. The guided tours' rows, IR-1342, IR-1344 and IR-1349 (IMPLEMENTED, no FR- id), are listed here too.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
 | `frontend/src/features/help/HelpGuide.test.tsx` | Frontend (Vitest) | [IR-1245](testing/traceability/IR-1245.md) |
 | `frontend/src/features/settings/SettingsPage.test.tsx` | Frontend (Vitest) | [IR-1245](testing/traceability/IR-1245.md) |
 | `frontend/src/router/redirects.test.tsx` | Frontend (Vitest) | [IR-1245](testing/traceability/IR-1245.md) |
+| `backend/apps/accounts/test_tours.py` | Backend (pytest) | [IR-1342](testing/traceability/IR-1342.md) |
+| `backend/apps/accounts/test_tours_off.py` | Backend (pytest) | [IR-1349](testing/traceability/IR-1349.md) |
+| `frontend/src/features/onboarding/useStudentTour.test.tsx` | Frontend (Vitest) | [IR-1342](testing/traceability/IR-1342.md), [IR-1349](testing/traceability/IR-1349.md) |
+| `frontend/src/features/onboarding/GuidedToursHelp.test.tsx` | Frontend (Vitest) | [IR-1349](testing/traceability/IR-1349.md) |
+| `frontend/src/features/publish/PublishTour.test.tsx` | Frontend (Vitest) | [IR-1342](testing/traceability/IR-1342.md), [IR-1344](testing/traceability/IR-1344.md) |
+| `e2e/smoke/dialog-coverage.spec.ts` | Smoke (Playwright) | [IR-1342](testing/traceability/IR-1342.md) |
 
+---
+
+# Annex A: Conformance to IEEE Std 1016-2009
+
+This document is **structured on** IEEE Std 1016-2009, *IEEE Standard for Information Technology — Systems Design — Software Design Descriptions*, because the CIT-U template is. It does not claim certification or full conformance. IEEE lists 1016-2009 as **inactive-reserved** since 2020-03-05: it was withdrawn without a direct successor. The active standard nearest to it is ISO/IEC/IEEE 42010:2022, *Software, systems and enterprise — Architecture description*, which covers the architecture views of Section 2 but not the detailed design of Section 3.
+
+| IEEE 1016-2009 element | Here |
+| --- | --- |
+| SDD identification and context (5.2) | The cover, Change History and Section 1 |
+| Design stakeholders and concerns (5.3, 5.4) | Section 1.1 and the reason given at the start of each feature |
+| Design views (5.5): context, composition, logical, dependency, information, interaction, state dynamics | Section 2.1 (architecture, cross-cutting design and data model), each feature's components (composition), class diagram (logical), schema (information), sequence diagrams (interaction), and the record-state figure in SRS v2 Module 3 (state dynamics) |
+| Design rationale (5.8) | The ADRs in `docs/adr/`, cited where each decision is used |
+| Design languages (5.9) | UML (class and sequence diagrams) and entity-relationship schema extracts |
+
+Part 7, Tests, of each feature is not an IEEE 1016 element; it is kept from v2 to trace each design to the tests that check it.
