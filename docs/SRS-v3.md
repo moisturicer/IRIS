@@ -2057,7 +2057,7 @@ Use Case M3-8.1: Track an IP Document's Filing
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
 ![Figure 103](diagrams/srs-sdd-v3/screens/S-3.8-itso-ip-documents.png)
-*Figure 103: An IP-marked paper as ITSO sees it: the IP filing card, and "Release IP mark" (local build)*
+*Figure 103: An IP-marked paper as ITSO sees it: each IP document's status, the IP Status it gives (Patent) and "Release IP mark" (local build)*
 
 ![Figure 104](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
 *Figure 104: RDCO's view of a record ready to decide, with its embargo card (local build)*

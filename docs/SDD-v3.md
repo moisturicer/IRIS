@@ -1848,7 +1848,7 @@ ITSO records where each IP document's filing stands, and the public IP label fol
 1. User Interface Design
 
 ![Figure 102](diagrams/srs-sdd-v3/screens/S-3.8-itso-ip-documents.png)
-*Figure 102: An IP-marked paper as ITSO sees it: the IP filing card, and "Release IP mark" (local build)*
+*Figure 102: An IP-marked paper as ITSO sees it: each IP document's status, the IP Status it gives (Patent) and "Release IP mark" (local build)*
 
 2. ##### Frontend Components
 

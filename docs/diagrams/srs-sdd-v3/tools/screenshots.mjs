@@ -72,8 +72,8 @@ const SHOTS = [
   ['S-1.7-settings-privacy', 'student', '/settings?tab=privacy'],
   ['S-7.3-settings-help', 'student', '/settings?tab=help'],
   ['S-2.2b-guidelines', 'student', '/guidelines'],
-  // An owner adds where else paper 1 was published, so it waits for RDCO (IR-1387). Before S-2.12b.
-  ['S-2.12a-also-published-in', 'student', '/records/1', async (p) => {
+  // An owner adds where else paper 11 (a Project the demo student owns) was published, so it waits for RDCO (IR-1387). Before S-2.12b.
+  ['S-2.12a-also-published-in', 'student', '/records/11', async (p) => {
     await p.getByRole('button', { name: 'Add where it was published' }).filter({ visible: true }).first().click();
     await p.waitForTimeout(800);
     const d = p.getByRole('dialog');
@@ -178,7 +178,10 @@ const SHOTS = [
     await p.waitForTimeout(1500);
   }],
   // ITSO's IP filing card and the IP mark's release (IR-1356, IR-1355).
-  ['S-3.8-itso-ip-documents', 'itso', '/records/1'],
+  ['S-3.8-itso-ip-documents', 'itso', '/records/1', async (p) => {
+    await p.getByRole('heading', { name: 'IP filing' }).first().evaluate((h) => h.scrollIntoView({ block: 'start' }));
+    await p.waitForTimeout(800);
+  }],
   ['S-3.4b-preserved-clearances', 'rdco', '/records/14?section=review', async (p) => {
     await p.getByRole('tab', { name: 'Details' }).filter({ visible: true }).first().click();
     await p.waitForTimeout(1500);
