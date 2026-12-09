@@ -1532,8 +1532,8 @@ Whoever requests documents from a paper shall be able to attach a **Template** t
 
 **Use Case Diagram**
 
-![Figure NEW-U29](diagrams/srs-sdd-v3/png/U-2.9-request-templates.png)
-*Figure NEW-U29: Templates on Document Requests Use Case Diagram*
+![Figure 57](diagrams/srs-sdd-v3/png/U-2.9-request-templates.png)
+*Figure 57: Templates on Document Requests Use Case Diagram*
 
 **Use Case Description**
 
@@ -1550,15 +1550,15 @@ Use Case M2-9.1: Ask for a Document with Its Template
 
 **Activity Diagram**
 
-![Figure NEW-A29](diagrams/srs-sdd-v3/png/A-2.9-request-template.png)
-*Figure NEW-A29: Attach a Template to a document request Activity Diagram*
+![Figure 58](diagrams/srs-sdd-v3/png/A-2.9-request-template.png)
+*Figure 58: Attach a Template to a document request Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure NEW-S29](diagrams/srs-sdd-v3/screens/S-2.9-request-template.png)
-*Figure NEW-S29: Request documents with a Template attached (Adviser) (local build)*
+![Figure 59](diagrams/srs-sdd-v3/screens/S-2.9-request-template.png)
+*Figure 59: Request documents with a Template attached (Adviser) (local build)*
 
 #### 3.2.2.10 Record Types
 
@@ -1573,8 +1573,8 @@ The system shall let **RDCO** add record types of its own in Setup, and then giv
 
 **Use Case Diagram**
 
-![Figure NEW-U210](diagrams/srs-sdd-v3/png/U-2.10-record-types.png)
-*Figure NEW-U210: Record Types Use Case Diagram*
+![Figure 60](diagrams/srs-sdd-v3/png/U-2.10-record-types.png)
+*Figure 60: Record Types Use Case Diagram*
 
 **Use Case Description**
 
@@ -1591,15 +1591,15 @@ Use Case M2-10.1: Manage Record Types
 
 **Activity Diagram**
 
-![Figure NEW-A210](diagrams/srs-sdd-v3/png/A-2.10-record-types.png)
-*Figure NEW-A210: Add, rename, retire and restore a record type Activity Diagram*
+![Figure 61](diagrams/srs-sdd-v3/png/A-2.10-record-types.png)
+*Figure 61: Add, rename, retire and restore a record type Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure NEW-S210](diagrams/srs-sdd-v3/screens/S-2.10-record-types.png)
-*Figure NEW-S210: Setup: adding a record type, and a type RDCO added (RDCO) (local build)*
+![Figure 62](diagrams/srs-sdd-v3/screens/S-2.10-record-types.png)
+*Figure 62: Setup: adding a record type, and a type RDCO added (RDCO) (local build)*
 
 #### 3.2.2.11 Areas
 
@@ -1613,8 +1613,8 @@ The system shall let **RDCO** keep the list of **Areas** in Setup. Papers, Calls
 
 **Use Case Diagram**
 
-![Figure NEW-U211](diagrams/srs-sdd-v3/png/U-2.11-areas.png)
-*Figure NEW-U211: Areas Use Case Diagram*
+![Figure 63](diagrams/srs-sdd-v3/png/U-2.11-areas.png)
+*Figure 63: Areas Use Case Diagram*
 
 **Use Case Description**
 
@@ -1631,15 +1631,15 @@ Use Case M2-11.1: Manage Areas
 
 **Activity Diagram**
 
-![Figure NEW-A211](diagrams/srs-sdd-v3/png/A-2.11-areas.png)
-*Figure NEW-A211: Add, rename and retire an Area Activity Diagram*
+![Figure 64](diagrams/srs-sdd-v3/png/A-2.11-areas.png)
+*Figure 64: Add, rename and retire an Area Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure NEW-S211](diagrams/srs-sdd-v3/screens/S-2.11-areas.png)
-*Figure NEW-S211: Setup: Areas, with the papers and Calls that carry each (RDCO) (local build)*
+![Figure 65](diagrams/srs-sdd-v3/screens/S-2.11-areas.png)
+*Figure 65: Setup: Areas, with the papers and Calls that carry each (RDCO) (local build)*
 
 #### 3.2.2.12 Also Published In
 
@@ -1656,8 +1656,8 @@ A paper's owners shall be able to list where else it was published, and **RDCO**
 
 **Use Case Diagram**
 
-![Figure NEW-U212](diagrams/srs-sdd-v3/png/U-2.12-also-published-in.png)
-*Figure NEW-U212: Also Published In Use Case Diagram*
+![Figure 66](diagrams/srs-sdd-v3/png/U-2.12-also-published-in.png)
+*Figure 66: Also Published In Use Case Diagram*
 
 **Use Case Description**
 
@@ -1674,25 +1674,25 @@ Use Case M2-12.1: List Where Else a Paper Was Published
 
 **Activity Diagram**
 
-![Figure NEW-A212](diagrams/srs-sdd-v3/png/A-2.12-also-published-in.png)
-*Figure NEW-A212: Add an entry and RDCO's check Activity Diagram*
+![Figure 67](diagrams/srs-sdd-v3/png/A-2.12-also-published-in.png)
+*Figure 67: Add an entry and RDCO's check Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure NEW-S212a](diagrams/srs-sdd-v3/screens/S-2.12a-also-published-in.png)
-*Figure NEW-S212a: A paper's Also published in card, with an entry waiting for RDCO (owner) (local build)*
+![Figure 68](diagrams/srs-sdd-v3/screens/S-2.12a-also-published-in.png)
+*Figure 68: A paper's Also published in card, with an entry waiting for RDCO (owner) (local build)*
 
-![Figure NEW-S212b](diagrams/srs-sdd-v3/screens/S-2.12b-publication-entries.png)
-*Figure NEW-S212b: Publication entries, RDCO's queue (local build)*
+![Figure 69](diagrams/srs-sdd-v3/screens/S-2.12b-publication-entries.png)
+*Figure 69: Publication entries, RDCO's queue (local build)*
 
 ### Module 3: Review Workflow (Thesis Core)
 
 This module is the thesis's research contribution. v1's fixed route ("RDCO intake → IERC + KTTO → RDCO final") is **superseded** by ADR-021, ADR-032 and ADR-047: there is no intake stage, every record enters with its Adviser, and routing to offices is RDCO's decision.
 
-![Figure 59](diagrams/srs-sdd-v3/png/V-03-record-states.png)
-*Figure 59: Record lifecycle and review states*
+![Figure 70](diagrams/srs-sdd-v3/png/V-03-record-states.png)
+*Figure 70: Record lifecycle and review states*
 
 **The review workspace** ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §10, as amended 2026-11-25 to 2026-11-27). These are rules for the screen; what the server allows is unchanged. Each is IMPLEMENTED in the matrix, under its ticket and no FR- id.
 
@@ -1714,8 +1714,8 @@ Every record shall enter review with its Adviser.
 
 **Use Case Diagram**
 
-![Figure 60](diagrams/srs-sdd-v3/png/U-3.1-adviser-first.png)
-*Figure 60: Adviser-First Review Use Case Diagram*
+![Figure 71](diagrams/srs-sdd-v3/png/U-3.1-adviser-first.png)
+*Figure 71: Adviser-First Review Use Case Diagram*
 
 **Use Case Description**
 
@@ -1732,21 +1732,21 @@ Use Case M3-1.1: Adviser Reviews a Thesis
 
 **Activity Diagram**
 
-![Figure 61](diagrams/srs-sdd-v3/png/A-3.1-adviser.png)
-*Figure 61: The Adviser's review Activity Diagram*
+![Figure 72](diagrams/srs-sdd-v3/png/A-3.1-adviser.png)
+*Figure 72: The Adviser's review Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 62](diagrams/srs-sdd-v3/screens/S-3.1a-my-reviews.png)
-*Figure 62: My Reviews (Adviser) (local build)*
+![Figure 73](diagrams/srs-sdd-v3/screens/S-3.1a-my-reviews.png)
+*Figure 73: My Reviews (Adviser) (local build)*
 
-![Figure 63](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
-*Figure 63: Review workspace (Adviser) (local build)*
+![Figure 74](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
+*Figure 74: Review workspace (Adviser) (local build)*
 
-![Figure 64](diagrams/srs-sdd-v3/screens/S-3.1c-request-changes.png)
-*Figure 64: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (Appendix C) (local build)*
+![Figure 75](diagrams/srs-sdd-v3/screens/S-3.1c-request-changes.png)
+*Figure 75: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (Appendix C) (local build)*
 
 #### 3.2.3.2 RDCO Routes and Decides at Any Time
 
@@ -1764,8 +1764,8 @@ Every request carries a required reason and names an office (its Pool) or specif
 
 **Use Case Diagram**
 
-![Figure 65](diagrams/srs-sdd-v3/png/U-3.2-rdco.png)
-*Figure 65: RDCO Routes and Decides at Any Time Use Case Diagram*
+![Figure 76](diagrams/srs-sdd-v3/png/U-3.2-rdco.png)
+*Figure 76: RDCO Routes and Decides at Any Time Use Case Diagram*
 
 **Use Case Description**
 
@@ -1793,21 +1793,21 @@ Use Case M3-2.2: RDCO Decides
 
 **Activity Diagram**
 
-![Figure 66](diagrams/srs-sdd-v3/png/A-3.2-rdco.png)
-*Figure 66: RDCO routes and decides Activity Diagram*
+![Figure 77](diagrams/srs-sdd-v3/png/A-3.2-rdco.png)
+*Figure 77: RDCO routes and decides Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 67](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
-*Figure 67: RDCO's view of a record ready to decide, with its embargo card (local build)*
+![Figure 78](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
+*Figure 78: RDCO's view of a record ready to decide, with its embargo card (local build)*
 
-![Figure 68](diagrams/srs-sdd-v3/screens/S-3.2b-rdco-offices-reviewing.png)
-*Figure 68: RDCO's view while IERC and KTTO still review (local build)*
+![Figure 79](diagrams/srs-sdd-v3/screens/S-3.2b-rdco-offices-reviewing.png)
+*Figure 79: RDCO's view while IERC and KTTO still review (local build)*
 
-![Figure 69](diagrams/srs-sdd-v3/screens/S-3.2c-rdco-finish-review.png)
-*Figure 69: RDCO's Finish review: every decision in one dialog; Accept & publish is unavailable while the paper is under embargo (local build)*
+![Figure 80](diagrams/srs-sdd-v3/screens/S-3.2c-rdco-finish-review.png)
+*Figure 80: RDCO's Finish review: every decision in one dialog; Accept & publish is unavailable while the paper is under embargo (local build)*
 
 #### 3.2.3.3 Parallel Office Clearance
 
@@ -1817,8 +1817,8 @@ Each routed office shall review in parallel, through its own **reviewer pool**. 
 
 **Use Case Diagram**
 
-![Figure 70](diagrams/srs-sdd-v3/png/U-3.3-clearance.png)
-*Figure 70: Parallel Office Clearance Use Case Diagram*
+![Figure 81](diagrams/srs-sdd-v3/png/U-3.3-clearance.png)
+*Figure 81: Parallel Office Clearance Use Case Diagram*
 
 **Use Case Description**
 
@@ -1835,15 +1835,15 @@ Use Case M3-3.1: Review for an Office
 
 **Activity Diagram**
 
-![Figure 71](diagrams/srs-sdd-v3/png/A-3.3-office.png)
-*Figure 71: An office's review Activity Diagram*
+![Figure 82](diagrams/srs-sdd-v3/png/A-3.3-office.png)
+*Figure 82: An office's review Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 72](diagrams/srs-sdd-v3/screens/S-3.3-office-console.png)
-*Figure 72: IERC office console: ITSO and KTTO clearances kept from v1 (local build)*
+![Figure 83](diagrams/srs-sdd-v3/screens/S-3.3-office-console.png)
+*Figure 83: IERC office console: ITSO and KTTO clearances kept from v1 (local build)*
 
 #### 3.2.3.4 Clearance-Aware Resubmission
 
@@ -1857,14 +1857,14 @@ Screens of a production build of this repository on a local machine, with `seed_
 4. only the asking parties' reviewers return to `in_review`. An office still reviewing keeps its Seats, and if RDCO or the Adviser asked, only RDCO or the Adviser looks again;
 5. nothing is deleted. Every round stays visible as a Version in the timeline.
 
-A new Version is refused if nothing changed since the newest request (a held upload counts as a change), or if a *Must fix* thread from an asking party has no answer (*Addressed* or *Declined*). The sequence is drawn in Figure 74. The comparison policy **restart-all** (ADR-004), which resets every office, is available as a configuration (`WORKFLOW_TABLE`) for the thesis evaluation. The default is clearance-aware.
+A new Version is refused if nothing changed since the newest request (a held upload counts as a change), or if a *Must fix* thread from an asking party has no answer (*Addressed* or *Declined*). The sequence is drawn in Figure 85. The comparison policy **restart-all** (ADR-004), which resets every office, is available as a configuration (`WORKFLOW_TABLE`) for the thesis evaluation. The default is clearance-aware.
 
 **What the owners see next** (IR-1382). The paper's *Revision requested* card lists each reviewer who asked, with how many of their *Must fix* and *Suggestion* threads are open and how many the owners have answered, and a link to that reviewer's open threads; Threads can be filtered by reviewer. Three numbered steps link to reading and answering the comments, uploading the changes and submitting the new Version. A reviewer with no open threads shows their reason only.
 
 **Use Case Diagram**
 
-![Figure 73](diagrams/srs-sdd-v3/png/U-3.4-resubmission.png)
-*Figure 73: Clearance-Aware Resubmission Use Case Diagram*
+![Figure 84](diagrams/srs-sdd-v3/png/U-3.4-resubmission.png)
+*Figure 84: Clearance-Aware Resubmission Use Case Diagram*
 
 **Use Case Description**
 
@@ -1881,24 +1881,24 @@ Use Case M3-4.1: Resubmit After a Revision Request
 
 **Activity Diagram**
 
-![Figure 74](diagrams/srs-sdd-v3/png/A-3.4-resubmit.png)
-*Figure 74: Clearance-aware resubmission Activity Diagram*
+![Figure 85](diagrams/srs-sdd-v3/png/A-3.4-resubmit.png)
+*Figure 85: Clearance-aware resubmission Activity Diagram*
 
-![Figure 75](diagrams/srs-sdd-v3/png/V-04-clearance-aware-resubmission.png)
-*Figure 75: Clearance-Aware Resubmission Sequence (the thesis contribution)*
+![Figure 86](diagrams/srs-sdd-v3/png/V-04-clearance-aware-resubmission.png)
+*Figure 86: Clearance-Aware Resubmission Sequence (the thesis contribution)*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 76](diagrams/srs-sdd-v3/screens/S-3.1c-request-changes.png)
-*Figure 76: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (Appendix C) (local build)*
+![Figure 87](diagrams/srs-sdd-v3/screens/S-3.1c-request-changes.png)
+*Figure 87: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (Appendix C) (local build)*
 
-![Figure 77](diagrams/srs-sdd-v3/screens/S-3.4-owner-revision.png)
-*Figure 77: Owner's Documents tab: changes requested by IERC; "Submit new version" waits for a change, and ITSO and KTTO keep their clearances (local build)*
+![Figure 88](diagrams/srs-sdd-v3/screens/S-3.4-owner-revision.png)
+*Figure 88: Owner's Documents tab: changes requested by IERC; "Submit new version" waits for a change, and ITSO and KTTO keep their clearances (local build)*
 
-![Figure 78](diagrams/srs-sdd-v3/screens/S-3.4b-preserved-clearances.png)
-*Figure 78: Review details: ITSO and KTTO kept on v2 while IERC reviews again; the demo record has no manuscript file (local build)*
+![Figure 89](diagrams/srs-sdd-v3/screens/S-3.4b-preserved-clearances.png)
+*Figure 89: Review details: ITSO and KTTO kept on v2 while IERC reviews again; the demo record has no manuscript file (local build)*
 
 #### 3.2.3.5 Explicit Document Requests
 
@@ -1910,8 +1910,8 @@ Once the record is submitted, the owner gets *Upload* only on what an open reque
 
 **Use Case Diagram**
 
-![Figure 79](diagrams/srs-sdd-v3/png/U-3.5-document-requests.png)
-*Figure 79: Explicit Document Requests Use Case Diagram*
+![Figure 90](diagrams/srs-sdd-v3/png/U-3.5-document-requests.png)
+*Figure 90: Explicit Document Requests Use Case Diagram*
 
 **Use Case Description**
 
@@ -1928,21 +1928,21 @@ Use Case M3-5.1: Ask for a Missing Document
 
 **Activity Diagram**
 
-![Figure 80](diagrams/srs-sdd-v3/png/A-3.5-doc-request.png)
-*Figure 80: A document request Activity Diagram*
+![Figure 91](diagrams/srs-sdd-v3/png/A-3.5-doc-request.png)
+*Figure 91: A document request Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 81](diagrams/srs-sdd-v3/screens/S-3.5-document-request.png)
-*Figure 81: Owner's Documents tab: an upload held as "Added, not sent yet", and "Submit added documents" (local build)*
+![Figure 92](diagrams/srs-sdd-v3/screens/S-3.5-document-request.png)
+*Figure 92: Owner's Documents tab: an upload held as "Added, not sent yet", and "Submit added documents" (local build)*
 
-![Figure 82](diagrams/srs-sdd-v3/screens/S-3.5b-request-documents.png)
-*Figure 82: Request documents: added to the reviewer's review as a draft, sent when they finish it (Adviser) (local build)*
+![Figure 93](diagrams/srs-sdd-v3/screens/S-3.5b-request-documents.png)
+*Figure 93: Request documents: added to the reviewer's review as a draft, sent when they finish it (Adviser) (local build)*
 
-![Figure 83](diagrams/srs-sdd-v3/screens/S-3.5c-supplied-new.png)
-*Figure 83: The Adviser's Documents tab after the owner sent the upload: the request reads "Supplied", and the upload "New" until the Adviser opens it. The demo record has no manuscript, so the reader shows the upload (local build)*
+![Figure 94](diagrams/srs-sdd-v3/screens/S-3.5c-supplied-new.png)
+*Figure 94: The Adviser's Documents tab after the owner sent the upload: the request reads "Supplied", and the upload "New" until the Adviser opens it. The demo record has no manuscript, so the reader shows the upload (local build)*
 
 #### 3.2.3.6 Review Threads and Comments
 
@@ -1952,8 +1952,8 @@ Reviewers shall discuss a Version in **threads** that may be anchored to a passa
 
 **Use Case Diagram**
 
-![Figure 84](diagrams/srs-sdd-v3/png/U-3.6-threads.png)
-*Figure 84: Review Threads and Comments Use Case Diagram*
+![Figure 95](diagrams/srs-sdd-v3/png/U-3.6-threads.png)
+*Figure 95: Review Threads and Comments Use Case Diagram*
 
 **Use Case Description**
 
@@ -1970,15 +1970,15 @@ Use Case M3-6.1: Discuss a Passage in a Thread
 
 **Activity Diagram**
 
-![Figure 85](diagrams/srs-sdd-v3/png/A-3.6-thread.png)
-*Figure 85: A review thread Activity Diagram*
+![Figure 96](diagrams/srs-sdd-v3/png/A-3.6-thread.png)
+*Figure 96: A review thread Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 86](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
-*Figure 86: Review workspace: the Threads tab beside Documents; the demo data has no threads (local build)*
+![Figure 97](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
+*Figure 97: Review workspace: the Threads tab beside Documents; the demo data has no threads (local build)*
 
 #### 3.2.3.7 Turnaround, Reminders and Escalation
 
@@ -1988,8 +1988,8 @@ Each party's assignment shall carry a **due date** computed from that party's tu
 
 **Use Case Diagram**
 
-![Figure 87](diagrams/srs-sdd-v3/png/U-3.7-turnaround.png)
-*Figure 87: Turnaround, Reminders and Escalation Use Case Diagram*
+![Figure 98](diagrams/srs-sdd-v3/png/U-3.7-turnaround.png)
+*Figure 98: Turnaround, Reminders and Escalation Use Case Diagram*
 
 **Use Case Description**
 
@@ -2006,15 +2006,15 @@ Use Case M3-7.1: Follow Due Dates
 
 **Activity Diagram**
 
-![Figure 88](diagrams/srs-sdd-v3/png/A-3.7-reminders.png)
-*Figure 88: Reminders and escalation Activity Diagram*
+![Figure 99](diagrams/srs-sdd-v3/png/A-3.7-reminders.png)
+*Figure 99: Reminders and escalation Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 89](diagrams/srs-sdd-v3/screens/S-3.7-analytics.png)
-*Figure 89: Workflow analytics (RDCO) (local build)*
+![Figure 100](diagrams/srs-sdd-v3/screens/S-3.7-analytics.png)
+*Figure 100: Workflow analytics (RDCO) (local build)*
 
 #### 3.2.3.8 IP Documents and the IP Label
 
@@ -2031,8 +2031,8 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **Use Case Diagram**
 
-![Figure NEW-U38](diagrams/srs-sdd-v3/png/U-3.8-ip-documents.png)
-*Figure NEW-U38: IP Documents and the IP Label Use Case Diagram*
+![Figure 101](diagrams/srs-sdd-v3/png/U-3.8-ip-documents.png)
+*Figure 101: IP Documents and the IP Label Use Case Diagram*
 
 **Use Case Description**
 
@@ -2049,18 +2049,18 @@ Use Case M3-8.1: Track an IP Document's Filing
 
 **Activity Diagram**
 
-![Figure NEW-A38](diagrams/srs-sdd-v3/png/A-3.8-ip-documents.png)
-*Figure NEW-A38: Set an IP document's status Activity Diagram*
+![Figure 102](diagrams/srs-sdd-v3/png/A-3.8-ip-documents.png)
+*Figure 102: Set an IP document's status Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure NEW-S38a](diagrams/srs-sdd-v3/screens/S-3.8-itso-ip-documents.png)
-*Figure NEW-S38a: An IP-marked paper as ITSO sees it: the IP filing card, and "Release IP mark" (local build)*
+![Figure 103](diagrams/srs-sdd-v3/screens/S-3.8-itso-ip-documents.png)
+*Figure 103: An IP-marked paper as ITSO sees it: the IP filing card, and "Release IP mark" (local build)*
 
-![Figure NEW-S38b](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
-*Figure NEW-S38b: RDCO's view of a record ready to decide, with its embargo card (local build)*
+![Figure 104](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
+*Figure 104: RDCO's view of a record ready to decide, with its embargo card (local build)*
 
 ### Module 4: Notifications
 
@@ -2072,8 +2072,8 @@ The system shall notify the relevant people in-app at each workflow event, for e
 
 **Use Case Diagram**
 
-![Figure 94](diagrams/srs-sdd-v3/png/U-4.1-notifications.png)
-*Figure 94: In-App and Email Notifications Use Case Diagram*
+![Figure 105](diagrams/srs-sdd-v3/png/U-4.1-notifications.png)
+*Figure 105: In-App and Email Notifications Use Case Diagram*
 
 **Use Case Description**
 
@@ -2090,15 +2090,15 @@ Use Case M4-1.1: Receive and Settle a Notification
 
 **Activity Diagram**
 
-![Figure 95](diagrams/srs-sdd-v3/png/A-4.1-notify.png)
-*Figure 95: Notify and resolve Activity Diagram*
+![Figure 106](diagrams/srs-sdd-v3/png/A-4.1-notify.png)
+*Figure 106: Notify and resolve Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 96](diagrams/srs-sdd-v3/screens/S-4.1-notifications.png)
-*Figure 96: Notifications, with answered requests marked (local build)*
+![Figure 107](diagrams/srs-sdd-v3/screens/S-4.1-notifications.png)
+*Figure 107: Notifications, with answered requests marked (local build)*
 
 #### 3.2.4.2 Live Updates
 
@@ -2116,8 +2116,8 @@ IR-1350 and IR-1351 are PARTIAL in the matrix, until their browser hand test is 
 
 **Use Case Diagram**
 
-![Figure 97](diagrams/srs-sdd-v3/png/U-4.2-live.png)
-*Figure 97: Live Updates Use Case Diagram*
+![Figure 108](diagrams/srs-sdd-v3/png/U-4.2-live.png)
+*Figure 108: Live Updates Use Case Diagram*
 
 **Use Case Description**
 
@@ -2134,8 +2134,8 @@ Use Case M4-2.1: See a Page Update Itself
 
 **Activity Diagram**
 
-![Figure 98](diagrams/srs-sdd-v3/png/A-4.2-live.png)
-*Figure 98: A live update Activity Diagram*
+![Figure 109](diagrams/srs-sdd-v3/png/A-4.2-live.png)
+*Figure 109: A live update Activity Diagram*
 
 ### Module 5: Indexing and AI (Thesis-Critical)
 
@@ -2149,8 +2149,8 @@ When a record is **published** (or a published record's embargo is released agai
 
 **Use Case Diagram**
 
-![Figure 99](diagrams/srs-sdd-v3/png/U-5.1-extraction.png)
-*Figure 99: Extraction Use Case Diagram*
+![Figure 110](diagrams/srs-sdd-v3/png/U-5.1-extraction.png)
+*Figure 110: Extraction Use Case Diagram*
 
 **Use Case Description**
 
@@ -2167,8 +2167,8 @@ Use Case M5-1.1: Extract a Published Manuscript
 
 **Activity Diagram**
 
-![Figure 100](diagrams/srs-sdd-v3/png/A-5.1-extract.png)
-*Figure 100: Extract a published manuscript Activity Diagram*
+![Figure 111](diagrams/srs-sdd-v3/png/A-5.1-extract.png)
+*Figure 111: Extract a published manuscript Activity Diagram*
 
 #### 3.2.5.2 Chunking and Embedding
 
@@ -2178,8 +2178,8 @@ After extraction, the system shall split the text into **chunks**, the retrievab
 
 **Use Case Diagram**
 
-![Figure 101](diagrams/srs-sdd-v3/png/U-5.2-indexing.png)
-*Figure 101: Chunking and Embedding Use Case Diagram*
+![Figure 112](diagrams/srs-sdd-v3/png/U-5.2-indexing.png)
+*Figure 112: Chunking and Embedding Use Case Diagram*
 
 **Use Case Description**
 
@@ -2196,8 +2196,8 @@ Use Case M5-2.1: Index a Paper's Passages
 
 **Activity Diagram**
 
-![Figure 102](diagrams/srs-sdd-v3/png/A-5.2-index.png)
-*Figure 102: Chunk and embed Activity Diagram*
+![Figure 113](diagrams/srs-sdd-v3/png/A-5.2-index.png)
+*Figure 113: Chunk and embed Activity Diagram*
 
 #### 3.2.5.3 Disclosure Gate
 
@@ -2214,8 +2214,8 @@ The gate is one module (`apps/ai/policy/disclosure.py`) consulted at every outbo
 
 **Use Case Diagram**
 
-![Figure 103](diagrams/srs-sdd-v3/png/U-5.3-gate.png)
-*Figure 103: Disclosure Gate Use Case Diagram*
+![Figure 114](diagrams/srs-sdd-v3/png/U-5.3-gate.png)
+*Figure 114: Disclosure Gate Use Case Diagram*
 
 **Use Case Description**
 
@@ -2232,15 +2232,15 @@ Use Case M5-3.1: Release an Embargo
 
 **Activity Diagram**
 
-![Figure 104](diagrams/srs-sdd-v3/png/A-5.3-gate.png)
-*Figure 104: The disclosure gate Activity Diagram*
+![Figure 115](diagrams/srs-sdd-v3/png/A-5.3-gate.png)
+*Figure 115: The disclosure gate Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 105](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
-*Figure 105: RDCO's view of a record ready to decide, with its embargo card (local build)*
+![Figure 116](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
+*Figure 116: RDCO's view of a record ready to decide, with its embargo card (local build)*
 
 #### 3.2.5.4 Ask IRIS
 
@@ -2252,8 +2252,8 @@ The system shall let a signed-in person ask questions about the library in a con
 
 **Use Case Diagram**
 
-![Figure 106](diagrams/srs-sdd-v3/png/U-5.4-ask-iris.png)
-*Figure 106: Ask IRIS Use Case Diagram*
+![Figure 117](diagrams/srs-sdd-v3/png/U-5.4-ask-iris.png)
+*Figure 117: Ask IRIS Use Case Diagram*
 
 **Use Case Description**
 
@@ -2270,15 +2270,15 @@ Use Case M5-4.1: Ask a Question
 
 **Activity Diagram**
 
-![Figure 107](diagrams/srs-sdd-v3/png/A-5.4-ask.png)
-*Figure 107: Answer an Ask IRIS question Activity Diagram*
+![Figure 118](diagrams/srs-sdd-v3/png/A-5.4-ask.png)
+*Figure 118: Answer an Ask IRIS question Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 108](diagrams/srs-sdd-v3/screens/S-5.4-ask-iris.png)
-*Figure 108: Ask IRIS: the conversation history on the left; it cannot load conversations because the AI runtime is not running locally (local build)*
+![Figure 119](diagrams/srs-sdd-v3/screens/S-5.4-ask-iris.png)
+*Figure 119: Ask IRIS: the conversation history on the left; it cannot load conversations because the AI runtime is not running locally (local build)*
 
 #### 3.2.5.5 Paper Chat
 
@@ -2288,8 +2288,8 @@ From a paper's page, a reader shall be able to ask questions about **that paper 
 
 **Use Case Diagram**
 
-![Figure 109](diagrams/srs-sdd-v3/png/U-5.5-paper-chat.png)
-*Figure 109: Paper Chat Use Case Diagram*
+![Figure 120](diagrams/srs-sdd-v3/png/U-5.5-paper-chat.png)
+*Figure 120: Paper Chat Use Case Diagram*
 
 **Use Case Description**
 
@@ -2306,15 +2306,15 @@ Use Case M5-5.1: Ask About One Paper
 
 **Activity Diagram**
 
-![Figure 110](diagrams/srs-sdd-v3/png/A-5.5-paper-chat.png)
-*Figure 110: Paper Chat Activity Diagram*
+![Figure 121](diagrams/srs-sdd-v3/png/A-5.5-paper-chat.png)
+*Figure 121: Paper Chat Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 111](diagrams/srs-sdd-v3/screens/S-2.4-paper-view.png)
-*Figure 111: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally (local build)*
+![Figure 122](diagrams/srs-sdd-v3/screens/S-2.4-paper-view.png)
+*Figure 122: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally (local build)*
 
 #### 3.2.5.6 AI Overview
 
@@ -2324,8 +2324,8 @@ Each published paper the gate admits shall have a **stored, cited summary** (`Re
 
 **Use Case Diagram**
 
-![Figure 112](diagrams/srs-sdd-v3/png/U-5.6-overview.png)
-*Figure 112: AI Overview Use Case Diagram*
+![Figure 123](diagrams/srs-sdd-v3/png/U-5.6-overview.png)
+*Figure 123: AI Overview Use Case Diagram*
 
 **Use Case Description**
 
@@ -2342,15 +2342,15 @@ Use Case M5-6.1: Read a Paper's AI Overview
 
 **Activity Diagram**
 
-![Figure 113](diagrams/srs-sdd-v3/png/A-5.6-overview.png)
-*Figure 113: The AI Overview Activity Diagram*
+![Figure 124](diagrams/srs-sdd-v3/png/A-5.6-overview.png)
+*Figure 124: The AI Overview Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 114](diagrams/srs-sdd-v3/screens/S-2.4-paper-view.png)
-*Figure 114: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally (local build)*
+![Figure 125](diagrams/srs-sdd-v3/screens/S-2.4-paper-view.png)
+*Figure 125: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally (local build)*
 
 #### 3.2.5.7 Degradation When AI Is Unavailable
 
@@ -2360,8 +2360,8 @@ When an AI vendor or the AI runtime is unavailable, all non-AI features shall ke
 
 **Use Case Diagram**
 
-![Figure 115](diagrams/srs-sdd-v3/png/U-5.7-degradation.png)
-*Figure 115: Degradation When AI Is Unavailable Use Case Diagram*
+![Figure 126](diagrams/srs-sdd-v3/png/U-5.7-degradation.png)
+*Figure 126: Degradation When AI Is Unavailable Use Case Diagram*
 
 **Use Case Description**
 
@@ -2378,15 +2378,15 @@ Use Case M5-7.1: Use IRIS While AI Is Down
 
 **Activity Diagram**
 
-![Figure 116](diagrams/srs-sdd-v3/png/A-5.7-degrade.png)
-*Figure 116: Degrade when AI is unavailable Activity Diagram*
+![Figure 127](diagrams/srs-sdd-v3/png/A-5.7-degrade.png)
+*Figure 127: Degrade when AI is unavailable Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 117](diagrams/srs-sdd-v3/screens/S-2.5a-download-request.png)
-*Figure 117: Paper View, Paper tab: "Request download" for a reader who does not own the paper; the manuscript is a placeholder file (local build)*
+![Figure 128](diagrams/srs-sdd-v3/screens/S-2.5a-download-request.png)
+*Figure 128: Paper View, Paper tab: "Request download" for a reader who does not own the paper; the manuscript is a placeholder file (local build)*
 
 #### 3.2.5.8 Index Administration
 
@@ -2396,8 +2396,8 @@ Office staff shall be able to see the index's status, re-embed one record, queue
 
 **Use Case Diagram**
 
-![Figure 118](diagrams/srs-sdd-v3/png/U-5.8-index-admin.png)
-*Figure 118: Index Administration Use Case Diagram*
+![Figure 129](diagrams/srs-sdd-v3/png/U-5.8-index-admin.png)
+*Figure 129: Index Administration Use Case Diagram*
 
 **Use Case Description**
 
@@ -2414,8 +2414,8 @@ Use Case M5-8.1: Re-embed Records
 
 **Activity Diagram**
 
-![Figure 119](diagrams/srs-sdd-v3/png/A-5.8-reembed.png)
-*Figure 119: Re-embed records Activity Diagram*
+![Figure 130](diagrams/srs-sdd-v3/png/A-5.8-reembed.png)
+*Figure 130: Re-embed records Activity Diagram*
 
 ### Module 6: Reader Library and Discovery
 
@@ -2429,8 +2429,8 @@ A reader shall be able to save records to **My Library** with a reading status (
 
 **Use Case Diagram**
 
-![Figure 120](diagrams/srs-sdd-v3/png/U-6.1-saved.png)
-*Figure 120: Saved Records and Reading Status Use Case Diagram*
+![Figure 131](diagrams/srs-sdd-v3/png/U-6.1-saved.png)
+*Figure 131: Saved Records and Reading Status Use Case Diagram*
 
 **Use Case Description**
 
@@ -2447,21 +2447,21 @@ Use Case M6-1.1: Save a Paper and Read It Later
 
 **Activity Diagram**
 
-![Figure 121](diagrams/srs-sdd-v3/png/A-6.1-save.png)
-*Figure 121: Save and read Activity Diagram*
+![Figure 132](diagrams/srs-sdd-v3/png/A-6.1-save.png)
+*Figure 132: Save and read Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 122](diagrams/srs-sdd-v3/screens/S-6.1-my-library.png)
-*Figure 122: My Library: the count badge, and Waiting on you in the right column (local build)*
+![Figure 133](diagrams/srs-sdd-v3/screens/S-6.1-my-library.png)
+*Figure 133: My Library: the count badge, and Waiting on you in the right column (local build)*
 
-![Figure 123](diagrams/srs-sdd-v3/screens/S-6.1b-my-library-empty.png)
-*Figure 123: My Library with nothing submitted yet (Adviser) (local build)*
+![Figure 134](diagrams/srs-sdd-v3/screens/S-6.1b-my-library-empty.png)
+*Figure 134: My Library with nothing submitted yet (Adviser) (local build)*
 
-![Figure 124](diagrams/srs-sdd-v3/screens/S-6.1c-reading-history.png)
-*Figure 124: My Library: the reading history pop-up, cleared by choice (local build)*
+![Figure 135](diagrams/srs-sdd-v3/screens/S-6.1c-reading-history.png)
+*Figure 135: My Library: the reading history pop-up, cleared by choice (local build)*
 
 #### 3.2.6.2 Folders
 
@@ -2471,8 +2471,8 @@ A reader shall be able to group saved records into their own **folders**. Folder
 
 **Use Case Diagram**
 
-![Figure 125](diagrams/srs-sdd-v3/png/U-6.2-folders.png)
-*Figure 125: Folders Use Case Diagram*
+![Figure 136](diagrams/srs-sdd-v3/png/U-6.2-folders.png)
+*Figure 136: Folders Use Case Diagram*
 
 **Use Case Description**
 
@@ -2489,15 +2489,15 @@ Use Case M6-2.1: File Saves in Folders
 
 **Activity Diagram**
 
-![Figure 126](diagrams/srs-sdd-v3/png/A-6.2-folders.png)
-*Figure 126: File a save in a folder Activity Diagram*
+![Figure 137](diagrams/srs-sdd-v3/png/A-6.2-folders.png)
+*Figure 137: File a save in a folder Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 127](diagrams/srs-sdd-v3/screens/S-6.1-my-library.png)
-*Figure 127: My Library: the count badge, and Waiting on you in the right column (local build)*
+![Figure 138](diagrams/srs-sdd-v3/screens/S-6.1-my-library.png)
+*Figure 138: My Library: the count badge, and Waiting on you in the right column (local build)*
 
 #### 3.2.6.3 Private Notes and Highlights
 
@@ -2507,8 +2507,8 @@ A reader shall be able to keep **private notes** on a record, which autosave. A 
 
 **Use Case Diagram**
 
-![Figure 128](diagrams/srs-sdd-v3/png/U-6.3-notes.png)
-*Figure 128: Private Notes and Highlights Use Case Diagram*
+![Figure 139](diagrams/srs-sdd-v3/png/U-6.3-notes.png)
+*Figure 139: Private Notes and Highlights Use Case Diagram*
 
 **Use Case Description**
 
@@ -2525,8 +2525,8 @@ Use Case M6-3.1: Keep a Private Note
 
 **Activity Diagram**
 
-![Figure 129](diagrams/srs-sdd-v3/png/A-6.3-note.png)
-*Figure 129: A private note Activity Diagram*
+![Figure 140](diagrams/srs-sdd-v3/png/A-6.3-note.png)
+*Figure 140: A private note Activity Diagram*
 
 #### 3.2.6.4 Calls & Conferences
 
@@ -2536,8 +2536,8 @@ The system shall list **calls for papers and conferences**. Each has a type, des
 
 **Use Case Diagram**
 
-![Figure 130](diagrams/srs-sdd-v3/png/U-6.4-calls.png)
-*Figure 130: Calls & Conferences Use Case Diagram*
+![Figure 141](diagrams/srs-sdd-v3/png/U-6.4-calls.png)
+*Figure 141: Calls & Conferences Use Case Diagram*
 
 **Use Case Description**
 
@@ -2554,18 +2554,18 @@ Use Case M6-4.1: Post and Confirm a Call
 
 **Activity Diagram**
 
-![Figure 131](diagrams/srs-sdd-v3/png/A-6.4-call.png)
-*Figure 131: Post a call Activity Diagram*
+![Figure 142](diagrams/srs-sdd-v3/png/A-6.4-call.png)
+*Figure 142: Post a call Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 132](diagrams/srs-sdd-v3/screens/S-6.4-calls.png)
-*Figure 132: Calls & Conferences: the empty board (local build)*
+![Figure 143](diagrams/srs-sdd-v3/screens/S-6.4-calls.png)
+*Figure 143: Calls & Conferences: the empty board (local build)*
 
-![Figure 133](diagrams/srs-sdd-v3/screens/S-6.4b-call-requests.png)
-*Figure 133: Call requests (RDCO) (local build)*
+![Figure 144](diagrams/srs-sdd-v3/screens/S-6.4b-call-requests.png)
+*Figure 144: Call requests (RDCO) (local build)*
 
 #### 3.2.6.5 Personal Discovery
 
@@ -2575,8 +2575,8 @@ Discover shall offer a **For you** ordering built from a **transparent recipe** 
 
 **Use Case Diagram**
 
-![Figure 134](diagrams/srs-sdd-v3/png/U-6.5-discovery.png)
-*Figure 134: Personal Discovery Use Case Diagram*
+![Figure 145](diagrams/srs-sdd-v3/png/U-6.5-discovery.png)
+*Figure 145: Personal Discovery Use Case Diagram*
 
 **Use Case Description**
 
@@ -2593,15 +2593,15 @@ Use Case M6-5.1: Get Suggestions For You
 
 **Activity Diagram**
 
-![Figure 135](diagrams/srs-sdd-v3/png/A-6.5-for-you.png)
-*Figure 135: Personal discovery Activity Diagram*
+![Figure 146](diagrams/srs-sdd-v3/png/A-6.5-for-you.png)
+*Figure 146: Personal discovery Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 136](diagrams/srs-sdd-v3/screens/S-2.8-discover.png)
-*Figure 136: Discover (local build)*
+![Figure 147](diagrams/srs-sdd-v3/screens/S-2.8-discover.png)
+*Figure 147: Discover (local build)*
 
 ### Module 7: Audit and Administration
 
@@ -2613,8 +2613,8 @@ The system shall write an `AuditEvent` for every security-relevant and workflow 
 
 **Use Case Diagram**
 
-![Figure 137](diagrams/srs-sdd-v3/png/U-7.1-audit.png)
-*Figure 137: Audit Log Use Case Diagram*
+![Figure 148](diagrams/srs-sdd-v3/png/U-7.1-audit.png)
+*Figure 148: Audit Log Use Case Diagram*
 
 **Use Case Description**
 
@@ -2631,15 +2631,15 @@ Use Case M7-1.1: Read the Audit Log
 
 **Activity Diagram**
 
-![Figure 138](diagrams/srs-sdd-v3/png/A-7.1-audit.png)
-*Figure 138: Write and read the audit log Activity Diagram*
+![Figure 149](diagrams/srs-sdd-v3/png/A-7.1-audit.png)
+*Figure 149: Write and read the audit log Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 139](diagrams/srs-sdd-v3/screens/S-7.1-audit-log.png)
-*Figure 139: Audit Log (System Admin) (local build)*
+![Figure 150](diagrams/srs-sdd-v3/screens/S-7.1-audit-log.png)
+*Figure 150: Audit Log (System Admin) (local build)*
 
 #### 3.2.7.2 System Admin and RDCO Consoles
 
@@ -2652,8 +2652,8 @@ Django's own admin site (`/django-admin/`) is closed to outside networks and is 
 
 **Use Case Diagram**
 
-![Figure 140](diagrams/srs-sdd-v3/png/U-7.2-consoles.png)
-*Figure 140: System Admin and RDCO Consoles Use Case Diagram*
+![Figure 151](diagrams/srs-sdd-v3/png/U-7.2-consoles.png)
+*Figure 151: System Admin and RDCO Consoles Use Case Diagram*
 
 **Use Case Description**
 
@@ -2670,21 +2670,21 @@ Use Case M7-2.1: Run IRIS as System Admin
 
 **Activity Diagram**
 
-![Figure 141](diagrams/srs-sdd-v3/png/A-7.2-console.png)
-*Figure 141: The consoles Activity Diagram*
+![Figure 152](diagrams/srs-sdd-v3/png/A-7.2-console.png)
+*Figure 152: The consoles Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 142](diagrams/srs-sdd-v3/screens/S-7.2a-retention.png)
-*Figure 142: Retention (System Admin) (local build)*
+![Figure 153](diagrams/srs-sdd-v3/screens/S-7.2a-retention.png)
+*Figure 153: Retention (System Admin) (local build)*
 
-![Figure 143](diagrams/srs-sdd-v3/screens/S-7.2b-deletion-requests.png)
-*Figure 143: Account deletion requests (System Admin) (local build)*
+![Figure 154](diagrams/srs-sdd-v3/screens/S-7.2b-deletion-requests.png)
+*Figure 154: Account deletion requests (System Admin) (local build)*
 
-![Figure 144](diagrams/srs-sdd-v3/screens/S-1.6-users.png)
-*Figure 144: Users page (RDCO) (local build)*
+![Figure 155](diagrams/srs-sdd-v3/screens/S-1.6-users.png)
+*Figure 155: Users page (RDCO) (local build)*
 
 #### 3.2.7.3 Settings and Help
 
@@ -2696,8 +2696,8 @@ Each person shall have a **Settings** page for their profile, password, AI answe
 
 **Use Case Diagram**
 
-![Figure 145](diagrams/srs-sdd-v3/png/U-7.3-settings.png)
-*Figure 145: Settings and Help Use Case Diagram*
+![Figure 156](diagrams/srs-sdd-v3/png/U-7.3-settings.png)
+*Figure 156: Settings and Help Use Case Diagram*
 
 **Use Case Description**
 
@@ -2714,15 +2714,18 @@ Use Case M7-3.1: Change My Settings
 
 **Activity Diagram**
 
-![Figure 146](diagrams/srs-sdd-v3/png/A-7.3-help.png)
-*Figure 146: Settings and Help Activity Diagram*
+![Figure 157](diagrams/srs-sdd-v3/png/A-7.3-help.png)
+*Figure 157: Settings and Help Activity Diagram*
+
+![Figure 158](diagrams/srs-sdd-v3/png/A-7.3b-tour.png)
+*Figure 158: A page's guided tour Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 147](diagrams/srs-sdd-v3/screens/S-7.3-settings-help.png)
-*Figure 147: Settings: Help, with the guided tours and "Don't show tours again" (local build)*
+![Figure 159](diagrams/srs-sdd-v3/screens/S-7.3-settings-help.png)
+*Figure 159: Settings: Help, with the guided tours and "Don't show tours again" (local build)*
 
 #### 3.2.7.4 Appearance: Dark Mode
 
@@ -2739,8 +2742,8 @@ Each signed-in person shall be able to choose the **appearance** of IRIS from th
 
 **Use Case Diagram**
 
-![Figure NEW-U74](diagrams/srs-sdd-v3/png/U-7.4-appearance.png)
-*Figure NEW-U74: Appearance: Dark Mode Use Case Diagram*
+![Figure 160](diagrams/srs-sdd-v3/png/U-7.4-appearance.png)
+*Figure 160: Appearance: Dark Mode Use Case Diagram*
 
 **Use Case Description**
 
@@ -2757,18 +2760,18 @@ Use Case M7-4.1: Choose the Appearance
 
 **Activity Diagram**
 
-![Figure NEW-A74](diagrams/srs-sdd-v3/png/A-7.4-appearance.png)
-*Figure NEW-A74: Choose the appearance Activity Diagram*
+![Figure 161](diagrams/srs-sdd-v3/png/A-7.4-appearance.png)
+*Figure 161: Choose the appearance Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure NEW-S74a](diagrams/srs-sdd-v3/screens/S-7.4a-appearance-menu.png)
-*Figure NEW-S74a: The account menu's Appearance choice (local build)*
+![Figure 162](diagrams/srs-sdd-v3/screens/S-7.4a-appearance-menu.png)
+*Figure 162: The account menu's Appearance choice (local build)*
 
-![Figure NEW-S74b](diagrams/srs-sdd-v3/screens/S-7.4b-discover-dark.png)
-*Figure NEW-S74b: Discover in the Dark theme (local build)*
+![Figure 163](diagrams/srs-sdd-v3/screens/S-7.4b-discover-dark.png)
+*Figure 163: Discover in the Dark theme (local build)*
 
 #### 3.2.7.5 Research Performance
 
@@ -2783,8 +2786,8 @@ The **System Admin** shall be able to read counts of the institution's research 
 
 **Use Case Diagram**
 
-![Figure NEW-U75](diagrams/srs-sdd-v3/png/U-7.5-research-performance.png)
-*Figure NEW-U75: Research Performance Use Case Diagram*
+![Figure 164](diagrams/srs-sdd-v3/png/U-7.5-research-performance.png)
+*Figure 164: Research Performance Use Case Diagram*
 
 **Use Case Description**
 
@@ -2801,15 +2804,15 @@ Use Case M7-5.1: Read Research Performance
 
 **Activity Diagram**
 
-![Figure NEW-A75](diagrams/srs-sdd-v3/png/A-7.5-research-performance.png)
-*Figure NEW-A75: Read research performance Activity Diagram*
+![Figure 165](diagrams/srs-sdd-v3/png/A-7.5-research-performance.png)
+*Figure 165: Read research performance Activity Diagram*
 
 **Wireframes**
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure NEW-S75](diagrams/srs-sdd-v3/screens/S-7.5-research-performance.png)
-*Figure NEW-S75: Research performance, by college and department (System Admin) (local build)*
+![Figure 166](diagrams/srs-sdd-v3/screens/S-7.5-research-performance.png)
+*Figure 166: Research performance, by college and department (System Admin) (local build)*
 
 ## 3.3 Non-functional Requirements
 
@@ -2883,8 +2886,8 @@ A ***first-time user shall*** complete a submission in under 10 minutes; five of
 **NFR-U3 - Responsive Layout**  
 ***Every screen shall*** work at 360 px wide and above with no horizontal scroll. *Validation:* The viewport matrix in the smoke tier (360, 768, 1280, 1745 px). *Status:* PARTIAL
 
-![Figure 150](diagrams/srs-sdd-v2/v1-kept/SRS-v1-image15-responsive-activity.png)
-*Figure 150: Responsive layout activity diagram (v1, kept; v1 FR-M1-03 is now NFR-U3)*
+![Figure 167](diagrams/srs-sdd-v2/v1-kept/SRS-v1-image15-responsive-activity.png)
+*Figure 167: Responsive layout activity diagram (v1, kept; v1 FR-M1-03 is now NFR-U3)*
 
 **NFR-A1 - Accessibility (new)**  
 ***Interactive controls shall*** meet WCAG 2.1 AA. axe-core runs in the frontend tests and fails on serious or critical issues; colour contrast stays a manual check. The same targets hold in both themes of FR-7.4; a palette test computes the contrast of the theme colours in Light and Dark (`surfaceRoles.test.ts`). *Validation:* axe-core in Vitest and in a real browser (smoke tier). *Status:* PARTIAL
@@ -3011,7 +3014,7 @@ Contradictions found while writing this version are recorded here, not silently 
 9. **Fixed after the 6 December text: the import API admitted any office.** Since IR-1390 only RDCO may import or download the template, as the Import page already showed (FR-2.7).
 10. **Ask IRIS answers two readers with different access worse than the path it replaced.** IR-957 switched Ask IRIS to the AI runtime before IR-955's bar was met; IR-995's agent-only rerun scored 43.8% on F12 against Django's 62.5% ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09). FR-5.4 and FR-5.5 stay PARTIAL.
 11. **The *Finish review* dialog still describes *Request changes* as before Amendment 9.** Its line reads "The authors revise, send documents you name, or both" (`threadModel.ts`), but since [ADR-022](adr/022-explicit-document-requests.md) Amendment 9 *Request changes* always asks for a new version, and documents are asked for in the Documents tab. FR-3.1 and FR-3.5 follow the ADR.
-12. **The core journeys' two failures at `93bf89f4` were out-of-date test scripts** (IR-1369 corrected both; SDD v3 Section 3). Whether every journey passes at `78c45730` is recorded in STD 3.0, not here.
+12. **The core journeys' two failures at `93bf89f4` were out-of-date test scripts** (IR-1369 corrected both; SDD v3 Section 3). On `78c45730` 60 passed, 2 skipped and none failed (run 48368653603, SDD v3 Section 3).
 13. **No ADR records that an act may stand without its audit event** (FR-7.1). The behaviour is the code's and `docs/evaluation/AUDIT_EXPORT.md`'s, and IR-1359 confirmed it as intended; an ADR amendment needs the team's acceptance.
 14. **Most of what was built after the validation rests on Proposed ADRs and amendments** (ADR-022 Amendment 11, ADR-050, ADR-051 and ADR-063 amendments of 2026-12-08, ADR-076, ADR-077), each "accepted when its PR merges with a reviewer's approval". The PRs are merged; whether a reviewer's approval is recorded for each is not stated in the ADRs, so this document calls them Proposed.
 15. **Dark mode's palette is proposed, pending approval** (IR-1371), and a person checking every role's screens in Dark has not been recorded (IR-1378).
