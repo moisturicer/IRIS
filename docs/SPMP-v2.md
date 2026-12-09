@@ -213,7 +213,7 @@ Table 1.1-2: Project deliverables
 | SRS | v1 (24 May 2026). v2: merged 28 November 2026 at `2d8d4e4a` (PR #1039), re-fixed 10 December 2026 at `93bf89f4`, the last commit before any work from the validation (PR #1085). v3: merged 5 December 2026 (PR #1054) and amended 6 December 2026 (PR #1056), then rewritten as built at `78c45730` (IR-1366, PR #1087) | `docs/SRS.md`, `docs/SRS-v2.md`, `docs/SRS-v3.md` |
 | SDD | Same as the SRS | `docs/SDD.md`, `docs/SDD-v2.md`, `docs/SDD-v3.md` |
 | SPMP | v1.0, merged 5 December 2026 (PR #1044); 2.0, merged 6 December 2026 (PR #1058); this version, 2.1 (IR-1368) | `docs/SPMP.md`, `docs/SPMP-v2.md` |
-| STD | 2.0: merged 6 December 2026 (PR #1053), re-fixed 10 December 2026 at `93bf89f4` (PR #1086). 3.0: merged 6 December 2026 (PR #1057), then rewritten for SRS v3 at `78c45730` (IR-1367) | `docs/STD-v2.md`, `docs/STD-v3.md` |
+| STD | 2.0: merged 6 December 2026 (PR #1053), re-fixed 10 December 2026 at `93bf89f4` (PR #1086). 3.0: merged 6 December 2026 (PR #1057), then rewritten for SRS v3 at `78c45730` (IR-1367, PR #1088) | `docs/STD-v2.md`, `docs/STD-v3.md` |
 | Research Paper | Not tracked in this repository | – |
 | IRIS web application | On `main`; deployed to the demonstration server | GitHub `moisturicer/IRIS` |
 | Validation results | Validation form, 23 November to 4 December 2026 | Clause 7.2 |
