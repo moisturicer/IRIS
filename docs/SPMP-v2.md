@@ -12,11 +12,11 @@ COLLEGE OF COMPUTER STUDIES
 
 | Software Project Management Plan | I.R.I.S. – Intelligent Research & IP System |
 | :--- | :--- |
-| **Document Version** | 2.0 (the plan as carried out) |
-| **Published Date** | 7 December 2026 |
+| **Document Version** | 2.1 (the plan as carried out) |
+| **Published Date** | 10 December 2026 |
 | **Issued by** | Group 7, team code 2526-sem2-cs342-07, College of Computer Studies, Cebu Institute of Technology – University |
 
-> **Version 2.0 records how the project was actually run, from March to December 2026, and the results of its validation. Version 1.0 (`docs/SPMP.md`) keeps the original plan of March-May 2026 unchanged.**
+> **Version 2.0 records how the project was actually run, from March to December 2026, and the results of its validation. Version 2.1 adds what the team did after the validation, from 6 to 9 December 2026. Version 1.0 (`docs/SPMP.md`) keeps the original plan of March-May 2026 unchanged.**
 
 ---
 
@@ -41,6 +41,7 @@ Project: I.R.I.S. – Intelligent Research & IP System
 | :---: | :---: | :---: | ----- | :---: |
 | 1.0 | 1 December 2026 | All (first issue) | The original plan, compiled in November 2026 from the planning documents of March-May 2026 (IR-1357). File `docs/SPMP.md` | None |
 | 2.0 | 7 December 2026 | All (new document) | The plan as carried out: process, roles, schedule, tools and controls as they really were, the results of the MVP validation, and the status of every item version 1.0 left undefined (IR-1368). File `docs/SPMP-v2.md` | 1.0, 1 December 2026 |
+| 2.1 | 10 December 2026 | Preface; 1.1.1, 1.1.3, 1.1.4, 1.2; 2; 3; 4.2; 5.2.2 (Figure 5.2-2); 5.3.6, 5.3.8; 6.4; 7.1, 7.2, 7.3, 7.5; 8; Annex A; Index | The work done after the validation, 6 to 9 December 2026, as carried out: each item, its Jira issue, pull request and who did it, and which came from the validation (Table 7.2-5). Replaces version 2.0's plan of two changes, of which one was built as planned and one in another form. Cites SRS v2 and SDD v2 as re-fixed at `93bf89f4`, SRS v3 and SDD v3 as built at `78c45730`, STD 2.0 as re-fixed and STD 3.0 (IR-1368). Corrects version 2.0's statement that every pull request was reviewed by another member. Budget unchanged. Same file | 2.0, 7 December 2026 |
 
 ---
 
@@ -50,11 +51,11 @@ Project: I.R.I.S. – Intelligent Research & IP System
 
 **Why the two differ.** In the second semester the team changed how it worked: it moved from Scrum sprints to a pull-based Kanban board in Jira, made Architecture Decision Records (ADRs) the authority for requirements and design, and replaced most of the planned technologies. Clause 1.2 lists every change with its date and source.
 
-**Cut-off.** Facts are as of **5 December 2026**: Jira and Git as read that day, and the validation form as read that day, its last response being from 4 December 2026. Two later facts are included: the planned response to the validation, decided on 6 December 2026 (clause 7.2), and the companion documents as merged on 6 December 2026 (Table 1.1-2).
+**Cut-off.** Version 2.0's facts are as of **5 December 2026**: Jira and Git as read that day, and the validation form as read that day, its last response being from 4 December 2026. The counts of issues, commits and pull requests (Tables 4.3-2 and 5.3-1, clause 5.1.1) and the spending (clause 5.2.4) stay as of that day. **Version 2.1** adds the work done after the validation, up to commit `78c45730` (9 December 2026), and the state of the companion documents and of the Jira issues named in clause 7.2, as read on **10 December 2026**.
 
 **Sources.** Every statement comes from a dated record: an ADR, a merged pull request, a commit, a Jira issue, the validation form, or the team's own account where no record exists. Where a fact comes only from a team member's account, the text says whose and when. Where nothing records something the template asks for, the clause says **"Not recorded"** and why.
 
-**Companion documents.** The requirements and design as built are in SRS v3 and SDD v3 (IR-1366). The test results are in STD v3 (IR-1367).
+**Companion documents.** The system as validated is specified in SRS v2 and SDD v2, fixed at commit `93bf89f4` (1 December 2026), and tested in STD 2.0. The system as built after the validation is specified in SRS v3 and SDD v3, fixed at commit `78c45730` (9 December 2026, IR-1366), and tested in STD 3.0 (IR-1367).
 
 **Audience.** The thesis adviser, panel and Software Engineering 2 evaluators, the project team, and the CIT-U offices named in clause 4.1.
 
@@ -149,10 +150,11 @@ Project: I.R.I.S. – Intelligent Research & IP System
 - Table 5.3-4: Metrics, as collected
 - Table 6.2-1: Technologies, planned and used
 - Table 6.4-1: Version 1.0's acceptance criteria and what happened
-- Table 7.2-1: Test results, STD 2.0 and STD v3
+- Table 7.2-1: Test results, STD 2.0 and STD 3.0
 - Table 7.2-2: Validation planned and done
 - Table 7.2-3: Validation form, all respondents
 - Table 7.2-4: Validation form, role-specific items
+- Table 7.2-5: Work done after the validation, 6 to 9 December 2026
 - Table 7.3-1: Documents produced
 
 ---
@@ -165,13 +167,15 @@ Project: I.R.I.S. – Intelligent Research & IP System
 
 **Purpose.** As planned: to deliver IRIS, a web system for submitting, reviewing, approving, publishing and searching CIT-U's research and intellectual-property (IP) records, with AI services that answer from the university's own papers and cite them.
 
-**Scope as delivered.** The minimum viable product (MVP) described in SRS v3:
+**Scope as delivered.** The minimum viable product (MVP) that was validated, described in SRS v2 at `93bf89f4`:
 
 - three record types with their own review routes: a Proposal is decided by its Adviser; a Thesis/Research or Project goes from the Adviser to RDCO, which may ask ITSO, IERC, KTTO and TBI to review in parallel, and only RDCO publishes (ADR-032, ADR-047, ADR-068);
 - **clearance-aware resubmission**: when one reviewer asks for changes, only that reviewer's clearance resets (ADR-003). This and the AI retrieval below are the thesis contributions (ADR-013, amended 4 September 2026);
 - extraction, indexing and Ask IRIS, which answers questions about the library with citations to pages the reader may read;
 - discovery, reading and a private reader library;
 - role-based access, consent, malware scanning of uploads, an audit log, and a responsive interface.
+
+After the validation, from 6 to 9 December 2026, the team added dark mode, guided tours for every role, record types and Areas that RDCO maintains, templates on document requests, "Also published in", IP document status set by ITSO, research performance for the System Admin, and smaller changes. SRS v3 describes the system with them, at `78c45730` (clause 7.2, Table 7.2-5).
 
 **Dropped from the plan.** The KPI dashboard (Module 7) was cut by ADR-001 on 1 September 2026; queues and RDCO's workflow analytics cover its purpose. PIN-gated access and the file-storage modules were also cut (SRS v2, Appendix B).
 
@@ -182,9 +186,9 @@ Table 1.1-1: Objectives and what happened
 | 1 | Support at least 100 concurrent users | Not measured. The JMeter test of NFR-P1 is NOT STARTED in the traceability matrix |
 | 2 | A retrieval-based AI module | Built. It runs on cloud services, not locally (clause 1.2). Retrieval quality is measured on a proxy corpus, never on CIT-U research (clause 7.2) |
 | 3 | Role-based access and security in line with RA 10173 | Built. Data residency changed: everything is stored on one cloud server (clause 1.2) |
-| 4 | Evaluate performance and user acceptance | 33 responses: 31 to a validation form and 2 oral, from the SE2 professor as RDCO and as an Adviser (clause 7.2). Neither the System Usability Scale nor the Technology Acceptance Model was administered |
+| 4 | Evaluate performance and user acceptance | 33 responses: 31 to a validation form and 2 oral, from the SE2 professor as RDCO and as an Adviser (clause 7.2). Neither the System Usability Scale nor the Technology Acceptance Model was administered. The team then built what the validation asked for in part, from 6 to 9 December 2026 (Table 7.2-5) |
 
-**Statement of requirements.** SRS v3 (IR-1366). For engineering, the ADRs.
+**Statement of requirements.** SRS v2 for the system as validated; SRS v3 (IR-1366) for the system as built after the validation. For engineering, the ADRs.
 
 ### 1.1.2 Assumptions and Constraints
 
@@ -204,12 +208,12 @@ What happened to version 1.0's assumptions and constraints:
 
 Table 1.1-2: Project deliverables
 
-| Deliverable | State on 6 December 2026 | Where |
+| Deliverable | State on 10 December 2026 | Where |
 | --- | --- | --- |
-| SRS | v1 (24 May 2026); v2, merged 28 November 2026 (PR #1039); v3, merged 5 December 2026 (PR #1054) and amended 6 December 2026 (PR #1056) | `docs/SRS.md`, `docs/SRS-v2.md`, `docs/SRS-v3.md` |
+| SRS | v1 (24 May 2026). v2: merged 28 November 2026 at `2d8d4e4a` (PR #1039), re-fixed 10 December 2026 at `93bf89f4`, the last commit before any work from the validation (PR #1085). v3: merged 5 December 2026 (PR #1054) and amended 6 December 2026 (PR #1056), then rewritten as built at `78c45730` (IR-1366, PR #1087) | `docs/SRS.md`, `docs/SRS-v2.md`, `docs/SRS-v3.md` |
 | SDD | Same as the SRS | `docs/SDD.md`, `docs/SDD-v2.md`, `docs/SDD-v3.md` |
-| SPMP | v1.0, merged 5 December 2026 (PR #1044); this version | `docs/SPMP.md`, `docs/SPMP-v2.md` |
-| STD | 2.0, merged 6 December 2026 (PR #1053); v3, merged 6 December 2026 (PR #1057) | `docs/STD-v2.md`, `docs/STD-v3.md` |
+| SPMP | v1.0, merged 5 December 2026 (PR #1044); 2.0, merged 6 December 2026 (PR #1058); this version, 2.1 (IR-1368) | `docs/SPMP.md`, `docs/SPMP-v2.md` |
+| STD | 2.0: merged 6 December 2026 (PR #1053), re-fixed 10 December 2026 at `93bf89f4` (PR #1086). 3.0: merged 6 December 2026 (PR #1057), then rewritten for SRS v3 at `78c45730` (IR-1367) | `docs/STD-v2.md`, `docs/STD-v3.md` |
 | Research Paper | Not tracked in this repository | – |
 | IRIS web application | On `main`; deployed to the demonstration server | GitHub `moisturicer/IRIS` |
 | Validation results | Validation form, 23 November to 4 December 2026 | Clause 7.2 |
@@ -218,7 +222,7 @@ Delivery is by merge to `main` in the GitHub repository. Delivery dates for the 
 
 ### 1.1.4 Schedule and Budget Summary
 
-**Schedule.** The first commit is from 19 May 2026 and the cut-off is 5 December 2026. Most of the work was done from September to November 2026 (clause 5.2.2).
+**Schedule.** The first commit is from 19 May 2026. Version 2.0's cut-off is 5 December 2026; the work after the validation ended at commit `78c45730` on 9 December 2026. Most of the work was done from September to November 2026 (clause 5.2.2).
 
 **Budget.** No budget was set. US$46.58 was paid up to the cut-off: US$29.09 for the AWS server in November 2026 and US$17.49 for AI model credits (clause 5.2.4).
 
@@ -241,6 +245,7 @@ Table 1.2-1: How the plan changed
 | KPI dashboard | Module 7, Phase 2 | Cut | 1 September 2026, ADR-001 |
 | Hosting | CIT-U on-premise server | One AWS EC2 instance; Caddy for TLS | ADR-057; IR-1013 (11 November 2026); ADR-010 amendment, proposed |
 | Upload safety | File type and size checks | Malware scanning with ClamAV | ADR-074 (19 November 2026) |
+| Response to the validation | Not planned (version 1.0 ends before the validation) | Version 2.0 planned two changes (6 December 2026). Dark mode was built; the Advisers' standing list of required documents was not, and a template on a document request was built in its place. Twelve other items were built, some asked for in the validation and some not | 7 to 9 December 2026; clause 7.2, Table 7.2-5; SRS v3 §2.6 |
 
 **Control of this plan.** As for every document: a branch, a pull request, review, then merge to `main` (SDLC §10). Version 1.0 is not edited; a change of the plan is a new version.
 
@@ -251,14 +256,14 @@ Table 1.2-1: How the plan changed
 | Label | Document | Date | Where |
 | :---: | --- | --- | --- |
 | R1 | *Software Project Management Plan for I.R.I.S.*, version 1.0 | 1 December 2026 | `docs/SPMP.md` |
-| R2 | *Software Requirements Specification* and *Software Design Description* for I.R.I.S., version 3 | In progress | IR-1366 |
-| R3 | *Software Test Document* for I.R.I.S., version 3 | In progress | IR-1367 |
-| R4 | Architecture Decision Records ADR-001 to ADR-075 | 1 September to 28 November 2026 | `docs/adr/` |
+| R2 | *Software Requirements Specification* and *Software Design Description* for I.R.I.S., version 2 (at `93bf89f4`) and version 3 (at `78c45730`) | 10 December 2026 | `docs/SRS-v2.md`, `docs/SDD-v2.md` (IR-1275); `docs/SRS-v3.md`, `docs/SDD-v3.md` (IR-1366) |
+| R3 | *Software Test Document* for I.R.I.S., versions 2.0 and 3.0 | 10 December 2026 | `docs/STD-v2.md` (IR-1358); `docs/STD-v3.md` (IR-1367) |
+| R4 | Architecture Decision Records ADR-001 to ADR-077 | 1 September to 9 December 2026 | `docs/adr/` |
 | R5 | *SDLC — How work moves from intent to production* | First committed 1 September 2026 | `docs/engineering/SDLC.md` |
 | R6 | *Definition of Done* | First committed 6 September 2026 | `docs/engineering/DEFINITION_OF_DONE.md` |
 | R7 | Requirements traceability matrix | Current | `docs/testing/TRACEABILITY.md` |
-| R8 | Jira project IR | Read 5 December 2026 | `citiris.atlassian.net` |
-| R9 | Git history and pull requests of `moisturicer/IRIS` | Read 5 December 2026 | GitHub |
+| R8 | Jira project IR | Read 5 December 2026; the issues of Table 7.2-5 read 10 December 2026 | `citiris.atlassian.net` |
+| R9 | Git history and pull requests of `moisturicer/IRIS` | Read 5 December 2026; 6 to 9 December read 10 December 2026 | GitHub |
 | R10 | *IRIS MVP Validation Form* (responses) | 23 November to 4 December 2026; read 5 December 2026 | Team's Google Drive; not published |
 | R11 | Oral feedback of the SE2 professor (RDCO) at the presentation | 1 December 2026 | Team's notes |
 | R12 | IEEE Std 1058-1998, *IEEE Standard for Software Project Management Plans* | 1998; superseded | <https://standards.ieee.org/ieee/1058/1542> |
@@ -286,7 +291,7 @@ Table 3-1: Definitions and acronyms
 | Kanban (pull-based) | Work waits unassigned on a board; a person who starts an item assigns it to themselves |
 | Likert item | A statement rated from 1 (strongly disagree) to 5 (strongly agree) |
 | MVP | Minimum viable product |
-| Pull request (PR) | A proposed change that is reviewed and checked before it is merged |
+| Pull request (PR) | A proposed change that is checked, and asked to be reviewed, before it is merged |
 | Validation form | The *IRIS MVP Validation Form*, a questionnaire to users (clause 7.2) |
 
 ---
@@ -317,7 +322,7 @@ The team organized work by **Jira epics**, each with an owner, not by Scrum role
 - **Adolfo:** Frontend (IR-518) and Frontend UI/UX Redesign (IR-920). She set up the first epics and the Jira and Git convention in September 2026 (IR-52 to IR-54, IR-105).
 - **Abac:** QA & Security (IR-687).
 
-**Approval.** Every pull request is reviewed by someone other than its author, and an item is Done only with a human reviewer's approval recorded (R6 §3–4).
+**Approval.** The Definition of Done asks for a review by someone other than the author, and an item is Done only with a human reviewer's approval recorded (R6 §3–4). **Merging did not wait for that review.** Of the pull requests merged by 5 December 2026 (1,029, as read on 10 December 2026), 49 have a review recorded on GitHub, and 936 were merged by their own authors once CI passed. None of the 26 pull requests of 7 to 9 December 2026 has a recorded review (Table 7.2-5). Any review given outside GitHub is not recorded. *Version 2.0 said that every pull request was reviewed by another member; the GitHub record does not support that, and version 2.1 corrects it.*
 
 ## 4.3 Roles and Responsibilities
 
@@ -428,9 +433,14 @@ Table 5.2-2: Dated events
 | 28 November 2026 | SRS v2 and SDD v2 merged | PR #1039 |
 | 1 December 2026 | Presentation of the current version | R11 |
 | 4 December 2026 | Last validation response | R10 |
-| 5 December 2026 | SPMP v1.0 merged; cut-off of this version | PR #1044 |
+| 5 December 2026 | SPMP v1.0 merged; cut-off of version 2.0 | PR #1044 |
+| 6 December 2026 | SRS/SDD v3 amended, STD 2.0 and the first text of STD 3.0 merged; SPMP 2.0 merged with a plan of two changes | PRs #1053 to #1058 |
+| 7 December 2026 | Dark mode merged (IR-1371 to IR-1378) | PRs #1059 to #1066 |
+| 8 December 2026 | Sixteen pull requests of work after the validation merged: tours for every role, record types, Areas, request templates, "Also published in" and others | PRs #1067 to #1083, except #1072 (Table 7.2-5) |
+| 9 December 2026 | Ask IRIS opens at the latest answer (PR #1072); IP document status merged, commit `78c45730`: the fix point of SRS/SDD v3 and STD 3.0; STD 3.0's manual cases run on the deployed site (log L-12) | PR #1084; STD 3.0 |
+| 10 December 2026 | SRS/SDD v2 and STD 2.0 re-fixed at `93bf89f4`; version 2.1 of this plan | PRs #1085, #1086 |
 
-**Commits by month** (merges excluded): May 32, June 12, August 3, September 318, October 498, November 1,465, December (to 5th) 15.
+**Commits by month** (merges excluded): May 32, June 12, August 3, September 318, October 498, November 1,465, December (to 5th) 15. From `93bf89f4` to `78c45730` (1 to 9 December 2026), 84 commits, merges excluded, in 33 merged pull requests: 7 for documents (5 and 6 December) and 26 for the work after the validation (7 to 9 December).
 
 Table 5.2-3: Version 1.0's milestones and what happened
 
@@ -548,7 +558,7 @@ Table 5.3-4: Metrics, as collected
 | Metric | Collected | Where |
 | --- | --- | --- |
 | Requirement status | Yes | Traceability matrix |
-| Test results | Yes, every CI run | GitHub Actions; STD v3 |
+| Test results | Yes, every CI run | GitHub Actions; STD 2.0, STD 3.0 |
 | Retrieval quality (recall@10) | Yes, on a proxy corpus of 40 arXiv papers | `docs/evaluation/runs/` |
 | Issues by state | Yes | Jira |
 | Concurrent users (NFR-P1) | No: not started | Traceability matrix |
@@ -576,8 +586,8 @@ Risks were managed through ADRs, which record each decision's consequences and r
 
 Version 1.0 made closing the project depend on the acceptance criteria of clause 6.4 and on a TAM and SUS evaluation before handover. Neither was met: no acceptance was signed (clause 6.4), and TAM and SUS were not administered (clause 7.2). How the project closes instead:
 
-- **Final deliverables.** SRS v3, SDD v3, STD v3 and this SPMP are delivered by merge to `main`. The MVP was presented on 1 December 2026 and validated (clause 7.2).
-- **Work after the validation.** FR-2.9 and FR-7.4 are specified and not started; implementation tickets will be written from SRS v3 and SDD v3 (clause 7.2). 26 of the form's respondents agreed to a short final evaluation later in the semester.
+- **Final deliverables.** SRS v2, SDD v2 and STD 2.0 (the system as validated, at `93bf89f4`), SRS v3, SDD v3 and STD 3.0 (the system as built after the validation, at `78c45730`), and this SPMP, delivered by merge to `main`. The MVP was presented on 1 December 2026 and validated (clause 7.2).
+- **Work after the validation.** Built from 7 to 9 December 2026 (Table 7.2-5). Still open on 10 December 2026: IR-1395, the System Admin's Sessions page, which has no route (To Do); IR-1378, the dark-mode accessibility check, and IR-1383, document descriptions in Publish, both merged and In Review; and IR-1370, the dark-mode specification, In Progress. 26 of the form's respondents agreed to a short final evaluation later in the semester.
 - **Demonstration server.** Stopped since 15 November 2026 and started when needed (clause 5.3.3). No backup exists (clause 6.3).
 - **Archiving.** The repository, the Jira project and the documents remain the project's archive.
 - **Staff reassignment, a post-mortem and a final report with lessons learned: Not recorded.** The Research Paper is not tracked in this repository.
@@ -630,16 +640,16 @@ Table 6.2-1: Technologies, planned and used
 
 ## 6.4 Product Acceptance Plan
 
-Version 1.0 planned acceptance testing by RDCO and KTTO, with results recorded per requirement and signed. What happened instead: the system was tested by the team (STD 2.0 and STD v3, clause 7.2), validated by its users through the validation form, and presented to the SE2 professor on 1 December 2026. **No acceptance test was held with RDCO or the offices, and no acceptance was signed.**
+Version 1.0 planned acceptance testing by RDCO and KTTO, with results recorded per requirement and signed. What happened instead: the system was tested by the team (STD 2.0 and STD 3.0, clause 7.2), validated by its users through the validation form, and presented to the SE2 professor on 1 December 2026. **No acceptance test was held with RDCO or the offices, and no acceptance was signed.**
 
 Table 6.4-1: Version 1.0's acceptance criteria and what happened
 
 | Criterion in version 1.0 | What happened |
 | --- | --- |
-| All P0 requirements *Verified* in the traceability matrix | Not every case is verified: STD v3 passes 182 of 211 test cases, fails none, and leaves 29 manual cases not executed |
-| NFR-S2, S3, S4 and S5 addressed | Not reported separately here; see STD v3 |
+| All P0 requirements *Verified* in the traceability matrix | Not met as written: the matrix still marks many requirements IMPLEMENTED or PARTIAL. In testing, STD 2.0 passes 182 of 211 test cases at `93bf89f4` and leaves 29 manual cases not executed; STD 3.0 passes 238 of 238 at `78c45730`, its 32 manual cases on the tester's run of 9 December 2026, whose build is pending confirmation (Table 7.2-1) |
+| NFR-S2, S3, S4 and S5 addressed | Not reported separately here; see STD 3.0 |
 | No open Critical or High item in the security risk register | The register was replaced by ADR-053's threat model on 31 August 2026 (clause 5.3.7) |
-| Role boundary tests pass | Not reported separately here; see STD v3 |
+| Role boundary tests pass | Not reported separately here; see STD 3.0 |
 | Designated CIT-U stakeholders sign off the acceptance test | Not done. Replaced by the validation form and the SE2 professor's oral feedback (clause 7.2) |
 | The runbook covers backup, restore and incident contact | Not met: no backup exists (IR-167 To Do, clause 6.3) |
 
@@ -652,26 +662,31 @@ Table 6.4-1: Version 1.0's acceptance criteria and what happened
 ## 7.1 Configuration Management Plan
 
 - **Identification.** One Git repository. Branches are named `<type>/IR-XXX-short-description`; commits use the Jira key as their scope (SDLC §2–3). Documents carry a version, and requirement documents are pinned to a commit.
-- **Control.** Every change goes through a pull request with CI and review by another person. `main` is the only trunk.
+- **Control.** Every change goes through a pull request with CI. Review by another person is asked for, but merging did not wait for it (clause 4.2). `main` is the only trunk.
 - **Status accounting.** Jira, the traceability matrix and the Git history.
 - **Release.** Deployment is by `scripts/deploy.sh`: pull, check, rebuild, wait for health (IR-1018). One tag exists, `v0.1.0` (5 June 2026).
 - **Change control board: none**, as in clause 5.3.1.
 
 ## 7.2 Verification and Validation Plan
 
-**Verification.** Testing is recorded in two Software Test Documents: STD 2.0, which tests SRS v2, and STD v3, which tests SRS v3. Each test case's result is Pass, Fail or Not executed.
+**Verification.** Testing is recorded in two Software Test Documents: STD 2.0, which tests SRS v2 at `93bf89f4` (the system as validated), and STD 3.0, which tests SRS v3 at `78c45730` (the system as built after the validation). Each test case's result is Pass, Fail or Not executed, and a case passes only when a log records it.
 
-Table 7.2-1: Test results, STD 2.0 and STD v3
+Table 7.2-1: Test results, STD 2.0 and STD 3.0
 
-| | STD 2.0 | STD v3 |
+| | STD 2.0 | STD 3.0 |
 | --- | ---: | ---: |
-| Test cases | 201 | 211 |
-| Pass | 168 | 182 |
-| Fail | 4 | 0 |
-| Not executed | 29 | 29 (all manual) |
-| Test conditions | 431 | 452 (423 Pass, 0 Fail, 29 Not executed) |
+| Tests | SRS v2 at `93bf89f4` | SRS v3 at `78c45730` |
+| Functional requirements with test cases | 41 of 41 | 47 of 47 |
+| Test cases | 211 | 238 |
+| Pass | 182 | 238 |
+| Fail | 0 | 0 |
+| Not executed | 29 (all manual) | 0 |
+| Manual cases | 29, not executed | 32, Pass by log L-12 (build pending confirmation) |
+| Test conditions | 452 (423 Pass, 0 Fail, 29 Not executed) | 511 (511 Pass) |
 
-From STD 2.0 to STD v3, 12 cases were added, 10 changed and 2 retired. SRS v3 has 43 functional requirements: 41 have test cases in STD v3, and FR-2.9 and FR-7.4 are listed as specified and not built (STD v3 §2.2), being the changes the team plans after the validation (Planned response, below). All 24 non-functional requirements have a test case or an entry in §2.2.
+**STD 2.0** was first written on 30 November 2026 for SRS v2 at `2d8d4e4a`: 201 cases, 168 Pass, 4 Fail, 29 Not executed, 431 conditions. Re-fixed at `93bf89f4` on 10 December 2026, it kept 199 of those cases, added 12 and retired 2, and the four that had failed pass. **STD 3.0** adds 27 cases and changes 5 since STD 2.0; the two retired cases stay retired. Its automated cases rest on runs of `78c45730` itself. Requirements that need a deployment, a load or participants are listed as not tested, with the reason, in each STD's §2.2.
+
+**STD 3.0's manual cases.** Its 32 manual cases pass by log L-12: the tester ran them on the deployed site on 9 December 2026. **Which commit the deployed site ran is pending confirmation.** STD 3.0 returns to Not executed any manual case whose tested code differs between that build and `78c45730`; Table 7.2-1 and Table 6.4-1 change with it.
 
 **Validation planned and done.**
 
@@ -740,14 +755,48 @@ Table 7.2-4: Validation form, role-specific items
 - Confusing: the comment workflow; an AI answer that recalled an earlier conversation looked like the answer itself; the Publish page's documents section may intimidate new users; the adviser's feedback was hard to find; the "Research-to-IP" name when the IP process is not automated; the panel sequence.
 - Wanted: dark mode (6 students); a walkthrough of new features; third-party publications in the system (the Office Head's condition for approving IRIS); a history of one's own comments and notes; short descriptions in the documents section; co-authors as editors; more references behind Ask IRIS answers; submission that copes with a poor connection.
 
-**Feedback from the SE2 professor (as RDCO and as an Adviser), oral, 1 December 2026.** At the presentation of the current version he advised that Advisers should be able to set their own required documents, each with its own template and purpose, separate from RDCO's list: for example, an SRS and SDD for students doing software-engineering research. **This is oral feedback; no written answer has been received.** IRIS lets RDCO set each record type's requirements and lets Advisers share Proposal templates (ADR-063), and any reviewer can ask for documents during a review (ADR-022), but an Adviser cannot keep a standing list of required documents. The team plans to implement it (below).
+**Feedback from the SE2 professor (as RDCO and as an Adviser), oral, 1 December 2026.** At the presentation of the current version he advised that Advisers should be able to set their own required documents, each with its own template and purpose, separate from RDCO's list: for example, an SRS and SDD for students doing software-engineering research. **This is oral feedback; no written answer has been received.** At the version that was validated, IRIS let RDCO set each record type's requirements and let Advisers share Proposal templates (ADR-063), and any reviewer could ask for documents during a review (ADR-022), but an Adviser could not keep a standing list of required documents. What was built in response is below.
 
-**Planned response.** The team plans to implement two changes the validation called for, both specified in SRS v3 and SDD v3 (the team's decision, 6 December 2026):
+**Response planned, 6 December 2026.** Version 2.0 recorded the team's plan to make two changes, both specified in the text of SRS v3 of that day: Advisers' own required documents (FR-2.9, under an ADR-063 amendment accepted on 6 December 2026) and dark mode (FR-7.4). It said no other request was planned.
 
-- **Advisers' own required documents** (FR-2.9, SRS v3 §3.2.2.9), each with its own template and purpose: the SE2 professor's advice. It amends ADR-063; the amendment was accepted on 6 December 2026.
-- **Dark mode** (FR-7.4, SRS v3 §3.2.7.4), asked for by 6 students.
+**Response carried out, 7 to 9 December 2026.** The team built more than it planned, and one planned change in another form:
 
-Both requirements are NOT STARTED. The other requests in the open answers are not planned. Neither change is built in the version that was validated. Implementation tickets will be written from SRS v3 and SDD v3; none exists at the cut-off.
+- **Dark mode** was built (FR-7.4). SRS v3 rates it PARTIAL: its palette awaits approval and no person has yet checked every role's screens in Dark (IR-1378).
+- **Advisers' standing list of required documents was not built.** A template attached to one document request was built in its place (IR-1381, ADR-022 Amendment 11), and SRS v3's FR-2.9 now specifies that. The ADR-063 amendment of 6 December 2026 is marked "Not built; superseded for FR-2.9 by IR-1381's request templates, Ashlee Sean, 2026-12-10". An Adviser still cannot set a list every advisee sees before submitting.
+- **Twelve other items** were built. Some were asked for in the validation and some were not.
+
+Every item is listed in Table 7.2-5, with its Jira issue, pull request and who did it. Whether an item came from the validation follows SRS v3 §2.6, which takes it from each item's traceability note, not from this document's reading of the form. "Jira assignee" is the issue's assignee and "PR author" the pull request's author, both read on 10 December 2026; for every item they are the same member.
+
+Table 7.2-5: Work done after the validation, 6 to 9 December 2026
+
+| Item | Requirement (SRS v3) | Jira issues | Pull requests (merged) | Jira assignee and PR author | From the validation? |
+| --- | --- | --- | --- | --- | --- |
+| Dark mode | FR-7.4 | IR-1370 (specification), IR-1371 to IR-1378 | #1059 to #1066 (7 December) | Adolfo | Yes: asked for by 6 students |
+| Guided tours for Advisers, office staff, RDCO and the System Admin | FR-7.3 | IR-1385, with IR-1384, IR-1392, IR-1393, IR-1394, IR-1396 | #1074, #1076, #1078, #1079, #1081 (8 December) | Abac | Yes: students asked for a walkthrough; tours for students already existed |
+| Short descriptions under each document in Publish | FR-2.1, FR-2.2 | IR-1383 | #1069 (8 December) | Adolfo | Yes: asked for by a student |
+| Co-owners chosen by name | FR-2.1 | IR-1386 | #1075 (8 December) | Zozobrado | Yes, in part: the team's answer to a student's "co-authors as editors" |
+| Where else a paper was published, checked by RDCO (ADR-076) | FR-2.12 | IR-1387 | #1082 (8 December) | Zozobrado | Yes: faculty in the validation. It meets the Office Head's "third-party publications" only in part |
+| A template on one document request (ADR-022 Amendment 11) | FR-2.9 | IR-1381 | #1073 (8 December) | Zozobrado | Yes: the SE2 professor's advice as an Adviser, built in place of the standing list |
+| RDCO's own record types | FR-2.10 | IR-1380 | #1080 (8 December) | Zozobrado | Yes: the SE2 professor as RDCO |
+| Resuming a started continuation of a Proposal | FR-3.1 | IR-1389 | #1071 (8 December) | Zozobrado | A defect found while following up the validation |
+| Next steps for the owners after a revision request | FR-3.4 | IR-1382 | #1070 (8 December) | Adolfo | Not attributed to the validation in its note; the lowest-rated item was "I always knew what to do next" |
+| Ask IRIS shows only checked answers, and opens at the latest answer | FR-5.4 | IR-1379, IR-1391 | #1067 (8 December), #1072 (9 December) | Revalde | Not attributed to the validation; it removes what one respondent found confusing |
+| RDCO's Areas | FR-2.11 | IR-1397 | #1083 (8 December) | Zozobrado | No (decided 8 December 2026) |
+| Research performance for the System Admin | FR-7.5 | IR-1388 | #1077 (8 December) | Zozobrado | No (decided 8 December 2026) |
+| IP document status set by ITSO (ADR-077) | FR-3.8 | IR-1356 | #1084 (9 December) | Zozobrado | No (decided 28 November 2026, before the form closed) |
+| Importing records limited to RDCO | FR-2.7 | IR-1390 | #1068 (8 December) | Adolfo | No |
+
+*Members by surname, as in Table 4.3-1. Merge dates are Philippine time.*
+
+**Still open on 10 December 2026.**
+
+- **IR-1395**, the System Admin's Sessions page has no route, so no one can open it: To Do (Abac).
+- **In Review**, merged but without a recorded approval: IR-1378, the dark-mode accessibility check, and IR-1383, document descriptions in Publish (Adolfo).
+- **In Progress:** IR-1370, the dark-mode specification (Adolfo).
+- **Jira not updated:** IR-1356 and IR-1397 are merged (PRs #1084 and #1083) but still To Do in Jira.
+- The requests still not built are in SRS v3, Appendix C: among them the Advisers' standing list, other institutions' publications, a history of one's own comments and notes, more references behind Ask IRIS answers, and submitting on a poor connection.
+
+None of the 26 pull requests has a recorded review (clause 4.2), and none of these items has been put before the validation's respondents again.
 
 **Next step.** 26 of the 31 form respondents agreed to a short final evaluation later in the semester.
 
@@ -759,7 +808,7 @@ Table 7.3-1: Documents produced
 
 | Document | Purpose | Owner or source |
 | --- | --- | --- |
-| ADRs (75) | Requirements, design and decisions | Each records its decider |
+| ADRs (77) | Requirements, design and decisions | Each records its decider |
 | `docs/engineering/` | How the team builds, tests, reviews and releases | Team |
 | Traceability files, one per ticket | Evidence for each change | Author of the change (ADR-055) |
 | SRS, SDD, SPMP, STD | Thesis deliverables | SWE2 Documentation epic, IR-1066 (Revalde) |
@@ -775,7 +824,7 @@ Quality assurance rests on the gates (Table 5.3-2), CI on every change (Table 5.
 
 | Review | As carried out |
 | --- | --- |
-| Peer review | Every pull request, by a member other than the author |
+| Peer review | Asked for on every pull request; recorded on GitHub for 49 of the 1,029 merged by 5 December 2026, and for none of those of 7 to 9 December (clause 4.2) |
 | Design review | ADRs proposed in pull requests and accepted by their decider |
 | Adviser review | The adviser's feedback on SRS 1.0 (23 May 2026) |
 | Review by the acquirer | The presentation of 1 December 2026; the validation form |
@@ -799,7 +848,7 @@ The process changed when it proved wrong in practice: the move to Kanban (1 Sept
 
 **Security and privacy.** Consent at sign-up, one visibility rule applied everywhere including AI retrieval, malware scanning of uploads, an immutable audit log, and the right to export one's data and delete one's account (ADR-051, ADR-053, ADR-054, ADR-074).
 
-**Training of users.** The validation asked for a walkthrough of new features. Guided tours for students were added in IR-1342 (PR #1029). **A training plan for CIT-U staff: Not recorded.**
+**Training of users.** The validation asked for a walkthrough of new features. Guided tours for students were added in IR-1342 (PR #1029), and for Advisers, office staff, RDCO and the System Admin on 8 December 2026 (IR-1385; Table 7.2-5). **A training plan for CIT-U staff: Not recorded.**
 
 **Transition and maintenance.** IRIS runs as a demonstration, not as CIT-U's production system. **Handover to CIT-U and maintenance after the project: Not recorded.**
 
@@ -811,7 +860,7 @@ The process changed when it proved wrong in practice: the move to Kanban (1 Sept
 
 Version 1.0's Annex A applies, including its numbering notes. Changes in this version:
 
-| Clause | Version 1.0 | Version 2.0 |
+| Clause | Version 1.0 | Versions 2.0 and 2.1 |
 | --- | --- | --- |
 | 1.1.4, 5.2.4 Budget | Not defined | Partly: spending reported (Tables 5.2-4, 5.2-5); no budget was set |
 | 4.2 Internal structure | Partly | Met: epic owners and the approval rule |
@@ -824,10 +873,10 @@ Version 1.0's Annex A applies, including its numbering notes. Changes in this ve
 | 5.3.4 Quality control | Partly | Met: gates and CI |
 | 6.1 Process model | Met | Met, as carried out |
 | 6.4 Product acceptance | Partly | Partly: criteria compared with what happened; no signed acceptance |
-| 7.2 Verification and validation | Partly | Met: test results (STD 2.0, STD v3) and validation reported |
+| 7.2 Verification and validation | Partly | Met: test results (STD 2.0, STD 3.0), the validation, and the work done after it (2.1) reported |
 | 7.6 Problem resolution | Partly | Met |
 
-Version 2.0 is a separate document beside version 1.0, not a revision of its pages, because version 1.0 must keep the original plan. The standard's change history asks for the pages changed; for version 2.0 that is the whole document.
+Version 2.0 is a separate document beside version 1.0, not a revision of its pages, because version 1.0 must keep the original plan. The standard's change history asks for the pages changed; for version 2.0 that is the whole document. Version 2.1 revises version 2.0 in the same file; its change-history row lists the clauses it changed.
 
 ## Annex B: Version 1.0's Open Items
 
@@ -890,25 +939,27 @@ Numbers are clauses; letters are annexes.
 | Configuration management | 7.1, B |
 | Consent | 1.1.1, 1.1.2, 8 |
 | Continuous integration (CI) | 5.3.4, 7.6 |
-| Dark mode | 7.2 |
+| Dark mode | 1.1.1, 1.2, 5.2.2, 5.3.8, 7.2 |
 | Definition of Done and gates | 2, 3, 5.3.4, 6.1, 7.4, 7.8, A |
 | Deliverables | 1.1.3, 1.2, 4.2, 5.2.1, 5.3.1, 5.3.8, 7.3 |
 | Deployment | 4.3, 6.3, 7.1 |
 | Effort | 4.3, 5.1.1, 5.3.6, A, B |
 | Epics | 3, 4.2, 4.3, 5.2.1, 5.2.2, 7.3, A, B |
-| FR-2.9, FR-7.4 | 5.3.8, 7.2 |
+| FR-2.9, FR-7.4 | 7.2 |
+| Guided tours | 7.2, 8 |
 | IERC | 1.1.1 |
 | ITSO | 1.1.1 |
-| Jira | 1.2, 4.2, 4.3, 5.1.1, 5.2.1, 5.2.2, 7.1, B |
+| Jira | 1.2, 4.2, 4.3, 5.1.1, 5.2.1, 5.2.2, 7.1, 7.2, B |
 | Kanban | 1.2, 3, 5.2.2, 6.1, 7.8, B |
 | KPI dashboard | 1.1.1, 1.2 |
 | KTTO | 1.1.1, 6.4, 7.2 |
 | Milestones | 5.2.2, A |
 | OpenRouter | 1.2, 4.1, 5.1.3, 6.2 |
 | Oral feedback | 1.1.1, 2, 6.4, 7.2 |
+| Peer review | 4.2, 7.1, 7.5 |
 | pgvector | 1.2, 6.2 |
 | Process model | 6.1, A, B |
-| Pull request | 1.1.3, 5.2.2, 5.3.1, 5.3.4, 7.5, B |
+| Pull request | 1.1.3, 4.2, 5.2.2, 5.3.1, 5.3.4, 7.1, 7.2, 7.5, B |
 | RDCO | 1.1.1, 1.1.2, 1.2, 2, 4.1, 6.4, 7.2 |
 | Requirements | 2, 5.3.1, 6.4, 7.2 |
 | Risk | 5.3.7, 6.4, B |
