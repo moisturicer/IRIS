@@ -171,10 +171,10 @@ Table 2: Definitions and acronyms
 
 | Term | Definition |
 | --- | --- |
-| **The pin** | Commit `78c45730e58670503b0e09e08792798b86220a9e` on `main`, 1 December 2026: the merge of pull request #1051. |
+| **The pin** | Commit `78c45730e58670503b0e09e08792798b86220a9e` on `main`, 9 December 2026: the merge of pull request #1084. |
 | **Case** | A test with the template's four parts, identified `STD-<SRS id>-<nn>`. The review workspace's rules have no FR- id in SRS v3, so their cases are `STD-RW-<nn>`. |
 | **Condition** | One row of a case: input, expected output, test. |
-| **Pass / Fail / Not executed** | Every condition met its expected output in a logged run / at least one did not / nobody has run it. L-12's build is pending confirmation: a manual case whose tested code differs between that build and `{PIN}` will be returned to Not executed. |
+| **Pass / Fail / Not executed** | Every condition met its expected output in a logged run / at least one did not / nobody has run it. L-12's build is pending confirmation: a manual case whose tested code differs between that build and `78c45730` will be returned to Not executed. |
 | **Retired case** | A case of an earlier text whose behaviour the SRS no longer requires. Its identifier is not reused. |
 | **Journey** | A Playwright test of a whole flow on a production-settings stack. |
 | **Smoke test** | A Playwright test of the built frontend with the API's answers supplied by the test. |
