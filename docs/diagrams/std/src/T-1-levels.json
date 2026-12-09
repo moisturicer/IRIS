@@ -1,23 +1,141 @@
 {
- "format": "portrait", "direction": "RIGHT",
+ "format": "portrait",
+ "direction": "RIGHT",
  "title": "T-1  Test levels and what records each result",
- "caption": "From docs/testing/TEST_PLAN.md section 3, .github/workflows/ and e2e/ at 2d8d4e4a (IR-1358). User validation is a different activity and is not a level of this document.",
- "elk": {"elk.layered.spacing.nodeNodeBetweenLayers": "70", "elk.spacing.nodeNode": "16"},
+ "caption": "From docs/testing/TEST_PLAN.md section 3, .github/workflows/ and e2e/ at 93bf89f4 (IR-1358). User validation is a different activity and is not a level of this document.",
+ "elk": {
+  "elk.layered.spacing.nodeNodeBetweenLayers": "70",
+  "elk.spacing.nodeNode": "16"
+ },
  "nodes": [
-  {"id":"unit","shape":"box","tag":"Level","label":"Unit and Configuration","plain":true,"tone":"plain","wrap":120},
-  {"id":"int","shape":"box","tag":"Level","label":"Integration, on real PostgreSQL","plain":true,"tone":"plain","wrap":120},
-  {"id":"api","shape":"box","tag":"Level","label":"API, per role and ownership","plain":true,"tone":"plain","wrap":120},
-  {"id":"comp","shape":"box","tag":"Level","label":"Component, jsdom and axe","plain":true,"tone":"plain","wrap":120},
-  {"id":"smoke","shape":"box","tag":"Level","label":"Smoke, real browser, API mocked","plain":true,"tone":"plain","wrap":120},
-  {"id":"jour","shape":"box","tag":"Level","label":"Journey, production-settings stack","plain":true,"tone":"plain","wrap":120},
-  {"id":"man","shape":"box","tag":"Level","label":"Manual, a person on a local stack","plain":true,"tone":"plain","wrap":120},
-  {"id":"ci","shape":"box","tag":"Run","label":"CI run 45531494691 at 2d8d4e4a (L-01 to L-06)","plain":true,"tone":"core","wrap":150},
-  {"id":"pr","shape":"box","tag":"Run","label":"Smoke run 45512020005 at 60b80162 (L-08)","plain":true,"tone":"core","wrap":150},
-  {"id":"cj","shape":"box","tag":"Run","label":"Journeys run 45541836431 at f0bf529c (L-07)","plain":true,"tone":"core","wrap":150},
-  {"id":"tr","shape":"box","tag":"Record","label":"Manual log L-15 (reserved: no run yet)","plain":true,"tone":"core","wrap":150}
+  {
+   "id": "unit",
+   "shape": "box",
+   "tag": "Level",
+   "label": "Unit and Configuration",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 120
+  },
+  {
+   "id": "int",
+   "shape": "box",
+   "tag": "Level",
+   "label": "Integration, on real PostgreSQL",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 120
+  },
+  {
+   "id": "api",
+   "shape": "box",
+   "tag": "Level",
+   "label": "API, per role and ownership",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 120
+  },
+  {
+   "id": "comp",
+   "shape": "box",
+   "tag": "Level",
+   "label": "Component, jsdom and axe",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 120
+  },
+  {
+   "id": "smoke",
+   "shape": "box",
+   "tag": "Level",
+   "label": "Smoke, real browser, API mocked",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 120
+  },
+  {
+   "id": "jour",
+   "shape": "box",
+   "tag": "Level",
+   "label": "Journey, production-settings stack",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 120
+  },
+  {
+   "id": "man",
+   "shape": "box",
+   "tag": "Level",
+   "label": "Manual, a person on a local stack",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 120
+  },
+  {
+   "id": "ci",
+   "shape": "box",
+   "tag": "Run",
+   "label": "CI run 46623136367 at 93bf89f4 (L-01 to L-06)",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "pr",
+   "shape": "box",
+   "tag": "Run",
+   "label": "Smoke run 46617445552 at f360b798 (L-08)",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "cj",
+   "shape": "box",
+   "tag": "Run",
+   "label": "Journeys run 47538070753 at 25ff944d (L-11); the run at the pin (L-07) found two stale scripts",
+   "plain": true,
+   "tone": "core",
+   "wrap": 170
+  },
+  {
+   "id": "tr",
+   "shape": "box",
+   "tag": "Record",
+   "label": "Manual log L-12 (reserved: no run yet)",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  }
  ],
  "edges": [
-  {"from":"unit","to":"ci"},{"from":"int","to":"ci"},{"from":"api","to":"ci"},{"from":"comp","to":"ci"},
-  {"from":"smoke","to":"pr"},{"from":"jour","to":"cj"},{"from":"man","to":"tr"}
+  {
+   "from": "unit",
+   "to": "ci"
+  },
+  {
+   "from": "int",
+   "to": "ci"
+  },
+  {
+   "from": "api",
+   "to": "ci"
+  },
+  {
+   "from": "comp",
+   "to": "ci"
+  },
+  {
+   "from": "smoke",
+   "to": "pr"
+  },
+  {
+   "from": "jour",
+   "to": "cj"
+  },
+  {
+   "from": "man",
+   "to": "tr"
+  }
  ]
 }
