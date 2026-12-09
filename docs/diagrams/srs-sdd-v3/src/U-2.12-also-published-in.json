@@ -1,0 +1,89 @@
+{
+ "kind": "usecase",
+ "format": "portrait",
+ "title": "U-2.12  Use cases: Also published in (FR-2.12)",
+ "caption": "SRS v3 §3.2.2.12. From apps/records/external_publications.py, AlsoPublishedIn, PublicationEntriesPage, ADR-076 at 78c45730 (IR-1366).",
+ "system": "Also published in",
+ "left": [
+  {
+   "id": "Owner",
+   "label": "Owner"
+  },
+  {
+   "id": "RDCO",
+   "label": "RDCO"
+  },
+  {
+   "id": "Reader",
+   "label": "Reader"
+  }
+ ],
+ "right": [],
+ "cases": [
+  {
+   "id": "UC1",
+   "label": "Add an entry (journal, proceedings, repository)",
+   "wrap": 160
+  },
+  {
+   "id": "UC2",
+   "label": "Change an entry",
+   "wrap": 160
+  },
+  {
+   "id": "UC3",
+   "label": "Remove an entry",
+   "wrap": 160
+  },
+  {
+   "id": "UC4",
+   "label": "Approve an entry",
+   "wrap": 160
+  },
+  {
+   "id": "UC5",
+   "label": "Decline it, with a reason",
+   "wrap": 160
+  },
+  {
+   "id": "UC6",
+   "label": "Read approved entries",
+   "wrap": 160
+  }
+ ],
+ "links": [
+  [
+   "Owner",
+   "UC1",
+   "UC2",
+   "UC3"
+  ],
+  [
+   "RDCO",
+   "UC4",
+   "UC5"
+  ],
+  [
+   "Reader",
+   "UC6"
+  ]
+ ],
+ "deps": [],
+ "notes": [
+  {
+   "on": "UC2",
+   "text": "an approved entry's change waits for RDCO",
+   "wrap": 130
+  }
+ ],
+ "legend": [
+  {
+   "line": "solid",
+   "text": "actor takes part"
+  },
+  {
+   "line": "dash arrow",
+   "text": "dependency between use cases"
+  }
+ ]
+}

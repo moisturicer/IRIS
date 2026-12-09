@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-1.1b  Activity: verify the email address",
- "caption": "SRS v3 §3.2.1.1. From apps/accounts/recovery, ADR-045 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.1.1. From apps/accounts/recovery, ADR-045 at 78c45730 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",

@@ -1,0 +1,153 @@
+{
+ "title": "E-2.12  Schema: Also published in",
+ "caption": "SDD v3 §3.2.12. Generated from backend/apps/*/models*.py at 93bf89f4; all keys and up to four other fields per table; the full schema is D-8 to D-15.",
+ "kind": "erd",
+ "format": "portrait",
+ "nodes": [
+  {
+   "id": "records_ExternalPublication",
+   "shape": "table",
+   "label": "ExternalPublication",
+   "tone": "core",
+   "sections": [
+    [
+     {
+      "k": "id",
+      "v": "PK",
+      "pk": true
+     },
+     {
+      "k": "record",
+      "v": "FK → Record"
+     },
+     {
+      "k": "added_by",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "decided_by",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "kind",
+      "v": "Char"
+     },
+     {
+      "k": "venue",
+      "v": "Char"
+     },
+     {
+      "k": "year",
+      "v": "PositiveSmallInteger"
+     },
+     {
+      "k": "doi",
+      "v": "Char"
+     },
+     "… 7 more fields"
+    ]
+   ]
+  },
+  {
+   "id": "records_Record",
+   "shape": "table",
+   "label": "Record",
+   "tone": "core",
+   "sections": [
+    [
+     {
+      "k": "id",
+      "v": "PK",
+      "pk": true
+     },
+     {
+      "k": "classification",
+      "v": "FK → Classification (D-10)"
+     },
+     {
+      "k": "psced",
+      "v": "FK → PSCEDClassification (D-10)"
+     },
+     {
+      "k": "record_type",
+      "v": "FK → RecordType (D-10)"
+     },
+     {
+      "k": "adviser",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "added_by",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "dpa_accepted_by",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "embargo_date_set_by",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "embargo_released_by",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "ip_released_by",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "deleted_by",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "derived_from",
+      "v": "FK → Record"
+     },
+     {
+      "k": "title",
+      "v": "Char"
+     },
+     {
+      "k": "origin",
+      "v": "Char"
+     },
+     {
+      "k": "publication_year",
+      "v": "PositiveInteger"
+     },
+     {
+      "k": "year_accomplished",
+      "v": "PositiveInteger"
+     },
+     "… 36 more fields"
+    ]
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "records_ExternalPublication",
+   "to": "records_Record",
+   "field": "record",
+   "tail": "zero-many",
+   "head": "one"
+  },
+  {
+   "from": "records_Record",
+   "to": "records_Record",
+   "field": "derived_from",
+   "tail": "zero-many",
+   "head": "zero-one"
+  }
+ ],
+ "legend": [
+  {
+   "line": "many",
+   "text": "many (zero or more) to exactly one"
+  },
+  "circle at an end: zero allowed",
+  "bold: primary key",
+  "FK → Name (D-n): drawn in full on figure D-n"
+ ]
+}

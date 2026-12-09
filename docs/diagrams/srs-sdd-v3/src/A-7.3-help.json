@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-7.3  Activity: Settings and Help",
- "caption": "SRS v3 §3.2.7.3. From features/settings, features/help at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.7.3. From features/settings, features/help at 78c45730 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
@@ -49,6 +49,30 @@
    "wrap": 150
   },
   {
+   "id": "q5",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Take a tour again?"
+  },
+  {
+   "id": "a6",
+   "shape": "box",
+   "tag": "Person",
+   "label": "Open one of my role's tours",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "a7",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Return to Help when it ends",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
    "id": "stop",
    "shape": "end"
   }
@@ -73,12 +97,30 @@
    "label": "help"
   },
   {
+   "from": "a4",
+   "to": "q5"
+  },
+  {
+   "from": "q5",
+   "to": "a6",
+   "label": "yes"
+  },
+  {
+   "from": "a6",
+   "to": "a7"
+  },
+  {
    "from": "a3",
    "to": "stop"
   },
   {
-   "from": "a4",
+   "from": "a7",
    "to": "stop"
+  },
+  {
+   "from": "q5",
+   "to": "stop",
+   "label": "no"
   }
  ],
  "legend": [

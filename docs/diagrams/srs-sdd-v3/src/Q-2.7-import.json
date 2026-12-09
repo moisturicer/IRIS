@@ -2,17 +2,17 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-2.7  Sequence: import records from Excel",
- "caption": "SDD v3 §3.2.7. From RecordViewSet.import_excel, apps/records/services.py at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.7. From RecordViewSet.import_excel, apps/records/services.py at 78c45730 (IR-1366).",
  "participants": [
   {
    "id": "s",
-   "label": "Office staff",
+   "label": "RDCO",
    "tone": "plain"
   },
   {
    "id": "dj",
    "label": "Django",
-   "sub": "RecordViewSet"
+   "sub": "RecordViewSet (IsAdmin)"
   },
   {
    "id": "svc",

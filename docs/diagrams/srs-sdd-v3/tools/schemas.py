@@ -36,7 +36,8 @@ FIGURES = {
         "reviews.SavedReply"]),
     "E-3.7-deadlines": fig("3.7", "3.3.7", "turnaround", [
         "reviews.RecordAssignment", "reviews.Turnaround", "reviews.Holiday", "reviews.Extension", "reviews.DeadlineMoment"]),
-    "E-3.8-embargo": fig("3.8", "3.3.8, 3.5.3", "IP and embargo", ["records.Record", "records.EmbargoReminder"]),
+    "E-3.8-embargo": fig("3.8", "3.3.8, 3.5.3", "IP documents and embargo", ["records.Record", "documents.IpDocumentStatus", "documents.UploadSlot", "records.EmbargoReminder"]),
+    "E-2.12-external-publications": fig("2.12", "3.2.12", "Also published in", ["records.Record", "records.ExternalPublication"]),
     "E-4.1-notifications": fig("4.1", "3.4.1", "notifications", [
         "notifications.Notification", "notifications.NotificationType", "notifications.NotificationRead"]),
     "E-5.1-extraction": fig("5.1", "3.5.1", "extraction", [

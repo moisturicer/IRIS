@@ -1,0 +1,89 @@
+{
+ "kind": "usecase",
+ "format": "portrait",
+ "title": "U-2.9  Use cases: templates on document requests (FR-2.9)",
+ "caption": "SRS v3 §3.2.2.9. From apps/documents (request_templates.py, requests.py), RequestDocumentDialog, ADR-022 Amendment 11 at 78c45730 (IR-1366).",
+ "system": "Templates on document requests",
+ "left": [
+  {
+   "id": "Reviewer",
+   "label": "Reviewer\n(Adviser or office)"
+  },
+  {
+   "id": "Author",
+   "label": "Owner"
+  }
+ ],
+ "right": [],
+ "cases": [
+  {
+   "id": "UC1",
+   "label": "Ask the paper for a document",
+   "wrap": 160
+  },
+  {
+   "id": "UC2",
+   "label": "Attach a Template file",
+   "wrap": 160
+  },
+  {
+   "id": "UC3",
+   "label": "Pick one of my My Templates (Adviser)",
+   "wrap": 160
+  },
+  {
+   "id": "UC4",
+   "label": "Check and scan the file",
+   "wrap": 160
+  },
+  {
+   "id": "UC5",
+   "label": "Download the requested Template",
+   "wrap": 160
+  }
+ ],
+ "links": [
+  [
+   "Reviewer",
+   "UC1"
+  ],
+  [
+   "Author",
+   "UC5"
+  ]
+ ],
+ "deps": [
+  {
+   "from": "UC1",
+   "to": "UC2",
+   "label": "«extend»"
+  },
+  {
+   "from": "UC1",
+   "to": "UC3",
+   "label": "«extend»"
+  },
+  {
+   "from": "UC2",
+   "to": "UC4",
+   "label": "«include»"
+  }
+ ],
+ "notes": [
+  {
+   "on": "UC5",
+   "text": "instead of RDCO's, for this request only",
+   "wrap": 130
+  }
+ ],
+ "legend": [
+  {
+   "line": "solid",
+   "text": "actor takes part"
+  },
+  {
+   "line": "dash arrow",
+   "text": "dependency between use cases"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-3.5  Activity: a document request",
- "caption": "SRS v3 §3.2.3.5. From apps/documents/requests.py, reviews/finish_review.py, ADR-022 Amendments 8-10 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.3.5. From apps/documents/requests.py, reviews/finish_review.py, ADR-022 Amendments 8-10 at 78c45730 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",

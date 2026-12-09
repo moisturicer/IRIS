@@ -2,7 +2,7 @@
  "kind": "columns",
  "format": "portrait",
  "title": "C-2.2  Classes: requirements and templates",
- "caption": "SDD v3 §3.2.2. From apps/documents (models.py, setup.py, adviser_templates.py) at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.2. From apps/documents (models.py, setup.py, adviser_templates.py) at 78c45730 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [

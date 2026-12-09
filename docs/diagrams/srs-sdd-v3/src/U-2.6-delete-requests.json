@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-2.6  Use cases: delete requests (FR-2.6)",
- "caption": "SRS v3 §3.2.2.6. From DeleteRequestViewSet, apps/records/models.py DeleteRequest at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.2.6. From DeleteRequestViewSet, apps/records/models.py DeleteRequest at 78c45730 (IR-1366).",
  "system": "Delete requests",
  "left": [
   {

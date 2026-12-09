@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-2.1  Use cases: publish a record (FR-2.1)",
- "caption": "SRS v3 §3.2.2.1. From RecordViewSet (create, submit), features/publish, ADR-032, ADR-046 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.2.1. From RecordViewSet (create, submit), features/publish, ADR-032, ADR-046 at 78c45730 (IR-1366).",
  "system": "Publish",
  "left": [
   {

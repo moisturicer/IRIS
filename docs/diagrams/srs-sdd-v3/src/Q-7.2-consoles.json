@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-7.2  Sequence: a System Admin setting",
- "caption": "SDD v3 §3.7.2. From SystemSettingView, RetentionPreviewView at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.7.2. From SystemSettingView, RetentionPreviewView at 78c45730 (IR-1366).",
  "participants": [
   {
    "id": "sa",

@@ -1,30 +1,41 @@
 {
  "kind": "usecase",
  "format": "portrait",
- "title": "U-7.4  Use cases: Appearance: dark mode (proposed) (FR-7.4)",
- "caption": "SRS v3 §3.2.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4.",
- "system": "Appearance (proposed)",
+ "title": "U-7.4  Use cases: Appearance: dark mode (FR-7.4)",
+ "caption": "SRS v3 §3.2.7.4. From frontend/public/theme-v1.js, AccountMenu, ui.store.ts at 78c45730 (IR-1366).",
+ "system": "Appearance",
  "left": [
   {
    "id": "Person",
    "label": "Signed-in person"
   }
  ],
- "right": [],
+ "right": [
+  {
+   "id": "Device",
+   "label": "Device setting",
+   "tone": "ext"
+  }
+ ],
  "cases": [
   {
    "id": "UC1",
-   "label": "Choose Light, Dark or Match my device",
+   "label": "Choose Light, Dark or System",
    "wrap": 160
   },
   {
    "id": "UC2",
-   "label": "Keep the choice on any browser",
+   "label": "Keep the choice in this browser",
    "wrap": 160
   },
   {
    "id": "UC3",
-   "label": "See every signed-in page in that theme",
+   "label": "Follow the device's light or dark setting",
+   "wrap": 160
+  },
+  {
+   "id": "UC4",
+   "label": "See every page in that theme",
    "wrap": 160
   }
  ],
@@ -32,6 +43,10 @@
   [
    "Person",
    "UC1",
+   "UC4"
+  ],
+  [
+   "Device",
    "UC3"
   ]
  ],
@@ -40,12 +55,17 @@
    "from": "UC1",
    "to": "UC2",
    "label": "«include»"
+  },
+  {
+   "from": "UC1",
+   "to": "UC3",
+   "label": "«extend»"
   }
  ],
  "notes": [
   {
-   "on": "UC3",
-   "text": "manuscripts and their pages stay white",
+   "on": "UC4",
+   "text": "manuscript pages keep their colours",
    "wrap": 130
   }
  ],
@@ -57,6 +77,10 @@
   {
    "line": "dash arrow",
    "text": "dependency between use cases"
+  },
+  {
+   "tone": "ext",
+   "text": "external system"
   }
  ]
 }

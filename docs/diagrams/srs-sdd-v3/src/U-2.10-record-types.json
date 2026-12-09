@@ -1,0 +1,81 @@
+{
+ "kind": "usecase",
+ "format": "portrait",
+ "title": "U-2.10  Use cases: record types (FR-2.10)",
+ "caption": "SRS v3 §3.2.2.10. From apps/documents/setup.py, setup_views.py, records/lifecycle.py, ADR-063 amendment of 2026-12-08 at 78c45730 (IR-1366).",
+ "system": "Record types",
+ "left": [
+  {
+   "id": "RDCO",
+   "label": "RDCO"
+  },
+  {
+   "id": "Author",
+   "label": "Author"
+  }
+ ],
+ "right": [],
+ "cases": [
+  {
+   "id": "UC1",
+   "label": "Add a record type",
+   "wrap": 160
+  },
+  {
+   "id": "UC2",
+   "label": "Set its requirements and Templates",
+   "wrap": 160
+  },
+  {
+   "id": "UC3",
+   "label": "Rename an added type",
+   "wrap": 160
+  },
+  {
+   "id": "UC4",
+   "label": "Retire or restore an added type",
+   "wrap": 160
+  },
+  {
+   "id": "UC5",
+   "label": "Choose it in Publish",
+   "wrap": 160
+  }
+ ],
+ "links": [
+  [
+   "RDCO",
+   "UC1",
+   "UC2",
+   "UC3",
+   "UC4"
+  ],
+  [
+   "Author",
+   "UC5"
+  ]
+ ],
+ "deps": [],
+ "notes": [
+  {
+   "on": "UC4",
+   "text": "the three defaults are fixed",
+   "wrap": 130
+  },
+  {
+   "on": "UC5",
+   "text": "follows the Thesis / Research workflow",
+   "wrap": 130
+  }
+ ],
+ "legend": [
+  {
+   "line": "solid",
+   "text": "actor takes part"
+  },
+  {
+   "line": "dash arrow",
+   "text": "dependency between use cases"
+  }
+ ]
+}

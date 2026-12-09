@@ -1,0 +1,121 @@
+{
+ "kind": "columns",
+ "format": "portrait",
+ "title": "C-2.12  Classes: Also published in",
+ "caption": "SDD v3 §3.2.12. From apps/records (models.py, external_publications.py, views.py), ADR-076 at 78c45730 (IR-1366).",
+ "gutter": 60,
+ "vgap": 30,
+ "nodes": [
+  {
+   "id": "PublicationEntryView",
+   "shape": "class",
+   "label": "PublicationEntryView",
+   "sections": [
+    [],
+    [
+     "patch()",
+     "delete()"
+    ]
+   ],
+   "stereotype": "view"
+  },
+  {
+   "id": "external_publications",
+   "shape": "class",
+   "label": "external_publications",
+   "sections": [
+    [],
+    [
+     "clean()",
+     "add()",
+     "edit()",
+     "remove()",
+     "approve()",
+     "decline()",
+     "entries_for()",
+     "waiting_queue()"
+    ]
+   ],
+   "stereotype": "module"
+  },
+  {
+   "id": "ExternalPublication",
+   "shape": "class",
+   "label": "ExternalPublication",
+   "sections": [
+    [
+     "record → Record",
+     "kind",
+     "venue",
+     "year",
+     "doi",
+     "url",
+     "level",
+     "state",
+     "proposed",
+     "decline_reason",
+     "decided_by",
+     "decided_at"
+    ]
+   ]
+  },
+  {
+   "id": "Record",
+   "shape": "class",
+   "label": "Record",
+   "sections": [
+    [
+     "title",
+     "record_type",
+     "workflow_state"
+    ]
+   ]
+  }
+ ],
+ "columns": [
+  [
+   "PublicationEntryView",
+   "external_publications"
+  ],
+  [
+   "ExternalPublication"
+  ],
+  [
+   "Record"
+  ]
+ ],
+ "edges": [
+  {
+   "from": "PublicationEntryView",
+   "to": "external_publications",
+   "dash": true
+  },
+  {
+   "from": "external_publications",
+   "to": "ExternalPublication",
+   "dash": true
+  },
+  {
+   "from": "Record",
+   "to": "ExternalPublication",
+   "tail": "diamond",
+   "head": "none",
+   "mFrom": "1",
+   "mTo": "0..*"
+  }
+ ],
+ "legend": [
+  {
+   "line": "diamond",
+   "text": "composition (owner at the diamond)"
+  },
+  {
+   "line": "arrow",
+   "text": "association"
+  },
+  {
+   "line": "dash arrow",
+   "text": "uses / calls"
+  }
+ ]
+}

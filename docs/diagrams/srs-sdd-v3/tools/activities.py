@@ -5,8 +5,8 @@ UML alternative instead: each action names who does it on its first line.
 """
 
 ACTORS = {"Guest", "Person", "Author", "Owner", "Adviser", "RDCO", "KTTO", "Reviewer", "Office member",
-          "Coordinator", "Reader", "Staff", "System Admin", "Contact person", "Browser"}
-C = "at 93bf89f4 (IR-1366)."
+          "Coordinator", "Reader", "Staff", "System Admin", "Contact person", "Browser", "ITSO"}
+C = "at 78c45730 (IR-1366)."
 
 
 def fig(fid, sec, name, src, steps, aspect=0.7):
@@ -184,15 +184,48 @@ FIGURES = {
         (S, "Apply filters; rank; paginate"),
         ("?", "Any results?", [("Reader", "Open a record's Paper View")], [("Reader", "See 'No results'")]),
     ]),
-    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
-    "A-2.9-adviser-requirements": {**fig("2.9", "3.2.2.9", "set my own required documents (proposed)", "", [
-        ("Adviser", "Open My Requirements & Templates"),
-        ("Adviser", "Add or edit a requirement: name, purpose, record types, Required or Optional"),
-        ("?", "Attach a Template?", [("Adviser", "Upload the template (at most 50 MB, scanned)")], []),
-        ("?", "Remove it?", [
-            ("?", "Any paper uploaded to it?", [(S, "Hide it; keep the files")], [(S, "Delete it")]),
-        ], [(S, "Save; audit; advisees' papers of those types show it at once")]),
-    ]), "caption": "SRS v3 §3.2.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted."},
+    "A-2.9-request-template": fig("2.9", "3.2.2.9", "attach a Template to a document request",
+            "apps/documents/request_templates.py, requests.py", [
+        ("Reviewer", "Open Request documents; choose a listed document or Other document"),
+        ("?", "Attach a Template?", [
+            ("?", "Which?", [("Reviewer", "Attach a file")], [("Adviser", "Pick one of my My Templates")], ("file", "My Template")),
+            (S, "Check the file rules and scan it"),
+            ("?", "Accepted?", [(S, "Keep the request's own copy")], [(S, "Refuse; add no request"), "end"]),
+        ], []),
+        (S, "Save the draft request"),
+        ("Reviewer", "Finish review sends it"),
+        ("Owner", "Download the reviewer's Template (else RDCO's)"),
+    ]),
+    "A-2.10-record-types": fig("2.10", "3.2.2.10", "add, rename, retire and restore a record type",
+            "apps/documents/setup.py, records/lifecycle.py", [
+        ("RDCO", "Open Setup; add a record type by name"),
+        ("?", "Name already used (any case)?", [(S, "Refuse, with the reason"), "end"], [
+            (S, "Create it; audit RECORD_TYPE_ADDED"),
+            ("RDCO", "Set its description, requirements and Templates"),
+            (S, "Offer it in Publish; review it as Thesis / Research"),
+        ]),
+        ("?", "Later: retire it?", [
+            (S, "Stop offering it; papers under it keep it; audit"),
+            ("?", "Restore?", [(S, "Offer it again; audit")], []),
+        ], []),
+    ]),
+    "A-2.11-areas": fig("2.11", "3.2.2.11", "add, rename and retire an Area", "apps/documents/setup.py, lib/areas.ts", [
+        ("RDCO", "Open Setup, Areas"),
+        ("?", "Add or rename?", [("RDCO", "Type the name")], [("RDCO", "Rename an Area")], ("add", "rename")),
+        ("?", "Used already, ignoring case and spaces?", [(S, "Refuse, with the reason"), "end"], [
+            (S, "Save; audit"), (S, "Every picker and paper shows the name at once"),
+        ]),
+        ("?", "Retire it?", [(S, "Leave every picker; items that have it keep it; audit")], []),
+    ]),
+    "A-2.12-also-published-in": fig("2.12", "3.2.2.12", "add an entry and RDCO's check",
+            "apps/records/external_publications.py, ADR-076", [
+        ("Owner", "Add an entry: kind, where, year, DOI or link, level"),
+        ("?", "Valid, and not a Proposal?", [(S, "Save it Waiting for RDCO")], [(S, "Refuse, with the reason"), "end"]),
+        ("RDCO", "Open Publication entries"),
+        ("?", "Approve?", [(S, "Make it public under Also published in")],
+         [("RDCO", "Give a reason"), (S, "Show the owners the reason; notify them")]),
+        ("?", "Owner changes it later?", [(S, "The change waits; the approved version stays public")], []),
+    ]),
     # ---------------------------------------------------------------- Module 3
     "A-3.1-adviser": fig("3.1", "3.2.3.1", "the Adviser's review", "apps/reviews/decisions.py, routing.py, ADR-032, ADR-047", [
         ("Adviser", "Open the record from To review"),
@@ -269,12 +302,16 @@ FIGURES = {
         ], []),
         ("?", "Coordinator extends?", [(S, "Move the due date later; audit; re-arm reminders")], []),
     ]),
-    "A-3.8-ip": fig("3.8", "3.2.3.8", "tag and release IP", "RecordViewSet.tags, records/ip_release.py", [
-        ("Staff", "Tag the IP type on the paper"),
-        (S, "Mark it IP; keep it from AI"),
-        ("ITSO", "Release the IP mark (audited)"),
-        ("?", "Embargo released and consent given?", [(S, "Paper may reach AI once published")],
-         [(S, "Still kept from AI")]),
+    "A-3.8-ip-documents": fig("3.8", "3.2.3.8", "set an IP document's status",
+            "apps/documents/ip_documents.py, records/ip_release.py, ADR-077", [
+        ("ITSO", "Open the paper's IP filing card"),
+        ("?", "Submitted, and a file sent for the document?", [
+            ("ITSO", "Choose For Application, Reviewed, Filed, Approved or Disapproved"),
+            (S, "Save the status; audit it with before and after"),
+            (S, "Recompute the IP label: kinds Filed or Approved"),
+        ], [(S, "Refuse"), "end"]),
+        ("?", "RDCO decides while one is For Application or Reviewed?", [(S, "Warn RDCO; publishing stays allowed")], []),
+        ("ITSO", "Release the IP mark when the paper may reach AI"),
     ]),
     # ---------------------------------------------------------------- Module 4
     "A-4.1-notify": fig("4.1", "3.2.4.1", "notify and resolve", "apps/notifications/services.py, settling.py, ADR-069", [
@@ -411,15 +448,33 @@ FIGURES = {
     ]),
     "A-7.3-help": fig("7.3", "3.2.7.3", "Settings and Help", "features/settings, features/help", [
         ("Person", "Open Settings"),
-        ("?", "Which tab?", [("Person", "Profile, password, AI answer, data")], [("Person", "Help (/help redirects here)")],
-         ("account", "help")),
+        ("?", "Which tab?", [("Person", "Profile, password, AI answer, data")], [
+            ("Person", "Help (/help redirects here)"),
+            ("?", "Take a tour again?", [("Person", "Open one of my role's tours"), (S, "Return to Help when it ends")], []),
+        ], ("account", "help")),
     ]),
-    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
-    "A-7.4-appearance": {**fig("7.4", "3.2.7.4", "choose the appearance (proposed)", "", [
-        ("Person", "Open Settings, Appearance"),
-        ("Person", "Choose Light, Dark or Match my device"),
-        (S, "Save the choice on the account"),
-        ("Browser", "Apply it at once and remember it for the next page load"),
-        ("?", "Match my device?", [("Browser", "Follow the device; switch when the device switches")], []),
-    ]), "caption": "SRS v3 §3.2.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4."},
+    "A-7.3b-tour": fig("7.3b", "3.2.7.3", "a page's guided tour", "features/onboarding (usePageTour, tourPages), apps/accounts/tours", [
+        ("Person", "Open a page with a tour for my role"),
+        ("?", "Seen it, or tours turned off?", ["end"], [
+            ("Person", "Follow the steps, or Skip tour"),
+            ("?", "Don't show tours again?", [(S, "Turn tours off for the account")], []),
+            (S, "Mark the tour seen on the account"),
+        ]),
+    ]),
+    "A-7.4-appearance": fig("7.4", "3.2.7.4", "choose the appearance", "frontend/public/theme-v1.js, AccountMenu", [
+        ("Person", "Open the account menu"),
+        ("Person", "Choose Light, Dark or System"),
+        ("Browser", "Set the theme on the page at once"),
+        ("?", "Storage allowed?", [("Browser", "Keep the choice in this browser")], [("Browser", "Hold it for this page only")]),
+        ("?", "System?", [("Browser", "Follow the device; switch when the device switches")], []),
+        ("Browser", "Next page: apply the choice before the first paint"),
+    ]),
+    "A-7.5-research-performance": fig("7.5", "3.2.7.5", "read research performance", "apps/records/performance.py", [
+        ("System Admin", "Open Research performance; maybe pick a year"),
+        ("?", "A year, or none?", [
+            (S, "Count non-draft, non-deleted papers per owner's department and college"),
+            (S, "Median days to publish from the audit log, rows with five measured papers"),
+            ("System Admin", "Read the counts; no title or person"),
+        ], [(S, "Refuse (400)"), "end"]),
+    ]),
 }

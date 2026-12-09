@@ -1,0 +1,100 @@
+{
+ "kind": "sequence",
+ "format": "portrait",
+ "title": "Q-2.9  Sequence: request a document with its Template",
+ "caption": "SDD v3 §3.2.9. From apps/documents/request_templates.py, requests.py, finish_review.py at 78c45730 (IR-1366).",
+ "participants": [
+  {
+   "id": "rv",
+   "label": "Reviewer",
+   "tone": "plain"
+  },
+  {
+   "id": "spa",
+   "label": "React",
+   "sub": "RequestDocumentDialog"
+  },
+  {
+   "id": "dj",
+   "label": "Django",
+   "sub": "document requests"
+  },
+  {
+   "id": "clam",
+   "label": "ClamAV",
+   "tone": "ext"
+  },
+  {
+   "id": "db",
+   "label": "PostgreSQL"
+  },
+  {
+   "id": "o",
+   "label": "Owner",
+   "tone": "plain"
+  }
+ ],
+ "steps": [
+  {
+   "from": "rv",
+   "to": "spa",
+   "label": "choose a document; attach a file or a My Template"
+  },
+  {
+   "from": "spa",
+   "to": "dj",
+   "label": "POST /records/<id>/document-requests/ (multipart)"
+  },
+  {
+   "from": "dj",
+   "to": "clam",
+   "label": "scan the file (Setup's file rules first)"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "one transaction: draft request, item, its own Template copy"
+  },
+  {
+   "from": "dj",
+   "to": "spa",
+   "label": "201, or 400 and nothing added",
+   "dash": true
+  },
+  {
+   "from": "rv",
+   "to": "dj",
+   "label": "POST /records/<id>/finish-review/ (sends the draft)"
+  },
+  {
+   "from": "o",
+   "to": "dj",
+   "label": "GET /document-requests/items/<id>/template/"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "readable_item: may this person read the request?"
+  },
+  {
+   "from": "dj",
+   "to": "o",
+   "label": "the file as an attachment, or 404",
+   "dash": true
+  }
+ ],
+ "legend": [
+  {
+   "line": "arrow",
+   "text": "request or write"
+  },
+  {
+   "line": "dash arrow",
+   "text": "response or notice"
+  },
+  {
+   "tone": "ext",
+   "text": "external service"
+  }
+ ]
+}

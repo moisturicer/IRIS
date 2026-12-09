@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-2.6  Sequence: a delete request",
- "caption": "SDD v3 §3.2.6. From DeleteRequestViewSet at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.6. From DeleteRequestViewSet at 78c45730 (IR-1366).",
  "participants": [
   {
    "id": "o",

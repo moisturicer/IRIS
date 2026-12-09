@@ -1,8 +1,8 @@
 {
  "format": "portrait",
  "direction": "DOWN",
- "title": "A-2.9  Activity: set my own required documents (proposed)",
- "caption": "SRS v3 §3.2.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted.",
+ "title": "A-2.11  Activity: add, rename and retire an Area",
+ "caption": "SRS v3 §3.2.2.11. From apps/documents/setup.py, lib/areas.ts at 78c45730 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
@@ -18,32 +18,32 @@
   {
    "id": "a1",
    "shape": "box",
-   "tag": "Adviser",
-   "label": "Open My Requirements & Templates",
+   "tag": "RDCO",
+   "label": "Open Setup, Areas",
    "plain": true,
    "tone": "plain",
    "wrap": 150
   },
   {
-   "id": "a2",
-   "shape": "box",
-   "tag": "Adviser",
-   "label": "Add or edit a requirement: name, purpose, record types, Required or Optional",
-   "plain": true,
-   "tone": "plain",
-   "wrap": 150
-  },
-  {
-   "id": "q3",
+   "id": "q2",
    "shape": "diamond",
    "wrap": 150,
-   "label": "Attach a Template?"
+   "label": "Add or rename?"
+  },
+  {
+   "id": "a3",
+   "shape": "box",
+   "tag": "RDCO",
+   "label": "Type the name",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
   },
   {
    "id": "a4",
    "shape": "box",
-   "tag": "Adviser",
-   "label": "Upload the template (at most 50 MB, scanned)",
+   "tag": "RDCO",
+   "label": "Rename an Area",
    "plain": true,
    "tone": "plain",
    "wrap": 150
@@ -52,28 +52,26 @@
    "id": "q5",
    "shape": "diamond",
    "wrap": 150,
-   "label": "Remove it?"
+   "label": "Used already, ignoring case and spaces?"
   },
   {
-   "id": "q6",
-   "shape": "diamond",
-   "wrap": 150,
-   "label": "Any paper uploaded to it?"
-  },
-  {
-   "id": "a7",
+   "id": "a6",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Hide it; keep the files",
+   "label": "Refuse, with the reason",
    "plain": true,
    "tone": "core",
    "wrap": 150
   },
   {
+   "id": "end7",
+   "shape": "end"
+  },
+  {
    "id": "a8",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Delete it",
+   "label": "Save; audit",
    "plain": true,
    "tone": "core",
    "wrap": 150
@@ -82,7 +80,22 @@
    "id": "a9",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Save; audit; advisees' papers of those types show it at once",
+   "label": "Every picker and paper shows the name at once",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "q10",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Retire it?"
+  },
+  {
+   "id": "a11",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Leave every picker; items that have it keep it; audit",
    "plain": true,
    "tone": "core",
    "wrap": 150
@@ -99,57 +112,61 @@
   },
   {
    "from": "a1",
-   "to": "a2"
+   "to": "q2"
   },
   {
-   "from": "a2",
-   "to": "q3"
+   "from": "q2",
+   "to": "a3",
+   "label": "add"
   },
   {
-   "from": "q3",
+   "from": "q2",
    "to": "a4",
-   "label": "yes"
+   "label": "rename"
+  },
+  {
+   "from": "a3",
+   "to": "q5"
   },
   {
    "from": "a4",
    "to": "q5"
   },
   {
-   "from": "q3",
-   "to": "q5",
-   "label": "no"
+   "from": "q5",
+   "to": "a6",
+   "label": "yes"
+  },
+  {
+   "from": "a6",
+   "to": "end7"
   },
   {
    "from": "q5",
-   "to": "q6",
-   "label": "yes"
-  },
-  {
-   "from": "q6",
-   "to": "a7",
-   "label": "yes"
-  },
-  {
-   "from": "q6",
    "to": "a8",
    "label": "no"
   },
   {
-   "from": "q5",
-   "to": "a9",
-   "label": "no"
-  },
-  {
-   "from": "a7",
-   "to": "stop"
-  },
-  {
    "from": "a8",
-   "to": "stop"
+   "to": "a9"
   },
   {
    "from": "a9",
+   "to": "q10"
+  },
+  {
+   "from": "q10",
+   "to": "a11",
+   "label": "yes"
+  },
+  {
+   "from": "a11",
    "to": "stop"
+  },
+  {
+   "from": "q10",
+   "to": "stop",
+   "label": "no"
   }
  ],
  "legend": [

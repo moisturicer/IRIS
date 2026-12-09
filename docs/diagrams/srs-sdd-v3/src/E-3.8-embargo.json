@@ -1,9 +1,84 @@
 {
- "title": "E-3.8  Schema: IP and embargo",
+ "title": "E-3.8  Schema: IP documents and embargo",
  "caption": "SDD v3 §3.3.8, 3.5.3. Generated from backend/apps/*/models*.py at 93bf89f4; all keys and up to four other fields per table; the full schema is D-8 to D-15.",
  "kind": "erd",
  "format": "portrait",
  "nodes": [
+  {
+   "id": "documents_IpDocumentStatus",
+   "shape": "table",
+   "label": "IpDocumentStatus",
+   "tone": "core",
+   "sections": [
+    [
+     {
+      "k": "id",
+      "v": "PK",
+      "pk": true
+     },
+     {
+      "k": "record",
+      "v": "FK → Record"
+     },
+     {
+      "k": "slot",
+      "v": "FK → UploadSlot"
+     },
+     {
+      "k": "set_by",
+      "v": "FK → User (D-9)"
+     },
+     {
+      "k": "state",
+      "v": "Char"
+     },
+     {
+      "k": "set_at",
+      "v": "DateTime"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "documents_UploadSlot",
+   "shape": "table",
+   "label": "UploadSlot",
+   "tone": "core",
+   "sections": [
+    [
+     {
+      "k": "id",
+      "v": "PK",
+      "pk": true
+     },
+     {
+      "k": "record_type",
+      "v": "FK → RecordType (D-10)"
+     },
+     {
+      "k": "record",
+      "v": "FK → Record"
+     },
+     {
+      "k": "name",
+      "v": "Char"
+     },
+     {
+      "k": "is_required",
+      "v": "Boolean"
+     },
+     {
+      "k": "description",
+      "v": "Text"
+     },
+     {
+      "k": "position",
+      "v": "PositiveInteger"
+     },
+     "… 4 more fields"
+    ]
+   ]
+  },
   {
    "id": "records_EmbargoReminder",
    "shape": "table",
@@ -113,6 +188,27 @@
   }
  ],
  "edges": [
+  {
+   "from": "documents_IpDocumentStatus",
+   "to": "records_Record",
+   "field": "record",
+   "tail": "zero-many",
+   "head": "one"
+  },
+  {
+   "from": "documents_IpDocumentStatus",
+   "to": "documents_UploadSlot",
+   "field": "slot",
+   "tail": "zero-many",
+   "head": "one"
+  },
+  {
+   "from": "documents_UploadSlot",
+   "to": "records_Record",
+   "field": "record",
+   "tail": "zero-many",
+   "head": "zero-one"
+  },
   {
    "from": "records_EmbargoReminder",
    "to": "records_Record",

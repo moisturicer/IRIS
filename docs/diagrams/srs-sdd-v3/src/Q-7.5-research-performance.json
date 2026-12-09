@@ -1,0 +1,65 @@
+{
+ "kind": "sequence",
+ "format": "portrait",
+ "title": "Q-7.5  Sequence: read research performance",
+ "caption": "SDD v3 §3.7.5. From apps/records/performance.py, views.py at 78c45730 (IR-1366).",
+ "participants": [
+  {
+   "id": "sa",
+   "label": "System Admin",
+   "tone": "plain"
+  },
+  {
+   "id": "spa",
+   "label": "React",
+   "sub": "ResearchPerformancePage"
+  },
+  {
+   "id": "dj",
+   "label": "Django",
+   "sub": "ResearchPerformanceView"
+  },
+  {
+   "id": "db",
+   "label": "PostgreSQL"
+  }
+ ],
+ "steps": [
+  {
+   "from": "spa",
+   "to": "dj",
+   "label": "GET /records/performance/?year=2026"
+  },
+  {
+   "from": "dj",
+   "to": "dj",
+   "label": "IsSystemAdmin; a year?"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "papers, owners' departments and colleges"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "workflow audit events: submitted, published"
+  },
+  {
+   "from": "dj",
+   "to": "spa",
+   "label": "counts per row; median from five measured papers",
+   "dash": true
+  }
+ ],
+ "legend": [
+  {
+   "line": "arrow",
+   "text": "request or write"
+  },
+  {
+   "line": "dash arrow",
+   "text": "response or notice"
+  }
+ ]
+}

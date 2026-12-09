@@ -1,0 +1,76 @@
+{
+ "kind": "usecase",
+ "format": "portrait",
+ "title": "U-2.11  Use cases: Areas (FR-2.11)",
+ "caption": "SRS v3 §3.2.2.11. From apps/documents/setup.py, AreasSection, lib/areas.ts, ADR-050 amendment of 2026-12-08 at 78c45730 (IR-1366).",
+ "system": "Areas",
+ "left": [
+  {
+   "id": "RDCO",
+   "label": "RDCO"
+  },
+  {
+   "id": "Person",
+   "label": "Signed-in person"
+  }
+ ],
+ "right": [],
+ "cases": [
+  {
+   "id": "UC1",
+   "label": "Add an Area",
+   "wrap": 160
+  },
+  {
+   "id": "UC2",
+   "label": "Rename an Area everywhere",
+   "wrap": 160
+  },
+  {
+   "id": "UC3",
+   "label": "Retire or restore an Area",
+   "wrap": 160
+  },
+  {
+   "id": "UC4",
+   "label": "Choose an Area that is not retired",
+   "wrap": 160
+  },
+  {
+   "id": "UC5",
+   "label": "Filter Discover by Area",
+   "wrap": 160
+  }
+ ],
+ "links": [
+  [
+   "RDCO",
+   "UC1",
+   "UC2",
+   "UC3"
+  ],
+  [
+   "Person",
+   "UC4",
+   "UC5"
+  ]
+ ],
+ "deps": [],
+ "notes": [
+  {
+   "on": "UC3",
+   "text": "never deleted; items that have it keep it",
+   "wrap": 130
+  }
+ ],
+ "legend": [
+  {
+   "line": "solid",
+   "text": "actor takes part"
+  },
+  {
+   "line": "dash arrow",
+   "text": "dependency between use cases"
+  }
+ ]
+}
