@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "T-2  The commits the evidence comes from, against the pin",
- "caption": "Trees compared with git rev-parse <commit>^{tree} and git diff --name-only (IR-1367). Every result was produced on the pin's tree.",
+ "caption": "Trees compared with git rev-parse <commit>^{tree} and git diff --name-only (IR-1367). Every automated result was produced on the pin's tree; the manual run (L-12) used the deployed site, whose commit is pending confirmation.",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "40",
   "elk.spacing.nodeNode": "40"
