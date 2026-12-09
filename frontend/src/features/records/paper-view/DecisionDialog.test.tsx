@@ -372,3 +372,29 @@ describe("an embargo at RDCO's Decision", () => {
     expect(screen.getByRole("button", { name: "Publish" })).toBeDisabled();
   });
 });
+
+// IR-1356 (ADR-077 decision 7): RDCO is warned, never stopped, before
+// publishing while an IP document is still in application.
+describe("an IP document not yet filed at RDCO's Decision", () => {
+  const UNFILED: DecisionFlags = { ...RDCO_ALONE, ip_in_application: ["Patent Draft", "Trademark"] };
+  const warning = () => screen.queryByRole("region", { name: "IP not yet filed" });
+
+  it("warns before publishing, naming the documents, and still lets RDCO publish", async () => {
+    const { view } = open("publish", UNFILED);
+
+    expect(warning()).toHaveTextContent("ITSO hasn't filed Patent Draft and Trademark yet.");
+    expect(warning()).toHaveTextContent("cost the invention its novelty");
+    expect(screen.getByRole("button", { name: "Publish" })).toBeEnabled();
+    await expectNoBlockingA11yViolations(view.container);
+  });
+
+  it("says nothing when keeping it unlisted, or when everything is filed", () => {
+    open("keep_unlisted", UNFILED);
+    expect(warning()).toBeNull();
+  });
+
+  it("says nothing when no IP document is in application", () => {
+    open("publish", { ...RDCO_ALONE, ip_in_application: [] });
+    expect(warning()).toBeNull();
+  });
+});

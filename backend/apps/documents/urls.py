@@ -7,8 +7,7 @@ from .views import (
     RecordUploadSeenView, RecordUploadDeleteView,
     RecordFileListView, RecordFileUploadView,
     RecordFileDownloadView, RecordFileDeleteView, RecordFileDownloadAllView,
-    UploadReviewCreateView,
-)
+    )
 from .setup_views import (
     SetupAreaListView, SetupAreaView, SetupRecordTypeListView, SetupRecordTypeView, SetupRequirementCreateView,
     SetupRequirementOrderView, SetupRequirementView, SetupRequirementTemplateView,
@@ -59,8 +58,8 @@ urlpatterns = [
     path("uploads/<int:pk>/download/",           RecordUploadDownloadView.as_view(),    name="record-upload-download"),
     path("uploads/<int:pk>/seen/",               RecordUploadSeenView.as_view(),        name="record-upload-seen"),
     path("uploads/<int:pk>/",                    RecordUploadDeleteView.as_view(),      name="record-upload-delete"),
-    # Staff: set document status (For Application → Reviewed → Filed → Approved/Disapproved)
-    path("upload-reviews/",                      UploadReviewCreateView.as_view(),      name="upload-reviews"),
+    # The old any-staff document status (`upload-reviews/`) is gone: ITSO sets an
+    # IP document's status at /records/<id>/ip-documents/<slot>/ (IR-1356, ADR-077).
     path("files/",                               RecordFileListView.as_view(),          name="record-files"),
     path("files/upload/",                        RecordFileUploadView.as_view(),        name="record-file-upload"),
     path("files/download-all/",                  RecordFileDownloadAllView.as_view(),   name="record-files-download-all"),

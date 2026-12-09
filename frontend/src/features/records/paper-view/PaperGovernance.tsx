@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 import type { RecordDetail } from "@/types/records";
-import { IP_TYPE_LABELS } from "@/types/records";
+import { ipKindsLabel } from "@/types/records";
 import { RailHeading } from "./headings";
 
 type Row = { label: string; value: string; /** Says nothing to a reader: shown to `full` viewers only. */ quiet?: boolean };
@@ -51,11 +51,9 @@ export function PaperGovernance({ record, full = false, showStatus = false }: {
     { label: "Views", value: String(record.access_count) },
     {
       label: "IP Status",
-      value: record.is_ip
-        ? record.ip_type
-          ? IP_TYPE_LABELS[record.ip_type]
-          : "Declared, untyped"
-        : "Not declared",
+      // The kinds ITSO marked Filed or Approved (IR-1356); a declared paper
+      // with none filed yet says so.
+      value: record.is_ip ? ipKindsLabel(record.ip_kinds, "Declared, not yet filed") : "Not declared",
       quiet: !record.is_ip,
     },
     // ITSO's release (ADR-052 §11; KTTO's until IR-1355): sent only for a marked paper, to the people

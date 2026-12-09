@@ -17,6 +17,8 @@
  *   GET    /documents/slots/<id>/template/                         a download
  *   GET    /documents/record-types/<id>/manuscript-template/       a download
  */
+import type { IpKind } from "@/types/records";
+
 import { apiClient } from "./client";
 
 export interface SetupRequirement {
@@ -25,6 +27,8 @@ export interface SetupRequirement {
   /** A label only: it never blocks submitting (ADR-063 decision 3). */
   is_required: boolean;
   description: string;
+  /** Which IP this is a document for, or "" (IR-1356). ITSO files its status on each paper. */
+  ip_kind?: IpKind | "";
   position: number;
   /** Empty when there is no Template. */
   template_name: string;
@@ -45,7 +49,7 @@ export interface SetupRecordType {
   requirements: SetupRequirement[];
 }
 
-export type RequirementFields = Pick<SetupRequirement, "name" | "is_required" | "description">;
+export type RequirementFields = Pick<SetupRequirement, "name" | "is_required" | "description" | "ip_kind">;
 
 /** The file types a Template may be (decision 8), for the file picker. */
 export const TEMPLATE_ACCEPT = ".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.png,.jpg,.jpeg";

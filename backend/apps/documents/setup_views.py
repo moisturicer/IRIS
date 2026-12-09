@@ -52,6 +52,8 @@ def shown_requirement(slot) -> dict:
         "is_required": slot.is_required,
         "description": slot.description,
         "template_name": slot.template_name,
+        # Which IP this is a document for, or "" (IR-1356, ADR-077).
+        "ip_kind": slot.ip_kind,
     }
 
 
@@ -157,6 +159,7 @@ class SetupRequirementCreateView(APIView):
                 name=request.data.get("name"),
                 is_required=request.data.get("is_required"),
                 description=request.data.get("description", ""),
+                ip_kind=request.data.get("ip_kind", ""),
             )
         except setup.SetupError as error:
             return _refused(error)

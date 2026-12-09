@@ -3,7 +3,7 @@ import uuid
 from pathlib import Path
 from django.utils import timezone
 
-from core.enums import DocumentRequestItemState, DocumentRequestState, Party
+from core.enums import DocumentRequestItemState, DocumentRequestState, IpFiling, IpKind, Party
 from .phases import ExtractionPhase
 
 
@@ -57,6 +57,9 @@ class UploadSlot(models.Model):
     template      = models.FileField(upload_to=template_path, blank=True, default="")
     template_name = models.CharField(max_length=255, blank=True, default="")
     hidden_at   = models.DateTimeField(null=True, blank=True)
+    #: The kind of IP this Requirement is a document for, set by RDCO in Setup
+    #: (IR-1356, ADR-077). Blank for every other Requirement.
+    ip_kind     = models.CharField(max_length=20, choices=IpKind.choices, blank=True, default="")
 
     def __str__(self):
         return f"{self.record_type.name} | {self.name}"
@@ -91,6 +94,28 @@ class AdviserTemplate(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class IpDocumentStatus(models.Model):
+    """
+    Where one of a paper's IP documents stands (IR-1356, ADR-077): one row per
+    paper and IP Requirement, set by ITSO. It belongs to the document, not to
+    one uploaded version, so a corrected file keeps it.
+    """
+
+    record  = models.ForeignKey("records.Record", on_delete=models.CASCADE, related_name="ip_documents")
+    slot    = models.ForeignKey(UploadSlot, on_delete=models.CASCADE, related_name="ip_statuses")
+    state   = models.CharField(max_length=20, choices=IpFiling.choices)
+    set_by  = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+    )
+    set_at  = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["record", "slot"], name="one_ip_status_per_document")]
+
+    def __str__(self):
+        return f"{self.slot.name}: {self.state} (record {self.record_id})"
 
 
 class UploadStatus(models.Model):

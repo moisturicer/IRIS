@@ -42,7 +42,8 @@ from core.enums import (
     ClearanceStatus,
     DocumentRequestItemState,
     DocumentRequestState,
-    IPType,
+    IpFiling,
+    IpKind,
     Office,
     PipelineStatus,
     DELETE_REVIEW_STATUSES,
@@ -68,7 +69,10 @@ GOVERNED_ENUMS = (
     ClearanceStatus,
     Office,
     RequestStatus,
-    IPType,
+    # IR-1356 replaced IPType with the IP document kinds. Their filing states
+    # (IpFiling) are not governed: "reviewed" and "approved" are ordinary words
+    # across the evaluation tools.
+    IpKind,
     RecordTypeName,
     RoleName,
     # IR-256: governed from the start, so IR-257 onward cannot write
@@ -471,12 +475,13 @@ class EnumsMatchTheDatabaseTests(TestCase):
         self.assertEqual(list(field.choices), list(SessionEndReason.choices))
         self.assertTrue(field.null)
 
-    def test_ip_type_choices_come_from_the_enum(self):
-        from apps.records.models import Record
+    def test_ip_choices_come_from_the_enums(self):
+        # IR-1356: `Record.ip_type` is gone; the kind is on the Requirement and
+        # the filing state on the paper's IP document.
+        from apps.documents.models import IpDocumentStatus, UploadSlot
 
-        self.assertEqual(
-            list(Record._meta.get_field("ip_type").choices), list(IPType.choices)
-        )
+        self.assertEqual(list(UploadSlot._meta.get_field("ip_kind").choices), list(IpKind.choices))
+        self.assertEqual(list(IpDocumentStatus._meta.get_field("state").choices), list(IpFiling.choices))
 
     def test_publicly_visible_statuses_are_pipeline_statuses(self):
         """

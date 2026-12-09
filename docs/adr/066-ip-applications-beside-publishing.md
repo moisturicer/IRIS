@@ -13,6 +13,8 @@ It amends [ADR-018](018-conditional-parallel-office-routing.md) (KTTO, not ITSO,
 > paper whose IP document is not yet Filed (IR-1356). The upload slots stay on the submission, and
 > `UploadReview`/`UploadStatus` are kept. Nothing here was built. IR-978, its sub-tasks IR-1058 to
 > IR-1065, and IR-979 are closed. See [ADR-068](068-tbi-is-a-specialist-office.md)'s amendment of 2026-11-28.
+> Built in IR-1356 as [ADR-077](077-ip-document-status-set-by-itso.md) (Proposed 2026-12-09), which keeps the status on a new
+> `IpDocumentStatus` instead of `UploadReview`/`UploadStatus` and removes the old any-staff endpoint.
 
 > **Amended by [ADR-068](068-tbi-is-a-specialist-office.md)** (Accepted 2026-11-14, IR-977): TBI is a
 > specialist office, and decision 13's override notifies the office that owns the application, KTTO

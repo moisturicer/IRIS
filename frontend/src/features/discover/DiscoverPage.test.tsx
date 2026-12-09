@@ -40,7 +40,7 @@ function listItem(overrides: Partial<RecordListItem>): RecordListItem {
     record_type_name: "Thesis/Research",
     pipeline_status: "published",
     is_ip: false,
-    ip_type: "",
+    ip_kinds: [],
     for_commercialization: false,
     community_extension: false,
     access_count: 0,
@@ -853,7 +853,7 @@ describe("browsing", () => {
   });
 
   it("shows each result's type, title, authors, year and IP, and lets a reader cite it", async () => {
-    listed = [listItem({ id: 5, title: "Rice Husk Insulation Panels", is_ip: true, ip_type: "patent" })];
+    listed = [listItem({ id: 5, title: "Rice Husk Insulation Panels", is_ip: true, ip_kinds: ["patent"] })];
     localStorage.setItem("iris.discover.columns", "2");
     renderDiscover();
 

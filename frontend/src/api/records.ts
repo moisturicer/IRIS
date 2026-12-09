@@ -1,6 +1,7 @@
 import { apiClient } from "./client";
 import { once } from "./referenceLists";
 import type {
+  IpDocument, IpFiling,
   RecordListItem, RecordDetail, RecordFormData, MyResearchItem, RecordEmbargo,
   IpReleaseResult,
   Classification, PSCEDClassification, RecordType,
@@ -381,8 +382,14 @@ export const recordsApi = {
   rdcoWithdraw:   (id: number, reason: string) =>
     apiClient.post<{ id: number; withdrawn: true }>(`/records/${id}/withdraw/`, { reason }),
   incrementAccess:(id: number) => apiClient.post(`/records/${id}/increment_access/`),
-  updateTags:     (id: number, tags: { is_ip?: boolean; for_commercialization?: boolean; community_extension?: boolean; ip_type?: string }) =>
+  updateTags:     (id: number, tags: { is_ip?: boolean; for_commercialization?: boolean; community_extension?: boolean }) =>
     apiClient.patch(`/records/${id}/tags/`, tags),
+  /** A paper's IP documents and where each stands (IR-1356): read as its documents are. */
+  ipDocuments:    (id: number, options: { signal?: AbortSignal } = {}) =>
+    apiClient.get<IpDocument[]>(`/records/${id}/ip-documents/`, options),
+  /** ITSO moves one IP document (IR-1356). */
+  setIpStatus:    (id: number, slot: number, state: IpFiling) =>
+    apiClient.put<IpDocument>(`/records/${id}/ip-documents/${slot}/`, { state }),
   /**
    * The sheet (.xls, .xlsx or UTF-8 .csv) and the PDFs its File Name column names.
    * With `check`, nothing is written and the answer lists every row (IR-1138).

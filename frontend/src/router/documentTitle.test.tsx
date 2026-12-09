@@ -38,7 +38,7 @@ const PAPER = {
   year_accomplished: 2026, year_completed: null, abstract_file: null,
   classification_name: "Applied Research", classification: "Applied Research", psced: null,
   record_type_name: "Thesis/Research", record_type: "Thesis/Research",
-  pipeline_status: "published", is_ip: false, ip_type: "", for_commercialization: false,
+  pipeline_status: "published", is_ip: false, ip_kinds: [], for_commercialization: false,
   community_extension: false, access_count: 0, file_count: 0, created_at: "2026-09-01T08:00:00Z",
   authors: [{ id: 1, name: "R. Dela Cruz", role: null }], adviser: null, adviser_name: null, added_by: null,
   requires_ethics_review: false, requested_itso: false, requested_ierc: false, requested_ktto: false,

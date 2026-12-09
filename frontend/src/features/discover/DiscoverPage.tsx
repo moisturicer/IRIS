@@ -24,7 +24,7 @@ import { usePageTour } from "@/features/onboarding/usePageTour";
 import { ASK_PATH, askHandoffState } from "@/lib/askHandoff";
 import { useAuthStore } from "@/store/auth.store";
 import { cn } from "@/lib/utils";
-import { IP_TYPE_LABELS } from "@/types/records";
+import { IP_KIND_LABELS } from "@/types/records";
 import type { DiscoverInterests, ForYouItem, RecordListItem } from "@/types/records";
 import { ALL_VALUE, type FilterOption } from "./DiscoverFilterDropdown";
 import {
@@ -497,7 +497,7 @@ export default function DiscoverPage() {
       ip: [
         { value: ALL_VALUE, label: "Any" },
         { value: HAS_IP, label: "Has IP" },
-        ...Object.entries(IP_TYPE_LABELS).map(([value, label]) => ({ value, label })),
+        ...Object.entries(IP_KIND_LABELS).map(([value, label]) => ({ value, label })),
       ],
     }),
     [recordTypes, colleges, classifications, years, filters.yearFrom, filters.yearTo],

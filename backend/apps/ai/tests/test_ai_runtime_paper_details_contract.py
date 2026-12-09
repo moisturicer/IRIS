@@ -36,7 +36,7 @@ FLOOD_DETAILS = PaperDetails(
     record_type="Thesis / Research", classification="Hydrology", psced="Engineering",
     keywords=("floods", "neural networks"),
     abstract="A neural network trained on 12 rain gauges predicted 87 floods.",
-    origin="institutional", is_ip=False, ip_type=None, for_commercialization=True,
+    origin="institutional", is_ip=False, ip_kinds=(), for_commercialization=True,
     community_extension=False, requires_ethics_review=False, requested_offices=("KTTO",),
 )
 UNKNOWN = handle("R", 99)
@@ -103,7 +103,7 @@ def test_every_recorded_field_reaches_the_model_with_its_free_text_quoted_and_un
         "record_type": "Thesis / Research", "classification": "Hydrology", "psced": "Engineering",
         "keywords": [quoted("floods"), quoted("neural networks")],
         "abstract": quoted("A neural network trained on 12 rain gauges predicted 87 floods."),
-        "origin": "institutional", "is_ip": False, "ip_type": None, "for_commercialization": True,
+        "origin": "institutional", "is_ip": False, "ip_kinds": [], "for_commercialization": True,
         "community_extension": False, "requires_ethics_review": False, "requested_offices": ["KTTO"],
     }
     assert body["recorded_by"] == "submitter"

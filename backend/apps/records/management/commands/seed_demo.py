@@ -75,7 +75,7 @@ from apps.records.models import (
     RecordOwner,
     RecordType,
 )
-from core.enums import IPType, Office, PipelineStatus, RecordTypeName, RoleName
+from core.enums import IpFiling, IpKind, Office, PipelineStatus, RecordTypeName, RoleName
 
 #: The convention that already existed, kept deliberately (see module docstring).
 PASSWORD = "IrisDemo123!"
@@ -124,31 +124,33 @@ CLASSIFICATIONS = [
 #: which joins Record -> owners -> student_profile -> course -> department ->
 #: college -- has something to match on.
 #:
-#: title, classification, type, year, is_ip, ip_type, commercial, extension, college, authors
+#: title, classification, type, year, is_ip, IP document (kind and ITSO's status, IR-1356),
+#: commercial, extension, college, authors. A Filed or Approved document gives
+#: the paper its public IP label; one still in application shows none.
 CATALOGUE = [
     ("Retrieval-Augmented Generation for Institutional Research Discovery",
-     "Artificial Intelligence", RecordTypeName.THESIS_RESEARCH, 2026, True, IPType.PATENT, True, False, "CCS",
+     "Artificial Intelligence", RecordTypeName.THESIS_RESEARCH, 2026, True, (IpKind.PATENT, IpFiling.FILED), True, False, "CCS",
      ["Sam Student", "Ana Adviser"]),
     ("A Low-Cost IoT Flood Sensor Network for Cebu Barangays",
-     "Internet of Things", RecordTypeName.PROJECT, 2025, True, IPType.UTILITY_MODEL, True, True, "CEA",
+     "Internet of Things", RecordTypeName.PROJECT, 2025, True, (IpKind.UTILITY_MODEL, IpFiling.APPROVED), True, True, "CEA",
      ["Miguel Torres", "Rita Cruz"]),
     ("Solar-Assisted Water Purification for Off-Grid Island Communities",
-     "Clean Energy", RecordTypeName.THESIS_RESEARCH, 2025, False, "", False, True, "CEA",
+     "Clean Energy", RecordTypeName.THESIS_RESEARCH, 2025, False, None, False, True, "CEA",
      ["Liza Fernandez"]),
     ("Machine Learning Triage Support for Rural Health Units",
-     "Healthcare & MedTech", RecordTypeName.THESIS_RESEARCH, 2024, True, IPType.COPYRIGHT, False, False, "CNAHS",
+     "Healthcare & MedTech", RecordTypeName.THESIS_RESEARCH, 2024, True, (IpKind.COPYRIGHT, IpFiling.FILED), False, False, "CNAHS",
      ["Joy Ramirez", "Paolo Diaz"]),
     ("Phishing Resistance Training Outcomes Among University Staff",
-     "Cybersecurity", RecordTypeName.THESIS_RESEARCH, 2024, False, "", False, False, "CCS",
+     "Cybersecurity", RecordTypeName.THESIS_RESEARCH, 2024, False, None, False, False, "CCS",
      ["Karl Tan"]),
     ("Vision-Based Ripeness Grading for Smallholder Mango Farms",
-     "Agriculture Technology", RecordTypeName.PROJECT, 2023, True, IPType.TRADE_SECRET, True, False, "CCS",
+     "Agriculture Technology", RecordTypeName.PROJECT, 2023, True, (IpKind.PATENT, IpFiling.FOR_APPLICATION), True, False, "CCS",
      ["Elena Reyes", "Ivan Santos"]),
     ("Blockchain-Backed Academic Credential Verification",
-     "Cybersecurity", RecordTypeName.PROJECT, 2026, True, IPType.PATENT, True, False, "CCS",
+     "Cybersecurity", RecordTypeName.PROJECT, 2026, True, (IpKind.PATENT, IpFiling.REVIEWED), True, False, "CCS",
      ["Noel Abad"]),
     ("Community Waste-to-Energy Feasibility in Metro Cebu",
-     "Clean Energy", RecordTypeName.THESIS_RESEARCH, 2023, False, "", False, True, "CEA",
+     "Clean Energy", RecordTypeName.THESIS_RESEARCH, 2023, False, None, False, True, "CEA",
      ["Grace Lim", "Miguel Torres"]),
 ]
 
@@ -335,10 +337,14 @@ class Command(BaseCommand):
         from apps.reviews.routing import accept_and_route
 
         adviser, rdco = users[RoleName.ADVISER], users[RoleName.RDCO]
-        for (title, classification_name, type_name, year, is_ip, ip_type,
+        for (title, classification_name, type_name, year, is_ip, ip_document,
              commercial, extension, college_code, author_names) in CATALOGUE:
 
-            if Record.objects.filter(title=title).exists():
+            existing = Record.objects.filter(title=title).first()
+            if existing is not None:
+                # A database seeded before IR-1356 had a hand-set IP type; give
+                # it the IP document that now carries the label.
+                self._seed_ip_document(existing, ip_document, users[RoleName.ITSO])
                 self.stdout.write(f"  = {title[:58]} (already seeded)")
                 continue
 
@@ -353,7 +359,6 @@ class Command(BaseCommand):
                 record_type=RecordType.objects.get_or_create(name=type_name)[0],
                 year_accomplished=year,
                 is_ip=is_ip,
-                ip_type=ip_type,
                 for_commercialization=commercial,
                 community_extension=extension,
                 added_by=owner,
@@ -373,7 +378,29 @@ class Command(BaseCommand):
             rdco_assignment = RecordAssignment.objects.get(record=record, party="rdco", state="active")
             seats.open_review(rdco_assignment.seats.get(reviewer=rdco), rdco)
             decide(record, rdco, outcome=PUBLISH, token=decision_token(record))
+            self._seed_ip_document(record, ip_document, users[RoleName.ITSO])
             self._done(record)
+
+    def _seed_ip_document(self, record, ip_document, itso):
+        """The paper's IP document, sent, with ITSO's status on it (IR-1356). Idempotent."""
+        from apps.documents.models import IpDocumentStatus
+
+        if ip_document is None or IpDocumentStatus.objects.filter(record=record).exists():
+            return
+        kind, state = ip_document
+        slot = UploadSlot.objects.filter(
+            record_type=record.record_type, record__isnull=True, hidden_at__isnull=True, ip_kind=kind,
+        ).order_by("position", "pk").first()
+        if slot is None:
+            return
+        if not RecordUpload.objects.filter(record=record, slot=slot).exists():
+            RecordUpload.objects.create(
+                record=record, slot=slot, file=f"documents/demo-{kind}.pdf", uploaded_by=record.added_by,
+            )
+        IpDocumentStatus.objects.create(record=record, slot=slot, state=state, set_by=itso, set_at=timezone.now())
+        from apps.documents.ip_documents import refresh_public_kinds
+
+        refresh_public_kinds(record)
 
     # -- phase 4: one record per workflow state ----------------------------
 

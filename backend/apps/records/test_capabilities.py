@@ -294,6 +294,11 @@ class CapabilitiesMatchTheEndpoints(DecisionTestBase):
             # RDCO publishes an Unlisted paper later (ADR-047 §10, IR-878).
             "publish_unlisted": lambda r, u, d: self._call(u, "post", url("record-publish-unlisted", r)),
             "release_ip": lambda r, u, d: self._call(u, "post", url("record-ip-release", r)),
+            # A paper's IP documents (IR-1356): read as its documents are; ITSO sets them.
+            "read_ip_documents": lambda r, u, d: self._call(u, "get", url("record-ip-documents", r)),
+            "set_ip_status": lambda r, u, d: self._call(
+                u, "put", reverse("record-ip-document", args=[r.pk, 2_000_000_000]), {"state": "filed"},
+            ),
             # "Also published in" (IR-1387): an owner adds an entry; RDCO decides one.
             "add_publication_entry": lambda r, u, d: self._call(
                 u, "post", url("record-external-publications", r),
@@ -489,6 +494,14 @@ class CapabilitiesMatchTheEndpoints(DecisionTestBase):
             _row["owner"] = _row["owner"] | OWNER_ENTRIES
             if _row["rdco"] is not None:
                 _row["rdco"] = _row["rdco"] | RDCO_ENTRIES
+    # A paper's IP documents (IR-1356, ADR-077): whoever reads its documents
+    # (owners, its Adviser, every office) reads them; ITSO sets them once submitted.
+    for _state, _row in EXPECTED.items():
+        for _viewer in ("owner", "adviser", "itso", "ierc", "rdco"):
+            if _row[_viewer] is not None:
+                _row[_viewer] = _row[_viewer] | {"read_ip_documents"}
+        if _row["itso"] is not None and _state != "draft":
+            _row["itso"] = _row["itso"] | {"set_ip_status"}
     del _state, _row
 
     def _offer(self, record, user):

@@ -34,6 +34,7 @@ EXPORT_FORMAT = "iris-personal-data-1"
 
 # -- shared helpers -----------------------------------------------------------
 
+
 def _name(obj):
     return obj.name if obj is not None else None
 
@@ -208,7 +209,7 @@ def papers_owned(user) -> list[dict]:
             "year_accomplished": record.year_accomplished,
             "year_completed": record.year_completed,
             "is_ip": record.is_ip,
-            "ip_type": record.ip_type,
+            "ip_kinds": list(record.ip_kinds),
             "for_commercialization": record.for_commercialization,
             "community_extension": record.community_extension,
             "requires_ethics_review": record.requires_ethics_review,
@@ -746,7 +747,7 @@ def workflow_acts(user) -> dict:
     still read it. Replies others wrote under the person's comments are not
     here, and nor are the decisions others took on the same papers.
     """
-    from apps.documents.models import DocumentRejection, DocumentRequest, UploadReview
+    from apps.documents.models import DocumentRejection, DocumentRequest, IpDocumentStatus, UploadReview
     from apps.reviews.models import (
         RecordClearance, ResubmissionRequest, Review, ReviewComment, ReviewRound, RoutingEvent,
     )
@@ -763,6 +764,10 @@ def workflow_acts(user) -> dict:
     upload_reviews = list(
         UploadReview.objects.filter(reviewed_by=user).select_related("upload", "status").order_by("id")
     )
+    # IP document statuses the person set at ITSO (IR-1356).
+    ip_statuses = list(
+        IpDocumentStatus.objects.filter(set_by=user).select_related("slot").order_by("id")
+    )
     # The reasons the person gave for sending a document back (IR-1201).
     rejections = list(
         DocumentRejection.objects.filter(rejected_by=user)
@@ -775,6 +780,7 @@ def workflow_acts(user) -> dict:
         *(d.record_id for d in doc_requests),
         *(u.upload.record_id for u in upload_reviews),
         *(r.upload.record_id for r in rejections),
+        *(s.record_id for s in ip_statuses),
     })
     return {
         "reviews": [
@@ -822,6 +828,10 @@ def workflow_acts(user) -> dict:
             {"paper": _paper(u.upload.record_id, titles), "status": _name(u.status),
              "comment": u.comment, "at": u.created_at}
             for u in upload_reviews
+        ],
+        "ip_document_statuses": [
+            {"paper": _paper(s.record_id, titles), "document": s.slot.name, "state": s.state, "at": s.set_at}
+            for s in ip_statuses
         ],
         "document_rejections": [
             {"paper": _paper(r.upload.record_id, titles), "party": r.item.request.party,

@@ -1,4 +1,4 @@
-import { IP_TYPE_LABELS } from "@/types/records";
+import { IP_KIND_LABELS } from "@/types/records";
 
 import {
   EMPTY_FILTERS, HAS_IP, SORT_OPTIONS, endsBeforeItStarts, type DiscoverFilters, type DiscoverSort,
@@ -78,7 +78,7 @@ function ids(value: string | null): string[] {
 }
 
 function isIp(value: string): boolean {
-  return value === HAS_IP || Object.prototype.hasOwnProperty.call(IP_TYPE_LABELS, value);
+  return value === HAS_IP || Object.prototype.hasOwnProperty.call(IP_KIND_LABELS, value);
 }
 
 /** A from–to year range, either end open, the right way round (IR-947). */

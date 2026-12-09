@@ -100,6 +100,7 @@ RELATIONS: dict[str, Rule] = {
     "reviews.ReviewThreadEvent.actor":      Rule(KEEP, "Review history"),
     "documents.RecordUpload.uploaded_by":   Rule(KEEP, "A paper's files belong to the paper"),
     "documents.UploadReview.reviewed_by":   Rule(KEEP, "Review history"),
+    "documents.IpDocumentStatus.set_by":    Rule(KEEP, "Who at ITSO set an IP document's status (IR-1356)"),
     "documents.RecordFile.uploaded_by":     Rule(KEEP, "A paper's files belong to the paper"),
     "documents.DocumentRequest.requested_by": Rule(KEEP, "Review history"),
     "documents.DocumentRejection.rejected_by": Rule(KEEP, "Review history"),

@@ -18,7 +18,6 @@ from core.enums import (
     DELETE_REVIEW_STATUSES,
     PUBLICLY_VISIBLE_STATUSES,
     EmbargoState,
-    IPType,
     PipelineStatus,
     RecordTypeName,
     RequestStatus,
@@ -33,6 +32,7 @@ from core.permissions import (
     IsSystemAdmin,
     MayReleaseEmbargo,
     MayReleaseIp,
+    may_read_record_documents,
     MaySetEmbargo,
 )
 from .download_service import (
@@ -94,6 +94,12 @@ def _request_fields(request):
         fields["items"] = items
     return fields, request.FILES
 
+
+
+#: Said when anyone tries to set the IP kind by hand (IR-1356, ADR-077).
+IP_KIND_IS_DERIVED = (
+    "The IP kind isn't set by hand any more: it shows once ITSO marks the paper's IP document Filed."
+)
 
 class RecordViewSet(viewsets.ModelViewSet):
     """
@@ -1757,27 +1763,66 @@ class RecordViewSet(viewsets.ModelViewSet):
 
     # See the comment on get_permissions() -- a decorator-level permission_classes
     # kwarg here would be dead code; the "tags" branch there is what enforces this.
+    @action(detail=True, methods=["get"], url_path="ip-documents", url_name="ip-documents")
+    def ip_documents(self, request, pk=None):
+        """
+        GET /records/<id>/ip-documents/ -- the paper's IP documents and where
+        each application stands (IR-1356, ADR-077). Read as its documents are:
+        owners, its Adviser and every office; anyone else who can see the
+        paper gets 403, and the public reads only `ip_kinds`.
+        """
+        from apps.documents.ip_documents import documents
+
+        record = self.get_object()
+        if not may_read_record_documents(request.user, record):
+            return Response({"detail": "Only those who read this paper's documents see its IP filing."},
+                            status=status.HTTP_403_FORBIDDEN)
+        return Response(documents(record))
+
+    @action(detail=True, methods=["put"], url_path=r"ip-documents/(?P<slot_id>\d+)", url_name="ip-document")
+    def ip_document(self, request, pk=None, slot_id=None):
+        """
+        PUT /records/<id>/ip-documents/<slot>/ {"state"} -- ITSO moves one IP
+        document through For Application, Reviewed, Filed, Approved or
+        Disapproved. Any ITSO member; everyone else who can see the paper, 403.
+        """
+        from apps.documents import ip_documents
+
+        record = self.get_object()
+        if not ip_documents.is_itso(request.user):
+            return Response({"detail": "Only ITSO sets where an IP application stands."},
+                            status=status.HTTP_403_FORBIDDEN)
+        body = request.data if isinstance(request.data, dict) else {}
+        try:
+            shown = ip_documents.set_status(record, slot_id, request.user, body.get("state"))
+        except ip_documents.IpStatusError as exc:
+            return Response({"state": [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(shown)
+
     @action(detail=True, methods=["patch"])
     def tags(self, request, pk=None):
         """
         PATCH /records/<id>/tags/
-        Staff (KTTO, RDCO, ITSO, IERC) may update IP classification
-        flags and the structured ip_type label on any record. `is_ip` can be
-        set and never cleared: ITSO releases a marked paper with `ip-release/`.
+        Staff (KTTO, RDCO, ITSO, IERC) may update the IP, commercialization
+        and extension flags on any record. `is_ip` can be set and never
+        cleared: ITSO releases a marked paper with `ip-release/`.
 
         Boolean fields (all optional):
           { "is_ip": true, "for_commercialization": false, "community_extension": false }
 
-        IP type field (FR-M5-05):
-          { "ip_type": "patent" | "copyright" | "trade_secret" | "utility_model" | "" }
-
-        Passing ip_type="" clears the classification.
+        The IP kind is no longer set here: it comes from the paper's IP
+        documents that ITSO marks Filed or Approved (IR-1356, ADR-077).
         """
         record = self.get_object()
 
         BOOL_FIELDS   = {"is_ip", "for_commercialization", "community_extension"}
-        VALID_IP_TYPES = set(IPType.values) | {""}   # "" clears the classification
         updates: dict = {}
+
+        if "ip_type" in request.data:
+            return Response(
+                {"ip_type": [IP_KIND_IS_DERIVED]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         for field in BOOL_FIELDS:
             if field in request.data:
@@ -1797,27 +1842,12 @@ class RecordViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if "ip_type" in request.data:
-            ip_type_value = request.data["ip_type"]
-            if ip_type_value not in VALID_IP_TYPES:
-                return Response(
-                    {
-                        "detail": (
-                            f"'{ip_type_value}' is not a valid ip_type. "
-                            "Choose from: patent, copyright, trade_secret, utility_model "
-                            "(or '' to clear)."
-                        )
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            updates["ip_type"] = ip_type_value
-
         if not updates:
             return Response(
                 {
                     "detail": (
                         "No valid tag fields provided. "
-                        "Use: is_ip, for_commercialization, community_extension, ip_type."
+                        "Use: is_ip, for_commercialization, community_extension."
                     )
                 },
                 status=status.HTTP_400_BAD_REQUEST,

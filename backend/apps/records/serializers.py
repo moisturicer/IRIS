@@ -66,7 +66,7 @@ class RecordListSerializer(serializers.ModelSerializer):
         model  = Record
         fields = [
             "id", "title", "abstract", "year_accomplished", "origin", "publication_year", "classification_name",
-            "record_type_name", "pipeline_status", "is_ip", "ip_type",
+            "record_type_name", "pipeline_status", "is_ip", "ip_kinds",
             "for_commercialization", "community_extension",
             "access_count", "file_count", "has_manuscript", "created_at", "authors", "ai_hook",
         ]
@@ -664,7 +664,7 @@ class RecordDetailSerializer(serializers.ModelSerializer):
             "year_accomplished", "year_completed", "origin", "publication_year",
             "classification", "psced", "record_type",
             "classification_name", "record_type_name", "file_count", "has_manuscript", "download", "ai_hook",
-            "adviser", "adviser_name", "adviser_has_profile", "added_by", "is_ip", "ip_type",
+            "adviser", "adviser_name", "adviser_has_profile", "added_by", "is_ip", "ip_kinds",
             "for_commercialization", "community_extension",
             "requires_ethics_review", "requested_itso", "requested_ierc", "requested_ktto",
             "access_count", "pipeline_status", "stage_label", "is_deleted",

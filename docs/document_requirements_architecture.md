@@ -193,7 +193,7 @@ OfficeChecklistRule
 | `is_ip` | `Record.is_ip` | `Yes`, `No` |
 | `for_commercialization` | `Record.for_commercialization` | `Yes`, `No` |
 | `community_extension` | `Record.community_extension` | `Yes`, `No` |
-| `ip_type` | `Record.ip_type` | `patent`, `copyright`, `trade_secret`, `utility_model` |
+| `ip_type` | `Record.ip_kinds` (since IR-1356, ADR-077; `Record.ip_type` before) | `patent`, `utility_model`, `industrial_design`, `trademark`, `copyright`: the kinds whose IP document ITSO marked Filed or Approved |
 
 ### Evaluation Logic
 

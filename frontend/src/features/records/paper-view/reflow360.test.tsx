@@ -57,7 +57,7 @@ describe("the governance ledger", () => {
       record_type_name: "Thesis / Research",
       year_accomplished: 2026,
       is_ip: false,
-      ip_type: null,
+      ip_kinds: [],
       ip_release: null,
       for_commercialization: false,
     } as unknown as RecordDetail;

@@ -44,6 +44,7 @@ import { failureMessage } from "@/lib/readFailure";
 import { cn, downloadBlob } from "@/lib/utils";
 import { setupTourSteps, STAFF_TOUR_TARGETS } from "@/features/admin/staffTours";
 import { usePageTour } from "@/features/onboarding/usePageTour";
+import { IP_KIND_LABELS, type IpKind } from "@/types/records";
 import AreasSection from "./AreasSection";
 import NoticeSection from "./NoticeSection";
 
@@ -872,7 +873,7 @@ function AddRequirement({ recordType, act }: { recordType: SetupRecordType; act:
       {open && (
         <RequirementForm
           title={`Add a requirement to ${recordType.name}`}
-          initial={{ name: "", is_required: false, description: "" }}
+          initial={{ name: "", is_required: false, description: "", ip_kind: "" }}
           submitLabel="Add requirement"
           onCancel={close}
           siblings={recordType.requirements}
@@ -916,6 +917,7 @@ function RequirementForm({
   const [name, setName] = useState(initial.name);
   const [required, setRequired] = useState(initial.is_required);
   const [description, setDescription] = useState(initial.description);
+  const [ipKind, setIpKind] = useState<IpKind | "">(initial.ip_kind ?? "");
   const [nameError, setNameError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -929,7 +931,7 @@ function RequirementForm({
     }
     setNameError(null);
     setSaving(true);
-    await onSubmit({ name: clean, is_required: required, description });
+    await onSubmit({ name: clean, is_required: required, description, ip_kind: ipKind });
     setSaving(false);
   };
 
@@ -981,6 +983,24 @@ function RequirementForm({
           rows={3}
           className={fieldClasses(false)}
         />
+      </div>
+      {/* IR-1356: an IP document gets a status ITSO sets on each paper, and once
+          Filed or Approved its kind becomes the paper's public IP label. */}
+      <div>
+        <label htmlFor={`${id}-ip-kind`} className={LABEL}>IP document</label>
+        <p id={`${id}-ip-kind-hint`} className="mb-2 text-label text-ink-quiet">
+          For an IP document, choose its kind: ITSO then records where its application stands.
+        </p>
+        <select
+          id={`${id}-ip-kind`}
+          value={ipKind}
+          aria-describedby={`${id}-ip-kind-hint`}
+          onChange={(e) => setIpKind(e.target.value as IpKind | "")}
+          className={fieldClasses(false)}
+        >
+          <option value="">Not an IP document</option>
+          {Object.entries(IP_KIND_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
       </div>
     </>
   );

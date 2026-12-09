@@ -168,27 +168,6 @@ class OpportunityDescriptionLimitTests(APITestCase):
         self.assertEqual(Opportunity.objects.count(), before)
 
 
-class UploadReviewCommentLimitTests(RoutingTestBase):
-
-    def test_a_staff_comment_over_the_limit_is_refused_before_anything_is_looked_up(self):
-        from apps.documents.models import UploadReview
-
-        self.client.force_authenticate(self.rdco)
-        response = self.client.post(reverse("upload-reviews"), {"upload": 999999, "status": 999999,
-                                                                 "comment": TOO_LONG}, format="json")
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
-        self.assertIn(LIMIT_MESSAGE, message_of(response))
-        self.assertFalse(UploadReview.objects.exists())
-
-    def test_a_comment_that_is_not_text_is_refused(self):
-        self.client.force_authenticate(self.rdco)
-        for comment in (None, 42, ["x"]):
-            with self.subTest(comment=comment):
-                response = self.client.post(reverse("upload-reviews"), {"upload": 1, "status": 1,
-                                                                         "comment": comment}, format="json")
-                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
-
-
 class OpportunityDescriptionPatchLimitTests(APITestCase):
 
     def test_a_patched_description_over_the_limit_is_refused_and_the_old_one_kept(self):

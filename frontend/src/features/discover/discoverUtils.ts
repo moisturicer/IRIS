@@ -2,7 +2,7 @@ import { INSTITUTION } from "@/config/institution";
 import React from "react";
 import { parseISO, isValid, format } from "date-fns";
 import type { Author, RecordListItem } from "@/types/records";
-import { IP_TYPE_LABELS, type IpType } from "@/types/records";
+import { ipKindsLabel } from "@/types/records";
 import { MATCH } from "@/components/ui/highlightRoles";
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -123,11 +123,8 @@ export const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
   ongoing:    "bg-disabled-surface text-ink border border-divider/70",
 };
 
-/** Human label for an IP type code, driven by the backend enum. */
-export function ipTypeLabel(ipType: IpType): string {
-  if (!ipType) return "IP Protected";
-  return IP_TYPE_LABELS[ipType] ?? "IP Protected";
-}
+/** The IP badge: the paper's filed IP kinds (IR-1356), or "IP Protected" when none is filed yet. */
+export const ipTypeLabel = (kinds: RecordListItem["ip_kinds"]) => ipKindsLabel(kinds);
 
 /**
  * Metadata badges for a card, in reading order. Derived only from fields the
@@ -162,7 +159,7 @@ export function metaBadges(
   }
 
   if (record.is_ip) {
-    badges.push({ label: ipTypeLabel(record.ip_type), icon: "ip", tone: "ip" });
+    badges.push({ label: ipTypeLabel(record.ip_kinds), icon: "ip", tone: "ip" });
   }
 
   if (record.for_commercialization) {
