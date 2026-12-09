@@ -63,7 +63,10 @@ COLLEGE OF COMPUTER STUDIES
       - 3.2.2.6 Delete Requests
       - 3.2.2.7 Bulk Import from Excel
       - 3.2.2.8 Discover: Browse and Search Published Records
-      - 3.2.2.9 Advisers' Required Documents (proposed)
+      - 3.2.2.9 Templates on Document Requests
+      - 3.2.2.10 Record Types
+      - 3.2.2.11 Areas
+      - 3.2.2.12 Also Published In
     - Module 3: Review Workflow (Thesis Core)
       - 3.2.3.1 Adviser-First Review
       - 3.2.3.2 RDCO Routes and Decides at Any Time
@@ -72,7 +75,7 @@ COLLEGE OF COMPUTER STUDIES
       - 3.2.3.5 Explicit Document Requests
       - 3.2.3.6 Review Threads and Comments
       - 3.2.3.7 Turnaround, Reminders and Escalation
-      - 3.2.3.8 IP Type on Published Records
+      - 3.2.3.8 IP Documents and the IP Label
     - Module 4: Notifications
       - 3.2.4.1 In-App and Email Notifications
       - 3.2.4.2 Live Updates
@@ -95,7 +98,8 @@ COLLEGE OF COMPUTER STUDIES
       - 3.2.7.1 Audit Log
       - 3.2.7.2 System Admin and RDCO Consoles
       - 3.2.7.3 Settings and Help
-      - 3.2.7.4 Appearance: Dark Mode (proposed)
+      - 3.2.7.4 Appearance: Dark Mode
+      - 3.2.7.5 Research Performance
   - 3.3 Non-functional Requirements
     - Performance
     - Security
@@ -787,9 +791,9 @@ Table 32: External Cloud Services
 
 ## 3.2 Functional Requirements
 
-Table 33 lists every MVP functional requirement. Each subsection then gives its use-case diagram, use cases, activity diagrams and screens, as v1 did. Each entry's **Status** is copied from `docs/testing/TRACEABILITY.md` at commit `93bf89f4`, using its vocabulary: VERIFIED (tested, evidence recorded), IMPLEMENTED (code exists, no recorded test evidence), PARTIAL (some of the requirement is met). Where a requirement has no `FR-` label in the matrix, its status is the matrix's row for the ticket that built it.
+Table 33 lists every MVP functional requirement. Each subsection then gives its use-case diagram, use cases, activity diagrams and screens, as v1 did. Each entry's **Status** is copied from `docs/testing/TRACEABILITY.md` at commit `78c45730`, using its vocabulary: VERIFIED (tested, evidence recorded), IMPLEMENTED (code exists, no recorded test evidence), PARTIAL (some of the requirement is met). Where a requirement has no `FR-` label in the matrix, its status is the matrix's row for the ticket that built it.
 
-**Two requirements are specified from the MVP validation (Section 2.6) and are not built:** FR-2.9 and FR-7.4. Their status is NOT STARTED, and they have no row in `TRACEABILITY.md` at `93bf89f4`; implementation tickets will add them. They have use cases and activity diagrams but no screens, and their designs are in SDD v3.
+**Requirements added in version 3.** The MVP validation (Section 2.6) and the work after it added six requirements, numbered after the last of their module so no existing id moves: FR-2.9 (templates on a document request; in version 3's first text it specified Advisers' own required documents, which were not built), FR-2.10 (record types), FR-2.11 (Areas), FR-2.12 (Also published in), FR-7.4 (dark mode) and FR-7.5 (research performance). None has an `FR-` label in the matrix, so each status is the matrix's row for the tickets that built it. FR-2.1, FR-2.2, FR-2.7, FR-3.1, FR-3.4, FR-3.8, FR-5.4 and FR-7.3 are rewritten for what changed in them.
 
 Table 33: Functional Requirements
 
@@ -802,15 +806,18 @@ Table 33: Functional Requirements
 | **FR-1.5** | Roles, Role Requests and Office Coordinators | The system shall support **seven roles**: Student, Adviser, RDCO, KTTO, ITSO, IERC and System Admin (`core/enums.py` `RoleName`). |
 | **FR-1.6** | Account Administration | The system shall let **RDCO** lock and unlock accounts and view and revoke active sessions. |
 | **FR-1.7** | Personal Data Rights: Export and Account Deletion | The system shall let a person **download their personal data** (`GET /api/v1/users/me/data/`) and **request deletion of their account** in Settings. |
-| **FR-2.1** | Publish a Record | The system shall provide a multi-step **Publish** form for Students and Advisers to create a record of one of three types: **Proposal**, **Thesis / Research** or **Project**. It collects the title, abstract, year, authors, co-owners (verified accounts only), a named **Adviser** (who **must not be an owner**: nobody reviews their own submission), the declared research origin and publication metadata, PSCED and classification, keywords, the manuscript PDF and the type's documents. |
+| **FR-2.1** | Publish a Record | The system shall provide a multi-step **Publish** form for Students and Advisers to create a record of one of three types: **Proposal**, **Thesis / Research** or **Project**. It collects the title, abstract, year, authors, co-owners (verified Students, chosen by name), a named **Adviser** (who **must not be an owner**: nobody reviews their own submission), the declared research origin and publication metadata, PSCED and classification, keywords, the manuscript PDF and the type's documents. |
 | **FR-2.2** | Required Documents and Templates | The system shall let **RDCO** add, edit, reorder and remove each record type's **requirements** (upload slots), labelled Required or Optional, each with a description and at most one current **Template**, in Setup. |
 | **FR-2.3** | Upload Checks | Every uploaded file shall be checked before it is stored. |
 | **FR-2.4** | Versions | Every submission and resubmission shall create a new **Version** of the same record. |
 | **FR-2.5** | Download Requests and Watermarked Copies | Reading a paper in the browser shall stay open to everyone the visibility rule admits. |
 | **FR-2.6** | Delete Requests | The system shall let a record's owner delete it: a Published, Accepted or Unlisted record waits for RDCO's approval; any other is soft-deleted at once. |
-| **FR-2.7** | Bulk Import from Excel | Office staff shall be able to download a styled `.xlsx` template (the Import records page is shown to RDCO; the API admits any office staff, Appendix C) (`GET /api/v1/records/download_template/`) and upload an `.xls` or `.xlsx` workbook (`POST /api/v1/records/import_excel/`) to import legacy records. |
+| **FR-2.7** | Bulk Import from Excel | **RDCO** shall be able to download a styled `.xlsx` template (`GET /api/v1/records/download_template/`) and upload an `.xls` or `.xlsx` workbook (`POST /api/v1/records/import_excel/`) to import legacy records. |
 | **FR-2.8** | Discover: Browse and Search Published Records | The system shall let any signed-in person browse published records and search them by keyword. |
-| **FR-2.9** | Advisers' Required Documents | *(NOT STARTED; ADR-063 amendment of 2026-12-06, accepted)* The system shall let an Adviser keep their own list of required documents, each with a purpose and a Template, per record type, shown on their advisees' papers after RDCO's requirements. |
+| **FR-2.9** | Templates on Document Requests | Whoever requests documents from a paper (its Adviser or an office reviewer) shall be able to attach a **Template** to each requested item, a file or, for an Adviser, one of their My Templates, kept as that request's own copy and offered to the owners instead of RDCO's. |
+| **FR-2.10** | Record Types | **RDCO** shall be able to add record types of its own in Setup, rename, retire and restore them; the three default types stay fixed, and every added type follows the Thesis / Research workflow. |
+| **FR-2.11** | Areas | **RDCO** shall be able to add, rename, retire and restore the **Areas** that papers, Calls and readers' interests use, in Setup. |
+| **FR-2.12** | Also Published In | A paper's owners shall be able to list where else it was published (journal, proceedings or repository), on every paper but a Proposal; **RDCO** approves or declines each entry before it is public. |
 | **FR-3.1** | Adviser-First Review | Every record shall enter review with its Adviser. |
 | **FR-3.2** | RDCO Routes and Decides at Any Time | From the Adviser's send onward, RDCO holds the record. |
 | **FR-3.3** | Parallel Office Clearance | Each routed office shall review in parallel, through its own **reviewer pool**. An office's assignment lands in its Pool; a member **claims** it, or a coordinator **assigns** or reassigns it, as a **Seat**. A reviewer may **add a colleague** from their own office. |
@@ -818,7 +825,7 @@ Table 33: Functional Requirements
 | **FR-3.5** | Explicit Document Requests | A reviewer who needs files shall ask for them in a **document request**, distinct from a revision request: drafted in the Documents tab and sent by their *Finish review*. |
 | **FR-3.6** | Review Threads and Comments | Reviewers shall discuss a Version in **threads** that may be anchored to a passage of the manuscript. |
 | **FR-3.7** | Turnaround, Reminders and Escalation | Each party's assignment shall carry a **due date** computed from that party's turnaround in **working days**, minus an administrator-kept holiday table, in Manila time. |
-| **FR-3.8** | IP Type on Published Records | Office staff shall be able to tag a record with an IP type: **Patent**, **Copyright**, **Trade Secret** or **Utility Model** (`IPType`). |
+| **FR-3.8** | IP Documents and the IP Label | **ITSO** shall set the status of each of a paper's IP documents (For Application, Reviewed, Filed, Approved or Disapproved), and a paper's public IP label shall be the kinds whose document is Filed or Approved. |
 | **FR-4.1** | In-App and Email Notifications | The system shall notify the relevant people in-app at each workflow event, for example a review request or assignment, a revision or document request, a new Version, a Decision, a deadline reminder, a download, delete or role request and its outcome, and a mention. |
 | **FR-4.2** | Live Updates | Pages shall update themselves. |
 | **FR-5.1** | Extraction | When a record is **published** (or a published record's embargo is released again), the system shall queue its manuscript's extraction on the `extraction` queue. |
@@ -837,7 +844,8 @@ Table 33: Functional Requirements
 | **FR-7.1** | Audit Log | The system shall write an `AuditEvent` for every security-relevant and workflow event, **inside the act's own database transaction**. A rolled-back act leaves no event; a failed audit write is rolled back alone and logged, and the act stands. |
 | **FR-7.2** | System Admin and RDCO Consoles | * **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; moderating comments, shared with RDCO. **RDCO** (`/rdco/…`): users, role requests, sessions, download and delete requests, Setup, Calls & Conferences, workflow analytics, and publishing data notices, which only RDCO may do. |
 | **FR-7.3** | Settings and Help | Each person shall have a **Settings** page for their profile, password, AI answer, data export and account deletion. |
-| **FR-7.4** | Appearance: Dark Mode | *(NOT STARTED)* Each signed-in person shall be able to choose Light, Dark or Match my device in Settings, kept on their account. |
+| **FR-7.4** | Appearance: Dark Mode | Each signed-in person shall be able to choose **Light**, **Dark** or **System** from the account menu, kept in that browser; Light is the default. |
+| **FR-7.5** | Research Performance | The **System Admin** shall be able to read counts of research per college and department by completion year, with no title or person shown. |
 
 > **Note on FR-3.2 and FR-3.3.** The matrix tracks the whole workflow as one row, FR-M5-01, which is VERIFIED. Its evidence covers routing, parallel clearance and clearance-aware resubmission together. FR-3.1 is listed by its own ticket rows, which are IMPLEMENTED.
 
@@ -1165,7 +1173,7 @@ This module covers creating and submitting records, their documents and Versions
 
 **FR-ID: FR-2.1** · **Status: IMPLEMENTED** (FR-M2-01) · Sources: [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md), [ADR-046](adr/046-declared-research-origin-and-publication-metadata.md), [ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md) as amended by IR-882, [ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)
 
-The system shall provide a multi-step **Publish** form for Students and Advisers to create a record of one of three types: **Proposal**, **Thesis / Research** or **Project**. It collects the title, abstract, year, authors, co-owners (verified accounts only), a named **Adviser** (who **must not be an owner**: nobody reviews their own submission), the declared research origin and publication metadata, PSCED and classification, keywords, the manuscript PDF and the type's documents. A record starts as a `draft`, visible to its creator alone. On submission it becomes `in_review` with its Adviser.
+The system shall provide a multi-step **Publish** form for Students and Advisers to create a record of one of three types: **Proposal**, **Thesis / Research** or **Project**. It collects the title, abstract, year, authors, co-owners (verified Students, chosen by name), a named **Adviser** (who **must not be an owner**: nobody reviews their own submission), the declared research origin and publication metadata, PSCED and classification, keywords, the manuscript PDF and the type's documents. A record starts as a `draft`, visible to its creator alone. On submission it becomes `in_review` with its Adviser.
 
 * **Embargo.** Since IR-882, every paper starts **embargoed** and Publish asks no embargo question. Only the Adviser or RDCO may date or release an embargo (FR-5.3).
 * **AI use.** Publish asks no consent question. A paper takes its Contact person's AI answer when its draft is created (ADR-054).
