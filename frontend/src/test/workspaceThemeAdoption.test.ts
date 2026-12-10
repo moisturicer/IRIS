@@ -30,7 +30,14 @@ describe("workspace dark theme adoption (IR-1377)", () => {
       const featurePath = relative("src", path).replace(/\\/g, "/");
       if (preservedDocumentColorFiles.has(featurePath)) return [];
       // The open-thread pin deliberately stays white on the fixed rose pen hue.
-      const source = readFileSync(path, "utf8").replace(/\bbg-pen text-white\b/g, "bg-pen text-pen-ink");
+      let source = readFileSync(path, "utf8").replace(/\bbg-pen text-white\b/g, "bg-pen text-pen-ink");
+      if (featurePath === "components/ui/AppearanceSelector.tsx") {
+        // These colors are the fixed, aria-hidden palettes shown by the Light,
+        // Dark and System previews (IR-1404); the surrounding selector stays semantic.
+        const previewPalettes = source.match(/^const PREVIEW_PALETTES = \{[\s\S]*?^\} as const;/m)?.[0];
+        expect(previewPalettes, "the fixed preview palette map should stay explicit").toBeDefined();
+        source = source.replace(previewPalettes ?? "", "");
+      }
       return [...source.matchAll(/(?:^|[\s"'`])(?:[\w-]+:)*(?:bg|text|border|divide|ring|outline|accent|fill|stroke)-(?:white|stone-\d{2,3}|brand(?:-[\w-]+)?)(?:\/\d+)?(?=[\s"'`]|$)/g)]
         .map((match) => `${relative("src", path)}: ${match[0].trim()}`);
     });
