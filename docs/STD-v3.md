@@ -12,7 +12,7 @@ COLLEGE OF COMPUTER STUDIES
 
 *Software Test Document · I.R.I.S. · Document Version: 3.0*
 
-> **How to read this version.** This document tests the requirements in [SRS v3](SRS-v3.md) as built at commit `78c45730` on `main`, the commit SRS v3 and SDD v3 describe: the system after the MVP validation. It calls that commit **the pin**. [Version 2.0](STD-v2.md) tests SRS v2 at `93bf89f4`, the last commit before any work that came from the validation; this version is numbered 3.0 to match SRS v3 and SDD v3. Every automated result comes from a run of the pin, or of a tree identical to it; the manual results (L-12) come from the deployed site. A case is **Pass** only when a log in Appendix A.1 records its tests passing. **L-12's build is pending confirmation: a manual case whose tested code differs between that build and `78c45730` will be returned to Not executed.** A case nobody has run is **Not executed**, and is not a pass. This is a thesis deliverable: the engineering authority for testing is [`docs/testing/TEST_PLAN.md`](testing/TEST_PLAN.md).
+> **How to read this version.** This document tests the requirements in [SRS v3](SRS-v3.md) as built at commit `f48edb0c` on `main`, the commit SRS v3 and SDD v3 describe: the system after the MVP validation, including the review flow of ADR-078. It calls that commit **the pin**. Until 11 December 2026 the pin was `78c45730`. [Version 2.0](STD-v2.md) tests SRS v2 at `93bf89f4`, the last commit before any work that came from the validation; this version is numbered 3.0 to match SRS v3 and SDD v3. Every automated result comes from a run of the pin, or of a tree that differs from it only in documentation or, for L-09, in one named fix (each named in A.1); the manual results (L-12) come from the deployed site. A case is **Pass** only when a log in Appendix A.1 records its tests passing. **L-12 ran on 9 December, on the deployed site at `8761adb9` (1 December), long before the pin. Every manual case whose tested code changed after that build is Not executed (30 cases) until it is run again; the other 2 rest on L-12, because no code they exercise changed.** A case nobody has run is **Not executed**, and is not a pass. This is a thesis deliverable: the engineering authority for testing is [`docs/testing/TEST_PLAN.md`](testing/TEST_PLAN.md).
 
 # Change History
 
@@ -22,6 +22,7 @@ COLLEGE OF COMPUTER STUDIES
 | 2.0 | December 10, 2026 | Re-fixed at `93bf89f4`, from `2d8d4e4a` (IR-1358): 211 test cases for SRS v2 as rewritten at that commit, the last before any work from the MVP validation. | Pending review |
 | 3.0 | December 5, 2026 | First text (IR-1367): 211 test cases for SRS v3 at `93bf89f4`, with FR-2.9 (Advisers' own required documents) and FR-7.4 (dark mode) specified and not built; the MVP Validation Form reported as acceptance evidence. | Pending review |
 | 3.0 | December 10, 2026 | Rewritten for SRS v3 as built at `78c45730` (IR-1367): 238 test cases, of which 27 are new and 5 changed since version 2.0. Cases for the six requirements added after the validation (FR-2.9 to FR-2.12, FR-7.4, FR-7.5) and for the rewritten FR-2.1, 2.2, 2.7, 3.1, 3.4, 3.8, 5.4 and 7.3. FR-2.9 is now templates on a document request (IR-1381); Advisers' own required documents were not built. Every automated log is a run of the pin; the 32 manual cases pass by L-12, run by the tester on the deployed site on 9 December 2026, build pending confirmation. Still version 3. | Pending review |
+| 3.0 | December 11, 2026 | Re-pinned from `78c45730` to `f48edb0c` (IR-1416), still version 3.0: 247 test cases, with 11 added, 2 retired and 29 changed, for the review flow of ADR-078 (IR-1413) and the work of IR-1398 to IR-1412. Results are from CI run 48615687238 (L-01 to L-06), smoke run 48603116449 on #1106 (L-08), core journeys run 48626313287 (L-07), and the account-lifecycle journeys re-run on the sign-up fix, IR-1417 (L-09), which is not in the pin. L-12 turned out to have run on `8761adb9`, so 30 manual cases are Not executed until a person runs them. | Pending review |
 
 # Table of Contents
 
@@ -37,72 +38,72 @@ COLLEGE OF COMPUTER STUDIES
   - 2.3 Testing Tools and Environment
 - 3. Test Cases
   - Module 1: Accounts and Access
-    - FR-1.1 Sign-up, Consent and Email Verification: cases 3.1 to 3.5
-    - FR-1.2 Sign In, Stay Signed In, Sign Out: cases 3.6 to 3.9
-    - FR-1.3 Account Protection: cases 3.10 to 3.12
-    - FR-1.4 Account Recovery: cases 3.13 to 3.16
-    - FR-1.5 Roles, Role Requests and Office Coordinators: cases 3.17 to 3.19
-    - FR-1.6 Account Administration: cases 3.20 to 3.21
-    - FR-1.7 Personal Data Rights: Export and Account Deletion: cases 3.22 to 3.25
+    - FR-1.1 Sign-up, Consent and Email Verification: cases 3.1 to 3.6
+    - FR-1.2 Sign In, Stay Signed In, Sign Out: cases 3.7 to 3.10
+    - FR-1.3 Account Protection: cases 3.11 to 3.13
+    - FR-1.4 Account Recovery: cases 3.14 to 3.17
+    - FR-1.5 Roles, Role Requests and Office Coordinators: cases 3.18 to 3.20
+    - FR-1.6 Account Administration: cases 3.21 to 3.22
+    - FR-1.7 Personal Data Rights: Export and Account Deletion: cases 3.23 to 3.26
   - Module 2: Records and Submission
-    - FR-2.1 Publish a Record: cases 3.26 to 3.30
-    - FR-2.2 Required Documents and Templates: cases 3.31 to 3.34
-    - FR-2.3 Upload Checks: cases 3.35 to 3.37
-    - FR-2.4 Versions: cases 3.38 to 3.40
-    - FR-2.5 Download Requests and Watermarked Copies: cases 3.41 to 3.44
-    - FR-2.6 Delete Requests: cases 3.45 to 3.47
-    - FR-2.7 Bulk Import from Excel: cases 3.48 to 3.52
-    - FR-2.8 Discover: Browse and Search Published Records: cases 3.53 to 3.56
-    - FR-2.9 Templates on Document Requests: cases 3.57 to 3.59
-    - FR-2.10 Record Types: cases 3.60 to 3.61
-    - FR-2.11 Areas: cases 3.62 to 3.64
-    - FR-2.12 Also Published In: cases 3.65 to 3.66
+    - FR-2.1 Publish a Record: cases 3.27 to 3.32
+    - FR-2.2 Required Documents and Templates: cases 3.33 to 3.36
+    - FR-2.3 Upload Checks: cases 3.37 to 3.39
+    - FR-2.4 Versions: cases 3.40 to 3.42
+    - FR-2.5 Download Requests and Watermarked Copies: cases 3.43 to 3.46
+    - FR-2.6 Delete Requests: cases 3.47 to 3.49
+    - FR-2.7 Bulk Import from Excel: cases 3.50 to 3.54
+    - FR-2.8 Discover: Browse and Search Published Records: cases 3.55 to 3.58
+    - FR-2.9 Templates on Document Requests: cases 3.59 to 3.61
+    - FR-2.10 Record Types: cases 3.62 to 3.63
+    - FR-2.11 Areas: cases 3.64 to 3.66
+    - FR-2.12 Also Published In: cases 3.67 to 3.69
   - Module 3: Review Workflow (thesis core)
-    - FR-3.1 Adviser-First Review: cases 3.67 to 3.72
-    - FR-3.2 RDCO Routes and Decides at Any Time: cases 3.73 to 3.82
-    - FR-3.3 Parallel Office Clearance: cases 3.83 to 3.90
-    - FR-3.4 Clearance-Aware Resubmission: cases 3.91 to 3.114
-    - FR-3.5 Explicit Document Requests: cases 3.115 to 3.122
-    - FR-3.6 Review Threads and Comments: cases 3.123 to 3.128
-    - FR-3.7 Turnaround, Reminders and Escalation: cases 3.129 to 3.134
-    - FR-3.8 IP Documents and the IP Label: cases 3.135 to 3.140
-    - Review workspace The Review Workspace: cases 3.141 to 3.143
+    - FR-3.1 Adviser-First Review: cases 3.70 to 3.76
+    - FR-3.2 RDCO Reviews Last and Decides: cases 3.77 to 3.87
+    - FR-3.3 Parallel Office Clearance: cases 3.88 to 3.96
+    - FR-3.4 Clearance-Aware Resubmission: cases 3.97 to 3.120
+    - FR-3.5 Explicit Document Requests: cases 3.121 to 3.129
+    - FR-3.6 Review Threads and Comments: cases 3.130 to 3.135
+    - FR-3.7 Turnaround, Reminders and Escalation: cases 3.136 to 3.141
+    - FR-3.8 IP Documents and the IP Label: cases 3.142 to 3.147
+    - Review workspace The Review Workspace: cases 3.148 to 3.150
   - Module 4: Notifications
-    - FR-4.1 In-App and Email Notifications: cases 3.144 to 3.146
-    - FR-4.2 Live Updates: cases 3.147 to 3.151
+    - FR-4.1 In-App and Email Notifications: cases 3.151 to 3.153
+    - FR-4.2 Live Updates: cases 3.154 to 3.158
   - Module 5: Indexing and AI
-    - FR-5.1 Extraction: cases 3.152 to 3.155
-    - FR-5.2 Chunking and Embedding: cases 3.156 to 3.158
-    - FR-5.3 Disclosure Gate: cases 3.159 to 3.162
-    - FR-5.4 Ask IRIS: cases 3.163 to 3.169
-    - FR-5.5 Paper Chat: cases 3.170 to 3.172
-    - FR-5.6 AI Overview: cases 3.173 to 3.175
-    - FR-5.7 Degradation When AI Is Unavailable: cases 3.176 to 3.177
-    - FR-5.8 Index Administration: cases 3.178 to 3.180
+    - FR-5.1 Extraction: cases 3.159 to 3.162
+    - FR-5.2 Chunking and Embedding: cases 3.163 to 3.165
+    - FR-5.3 Disclosure Gate: cases 3.166 to 3.169
+    - FR-5.4 Ask IRIS: cases 3.170 to 3.176
+    - FR-5.5 Paper Chat: cases 3.177 to 3.179
+    - FR-5.6 AI Overview: cases 3.180 to 3.182
+    - FR-5.7 Degradation When AI Is Unavailable: cases 3.183 to 3.184
+    - FR-5.8 Index Administration: cases 3.185 to 3.187
   - Module 6: Reader Library and Discovery
-    - FR-6.1 Saved Records and Reading Status: cases 3.181 to 3.182
-    - FR-6.2 Folders: cases 3.183 to 3.184
-    - FR-6.3 Private Notes and Highlights: cases 3.185 to 3.187
-    - FR-6.4 Calls & Conferences: cases 3.188 to 3.191
-    - FR-6.5 Personal Discovery: cases 3.192 to 3.194
+    - FR-6.1 Saved Records and Reading Status: cases 3.188 to 3.189
+    - FR-6.2 Folders: cases 3.190 to 3.191
+    - FR-6.3 Private Notes and Highlights: cases 3.192 to 3.194
+    - FR-6.4 Calls & Conferences: cases 3.195 to 3.199
+    - FR-6.5 Personal Discovery: cases 3.200 to 3.202
   - Module 7: Audit and Administration
-    - FR-7.1 Audit Log: cases 3.195 to 3.199
-    - FR-7.2 System Admin and RDCO Consoles: cases 3.200 to 3.203
-    - FR-7.3 Settings and Help: cases 3.204 to 3.210
-    - FR-7.4 Appearance: Dark Mode: cases 3.211 to 3.213
-    - FR-7.5 Research Performance: cases 3.214 to 3.215
+    - FR-7.1 Audit Log: cases 3.203 to 3.207
+    - FR-7.2 System Admin and RDCO Consoles: cases 3.208 to 3.211
+    - FR-7.3 Settings and Help: cases 3.212 to 3.219
+    - FR-7.4 Appearance: Dark Mode: cases 3.220 to 3.222
+    - FR-7.5 Research Performance: cases 3.223 to 3.224
   - Non-functional requirements
-    - NFR-P5 Maximum Upload Size: cases 3.216 to 3.217
-    - NFR-S2 Session Expiry: cases 3.218 to 3.220
-    - NFR-S3 Encrypted Transmission: cases 3.221 to 3.221
-    - NFR-S4 Server-Side Authorization: cases 3.222 to 3.224
-    - NFR-S5 Audit Immutability and Retention: cases 3.225 to 3.225
-    - NFR-S6 Brute-Force Protection: cases 3.226 to 3.226
-    - NFR-S7 Malware Scanning: cases 3.227 to 3.228
-    - NFR-R2 Recovery and Degradation: cases 3.229 to 3.230
-    - NFR-R3 Integrity Under Concurrency: cases 3.231 to 3.232
-    - NFR-U3 Responsive Layout: cases 3.233 to 3.234
-    - NFR-A1 Accessibility: cases 3.235 to 3.238
+    - NFR-P5 Maximum Upload Size: cases 3.225 to 3.226
+    - NFR-S2 Session Expiry: cases 3.227 to 3.229
+    - NFR-S3 Encrypted Transmission: case 3.230
+    - NFR-S4 Server-Side Authorization: cases 3.231 to 3.233
+    - NFR-S5 Audit Immutability and Retention: case 3.234
+    - NFR-S6 Brute-Force Protection: case 3.235
+    - NFR-S7 Malware Scanning: cases 3.236 to 3.237
+    - NFR-R2 Recovery and Degradation: cases 3.238 to 3.239
+    - NFR-R3 Integrity Under Concurrency: cases 3.240 to 3.241
+    - NFR-U3 Responsive Layout: cases 3.242 to 3.243
+    - NFR-A1 Accessibility: cases 3.244 to 3.247
 - Appendix (Test Logs)
   - A.1 Logs
   - A.2 Test Results
@@ -144,7 +145,7 @@ Table 1: Test levels
 | Component | A screen through its accessible tree, in jsdom, with axe | `frontend/src/**/*.test.*` |
 | Smoke | The built frontend in a real browser, every API answer supplied by the test | `e2e/smoke/` |
 | Journey | One production-settings stack, end to end | `e2e/specs/` |
-| Manual | A person; L-12 ran on the deployed site, build pending confirmation | Section 3's procedures |
+| Manual | A person; L-12 ran on the deployed site before the pin | Section 3's procedures |
 
 **A journey is not always a browser test.** Some journeys open pages; others drive the running stack through its API. Each journey case says which. The journeys ran at the pin itself (log L-07).
 
@@ -161,7 +162,7 @@ Table 1: Test levels
 
 **What counts as evidence.** A named test that CI recorded as passed. For the backend, the result of each named test was read from the JUnit file CI stored for it. For the frontend, every test ran and the only three that did not pass are named in A.2. For the journeys and smoke tests, each result was read from the run's Playwright report. Subtests are not counted as tests. Skipped and expected-failure tests are never counted as passes, and A.2 names each one.
 
-**What changed since version 2.0.** Version 2.0 tests SRS v2 at `93bf89f4`. This version reruns every case at the new pin. A case keeps its identifier when its requirement still says the same thing, and gets a new one when it is new; a new case of an existing requirement takes the next number. The two cases retired in version 2.0 (STD-3.5-04, STD-5.8-03) stay retired, and their identifiers are not used again. Table 3 lists every case that is new, changed or retired; every other case is unchanged in purpose, inputs and expected outputs, and was run again.
+**What changed since version 2.0.** Version 2.0 tests SRS v2 at `93bf89f4`. This version reruns every case at the new pin. A case keeps its identifier when its requirement still says the same thing, and gets a new one when it is new; a new case of an existing requirement takes the next number. The two cases retired in version 2.0 (STD-3.5-04, STD-5.8-03) stay retired, and their identifiers are not used again; nor are STD-3.2-05 and STD-3.2-09, retired at the re-pin of 11 December 2026. **The re-pin from `78c45730` to `f48edb0c`** brought in 13 product changes (IR-1398 to IR-1413). Every test a case cites was found at the new pin by name; each whose body changed since `78c45730`, or that moved or was renamed, was read again, and its case's words were checked against it. Table 3 lists every case that is new, changed or retired; every other case is unchanged in purpose, inputs and expected outputs, and was run again.
 
 ## 1.3 Definitions and Acronyms
 
@@ -171,10 +172,10 @@ Table 2: Definitions and acronyms
 
 | Term | Definition |
 | --- | --- |
-| **The pin** | Commit `78c45730e58670503b0e09e08792798b86220a9e` on `main`, 9 December 2026: the merge of pull request #1084. |
+| **The pin** | Commit `f48edb0c864b45d79ab22a436a6b0c92ff740f80` on `main`, 11 December 2026: the merge of pull request #1107. It holds every product change up to IR-1413 (#1105, #1106). The text of 10 December pinned `78c45730`, the merge of #1084. |
 | **Case** | A test with the template's four parts, identified `STD-<SRS id>-<nn>`. The review workspace's rules have no FR- id in SRS v3, so their cases are `STD-RW-<nn>`. |
 | **Condition** | One row of a case: input, expected output, test. |
-| **Pass / Fail / Not executed** | Every condition met its expected output in a logged run / at least one did not / nobody has run it. L-12's build is pending confirmation: a manual case whose tested code differs between that build and `78c45730` will be returned to Not executed. |
+| **Pass / Fail / Not executed** | Every condition met its expected output in a logged run / at least one did not / nobody has run it. A manual case whose tested code changed after L-12 is Not executed until it is run again. |
 | **Retired case** | A case of an earlier text whose behaviour the SRS no longer requires. Its identifier is not reused. |
 | **Journey** | A Playwright test of a whole flow on a production-settings stack. |
 | **Smoke test** | A Playwright test of the built frontend with the API's answers supplied by the test. |
@@ -193,9 +194,9 @@ Table 2: Definitions and acronyms
 
 ## 2.1 Features to be Tested
 
-Every functional requirement of SRS v3 (all 47), the review-workspace rules SRS v3 lists in Module 3 without an FR- id, and the non-functional requirements that can be tested without a deployment, a load or participants. **Status** is SRS v3's, copied from `docs/testing/TRACEABILITY.md` at the pin; a requirement added in version 3 takes the row of the tickets that built it. It is the requirement's standing, not this document's verdict: a PARTIAL requirement can have passing cases for the part that is built.
+Every functional requirement of SRS v3 (all 47), the review-workspace rules SRS v3 lists in Module 3 without an FR- id, and the non-functional requirements that can be tested without a deployment, a load or participants. **Status** is SRS v3's, copied from `docs/testing/TRACEABILITY.md` at `78c45730`, the commit SRS v3 states it was copied at; a requirement added in version 3 takes the row of the tickets that built it. It is the requirement's standing, not this document's verdict: a PARTIAL requirement can have passing cases for the part that is built.
 
-Table 3: Cases new, changed or retired since version 2.0
+Table 3: Cases new, changed or retired since version 2.0 (rows marked 11 Dec come from the re-pin to `f48edb0c`)
 
 | Case | Change | What and why | Result in 2.0 |
 | --- | --- | --- | :---: |
@@ -231,71 +232,113 @@ Table 3: Cases new, changed or retired since version 2.0
 | STD-7.4-03 | Added | Dark mode on every screen, by eye (IR-1378). | (new) |
 | STD-7.5-01 | Added | Count research performance per college and department (IR-1388; SRS v3 FR-7.5). | (new) |
 | STD-7.5-02 | Added | Research performance names no one and is the System Admin's alone (IR-1388). | (new) |
+| STD-1.1-06 | Added (11 Dec) | The accepted email domains on sign-up, and a notice read by keyboard (IR-1406; SRS v3 FR-1.1). | (new) |
+| STD-2.1-06 | Added (11 Dec) | Publish asks by record type, and other publications while publishing (IR-1405, IR-1412; SRS v3 FR-2.1). | (new) |
+| STD-2.9-01 | Changed (11 Dec) | The owner's copy of the requester's Template is now offered in *Your next steps*, which replaced the Action required panel and its test (IR-1401); "also on an Other item" is no longer claimed. | (new in 3.0) |
+| STD-2.12-03 | Added (11 Dec) | Entries added while publishing go with the submission (IR-1412, ADR-076 as amended; SRS v3 FR-2.12). | (new) |
+| STD-3.1-03 | Changed (11 Dec) | Adds condition g: the Adviser may not name offices and RDCO together (IR-1413, ADR-078 §1). | Pass |
+| STD-3.1-05 | Changed (11 Dec) | The manual send is to the offices, or straight to RDCO (ADR-078 §1). | Not executed |
+| STD-3.1-07 | Added (11 Dec) | The Adviser sends to the offices, or straight to RDCO (IR-1413; SRS v3 FR-3.1). | (new) |
+| STD-3.2-01 | Changed (11 Dec) | RDCO routes at its turn, on a paper sent straight to it; inputs and outputs otherwise unchanged. | Pass |
+| STD-3.2-02 | Changed (11 Dec) | The Adviser's out-of-graph targets are now itself, intake, nonsense and offices with RDCO; ITSO, IERC and KTTO are in its graph (ADR-078 §1). | Pass |
+| STD-3.2-05 | Retired (11 Dec) | "RDCO decides while work is open": SRS v3 no longer requires it; RDCO decides only once every office has cleared (ADR-078 §3). Replaced by STD-3.2-11 and STD-3.2-12. | Pass |
+| STD-3.2-06 | Changed (11 Dec) | The stale page comes from an RDCO colleague's document request, not from routing to IERC, which now refuses the Decision outright. | Pass |
+| STD-3.2-07 | Changed (11 Dec) | Retitled: the journey sends to the offices and RDCO's turn opens by itself (the journey was rewritten in IR-1413). | Pass |
+| STD-3.2-08 | Changed (11 Dec) | RDCO routes on a paper sent straight to it, and Finish review says it cannot decide until the offices clear. | Not executed |
+| STD-3.2-09 | Retired (11 Dec) | "RDCO decides while an office is still reviewing (manual)": no longer possible. Replaced by STD-3.2-13. | Not executed |
+| STD-3.2-11 | Added (11 Dec) | RDCO decides only once every office has cleared (IR-1413, ADR-078 §3; SRS v3 FR-3.2). | (new) |
+| STD-3.2-12 | Added (11 Dec) | RDCO's turn opens by itself, and a Decision closes RDCO's own work (IR-1413, ADR-078 §2). | (new) |
+| STD-3.2-13 | Added (11 Dec) | RDCO waits for the offices, then decides, by hand. | (new) |
+| STD-3.3-03 | Changed (11 Dec) | Retitled "Clear, and findings already recorded": a finding from before ADR-078 §6 still reads as not cleared. | Pass |
+| STD-3.3-04 | Changed (11 Dec) | Condition a: a finding is refused, through the office act and Finish review (ADR-078 §6). | Pass |
+| STD-3.3-07 | Changed (11 Dec) | The manual case requests changes and clears instead of recording a finding. | Not executed |
+| STD-3.3-09 | Added (11 Dec) | An office clears or asks for changes, and keeps the paper until it clears (IR-1413, ADR-078 §6; SRS v3 FR-3.3). | (new) |
+| STD-3.4-05 | Changed (11 Dec) | The other offices clear, where one recorded a finding; both cited tests were renamed in IR-1413. | Pass |
+| STD-3.4-19, 20, 21 | Changed (11 Dec) | The manual steps start from a paper the Adviser sent to the offices; RDCO's turn opens once they clear. | Not executed |
+| STD-3.4-24 | Changed (11 Dec) | The owner's *Your next steps* card (IR-1401) replaced the *Revision requested* box: who asked, the steps done, current or to come, and documents alone. | (new in 3.0) |
+| STD-3.5-08, 09 | Changed (11 Dec) | The reviewer's *Requested* group of the Documents tab (IR-1403) replaced the request panel, and its tests replace the two removed ones. | Pass |
+| STD-3.5-10 | Added (11 Dec) | The Documents tab, grouped by what the viewer must do (IR-1403, IR-1399; SRS v3 FR-3.5). | (new) |
+| STD-3.6-02 | Changed (11 Dec) | An office's own Must fix blocks its Clear; there is no finding to block. | Pass |
+| STD-6.4-05 | Added (11 Dec) | One search bar and one Filters panel (IR-1407; SRS v3 FR-6.4). | (new) |
+| STD-7.3-05 | Changed (11 Dec) | An Adviser is walked to *Accept & send* (IR-1413 renamed the act and its test). | (new in 3.0) |
+| STD-7.3-08 | Added (11 Dec) | Profile photos in the sidebar and on comments (IR-1408; SRS v3 FR-7.3). | (new) |
+| STD-7.4-01 | Changed (11 Dec) | The appearance is three preview tiles (IR-1404). | (new in 3.0) |
+| STD-2.7-04 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Import page changed (dark-mode styling) after it. | Pass |
+| STD-3.7-06 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and My Reviews, the Extend dialog and `readiness.py` changed after it. | Pass |
+| STD-2.5-04 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the download request screens changed (dark-mode styling) after it. | Pass |
+| STD-4.2-04 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Download requests page changed (dark-mode styling) after it. | Pass |
+| STD-5.1-04 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Publish dialog, RDCO's Decision (ADR-078) and the paper page changed after it. | Pass |
+| STD-5.4-06 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Ask IRIS reader's components changed after it. | Pass |
+| STD-5.6-03 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the paper page's AI Overview section, the PDF reader and the Publish dialog changed after it. | Pass |
+| STD-5.5-03 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Ask IRIS reader's components changed (Paper Chat uses them) after it. | Pass |
+| STD-NFR-P5-02 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Publish dialog and the document upload views changed after it. | Pass |
+| STD-NFR-S2-03 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the sign-in and session components changed after it. | Pass |
+| STD-NFR-R2-02 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and every service's code changed since the stack that was stopped after it. | Pass |
 
 Table 4: Features to be tested
 
 | Requirement | Name | SRS v3 status | Cases | Pass | Fail | Not executed |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| FR-1.1 | Sign-up, Consent and Email Verification | PARTIAL | 5 | 5 | 0 | 0 |
+| FR-1.1 | Sign-up, Consent and Email Verification | PARTIAL | 6 | 5 | 0 | 1 |
 | FR-1.2 | Sign In, Stay Signed In, Sign Out | PARTIAL | 4 | 4 | 0 | 0 |
 | FR-1.3 | Account Protection | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-1.4 | Account Recovery | VERIFIED | 4 | 4 | 0 | 0 |
 | FR-1.5 | Roles, Role Requests and Office Coordinators | IMPLEMENTED | 3 | 3 | 0 | 0 |
 | FR-1.6 | Account Administration | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | FR-1.7 | Personal Data Rights: Export and Account Deletion | PARTIAL | 4 | 4 | 0 | 0 |
-| FR-2.1 | Publish a Record | IMPLEMENTED | 5 | 5 | 0 | 0 |
+| FR-2.1 | Publish a Record | IMPLEMENTED | 6 | 6 | 0 | 0 |
 | FR-2.2 | Required Documents and Templates | IMPLEMENTED | 4 | 4 | 0 | 0 |
 | FR-2.3 | Upload Checks | IMPLEMENTED | 3 | 3 | 0 | 0 |
 | FR-2.4 | Versions | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-2.5 | Download Requests and Watermarked Copies | PARTIAL | 4 | 4 | 0 | 0 |
+| FR-2.5 | Download Requests and Watermarked Copies | PARTIAL | 4 | 3 | 0 | 1 |
 | FR-2.6 | Delete Requests | PARTIAL | 3 | 3 | 0 | 0 |
-| FR-2.7 | Bulk Import from Excel | IMPLEMENTED | 5 | 5 | 0 | 0 |
+| FR-2.7 | Bulk Import from Excel | IMPLEMENTED | 5 | 4 | 0 | 1 |
 | FR-2.8 | Discover: Browse and Search Published Records | PARTIAL | 4 | 4 | 0 | 0 |
-| FR-2.9 | Templates on Document Requests | IMPLEMENTED | 3 | 3 | 0 | 0 |
+| FR-2.9 | Templates on Document Requests | IMPLEMENTED | 3 | 2 | 0 | 1 |
 | FR-2.10 | Record Types | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | FR-2.11 | Areas | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-2.12 | Also Published In | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| FR-3.1 | Adviser-First Review | IMPLEMENTED | 6 | 6 | 0 | 0 |
-| FR-3.2 | RDCO Routes and Decides at Any Time | VERIFIED | 10 | 10 | 0 | 0 |
-| FR-3.3 | Parallel Office Clearance | VERIFIED | 8 | 8 | 0 | 0 |
-| FR-3.4 | Clearance-Aware Resubmission | VERIFIED | 24 | 24 | 0 | 0 |
-| FR-3.5 | Explicit Document Requests | IMPLEMENTED | 8 | 8 | 0 | 0 |
-| FR-3.6 | Review Threads and Comments | VERIFIED | 6 | 6 | 0 | 0 |
-| FR-3.7 | Turnaround, Reminders and Escalation | IMPLEMENTED | 6 | 6 | 0 | 0 |
-| FR-3.8 | IP Documents and the IP Label | IMPLEMENTED | 6 | 6 | 0 | 0 |
+| FR-2.12 | Also Published In | IMPLEMENTED | 3 | 3 | 0 | 0 |
+| FR-3.1 | Adviser-First Review | IMPLEMENTED | 7 | 6 | 0 | 1 |
+| FR-3.2 | RDCO Reviews Last and Decides | VERIFIED | 11 | 9 | 0 | 2 |
+| FR-3.3 | Parallel Office Clearance | VERIFIED | 9 | 8 | 0 | 1 |
+| FR-3.4 | Clearance-Aware Resubmission | VERIFIED | 24 | 19 | 0 | 5 |
+| FR-3.5 | Explicit Document Requests | IMPLEMENTED | 9 | 8 | 0 | 1 |
+| FR-3.6 | Review Threads and Comments | VERIFIED | 6 | 5 | 0 | 1 |
+| FR-3.7 | Turnaround, Reminders and Escalation | IMPLEMENTED | 6 | 5 | 0 | 1 |
+| FR-3.8 | IP Documents and the IP Label | IMPLEMENTED | 6 | 5 | 0 | 1 |
 | Review workspace | The Review Workspace | IMPLEMENTED (IR-1336, IR-1339, IR-1341; no FR- id) | 3 | 3 | 0 | 0 |
 | FR-4.1 | In-App and Email Notifications | PARTIAL | 3 | 3 | 0 | 0 |
-| FR-4.2 | Live Updates | PARTIAL | 5 | 5 | 0 | 0 |
-| FR-5.1 | Extraction | IMPLEMENTED | 4 | 4 | 0 | 0 |
+| FR-4.2 | Live Updates | PARTIAL | 5 | 4 | 0 | 1 |
+| FR-5.1 | Extraction | IMPLEMENTED | 4 | 3 | 0 | 1 |
 | FR-5.2 | Chunking and Embedding | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-5.3 | Disclosure Gate | VERIFIED | 4 | 4 | 0 | 0 |
-| FR-5.4 | Ask IRIS | PARTIAL | 7 | 7 | 0 | 0 |
-| FR-5.5 | Paper Chat | PARTIAL | 3 | 3 | 0 | 0 |
-| FR-5.6 | AI Overview | IMPLEMENTED | 3 | 3 | 0 | 0 |
+| FR-5.4 | Ask IRIS | PARTIAL | 7 | 6 | 0 | 1 |
+| FR-5.5 | Paper Chat | PARTIAL | 3 | 2 | 0 | 1 |
+| FR-5.6 | AI Overview | IMPLEMENTED | 3 | 2 | 0 | 1 |
 | FR-5.7 | Degradation When AI Is Unavailable | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | FR-5.8 | Index Administration | IMPLEMENTED | 3 | 3 | 0 | 0 |
 | FR-6.1 | Saved Records and Reading Status | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | FR-6.2 | Folders | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | FR-6.3 | Private Notes and Highlights | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-6.4 | Calls & Conferences | IMPLEMENTED | 4 | 4 | 0 | 0 |
+| FR-6.4 | Calls & Conferences | IMPLEMENTED | 5 | 4 | 0 | 1 |
 | FR-6.5 | Personal Discovery | VERIFIED | 3 | 3 | 0 | 0 |
 | FR-7.1 | Audit Log | VERIFIED for immutability; PARTIAL for retention | 5 | 5 | 0 | 0 |
 | FR-7.2 | System Admin and RDCO Consoles | PARTIAL | 4 | 4 | 0 | 0 |
-| FR-7.3 | Settings and Help | PARTIAL | 7 | 7 | 0 | 0 |
-| FR-7.4 | Appearance: Dark Mode | PARTIAL | 3 | 3 | 0 | 0 |
+| FR-7.3 | Settings and Help | PARTIAL | 8 | 7 | 0 | 1 |
+| FR-7.4 | Appearance: Dark Mode | PARTIAL | 3 | 2 | 0 | 1 |
 | FR-7.5 | Research Performance | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| NFR-P5 | Maximum Upload Size | NOT STARTED | 2 | 2 | 0 | 0 |
-| NFR-S2 | Session Expiry | VERIFIED | 3 | 3 | 0 | 0 |
+| NFR-P5 | Maximum Upload Size | NOT STARTED | 2 | 1 | 0 | 1 |
+| NFR-S2 | Session Expiry | VERIFIED | 3 | 2 | 0 | 1 |
 | NFR-S3 | Encrypted Transmission | PARTIAL | 1 | 1 | 0 | 0 |
 | NFR-S4 | Server-Side Authorization | PARTIAL | 3 | 3 | 0 | 0 |
 | NFR-S5 | Audit Immutability and Retention | VERIFIED (immutability); PARTIAL (retention) | 1 | 1 | 0 | 0 |
 | NFR-S6 | Brute-Force Protection | PARTIAL | 1 | 1 | 0 | 0 |
 | NFR-S7 | Malware Scanning | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| NFR-R2 | Recovery and Degradation | IMPLEMENTED | 2 | 2 | 0 | 0 |
+| NFR-R2 | Recovery and Degradation | IMPLEMENTED | 2 | 1 | 0 | 1 |
 | NFR-R3 | Integrity Under Concurrency | NOT STARTED | 2 | 2 | 0 | 0 |
-| NFR-U3 | Responsive Layout | PARTIAL | 2 | 2 | 0 | 0 |
-| NFR-A1 | Accessibility | PARTIAL | 4 | 4 | 0 | 0 |
-| | **Total** | | **238** | **238** | **0** | **0** |
+| NFR-U3 | Responsive Layout | PARTIAL | 2 | 1 | 0 | 1 |
+| NFR-A1 | Accessibility | PARTIAL | 4 | 3 | 0 | 1 |
+| | **Total** | | **247** | **217** | **0** | **30** |
 
 What SRS v3 marks as not complete, and so is not claimed by any pass here:
 
@@ -329,7 +372,7 @@ Table 5: Requirements and activities not tested, and why
 | Advisers' own standing list of required documents (ADR-063's amendment of 6 December 2026) | Not built. The team decided on 10 December 2026 that FR-2.9 is what IR-1381 built, templates on a document request, which Section 3 tests. |
 | Requests from the validation that are still not built (SRS v3 Appendix C) | Not requirements, so not tested. |
 
-**Merged after the pin.** `main` has moved past the pin only under `docs/` (SRS v2, SDD v2 and STD 2.0 re-fixed at `93bf89f4`, #1085 and #1086). No product file differs. Confirmed with `git diff --name-only 78c45730 origin/main` on 10 December 2026.
+**Merged after the pin.** Nothing: the pin is the head of `main` on 11 December 2026 (`git rev-parse origin/main`), apart from this document's own pull request.
 
 > **Office roles.** **ITSO** is the IP office: it releases IP marks and, since IR-1356, sets each IP document's status. **KTTO** is the commercialization office (IR-1355).
 
@@ -344,12 +387,12 @@ Table 6: Tools
 | Python | 3.11 | Backend, AI gateway and security tests in CI |
 | Django, Django REST Framework | 5.2.20, 3.18.3 (installed in CI) | The system under test |
 | pytest, pytest-django, pytest-xdist | 9.2.0, 4.14.0, 3.8.0 | Backend tests, in four shards |
-| pytest (AI gateway) | 8.3.5 | `ai/tests` |
-| Hypothesis | 6.170.35 (installed in CI; the requirement is a lower bound) | Property-based tests |
-| PostgreSQL with pgvector | `pgvector/pgvector`, PostgreSQL 16, pinned by digest | Backend tests, the stack |
+| pytest (AI gateway) | 9.2.0 (installed in CI) | `ai/tests` |
+| Hypothesis | 6.170.40 (installed in CI; the requirement is a lower bound) | Property-based tests |
+| PostgreSQL with pgvector | `pgvector/pgvector`, PostgreSQL 16; pinned by digest in the development and CI Compose files, by the `pg16` tag in the production one | Backend tests, the stack |
 | Node.js | 24.22.3 | Frontend tests and Playwright |
 | Vitest, jsdom, axe-core | 5.0.5, 29, 4.13 | Component tests and accessibility |
-| Playwright with `@axe-core/playwright` | 1.64.1 | Smoke and journeys |
+| Playwright (`@playwright/test`) and `@axe-core/playwright` | 1.64.1; `^4.11.0` | Smoke and journeys |
 | ClamAV | `clamav/clamav:stable` | The real malware scan |
 | Caddy | `caddy:2.11-alpine` | TLS configuration checks |
 | bandit, semgrep, gitleaks, pip-audit, npm audit | as pinned in CI | Security gates |
@@ -362,7 +405,7 @@ Table 7: Environments
 | **CI** | GitHub-hosted Ubuntu runners. `IRIS_REQUIRE_DB=1` turns a missing database into a failure, so the backend suite cannot pass by skipping. No vendor key is present: vendors are test doubles. |
 | **Smoke** | `frontend/dist` served to Chromium. Every `/api` request is answered by the test, so nothing here speaks for the backend. |
 | **Journeys** | The production Compose file with `docker-compose.e2e.yml`: production settings, throwaway secrets, its own database and Mailpit, the lockout on, no AI gateway, and no Caddy (the proxy's header is sent instead of TLS). |
-| **Manual** | The deployed site, as run on 9 December 2026 (L-12); not a local build. Which commit it ran is pending confirmation. No password is in this document or the repository. |
+| **Manual** | The deployed site, as run on 9 December 2026 (L-12); not a local build. It ran at `8761adb9` (L-12), and the site has been at the pin since 11 December. No password is in this document or the repository. |
 
 ![Figure 2](diagrams/std-v3/png/T-2-evidence.png)
 *Figure 2: The commits the evidence comes from, against the pin*
@@ -498,7 +541,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.1 | Journey | ST | 6 | Automated | L-07 | **Pass** |
+| FR-1.1 | Journey | ST | 6 | Automated | L-09 | **Pass** |
 
 **3.4.1 Purpose**
 
@@ -531,7 +574,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.1 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-1.1 | Manual | EX | 6 | Manual | — | **Not executed** |
 
 **3.5.1 Purpose**
 
@@ -547,7 +590,7 @@ A real mail provider delivers the verification email, which no automated test co
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The email arrives, names the registrant, and its link verifies the account. | Pass |
+| a | The email arrives, names the registrant, and its link verifies the account. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -558,33 +601,31 @@ Pass when the output is exactly as expected; otherwise Fail.
 3. Open the email in a normal mail program and follow its link.
 4. Press Verify email and sign in.
 
-### FR-1.2 Sign In, Stay Signed In, Sign Out
-
-#### 3.6 Case 6: STD-1.2-01 Sign in, refresh, sign out
+#### 3.6 Case 6: STD-1.1-06 The email domain on sign-up, and the notice read by keyboard
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.2 | API | EP, ST | 2 | Automated | L-01 | **Pass** |
+| FR-1.1 | API, Component | EP | 6 | Automated | L-01, L-02 | **Pass** |
 
 **3.6.1 Purpose**
 
-A sign-in puts the refresh token only in a protected cookie, refresh rotates it, and sign-out ends it.
+Sign-up states and checks the accepted email domains before the server does, and a long notice can be read with the keyboard (IR-1406).
 
 **3.6.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Sign in and read the refresh cookie's attributes. |
-| b | Refresh once. |
-| c | Sign out with a live session. |
+| a | Ask for the registration policy with domains configured, and with none. |
+| b | On Identity, enter an address in an accepted domain in another case, one outside them, and load the page while the policy cannot be read. |
+| c | Open a long notice and move into it from Close with Tab. |
 
 **3.6.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | It is HttpOnly, SameSite=Strict, and limited to the path `/api/v1/auth/`. | Pass |
-| b | The new token differs from the old one and names the same session. | Pass |
-| c | 200. The cookie is emptied, the session has an end time, and the refresh token is blacklisted. | Pass |
+| a | The configured domains; an empty list when any domain is allowed. | Pass |
+| b | The accepted domains are named; a match in any case is accepted; an address outside them keeps the person on Identity; a failed read offers Try again and keeps what was typed. | Pass |
+| c | The notice's content is a named region that takes focus and scrolls. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -594,35 +635,40 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/accounts/test_refresh_cookie.py::TheTokenIsOnlyInTheCookieTests::test_login_sets_an_httponly_strict_cookie_scoped_to_the_auth_endpoints` |
-| b | `backend/apps/accounts/test_refresh_cookie.py::TheTokenIsOnlyInTheCookieTests::test_refresh_rotates_the_cookie` |
-| c | `backend/apps/accounts/test_refresh_cookie.py::LogoutTests::test_logout_ends_the_session_blacklists_the_cookie_and_clears_it` |
+| a | `backend/apps/accounts/test_registration_domain.py::RegistrationPolicyTests::test_public_policy_returns_configured_domains` |
+| a | `backend/apps/accounts/test_registration_domain.py::RegistrationPolicyTests::test_public_policy_returns_empty_list_when_development_allows_any_domain` |
+| b | `frontend/src/features/auth/SignupPage.test.tsx::shows configured domains and keeps an unsupported email on Identity` |
+| b | `frontend/src/features/auth/SignupPage.test.tsx::accepts a configured domain regardless of case` |
+| b | `frontend/src/features/auth/SignupPage.test.tsx::keeps the typed identity and offers a retry if the policy cannot load` |
+| c | `frontend/src/components/ui/Modal.test.tsx::lets keyboard users focus and scroll the named content region` |
 
-#### 3.7 Case 7: STD-1.2-02 Session refusals
+### FR-1.2 Sign In, Stay Signed In, Sign Out
+
+#### 3.7 Case 7: STD-1.2-01 Sign in, refresh, sign out
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.2 | API | AM, EP | 2 | Automated | L-01 | **Pass** |
+| FR-1.2 | API | EP, ST | 2 | Automated | L-01 | **Pass** |
 
 **3.7.1 Purpose**
 
-Refresh and the API refuse callers who have no right to the session.
+A sign-in puts the refresh token only in a protected cookie, refresh rotates it, and sign-out ends it.
 
 **3.7.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Refresh with the valid cookie but an `Origin` of `https://evil.example`. |
-| b | Change the password giving a wrong current password, with two sessions open. |
-| c | Call every declared route as an account that has not answered the current notice, except the named exempt routes. |
+| a | Sign in and read the refresh cookie's attributes. |
+| b | Refresh once. |
+| c | Sign out with a live session. |
 
 **3.7.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | 403. | Pass |
-| b | 400. Both sessions still work and refresh, and no password-change event is written. | Pass |
-| c | Every route answers 403 with code `notice_acceptance_required`. More than 100 routes are called, and the exempt set is exactly the one declared. | Pass |
+| a | It is HttpOnly, SameSite=Strict, and limited to the path `/api/v1/auth/`. | Pass |
+| b | The new token differs from the old one and names the same session. | Pass |
+| c | 200. The cookie is emptied, the session has an end time, and the refresh token is blacklisted. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -632,33 +678,35 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/accounts/test_refresh_cookie.py::OnlyIRISItselfCanRefreshTests::test_refresh_from_another_origin_is_refused` |
-| b | `backend/apps/accounts/test_session_invalidation.py::PasswordChangeEndsEverySessionTests::test_wrong_old_password_ends_no_session_and_writes_no_event` |
-| c | `backend/apps/tests/test_notice_block_every_route.py::UnansweredNoticeBlocksEveryRouteTests::test_every_route_but_the_exempt_ones_answers_notice_acceptance_required` |
+| a | `backend/apps/accounts/test_refresh_cookie.py::TheTokenIsOnlyInTheCookieTests::test_login_sets_an_httponly_strict_cookie_scoped_to_the_auth_endpoints` |
+| b | `backend/apps/accounts/test_refresh_cookie.py::TheTokenIsOnlyInTheCookieTests::test_refresh_rotates_the_cookie` |
+| c | `backend/apps/accounts/test_refresh_cookie.py::LogoutTests::test_logout_ends_the_session_blacklists_the_cookie_and_clears_it` |
 
-#### 3.8 Case 8: STD-1.2-03 Password change and the 30-day limit
+#### 3.8 Case 8: STD-1.2-02 Session refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.2 | API | BVA, ST | 2 | Automated | L-01 | **Pass** |
+| FR-1.2 | API | AM, EP | 2 | Automated | L-01 | **Pass** |
 
 **3.8.1 Purpose**
 
-A password change ends every session, and a remembered session ends 30 days after sign-in however much it is used.
+Refresh and the API refuse callers who have no right to the session.
 
 **3.8.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Sign in with "Keep me signed in", refresh once a day for 29 days, then once more on day 30. |
-| b | Open two sessions and change the password in one. |
+| a | Refresh with the valid cookie but an `Origin` of `https://evil.example`. |
+| b | Change the password giving a wrong current password, with two sessions open. |
+| c | Call every declared route as an account that has not answered the current notice, except the named exempt routes. |
 
 **3.8.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Days 1 to 29 succeed. Day 30 answers 401 `session_expired`, clears the cookie, and the session's end reason is `remembered_expired`. | Pass |
-| b | Both sessions are refused with `session_ended_password_changed`. The old password answers 401, the new one 200, and one `PASSWORD_CHANGED` event is written. | Pass |
+| a | 403. | Pass |
+| b | 400. Both sessions still work and refresh, and no password-change event is written. | Pass |
+| c | Every route answers 403 with code `notice_acceptance_required`. More than 100 routes are called, and the exempt set is exactly the one declared. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -668,32 +716,35 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/accounts/test_refresh_cookie.py::KeepMeSignedInTests::test_it_ends_30_days_after_sign_in_however_much_it_was_used` |
-| b | `backend/apps/accounts/test_session_invalidation.py::PasswordChangeEndsEverySessionTests::test_password_change_ends_this_device_and_the_other_device` |
+| a | `backend/apps/accounts/test_refresh_cookie.py::OnlyIRISItselfCanRefreshTests::test_refresh_from_another_origin_is_refused` |
+| b | `backend/apps/accounts/test_session_invalidation.py::PasswordChangeEndsEverySessionTests::test_wrong_old_password_ends_no_session_and_writes_no_event` |
+| c | `backend/apps/tests/test_notice_block_every_route.py::UnansweredNoticeBlocksEveryRouteTests::test_every_route_but_the_exempt_ones_answers_notice_acceptance_required` |
 
-#### 3.9 Case 9: STD-1.2-04 Sign in and session restore (browser, API mocked)
+#### 3.9 Case 9: STD-1.2-03 Password change and the 30-day limit
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.2 | Smoke | ST | 6 | Automated | L-08 | **Pass** |
+| FR-1.2 | API | BVA, ST | 2 | Automated | L-01 | **Pass** |
 
 **3.9.1 Purpose**
 
-The sign-in screens behave in a real browser against the built frontend, with the API mocked by the test.
+A password change ends every session, and a remembered session ends 30 days after sign-in however much it is used.
 
 **3.9.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Run the five sign-in smoke tests: a protected page while signed out, accessibility of the sign-in screen, rejected credentials, valid credentials, and a load that restores the session from the cookie. |
+| a | Sign in with "Keep me signed in", refresh once a day for 29 days, then once more on day 30. |
+| b | Open two sessions and change the password in one. |
 
 **3.9.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | All five pass: the visitor is sent to sign-in, told why a sign-in failed, lands on Discover when it succeeds, and stays signed in after a load. | Pass |
+| a | Days 1 to 29 succeed. Day 30 answers 401 `session_expired`, clears the cookie, and the session's end reason is `remembered_expired`. | Pass |
+| b | Both sessions are refused with `session_ended_password_changed`. The old password answers 401, the new one 200, and one `PASSWORD_CHANGED` event is written. | Pass |
 
-Pass when the output is exactly as expected; otherwise Fail.
+Pass when every row is exactly as expected; otherwise Fail.
 
 **3.9.4 Test Procedure**
 
@@ -701,21 +752,54 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `e2e/smoke/auth.spec.ts (8 tests)` |
+| a | `backend/apps/accounts/test_refresh_cookie.py::KeepMeSignedInTests::test_it_ends_30_days_after_sign_in_however_much_it_was_used` |
+| b | `backend/apps/accounts/test_session_invalidation.py::PasswordChangeEndsEverySessionTests::test_password_change_ends_this_device_and_the_other_device` |
+
+#### 3.10 Case 10: STD-1.2-04 Sign in and session restore (browser, API mocked)
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-1.2 | Smoke | ST | 6 | Automated | L-08 | **Pass** |
+
+**3.10.1 Purpose**
+
+The sign-in screens behave in a real browser against the built frontend, with the API mocked by the test.
+
+**3.10.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Run the five sign-in smoke tests: a protected page while signed out, accessibility of the sign-in screen, rejected credentials, valid credentials, and a load that restores the session from the cookie. |
+
+**3.10.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | All five pass: the visitor is sent to sign-in, told why a sign-in failed, lands on Discover when it succeeds, and stays signed in after a load. | Pass |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.10.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `e2e/smoke/auth.spec.ts` (nine tests in the file; the five of Input a are "a signed-out visitor to a protected page is sent to the sign-in screen", "the sign-in screen has no serious or critical accessibility findings", "rejected credentials keep the visitor on sign-in with an explanation", "valid credentials land on Discover" and "a load restores the session from the server's cookie (ADR-072)"; the other four, on the privacy notice and the pop-up close buttons, are not cited by this case) |
 
 ### FR-1.3 Account Protection
 
-#### 3.10 Case 10: STD-1.3-01 Lockout and its time boundaries
+#### 3.11 Case 11: STD-1.3-01 Lockout and its time boundaries
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-1.3 | API | BVA | 2 | Automated | L-01 | **Pass** |
 
-**3.10.1 Purpose**
+**3.11.1 Purpose**
 
 With the lockout on, repeated failures lock the account and the answer says when it lifts.
 
-**3.10.2 Inputs**
+**3.11.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -723,7 +807,7 @@ With the lockout on, repeated failures lock the account and the answer says when
 | b | Sign in with the right password one second before `unlock_at`. |
 | c | Sign in with the right password one second after `unlock_at`. |
 
-**3.10.3 Expected Outputs & Pass/Fail Criteria**
+**3.11.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -733,7 +817,7 @@ With the lockout on, repeated failures lock the account and the answer says when
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.10.4 Test Procedure**
+**3.11.4 Test Procedure**
 
 Common procedure, with:
 
@@ -743,17 +827,17 @@ Common procedure, with:
 | b | `backend/apps/accounts/test_lockout.py::AxesLockoutTests::test_axes_still_refuses_just_before_unlock_at` |
 | c | `backend/apps/accounts/test_lockout.py::AxesLockoutTests::test_axes_admits_the_next_attempt_after_unlock_at` |
 
-#### 3.11 Case 11: STD-1.3-02 Sign-in throttle, and the lockout switched off
+#### 3.12 Case 12: STD-1.3-02 Sign-in throttle, and the lockout switched off
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-1.3 | API | AM, BVA, DT | 2 | Automated | L-01 | **Pass** |
 
-**3.11.1 Purpose**
+**3.12.1 Purpose**
 
 The throttle limits sign-in attempts per address, and the lockout can be off.
 
-**3.11.2 Inputs**
+**3.12.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -761,7 +845,7 @@ The throttle limits sign-in attempts per address, and the lockout can be off.
 | b | With a limit of two sign-ins an hour, sign in three times, then register. |
 | c | With a limit of one, sign in twice from one client, forging a different forwarded address each time. |
 
-**3.11.3 Expected Outputs & Pass/Fail Criteria**
+**3.12.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -771,7 +855,7 @@ The throttle limits sign-in attempts per address, and the lockout can be off.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.11.4 Test Procedure**
+**3.12.4 Test Procedure**
 
 Common procedure, with:
 
@@ -781,23 +865,23 @@ Common procedure, with:
 | b | `backend/apps/accounts/test_auth_throttles.py::EachScopeStandsAloneTests::test_exhausting_login_answers_429_and_leaves_registration_open` |
 | c | `backend/apps/accounts/test_auth_throttles.py::ClientAddressTests::test_a_forged_forwarded_address_buys_no_new_budget` |
 
-#### 3.12 Case 12: STD-1.3-03 Lockout (end-to-end journey)
+#### 3.13 Case 13: STD-1.3-03 Lockout (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.3 | Journey | ST | 6 | Automated | L-07 | **Pass** |
+| FR-1.3 | Journey | ST | 6 | Automated | L-09 | **Pass** |
 
-**3.12.1 Purpose**
+**3.13.1 Purpose**
 
 The lockout is shown to the person signing in, on a stack with the lockout switched on.
 
-**3.12.2 Inputs**
+**3.13.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Enter three wrong passwords on the sign-in screen, then call the API with the right password. |
 
-**3.12.3 Expected Outputs & Pass/Fail Criteria**
+**3.13.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -805,7 +889,7 @@ The lockout is shown to the person signing in, on a stack with the lockout switc
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.12.4 Test Procedure**
+**3.13.4 Test Procedure**
 
 Common procedure, with:
 
@@ -815,64 +899,29 @@ Common procedure, with:
 
 ### FR-1.4 Account Recovery
 
-#### 3.13 Case 13: STD-1.4-01 Reset a forgotten password
+#### 3.14 Case 14: STD-1.4-01 Reset a forgotten password
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-1.4 | API | ST | 2 | Automated | L-01 | **Pass** |
 
-**3.13.1 Purpose**
+**3.14.1 Purpose**
 
 A forgotten password is replaced through an emailed link, and every earlier session ends.
 
-**3.13.2 Inputs**
+**3.14.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Ask for a reset, run the mail worker, and confirm the emailed token with a new password. |
 | b | Open two sessions, refresh one, then reset the password. |
 
-**3.13.3 Expected Outputs & Pass/Fail Criteria**
+**3.14.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | The request answers 202 and sends nothing itself. One email is sent. Confirming answers 200 `password_reset`. The old password then answers 401 and the new one 200. | Pass |
 | b | Every access and refresh token, the rotated one included, answers 401, and no session is left open. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.13.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/accounts/test_password_recovery.py::ResetJourneyTests::test_request_email_link_confirm_then_only_the_new_password_signs_in` |
-| b | `backend/apps/accounts/test_credential_invalidation.py::CredentialTests::test_a_reset_ends_every_device_access_and_refresh_alike` |
-
-#### 3.14 Case 14: STD-1.4-02 Recovery refusals
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.4 | API | AM, ST | 2 | Automated | L-01 | **Pass** |
-
-**3.14.1 Purpose**
-
-Recovery reveals no account, and a link works once.
-
-**3.14.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Ask for a reset for an ordinary, unknown, locked, inactive, unverified and passwordless address. |
-| b | Use a reset link twice. |
-
-**3.14.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | The same 202, body and `no-store` header for all six. | Pass |
-| b | The second use answers 400 as an invalid link, and the password set by the first use still signs in. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -882,32 +931,32 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/accounts/test_password_recovery.py::RequestContractTests::test_every_account_state_gets_the_identical_answer` |
-| b | `backend/apps/accounts/test_password_recovery.py::ConsumptionTests::test_a_used_link_is_refused_and_the_password_stays_put` |
+| a | `backend/apps/accounts/test_password_recovery.py::ResetJourneyTests::test_request_email_link_confirm_then_only_the_new_password_signs_in` |
+| b | `backend/apps/accounts/test_credential_invalidation.py::CredentialTests::test_a_reset_ends_every_device_access_and_refresh_alike` |
 
-#### 3.15 Case 15: STD-1.4-03 Recovery boundaries
+#### 3.15 Case 15: STD-1.4-02 Recovery refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.4 | API | BVA | 2 | Automated | L-01 | **Pass** |
+| FR-1.4 | API | AM, ST | 2 | Automated | L-01 | **Pass** |
 
 **3.15.1 Purpose**
 
-The link's life and the password length end exactly on their limits.
+Recovery reveals no account, and a link works once.
 
 **3.15.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Confirm 1,799 seconds after issue with a mismatched password, then at 1,800 seconds with a good one. |
-| b | Confirm with an 11-character password, then a 12-character one. |
+| a | Ask for a reset for an ordinary, unknown, locked, inactive, unverified and passwordless address. |
+| b | Use a reset link twice. |
 
 **3.15.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | At 1,799 the link is still valid: only the mismatch is refused. At 1,800 it is an invalid link and the old password still signs in. | Pass |
-| b | 11 is refused on `new_password`. 12 answers 200. | Pass |
+| a | The same 202, body and `no-store` header for all six. | Pass |
+| b | The second use answers 400 as an invalid link, and the password set by the first use still signs in. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -917,26 +966,61 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/accounts/test_password_recovery.py::ConsumptionTests::test_the_link_expires_exactly_thirty_minutes_after_issue` |
-| b | `backend/apps/accounts/test_password_recovery.py::PasswordPolicyTests::test_twelve_characters_is_accepted_and_eleven_refused` |
+| a | `backend/apps/accounts/test_password_recovery.py::RequestContractTests::test_every_account_state_gets_the_identical_answer` |
+| b | `backend/apps/accounts/test_password_recovery.py::ConsumptionTests::test_a_used_link_is_refused_and_the_password_stays_put` |
 
-#### 3.16 Case 16: STD-1.4-04 Recovery (end-to-end journey)
+#### 3.16 Case 16: STD-1.4-03 Recovery boundaries
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.4 | Journey | ST | 6 | Automated | L-07 | **Pass** |
+| FR-1.4 | API | BVA | 2 | Automated | L-01 | **Pass** |
 
 **3.16.1 Purpose**
 
-Recovery works in a browser, and leaves a lockout as it was.
+The link's life and the password length end exactly on their limits.
 
 **3.16.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | On the Forgot password screen ask for a link, open the emailed link, set a new password, and test old and new credentials. |
+| a | Confirm 1,799 seconds after issue with a mismatched password, then at 1,800 seconds with a good one. |
+| b | Confirm with an 11-character password, then a 12-character one. |
 
 **3.16.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | At 1,799 the link is still valid: only the mismatch is refused. At 1,800 it is an invalid link and the old password still signs in. | Pass |
+| b | 11 is refused on `new_password`. 12 answers 200. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.16.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/accounts/test_password_recovery.py::ConsumptionTests::test_the_link_expires_exactly_thirty_minutes_after_issue` |
+| b | `backend/apps/accounts/test_password_recovery.py::PasswordPolicyTests::test_twelve_characters_is_accepted_and_eleven_refused` |
+
+#### 3.17 Case 17: STD-1.4-04 Recovery (end-to-end journey)
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-1.4 | Journey | ST | 6 | Automated | L-09 | **Pass** |
+
+**3.17.1 Purpose**
+
+Recovery works in a browser, and leaves a lockout as it was.
+
+**3.17.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | On the Forgot password screen ask for a link, open the emailed link, set a new password, and test old and new credentials. |
+
+**3.17.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -944,7 +1028,7 @@ Recovery works in a browser, and leaves a lockout as it was.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.16.4 Test Procedure**
+**3.17.4 Test Procedure**
 
 Common procedure, with:
 
@@ -954,17 +1038,17 @@ Common procedure, with:
 
 ### FR-1.5 Roles, Role Requests and Office Coordinators
 
-#### 3.17 Case 17: STD-1.5-01 Who may give which role
+#### 3.18 Case 18: STD-1.5-01 Who may give which role
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-1.5 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.17.1 Purpose**
+**3.18.1 Purpose**
 
 The System Admin gives office roles and the coordinator flag, and RDCO gives Student and Adviser.
 
-**3.17.2 Inputs**
+**3.18.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -972,7 +1056,7 @@ The System Admin gives office roles and the coordinator flag, and RDCO gives Stu
 | b | As RDCO, make a student an Adviser. |
 | c | Set the coordinator flag on an ITSO member as RDCO, then as System Admin. |
 
-**3.17.3 Expected Outputs & Pass/Fail Criteria**
+**3.18.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -982,7 +1066,7 @@ The System Admin gives office roles and the coordinator flag, and RDCO gives Stu
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.17.4 Test Procedure**
+**3.18.4 Test Procedure**
 
 Common procedure, with:
 
@@ -992,17 +1076,17 @@ Common procedure, with:
 | b | `backend/apps/accounts/test_system_admin.py::WhoGivesWhichRoleTests::test_rdco_gives_student_or_adviser_to_someone_outside_the_offices` |
 | c | `backend/apps/accounts/test_system_admin.py::WhoGivesWhichRoleTests::test_only_the_system_admin_grants_the_coordinator_flag` |
 
-#### 3.18 Case 18: STD-1.5-02 Role refusals
+#### 3.19 Case 19: STD-1.5-02 Role refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-1.5 | API | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.18.1 Purpose**
+**3.19.1 Purpose**
 
 No one can reach a role they may not give or ask for.
 
-**3.18.2 Inputs**
+**3.19.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1010,7 +1094,7 @@ No one can reach a role they may not give or ask for.
 | b | As System Admin, RDCO and a Django superuser, give the System Admin role. |
 | c | Register asking for System Admin, RDCO, KTTO, ITSO or IERC. |
 
-**3.18.3 Expected Outputs & Pass/Fail Criteria**
+**3.19.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1020,7 +1104,7 @@ No one can reach a role they may not give or ask for.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.18.4 Test Procedure**
+**3.19.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1030,23 +1114,23 @@ Common procedure, with:
 | b | `backend/apps/accounts/test_system_admin.py::WhoGivesWhichRoleTests::test_nobody_gives_the_system_admin_role_through_the_api` |
 | c | `backend/apps/accounts/test_system_admin.py::RegistrationRoleTests::test_only_student_or_adviser_can_be_asked_for` |
 
-#### 3.19 Case 19: STD-1.5-03 Request and approve a role (end-to-end journey)
+#### 3.20 Case 20: STD-1.5-03 Request and approve a role (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.5 | Journey | ST | 6 | Automated | L-07 | **Pass** |
+| FR-1.5 | Journey | ST | 6 | Automated | L-09 | **Pass** |
 
-**3.19.1 Purpose**
+**3.20.1 Purpose**
 
 A registered person waits without a role until RDCO approves.
 
-**3.19.2 Inputs**
+**3.20.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Sign in before approval; have RDCO approve the request; sign in on the sign-in screen. |
 
-**3.19.3 Expected Outputs & Pass/Fail Criteria**
+**3.20.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1054,7 +1138,7 @@ A registered person waits without a role until RDCO approves.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.19.4 Test Procedure**
+**3.20.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1064,17 +1148,17 @@ Common procedure, with:
 
 ### FR-1.6 Account Administration
 
-#### 3.20 Case 20: STD-1.6-01 Lock and revoke
+#### 3.21 Case 21: STD-1.6-01 Lock and revoke
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-1.6 | API | EP, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.20.1 Purpose**
+**3.21.1 Purpose**
 
 Locking an account or revoking a session stops it at once, and stops only what was named.
 
-**3.20.2 Inputs**
+**3.21.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1082,7 +1166,7 @@ Locking an account or revoking a session stops it at once, and stops only what w
 | b | Revoke a live session. |
 | c | With two sessions open, revoke the first. |
 
-**3.20.3 Expected Outputs & Pass/Fail Criteria**
+**3.21.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1092,7 +1176,7 @@ Locking an account or revoking a session stops it at once, and stops only what w
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.20.4 Test Procedure**
+**3.21.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1102,17 +1186,17 @@ Common procedure, with:
 | b | `backend/apps/accounts/test_session_revoke.py::RevokingEndsTheSessionTests::test_the_access_and_refresh_tokens_stop_working_at_once` |
 | c | `backend/apps/accounts/test_session_revoke.py::RevokingEndsTheSessionTests::test_only_that_session_ends` |
 
-#### 3.21 Case 21: STD-1.6-02 Administration refusals
+#### 3.22 Case 22: STD-1.6-02 Administration refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-1.6 | API | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.21.1 Purpose**
+**3.22.1 Purpose**
 
 An unknown session, and a System Admin, are out of RDCO's reach.
 
-**3.21.2 Inputs**
+**3.22.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1120,7 +1204,7 @@ An unknown session, and a System Admin, are out of RDCO's reach.
 | b | As RDCO, lock and then unlock a System Admin. |
 | c | As RDCO, revoke a System Admin's session. |
 
-**3.21.3 Expected Outputs & Pass/Fail Criteria**
+**3.22.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1130,7 +1214,7 @@ An unknown session, and a System Admin, are out of RDCO's reach.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.21.4 Test Procedure**
+**3.22.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1142,66 +1226,29 @@ Common procedure, with:
 
 ### FR-1.7 Personal Data Rights: Export and Account Deletion
 
-#### 3.22 Case 22: STD-1.7-01 Download personal data
+#### 3.23 Case 23: STD-1.7-01 Download personal data
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-1.7 | API | EP | 2 | Automated | L-01 | **Pass** |
 
-**3.22.1 Purpose**
+**3.23.1 Purpose**
 
 A person downloads their own data, and other people in it are never named.
 
-**3.22.2 Inputs**
+**3.23.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Request the personal data download. |
 | b | Export as an owner of a paper with a co-owner and an Adviser. |
 
-**3.22.3 Expected Outputs & Pass/Fail Criteria**
+**3.23.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | 200, a JSON attachment marked `no-store` and `private`. | Pass |
 | b | The paper shows one other owner and that it has an Adviser. Neither person's name, email or id appears anywhere in the file. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.22.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/accounts/test_personal_data_export.py::ExportEndpointTests::test_it_is_a_json_download_that_is_never_cached` |
-| b | `backend/apps/accounts/test_personal_data_export.py::ExportContentTests::test_other_owners_and_the_adviser_are_counted_never_named` |
-
-#### 3.23 Case 23: STD-1.7-02 Request, decide and confirm account deletion
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.7 | API | AM, EP, ST | 2 | Automated | L-01 | **Pass** |
-
-**3.23.1 Purpose**
-
-A deletion request is decided by the System Admin alone, and confirming removes the person's data in one act.
-
-**3.23.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | List and decide a deletion request as RDCO, ITSO, the Adviser, a co-owner, then the System Admin. |
-| b | Reject with a blank reason, then with one. |
-| c | Confirm a request with nothing blocking. |
-
-**3.23.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | 403 for everyone but the System Admin, who sees the request, its blockers and what they may do. | Pass |
-| b | 400 for the blank. With a reason: 200, the person gets it in-app and by email, and the rejection is audited. | Pass |
-| c | The account becomes "Former user", inactive, without role or usable password. Its saved papers and calls, conversations, notifications and pending requests are gone. One email goes to the address it had, and the act is audited. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -1211,33 +1258,34 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/accounts/test_account_deletion.py::DecideTests::test_only_the_system_admin_lists_and_decides` |
-| b | `backend/apps/accounts/test_account_deletion.py::DecideTests::test_a_rejection_needs_a_reason_which_the_person_receives` |
-| c | `backend/apps/accounts/test_account_deletion.py::ConfirmTests::test_the_person_s_details_and_private_data_go_in_one_act` |
+| a | `backend/apps/accounts/test_personal_data_export.py::ExportEndpointTests::test_it_is_a_json_download_that_is_never_cached` |
+| b | `backend/apps/accounts/test_personal_data_export.py::ExportContentTests::test_other_owners_and_the_adviser_are_counted_never_named` |
 
-#### 3.24 Case 24: STD-1.7-03 Personal-data refusals
+#### 3.24 Case 24: STD-1.7-02 Request, decide and confirm account deletion
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.7 | API | AM, DT | 2 | Automated | L-01 | **Pass** |
+| FR-1.7 | API | AM, EP, ST | 2 | Automated | L-01 | **Pass** |
 
 **3.24.1 Purpose**
 
-The download and the deletion are refused when they should be.
+A deletion request is decided by the System Admin alone, and confirming removes the person's data in one act.
 
 **3.24.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Request the download signed out. |
-| b | Confirm deletion of an Adviser whose advisee's paper waits on them. |
+| a | List and decide a deletion request as RDCO, ITSO, the Adviser, a co-owner, then the System Admin. |
+| b | Reject with a blank reason, then with one. |
+| c | Confirm a request with nothing blocking. |
 
 **3.24.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | 401. | Pass |
-| b | 409 with one blocker, saying RDCO must replace the Adviser. | Pass |
+| a | 403 for everyone but the System Admin, who sees the request, its blockers and what they may do. | Pass |
+| b | 400 for the blank. With a reason: 200, the person gets it in-app and by email, and the rejection is audited. | Pass |
+| c | The account becomes "Former user", inactive, without role or usable password. Its saved papers and calls, conversations, notifications and pending requests are gone. One email goes to the address it had, and the act is audited. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -1247,20 +1295,56 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
+| a | `backend/apps/accounts/test_account_deletion.py::DecideTests::test_only_the_system_admin_lists_and_decides` |
+| b | `backend/apps/accounts/test_account_deletion.py::DecideTests::test_a_rejection_needs_a_reason_which_the_person_receives` |
+| c | `backend/apps/accounts/test_account_deletion.py::ConfirmTests::test_the_person_s_details_and_private_data_go_in_one_act` |
+
+#### 3.25 Case 25: STD-1.7-03 Personal-data refusals
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-1.7 | API | AM, DT | 2 | Automated | L-01 | **Pass** |
+
+**3.25.1 Purpose**
+
+The download and the deletion are refused when they should be.
+
+**3.25.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Request the download signed out. |
+| b | Confirm deletion of an Adviser whose advisee's paper waits on them. |
+
+**3.25.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | 401. | Pass |
+| b | 409 with one blocker, saying RDCO must replace the Adviser. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.25.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
 | a | `backend/apps/accounts/test_personal_data_export.py::ExportEndpointTests::test_it_needs_a_signed_in_caller` |
 | b | `backend/apps/accounts/test_account_deletion.py::BlockerTests::test_an_adviser_the_paper_waits_on_blocks` |
 
-#### 3.25 Case 25: STD-1.7-04 Rate and retention boundaries
+#### 3.26 Case 26: STD-1.7-04 Rate and retention boundaries
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-1.7 | API, Integration | BVA, EP | 6 | Automated | L-01 | **Pass** |
 
-**3.25.1 Purpose**
+**3.26.1 Purpose**
 
 The download limit and the retention period act exactly on their limits.
 
-**3.25.2 Inputs**
+**3.26.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1268,7 +1352,7 @@ The download limit and the retention period act exactly on their limits.
 | b | Run the retention job with a blank period over a 5,000-day-old note. |
 | c | Run it over notes aged exactly the period, one second less, and one second more. |
 
-**3.25.3 Expected Outputs & Pass/Fail Criteria**
+**3.26.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1278,7 +1362,7 @@ The download limit and the retention period act exactly on their limits.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.25.4 Test Procedure**
+**3.26.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1292,24 +1376,24 @@ Common procedure, with:
 
 ### FR-2.1 Publish a Record
 
-#### 3.26 Case 26: STD-2.1-01 Publish a record
+#### 3.27 Case 27: STD-2.1-01 Publish a record
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.1 | API, Integration | EP, ST | 3 | Automated | L-01 | **Pass** |
 
-**3.26.1 Purpose**
+**3.27.1 Purpose**
 
 Submitting a draft writes Version 1 and opens the Adviser's review, and every new paper is embargoed.
 
-**3.26.2 Inputs**
+**3.27.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As the owner, submit a complete draft with a named Adviser. |
 | b | Create a paper and read its embargo. |
 
-**3.26.3 Expected Outputs & Pass/Fail Criteria**
+**3.27.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1318,7 +1402,7 @@ Submitting a draft writes Version 1 and opens the Adviser's review, and every ne
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.26.4 Test Procedure**
+**3.27.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1327,17 +1411,17 @@ Common procedure, with:
 | a | `backend/apps/records/tests.py::SubmitOwnershipTests::test_owner_can_submit_own_draft` |
 | b | `backend/apps/records/test_embargo.py::EveryPaperStartsEmbargoedTests::test_a_new_paper_is_active_with_no_date` |
 
-#### 3.27 Case 27: STD-2.1-02 Submission refusals
+#### 3.28 Case 28: STD-2.1-02 Submission refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.1 | API | AM, DT, EP, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.27.1 Purpose**
+**3.28.1 Purpose**
 
 A submission that breaks a rule writes nothing.
 
-**3.27.2 Inputs**
+**3.28.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1346,7 +1430,7 @@ A submission that breaks a rule writes nothing.
 | c | Submit the same draft twice. |
 | d | Submit a paper whose title matches an earlier one by the same author; acknowledge the match; change the title; submit. |
 
-**3.27.3 Expected Outputs & Pass/Fail Criteria**
+**3.28.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1357,7 +1441,7 @@ A submission that breaks a rule writes nothing.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.27.4 Test Procedure**
+**3.28.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1368,17 +1452,17 @@ Common procedure, with:
 | c | `backend/apps/records/tests.py::SubmitOwnershipTests::test_submitting_twice_creates_only_one_entry_and_version` |
 | d | `backend/apps/records/tests/test_manuscript_duplicates.py::test_likely_matches_require_current_acknowledgement` |
 
-#### 3.28 Case 28: STD-2.1-03 Who sees and who creates
+#### 3.29 Case 29: STD-2.1-03 Who sees and who creates
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.1 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.28.1 Purpose**
+**3.29.1 Purpose**
 
 A draft is its creator's alone, a refusal reveals nothing, and only Students and Advisers create records.
 
-**3.28.2 Inputs**
+**3.29.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1386,7 +1470,7 @@ A draft is its creator's alone, a refusal reveals nothing, and only Students and
 | b | Open another person's draft as a student, and a record id that does not exist. |
 | c | Create a record as each role. |
 
-**3.28.3 Expected Outputs & Pass/Fail Criteria**
+**3.29.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1396,7 +1480,7 @@ A draft is its creator's alone, a refusal reveals nothing, and only Students and
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.28.4 Test Procedure**
+**3.29.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1406,23 +1490,23 @@ Common procedure, with:
 | b | `backend/apps/records/tests.py::RecordVisibilityTests::test_refusal_is_indistinguishable_from_a_missing_record` |
 | c | `backend/apps/tests/test_authorization_matrix.py::AuthorizationMatrixTests::test_record_creation_is_student_and_adviser_only` |
 
-#### 3.29 Case 29: STD-2.1-04 Draft, upload and submit (end-to-end journey)
+#### 3.30 Case 30: STD-2.1-04 Draft, edit and submit (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.1 | Journey | ST | 3 | Automated | L-07 | **Pass** |
 
-**3.29.1 Purpose**
+**3.30.1 Purpose**
 
 A student's submission enters adviser-first review on a production-settings stack. This journey drives the API; it opens no page.
 
-**3.29.2 Inputs**
+**3.30.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Create a Project with three offices suggested, edit its abstract, and submit it. |
 
-**3.29.3 Expected Outputs & Pass/Fail Criteria**
+**3.30.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1430,7 +1514,7 @@ A student's submission enters adviser-first review on a production-settings stac
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.29.4 Test Procedure**
+**3.30.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1438,17 +1522,17 @@ Common procedure, with:
 | :---: | --- |
 | a | `e2e/specs/01-thesis-project.spec.ts::draft, edit, upload and submit enter adviser-first review` |
 
-#### 3.30 Case 30: STD-2.1-05 Co-owners by name, and document descriptions in Publish
+#### 3.31 Case 31: STD-2.1-05 Co-owners by name, and document descriptions in Publish
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.1 | Component | AM, EP | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.30.1 Purpose**
+**3.31.1 Purpose**
 
 Co-owners are chosen by name, RDCO adds an owner the same way, and Publish says what each document is (IR-1386, IR-1383).
 
-**3.30.2 Inputs**
+**3.31.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1456,7 +1540,7 @@ Co-owners are chosen by name, RDCO adds an owner the same way, and Publish says 
 | b | As RDCO, add an owner to a paper with the name picker. |
 | c | Open Publish's document step with a long RDCO description, a short one and an empty one. |
 
-**3.30.3 Expected Outputs & Pass/Fail Criteria**
+**3.31.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1466,7 +1550,7 @@ Co-owners are chosen by name, RDCO adds an owner the same way, and Publish says 
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.30.4 Test Procedure**
+**3.31.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1482,19 +1566,58 @@ Common procedure, with:
 | c | `frontend/src/features/publish/PublishDialog.test.tsx::shows a long RDCO description in two lines, expands it, and keeps its links clickable` |
 | c | `frontend/src/features/publish/PublishDialog.test.tsx::shows a short manuscript description and no extra content for an empty description` |
 
+#### 3.32 Case 32: STD-2.1-06 Publish asks by record type, and other publications while publishing
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-2.1 | Component | EP | 6 | Automated | L-02 | **Pass** |
+
+**3.32.1 Purpose**
+
+Publish asks and summarizes the fields in the chosen type's words, and a Thesis may list other publications in Details while a Proposal is asked none (IR-1405, IR-1412).
+
+**3.32.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Publish a Proposal with no completion or publication year. |
+| b | Choose a previously published origin, then review. |
+| c | Add where else a Thesis was published in Details, then review; open Details for a Proposal. |
+
+**3.32.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | No year is asked, and it submits without one. | Pass |
+| b | Publication year appears only once prior publication is confirmed, and Review lists it. | Pass |
+| c | The entry goes with the submission and Review lists it. A Proposal is asked nothing about other publications. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.32.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `frontend/src/features/publish/PublishDialog.test.tsx::asks Proposal details without completion or publication years and submits without them` |
+| b | `frontend/src/features/publish/PublishDialog.test.tsx::shows publication year only after the author confirms prior publication and includes it in review` |
+| c | `frontend/src/features/publish/PublishDialog.test.tsx::adds where else the paper was published, going with the submission, and Review lists it (IR-1412)` |
+| c | `frontend/src/features/publish/PublishDialog.test.tsx::asks nothing about other publications for a Proposal` |
+
 ### FR-2.2 Required Documents and Templates
 
-#### 3.31 Case 31: STD-2.2-01 Set requirements and templates
+#### 3.33 Case 33: STD-2.2-01 Set requirements and templates
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.2 | API | EP, ST | 6 | Automated | L-01 | **Pass** |
 
-**3.31.1 Purpose**
+**3.33.1 Purpose**
 
 RDCO's changes in Setup show to authors at once, and files are never lost.
 
-**3.31.2 Inputs**
+**3.33.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1503,7 +1626,7 @@ RDCO's changes in Setup show to authors at once, and files are never lost.
 | c | Put one template on a requirement, then another. |
 | d | Read Guidelines for Thesis / Research. |
 
-**3.31.3 Expected Outputs & Pass/Fail Criteria**
+**3.33.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1514,7 +1637,7 @@ RDCO's changes in Setup show to authors at once, and files are never lost.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.31.4 Test Procedure**
+**3.33.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1525,24 +1648,24 @@ Common procedure, with:
 | c | `backend/apps/documents/tests/test_setup_requirements.py::TemplateTests::test_only_the_newest_template_is_offered_and_the_old_file_goes` |
 | d | `backend/apps/documents/tests/test_guidelines.py::GuidelinesTests::test_only_listed_requirements_show_in_rdcos_order` |
 
-#### 3.32 Case 32: STD-2.2-02 Requirement refusals and roles
+#### 3.34 Case 34: STD-2.2-02 Requirement refusals and roles
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.2 | API | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.32.1 Purpose**
+**3.34.1 Purpose**
 
 The Manuscript stays, and Setup keeps to RDCO.
 
-**3.32.2 Inputs**
+**3.34.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Patch a record type so that its manuscript is not required. |
 | b | Call every declared documents route, Setup's included, as each role. |
 
-**3.32.3 Expected Outputs & Pass/Fail Criteria**
+**3.34.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1551,7 +1674,7 @@ The Manuscript stays, and Setup keeps to RDCO.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.32.4 Test Procedure**
+**3.34.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1560,24 +1683,24 @@ Common procedure, with:
 | a | `backend/apps/documents/tests/test_setup_requirements.py::RecordTypeTextTests::test_the_manuscript_cant_be_removed_or_made_optional` |
 | b | `backend/apps/tests/test_access_matrix.py::AccessMatrixTests::test_documents_routes` |
 
-#### 3.33 Case 33: STD-2.2-03 Required never blocks, and the template size
+#### 3.35 Case 35: STD-2.2-03 Required never blocks, and the template size
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.2 | API, Unit | BVA, DT | 6 | Automated | L-01 | **Pass** |
 
-**3.33.1 Purpose**
+**3.35.1 Purpose**
 
 A Required label informs and never blocks, and a template's size is checked exactly.
 
-**3.33.2 Inputs**
+**3.35.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Offer a template of 50 MB plus one byte, then exactly 50 MB. |
 | b | Submit a Thesis with every Required requirement empty. |
 
-**3.33.3 Expected Outputs & Pass/Fail Criteria**
+**3.35.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1586,7 +1709,7 @@ A Required label informs and never blocks, and a template's size is checked exac
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.33.4 Test Procedure**
+**3.35.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1595,23 +1718,23 @@ Common procedure, with:
 | a | `backend/apps/documents/tests/test_setup_requirements.py::TemplateTests::test_a_file_over_50_mb_is_refused` |
 | b | `backend/apps/documents/test_upload_slot_requirements.py::RequiredNeverBlocksTests::test_a_submission_with_every_required_slot_empty_is_accepted` |
 
-#### 3.34 Case 34: STD-2.2-04 IP documents in Setup
+#### 3.36 Case 36: STD-2.2-04 IP documents in Setup
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.2 | Component | EP | 6 | Automated | L-01, L-02 | **Pass** |
 
-**3.34.1 Purpose**
+**3.36.1 Purpose**
 
 RDCO marks which requirements are IP documents, and of which kind (IR-1356).
 
-**3.34.2 Inputs**
+**3.36.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | In Setup, mark a requirement as an IP document of a kind; read the seeded requirements. |
 
-**3.34.3 Expected Outputs & Pass/Fail Criteria**
+**3.36.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1619,7 +1742,7 @@ RDCO marks which requirements are IP documents, and of which kind (IR-1356).
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.34.4 Test Procedure**
+**3.36.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1631,17 +1754,17 @@ Common procedure, with:
 
 ### FR-2.3 Upload Checks
 
-#### 3.35 Case 35: STD-2.3-01 Accepted and refused files
+#### 3.37 Case 37: STD-2.3-01 Accepted and refused files
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.3 | Unit | BVA, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.35.1 Purpose**
+**3.37.1 Purpose**
 
 An upload is accepted only if it really is a PDF within the size limit.
 
-**3.35.2 Inputs**
+**3.37.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1650,7 +1773,7 @@ An upload is accepted only if it really is a PDF within the size limit.
 | c | Check the first 60 bytes of a real PDF. |
 | d | Check a file one byte over 50 MB whose content is not a PDF. |
 
-**3.35.3 Expected Outputs & Pass/Fail Criteria**
+**3.37.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1661,7 +1784,7 @@ An upload is accepted only if it really is a PDF within the size limit.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.35.4 Test Procedure**
+**3.37.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1672,17 +1795,17 @@ Common procedure, with:
 | c | `backend/apps/documents/tests/test_pdf_content.py::PdfContentTests::test_a_truncated_pdf_with_no_pages_left_is_refused` |
 | d | `backend/apps/documents/tests/test_pdf_content.py::PdfContentTests::test_the_size_limit_still_applies_and_is_checked_before_parsing` |
 
-#### 3.36 Case 36: STD-2.3-02 Malware scan on upload
+#### 3.38 Case 38: STD-2.3-02 Malware scan on upload
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.3 | API, Unit | EP, FI | 2 | Automated | L-01 | **Pass** |
 
-**3.36.1 Purpose**
+**3.38.1 Purpose**
 
 Nothing is stored unless the scanner says it is clean. The scanner here is a test double; the real one is tested under NFR-S7.
 
-**3.36.2 Inputs**
+**3.38.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1690,7 +1813,7 @@ Nothing is stored unless the scanner says it is clean. The scanner here is a tes
 | b | Attach a clean file while the scanner is down. |
 | c | Read the source of every caller of the PDF check. |
 
-**3.36.3 Expected Outputs & Pass/Fail Criteria**
+**3.38.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1700,7 +1823,7 @@ Nothing is stored unless the scanner says it is clean. The scanner here is a tes
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.36.4 Test Procedure**
+**3.38.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1710,23 +1833,23 @@ Common procedure, with:
 | b | `backend/apps/documents/tests/test_upload_scanning.py::OfficeAttachmentScanTests::test_a_scanner_that_is_down_refuses_and_stores_nothing` |
 | c | `backend/apps/documents/tests/test_upload_scanning.py::EveryIntakePathScansTests::test_every_caller_of_the_pdf_check_also_scans` |
 
-#### 3.37 Case 37: STD-2.3-03 A hidden duplicate discloses nothing
+#### 3.39 Case 39: STD-2.3-03 A hidden duplicate discloses nothing
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.3 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.37.1 Purpose**
+**3.39.1 Purpose**
 
 A duplicate check never tells an author about a paper they may not see.
 
-**3.37.2 Inputs**
+**3.39.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Upload a file identical to one on another student's draft; be named its co-owner; then have that draft submitted. |
 
-**3.37.3 Expected Outputs & Pass/Fail Criteria**
+**3.39.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1734,7 +1857,7 @@ A duplicate check never tells an author about a paper they may not see.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.37.4 Test Procedure**
+**3.39.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1744,17 +1867,17 @@ Common procedure, with:
 
 ### FR-2.4 Versions
 
-#### 3.38 Case 38: STD-2.4-01 Versions are written and read
+#### 3.40 Case 40: STD-2.4-01 Versions are written and read
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.4 | API, Integration | AM, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.38.1 Purpose**
+**3.40.1 Purpose**
 
 Each submission is a Version with its own manuscript, readable by those taking part, and an accepted Proposal can be continued.
 
-**3.38.2 Inputs**
+**3.40.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1762,7 +1885,7 @@ Each submission is a Version with its own manuscript, readable by those taking p
 | b | As a seated ITSO reviewer, read Version 1 of a record that has two. |
 | c | As the owner, continue an accepted Proposal as a Project. |
 
-**3.38.3 Expected Outputs & Pass/Fail Criteria**
+**3.40.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1772,7 +1895,7 @@ Each submission is a Version with its own manuscript, readable by those taking p
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.38.4 Test Procedure**
+**3.40.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1782,17 +1905,17 @@ Common procedure, with:
 | b | `backend/apps/records/test_record_versions.py::VersionReadTests::test_a_participant_who_is_not_an_owner_reads_an_earlier_version` |
 | c | `backend/apps/records/test_continuation.py::ContinueCreatesALinkedDraftTests::test_the_owner_gets_a_draft_of_the_chosen_type_prefilled_from_the_proposal` |
 
-#### 3.39 Case 39: STD-2.4-02 Version refusals
+#### 3.41 Case 41: STD-2.4-02 Version refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.4 | API | AM, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.39.1 Purpose**
+**3.41.1 Purpose**
 
 Versions and continuations are closed to those who may not use them.
 
-**3.39.2 Inputs**
+**3.41.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1801,7 +1924,7 @@ Versions and continuations are closed to those who may not use them.
 | c | Continue an accepted Proposal a second time. |
 | d | As the owner, then RDCO, delete a file Version 1 names. |
 
-**3.39.3 Expected Outputs & Pass/Fail Criteria**
+**3.41.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1812,7 +1935,7 @@ Versions and continuations are closed to those who may not use them.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.39.4 Test Procedure**
+**3.41.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1823,24 +1946,24 @@ Common procedure, with:
 | c | `backend/apps/records/test_continuation.py::OneContinuationTests::test_a_second_continuation_is_refused_and_makes_nothing` |
 | d | `backend/apps/reviews/test_version_documents.py::DeletionTests::test_a_file_a_version_names_cant_be_deleted_by_the_owner_or_staff` |
 
-#### 3.40 Case 40: STD-2.4-03 Compare two Versions
+#### 3.42 Case 42: STD-2.4-03 Compare two Versions
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.4 | Unit | BVA, EP | 6 | Automated | L-01 | **Pass** |
 
-**3.40.1 Purpose**
+**3.42.1 Purpose**
 
 A comparison of two Versions says unchanged only when nothing changed.
 
-**3.40.2 Inputs**
+**3.42.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Compare a paper with itself. |
 | b | Compare with one character replaced in one word. |
 
-**3.40.3 Expected Outputs & Pass/Fail Criteria**
+**3.42.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1849,7 +1972,7 @@ A comparison of two Versions says unchanged only when nothing changed.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.40.4 Test Procedure**
+**3.42.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1860,17 +1983,17 @@ Common procedure, with:
 
 ### FR-2.5 Download Requests and Watermarked Copies
 
-#### 3.41 Case 41: STD-2.5-01 Request, grant and watermarked download
+#### 3.43 Case 43: STD-2.5-01 Request, grant and watermarked download
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.5 | API | AM, BVA, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.41.1 Purpose**
+**3.43.1 Purpose**
 
 A reader gets a watermarked copy by request and grant, and the exempt need none.
 
-**3.41.2 Inputs**
+**3.43.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1878,7 +2001,7 @@ A reader gets a watermarked copy by request and grant, and the exempt need none.
 | b | Approve a pending request with a 7-day setting. |
 | c | Download a three-page paper under a grant. |
 
-**3.41.3 Expected Outputs & Pass/Fail Criteria**
+**3.43.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1888,7 +2011,7 @@ A reader gets a watermarked copy by request and grant, and the exempt need none.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.41.4 Test Procedure**
+**3.43.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1898,17 +2021,17 @@ Common procedure, with:
 | b | `backend/apps/records/test_download_grant.py::ApprovalRecordsAGrantTests::test_approving_stores_an_expiry_from_the_setting_and_the_reader_can_download` |
 | c | `backend/apps/records/test_download_watermark.py::MarkedCopyTests::test_every_page_names_the_holder_of_the_grant` |
 
-#### 3.42 Case 42: STD-2.5-02 Download refusals
+#### 3.44 Case 44: STD-2.5-02 Download refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.5 | API | AM, BVA, FI, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.42.1 Purpose**
+**3.44.1 Purpose**
 
 A copy is refused to anyone without a live grant, and when it cannot be watermarked.
 
-**3.42.2 Inputs**
+**3.44.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -1917,7 +2040,7 @@ A copy is refused to anyone without a live grant, and when it cannot be watermar
 | c | Download with a revoked grant that has not yet expired. |
 | d | Download an encrypted manuscript under a live grant. |
 
-**3.42.3 Expected Outputs & Pass/Fail Criteria**
+**3.44.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1928,7 +2051,7 @@ A copy is refused to anyone without a live grant, and when it cannot be watermar
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.42.4 Test Procedure**
+**3.44.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1939,25 +2062,25 @@ Common procedure, with:
 | c | `backend/apps/records/test_download_grant.py::GrantTests::test_a_revoked_grant_is_refused_even_before_it_expires` |
 | d | `backend/apps/records/test_download_watermark.py::FailClosedTests::test_an_encrypted_manuscript_is_refused_and_audited` |
 
-#### 3.43 Case 43: STD-2.5-03 Who decides, and the decline note
+#### 3.45 Case 45: STD-2.5-03 Who decides, and the decline note
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.5 | API | AM, BVA | 2 | Automated | L-01 | **Pass** |
 
-**3.43.1 Purpose**
+**3.45.1 Purpose**
 
 RDCO alone decides, never its own request, and a decline says why.
 
-**3.43.2 Inputs**
+**3.45.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Approve and decline, by every route, as ITSO, IERC and KTTO. |
 | b | Decide an RDCO member's request as that same member. |
-| c | Decline with no note, a blank note and a 501-character note, on both routes. |
+| c | Decline with no note on both routes, and with a blank note and a 501-character note on the first route. |
 
-**3.43.3 Expected Outputs & Pass/Fail Criteria**
+**3.45.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -1967,7 +2090,7 @@ RDCO alone decides, never its own request, and a decline says why.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.43.4 Test Procedure**
+**3.45.4 Test Procedure**
 
 Common procedure, with:
 
@@ -1977,31 +2100,31 @@ Common procedure, with:
 | b | `backend/apps/records/test_download_request_decisions.py::OnlyRdcoDecidesTests::test_rdco_cannot_decide_their_own_request` |
 | c | `backend/apps/records/test_download_request_notes.py::TheDeclineNoteTests::test_declining_needs_a_note_on_both_routes` |
 
-#### 3.44 Case 44: STD-2.5-04 Read the watermark on a downloaded copy (manual)
+#### 3.46 Case 46: STD-2.5-04 Read the watermark on a downloaded copy (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-2.5 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-2.5 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.44.1 Purpose**
+**3.46.1 Purpose**
 
 A person can read the watermark on a downloaded copy, which text extraction cannot judge.
 
-**3.44.2 Inputs**
+**3.46.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Download a granted paper and open it in a PDF reader. |
 
-**3.44.3 Expected Outputs & Pass/Fail Criteria**
+**3.46.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The tilted mark is faint enough to read the text through, the footer is legible, and both name the right person and date. | Pass |
+| a | The tilted mark is faint enough to read the text through, the footer is legible, and both name the right person and date. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.44.4 Test Procedure**
+**3.46.4 Test Procedure**
 
 1. Sign in as a student (seeded account) and request a download of a published paper, with a reason.
 2. Sign in as RDCO and approve it.
@@ -2010,17 +2133,17 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### FR-2.6 Delete Requests
 
-#### 3.45 Case 45: STD-2.6-01 Request, approve and decline a deletion
+#### 3.47 Case 47: STD-2.6-01 Request, approve and decline a deletion
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.6 | API | ST | 3 | Automated | L-01 | **Pass** |
 
-**3.45.1 Purpose**
+**3.47.1 Purpose**
 
 An owner's request to delete published work waits for RDCO, and either answer is carried out.
 
-**3.45.2 Inputs**
+**3.47.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -2028,7 +2151,7 @@ An owner's request to delete published work waits for RDCO, and either answer is
 | b | As RDCO, approve the request. |
 | c | As RDCO, decline the request. |
 
-**3.45.3 Expected Outputs & Pass/Fail Criteria**
+**3.47.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2038,7 +2161,7 @@ An owner's request to delete published work waits for RDCO, and either answer is
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.45.4 Test Procedure**
+**3.47.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2048,17 +2171,17 @@ Common procedure, with:
 | b | `backend/apps/records/test_delete_request_queue.py::DeleteRequestJourneyTests::test_approving_it_soft_deletes_the_record` |
 | c | `backend/apps/records/test_delete_request_queue.py::DeleteRequestJourneyTests::test_declining_it_restores_the_previous_status` |
 
-#### 3.46 Case 46: STD-2.6-02 Deletion refusals and boundaries
+#### 3.48 Case 48: STD-2.6-02 Deletion refusals and boundaries
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.6 | API | AM, BVA, DT | 2 | Automated | L-01 | **Pass** |
 
-**3.46.1 Purpose**
+**3.48.1 Purpose**
 
 Only an owner asks, a draft needs no request, and the note's length is exact.
 
-**3.46.2 Inputs**
+**3.48.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -2066,7 +2189,7 @@ Only an owner asks, a draft needs no request, and the note's length is exact.
 | b | As the owner, delete a draft and an archived (rejected) record. |
 | c | Decline with a note one character over the limit, then at the limit. |
 
-**3.46.3 Expected Outputs & Pass/Fail Criteria**
+**3.48.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2076,7 +2199,7 @@ Only an owner asks, a draft needs no request, and the note's length is exact.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.46.4 Test Procedure**
+**3.48.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2086,33 +2209,33 @@ Common procedure, with:
 | b | `backend/apps/records/test_delete_policy.py::WhatADeleteDoesTests::test_a_draft_or_rejected_record_is_gone_now` |
 | c | `backend/apps/records/test_delete_request_decline_note.py::DeclineNoteTests::test_a_note_over_the_limit_is_refused_and_one_at_the_limit_is_kept` |
 
-#### 3.47 Case 47: STD-2.6-03 A record in review is withdrawn and soft-deleted at once
+#### 3.49 Case 49: STD-2.6-03 A record in review is withdrawn and soft-deleted at once
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.6 | Integration | DT, EP | 3 | Automated | L-01 | **Pass** |
 
-**3.47.1 Purpose**
+**3.49.1 Purpose**
 
 SRS v3 says a record in review is withdrawn from its review and soft-deleted at once, with no request to RDCO, and the people whose review work ends are told.
 
-**3.47.2 Inputs**
+**3.49.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As the owner, delete a Thesis in review while ITSO holds it and has asked for changes. |
-| b | Delete it while an ITSO reviewer holds a Seat, with a co-owner and ITSO's Pool concerned. |
+| b | Delete it while an ITSO reviewer holds a Seat, with a co-owner and an office's Pool (IERC's) concerned. |
 
-**3.47.3 Expected Outputs & Pass/Fail Criteria**
+**3.49.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | 204. The record is soft-deleted at once. Every open assignment, Seat and revision request is withdrawn and closed by the owner, no completed round changes, and the audit log records what was withdrawn. | Pass |
-| b | The seated reviewer is told their review and request are closed. The other owner is told in-app and by email; the owner who acted is not. ITSO's Pool is not told. | Pass |
+| b | The seated reviewer is told their review and request are closed. The other owner is told in-app and by email; the owner who acted is not. The office's Pool is not told. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.47.4 Test Procedure**
+**3.49.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2126,24 +2249,24 @@ Common procedure, with:
 
 ### FR-2.7 Bulk Import from Excel
 
-#### 3.48 Case 48: STD-2.7-01 Import rows
+#### 3.50 Case 50: STD-2.7-01 Import rows
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.7 | API | EP, FI | 5 | Automated | L-01 | **Pass** |
 
-**3.48.1 Purpose**
+**3.50.1 Purpose**
 
 RDCO imports legacy records from a workbook, a row at a time, all or nothing.
 
-**3.48.2 Inputs**
+**3.50.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As RDCO, import a one-row `.xlsx` workbook. |
 | b | Import three rows where writing the middle row's second author fails. |
 
-**3.48.3 Expected Outputs & Pass/Fail Criteria**
+**3.50.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2152,7 +2275,7 @@ RDCO imports legacy records from a workbook, a row at a time, all or nothing.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.48.4 Test Procedure**
+**3.50.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2161,17 +2284,17 @@ Common procedure, with:
 | a | `backend/apps/records/test_excel_import.py::ExcelImportTests::test_a_real_xlsx_upload_creates_a_published_record` |
 | b | `backend/apps/records/test_excel_import.py::ImportRowIsAllOrNothingTests::test_a_failed_author_write_leaves_nothing_of_its_row_and_spares_the_others` |
 
-#### 3.49 Case 49: STD-2.7-02 Import refusals
+#### 3.51 Case 51: STD-2.7-02 Import refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.7 | API | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.49.1 Purpose**
+**3.51.1 Purpose**
 
 What is not an import creates nothing.
 
-**3.49.2 Inputs**
+**3.51.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -2179,7 +2302,7 @@ What is not an import creates nothing.
 | b | Import a file named `.xlsx` that is not a workbook. |
 | c | Import as a student. |
 
-**3.49.3 Expected Outputs & Pass/Fail Criteria**
+**3.51.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2189,7 +2312,7 @@ What is not an import creates nothing.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.49.4 Test Procedure**
+**3.51.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2199,90 +2322,27 @@ Common procedure, with:
 | b | `backend/apps/records/test_excel_import.py::ExcelImportTests::test_a_file_that_is_not_a_spreadsheet_is_reported_and_creates_nothing` |
 | c | `backend/apps/records/tests.py::DeadPermissionKwargSweepTests::test_student_cannot_bulk_import_records` |
 
-#### 3.50 Case 50: STD-2.7-03 Year boundaries
+#### 3.52 Case 52: STD-2.7-03 Year boundaries
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.7 | API | BVA | 6 | Automated | L-01 | **Pass** |
 
-**3.50.1 Purpose**
-
-Years are accepted from 1900 to next year, and nothing outside.
-
-**3.50.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Import rows with years 1066, next year plus one, next year, and 1900. |
-
-**3.50.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | Two created (next year and 1900) and two skipped, each naming its row, column and value. | Pass |
-
-Pass when the output is exactly as expected; otherwise Fail.
-
-**3.50.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/records/test_excel_import.py::ImportRefusesValuesItCannotAcceptTests::test_a_year_outside_1900_to_next_year_skips_the_row` |
-
-#### 3.51 Case 51: STD-2.7-04 Import a workbook saved from Excel (manual)
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-2.7 | Manual | EX | 6 | Manual | L-12 | **Pass** |
-
-**3.51.1 Purpose**
-
-A workbook a person saved in Excel imports through the page, which no automated test covers.
-
-**3.51.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Fill in the template in Excel with two rows, one of them invalid, and upload it on the Import page. |
-
-**3.51.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | One record is created. The log names the invalid row and says why. | Pass |
-
-Pass when the output is exactly as expected; otherwise Fail.
-
-**3.51.4 Test Procedure**
-
-1. Sign in as RDCO (seeded account) and open Import records.
-2. Download the template, fill in one valid and one invalid row in Excel, and save it.
-3. Upload it and read the import log.
-4. Open Discover and find the imported paper.
-
-#### 3.52 Case 52: STD-2.7-05 Only RDCO imports
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-2.7 | API | AM | 2 | Automated | L-01 | **Pass** |
-
 **3.52.1 Purpose**
 
-Only RDCO imports; other offices are refused (IR-1390).
+Years are accepted from 1900 to next year, and nothing outside.
 
 **3.52.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | As KTTO, ITSO and IERC, import a workbook and download the template. |
+| a | Import rows with years 1066, next year plus one, next year, and 1900. |
 
 **3.52.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Refused each time, and no record is created. | Pass |
+| a | Two created (next year and 1900) and two skipped, each naming its row, column and value. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -2292,21 +2352,84 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
+| a | `backend/apps/records/test_excel_import.py::ImportRefusesValuesItCannotAcceptTests::test_a_year_outside_1900_to_next_year_skips_the_row` |
+
+#### 3.53 Case 53: STD-2.7-04 Import a workbook saved from Excel (manual)
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-2.7 | Manual | EX | 6 | Manual | — | **Not executed** |
+
+**3.53.1 Purpose**
+
+A workbook a person saved in Excel imports through the page, which no automated test covers.
+
+**3.53.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Fill in the template in Excel with two rows, one of them invalid, and upload it on the Import page. |
+
+**3.53.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | One record is created. The log names the invalid row and says why. | Not executed |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.53.4 Test Procedure**
+
+1. Sign in as RDCO (seeded account) and open Import records.
+2. Download the template, fill in one valid and one invalid row in Excel, and save it.
+3. Upload it and read the import log.
+4. Open Discover and find the imported paper.
+
+#### 3.54 Case 54: STD-2.7-05 Only RDCO imports
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-2.7 | API | AM | 2 | Automated | L-01 | **Pass** |
+
+**3.54.1 Purpose**
+
+Only RDCO imports; other offices are refused (IR-1390).
+
+**3.54.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | As KTTO, ITSO and IERC, import a workbook and download the template. |
+
+**3.54.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Refused each time, and no record is created. | Pass |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.54.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
 | a | `backend/apps/records/test_excel_import.py::ImportEndpointAccessTests::test_other_offices_cannot_import_or_download_the_template` |
 
 ### FR-2.8 Discover: Browse and Search Published Records
 
-#### 3.53 Case 53: STD-2.8-01 Search, filter and sort
+#### 3.55 Case 55: STD-2.8-01 Search, filter and sort
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.8 | Component, Journey | DT, EP | 2 | Automated | L-02, L-07 | **Pass** |
 
-**3.53.1 Purpose**
+**3.55.1 Purpose**
 
 A reader finds published papers by words, narrows them by filters and orders them.
 
-**3.53.2 Inputs**
+**3.55.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -2315,7 +2438,7 @@ A reader finds published papers by words, narrows them by filters and orders the
 | c | Open Discover's Sort. |
 | d | Choose a type, college, classification and IP filter. |
 
-**3.53.3 Expected Outputs & Pass/Fail Criteria**
+**3.55.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2326,7 +2449,7 @@ A reader finds published papers by words, narrows them by filters and orders the
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.53.4 Test Procedure**
+**3.55.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2337,24 +2460,24 @@ Common procedure, with:
 | c | `frontend/src/features/discover/DiscoverPage.test.tsx::offers Best, Newest, Most viewed and Trending in one Sort, opening on Newest (IR-1187)` |
 | d | `frontend/src/features/discover/DiscoverPage.test.tsx::maps each filter to its query param and counts active choices in one control` |
 
-#### 3.54 Case 54: STD-2.8-02 Only the public catalogue, and 404 for the rest
+#### 3.56 Case 56: STD-2.8-02 Only the public catalogue, and 404 for the rest
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.8 | API, Journey | AM | 2 | Automated | L-01, L-07 | **Pass** |
 
-**3.54.1 Purpose**
+**3.56.1 Purpose**
 
 Nothing unpublished shows in Discover or opens for a reader.
 
-**3.54.2 Inputs**
+**3.56.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Read the year choices as a reader, an owner and RDCO, with unpublished papers from 1999. |
 | b | In a browser, open a draft's address as a reader. |
 
-**3.54.3 Expected Outputs & Pass/Fail Criteria**
+**3.56.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2363,7 +2486,7 @@ Nothing unpublished shows in Discover or opens for a reader.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.54.4 Test Procedure**
+**3.56.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2372,23 +2495,23 @@ Common procedure, with:
 | a | `backend/apps/records/test_catalogue_facets.py::CatalogueFacetTests::test_only_the_public_catalogue_contributes` |
 | b | `e2e/specs/07-discover.spec.ts::a paper that is not published is the same as a missing one to a reader` |
 
-#### 3.55 Case 55: STD-2.8-03 Open at a page (end-to-end journey)
+#### 3.57 Case 57: STD-2.8-03 Open at a page (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.8 | Journey | BVA | 6 | Automated | L-07 | **Pass** |
 
-**3.55.1 Purpose**
+**3.57.1 Purpose**
 
 A link to a page of a manuscript opens the reader at that page.
 
-**3.55.2 Inputs**
+**3.57.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Open a published paper with a page number in its address. |
 
-**3.55.3 Expected Outputs & Pass/Fail Criteria**
+**3.57.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2396,7 +2519,7 @@ A link to a page of a manuscript opens the reader at that page.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.55.4 Test Procedure**
+**3.57.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2404,23 +2527,23 @@ Common procedure, with:
 | :---: | --- |
 | a | `e2e/specs/07-discover.spec.ts::the manuscript opens at ?page=N and lands on that page` |
 
-#### 3.56 Case 56: STD-2.8-04 Open a paper from a search and come back (end-to-end journey)
+#### 3.58 Case 58: STD-2.8-04 Open a paper from a search and come back (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.8 | Journey | ST | 6 | Automated | L-07 | **Pass** |
 
-**3.56.1 Purpose**
+**3.58.1 Purpose**
 
 A reader opens a paper from a search and comes back to the same search. This journey opens pages in a browser, signed in as a student the journey registered.
 
-**3.56.2 Inputs**
+**3.58.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Search Discover, wait for the address to hold the search, open the paper's card, then go Back. |
 
-**3.56.3 Expected Outputs & Pass/Fail Criteria**
+**3.58.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2428,7 +2551,7 @@ A reader opens a paper from a search and comes back to the same search. This jou
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.56.4 Test Procedure**
+**3.58.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2438,44 +2561,44 @@ Common procedure, with:
 
 ### FR-2.9 Templates on Document Requests
 
-#### 3.57 Case 57: STD-2.9-01 Attach a template to a document request
+#### 3.59 Case 59: STD-2.9-01 Attach a template to a document request
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.9 | API, Component | AM, EP, ST | 6 | Automated | L-01, L-02 | **Pass** |
 
-**3.57.1 Purpose**
+**3.59.1 Purpose**
 
 Whoever requests a document can attach a template to that one request, kept as the request's own copy and offered to the owners instead of RDCO's (IR-1381, ADR-022 Amendment 11).
 
-**3.57.2 Inputs**
+**3.59.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | As the Adviser, request a document with a file as its template and send it; as the owner, open the request. |
-| b | Attach one of My Templates to a request, then change or remove that template in My Templates. |
+| a | As an office reviewer (IERC), request a document with a file as its template and send it; as the owner, open the request. |
+| b | Attach one of My Templates to a request, then remove that template from My Templates. |
 | c | Send a request with no template, as the earlier JSON form. |
 | d | In the Request documents dialog, attach a file to a chosen document; as an Adviser pick one of My Templates; as an office reviewer look for My Templates; remove a chosen file. |
 
-**3.57.3 Expected Outputs & Pass/Fail Criteria**
+**3.59.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The owner is offered the requester's template, not RDCO's, also on an Other item, and downloads the file once the request is sent. | Pass |
-| b | The request keeps its own copy, unchanged. | Pass |
+| a | The owner is offered the requester's template, not RDCO's, in *Your next steps*, and downloads the file once the request is sent. | Pass |
+| b | The request keeps its own copy, unchanged by the removal. | Pass |
 | c | It is accepted and carries no template. | Pass |
 | d | The file is sent as that document's template. Only an Adviser is offered My Templates. A chosen file can be removed. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.57.4 Test Procedure**
+**3.59.4 Test Procedure**
 
 Common procedure, with:
 
 | | Test |
 | :---: | --- |
 | a | `backend/apps/documents/tests/test_request_templates.py::AFileSentWithTheRequestTests::test_the_owner_downloads_the_requesters_file_once_the_request_is_sent` |
-| a | `frontend/src/features/document-requests/ActionRequiredPanel.test.tsx::offers the requester's own Template instead of RDCO's, and on an Other item (IR-1381)` |
+| a | `frontend/src/features/records/paper-view/NextSteps.test.tsx::offers the requester's own Template` |
 | b | `backend/apps/documents/tests/test_request_templates.py::OneOfMyTemplatesTests::test_the_item_keeps_its_own_copy_when_my_templates_changes` |
 | c | `backend/apps/documents/tests/test_request_templates.py::AFileSentWithTheRequestTests::test_a_request_sent_as_json_still_works_and_carries_no_template` |
 | d | `frontend/src/features/document-requests/RequestDocumentDialog.test.tsx::sends a file as a chosen document's template` |
@@ -2483,17 +2606,17 @@ Common procedure, with:
 | d | `frontend/src/features/document-requests/RequestDocumentDialog.test.tsx::offers My Templates only to an Adviser` |
 | d | `frontend/src/features/document-requests/RequestDocumentDialog.test.tsx::removes a chosen file` |
 
-#### 3.58 Case 58: STD-2.9-02 Template refusals
+#### 3.60 Case 60: STD-2.9-02 Template refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.9 | API | AM, EP, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.58.1 Purpose**
+**3.60.1 Purpose**
 
 A template the request may not carry is refused, and only those who may read the request download it.
 
-**3.58.2 Inputs**
+**3.60.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -2501,17 +2624,17 @@ A template the request may not carry is refused, and only those who may read the
 | b | Download a draft request's template as someone other than its asker; download a sent request's template as someone who cannot read the request; download a template from an item that has none. |
 | c | Remove an unsent request that carries a template file. |
 
-**3.58.3 Expected Outputs & Pass/Fail Criteria**
+**3.60.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | Refused each time, and no request is made. | Pass |
 | b | 404 each time. | Pass |
-| c | The request and its template file are both deleted. | Pass |
+| c | It answers 204 and the template file is gone from storage. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.58.4 Test Procedure**
+**3.60.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2525,31 +2648,31 @@ Common procedure, with:
 | b | `backend/apps/documents/tests/test_request_templates.py::WhoDownloadsTests::test_an_item_with_no_template_is_a_404` |
 | c | `backend/apps/documents/tests/test_request_templates.py::WhoDownloadsTests::test_removing_an_unsent_request_deletes_its_template_file` |
 
-#### 3.59 Case 59: STD-2.9-03 Attach and download a template (manual)
+#### 3.61 Case 61: STD-2.9-03 Attach and download a template (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-2.9 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-2.9 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.59.1 Purpose**
+**3.61.1 Purpose**
 
 An Adviser attaches a template and the owner downloads it, on screen.
 
-**3.59.2 Inputs**
+**3.61.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As the Adviser, request a document with one of My Templates and send it with Finish review; as the owner, download it from the request. |
 
-**3.59.3 Expected Outputs & Pass/Fail Criteria**
+**3.61.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The owner downloads the Adviser's template, not RDCO's. | Pass |
+| a | The owner downloads the Adviser's template, not RDCO's. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.59.4 Test Procedure**
+**3.61.4 Test Procedure**
 
 1. On the local stack of the pin, as a seeded Adviser with one of My Templates, open a submitted paper they advise and start the review.
 2. In the Documents tab, request a document, attach that template, and send it with Finish review, Comment only.
@@ -2557,37 +2680,37 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### FR-2.10 Record Types
 
-#### 3.60 Case 60: STD-2.10-01 Add and keep record types
+#### 3.62 Case 62: STD-2.10-01 Add and keep record types
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.10 | API | DT, EP, ST | 3 | Automated | L-01, L-02 | **Pass** |
 
-**3.60.1 Purpose**
+**3.62.1 Purpose**
 
 RDCO adds its own record types, which follow the Thesis / Research workflow, and renames, retires and restores them (IR-1380).
 
-**3.60.2 Inputs**
+**3.62.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | In Setup, add a record type, open it and list its requirements. |
-| b | Submit a paper of an added type, and a Proposal. |
+| b | Ask whether an added type, and a Proposal, follow the Thesis / Research rules (the rule is checked directly; no paper is submitted). |
 | c | Rename an added type; retire it; retire it again; restore it. |
 | d | Continue an approved Proposal as an added type, and as a retired one; start a new paper of a retired type. |
 
-**3.60.3 Expected Outputs & Pass/Fail Criteria**
+**3.62.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | It lists like the three defaults, and takes its own requirements. | Pass |
-| b | The added type follows the Thesis / Research rules; the Proposal keeps its own. | Pass |
+| b | The added type follows the Thesis / Research rules; the Proposal does not. | Pass |
 | c | The new name shows. Once retired it is marked in the list, offered to no new paper, and kept by old ones; retiring twice records it once; Restore brings it back. | Pass |
 | d | The added type is offered and accepted; a retired type is offered to nothing new and refused, while an old paper keeps it. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.60.4 Test Procedure**
+**3.62.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2608,23 +2731,23 @@ Common procedure, with:
 | d | `backend/apps/documents/tests/test_setup_record_types.py::ChangingATypeTests::test_a_new_paper_cant_use_a_retired_type_but_an_old_one_keeps_it` |
 | d | `frontend/src/features/records/ContinueProposal.test.tsx::offers every type but a Proposal, RDCO's own included, and no retired one (IR-1380)` |
 
-#### 3.61 Case 61: STD-2.10-02 Record type refusals
+#### 3.63 Case 63: STD-2.10-02 Record type refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.10 | API | AM, EP | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.61.1 Purpose**
+**3.63.1 Purpose**
 
 A type needs a unique name, only RDCO adds one, and the defaults stay fixed.
 
-**3.61.2 Inputs**
+**3.63.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Add a type with no name, and with an existing name in another case; add one as another role; rename or retire a default. |
 
-**3.61.3 Expected Outputs & Pass/Fail Criteria**
+**3.63.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2632,7 +2755,7 @@ A type needs a unique name, only RDCO adds one, and the defaults stay fixed.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.61.4 Test Procedure**
+**3.63.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2646,17 +2769,17 @@ Common procedure, with:
 
 ### FR-2.11 Areas
 
-#### 3.62 Case 62: STD-2.11-01 Keep the Areas
+#### 3.64 Case 64: STD-2.11-01 Keep the Areas
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.11 | API | EP, ST | 6 | Automated | L-01, L-02 | **Pass** |
 
-**3.62.1 Purpose**
+**3.64.1 Purpose**
 
 RDCO keeps the list of Areas that papers, Calls and readers' interests use (IR-1397).
 
-**3.62.2 Inputs**
+**3.64.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -2664,7 +2787,7 @@ RDCO keeps the list of Areas that papers, Calls and readers' interests use (IR-1
 | b | Rename an Area used by a paper and a Call. |
 | c | Retire an Area, then restore it. |
 
-**3.62.3 Expected Outputs & Pass/Fail Criteria**
+**3.64.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2674,7 +2797,7 @@ RDCO keeps the list of Areas that papers, Calls and readers' interests use (IR-1
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.62.4 Test Procedure**
+**3.64.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2689,31 +2812,31 @@ Common procedure, with:
 | c | `backend/apps/documents/tests/test_setup_areas.py::RetiringTests::test_a_retired_area_is_listed_as_retired_and_can_be_restored` |
 | c | `frontend/src/features/setup/AreasSection.test.tsx::retires an Area, saying what already has it keeps it` |
 
-#### 3.63 Case 63: STD-2.11-02 Retired Areas
+#### 3.65 Case 65: STD-2.11-02 Retired Areas
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.11 | API | DT | 6 | Automated | L-01, L-02 | **Pass** |
 
-**3.63.1 Purpose**
+**3.65.1 Purpose**
 
 What already has a retired Area keeps it, and nothing newly takes it.
 
-**3.63.2 Inputs**
+**3.65.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Give a retired Area to a new paper, a Call and a reader's interests; import a row naming it; edit a paper and a Call that already have it. |
+| a | Give a retired Area to a new paper, a Call and a reader's interests; check the choices an import accepts; edit a paper and a Call that already have it. |
 
-**3.63.3 Expected Outputs & Pass/Fail Criteria**
+**3.65.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Refused for anything new, the import included; kept where it already was. Pickers leave it out except where it is already chosen. | Pass |
+| a | Refused for anything new, the import's choices included; kept where it already was. Pickers leave it out except where it is already chosen. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.63.4 Test Procedure**
+**3.65.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2727,23 +2850,23 @@ Common procedure, with:
 | a | `frontend/src/lib/areas.test.ts::keeps a retired Area the paper or Call already has` |
 | a | `frontend/src/features/opportunities/MyCallsPage.test.tsx::offers a retired Area only where the call already has it (IR-1397)` |
 
-#### 3.64 Case 64: STD-2.11-03 Area refusals
+#### 3.66 Case 66: STD-2.11-03 Area refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.11 | API | AM, EP | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.64.1 Purpose**
+**3.66.1 Purpose**
 
 An Area needs a unique name, and only RDCO changes the list.
 
-**3.64.2 Inputs**
+**3.66.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Add an Area with no name, and with an existing name in another case or spacing; change the list as another role. |
 
-**3.64.3 Expected Outputs & Pass/Fail Criteria**
+**3.66.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2751,7 +2874,7 @@ An Area needs a unique name, and only RDCO changes the list.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.64.4 Test Procedure**
+**3.66.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2763,17 +2886,17 @@ Common procedure, with:
 
 ### FR-2.12 Also Published In
 
-#### 3.65 Case 65: STD-2.12-01 List and decide Also published in
+#### 3.67 Case 67: STD-2.12-01 List and decide Also published in
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.12 | API | AM, EP, ST | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.65.1 Purpose**
+**3.67.1 Purpose**
 
 Owners list where else a paper was published, and RDCO approves or declines each entry before it is public (IR-1387, ADR-076).
 
-**3.65.2 Inputs**
+**3.67.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -2784,7 +2907,7 @@ Owners list where else a paper was published, and RDCO approves or declines each
 | e | As an owner, remove an entry; as RDCO, edit one; as a reader, try to edit. |
 | f | Download an owner's personal data. |
 
-**3.65.3 Expected Outputs & Pass/Fail Criteria**
+**3.67.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2797,7 +2920,7 @@ Owners list where else a paper was published, and RDCO approves or declines each
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.65.4 Test Procedure**
+**3.67.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2821,103 +2944,27 @@ Common procedure, with:
 | e | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_rdcos_edit_stands_at_once_and_a_reader_cannot_edit` |
 | f | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_the_owners_personal_data_export_lists_the_entries` |
 
-#### 3.66 Case 66: STD-2.12-02 Also published in refusals
+#### 3.68 Case 68: STD-2.12-02 Also published in refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-2.12 | API | AM | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.66.1 Purpose**
-
-Only owners add entries, and only waiting entries are decided.
-
-**3.66.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Add an entry to a paper one does not own; decide an entry already decided. |
-
-**3.66.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | Refused each time, and the dialog keeps the server's reason. | Pass |
-
-Pass when the output is exactly as expected; otherwise Fail.
-
-**3.66.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_someone_who_does_not_own_the_paper_cannot_add_to_it` |
-| a | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_only_waiting_entries_can_be_decided` |
-| a | `frontend/src/features/records/paper-view/AlsoPublishedIn.test.tsx::keeps the server's reason in the dialog when an entry is refused` |
-
-## Module 3: Review Workflow (thesis core)
-
-### FR-3.1 Adviser-First Review
-
-![Figure 3](diagrams/srs-sdd-v3/png/V-03-record-states.png)
-*Figure 3: The record states the Module 3 cases move between (SDD v3's figure V-3, drawn at the pin)*
-
-#### 3.67 Case 67: STD-3.1-01 Adviser-first entry and Proposal decision
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.1 | API | ST | 3 | Automated | L-01 | **Pass** |
-
-**3.67.1 Purpose**
-
-A Thesis enters review with its Adviser alone, and the Adviser alone decides a Proposal.
-
-**3.67.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Submit a Thesis. |
-| b | As the Adviser, accept a Proposal with a comment. |
-
-**3.67.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | `in_review`, the Adviser is the only active party, with an entry Seat, and the owner's tracker reads `submitted`. | Pass |
-| b | `approved`. RDCO never gets an assignment. The Adviser's assignment and Seat are complete, and the review holds the comment. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.67.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_routing.py::EntryTests::test_a_new_model_thesis_enters_at_its_adviser_with_an_entry_seat` |
-| b | `backend/apps/reviews/test_proposal_decision.py::AcceptTests::test_the_adviser_accepts_and_it_rests_approved_with_no_rdco` |
-
-#### 3.68 Case 68: STD-3.1-02 Reject with a reason
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.1 | API | EP | 3 | Automated | L-01 | **Pass** |
-
 **3.68.1 Purpose**
 
-A rejection must say why, and the owner is told.
+Only owners add entries, and only waiting entries are decided.
 
 **3.68.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Reject a Thesis as its Adviser with a blank reason, then with one. |
+| a | Add an entry to a paper one does not own; decide an entry already decided. |
 
 **3.68.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Blank: 400, still in review, no review written. With a reason: `rejected`, the owner's notice carries the reason, and the paper is neither listed nor readable to others. | Pass |
+| a | Refused each time, and the dialog keeps the server's reason. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -2927,20 +2974,142 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
+| a | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_someone_who_does_not_own_the_paper_cannot_add_to_it` |
+| a | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_only_waiting_entries_can_be_decided` |
+| a | `frontend/src/features/records/paper-view/AlsoPublishedIn.test.tsx::keeps the server's reason in the dialog when an entry is refused` |
+
+#### 3.69 Case 69: STD-2.12-03 Entries added while publishing go with the submission
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-2.12 | API, Component | DT, ST | 6 | Automated | L-01, L-02 | **Pass** |
+
+**3.69.1 Purpose**
+
+An entry added to a draft skips RDCO's queue, is seen by the paper's reviewers, and is public once the paper is published; one added after submitting still waits (IR-1412, ADR-076 as amended).
+
+**3.69.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Add an entry to a draft and submit the paper. |
+| b | Publish it; then change the entry as an owner. |
+| c | Change the entry before publication. |
+| d | Add an entry after submitting, and publish. |
+| e | Open the Overview as a reviewer, and the draft's card as an owner. |
+
+**3.69.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Its state is *Public once the paper is published*; RDCO's queue is empty and approving it is refused (400); the Adviser and RDCO see it. | Pass |
+| b | A reader sees it with no review fields and the owner sees it approved; the change then waits for RDCO while the approved text stays public. | Pass |
+| c | It stays with the submission, and RDCO's queue stays empty. | Pass |
+| d | It waits for RDCO, and a reader sees nothing. | Pass |
+| e | Under the abstract the reviewer sees the authors' entry marked not yet public, with nothing to change, and nothing waiting or declined; on a draft the owner's entry is saved with the submission, not sent to RDCO. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.69.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_an_entry_added_on_a_draft_skips_rdcos_queue_and_its_reviewers_see_it` |
+| b | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_it_is_public_once_the_paper_is_published_with_no_further_act` |
+| c | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_an_owners_change_before_publication_stays_with_the_submission` |
+| d | `backend/apps/records/test_external_publications.py::ExternalPublicationTests::test_an_entry_added_after_submitting_still_waits_for_rdco` |
+| e | `frontend/src/features/records/paper-view/AlsoPublishedIn.test.tsx::under the abstract, a reviewer sees an authors' entry marked as not yet public, and nothing to change` |
+| e | `frontend/src/features/records/paper-view/AlsoPublishedIn.test.tsx::under the abstract, leaves out entries waiting for RDCO or declined, and shows nothing when none is left` |
+| e | `frontend/src/features/records/paper-view/AlsoPublishedIn.test.tsx::on a draft, an owner's entry is saved with the submission, not sent to RDCO` |
+
+## Module 3: Review Workflow (thesis core)
+
+### FR-3.1 Adviser-First Review
+
+![Figure 3](diagrams/srs-sdd-v3/png/V-03-record-states.png)
+*Figure 3: The record states the Module 3 cases move between (SDD v3's figure V-3, drawn at the pin)*
+
+#### 3.70 Case 70: STD-3.1-01 Adviser-first entry and Proposal decision
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.1 | API | ST | 3 | Automated | L-01 | **Pass** |
+
+**3.70.1 Purpose**
+
+A Thesis enters review with its Adviser alone, and the Adviser alone decides a Proposal.
+
+**3.70.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Submit a Thesis. |
+| b | As the Adviser, accept a Proposal with a comment. |
+
+**3.70.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | `in_review`, the Adviser is the only active party, with an entry Seat, and the owner's tracker reads `submitted`. | Pass |
+| b | `approved`. RDCO never gets an assignment. The Adviser's assignment and Seat are complete, and the review holds the comment. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.70.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_routing.py::EntryTests::test_a_new_model_thesis_enters_at_its_adviser_with_an_entry_seat` |
+| b | `backend/apps/reviews/test_proposal_decision.py::AcceptTests::test_the_adviser_accepts_and_it_rests_approved_with_no_rdco` |
+
+#### 3.71 Case 71: STD-3.1-02 Reject with a reason
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.1 | API | EP | 3 | Automated | L-01 | **Pass** |
+
+**3.71.1 Purpose**
+
+A rejection must say why, and the owner is told.
+
+**3.71.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Reject a Thesis as its Adviser with a blank reason, then with one. |
+
+**3.71.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Blank: 400, still in review, no review written. With a reason: `rejected`, the owner's notice carries the reason, and the paper is neither listed nor readable to others. | Pass |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.71.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
 | a | `backend/apps/reviews/test_decisions.py::AdviserRejectsTests::test_a_rejection_needs_a_reason` |
 | a | `backend/apps/reviews/test_decisions.py::AdviserRejectsTests::test_rejected_archived_and_the_owner_is_told_why` |
 
-#### 3.69 Case 69: STD-3.1-03 Adviser-stage refusals
+#### 3.72 Case 72: STD-3.1-03 Adviser-stage refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.1 | API | AM, DT, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.69.1 Purpose**
+**3.72.1 Purpose**
 
 At the Adviser's stage, nobody else decides and no shortcut exists.
 
-**3.69.2 Inputs**
+**3.72.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -2950,8 +3119,9 @@ At the Adviser's stage, nobody else decides and no shortcut exists.
 | d | Publish a Thesis and a Project as the Adviser. |
 | e | Send with a blank reason, then with no target. |
 | f | Accept a Proposal as RDCO, ITSO, IERC and KTTO. |
+| g | As the Adviser, send a Thesis to ITSO and RDCO together. |
 
-**3.69.3 Expected Outputs & Pass/Fail Criteria**
+**3.72.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -2961,10 +3131,11 @@ At the Adviser's stage, nobody else decides and no shortcut exists.
 | d | 400 naming RDCO each time, still in review. | Pass |
 | e | 400 for both, and the Adviser still holds it. | Pass |
 | f | 403 for each, still in review. | Pass |
+| g | 400 "Send it to the offices that need to review it, or straight to RDCO, not both." | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.69.4 Test Procedure**
+**3.72.4 Test Procedure**
 
 Common procedure, with:
 
@@ -2976,24 +3147,25 @@ Common procedure, with:
 | d | `backend/apps/reviews/test_decisions.py::OnlyRdcoPublishesTests::test_the_adviser_may_not_publish_a_thesis_or_project` |
 | e | `backend/apps/reviews/test_routing.py::RefusalTests::test_a_missing_reason_or_no_target_is_refused` |
 | f | `backend/apps/reviews/test_proposal_decision.py::RefusalTests::test_rdco_and_the_offices_are_refused` |
+| g | `backend/apps/reviews/test_rdco_executive.py::ExecutiveReviewTests::test_adviser_sends_to_offices_or_straight_to_rdco_never_both` |
 
-#### 3.70 Case 70: STD-3.1-04 Decisions wait on an open revision request
+#### 3.73 Case 73: STD-3.1-04 Decisions wait on an open revision request
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.1 | API | ST | 3 | Automated | L-01 | **Pass** |
 
-**3.70.1 Purpose**
+**3.73.1 Purpose**
 
 A Decision cannot overtake an open revision request.
 
-**3.70.2 Inputs**
+**3.73.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Request changes on a Proposal, then accept it and reject it. |
 
-**3.70.3 Expected Outputs & Pass/Fail Criteria**
+**3.73.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3001,7 +3173,7 @@ A Decision cannot overtake an open revision request.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.70.4 Test Procedure**
+**3.73.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3009,64 +3181,68 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/reviews/test_proposal_decision.py::RevisionOpenTests::test_accept_and_reject_wait_on_an_open_revision_request` |
 
-#### 3.71 Case 71: STD-3.1-05 The Adviser sends a Thesis to RDCO (manual)
+#### 3.74 Case 74: STD-3.1-05 The Adviser sends a Thesis to the offices, or straight to RDCO (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.1 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.1 | Manual | EX | 3 | Manual | — | **Not executed** |
 
-**3.71.1 Purpose**
+**3.74.1 Purpose**
 
-A person sees the Adviser's send on screen as SRS v3 describes it.
+A person sees the Adviser's two paths on screen as SRS v3 describes them (ADR-078 §1).
 
-**3.71.2 Inputs**
+**3.74.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Send a submitted Thesis to RDCO from the Finish review dialog, with a reason. |
+| a | Send a submitted Thesis to ITSO and IERC from the Finish review dialog, with a reason. |
+| b | Send another straight to RDCO. |
 
-**3.71.3 Expected Outputs & Pass/Fail Criteria**
+**3.74.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The record leaves the Adviser's To review, RDCO's My Reviews shows it, and the Review tab shows Adviser complete and RDCO active with the reason. | Pass |
+| a | *Where does it go next?* has neither path chosen, and nothing can be sent until a path, an office and a reason are given. Afterwards the record leaves the Adviser's To review, ITSO's and IERC's My Reviews show it, and the Review tab shows the Adviser complete and both offices active with the reason; RDCO has no turn. | Not executed |
+| b | RDCO's My Reviews shows it, and the Review tab shows the Adviser complete and RDCO active. | Not executed |
 
-Pass when the output is exactly as expected; otherwise Fail.
+Pass when every row is exactly as expected; otherwise Fail.
 
-**3.71.4 Test Procedure**
+**3.74.4 Test Procedure**
 
-1. As a student (seeded account), publish a Thesis / Research naming the seeded Adviser.
-2. As the Adviser, open My Reviews, open the record and start the review.
-3. Choose Finish review, Accept & send to RDCO; try with no reason, then give one and confirm.
-4. As RDCO, open My Reviews and the record's Review tab.
+1. As a student (seeded account), publish two Thesis / Research records naming the seeded Adviser.
+2. As the Adviser, open My Reviews, open the first record and start the review.
+3. Choose Finish review, Accept & send, and Choose where it goes…; try to send with no path, then with the offices path and no office, then with no reason.
+4. Choose To the offices that need to review it, tick ITSO and IERC, give a reason and send.
+5. Repeat for the second record with Straight to RDCO.
+6. As ITSO, IERC and RDCO, open My Reviews and each record's Review tab.
 
-#### 3.72 Case 72: STD-3.1-06 Continue an approved Proposal
+#### 3.75 Case 75: STD-3.1-06 Continue an approved Proposal
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.1 | API | AM, ST | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.72.1 Purpose**
+**3.75.1 Purpose**
 
 An approved Proposal's continuation is resumed while it is a draft, and nobody else learns more than they should (IR-1389).
 
-**3.72.2 Inputs**
+**3.75.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As the owner who continued an approved Proposal, open the Proposal while the continuation is a draft; submit it; delete a draft continuation; discard one. |
 | b | Open the Proposal as a co-owner, and as someone who does not own it. |
 
-**3.72.3 Expected Outputs & Pass/Fail Criteria**
+**3.75.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Resume is offered instead of Continue and opens the draft. Once submitted it is no longer a draft to resume. Deleting or discarding the draft brings Continue back, and the database allows a new continuation only beside a deleted one. | Pass |
+| a | Resume is offered instead of Continue and opens the draft. Once the continuation is no longer a draft (the test publishes it) it is not offered to resume. Deleting or discarding the draft brings Continue back, and the database allows a new continuation only beside a deleted one. | Pass |
 | b | The co-owner is told who started the continuation, with nothing to open. Someone else is told nothing. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.72.4 Test Procedure**
+**3.75.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3082,138 +3258,31 @@ Common procedure, with:
 | b | `backend/apps/records/test_continuation.py::StartedContinuationTests::test_someone_who_does_not_own_the_proposal_is_told_nothing` |
 | b | `frontend/src/features/records/ContinueProposal.test.tsx::tells a co-owner who started it, with nothing to open (IR-1389)` |
 
-### FR-3.2 RDCO Routes and Decides at Any Time
-
-#### 3.73 Case 73: STD-3.2-01 RDCO routes to offices in parallel
+#### 3.76 Case 76: STD-3.1-07 The Adviser sends to the offices, or straight to RDCO
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | API | DT, ST | 3 | Automated | L-01 | **Pass** |
-
-**3.73.1 Purpose**
-
-RDCO requests several offices in one act, and an office may request another.
-
-**3.73.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | As RDCO, route a Thesis the Adviser sent to ITSO and IERC. |
-| b | As a seated ITSO reviewer, request KTTO. |
-
-**3.73.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | RDCO, ITSO and IERC are active, each office in its Pool with a pending clearance. The history reads submitter to Adviser, Adviser to RDCO, RDCO to ITSO and IERC. Both offices and the owner are notified. | Pass |
-| b | RDCO, ITSO and KTTO are active: ITSO keeps its own turn. One routing event comes from ITSO. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.73.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_routing.py::AcceptAndRouteTests::test_the_adviser_sends_to_rdco_which_requests_two_offices` |
-| b | `backend/apps/reviews/test_routing.py::OnwardRoutingTests::test_an_itso_seat_holder_routes_to_ktto_and_keeps_its_own_turn` |
-
-#### 3.74 Case 74: STD-3.2-02 Routing refusals
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | API | DT, ST | 3 | Automated | L-01 | **Pass** |
-
-**3.74.1 Purpose**
-
-Only the routes in SRS v3's graph exist.
-
-**3.74.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | As the Adviser, send to the Adviser, ITSO, IERC, KTTO, the retired intake and a nonsense value; as ITSO, route to ITSO. |
-| b | As ITSO, request KTTO twice, then KTTO with a named officer. |
-
-**3.74.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | 400 every time. | Pass |
-| b | The second answers 400. The third answers 200. KTTO has one assignment, and the named officer holds a nominated Seat. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.74.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_routing.py::RefusalTests::test_targets_outside_the_graph_are_refused` |
-| b | `backend/apps/reviews/test_routing.py::OnwardRoutingTests::test_routing_to_an_office_that_holds_it_opens_no_second_assignment` |
-
-#### 3.75 Case 75: STD-3.2-03 RDCO's outcomes
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | API | ST | 2 | Automated | L-01 | **Pass** |
-
-**3.75.1 Purpose**
-
-RDCO publishes or keeps a paper unlisted.
-
-**3.75.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | As RDCO, publish a Thesis the Adviser sent. |
-| b | As RDCO, keep it unlisted. |
-
-**3.75.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | `published`, with RDCO's review and comment stored and RDCO's assignment closed by that review. | Pass |
-| b | `completed`, shown as Unlisted. Out of Discover, unreadable to a reader and to Ask IRIS. Open to the owner, the Adviser, ITSO and RDCO. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.75.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_decisions.py::OnlyRdcoPublishesTests::test_rdco_publishes_once_the_adviser_sends_it` |
-| b | `backend/apps/reviews/test_decisions.py::RdcoOutcomeTests::test_keep_unlisted_is_out_of_discover_but_its_participants_open_it` |
-
-#### 3.76 Case 76: STD-3.2-04 Who may not decide
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | API | AM | 2 | Automated | L-01 | **Pass** |
+| FR-3.1 | API, Component | DT, ST | 3 | Automated | L-01, L-02 | **Pass** |
 
 **3.76.1 Purpose**
 
-Everyone but a seated RDCO member is refused a Decision.
+The Adviser chooses where an accepted Thesis or Project goes next: the specialist offices it needs, or RDCO alone, never both, with nothing chosen for them (ADR-078 §1, IR-1413).
 
 **3.76.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Publish as a seated ITSO reviewer. |
-| b | Reject as the Adviser after the record went to RDCO. |
-| c | Publish as RDCO while the record is still the Adviser's. |
+| a | As the Adviser, send a Thesis to ITSO and IERC; send another straight to RDCO. |
+| b | Ask the server which targets the Adviser may choose. |
+| c | Open the Adviser's send dialog; choose a path; choose the offices path and tick ITSO with an officer and IERC; choose the RDCO path instead. |
 
 **3.76.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | 403. | Pass |
-| b | 403 naming RDCO, still in review. | Pass |
-| c | 403, still in review. | Pass |
+| a | ITSO and IERC are active and RDCO has no assignment. Sent straight to RDCO, only RDCO is active. | Pass |
+| b | ITSO, IERC, KTTO and RDCO, in that order, with RDCO's members. | Pass |
+| c | Neither path is chosen at first and nothing can be sent. The offices path sends exactly the offices ticked, with the officer named, and never RDCO; the RDCO path sends RDCO alone and suggests no office. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -3223,35 +3292,38 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/reviews/test_decisions.py::RefusalTests::test_offices_are_refused` |
-| b | `backend/apps/reviews/test_decisions.py::AfterRoutingTests::test_once_sent_to_rdco_the_adviser_may_not_reject` |
-| c | `backend/apps/tests/test_authorization_matrix.py::OwnershipMatrixTests::test_rdco_decides_only_where_it_holds_a_seat` |
+| a | `backend/apps/reviews/test_rdco_executive.py::ExecutiveReviewTests::test_adviser_sends_to_offices_or_straight_to_rdco_never_both` |
+| a | `backend/apps/reviews/test_rdco_executive.py::ExecutiveReviewTests::test_send_opens_only_rdco_and_preserves_suggestions` |
+| b | `backend/apps/reviews/test_routing.py::RoutingOptionsTests::test_the_adviser_sees_the_offices_and_rdco_with_their_members` |
+| c | `frontend/src/features/records/paper-view/RouteDialog.test.tsx::chooses nothing for the Adviser: no path, no office, and nothing to send` |
+| c | `frontend/src/features/records/paper-view/RouteDialog.test.tsx::sends to the offices the Adviser ticks, never to RDCO with them` |
+| c | `frontend/src/features/records/paper-view/RouteDialog.test.tsx::sends straight to RDCO's pool, and suggests no office` |
 
-#### 3.77 Case 77: STD-3.2-05 RDCO decides while work is open
+### FR-3.2 RDCO Reviews Last and Decides
+
+#### 3.77 Case 77: STD-3.2-01 RDCO routes to offices in parallel
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | API | ST | 3 | Automated | L-01 | **Pass** |
+| FR-3.2 | API | DT, ST | 3 | Automated | L-01 | **Pass** |
 
 **3.77.1 Purpose**
 
-RDCO may decide at any time. A Decision closes what is open and leaves finished work as it was.
+At its turn, RDCO may still request several offices in one act, and an office may request another.
 
 **3.77.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Publish over RDCO's own open revision request. |
-| b | Publish while IERC reviews, a document request is open and a second RDCO member holds a Seat. |
-| c | Publish with ITSO cleared and IERC pending. |
+| a | As RDCO, route to ITSO and IERC a Thesis the Adviser sent straight to RDCO. |
+| b | As a seated ITSO reviewer, request KTTO. |
 
 **3.77.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | 200, and the request is withdrawn by the Decision. | Pass |
-| b | IERC's assignment and Seat, the request, and the second RDCO Seat are withdrawn, each naming the Decision. RDCO's own assignment is complete. | Pass |
-| c | ITSO is still cleared and IERC's clearance is what it was. | Pass |
+| a | RDCO, ITSO and IERC are active, each office in its Pool with a pending clearance. The history reads submitter to Adviser, Adviser to RDCO, RDCO to ITSO and IERC. Both offices and the owner are notified. | Pass |
+| b | RDCO, ITSO and KTTO are active: ITSO keeps its own turn. One routing event comes from ITSO. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -3261,33 +3333,32 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/reviews/test_decisions.py::RevisionOpenTests::test_rdco_can_decide_over_its_own_open_revision_request` |
-| b | `backend/apps/reviews/test_decisions.py::OpenWorkClosesTests::test_every_other_assignment_seat_and_request_is_withdrawn` |
-| c | `backend/apps/reviews/test_decisions.py::OpenWorkClosesTests::test_a_withdrawn_round_leaves_the_clearance_as_it_was` |
+| a | `backend/apps/reviews/test_routing.py::AcceptAndRouteTests::test_the_adviser_sends_to_rdco_which_requests_two_offices` |
+| b | `backend/apps/reviews/test_routing.py::OnwardRoutingTests::test_an_itso_seat_holder_routes_to_ktto_and_keeps_its_own_turn` |
 
-#### 3.78 Case 78: STD-3.2-06 Embargo and stale page at the Decision
+#### 3.78 Case 78: STD-3.2-02 Routing refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | API | CC, DT | 3 | Automated | L-01 | **Pass** |
+| FR-3.2 | API | DT, ST | 3 | Automated | L-01 | **Pass** |
 
 **3.78.1 Purpose**
 
-A Decision is refused on an embargoed paper and from a page that is out of date.
+Only the routes in SRS v3's graph exist.
 
 **3.78.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Publish a paper under an undated embargo, then one dated 1 January 2099. |
-| b | Open the Decision dialog; have a colleague route to IERC; publish from the first dialog. |
+| a | As the Adviser, send to ITSO and RDCO together, then to the Adviser, the retired intake and a nonsense value; as ITSO, route to ITSO. |
+| b | As ITSO, request KTTO twice, then KTTO with a named officer. |
 
 **3.78.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | 400 saying "Under embargo. Release" and "Under embargo until 01 Jan 2099. Release". Both stay in review. | Pass |
-| b | 409 saying the record changed, listing IERC among what would now close, with a new token. Nothing is decided. | Pass |
+| a | 400 every time. | Pass |
+| b | The second answers 400. The third answers 200. KTTO has one assignment, and the named officer holds a nominated Seat. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -3297,32 +3368,34 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/reviews/test_decisions.py::EmbargoAtDecisionTests::test_publishing_an_embargoed_paper_is_refused_and_says_why` |
-| b | `backend/apps/reviews/test_decisions.py::StaleTests::test_a_record_that_moved_is_a_409_describing_what_it_would_now_close` |
+| a | `backend/apps/reviews/test_routing.py::RefusalTests::test_targets_outside_the_graph_are_refused` |
+| b | `backend/apps/reviews/test_routing.py::OnwardRoutingTests::test_routing_to_an_office_that_holds_it_opens_no_second_assignment` |
 
-#### 3.79 Case 79: STD-3.2-07 Route, clear and decide (end-to-end journey)
+#### 3.79 Case 79: STD-3.2-03 RDCO's outcomes
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | Journey | ST | 3 | Automated | L-07 | **Pass** |
+| FR-3.2 | API | ST | 2 | Automated | L-01 | **Pass** |
 
 **3.79.1 Purpose**
 
-The whole route runs on a production-settings stack. This journey drives the API; it opens no page.
+RDCO publishes or keeps a paper unlisted.
 
 **3.79.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | The Adviser sends; RDCO claims and routes to ITSO, IERC (naming an officer) and KTTO; the offices clear; RDCO releases the embargo and publishes. |
+| a | As RDCO, publish a Thesis the Adviser sent. |
+| b | As RDCO, keep it unlisted. |
 
 **3.79.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The send opens RDCO's Pool and no office. Routing makes the three offices active and leaves RDCO active. IERC finishing notifies RDCO and opens nothing. After the Decision, an unrelated reader can open the paper. | Pass |
+| a | `published`, with RDCO's review and comment stored and RDCO's assignment closed by that review. | Pass |
+| b | `completed`, shown as Unlisted. Out of Discover, unreadable to a reader and to Ask IRIS. Open to the owner, the Adviser, ITSO and RDCO. | Pass |
 
-Pass when the output is exactly as expected; otherwise Fail.
+Pass when every row is exactly as expected; otherwise Fail.
 
 **3.79.4 Test Procedure**
 
@@ -3330,88 +3403,279 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `e2e/specs/01-thesis-project.spec.ts::the Adviser sends to RDCO, and RDCO routes to three offices in parallel pools` |
-| a | `e2e/specs/01-thesis-project.spec.ts::IERC clears, RDCO still holds the record, and RDCO decides` |
+| a | `backend/apps/reviews/test_decisions.py::OnlyRdcoPublishesTests::test_rdco_publishes_once_the_adviser_sends_it` |
+| b | `backend/apps/reviews/test_decisions.py::RdcoOutcomeTests::test_keep_unlisted_is_out_of_discover_but_its_participants_open_it` |
 
-#### 3.80 Case 80: STD-3.2-08 RDCO routes with a reason (manual)
+#### 3.80 Case 80: STD-3.2-04 Who may not decide
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.2 | API | AM | 2 | Automated | L-01 | **Pass** |
 
 **3.80.1 Purpose**
 
-A person routes to several offices on screen.
+Everyone but a seated RDCO member is refused a Decision.
 
 **3.80.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | As RDCO, request two offices with a reason. |
+| a | Publish as a seated ITSO reviewer. |
+| b | Reject as the Adviser after the record went to RDCO. |
+| c | Publish as RDCO while the record is still the Adviser's. |
 
 **3.80.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The dialog refuses without a reason. Afterwards both offices show on the Review tab, unclaimed, with the reason in the history. | Pass |
+| a | 403. | Pass |
+| b | 403 naming RDCO, still in review. | Pass |
+| c | 403, still in review. | Pass |
 
-Pass when the output is exactly as expected; otherwise Fail.
+Pass when every row is exactly as expected; otherwise Fail.
 
 **3.80.4 Test Procedure**
 
-1. Sign in as RDCO and open a record the Adviser sent; claim it and start the review.
-2. Open Request review, choose ITSO and IERC, and try to send with no reason.
-3. Give a reason and send.
-4. Read the Review tab's parties and history.
+Common procedure, with:
 
-#### 3.81 Case 81: STD-3.2-09 RDCO decides while an office is still reviewing (manual)
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_decisions.py::RefusalTests::test_offices_are_refused` |
+| b | `backend/apps/reviews/test_decisions.py::AfterRoutingTests::test_once_sent_to_rdco_the_adviser_may_not_reject` |
+| c | `backend/apps/tests/test_authorization_matrix.py::OwnershipMatrixTests::test_rdco_decides_only_where_it_holds_a_seat` |
+
+#### 3.81 Case 81: STD-3.2-11 RDCO decides only once every office has cleared
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.2 | API | DT, ST | 3 | Automated | L-01 | **Pass** |
 
 **3.81.1 Purpose**
 
-A person sees, at the moment of deciding, which offices the Decision cuts off.
+RDCO reviews last: while an office is still reviewing, unclaimed, asking for changes or not cleared, every RDCO Decision is refused with the reason in words, and Readiness shows that office as a blocker (ADR-078 §3, IR-1413).
 
 **3.81.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | As RDCO, decide while ITSO is still reviewing. |
+| a | As RDCO, route to ITSO and IERC; with ITSO cleared and IERC reviewing, publish; then with IERC cleared, publish. |
+| b | As RDCO, decide while IERC has asked the owner for a revision. |
+| c | As RDCO, decide while ITSO reviews and IERC's Pool is unclaimed, and read Readiness. |
+| d | Across nine review states, compare what Readiness says with whether the Decision is accepted. |
 
 **3.81.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Publish is refused while the paper is embargoed. Once released, the dialog names ITSO as still reviewing, as a warning, and publishing succeeds. ITSO's review shows as withdrawn. | Pass |
+| a | While IERC reviews: the detail's blocked reason and the 400 both say "IERC is still reviewing it". Once IERC clears: 200, and ITSO's clearance is still cleared. | Pass |
+| b | Readiness is blocked and the reject is refused; IERC's request stays open. | Pass |
+| c | ITSO's reviewing card and IERC's unclaimed card are blockers, the headline is "You can't decide yet.", and neither says a Decision would close it. | Pass |
+| d | A Decision is accepted exactly when Readiness was ready, and every refusal matches a blocker Readiness already showed. | Pass |
 
-Pass when the output is exactly as expected; otherwise Fail.
+Pass when every row is exactly as expected; otherwise Fail.
 
 **3.81.4 Test Procedure**
 
-1. As RDCO, with ITSO still reviewing, open Finish review and try to publish.
-2. Release the embargo, confirming the warning.
-3. Open Finish review again, read what it says will close, and publish.
-4. As ITSO, look for the record in My Reviews.
+Common procedure, with:
 
-#### 3.82 Case 82: STD-3.2-10 RDCO's one Finish review
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_rdco_executive.py::ExecutiveReviewTests::test_rdco_decides_only_once_every_office_it_asked_has_cleared` |
+| a | `backend/apps/reviews/test_decisions.py::OpenWorkClosesTests::test_an_office_still_reviewing_refuses_the_decision_and_keeps_its_round` |
+| b | `backend/apps/reviews/test_rdco_executive.py::ExecutiveReviewTests::test_rdco_waits_for_an_office_whose_revision_request_is_open` |
+| c | `backend/apps/reviews/test_readiness.py::PartiesReviewingAndUnclaimedPoolsTests::test_rdco_sees_itso_reviewing_and_ierc_unclaimed_as_blockers` |
+| c | `backend/apps/reviews/test_readiness.py::PartiesReviewingAndUnclaimedPoolsTests::test_rdco_is_not_told_a_decision_closes_an_office` |
+| d | `backend/apps/reviews/test_readiness.py::ReadinessExplainsEveryRefusalTests::test_a_refused_decision_is_always_explained_by_a_blocker_already_shown` |
+
+#### 3.82 Case 82: STD-3.2-12 RDCO's turn opens by itself, and a Decision closes RDCO's own work
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | Component | ST | 3 | Automated | L-02 | **Pass** |
+| FR-3.2 | API | ST | 3 | Automated | L-01 | **Pass** |
 
 **3.82.1 Purpose**
 
-RDCO, like every reviewer, decides from one Finish review, and an embargo that holds publishing is named under it (IR-1340).
+Once every office the Adviser chose has cleared, IRIS opens RDCO's turn in its Pool; when RDCO already holds the paper nothing new opens; and a Decision closes only RDCO's own open work (ADR-078 §2–§3).
 
 **3.82.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Open RDCO's review footer on a paper in review; then on an embargoed paper, as an RDCO member the server lets release it and as one it does not. |
+| a | The Adviser sends to ITSO and IERC; ITSO clears; then IERC clears. |
+| b | RDCO already holds the paper and asked ITSO; ITSO clears. |
+| c | RDCO publishes while a second RDCO member holds an unfinished Seat and RDCO has asked the owner for a document. |
 
 **3.82.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | After ITSO alone, only IERC is active and RDCO has no assignment. After IERC, only RDCO is active, its routing event reads "Every office it was sent to has cleared it.", and its claim leads to "Every office has cleared it. Ready for RDCO's Decision." with nothing blocked. | Pass |
+| b | RDCO keeps its one assignment, no routing event is added, and RDCO is told ITSO finished. | Pass |
+| c | RDCO's assignment completes; the colleague's Seat and the document request are withdrawn, each naming the Decision; the owner and the colleague are told. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.82.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_rdco_executive.py::ExecutiveReviewTests::test_rdco_opens_by_itself_once_every_office_has_cleared` |
+| a | `backend/apps/reviews/test_readiness.py::ReadinessTests::test_rdco_is_told_every_office_has_cleared` |
+| b | `backend/apps/reviews/test_rdco_executive.py::ExecutiveReviewTests::test_office_completion_does_not_open_or_recreate_rdco` |
+| c | `backend/apps/reviews/test_decisions.py::OpenWorkClosesTests::test_every_other_assignment_seat_and_request_is_withdrawn` |
+| c | `backend/apps/reviews/test_decisions.py::OpenWorkClosesTests::test_the_owners_and_the_reviewers_cut_off_are_told` |
+
+#### 3.83 Case 83: STD-3.2-06 Embargo and stale page at the Decision
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.2 | API | CC, DT | 3 | Automated | L-01 | **Pass** |
+
+**3.83.1 Purpose**
+
+A Decision is refused on an embargoed paper and from a page that is out of date.
+
+**3.83.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Publish a paper under an undated embargo, then one dated 1 January 2099. |
+| b | Open the Decision dialog; have an RDCO colleague join the review and ask the owner for a document; publish from the first dialog. |
+
+**3.83.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | 400 saying "Under embargo. Release" and "Under embargo until 01 Jan 2099. Release". Both stay in review. | Pass |
+| b | 409 saying the record changed, listing the document request among what would now close, with a new token. Nothing is decided. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.83.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_decisions.py::EmbargoAtDecisionTests::test_publishing_an_embargoed_paper_is_refused_and_says_why` |
+| b | `backend/apps/reviews/test_decisions.py::StaleTests::test_a_record_that_moved_is_a_409_describing_what_it_would_now_close` |
+
+#### 3.84 Case 84: STD-3.2-07 Send to the offices, clear, and RDCO decides (end-to-end journey)
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.2 | Journey | ST | 3 | Automated | L-07 | **Pass** |
+
+**3.84.1 Purpose**
+
+The whole route runs on a production-settings stack. This journey drives the API; it opens no page.
+
+**3.84.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | The Adviser sends to ITSO, IERC (naming an officer) and KTTO; the offices clear (the round in which IERC asks for a revision is STD-3.4-17); RDCO claims its turn, releases the embargo and publishes. |
+
+**3.84.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | The send makes the three offices active and gives RDCO no turn. The last clearance notifies RDCO and opens RDCO's turn in its Pool. After the Decision, an unrelated reader can open the paper. | Pass |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.84.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `e2e/specs/01-thesis-project.spec.ts::the Adviser sends to three offices in parallel pools, and RDCO waits` |
+| a | `e2e/specs/01-thesis-project.spec.ts::IERC clears, RDCO's turn opens by itself, and RDCO decides` |
+
+#### 3.85 Case 85: STD-3.2-08 RDCO routes with a reason (manual)
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.2 | Manual | EX | 3 | Manual | — | **Not executed** |
+
+**3.85.1 Purpose**
+
+A person routes to several offices on screen.
+
+**3.85.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | As RDCO, request two offices with a reason. |
+
+**3.85.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | The dialog refuses without a reason. Afterwards both offices show on the Review tab, unclaimed, with the reason in the history, and RDCO's Finish review says it cannot decide until they clear. | Not executed |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.85.4 Test Procedure**
+
+1. Sign in as RDCO and open a record the Adviser sent straight to RDCO; claim it and start the review.
+2. Open Request review, choose ITSO and IERC, and try to send with no reason.
+3. Give a reason and send.
+4. Read the Review tab's parties and history, and open Finish review.
+
+#### 3.86 Case 86: STD-3.2-13 RDCO waits for the offices, then decides (manual)
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.2 | Manual | EX | 3 | Manual | — | **Not executed** |
+
+**3.86.1 Purpose**
+
+A person sees RDCO's turn open by itself once the offices clear, and the Decision held until then (ADR-078 §2–§3).
+
+**3.86.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | With a Thesis the Adviser sent to ITSO and IERC, have ITSO clear; then IERC clear; then decide as RDCO. |
+
+**3.86.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | After ITSO clears, RDCO's My Reviews does not list it. After IERC clears, it is in RDCO's Pool. Once claimed, Readiness says every office has cleared, publishing is refused while the paper is embargoed, and succeeds once the embargo is released. | Not executed |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.86.4 Test Procedure**
+
+1. As the Adviser, send a submitted Thesis to ITSO and IERC (STD-3.1-05).
+2. As ITSO, claim it, start the review and Finish review with Clear for ITSO.
+3. As RDCO, look for it in My Reviews.
+4. As IERC, claim it, start the review and Finish review with Clear for IERC.
+5. As RDCO, claim it from the Pool, start the review, read Readiness, and try to publish.
+6. Release the embargo, confirming the warning, and publish.
+
+#### 3.87 Case 87: STD-3.2-10 RDCO's one Finish review
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.2 | Component | ST | 3 | Automated | L-02 | **Pass** |
+
+**3.87.1 Purpose**
+
+RDCO, like every reviewer, decides from one Finish review, and an embargo that holds publishing is named under it (IR-1340).
+
+**3.87.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Open RDCO's review footer on a paper in review; then on an embargoed paper, as an RDCO member the server lets release it and as one it does not. |
+
+**3.87.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3419,7 +3683,7 @@ RDCO, like every reviewer, decides from one Finish review, and an embargo that h
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.82.4 Test Procedure**
+**3.87.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3431,17 +3695,17 @@ Common procedure, with:
 
 ### FR-3.3 Parallel Office Clearance
 
-#### 3.83 Case 83: STD-3.3-01 Claim, assign and reassign
+#### 3.88 Case 88: STD-3.3-01 Claim, assign and reassign
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.3 | API | AM, ST | 3 | Automated | L-01 | **Pass** |
 
-**3.83.1 Purpose**
+**3.88.1 Purpose**
 
 An office's work is claimed by a member, or assigned and moved by its coordinator.
 
-**3.83.2 Inputs**
+**3.88.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -3449,7 +3713,7 @@ An office's work is claimed by a member, or assigned and moved by its coordinato
 | b | As ITSO's coordinator, assign an ITSO member. |
 | c | As ITSO's coordinator, reassign a Seat with no reason, a blank one, and a real one. |
 
-**3.83.3 Expected Outputs & Pass/Fail Criteria**
+**3.88.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3459,7 +3723,7 @@ An office's work is claimed by a member, or assigned and moved by its coordinato
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.83.4 Test Procedure**
+**3.88.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3470,17 +3734,17 @@ Common procedure, with:
 | c | `backend/apps/reviews/test_seats.py::CoordinatorTests::test_a_coordinator_reassigns_a_seat` |
 | c | `backend/apps/reviews/test_seats.py::CoordinatorTests::test_a_reassignment_needs_a_reason` |
 
-#### 3.84 Case 84: STD-3.3-02 Pool and Seat refusals
+#### 3.89 Case 89: STD-3.3-02 Pool and Seat refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.3 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.84.1 Purpose**
+**3.89.1 Purpose**
 
 A Pool and its Seats are closed to anyone outside the office, and to owners.
 
-**3.84.2 Inputs**
+**3.89.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -3489,7 +3753,7 @@ A Pool and its Seats are closed to anyone outside the office, and to owners.
 | c | Assign as an ITSO member who is not a coordinator. |
 | d | As a seated ITSO reviewer, add an IERC member as a colleague. |
 
-**3.84.3 Expected Outputs & Pass/Fail Criteria**
+**3.89.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3500,7 +3764,7 @@ A Pool and its Seats are closed to anyone outside the office, and to owners.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.84.4 Test Procedure**
+**3.89.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3511,26 +3775,26 @@ Common procedure, with:
 | c | `backend/apps/reviews/test_seats.py::CoordinatorTests::test_a_non_coordinator_cannot_assign` |
 | d | `backend/apps/reviews/test_seats.py::AddReviewerTests::test_adding_a_reviewer_from_another_office_is_refused` |
 
-#### 3.85 Case 85: STD-3.3-03 Clear and record a finding
+#### 3.90 Case 90: STD-3.3-03 Clear, and findings already recorded
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.3 | API | DT, ST | 4 | Automated | L-01 | **Pass** |
 
-**3.85.1 Purpose**
+**3.90.1 Purpose**
 
-Each office's outcome is recorded on its own clearance, when all its reviewers are done.
+Each office's outcome is recorded on its own clearance, when all its reviewers are done. A finding recorded before ADR-078 §6 still reads as not cleared.
 
-**3.85.2 Inputs**
+**3.90.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As the only ITSO reviewer, clear with a comment. |
 | b | With two IERC reviewers, clear as one, then the other. |
-| c | One IERC reviewer records a finding and the other clears. |
+| c | One IERC reviewer's finding from before ADR-078 §6 stands, and the other reviewer clears. |
 | d | ITSO clears then IERC, and in the other order. |
 
-**3.85.3 Expected Outputs & Pass/Fail Criteria**
+**3.90.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3541,7 +3805,7 @@ Each office's outcome is recorded on its own clearance, when all its reviewers a
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.85.4 Test Procedure**
+**3.90.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3552,61 +3816,62 @@ Common procedure, with:
 | c | `backend/apps/reviews/test_office_review.py::FindingTests::test_one_finding_makes_the_office_not_cleared` |
 | d | `backend/apps/reviews/test_office_review.py::OfficeCompletionNotifiesRdcoTests::test_offices_complete_independently_in_either_order` |
 
-#### 3.86 Case 86: STD-3.3-04 Office refusals
+#### 3.91 Case 91: STD-3.3-04 Office refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.3 | API | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.86.1 Purpose**
+**3.91.1 Purpose**
 
 An office cannot act beyond its own clearance.
 
-**3.86.2 Inputs**
+**3.91.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Record a finding with no comment, then a blank one. |
+| a | As a seated office reviewer, record a finding with no comment and with one, through the office act and through Finish review. |
 | b | Send rejected, published, approved, declined, an empty value, nothing and a list as an office's outcome. |
 | c | Clear for ITSO as an IERC member, the owner and RDCO. |
 
-**3.86.3 Expected Outputs & Pass/Fail Criteria**
+**3.91.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | 400 twice. The Seat is still in review and no review is written. | Pass |
+| a | 400 each time, saying "request changes". The Seat is still in review, the office still active, and no review is written. | Pass |
 | b | 400 each time, nothing written, still in review. | Pass |
 | c | Refused, and ITSO is still active. ITSO's own reviewer is not refused. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.86.4 Test Procedure**
+**3.91.4 Test Procedure**
 
 Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/reviews/test_office_review.py::FindingTests::test_a_finding_requires_a_comment` |
+| a | `backend/apps/reviews/test_office_review.py::FindingTests::test_a_finding_is_refused_and_nothing_is_written` |
+| a | `backend/apps/reviews/test_rdco_executive.py::ExecutiveReviewTests::test_an_office_cannot_record_a_finding` |
 | b | `backend/apps/reviews/test_office_review.py::NoRejectTests::test_an_office_cannot_reject_or_publish` |
 | c | `backend/apps/tests/test_authorization_matrix.py::OwnershipMatrixTests::test_an_office_cannot_record_another_offices_clearance` |
 
-#### 3.87 Case 87: STD-3.3-05 Routing keeps a cleared clearance
+#### 3.92 Case 92: STD-3.3-05 Routing keeps a cleared clearance
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.3 | API | ST | 4 | Automated | L-01 | **Pass** |
 
-**3.87.1 Purpose**
+**3.92.1 Purpose**
 
 Requesting an office again does not undo what it decided.
 
-**3.87.2 Inputs**
+**3.92.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As ITSO, request IERC, which has already cleared. |
 
-**3.87.3 Expected Outputs & Pass/Fail Criteria**
+**3.92.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3614,7 +3879,7 @@ Requesting an office again does not undo what it decided.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.87.4 Test Procedure**
+**3.92.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3622,23 +3887,23 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/reviews/test_routing.py::OnwardRoutingTests::test_routing_to_an_office_that_already_cleared_keeps_its_clearance` |
 
-#### 3.88 Case 88: STD-3.3-06 Simultaneous claims (end-to-end journey)
+#### 3.93 Case 93: STD-3.3-06 Simultaneous claims (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.3 | Journey | CC | 5 | Automated | L-07 | **Pass** |
 
-**3.88.1 Purpose**
+**3.93.1 Purpose**
 
 A race for one Pool cannot give a reviewer two Seats. This journey drives the API; it opens no page.
 
-**3.88.2 Inputs**
+**3.93.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Send four claims of one Pool at once, two from each of two ITSO members. |
 
-**3.88.3 Expected Outputs & Pass/Fail Criteria**
+**3.93.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3646,7 +3911,7 @@ A race for one Pool cannot give a reviewer two Seats. This journey drives the AP
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.88.4 Test Procedure**
+**3.93.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3654,54 +3919,56 @@ Common procedure, with:
 | :---: | --- |
 | a | `e2e/specs/06-integrity.spec.ts::simultaneous claims of one pool make one Seat per reviewer` |
 
-#### 3.89 Case 89: STD-3.3-07 Claim, assign and record a finding (manual)
+#### 3.94 Case 94: STD-3.3-07 Claim, assign, and clear or request changes (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.3 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.3 | Manual | EX | 3 | Manual | — | **Not executed** |
 
-**3.89.1 Purpose**
+**3.94.1 Purpose**
 
-A person claims, assigns, and records a finding on screen.
+A person claims, assigns, clears and requests changes on screen, and finds no way to record a finding (ADR-078 §6).
 
-**3.89.2 Inputs**
+**3.94.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | As an ITSO member claim one record; as KTTO's coordinator assign another; as IERC record a finding. |
+| a | As an ITSO member claim one record; as KTTO's coordinator assign another; as IERC request changes, then clear the next version. |
 
-**3.89.3 Expected Outputs & Pass/Fail Criteria**
+**3.94.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The claim moves the record to In review. The assignment shows in the member's My Reviews. A finding is refused without a comment, and then shows as Not cleared on the Review tab. | Pass |
+| a | The claim moves the record to In review. The assignment shows in the member's My Reviews. Finish review offers Comment only, Clear for the office and Request changes, and no finding. Request changes is refused without a summary; afterwards IERC still holds the record and offers Withdraw revision request. Once the owner sends a new version, IERC's Clear for IERC shows as Cleared on the Review tab. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.89.4 Test Procedure**
+**3.94.4 Test Procedure**
 
 1. As an ITSO member, claim a record in My Reviews and start the review.
 2. As KTTO's coordinator, assign a KTTO member to another.
-3. As an IERC reviewer, Finish review with a finding: first with no comment, then with one.
-4. Read the three offices on the Review tab.
+3. As an IERC reviewer, open Finish review and read its choices; choose Request changes, first with no summary, then with one.
+4. As the owner, submit a new version (STD-3.4-19).
+5. As the IERC reviewer, Finish review with Clear for IERC.
+6. Read the three offices on the Review tab.
 
-#### 3.90 Case 90: STD-3.3-08 Add a colleague, under the viewer's own office
+#### 3.95 Case 95: STD-3.3-08 Add a colleague, under the viewer's own office
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.3 | Component | AM | 2 | Automated | L-02 | **Pass** |
 
-**3.90.1 Purpose**
+**3.95.1 Purpose**
 
 A reviewer adds a colleague from a link under their own office, not from a menu (IR-1340).
 
-**3.90.2 Inputs**
+**3.95.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Open the footer as an office reviewer; open Details, Reviewers, with and without the right to add a reviewer. |
 
-**3.90.3 Expected Outputs & Pass/Fail Criteria**
+**3.95.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3709,7 +3976,7 @@ A reviewer adds a colleague from a link under their own office, not from a menu 
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.90.4 Test Procedure**
+**3.95.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3717,6 +3984,46 @@ Common procedure, with:
 | :---: | --- |
 | a | `frontend/src/features/records/paper-view/ReviewFooterActions.test.tsx::gives an office reviewer one Finish review, and no colleague in a menu` |
 | a | `frontend/src/features/records/paper-view/PaperViewPage.test.tsx::offers no Request review without targets, and Add a colleague only with add_reviewer, under the viewer's office (IR-685, IR-1340)` |
+
+#### 3.96 Case 96: STD-3.3-09 An office clears or asks for changes, and keeps the paper until it clears
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.3 | API, Component | DT, ST | 3 | Automated | L-01, L-02 | **Pass** |
+
+**3.96.1 Purpose**
+
+An office finishes only by clearing; asking for changes keeps its review open, and Finish review offers no finding (ADR-078 §6, IR-1413).
+
+**3.96.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | With ITSO and IERC sent the paper, IERC clears; ITSO requests changes; the owner sends a new version; ITSO clears. |
+| b | While IERC's request is open, clear as each of its two reviewers; clear as ITSO and KTTO. |
+| c | Open an office reviewer's Finish review. |
+
+**3.96.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | After the request ITSO still holds the paper and may withdraw the request, the owner is told, and RDCO has no turn. The new version reopens only ITSO; IERC's clearance is kept. When ITSO clears, RDCO's turn opens. | Pass |
+| b | Both IERC reviewers are refused with "IERC has asked the author for a revision"; ITSO and KTTO clear. | Pass |
+| c | Comment only, Clear for the office and Request changes, in that order, and no Record a finding. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.96.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_rdco_executive.py::ExecutiveReviewTests::test_an_office_asking_for_changes_keeps_the_paper_and_alone_reviews_again` |
+| b | `backend/apps/reviews/test_revisions.py::BlockedWhileOpenTests::test_the_asking_office_may_not_clear` |
+| b | `backend/apps/reviews/test_revisions.py::BlockedWhileOpenTests::test_another_office_may_still_clear` |
+| c | `frontend/src/features/records/paper-view/threads/threadModel.test.ts::offers Comment only, then exactly the verdicts the capabilities grant` |
+| c | `frontend/src/features/records/paper-view/threads/FinishReviewDialog.test.tsx::offers only the granted verdicts, and says why a held one is unavailable` |
 
 ### FR-3.4 Clearance-Aware Resubmission
 
@@ -3736,17 +4043,17 @@ Table 8: Who asked, and what one new Version resets
 ![Figure 4](diagrams/srs-sdd-v3/png/V-04-clearance-aware-resubmission.png)
 *Figure 4: Clearance-aware resubmission, as tested (SDD v3's figure V-4, drawn at the pin)*
 
-#### 3.91 Case 91: STD-3.4-01 One office asks
+#### 3.97 Case 97: STD-3.4-01 One office asks
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.4 | API | EP, ST | 3 | Automated | L-01 | **Pass** |
 
-**3.91.1 Purpose**
+**3.97.1 Purpose**
 
 The thesis contribution, in its simplest form: one office asks for changes, and only that office's clearance resets. ITSO has cleared and IERC has an open request.
 
-**3.91.2 Inputs**
+**3.97.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -3755,7 +4062,7 @@ The thesis contribution, in its simplest form: one office asks for changes, and 
 | c | Read the assignments after that Version. |
 | d | Read the notifications sent by that Version. |
 
-**3.91.3 Expected Outputs & Pass/Fail Criteria**
+**3.97.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3766,7 +4073,7 @@ The thesis contribution, in its simplest form: one office asks for changes, and 
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.91.4 Test Procedure**
+**3.97.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3777,23 +4084,23 @@ Common procedure, with:
 | c | `backend/apps/reviews/test_new_version.py::ClearanceAwareReopensNobodyElseTests::test_the_office_that_cleared_keeps_its_completed_review` |
 | d | `backend/apps/reviews/test_new_version.py::MetadataOnlyVersionTests::test_ierc_s_reviewers_are_told_and_itso_s_are_not` |
 
-#### 3.92 Case 92: STD-3.4-02 Two offices ask
+#### 3.98 Case 98: STD-3.4-02 Two offices ask
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.4 | API | DT | 3 | Automated | L-01 | **Pass** |
 
-**3.92.1 Purpose**
+**3.98.1 Purpose**
 
 Several offices may ask, and one Version answers them all. ITSO has cleared; IERC and KTTO both ask.
 
-**3.92.2 Inputs**
+**3.98.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As the owner, submit one new Version. |
 
-**3.92.3 Expected Outputs & Pass/Fail Criteria**
+**3.98.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3801,7 +4108,7 @@ Several offices may ask, and one Version answers them all. ITSO has cleared; IER
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.92.4 Test Procedure**
+**3.98.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3809,24 +4116,24 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/reviews/test_new_version.py::TwoRequestsTests::test_one_version_resets_exactly_the_two_parties_that_asked` |
 
-#### 3.93 Case 93: STD-3.4-03 RDCO or the Adviser asks
+#### 3.99 Case 99: STD-3.4-03 RDCO or the Adviser asks
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.4 | API | DT | 3 | Automated | L-01 | **Pass** |
 
-**3.93.1 Purpose**
+**3.99.1 Purpose**
 
 When RDCO or the Adviser asks, no office loses its clearance.
 
-**3.93.2 Inputs**
+**3.99.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | ITSO has cleared and RDCO asks. Submit a new Version. |
 | b | The Adviser of a Proposal asks. Submit a new Version. |
 
-**3.93.3 Expected Outputs & Pass/Fail Criteria**
+**3.99.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3835,7 +4142,7 @@ When RDCO or the Adviser asks, no office loses its clearance.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.93.4 Test Procedure**
+**3.99.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3844,23 +4151,23 @@ Common procedure, with:
 | a | `backend/apps/reviews/test_new_version.py::RdcoOrAdviserRevisionTests::test_if_rdco_asked_only_rdco_re_reviews` |
 | b | `backend/apps/reviews/test_new_version.py::RdcoOrAdviserRevisionTests::test_if_the_adviser_asked_only_the_adviser_re_reviews` |
 
-#### 3.94 Case 94: STD-3.4-04 A finished Seat of the asking office
+#### 3.100 Case 100: STD-3.4-04 A finished Seat of the asking office
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.4 | API | ST | 3 | Automated | L-01 | **Pass** |
 
-**3.94.1 Purpose**
+**3.100.1 Purpose**
 
 An asking office reviews the new Version whole, including a colleague who had finished.
 
-**3.94.2 Inputs**
+**3.100.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | One IERC reviewer has cleared and another asks. Submit a new Version. |
 
-**3.94.3 Expected Outputs & Pass/Fail Criteria**
+**3.100.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -3868,7 +4175,7 @@ An asking office reviews the new Version whole, including a colleague who had fi
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.94.4 Test Procedure**
+**3.100.4 Test Procedure**
 
 Common procedure, with:
 
@@ -3876,223 +4183,7 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/reviews/test_new_version.py::TwoRequestsTests::test_a_requesting_office_s_finished_seat_returns_to_review` |
 
-#### 3.95 Case 95: STD-3.4-05 What other offices may do meanwhile
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | API | DT | 3 | Automated | L-01 | **Pass** |
-
-**3.95.1 Purpose**
-
-While one office waits for a revision, the others may finish and the asking office may not.
-
-**3.95.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | With IERC's request open, ITSO clears and KTTO records a finding. |
-| b | With IERC's request open, clear and record a finding as each of two IERC reviewers. |
-
-**3.95.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | ITSO is cleared and KTTO is not cleared. RDCO still holds the record. | Pass |
-| b | 400 all four times, saying IERC has asked for a revision. Nothing but the request's own review is written. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.95.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_revisions.py::BlockedWhileOpenTests::test_another_office_may_still_clear_and_record_findings` |
-| b | `backend/apps/reviews/test_revisions.py::BlockedWhileOpenTests::test_the_asking_office_may_neither_clear_nor_record_a_finding` |
-
-#### 3.96 Case 96: STD-3.4-06 What counts as a change
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | API | BVA, EP | 3 | Automated | L-01 | **Pass** |
-
-**3.96.1 Purpose**
-
-A Version must answer the request with a real change made after it.
-
-**3.96.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Answer by uploading a document. |
-| b | Submit with nothing changed. |
-| c | Edit the title while the record is a draft, submit it, have IERC ask, then submit a new Version. |
-
-**3.96.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | Only the asking office resets. The others are cleared and marked preserved. | Pass |
-| b | 400 with a reason. The record still awaits resubmission and every clearance is as it was. | Pass |
-| c | Refused as unchanged: an edit made before the request does not answer it. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.96.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_resubmission_regression.py::ResubmissionRegressionTests::test_resubmission_after_an_upload_resets_only_the_requesting_office` |
-| b | `backend/apps/reviews/test_resubmission_regression.py::ResubmissionRegressionTests::test_resubmission_with_no_revision_is_refused_and_still_awaits_resubmission` |
-| c | `backend/apps/reviews/test_new_version.py::NothingChangedTests::test_an_edit_made_before_the_request_does_not_answer_it` |
-
-#### 3.97 Case 97: STD-3.4-07 Must fix threads and the new Version
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | API | DT | 3 | Automated | L-01 | **Pass** |
-
-**3.97.1 Purpose**
-
-A Must fix from an asking party must be answered, by either answer. Another party's does not hold the Version.
-
-**3.97.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | ITSO asks with a Must fix thread. Edit, submit, answer the thread, submit again. |
-| b | ITSO has an open Must fix, but IERC is the one asking. Edit and submit. |
-| c | Answer ITSO's Must fix as Declined, with a reason. |
-
-**3.97.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | The first answers 400 naming one thread from ITSO. After the answer the Version is submitted, and the thread is still open: only the reviewer resolves it. | Pass |
-| b | The Version is submitted. | Pass |
-| c | The Version is submitted. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.97.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_review_threads.py::WhatMustFixBlocksTests::test_the_owner_s_next_version_waits_for_an_answer_to_each_must_fix` |
-| b | `backend/apps/reviews/test_review_threads.py::WhatMustFixBlocksTests::test_only_a_requesting_party_s_must_fix_holds_the_version` |
-| c | `backend/apps/reviews/test_review_threads.py::WhatMustFixBlocksTests::test_a_declined_answer_also_lets_the_version_through` |
-
-#### 3.98 Case 98: STD-3.4-08 Held uploads and the response letter
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | API | ST | 3 | Automated | L-01 | **Pass** |
-
-**3.98.1 Purpose**
-
-Held files travel with the Version, and the owner's answers are frozen beside it.
-
-**3.98.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | With a revision open, upload a file, send it alone, then submit the new Version. |
-| b | Answer a thread, submit the Version, then change the answer. |
-
-**3.98.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | Sending alone answers 409. Submitting sends the file, and the Version names it. | Pass |
-| b | Version 2's response letter keeps the first answer. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.98.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/documents/tests/test_held_uploads.py::SubmitAddedDocumentsTests::test_an_open_revision_sends_with_the_new_version_instead` |
-| b | `backend/apps/reviews/test_response_letter.py::AssembledTests::test_submitting_freezes_the_letter_onto_the_new_version` |
-
-#### 3.99 Case 99: STD-3.4-09 Discard the revision
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | API | ST | 3 | Automated | L-01 | **Pass** |
-
-**3.99.1 Purpose**
-
-An owner can take back a revised manuscript before submitting it.
-
-**3.99.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Upload a revised manuscript and discard it. |
-
-**3.99.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | The record reads Version 1's file again, by name and by content, and nothing is reported as unsubmitted. | Pass |
-
-Pass when the output is exactly as expected; otherwise Fail.
-
-**3.99.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_discard_revised_manuscript.py::DiscardPutsTheSubmittedManuscriptBack::test_the_record_reads_the_submitted_version_again` |
-
-#### 3.100 Case 100: STD-3.4-10 Who may not submit a Version
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | API | AM, ST | 2 | Automated | L-01 | **Pass** |
-
-**3.100.1 Purpose**
-
-Only an owner, answering an open request, submits a Version.
-
-**3.100.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Submit it as the IERC reviewer. |
-| b | Submit it as someone who cannot see the record. |
-| c | Submit a changed record on which nobody has asked. |
-
-**3.100.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | 403, and the request is still open. | Pass |
-| b | 404. | Pass |
-| c | 400 "No reviewer has asked for a revision". One Version exists. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.100.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_new_version.py::WhoMaySubmitTests::test_a_reviewer_is_refused_with_403` |
-| b | `backend/apps/reviews/test_new_version.py::WhoMaySubmitTests::test_someone_who_cannot_see_the_record_gets_404` |
-| c | `backend/apps/reviews/test_new_version.py::WhoMaySubmitTests::test_with_no_open_request_there_is_nothing_to_answer` |
-
-#### 3.101 Case 101: STD-3.4-11 RESTART_ALL resets every office
+#### 3.101 Case 101: STD-3.4-05 What other offices may do meanwhile
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
@@ -4100,23 +4191,21 @@ Common procedure, with:
 
 **3.101.1 Purpose**
 
-The comparison arm: RESTART_ALL sends every completed office back, whoever asked. ITSO has cleared and IERC asks.
+While one office waits for a revision, the others may clear and the asking office may not.
 
 **3.101.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Submit a new Version under RESTART_ALL. |
-| b | Read the reviewers after it. |
-| c | Do the same with KTTO still reviewing. |
+| a | With IERC's request open, ITSO and KTTO clear. |
+| b | With IERC's request open, clear as each of two IERC reviewers. |
 
 **3.101.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Both ITSO and IERC are pending, and no office is reported as preserved. | Pass |
-| b | ITSO's reviewer is back in review on the same assignment, active again. IERC's is in review. RDCO, ITSO and IERC are active. | Pass |
-| c | KTTO's reviewer keeps the same Seat, still in review, and KTTO has one assignment. | Pass |
+| a | ITSO and KTTO are cleared. RDCO, which asked the offices, still holds the record. | Pass |
+| b | 400 both times, saying IERC has asked for a revision. Nothing but the request's own review is written. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -4126,33 +4215,36 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/reviews/test_new_version.py::RestartAllTests::test_every_clearance_resets` |
-| b | `backend/apps/reviews/test_new_version.py::RestartAllTests::test_a_completed_office_reviews_again_with_the_same_reviewer` |
-| c | `backend/apps/reviews/test_new_version.py::RestartAllTests::test_an_office_still_reviewing_keeps_its_seat` |
+| a | `backend/apps/reviews/test_revisions.py::BlockedWhileOpenTests::test_another_office_may_still_clear` |
+| b | `backend/apps/reviews/test_revisions.py::BlockedWhileOpenTests::test_the_asking_office_may_not_clear` |
 
-#### 3.102 Case 102: STD-3.4-12 RESTART_ALL still reaches a Decision
+#### 3.102 Case 102: STD-3.4-06 What counts as a change
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | API | ST | 3 | Automated | L-01 | **Pass** |
+| FR-3.4 | API | BVA, EP | 3 | Automated | L-01 | **Pass** |
 
 **3.102.1 Purpose**
 
-Under RESTART_ALL the review can still end.
+A Version must answer the request with a real change made after it.
 
 **3.102.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | After the Version, both offices clear, RDCO releases the embargo and publishes. |
+| a | Answer by uploading a document. |
+| b | Submit with nothing changed. |
+| c | Edit the title while the record is a draft, submit it, have IERC ask, then submit a new Version. |
 
 **3.102.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | `published`, with both offices cleared. | Pass |
+| a | Only the asking office resets. The others are cleared and marked preserved. | Pass |
+| b | 400 with a reason. The record still awaits resubmission and every clearance is as it was. | Pass |
+| c | Refused as unchanged: an edit made before the request does not answer it. | Pass |
 
-Pass when the output is exactly as expected; otherwise Fail.
+Pass when every row is exactly as expected; otherwise Fail.
 
 **3.102.4 Test Procedure**
 
@@ -4160,31 +4252,37 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/reviews/test_new_version.py::RestartAllTests::test_the_record_still_reaches_a_decision` |
+| a | `backend/apps/reviews/test_resubmission_regression.py::ResubmissionRegressionTests::test_resubmission_after_an_upload_resets_only_the_requesting_office` |
+| b | `backend/apps/reviews/test_resubmission_regression.py::ResubmissionRegressionTests::test_resubmission_with_no_revision_is_refused_and_still_awaits_resubmission` |
+| c | `backend/apps/reviews/test_new_version.py::NothingChangedTests::test_an_edit_made_before_the_request_does_not_answer_it` |
 
-#### 3.103 Case 103: STD-3.4-13 Nothing is deleted under either policy
+#### 3.103 Case 103: STD-3.4-07 Must fix threads and the new Version
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | API | DT | 5 | Automated | L-01 | **Pass** |
+| FR-3.4 | API | DT | 3 | Automated | L-01 | **Pass** |
 
 **3.103.1 Purpose**
 
-Neither arm destroys history.
+A Must fix from an asking party must be answered, by either answer. Another party's does not hold the Version.
 
 **3.103.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Submit a new Version under each policy, comparing row ids before and after. |
+| a | ITSO asks with a Must fix thread. Edit, submit, answer the thread, submit again. |
+| b | ITSO has an open Must fix, but IERC is the one asking. Edit and submit. |
+| c | Answer ITSO's Must fix as Declined, with a reason. |
 
 **3.103.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Every review, routing event, clearance, request, Version, Seat and assignment that existed still exists. | Pass |
+| a | The first answers 400 naming one thread from ITSO. After the answer the Version is submitted, and the thread is still open: only the reviewer resolves it. | Pass |
+| b | The Version is submitted. | Pass |
+| c | The Version is submitted. | Pass |
 
-Pass when the output is exactly as expected; otherwise Fail.
+Pass when every row is exactly as expected; otherwise Fail.
 
 **3.103.4 Test Procedure**
 
@@ -4192,33 +4290,33 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/reviews/test_new_version.py::NoDeletionsTests::test_nothing_is_deleted_under_either_policy` |
+| a | `backend/apps/reviews/test_review_threads.py::WhatMustFixBlocksTests::test_the_owner_s_next_version_waits_for_an_answer_to_each_must_fix` |
+| b | `backend/apps/reviews/test_review_threads.py::WhatMustFixBlocksTests::test_only_a_requesting_party_s_must_fix_holds_the_version` |
+| c | `backend/apps/reviews/test_review_threads.py::WhatMustFixBlocksTests::test_a_declined_answer_also_lets_the_version_through` |
 
-#### 3.104 Case 104: STD-3.4-14 The policy setting
+#### 3.104 Case 104: STD-3.4-08 Held uploads and the response letter
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Unit | AM, EP | 2 | Automated | L-01 | **Pass** |
+| FR-3.4 | API | ST | 3 | Automated | L-01 | **Pass** |
 
 **3.104.1 Purpose**
 
-The policy is deployment configuration with a safe default and no silent fallback.
+Held files travel with the Version, and the owner's answers are frozen beside it.
 
 **3.104.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Read the policy with an empty workflow table. |
-| b | Read it with a value that is not a policy. |
-| c | Search every application module for the policy's names. |
+| a | With a revision open, upload a file, send it alone, then submit the new Version. |
+| b | Answer a thread, submit the Version, then change the answer. |
 
 **3.104.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Clearance-aware. | Pass |
-| b | An error. It does not fall back to a default. | Pass |
-| c | Only the modules on the permitted list name it, so no serializer, view or endpoint does. | Pass |
+| a | Sending alone answers 409. Submitting sends the file, and the Version names it. | Pass |
+| b | Version 2's response letter keeps the first answer. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -4228,21 +4326,230 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
+| a | `backend/apps/documents/tests/test_held_uploads.py::SubmitAddedDocumentsTests::test_an_open_revision_sends_with_the_new_version_instead` |
+| b | `backend/apps/reviews/test_response_letter.py::AssembledTests::test_submitting_freezes_the_letter_onto_the_new_version` |
+
+#### 3.105 Case 105: STD-3.4-09 Discard the revision
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.4 | API | ST | 3 | Automated | L-01 | **Pass** |
+
+**3.105.1 Purpose**
+
+An owner can take back a revised manuscript before submitting it.
+
+**3.105.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Upload a revised manuscript and discard it. |
+
+**3.105.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | The record reads Version 1's file again, by name and by content, and nothing is reported as unsubmitted. | Pass |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.105.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_discard_revised_manuscript.py::DiscardPutsTheSubmittedManuscriptBack::test_the_record_reads_the_submitted_version_again` |
+
+#### 3.106 Case 106: STD-3.4-10 Who may not submit a Version
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.4 | API | AM, ST | 2 | Automated | L-01 | **Pass** |
+
+**3.106.1 Purpose**
+
+Only an owner, answering an open request, submits a Version.
+
+**3.106.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Submit it as the IERC reviewer. |
+| b | Submit it as someone who cannot see the record. |
+| c | Submit a changed record on which nobody has asked. |
+
+**3.106.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | 403, and the request is still open. | Pass |
+| b | 404. | Pass |
+| c | 400 "No reviewer has asked for a revision". One Version exists. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.106.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_new_version.py::WhoMaySubmitTests::test_a_reviewer_is_refused_with_403` |
+| b | `backend/apps/reviews/test_new_version.py::WhoMaySubmitTests::test_someone_who_cannot_see_the_record_gets_404` |
+| c | `backend/apps/reviews/test_new_version.py::WhoMaySubmitTests::test_with_no_open_request_there_is_nothing_to_answer` |
+
+#### 3.107 Case 107: STD-3.4-11 RESTART_ALL resets every office
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.4 | API | DT | 3 | Automated | L-01 | **Pass** |
+
+**3.107.1 Purpose**
+
+The comparison arm: RESTART_ALL sends every completed office back, whoever asked. ITSO has cleared and IERC asks.
+
+**3.107.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Submit a new Version under RESTART_ALL. |
+| b | Read the reviewers after it. |
+| c | Do the same with KTTO still reviewing. |
+
+**3.107.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Both ITSO and IERC are pending, and no office is reported as preserved. | Pass |
+| b | ITSO's reviewer is back in review on the same assignment, active again. IERC's is in review. RDCO, ITSO and IERC are active. | Pass |
+| c | KTTO's reviewer keeps the same Seat, still in review, and KTTO has one assignment. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.107.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_new_version.py::RestartAllTests::test_every_clearance_resets` |
+| b | `backend/apps/reviews/test_new_version.py::RestartAllTests::test_a_completed_office_reviews_again_with_the_same_reviewer` |
+| c | `backend/apps/reviews/test_new_version.py::RestartAllTests::test_an_office_still_reviewing_keeps_its_seat` |
+
+#### 3.108 Case 108: STD-3.4-12 RESTART_ALL still reaches a Decision
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.4 | API | ST | 3 | Automated | L-01 | **Pass** |
+
+**3.108.1 Purpose**
+
+Under RESTART_ALL the review can still end.
+
+**3.108.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | After the Version, both offices clear, RDCO releases the embargo and publishes. |
+
+**3.108.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | `published`, with both offices cleared. | Pass |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.108.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_new_version.py::RestartAllTests::test_the_record_still_reaches_a_decision` |
+
+#### 3.109 Case 109: STD-3.4-13 Nothing is deleted under either policy
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.4 | API | DT | 5 | Automated | L-01 | **Pass** |
+
+**3.109.1 Purpose**
+
+Neither arm destroys history.
+
+**3.109.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Submit a new Version under each policy, comparing row ids before and after. |
+
+**3.109.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Every review, routing event, clearance, request, Version, Seat and assignment that existed still exists. | Pass |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.109.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_new_version.py::NoDeletionsTests::test_nothing_is_deleted_under_either_policy` |
+
+#### 3.110 Case 110: STD-3.4-14 The policy setting
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.4 | Unit | AM, EP | 2 | Automated | L-01 | **Pass** |
+
+**3.110.1 Purpose**
+
+The policy is deployment configuration with a safe default and no silent fallback.
+
+**3.110.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Read the policy with an empty workflow table. |
+| b | Read it with a value that is not a policy. |
+| c | Search every application module for the policy's names. |
+
+**3.110.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Clearance-aware. | Pass |
+| b | An error. It does not fall back to a default. | Pass |
+| c | Only the modules on the permitted list name it, so no serializer, view or endpoint does. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.110.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
 | a | `backend/apps/records/test_lifecycle.py::ResubmissionPolicyTests::test_the_production_default_is_clearance_aware` |
 | b | `backend/apps/records/test_lifecycle.py::ResubmissionPolicyTests::test_an_unrecognised_policy_refuses_rather_than_defaulting` |
 | c | `backend/apps/records/test_lifecycle.py::PolicyIsNotReachableThroughTheApiTests::test_only_the_permitted_modules_mention_the_policy` |
 
-#### 3.105 Case 105: STD-3.4-15 Preserved and reset, as state
+#### 3.111 Case 111: STD-3.4-15 Preserved and reset, as state
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.4 | API, Unit | BVA, DT, EP | 4 | Automated | L-01 | **Pass** |
 
-**3.105.1 Purpose**
+**3.111.1 Purpose**
 
 The words preserved and reset are computed from state and never flattered.
 
-**3.105.2 Inputs**
+**3.111.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -4250,7 +4557,7 @@ The words preserved and reset are computed from state and never flattered.
 | b | Compute carry-over for an office cleared on v1 and kept through v2, and for one set back to pending by v2. |
 | c | Read a record with one cleared office that was never resubmitted. |
 
-**3.105.3 Expected Outputs & Pass/Fail Criteria**
+**3.111.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4260,7 +4567,7 @@ The words preserved and reset are computed from state and never flattered.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.105.4 Test Procedure**
+**3.111.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4271,23 +4578,23 @@ Common procedure, with:
 | b | `backend/apps/reviews/test_clearance_state.py::CarryoverTests::test_a_clearance_the_version_set_back_to_pending_is_reset_by_it` |
 | c | `backend/apps/reviews/test_clearance_payload.py::ClearancePayloadTests::test_nothing_is_preserved_before_a_resubmission` |
 
-#### 3.106 Case 106: STD-3.4-16 Preserved and reset, in the audit log
+#### 3.112 Case 112: STD-3.4-16 Preserved and reset, in the audit log
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.4 | API | ST | 4 | Automated | L-01 | **Pass** |
 
-**3.106.1 Purpose**
+**3.112.1 Purpose**
 
 The audit log alone is enough to compute, for each resubmission, what was reset and what was kept. The thesis evaluation depends on it.
 
-**3.106.2 Inputs**
+**3.112.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Read the events of one resubmission under each policy. |
 
-**3.106.3 Expected Outputs & Pass/Fail Criteria**
+**3.112.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4295,7 +4602,7 @@ The audit log alone is enough to compute, for each resubmission, what was reset 
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.106.4 Test Procedure**
+**3.112.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4304,23 +4611,23 @@ Common procedure, with:
 | a | `backend/apps/audit/tests/test_workflow_events.py::ResubmissionTests::test_clearance_aware_keeps_itso_and_resets_ierc` |
 | a | `backend/apps/audit/tests/test_workflow_events.py::ResubmissionTests::test_restart_all_preserves_nothing_and_names_its_policy` |
 
-#### 3.107 Case 107: STD-3.4-17 Two offices clear and IERC asks (end-to-end journey)
+#### 3.113 Case 113: STD-3.4-17 Two offices clear and IERC asks (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.4 | Journey | ST | 3 | Automated | L-07 | **Pass** |
 
-**3.107.1 Purpose**
+**3.113.1 Purpose**
 
 The contribution end to end on a production-settings stack, then read on the owner's page. ITSO and KTTO clear and IERC asks. The acts go through the API; the result is read in a browser.
 
-**3.107.2 Inputs**
+**3.113.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Clear as ITSO and KTTO, ask as IERC, submit a new Version, and open the record as the owner. |
 
-**3.107.3 Expected Outputs & Pass/Fail Criteria**
+**3.113.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4328,7 +4635,7 @@ The contribution end to end on a production-settings stack, then read on the own
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.107.4 Test Procedure**
+**3.113.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4337,23 +4644,23 @@ Common procedure, with:
 | a | `e2e/specs/01-thesis-project.spec.ts::two offices clear and IERC asks for a revision` |
 | a | `e2e/specs/01-thesis-project.spec.ts::a new Version resets only IERC; ITSO and KTTO are preserved` |
 
-#### 3.108 Case 108: STD-3.4-18 A double new Version (end-to-end journey)
+#### 3.114 Case 114: STD-3.4-18 A double new Version (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.4 | Journey | CC | 5 | Automated | L-07 | **Pass** |
 
-**3.108.1 Purpose**
+**3.114.1 Purpose**
 
 Pressing twice makes one Version. This journey drives the API; it opens no page.
 
-**3.108.2 Inputs**
+**3.114.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Send the new-Version request twice at once. |
 
-**3.108.3 Expected Outputs & Pass/Fail Criteria**
+**3.114.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4361,7 +4668,7 @@ Pressing twice makes one Version. This journey drives the API; it opens no page.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.108.4 Test Procedure**
+**3.114.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4369,126 +4676,126 @@ Common procedure, with:
 | :---: | --- |
 | a | `e2e/specs/06-integrity.spec.ts::a double new Version makes one Version` |
 
-#### 3.109 Case 109: STD-3.4-19 One office asks (manual)
+#### 3.115 Case 115: STD-3.4-19 One office asks (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
 
-**3.109.1 Purpose**
+**3.115.1 Purpose**
 
 A person performs the contribution's basic case on screen, from each role's side.
 
-**3.109.2 Inputs**
+**3.115.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | ITSO and KTTO clear; IERC requests changes; the owner answers with a new Version. |
 
-**3.109.3 Expected Outputs & Pass/Fail Criteria**
+**3.115.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The owner's Documents tab names IERC and what is not sent. After Submit new version, ITSO and KTTO read as kept from v1, IERC as reset by v2, only IERC's reviewer has it in My Reviews, and ITSO's and KTTO's reviewers do not. | Pass |
+| a | The owner's Documents tab names IERC and what is not sent. After Submit new version, ITSO and KTTO read as kept from v1, IERC as reset by v2, only IERC's reviewer has it in My Reviews, and ITSO's and KTTO's reviewers do not. RDCO has no turn until IERC clears v2. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.109.4 Test Procedure**
+**3.115.4 Test Procedure**
 
-1. Using a Thesis with ITSO, KTTO and IERC requested, clear as ITSO and as KTTO.
+1. Using a Thesis the Adviser sent to ITSO, KTTO and IERC (STD-3.1-05), clear as ITSO and as KTTO.
 2. As IERC, Finish review, Request changes, with a summary.
-3. As the student, open My Library (Waiting on you), then the record's Documents tab; read who asked and what is kept.
+3. As the student, open My Library (Waiting on you), then the record; read Your next steps and the Documents tab, who asked and what is kept.
 4. Upload a revised manuscript. Before submitting it, check as IERC that you still read v1.
 5. As the student, Submit new version.
 6. As IERC, ITSO, KTTO and RDCO in turn, read My Reviews and the Review tab.
 
-#### 3.110 Case 110: STD-3.4-20 Two offices ask (manual)
+#### 3.116 Case 116: STD-3.4-20 Two offices ask (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
 
-**3.110.1 Purpose**
+**3.116.1 Purpose**
 
 A person sees one Version answer two offices.
 
-**3.110.2 Inputs**
+**3.116.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | ITSO clears; IERC and KTTO both request changes; the owner submits one Version. |
 
-**3.110.3 Expected Outputs & Pass/Fail Criteria**
+**3.116.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The Documents tab names both askers. One Version is made. IERC and KTTO read as reset by it, and ITSO as kept. | Pass |
+| a | The Documents tab names both askers. One Version is made. IERC and KTTO read as reset by it, and ITSO as kept. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.110.4 Test Procedure**
+**3.116.4 Test Procedure**
 
-1. Using a fresh Thesis with the three offices requested, clear as ITSO.
+1. Using a fresh Thesis the Adviser sent to the three offices, clear as ITSO.
 2. As IERC and as KTTO, Request changes.
 3. As the student, change one detail and Submit new version once.
 4. Read the Review tab and the version menu.
 
-#### 3.111 Case 111: STD-3.4-21 RDCO asks (manual)
+#### 3.117 Case 117: STD-3.4-21 RDCO asks (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
 
-**3.111.1 Purpose**
+**3.117.1 Purpose**
 
 A person sees that RDCO's own request costs no office its clearance.
 
-**3.111.2 Inputs**
+**3.117.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | All requested offices clear; RDCO requests changes; the owner submits a Version. |
 
-**3.111.3 Expected Outputs & Pass/Fail Criteria**
+**3.117.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Every office reads as kept, and only RDCO has the record to review. | Pass |
+| a | Every office reads as kept, and only RDCO has the record to review. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.111.4 Test Procedure**
+**3.117.4 Test Procedure**
 
-1. Clear as each requested office.
+1. Clear as each office the Adviser sent the Thesis to, so that RDCO's turn opens; claim it as RDCO and start the review.
 2. As RDCO, Finish review, Request changes.
 3. As the student, change one detail and Submit new version.
 4. Read the Review tab as RDCO, and My Reviews as each office.
 
-#### 3.112 Case 112: STD-3.4-22 Refused resubmissions (manual)
+#### 3.118 Case 118: STD-3.4-22 Refused resubmissions (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
 
-**3.112.1 Purpose**
+**3.118.1 Purpose**
 
 A person is told why a Version is refused, and a discard restores the paper.
 
-**3.112.2 Inputs**
+**3.118.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | With changes requested and one Must fix thread open, try to submit with nothing changed, then with a change but no answer, then discard, then answer and submit. |
 
-**3.112.3 Expected Outputs & Pass/Fail Criteria**
+**3.118.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The first attempt is refused or unavailable, saying nothing changed. The second names the unanswered thread. Discarding restores v1's manuscript. After answering, the Version is submitted. | Pass |
+| a | The first attempt is refused or unavailable, saying nothing changed. The second names the unanswered thread. Discarding restores v1's manuscript. After answering, the Version is submitted. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.112.4 Test Procedure**
+**3.118.4 Test Procedure**
 
 1. As IERC, open a Must fix thread on a passage, then Finish review with Request changes.
 2. As the student, try Submit new version at once.
@@ -4496,64 +4803,66 @@ Pass when the output is exactly as expected; otherwise Fail.
 4. Discard the revised manuscript and read the paper.
 5. Upload it again, answer the thread (Addressed), and submit.
 
-#### 3.113 Case 113: STD-3.4-23 RESTART_ALL (manual)
+#### 3.119 Case 119: STD-3.4-23 RESTART_ALL (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
 
-**3.113.1 Purpose**
+**3.119.1 Purpose**
 
 A person sees the comparison arm behave differently on the same steps. It needs the stack restarted with `RESUBMISSION_POLICY=restart_all`.
 
-**3.113.2 Inputs**
+**3.119.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Repeat STD-3.4-19 on the comparison arm. |
 
-**3.113.3 Expected Outputs & Pass/Fail Criteria**
+**3.119.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | After the Version, ITSO, KTTO and IERC are all reset by v2 and all three have the record to review again. Nothing reads as kept. | Pass |
+| a | After the Version, ITSO, KTTO and IERC are all reset by v2 and all three have the record to review again. Nothing reads as kept. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.113.4 Test Procedure**
+**3.119.4 Test Procedure**
 
 1. Restart the test stack's backend with `RESUBMISSION_POLICY=restart_all`.
 2. Repeat the steps of STD-3.4-19 with a fresh Thesis.
 3. Compare the Review tab with STD-3.4-19's.
 4. Put the setting back and restart.
 
-#### 3.114 Case 114: STD-3.4-24 Next steps after changes are requested
+#### 3.120 Case 120: STD-3.4-24 Next steps after changes are requested
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.4 | Component | EP, FI | 6 | Automated | L-02 | **Pass** |
 
-**3.114.1 Purpose**
+**3.120.1 Purpose**
 
-When changes are requested, the owner sees what is open, per reviewer, and the three next steps (IR-1382).
+When changes or documents are requested, the owner sees one *Your next steps* card with who asked and why, what is open per reviewer, and the steps to take (IR-1382, IR-1401).
 
-**3.114.2 Inputs**
+**3.120.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Open a paper whose review asked for changes, and My Library's card for it. |
-| b | Open it while reviewers' comments cannot be loaded. |
+| a | Open a paper whose review asked for changes and documents, and My Library's card for it. |
+| b | Answer every comment; then ask for documents alone. |
+| c | Open it while reviewers' comments, or the requests, cannot be loaded. |
 
-**3.114.3 Expected Outputs & Pass/Fail Criteria**
+**3.120.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Open-thread and answered counts per reviewer, a link to each reviewer's open Threads only where there are open comments, the Threads filter by reviewer, and three numbered next steps. My Library's card opens the request. | Pass |
-| b | It says so, and still shows the reason for the request and the next steps. | Pass |
+| a | The card names who asked for changes and documents, with their words as text; per reviewer, the open-thread and answered counts and a link to that reviewer's open Threads only where comments are open; the Threads filter by reviewer; the steps Answer the comments, Upload what was asked and Submit new version, the first current; the requester's Template; Continue in Documents opens Documents. My Library's card opens the request. | Pass |
+| b | Answering moves the current step on, and each requested document shows its status. For documents alone there are two steps, ending in Submit added documents. | Pass |
+| c | It says so, and still shows the reason for the request and the steps. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.114.4 Test Procedure**
+**3.120.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4561,23 +4870,30 @@ Common procedure, with:
 | :---: | --- |
 | a | `frontend/src/features/records/paper-view/PaperViewPage.test.tsx::shows open-thread counts and opens one reviewer's open Threads (IR-1382)` |
 | a | `frontend/src/features/records/paper-view/PaperViewPage.test.tsx::shows each reviewer's counts, omits links for reviewers without open comments, and offers all three next steps (IR-1382)` |
+| a | `frontend/src/features/records/paper-view/NextSteps.test.tsx::after a revision, names who asked and why, and numbers three steps with the first current` |
+| a | `frontend/src/features/records/paper-view/NextSteps.test.tsx::opens each asker's comments and the Documents tab` |
+| a | `frontend/src/features/records/paper-view/NextSteps.test.tsx::offers the requester's own Template` |
+| a | `frontend/src/features/records/paper-view/NextSteps.test.tsx::shows the reviewer's words as text, never as markup` |
 | a | `frontend/src/features/records/paper-view/threads/ReviewThreads.test.tsx::filters open threads by reviewer through the accessible reviewer selector (IR-1382)` |
 | a | `frontend/src/features/library/MyLibraryPage.test.tsx::opens a revision request on its Overview card, with no button of its own (IR-1382)` |
-| b | `frontend/src/features/records/paper-view/PaperViewPage.test.tsx::explains when reviewer comments cannot be loaded, while keeping the revision reason and next steps (IR-1382)` |
+| b | `frontend/src/features/records/paper-view/NextSteps.test.tsx::moves on once every comment is answered, and lists each document with its status` |
+| b | `frontend/src/features/records/paper-view/NextSteps.test.tsx::for documents alone, has two steps ending in Submit added documents` |
+| c | `frontend/src/features/records/paper-view/PaperViewPage.test.tsx::explains when reviewer comments cannot be loaded, while keeping the revision reason and next steps (IR-1382)` |
+| c | `frontend/src/features/records/paper-view/NextSteps.test.tsx::says so when the requests cannot be loaded, instead of showing nothing` |
 
 ### FR-3.5 Explicit Document Requests
 
-#### 3.115 Case 115: STD-3.5-01 Draft and send a document request
+#### 3.121 Case 121: STD-3.5-01 Draft and send a document request
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.5 | API | AM, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.115.1 Purpose**
+**3.121.1 Purpose**
 
 A document request waits as the reviewer's draft until their review is finished.
 
-**3.115.2 Inputs**
+**3.121.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -4585,7 +4901,7 @@ A document request waits as the reviewer's draft until their review is finished.
 | b | Finish the review with Request changes. |
 | c | Finish the review with Comment only, with no summary. |
 
-**3.115.3 Expected Outputs & Pass/Fail Criteria**
+**3.121.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4595,7 +4911,7 @@ A document request waits as the reviewer's draft until their review is finished.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.115.4 Test Procedure**
+**3.121.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4605,17 +4921,17 @@ Common procedure, with:
 | b | `backend/apps/documents/tests/test_held_uploads.py::DraftRequestsGoWithFinishReviewTests::test_request_changes_sends_the_drafts_with_the_revision` |
 | c | `backend/apps/documents/tests/test_held_uploads.py::DraftRequestsGoWithFinishReviewTests::test_comment_only_sends_the_drafts_alone_with_no_revision` |
 
-#### 3.116 Case 116: STD-3.5-02 Hold, delete and send the files
+#### 3.122 Case 122: STD-3.5-02 Hold, delete and send the files
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.5 | API | AM, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.116.1 Purpose**
+**3.122.1 Purpose**
 
 The owner's files are theirs until sent, and sending answers the request once.
 
-**3.116.2 Inputs**
+**3.122.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -4623,7 +4939,7 @@ The owner's files are theirs until sent, and sending answers the request once.
 | b | With two items requested, upload both and send. |
 | c | Delete a held file, then try to delete one that was sent to answer a request. |
 
-**3.116.3 Expected Outputs & Pass/Fail Criteria**
+**3.122.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4633,7 +4949,7 @@ The owner's files are theirs until sent, and sending answers the request once.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.116.4 Test Procedure**
+**3.122.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4643,23 +4959,23 @@ Common procedure, with:
 | b | `backend/apps/documents/tests/test_held_uploads.py::SubmitAddedDocumentsTests::test_sending_answers_the_request_and_tells_the_party_once` |
 | c | `backend/apps/documents/tests/test_held_uploads.py::AnUploadIsHeldTests::test_the_owner_deletes_a_held_first_version_but_not_one_that_was_sent` |
 
-#### 3.117 Case 117: STD-3.5-03 A request moves no status, clearance or assignment
+#### 3.123 Case 123: STD-3.5-03 A request moves no status, clearance or assignment
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.5 | API | ST | 4 | Automated | L-01 | **Pass** |
 
-**3.117.1 Purpose**
+**3.123.1 Purpose**
 
 Asking for a file is not asking for a revision: it costs no office its clearance.
 
-**3.117.2 Inputs**
+**3.123.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Open a request and fulfil it, comparing the record's status, clearances and assignments before, between and after. |
 
-**3.117.3 Expected Outputs & Pass/Fail Criteria**
+**3.123.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4667,7 +4983,7 @@ Asking for a file is not asking for a revision: it costs no office its clearance
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.117.4 Test Procedure**
+**3.123.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4675,17 +4991,17 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/documents/tests/test_document_requests.py::NothingElseChangesTests::test_opening_and_fulfilling_a_request_moves_no_status_clearance_or_assignment` |
 
-#### 3.118 Case 118: STD-3.5-05 Document-request refusals
+#### 3.124 Case 124: STD-3.5-05 Document-request refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.5 | API | AM, BVA, DT, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.118.1 Purpose**
+**3.124.1 Purpose**
 
 Requests keep to their party and their rules.
 
-**3.118.2 Inputs**
+**3.124.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -4695,7 +5011,7 @@ Requests keep to their party and their rules.
 | d | Withdraw the request as the owner, ITSO and KTTO, who may all read it but did not ask. |
 | e | Draft a request with no item. |
 
-**3.118.3 Expected Outputs & Pass/Fail Criteria**
+**3.124.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4707,7 +5023,7 @@ Requests keep to their party and their rules.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.118.4 Test Procedure**
+**3.124.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4719,23 +5035,23 @@ Common procedure, with:
 | d | `backend/apps/documents/tests/test_document_request_decisions.py::OnlyTheRequestingPartyTests::test_the_owner_and_other_parties_may_not_withdraw` |
 | e | `backend/apps/documents/tests/test_document_requests.py::ValidationTests::test_a_request_needs_at_least_one_item` |
 
-#### 3.119 Case 119: STD-3.5-06 Ask and fulfil (end-to-end journey)
+#### 3.125 Case 125: STD-3.5-06 Ask and fulfil (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.5 | Journey | ST | 3 | Automated | L-07 | **Pass** |
 
-**3.119.1 Purpose**
+**3.125.1 Purpose**
 
 The Adviser asks and the owner fulfils, on a production-settings stack. This journey drives the API; it opens no page.
 
-**3.119.2 Inputs**
+**3.125.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | The Adviser drafts a request and finishes with Comment only; the owner uploads and sends. |
 
-**3.119.3 Expected Outputs & Pass/Fail Criteria**
+**3.125.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4743,7 +5059,7 @@ The Adviser asks and the owner fulfils, on a production-settings stack. This jou
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.119.4 Test Procedure**
+**3.125.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4751,31 +5067,31 @@ Common procedure, with:
 | :---: | --- |
 | a | `e2e/specs/01-thesis-project.spec.ts::the Adviser requests a document and the owner fulfils it` |
 
-#### 3.120 Case 120: STD-3.5-07 Draft, send, upload, submit and open (manual)
+#### 3.126 Case 126: STD-3.5-07 Draft, send, upload, submit and open (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.5 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.5 | Manual | EX | 3 | Manual | — | **Not executed** |
 
-**3.120.1 Purpose**
+**3.126.1 Purpose**
 
 A person runs a whole document request on screen, up to the reviewer opening what was sent.
 
-**3.120.2 Inputs**
+**3.126.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Draft, send, upload, submit, then open it as the reviewer. |
 
-**3.120.3 Expected Outputs & Pass/Fail Criteria**
+**3.126.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The draft shows to its reviewer only. Before Submit added documents the reviewer does not see the file; after, it reads Supplied and New. Opening it in the reader clears New for that reviewer only. No clearance changes. | Pass |
+| a | The draft shows to its reviewer only. Before Submit added documents the reviewer does not see the file; after, it reads Supplied and New. Opening it in the reader clears New for that reviewer only. No clearance changes. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.120.4 Test Procedure**
+**3.126.4 Test Procedure**
 
 1. As a seated reviewer, open Documents, Request documents, and draft one item.
 2. As the student, check that nothing is asked yet.
@@ -4784,17 +5100,17 @@ Pass when the output is exactly as expected; otherwise Fail.
 5. As the reviewer, read the Documents tab: the request reads Supplied and the upload New.
 6. Open it in the reader; read the tab again as that reviewer and as another reviewer of the paper. Read the clearances throughout.
 
-#### 3.121 Case 121: STD-3.5-08 A sent document is Supplied, and New to each reviewer
+#### 3.127 Case 127: STD-3.5-08 A sent document is Supplied, and New to each reviewer
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.5 | API | AM, ST | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.121.1 Purpose**
+**3.127.1 Purpose**
 
 A sent document is supplied: there is no Accept or Reject, and New is each reviewer's own until they open that version (ADR-022 Amendment 10).
 
-**3.121.2 Inputs**
+**3.127.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -4802,48 +5118,48 @@ A sent document is supplied: there is no Accept or Reject, and New is each revie
 | b | Read the upload as IERC and as KTTO, mark it seen as IERC twice, read it as the owner, and send a file no one asked for. |
 | c | Mark it seen as someone who cannot read the paper. |
 
-**3.121.3 Expected Outputs & Pass/Fail Criteria**
+**3.127.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The item is answered by the upload. The route is gone (404), and the reviewer's request panel offers no Accept or Reject. | Pass |
+| a | The item is answered by the upload. The route is gone (404), and in the reviewer's *Requested* group it reads Supplied, with no Accept or Reject. | Pass |
 | b | New for both reviewers. Once IERC opens it (204), New is cleared for IERC alone and one mark is kept. The owner never sees New, and a file no one asked for is not New. | Pass |
 | c | 404, as for a missing file, and no mark is written. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.121.4 Test Procedure**
+**3.127.4 Test Procedure**
 
 Common procedure, with:
 
 | | Test |
 | :---: | --- |
 | a | `backend/apps/documents/tests/test_supplied_documents.py::SuppliedDocumentTests::test_a_sent_requested_document_is_supplied_with_nothing_left_to_decide` |
-| a | `frontend/src/features/document-requests/ReviewerDocumentRequests.test.tsx::offers no Accept or Reject on a supplied document` |
+| a | `frontend/src/features/records/paper-view/DocumentsTab.test.tsx::lists what the viewer's party asked for under Requested, its message once, a sent document as Supplied` |
 | b | `backend/apps/documents/tests/test_supplied_documents.py::SuppliedDocumentTests::test_a_supplied_version_is_new_to_each_reviewer_until_they_open_it` |
 | b | `backend/apps/documents/tests/test_supplied_documents.py::SuppliedDocumentTests::test_opening_it_twice_keeps_one_mark` |
 | b | `backend/apps/documents/tests/test_supplied_documents.py::SuppliedDocumentTests::test_the_owner_never_sees_new` |
 | b | `backend/apps/documents/tests/test_supplied_documents.py::SuppliedDocumentTests::test_a_file_no_one_asked_for_is_not_new` |
 | c | `backend/apps/documents/tests/test_supplied_documents.py::SuppliedDocumentTests::test_someone_who_cannot_read_the_paper_gets_the_404_a_missing_file_gets` |
 
-#### 3.122 Case 122: STD-3.5-09 New on screen, and rejections from before the change
+#### 3.128 Case 128: STD-3.5-09 New on screen, and rejections from before the change
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.5 | Component | EP, ST | 6 | Automated | L-02 | **Pass** |
 
-**3.122.1 Purpose**
+**3.128.1 Purpose**
 
 On screen, only opening a version in the reader clears New, and items rejected before the change keep their reason.
 
-**3.122.2 Inputs**
+**3.128.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Open the Documents tab as a reviewer with a supplied version not yet opened; open it in the reader; separately, download it. |
 | b | Show a document accepted before IR-1338, and an item rejected before it. |
 
-**3.122.3 Expected Outputs & Pass/Fail Criteria**
+**3.128.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -4852,7 +5168,7 @@ On screen, only opening a version in the reader clears New, and items rejected b
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.122.4 Test Procedure**
+**3.128.4 Test Procedure**
 
 Common procedure, with:
 
@@ -4862,244 +5178,33 @@ Common procedure, with:
 | a | `frontend/src/features/records/paper-view/DocumentsTab.test.tsx::clears New once the version is opened in the reader, and says so to the server` |
 | a | `frontend/src/features/records/paper-view/DocumentsTab.test.tsx::keeps New after a download: only opening it counts` |
 | b | `frontend/src/features/records/paper-view/DocumentsTab.test.tsx::shows a document accepted before IR-1338 as Supplied, with nothing more to upload` |
-| b | `frontend/src/features/document-requests/ReviewerDocumentRequests.test.tsx::shows the reason it gave on a rejected item` |
+| b | `frontend/src/features/records/paper-view/DocumentsTab.test.tsx::shows the reason given on a document asked for again` |
 
-### FR-3.6 Review Threads and Comments
-
-#### 3.123 Case 123: STD-3.6-01 Threads: severity, draft, resolve, reopen
+#### 3.129 Case 129: STD-3.5-10 The Documents tab, grouped by what the viewer must do
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.6 | API | AM, EP, ST | 2 | Automated | L-01 | **Pass** |
-
-**3.123.1 Purpose**
-
-Threads carry a severity, are private until sent, and can be resolved and reopened.
-
-**3.123.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Open a thread with no severity, one with Must fix, and one with "urgent". |
-| b | As ITSO, open a thread, then finish the review. |
-| c | Resolve ITSO's thread as RDCO, then reopen it as the owner. |
-
-**3.123.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | A Suggestion by the Adviser's party, a Must fix, and 400. | Pass |
-| b | Before: the owner, Adviser, RDCO and another ITSO member see it nowhere, the tracker and detail included. After: all four see it. | Pass |
-| c | Resolved, naming RDCO; then open. Both acts are in its history. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.123.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_review_threads.py::AThreadOnTheWireTests::test_a_reviewer_s_thread_is_a_suggestion_unless_they_choose_must_fix` |
-| b | `backend/apps/reviews/test_review_threads.py::DraftsTests::test_a_seated_reviewer_s_thread_is_seen_by_nobody_else_until_sent` |
-| c | `backend/apps/reviews/test_review_threads.py::ResolvingTests::test_any_participant_resolves_and_reopens_a_reviewer_s_thread` |
-
-#### 3.124 Case 124: STD-3.6-02 A Must fix blocks its own office
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.6 | API | DT | 3 | Automated | L-01 | **Pass** |
-
-**3.124.1 Purpose**
-
-An office cannot finish over its own unresolved Must fix.
-
-**3.124.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | With an open Must fix of its own, clear and record a finding as ITSO. |
-
-**3.124.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | 400 for both, naming one open Must fix, and the record's own detail says the same. | Pass |
-
-Pass when the output is exactly as expected; otherwise Fail.
-
-**3.124.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_review_threads.py::WhatMustFixBlocksTests::test_an_office_s_open_must_fix_blocks_its_clear_and_its_finding` |
-
-#### 3.125 Case 125: STD-3.6-03 A thread follows the text into a new Version
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.6 | Integration | ST | 6 | Automated | L-01 | **Pass** |
-
-**3.125.1 Purpose**
-
-A thread follows its passage into a new Version, and says when it no longer can.
-
-**3.125.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Place a thread whose passage was edited in v2. |
-| b | Place a thread whose passage is deleted in v3. |
-
-**3.125.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | Changed, with its new page and text. Outdated since v2, still open, and its original anchor unmoved. | Pass |
-| b | Removed, with no page and no text. Outdated since v3. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.125.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_thread_places.py::PlacesTests::test_an_edited_passage_makes_the_thread_outdated_beside_the_new_text` |
-| b | `backend/apps/reviews/test_thread_places.py::FollowingTests::test_a_deleted_passage_reads_removed_and_is_followed_no_further` |
-
-#### 3.126 Case 126: STD-3.6-04 Discussion privacy and moderation
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.6 | API | AM | 2 | Automated | L-01 | **Pass** |
-
-**3.126.1 Purpose**
-
-Review discussion, public comments and reports reach only those who may see them.
-
-**3.126.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Read a record's drafts and discussion as a stranger. |
-| b | List and post comments on a draft, a paper in review and an unlisted paper, as a reader and as its owner. |
-| c | Read the reported-comments queue as RDCO, the System Admin, a student, an owner and ITSO. |
-
-**3.126.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | 404, and no tracker shows them. | Pass |
-| b | 404 each time, the same as a missing record. | Pass |
-| c | 200 for the first two, 403 for the rest. | Pass |
-
-Pass when every row is exactly as expected; otherwise Fail.
-
-**3.126.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `backend/apps/reviews/test_review_threads.py::DraftsAndStrangersTests::test_a_stranger_reads_neither_the_draft_nor_the_discussion` |
-| b | `backend/apps/records/test_public_comments.py::OnlyPublishedPapersTests::test_a_paper_that_is_not_published_answers_like_a_hidden_record` |
-| c | `backend/apps/records/test_comment_reports.py::QueueTests::test_rdco_and_the_system_admin_read_it_and_nobody_else_does` |
-
-#### 3.127 Case 127: STD-3.6-05 Discussion privacy and history (end-to-end journey)
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.6 | Journey | AM | 2 | Automated | L-07 | **Pass** |
-
-**3.127.1 Purpose**
-
-Comments stay private and stay on their Version. This journey drives the API; it opens no page.
-
-**3.127.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Comment as the Adviser, reply as the owner, and read the discussion as a stranger and as an office not on the record. |
-
-**3.127.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | Comment and reply are on v1. The comment is a draft until the review is finished. The stranger gets 404 and the office 403 or 404. | Pass |
-
-Pass when the output is exactly as expected; otherwise Fail.
-
-**3.127.4 Test Procedure**
-
-Common procedure, with:
-
-| | Test |
-| :---: | --- |
-| a | `e2e/specs/05-discussion-history.spec.ts::a comment and its reply are bound to the Version they were made on` |
-| a | `e2e/specs/05-discussion-history.spec.ts::the discussion is private to the Record's participants` |
-
-#### 3.128 Case 128: STD-3.6-06 A thread on a passage (manual)
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.6 | Manual | EX | 3 | Manual | L-12 | **Pass** |
-
-**3.128.1 Purpose**
-
-A person anchors a thread to a passage and sees it after a new Version.
-
-**3.128.2 Inputs**
-
-| | Input |
-| :---: | --- |
-| a | Select a passage, open a Must fix thread, and send it; the owner edits that passage in a new Version and answers. |
-
-**3.128.3 Expected Outputs & Pass/Fail Criteria**
-
-| | Expected output | Result |
-| :---: | --- | :---: |
-| a | The thread shows beside the new text, marked changed, with the owner's answer, still open until the reviewer resolves it. | Pass |
-
-Pass when the output is exactly as expected; otherwise Fail.
-
-**3.128.4 Test Procedure**
-
-1. As a seated reviewer, select a sentence in the manuscript and open a Must fix thread.
-2. Finish review with Request changes.
-3. As the student, upload a manuscript with that sentence changed, answer Addressed, and Submit new version.
-4. As the reviewer, open the thread, read what it says about the passage, and resolve it.
-
-### FR-3.7 Turnaround, Reminders and Escalation
-
-#### 3.129 Case 129: STD-3.7-01 Due dates and overdue
-
-| Requirement | Level | Technique | Priority | Type | Log | Result |
-| --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.7 | Unit | BVA, EP | 6 | Automated | L-01 | **Pass** |
+| FR-3.5 | Component | EP | 6 | Automated | L-02 | **Pass** |
 
 **3.129.1 Purpose**
 
-A due date is computed in working days, in Manila time.
+The Documents tab groups documents by what the viewer must do, one line each, and shows each request once (IR-1403, IR-1399).
 
 **3.129.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Two working days from Thursday 25 March 2027, with the Friday a holiday. |
-| b | Read overdue at 08:00 on the due day, at 23:59:00, at 23:59:01, and at 23:59:01 with the clock paused. |
-| c | Start a clock for a party with no turnaround. |
+| a | Open the Documents tab as the owner of a record with an open request. |
+| b | Open it as a reviewer whose party has an open request, a draft, and requests that another party made or that were withdrawn or fulfilled. |
+| c | Open the reviewer's strip when the API names a party to ask for. |
 
 **3.129.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Tuesday 30 March 2027. | Pass |
-| b | No, no, yes, no. | Pass |
-| c | No due date. | Pass |
+| a | *Needs your upload* lists the request once, naming who asked, over the documents it asks for; Upload is offered only on those, and nothing asked for no one is offered. | Pass |
+| b | *Requested* lists the party's open request with its message once and each document's state, each document listed once; a draft reads "Not sent yet · goes with your review" with Remove; another party's, withdrawn and fulfilled requests are not listed there. | Pass |
+| c | *Request documents* is offered. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -5109,33 +5214,39 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
-| a | `backend/apps/reviews/test_deadline_calendar.py::DeadlineCalendarTests::test_count_starts_after_opening_day_skips_weekend_and_holiday` |
-| b | `backend/apps/reviews/test_deadline_calendar.py::DeadlineCalendarTests::test_due_at_2359_not_in_the_due_morning_and_pauses_suppress_overdue` |
-| c | `backend/apps/reviews/test_deadline_calendar.py::DeadlineCalendarTests::test_no_turnaround_means_no_deadline` |
+| a | `frontend/src/features/records/paper-view/DocumentsTab.test.tsx::offers an upload only on what was asked for, and says who asked` |
+| b | `frontend/src/features/records/paper-view/DocumentsTab.test.tsx::lists what the viewer's party asked for under Requested, its message once, a sent document as Supplied` |
+| b | `frontend/src/features/records/paper-view/DocumentsTab.test.tsx::offers Remove on a draft not sent yet, saying it goes with the review` |
+| b | `frontend/src/features/records/paper-view/DocumentsTab.test.tsx::lists no request under Requested that another party made, was withdrawn or is fulfilled` |
+| c | `frontend/src/features/document-requests/ReviewerDocumentRequests.test.tsx::offers Request documents when the API names a party` |
 
-#### 3.130 Case 130: STD-3.7-02 Extend and pause
+### FR-3.6 Review Threads and Comments
+
+#### 3.130 Case 130: STD-3.6-01 Threads: severity, draft, resolve, reopen
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.7 | API, Integration | AM, ST | 2 | Automated | L-01 | **Pass** |
+| FR-3.6 | API | AM, EP, ST | 2 | Automated | L-01 | **Pass** |
 
 **3.130.1 Purpose**
 
-Only the office's own coordinator extends, and a party's own document request pauses its clock.
+Threads carry a severity, are private until sent, and can be resolved and reopened.
 
 **3.130.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Extend ITSO's review as the owner, the Adviser, an ITSO member, IERC's coordinator, RDCO, a stranger, and ITSO's coordinator with a blank reason, a real one, and the same date again. |
-| b | Open two overlapping ITSO document requests and an IERC one; close ITSO's. |
+| a | Open a thread with no severity, one with Must fix, and one with "urgent". |
+| b | As ITSO, open a thread, then finish the review. |
+| c | Resolve ITSO's thread as RDCO, then reopen it as the owner. |
 
 **3.130.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | 403 for five, 404 for the stranger, 400, 200, 400. The original date is kept beside the new one, with one extension. | Pass |
-| b | ITSO is not overdue while either of its own is open. When the last closes, the due date moves later once, by one audited extension. IERC's request changes nothing. | Pass |
+| a | A Suggestion by the Adviser's party, a Must fix, and 400. | Pass |
+| b | Before: the owner, Adviser, RDCO and another ITSO member see it nowhere, the tracker and detail included. After: all four see it. | Pass |
+| c | Resolved, naming RDCO; then open. Both acts are in its history. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -5145,20 +5256,265 @@ Common procedure, with:
 
 | | Test |
 | :---: | --- |
+| a | `backend/apps/reviews/test_review_threads.py::AThreadOnTheWireTests::test_a_reviewer_s_thread_is_a_suggestion_unless_they_choose_must_fix` |
+| b | `backend/apps/reviews/test_review_threads.py::DraftsTests::test_a_seated_reviewer_s_thread_is_seen_by_nobody_else_until_sent` |
+| c | `backend/apps/reviews/test_review_threads.py::ResolvingTests::test_any_participant_resolves_and_reopens_a_reviewer_s_thread` |
+
+#### 3.131 Case 131: STD-3.6-02 A Must fix blocks its own office
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.6 | API | DT | 3 | Automated | L-01 | **Pass** |
+
+**3.131.1 Purpose**
+
+An office cannot finish over its own unresolved Must fix.
+
+**3.131.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | With an open Must fix of its own, clear as ITSO. |
+
+**3.131.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | 400, naming one open Must fix, and the record's own detail says the same. | Pass |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.131.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_review_threads.py::WhatMustFixBlocksTests::test_an_office_s_open_must_fix_blocks_its_clear` |
+
+#### 3.132 Case 132: STD-3.6-03 A thread follows the text into a new Version
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.6 | Integration | ST | 6 | Automated | L-01 | **Pass** |
+
+**3.132.1 Purpose**
+
+A thread follows its passage into a new Version, and says when it no longer can.
+
+**3.132.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Place a thread whose passage was edited in v2. |
+| b | Place a thread whose passage is deleted in v3. |
+
+**3.132.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Changed, with its new page and text. Outdated since v2, still open, and its original anchor unmoved. | Pass |
+| b | Removed, with no page and no text. Outdated since v3. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.132.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_thread_places.py::PlacesTests::test_an_edited_passage_makes_the_thread_outdated_beside_the_new_text` |
+| b | `backend/apps/reviews/test_thread_places.py::FollowingTests::test_a_deleted_passage_reads_removed_and_is_followed_no_further` |
+
+#### 3.133 Case 133: STD-3.6-04 Discussion privacy and moderation
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.6 | API | AM | 2 | Automated | L-01 | **Pass** |
+
+**3.133.1 Purpose**
+
+Review discussion, public comments and reports reach only those who may see them.
+
+**3.133.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Read a record's drafts and discussion as a stranger. |
+| b | List and post comments on a draft, a paper in review and an unlisted paper, as a reader and as its owner. |
+| c | Read the reported-comments queue as RDCO, the System Admin, a student, an owner and ITSO. |
+
+**3.133.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | 404, and no tracker shows them. | Pass |
+| b | 404 each time, the same as a missing record. | Pass |
+| c | 200 for the first two, 403 for the rest. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.133.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_review_threads.py::DraftsAndStrangersTests::test_a_stranger_reads_neither_the_draft_nor_the_discussion` |
+| b | `backend/apps/records/test_public_comments.py::OnlyPublishedPapersTests::test_a_paper_that_is_not_published_answers_like_a_hidden_record` |
+| c | `backend/apps/records/test_comment_reports.py::QueueTests::test_rdco_and_the_system_admin_read_it_and_nobody_else_does` |
+
+#### 3.134 Case 134: STD-3.6-05 Discussion privacy and history (end-to-end journey)
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.6 | Journey | AM | 2 | Automated | L-07 | **Pass** |
+
+**3.134.1 Purpose**
+
+Comments stay private and stay on their Version. This journey drives the API; it opens no page.
+
+**3.134.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Comment as the Adviser, reply as the owner, and read the discussion as a stranger and as an office not on the record. |
+
+**3.134.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Comment and reply are on v1. The comment is a draft until the review is finished. The stranger gets 404 and the office 403 or 404. | Pass |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.134.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `e2e/specs/05-discussion-history.spec.ts::a comment and its reply are bound to the Version they were made on` |
+| a | `e2e/specs/05-discussion-history.spec.ts::the discussion is private to the Record's participants` |
+
+#### 3.135 Case 135: STD-3.6-06 A thread on a passage (manual)
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.6 | Manual | EX | 3 | Manual | — | **Not executed** |
+
+**3.135.1 Purpose**
+
+A person anchors a thread to a passage and sees it after a new Version.
+
+**3.135.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Select a passage, open a Must fix thread, and send it; the owner edits that passage in a new Version and answers. |
+
+**3.135.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | The thread shows beside the new text, marked changed, with the owner's answer, still open until the reviewer resolves it. | Not executed |
+
+Pass when the output is exactly as expected; otherwise Fail.
+
+**3.135.4 Test Procedure**
+
+1. As a seated reviewer, select a sentence in the manuscript and open a Must fix thread.
+2. Finish review with Request changes.
+3. As the student, upload a manuscript with that sentence changed, answer Addressed, and Submit new version.
+4. As the reviewer, open the thread, read what it says about the passage, and resolve it.
+
+### FR-3.7 Turnaround, Reminders and Escalation
+
+#### 3.136 Case 136: STD-3.7-01 Due dates and overdue
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.7 | Unit | BVA, EP | 6 | Automated | L-01 | **Pass** |
+
+**3.136.1 Purpose**
+
+A due date is computed in working days, in Manila time.
+
+**3.136.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Two working days from Thursday 25 March 2027, with the Friday a holiday. |
+| b | Read overdue at 08:00 on the due day, at 23:59:00, at 23:59:01, and at 23:59:01 with the clock paused. |
+| c | Start a clock for a party with no turnaround. |
+
+**3.136.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Tuesday 30 March 2027. | Pass |
+| b | No, no, yes, no. | Pass |
+| c | No due date. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.136.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `backend/apps/reviews/test_deadline_calendar.py::DeadlineCalendarTests::test_count_starts_after_opening_day_skips_weekend_and_holiday` |
+| b | `backend/apps/reviews/test_deadline_calendar.py::DeadlineCalendarTests::test_due_at_2359_not_in_the_due_morning_and_pauses_suppress_overdue` |
+| c | `backend/apps/reviews/test_deadline_calendar.py::DeadlineCalendarTests::test_no_turnaround_means_no_deadline` |
+
+#### 3.137 Case 137: STD-3.7-02 Extend and pause
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-3.7 | API, Integration | AM, ST | 2 | Automated | L-01 | **Pass** |
+
+**3.137.1 Purpose**
+
+Only the office's own coordinator extends, and a party's own document request pauses its clock.
+
+**3.137.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Extend ITSO's review as the owner, the Adviser, an ITSO member, IERC's coordinator, RDCO, a stranger, and ITSO's coordinator with a blank reason, a real one, and the same date again. |
+| b | Open two overlapping ITSO document requests and an IERC one; close ITSO's. |
+
+**3.137.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | 403 for five, 404 for the stranger, 400, 200, 400. The original date is kept beside the new one, with one extension. | Pass |
+| b | ITSO is not overdue while either of its own is open. When the last closes, the due date moves later once, by one audited extension. IERC's request changes nothing. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.137.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
 | a | `backend/apps/reviews/test_deadlines.py::AssignmentDeadlineTests::test_only_own_coordinator_extends_with_reason_and_later_date` |
 | b | `backend/apps/reviews/test_deadlines.py::AssignmentDeadlineTests::test_overlapping_own_requests_pause_once_other_party_does_not` |
 
-#### 3.131 Case 131: STD-3.7-03 Reminders and escalation
+#### 3.138 Case 138: STD-3.7-03 Reminders and escalation
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.7 | Integration | BVA, DT | 6 | Automated | L-01 | **Pass** |
 
-**3.131.1 Purpose**
+**3.138.1 Purpose**
 
 Reminders and escalation go out on their day, once, to the right people.
 
-**3.131.2 Inputs**
+**3.138.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -5167,7 +5523,7 @@ Reminders and escalation go out on their day, once, to the right people.
 | c | Run it on overdue days through the fifth, then after a long gap. |
 | d | Run it for an overdue Adviser. |
 
-**3.131.3 Expected Outputs & Pass/Fail Criteria**
+**3.138.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5178,7 +5534,7 @@ Reminders and escalation go out on their day, once, to the right people.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.131.4 Test Procedure**
+**3.138.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5189,24 +5545,24 @@ Common procedure, with:
 | c | `backend/apps/reviews/test_reminders.py::EscalationTests::test_repeats_every_five_working_days_and_catches_up_only_latest` |
 | d | `backend/apps/reviews/test_reminders.py::EscalationTests::test_adviser_never_escalates` |
 
-#### 3.132 Case 132: STD-3.7-04 A due date decides nothing, and analytics is RDCO's
+#### 3.139 Case 139: STD-3.7-04 A due date decides nothing, and analytics is RDCO's
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.7 | API, Integration | AM, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.132.1 Purpose**
+**3.139.1 Purpose**
 
 Lateness is visible and decides nothing, and analytics belongs to RDCO.
 
-**3.132.2 Inputs**
+**3.139.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Escalate an overdue review, and search the workflow code for reads of a due date. |
 | b | Read workflow analytics as ITSO, with and without naming its own office. |
 
-**3.132.3 Expected Outputs & Pass/Fail Criteria**
+**3.139.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5215,7 +5571,7 @@ Lateness is visible and decides nothing, and analytics belongs to RDCO.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.132.4 Test Procedure**
+**3.139.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5225,23 +5581,23 @@ Common procedure, with:
 | a | `backend/apps/reviews/test_deadlines.py::AssignmentDeadlineTests::test_no_transition_clearance_or_decision_reads_deadline` |
 | b | `backend/apps/reviews/test_analytics.py::AnalyticsEndpointTests::test_offices_are_refused_the_endpoint` |
 
-#### 3.133 Case 133: STD-3.7-05 Extension and escalation (end-to-end journey)
+#### 3.140 Case 140: STD-3.7-05 Extension and escalation (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.7 | Journey | ST | 6 | Automated | L-07 | **Pass** |
 
-**3.133.1 Purpose**
+**3.140.1 Purpose**
 
 Extension and escalation on a production-settings stack. The acts go through the API; the overdue list is read in a browser.
 
-**3.133.2 Inputs**
+**3.140.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Extend without a reason, as a member, and as the coordinator; then move the due date two working days back and run the job. |
 
-**3.133.3 Expected Outputs & Pass/Fail Criteria**
+**3.140.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5249,7 +5605,7 @@ Extension and escalation on a production-settings stack. The acts go through the
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.133.4 Test Procedure**
+**3.140.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5258,31 +5614,31 @@ Common procedure, with:
 | a | `e2e/specs/04-coordination.spec.ts::an Extension needs a reason and moves the Due date later, beside the original` |
 | a | `e2e/specs/04-coordination.spec.ts::an overdue turn escalates to the coordinators and decides nothing` |
 
-#### 3.134 Case 134: STD-3.7-06 Overdue row, filter and extension (manual)
+#### 3.141 Case 141: STD-3.7-06 Overdue row, filter and extension (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.7 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-3.7 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.134.1 Purpose**
+**3.141.1 Purpose**
 
 A person finds an overdue review and extends it on screen.
 
-**3.134.2 Inputs**
+**3.141.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As ITSO's coordinator, find the overdue record, filter to it, and extend it. |
 
-**3.134.3 Expected Outputs & Pass/Fail Criteria**
+**3.141.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The row says how many days overdue. Overdue only leaves just that row. An extension is refused without a reason, and afterwards shows the new date beside the original. | Pass |
+| a | The row says how many days overdue. Overdue only leaves just that row. An extension is refused without a reason, and afterwards shows the new date beside the original. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.134.4 Test Procedure**
+**3.141.4 Test Procedure**
 
 1. Set ITSO a turnaround and put one of its reviews two working days overdue with the test command.
 2. As ITSO's coordinator, open My Reviews and tick Overdue only.
@@ -5291,17 +5647,17 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### FR-3.8 IP Documents and the IP Label
 
-#### 3.135 Case 135: STD-3.8-01 Mark, tag and release
+#### 3.142 Case 142: STD-3.8-01 Mark, tag and release
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.8 | API, Component | AM, EP, ST | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.135.1 Purpose**
+**3.142.1 Purpose**
 
 Office staff mark a paper as IP, Discover filters by IP kind, and ITSO releases the mark (IR-1355, IR-1356).
 
-**3.135.2 Inputs**
+**3.142.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -5309,7 +5665,7 @@ Office staff mark a paper as IP, Discover filters by IP kind, and ITSO releases 
 | b | As ITSO, release the mark of a paper that meets every other condition. |
 | c | In Discover's filters choose Patent. |
 
-**3.135.3 Expected Outputs & Pass/Fail Criteria**
+**3.142.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5319,7 +5675,7 @@ Office staff mark a paper as IP, Discover filters by IP kind, and ITSO releases 
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.135.4 Test Procedure**
+**3.142.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5329,17 +5685,17 @@ Common procedure, with:
 | b | `backend/apps/records/test_ip_release.py::WhoReleasesTests::test_itso_releases_it_with_who_and_when_and_the_mark_stays` |
 | c | `frontend/src/features/discover/DiscoverPage.test.tsx::filters by one IP type through ip_type` |
 
-#### 3.136 Case 136: STD-3.8-02 IP refusals
+#### 3.143 Case 143: STD-3.8-02 IP refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.8 | API, Component | AM | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.136.1 Purpose**
+**3.143.1 Purpose**
 
 Nobody else marks, releases or clears.
 
-**3.136.2 Inputs**
+**3.143.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -5348,7 +5704,7 @@ Nobody else marks, releases or clears.
 | c | Clear the mark as KTTO, RDCO, ITSO and IERC. |
 | d | Read a marked paper's offered acts as each role, and open its card with and without the right to release. |
 
-**3.136.3 Expected Outputs & Pass/Fail Criteria**
+**3.143.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5359,7 +5715,7 @@ Nobody else marks, releases or clears.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.136.4 Test Procedure**
+**3.143.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5373,48 +5729,48 @@ Common procedure, with:
 | d | `frontend/src/features/records/paper-view/EmbargoCard.test.tsx::is offered only where the server offers it, and asks first` |
 | d | `frontend/src/features/records/paper-view/EmbargoCard.test.tsx::is absent without the capability` |
 
-#### 3.137 Case 137: STD-3.8-03 Set an IP document Filed, then ITSO releases (manual)
+#### 3.144 Case 144: STD-3.8-03 Set an IP document Filed, then ITSO releases (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.8 | Manual | EX | 3 | Manual | L-12 | **Pass** |
+| FR-3.8 | Manual | EX | 3 | Manual | — | **Not executed** |
 
-**3.137.1 Purpose**
+**3.144.1 Purpose**
 
 A person sees ITSO set an IP document Filed, the label follow, and ITSO release the mark, on screen.
 
-**3.137.2 Inputs**
+**3.144.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As ITSO set a sent Patent Draft to Filed; as RDCO and as KTTO look for a release; as ITSO release it. |
 
-**3.137.3 Expected Outputs & Pass/Fail Criteria**
+**3.144.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The paper's label shows Patent once published, and Discover's Patent filter finds it. Only ITSO is offered the status change and the release, and the record then shows it as released. | Pass |
+| a | The paper's label shows Patent once published, and Discover's Patent filter finds it. Only ITSO is offered the status change and the release, and the record then shows it as released. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.137.4 Test Procedure**
+**3.144.4 Test Procedure**
 
 1. As the owner of a submitted paper marked as IP, send its Patent Draft.
 2. As an ITSO member, open the paper's IP documents and set the Patent Draft to Filed.
 3. As RDCO, then as KTTO, look for the status change and the release act.
 4. As ITSO, release it. As RDCO, publish it. As a reader, read its label and filter Discover by Patent.
 
-#### 3.138 Case 138: STD-3.8-04 IP document statuses and the public label
+#### 3.145 Case 145: STD-3.8-04 IP document statuses and the public label
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.8 | API | AM, DT, ST | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.138.1 Purpose**
+**3.145.1 Purpose**
 
 ITSO sets each IP document's status, the public IP label follows the documents, and a release records who and which kinds (IR-1356, ADR-077).
 
-**3.138.2 Inputs**
+**3.145.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -5423,7 +5779,7 @@ ITSO sets each IP document's status, the public IP label follows the documents, 
 | c | Read the statuses as the owner, an office and a reader of the published paper. |
 | d | As ITSO, release a marked paper. |
 
-**3.138.3 Expected Outputs & Pass/Fail Criteria**
+**3.145.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5434,7 +5790,7 @@ ITSO sets each IP document's status, the public IP label follows the documents, 
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.138.4 Test Procedure**
+**3.145.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5451,31 +5807,31 @@ Common procedure, with:
 | c | `frontend/src/features/records/paper-view/IpDocuments.test.tsx::is not shown, nor read, to someone who doesn't read the paper's documents` |
 | d | `backend/apps/records/test_ip_release.py::AuditTests::test_a_release_is_recorded_with_who_and_the_ip_kinds` |
 
-#### 3.139 Case 139: STD-3.8-05 IP document refusals
+#### 3.146 Case 146: STD-3.8-05 IP document refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.8 | API | AM | 2 | Automated | L-01, L-02 | **Pass** |
 
-**3.139.1 Purpose**
+**3.146.1 Purpose**
 
 Nobody but ITSO sets a status, and only on a sent IP document.
 
-**3.139.2 Inputs**
+**3.146.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Set a status as KTTO, RDCO and the owner; set one on a document that is not an IP document, on one never sent, and on a draft. |
 
-**3.139.3 Expected Outputs & Pass/Fail Criteria**
+**3.146.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Refused each time, with nothing changed, and the screen keeps the server's reason. | Pass |
+| a | Refused each time (a draft with 400 or 404), with nothing changed, and the screen keeps the server's reason. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.139.4 Test Procedure**
+**3.146.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5486,31 +5842,31 @@ Common procedure, with:
 | a | `backend/apps/documents/tests/test_ip_documents.py::SettingAStatusTests::test_a_draft_takes_no_status` |
 | a | `frontend/src/features/records/paper-view/IpDocuments.test.tsx::keeps the server's reason when a status is refused` |
 
-#### 3.140 Case 140: STD-3.8-06 RDCO is warned before publishing
+#### 3.147 Case 147: STD-3.8-06 RDCO is warned before publishing
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-3.8 | Component | DT | 6 | Automated | L-01, L-02 | **Pass** |
 
-**3.140.1 Purpose**
+**3.147.1 Purpose**
 
 RDCO is warned before publishing a paper whose IP filing is still in application, and may still publish (IR-1356).
 
-**3.140.2 Inputs**
+**3.147.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | As RDCO, publish a paper with an IP document For Application; keep one unlisted; publish one whose IP documents are all filed, and one with none. |
+| a | As RDCO, publish a paper with an IP document not yet filed (For Application or Reviewed); keep one unlisted; publish one whose IP documents are all filed, and one with none. |
 
-**3.140.3 Expected Outputs & Pass/Fail Criteria**
+**3.147.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Only the first warns, naming the documents, and RDCO can still publish. | Pass |
+| a | Only the first warns, naming the documents, and RDCO can still publish. The dialog tests supply the server's flags for the unlisted, all-filed and none cases. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.140.4 Test Procedure**
+**3.147.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5525,24 +5881,24 @@ Common procedure, with:
 
 SRS v3 lists these rules for the review screen in Module 3's introduction ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §10, as amended from 25 to 27 November 2026). What the server allows is unchanged by them. Each is IMPLEMENTED under its ticket.
 
-#### 3.141 Case 141: STD-RW-01 Start review
+#### 3.148 Case 148: STD-RW-01 Start review
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | Review workspace | Component | FI, ST | 3 | Automated | L-02 | **Pass** |
 
-**3.141.1 Purpose**
+**3.148.1 Purpose**
 
 A review not yet started is covered by a grey layer with Start review in its middle; the paper beside it stays readable (IR-1336).
 
-**3.141.2 Inputs**
+**3.148.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Open the Review tab on a review not yet started, then press Start review. |
 | b | Press Start review when the start cannot be recorded. |
 
-**3.141.3 Expected Outputs & Pass/Fail Criteria**
+**3.148.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5551,7 +5907,7 @@ A review not yet started is covered by a grey layer with Start review in its mid
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.141.4 Test Procedure**
+**3.148.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5562,23 +5918,23 @@ Common procedure, with:
 | a | `frontend/src/features/records/paper-view/PaperViewPage.test.tsx::puts an unopened review's one action, Start review, on the cover over the footer (IR-681, IR-1336)` |
 | b | `frontend/src/features/records/paper-view/threads/ThreadsWorkspace.test.tsx::says so and keeps the cover when the start could not be recorded` |
 
-#### 3.142 Case 142: STD-RW-02 Comment waits for the start
+#### 3.149 Case 149: STD-RW-02 Comment waits for the start
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | Review workspace | Component | ST | 6 | Automated | L-02 | **Pass** |
 
-**3.142.1 Purpose**
+**3.149.1 Purpose**
 
 The reader's Comment waits for the viewer's own review to start (IR-1341).
 
-**3.142.2 Inputs**
+**3.149.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Before starting, select a passage on a seated review and on an office review nobody has claimed. |
 
-**3.142.3 Expected Outputs & Pass/Fail Criteria**
+**3.149.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5586,7 +5942,7 @@ The reader's Comment waits for the viewer's own review to start (IR-1341).
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.142.4 Test Procedure**
+**3.149.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5596,24 +5952,24 @@ Common procedure, with:
 | a | `frontend/src/features/records/paper-view/threads/ThreadsWorkspace.test.tsx::greys out Comment on an office review nobody has claimed yet` |
 | a | `frontend/src/features/records/paper-view/PaperPdfReader.test.tsx::stays greyed out, saying why, while the review is not started, even on a passage` |
 
-#### 3.143 Case 143: STD-RW-03 A published paper reads like anyone's unless its review is asked for
+#### 3.150 Case 150: STD-RW-03 A published paper reads like anyone's unless its review is asked for
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | Review workspace | Component | EP | 6 | Automated | L-02 | **Pass** |
 
-**3.143.1 Purpose**
+**3.150.1 Purpose**
 
 A published paper shows its author and reviewers what a reader sees, unless it was opened for its review (IR-1339).
 
-**3.143.2 Inputs**
+**3.150.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Open a published paper from Discover as its owner, and as a reader at an address that asks for Review. |
 | b | Open it for its review from My Library and from My Reviews, and leave an old Review link for Overview. |
 
-**3.143.3 Expected Outputs & Pass/Fail Criteria**
+**3.150.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5622,7 +5978,7 @@ A published paper shows its author and reviewers what a reader sees, unless it w
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.143.4 Test Procedure**
+**3.150.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5639,17 +5995,17 @@ Common procedure, with:
 
 ### FR-4.1 In-App and Email Notifications
 
-#### 3.144 Case 144: STD-4.1-01 A task notice opens and resolves
+#### 3.151 Case 151: STD-4.1-01 A task notice opens and resolves
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-4.1 | API | ST | 3 | Automated | L-01 | **Pass** |
 
-**3.144.1 Purpose**
+**3.151.1 Purpose**
 
 A notice that asks for an act is open until that act is done, whoever does it.
 
-**3.144.2 Inputs**
+**3.151.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -5657,7 +6013,7 @@ A notice that asks for an act is open until that act is done, whoever does it.
 | b | Claim from the Pool and read the notice as both ITSO members. |
 | c | Ask the owner for a revision, then submit the new Version. |
 
-**3.144.3 Expected Outputs & Pass/Fail Criteria**
+**3.151.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5667,7 +6023,7 @@ A notice that asks for an act is open until that act is done, whoever does it.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.144.4 Test Procedure**
+**3.151.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5677,24 +6033,24 @@ Common procedure, with:
 | b | `backend/apps/notifications/test_resolved_notifications.py::PoolNoticeTests::test_claiming_resolves_it_for_every_member_and_leaves_read_state_alone` |
 | c | `backend/apps/notifications/test_resolved_notifications.py::RevisionNoticeTests::test_a_new_version_resolves_it` |
 
-#### 3.145 Case 145: STD-4.1-02 Notices that never resolve, and refusals
+#### 3.152 Case 152: STD-4.1-02 Notices that never resolve, and refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-4.1 | API | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.145.1 Purpose**
+**3.152.1 Purpose**
 
 Informational notices stay as they are, and a notice belongs to its recipient.
 
-**3.145.2 Inputs**
+**3.152.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Have ITSO clear, and read the owner's notice of it. |
 | b | Mark another person's notice as read. |
 
-**3.145.3 Expected Outputs & Pass/Fail Criteria**
+**3.152.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5703,7 +6059,7 @@ Informational notices stay as they are, and a notice belongs to its recipient.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.145.4 Test Procedure**
+**3.152.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5712,23 +6068,23 @@ Common procedure, with:
 | a | `backend/apps/notifications/test_resolved_notifications.py::NeverResolvesTests::test_an_informational_notification_never_resolves` |
 | b | `backend/apps/notifications/test_failures_and_scope.py::MarkReadScopeTests::test_another_users_direct_notification_is_404_and_writes_nothing` |
 
-#### 3.146 Case 146: STD-4.1-03 A failed notice leaves the act standing
+#### 3.153 Case 153: STD-4.1-03 A failed notice leaves the act standing
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-4.1 | API | FI | 5 | Automated | L-01 | **Pass** |
 
-**3.146.1 Purpose**
+**3.153.1 Purpose**
 
 A notice that cannot be written never undoes the act.
 
-**3.146.2 Inputs**
+**3.153.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Reject a paper while writing notices fails. |
 
-**3.146.3 Expected Outputs & Pass/Fail Criteria**
+**3.153.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5736,7 +6092,7 @@ A notice that cannot be written never undoes the act.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.146.4 Test Procedure**
+**3.153.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5746,24 +6102,24 @@ Common procedure, with:
 
 ### FR-4.2 Live Updates
 
-#### 3.147 Case 147: STD-4.2-01 A hint is published
+#### 3.154 Case 154: STD-4.2-01 A hint is published
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-4.2 | Integration | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.147.1 Purpose**
+**3.154.1 Purpose**
 
 A hint says what changed, and goes only to the channels of the people concerned.
 
-**3.147.2 Inputs**
+**3.154.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Create a notice for a reader about a record. |
 | b | Read the channels an ITSO member's stream listens on. |
 
-**3.147.3 Expected Outputs & Pass/Fail Criteria**
+**3.154.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5772,7 +6128,7 @@ A hint says what changed, and goes only to the channels of the people concerned.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.147.4 Test Procedure**
+**3.154.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5781,24 +6137,24 @@ Common procedure, with:
 | a | `backend/apps/live/test_live.py::PublishingTests::test_a_notification_hints_its_recipient_with_the_record` |
 | b | `backend/apps/live/test_live.py::StreamViewTests::test_the_stream_listens_on_its_users_and_roles_channels_only` |
 
-#### 3.148 Case 148: STD-4.2-02 Hints and failure
+#### 3.155 Case 155: STD-4.2-02 Hints and failure
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-4.2 | Integration | FI, ST | 5 | Automated | L-01 | **Pass** |
 
-**3.148.1 Purpose**
+**3.155.1 Purpose**
 
 Hints follow commits, and a failing publisher harms nothing.
 
-**3.148.2 Inputs**
+**3.155.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Create a notice without committing. |
 | b | Create a notice while publishing raises a connection error. |
 
-**3.148.3 Expected Outputs & Pass/Fail Criteria**
+**3.155.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5807,7 +6163,7 @@ Hints follow commits, and a failing publisher harms nothing.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.148.4 Test Procedure**
+**3.155.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5816,24 +6172,24 @@ Common procedure, with:
 | a | `backend/apps/live/test_live.py::PublishingTests::test_nothing_is_sent_for_a_rolled_back_write` |
 | b | `backend/apps/live/test_live.py::PublishingTests::test_a_failing_publisher_never_fails_the_write` |
 
-#### 3.149 Case 149: STD-4.2-03 Stream refusals
+#### 3.156 Case 156: STD-4.2-03 Stream refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-4.2 | API | AM, BVA | 2 | Automated | L-01 | **Pass** |
 
-**3.149.1 Purpose**
+**3.156.1 Purpose**
 
 The stream refuses anyone without a live session and never keeps one alive.
 
-**3.149.2 Inputs**
+**3.156.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Open the stream with no token. |
 | b | Open the stream on a session idle for 31 minutes. |
 
-**3.149.3 Expected Outputs & Pass/Fail Criteria**
+**3.156.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5842,7 +6198,7 @@ The stream refuses anyone without a live session and never keeps one alive.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.149.4 Test Procedure**
+**3.156.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5851,63 +6207,63 @@ Common procedure, with:
 | a | `backend/apps/live/test_live.py::StreamViewTests::test_no_token_is_refused` |
 | b | `backend/apps/live/test_live.py::StreamViewTests::test_an_idle_session_is_refused_and_opening_records_no_activity` |
 
-#### 3.150 Case 150: STD-4.2-04 A queue updates itself between two browsers (manual)
+#### 3.157 Case 157: STD-4.2-04 A queue updates itself between two browsers (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-4.2 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-4.2 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.150.1 Purpose**
+**3.157.1 Purpose**
 
 Two people watch one queue, which no automated test covers in a browser.
 
-**3.150.2 Inputs**
+**3.157.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Keep RDCO's queue open in one browser while a student asks for a download in another. |
 
-**3.150.3 Expected Outputs & Pass/Fail Criteria**
+**3.157.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The request appears in RDCO's queue without a reload. | Pass |
+| a | The request appears in RDCO's queue without a reload. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.150.4 Test Procedure**
+**3.157.4 Test Procedure**
 
 1. Open RDCO's Download requests in one browser and a published paper as a student in another.
 
-#### 3.151 Case 151: STD-4.2-05 Live staff queues, and reading again when the tab is shown
+#### 3.158 Case 158: STD-4.2-05 Live staff queues, and reading again when the tab is shown
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-4.2 | Component | FI, ST | 6 | Automated | L-02 | **Pass** |
 
-**3.151.1 Purpose**
+**3.158.1 Purpose**
 
 Pages where several people act on the same items update on a hint; read-mostly pages read again when the tab is shown, never on a hint (ADR-073 amendment of 2026-11-28; IR-1350, IR-1351).
 
-**3.151.2 Inputs**
+**3.158.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Keep the System Admin's Account deletions and RDCO's Reported comments open while a request and a report are made elsewhere, and a hint for another page arrives. |
 | b | Make the live read, or the read when the tab is shown, fail. |
-| c | Hide and show the tab, give it focus, and send hints of every topic to a page read again when shown; on the Audit log, choose filters and a page first. |
+| c | Hide and show the tab, give it focus, and send hints of every topic to a page read again when shown; on the Audit log, choose filters first. |
 
-**3.151.3 Expected Outputs & Pass/Fail Criteria**
+**3.158.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | Each appears once its queues hint arrives. The other page's hint changes nothing. | Pass |
-| b | The list, queue or rows already shown stay, with no error banner. | Pass |
-| c | It reads again when shown (once when focus and visibility arrive together), not when hidden, and never on a hint. The Audit log shows events written meanwhile, with the same filters and page. | Pass |
+| b | The list, queue or rows already shown stay. The Reported comments and Audit log pages show no error banner. | Pass |
+| c | It reads again when shown (once when focus and visibility arrive together), not when hidden, and never on a hint. The Audit log shows events written meanwhile, with the same filters. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.151.4 Test Procedure**
+**3.158.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5928,24 +6284,24 @@ Common procedure, with:
 
 ### FR-5.1 Extraction
 
-#### 3.152 Case 152: STD-5.1-01 Publishing queues the read
+#### 3.159 Case 159: STD-5.1-01 Publishing queues the read
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.1 | Integration | ST | 6 | Automated | L-01 | **Pass** |
 
-**3.152.1 Purpose**
+**3.159.1 Purpose**
 
 Publishing is what sends a paper to be read.
 
-**3.152.2 Inputs**
+**3.159.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As RDCO, publish a paper whose owner consented. |
 | b | Complete a read, then fail one. |
 
-**3.152.3 Expected Outputs & Pass/Fail Criteria**
+**3.159.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5954,7 +6310,7 @@ Publishing is what sends a paper to be read.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.152.4 Test Procedure**
+**3.159.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5964,24 +6320,24 @@ Common procedure, with:
 | b | `backend/apps/documents/tests/test_manuscript_extraction_task.py::test_a_successful_extraction_queues_chunking` |
 | b | `backend/apps/documents/tests/test_manuscript_extraction_task.py::test_a_failed_extraction_does_not_queue_chunking` |
 
-#### 3.153 Case 153: STD-5.1-02 What queues nothing
+#### 3.160 Case 160: STD-5.1-02 What queues nothing
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.1 | Integration | DT | 2 | Automated | L-01 | **Pass** |
 
-**3.153.1 Purpose**
+**3.160.1 Purpose**
 
 A paper that is not published is not read.
 
-**3.153.2 Inputs**
+**3.160.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Keep a released, consented paper unlisted. |
 | b | Release the embargo of a paper still in review. |
 
-**3.153.3 Expected Outputs & Pass/Fail Criteria**
+**3.160.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -5990,7 +6346,7 @@ A paper that is not published is not read.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.153.4 Test Procedure**
+**3.160.4 Test Procedure**
 
 Common procedure, with:
 
@@ -5999,17 +6355,17 @@ Common procedure, with:
 | a | `backend/apps/reviews/test_publishing_sends_to_ai.py::PublishingSendsThePaperTests::test_keeping_it_unlisted_queues_nothing` |
 | b | `backend/apps/reviews/test_publishing_sends_to_ai.py::PublishingSendsThePaperTests::test_releasing_a_paper_still_in_review_queues_nothing` |
 
-#### 3.154 Case 154: STD-5.1-03 Retries, the extractor and its price
+#### 3.161 Case 161: STD-5.1-03 Retries, the extractor and its price
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.1 | Integration, Unit | BVA, EP | 6 | Automated | L-01 | **Pass** |
 
-**3.154.1 Purpose**
+**3.161.1 Purpose**
 
 A failed read is retried, one extractor exists, and no read is sent unpriced.
 
-**3.154.2 Inputs**
+**3.161.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6018,7 +6374,7 @@ A failed read is retried, one extractor exists, and no read is sent unpriced.
 | c | Start with debugging off and no Unstructured key. |
 | d | Read with admission enforced and no price set. |
 
-**3.154.3 Expected Outputs & Pass/Fail Criteria**
+**3.161.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6029,7 +6385,7 @@ A failed read is retried, one extractor exists, and no read is sent unpriced.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.154.4 Test Procedure**
+**3.161.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6040,31 +6396,31 @@ Common procedure, with:
 | c | `backend/apps/ai/extraction/tests/test_selection.py::test_production_refuses_to_start_without_an_unstructured_key` |
 | d | `backend/apps/documents/tests/test_unstructured_admission.py::test_a_missing_unstructured_price_refuses_as_not_configured` |
 
-#### 3.155 Case 155: STD-5.1-04 A real paper is read by the real service (manual)
+#### 3.162 Case 162: STD-5.1-04 A real paper is read by the real service (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-5.1 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-5.1 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.155.1 Purpose**
+**3.162.1 Purpose**
 
 The real Unstructured service reads a real paper. It spends credits, so it needs approval first.
 
-**3.155.2 Inputs**
+**3.162.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Publish a consented, released paper with the vendor key and admission limits set. |
 
-**3.155.3 Expected Outputs & Pass/Fail Criteria**
+**3.162.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The extraction completes with text, tables and figures, and chunking follows. | Pass |
+| a | The extraction completes with text, tables and figures, and chunking follows. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.155.4 Test Procedure**
+**3.162.4 Test Procedure**
 
 1. Set the Unstructured key and the admission limits, with approval to spend.
 2. Publish a released paper whose Contact person answered Yes.
@@ -6072,24 +6428,24 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### FR-5.2 Chunking and Embedding
 
-#### 3.156 Case 156: STD-5.2-01 Chunking guarantees
+#### 3.163 Case 163: STD-5.2-01 Chunking guarantees
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.2 | Unit | PB | 6 | Automated | L-01 | **Pass** |
 
-**3.156.1 Purpose**
+**3.163.1 Purpose**
 
 Chunking never exceeds its ceiling and never loses text, for generated documents as well as examples.
 
-**3.156.2 Inputs**
+**3.163.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Chunk generated documents with generated ceilings, by every registered strategy. |
 | b | Chunk generated documents with a ceiling of 16 and rejoin them. |
 
-**3.156.3 Expected Outputs & Pass/Fail Criteria**
+**3.163.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6098,7 +6454,7 @@ Chunking never exceeds its ceiling and never loses text, for generated documents
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.156.4 Test Procedure**
+**3.163.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6107,24 +6463,24 @@ Common procedure, with:
 | a | `backend/apps/ai/chunking/tests/test_chunker_core.py::test_property_token_ceiling_is_a_guarantee` |
 | b | `backend/apps/ai/chunking/tests/test_chunker_core.py::test_property_no_content_is_lost` |
 
-#### 3.157 Case 157: STD-5.2-02 The chunk-set swap
+#### 3.164 Case 164: STD-5.2-02 The chunk-set swap
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.2 | Integration | CC, FI | 5 | Automated | L-01 | **Pass** |
 
-**3.157.1 Purpose**
+**3.164.1 Purpose**
 
 Replacing a paper's chunks is atomic.
 
-**3.157.2 Inputs**
+**3.164.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Read the active set on another connection in the middle of a swap. |
 | b | Make the swap fail half way. |
 
-**3.157.3 Expected Outputs & Pass/Fail Criteria**
+**3.164.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6133,7 +6489,7 @@ Replacing a paper's chunks is atomic.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.157.4 Test Procedure**
+**3.164.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6142,17 +6498,17 @@ Common procedure, with:
 | a | `backend/apps/ai/tests/test_incremental_rechunk.py::TestAtomicSwap::test_a_concurrent_reader_never_observes_zero_or_two` |
 | b | `backend/apps/ai/tests/test_incremental_rechunk.py::TestAtomicSwap::test_a_failed_swap_leaves_the_previous_set_active` |
 
-#### 3.158 Case 158: STD-5.2-03 Embedding
+#### 3.165 Case 165: STD-5.2-03 Embedding
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.2 | Integration | BVA, DT, EP | 6 | Automated | L-01 | **Pass** |
 
-**3.158.1 Purpose**
+**3.165.1 Purpose**
 
 Vectors are written once, for the right text, at the right width.
 
-**3.158.2 Inputs**
+**3.165.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6160,7 +6516,7 @@ Vectors are written once, for the right text, at the right width.
 | b | Change one of two chunks and embed again. |
 | c | Embed with a provider of 8 dimensions. |
 
-**3.158.3 Expected Outputs & Pass/Fail Criteria**
+**3.165.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6170,7 +6526,7 @@ Vectors are written once, for the right text, at the right width.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.158.4 Test Procedure**
+**3.165.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6182,17 +6538,17 @@ Common procedure, with:
 
 ### FR-5.3 Disclosure Gate
 
-#### 3.159 Case 159: STD-5.3-01 The gate's conditions
+#### 3.166 Case 166: STD-5.3-01 The gate's conditions
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.3 | Unit | DT | 2 | Automated | L-01 | **Pass** |
 
-**3.159.1 Purpose**
+**3.166.1 Purpose**
 
 The gate is a conjunction: published, released, unmarked or released, and consented.
 
-**3.159.2 Inputs**
+**3.166.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6200,7 +6556,7 @@ The gate is a conjunction: published, released, unmarked or released, and consen
 | b | Ask with each condition failing alone. |
 | c | Ask for a paper that is released and consented but not published. |
 
-**3.159.3 Expected Outputs & Pass/Fail Criteria**
+**3.166.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6210,7 +6566,7 @@ The gate is a conjunction: published, released, unmarked or released, and consen
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.159.4 Test Procedure**
+**3.166.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6220,17 +6576,17 @@ Common procedure, with:
 | b | `backend/apps/ai/policy/tests/test_disclosure_policy.py::IndependentInputTests::test_any_single_failing_input_refuses_on_its_own` |
 | c | `backend/apps/ai/policy/tests/test_disclosure_policy.py::PublicationTests::test_an_unpublished_paper_is_refused_though_released_and_consented` |
 
-#### 3.160 Case 160: STD-5.3-02 Embargo dates and releases
+#### 3.167 Case 167: STD-5.3-02 Embargo dates and releases
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.3 | API, Integration | AM, BVA | 2 | Automated | L-01 | **Pass** |
 
-**3.160.1 Purpose**
+**3.167.1 Purpose**
 
 A person ends an embargo. A date never does.
 
-**3.160.2 Inputs**
+**3.167.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6238,7 +6594,7 @@ A person ends an embargo. A date never does.
 | b | Release an undated and a dated paper, as the Adviser and as RDCO. |
 | c | Set a missing, empty, worded and past date, then today's. |
 
-**3.160.3 Expected Outputs & Pass/Fail Criteria**
+**3.167.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6248,7 +6604,7 @@ A person ends an embargo. A date never does.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.160.4 Test Procedure**
+**3.167.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6259,17 +6615,17 @@ Common procedure, with:
 | c | `backend/apps/records/test_embargo_acts.py::SettingADateTests::test_it_needs_a_date_from_today_on` |
 | c | `backend/apps/records/test_embargo_acts.py::SettingADateTests::test_todays_date_is_accepted_because_it_has_not_passed` |
 
-#### 3.161 Case 161: STD-5.3-03 Gate refusals
+#### 3.168 Case 168: STD-5.3-03 Gate refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.3 | API, Integration | AM, DT, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.161.1 Purpose**
+**3.168.1 Purpose**
 
 No one else releases, and a refused paper sends nothing anywhere.
 
-**3.161.2 Inputs**
+**3.168.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6278,7 +6634,7 @@ No one else releases, and a refused paper sends nothing anywhere.
 | c | Set an embargo on a released, published paper. |
 | d | Change a person's answer from Yes to No. |
 
-**3.161.3 Expected Outputs & Pass/Fail Criteria**
+**3.168.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6289,7 +6645,7 @@ No one else releases, and a refused paper sends nothing anywhere.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.161.4 Test Procedure**
+**3.168.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6301,23 +6657,23 @@ Common procedure, with:
 | c | `backend/apps/ai/tests/test_embargo_every_way_out.py::TestTheActsThroughTheRealGate::test_setting_one_stops_further_sending_and_says_what_left` |
 | d | `backend/apps/records/test_ai_answer.py::TestChangingTheAnswer::test_yes_to_no_reaches_forward_only` |
 
-#### 3.162 Case 162: STD-5.3-04 The AI runtime and the gate agree
+#### 3.169 Case 169: STD-5.3-04 The AI runtime and the gate agree
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.3 | Integration | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.162.1 Purpose**
+**3.169.1 Purpose**
 
 The AI runtime's database check and Django's gate admit exactly the same papers.
 
-**3.162.2 Inputs**
+**3.169.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Read every paper in a fixture of published, unreleased, marked, unconsented and other papers, as every role, through the runtime's role. |
 
-**3.162.3 Expected Outputs & Pass/Fail Criteria**
+**3.169.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6325,7 +6681,7 @@ The AI runtime's database check and Django's gate admit exactly the same papers.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.162.4 Test Procedure**
+**3.169.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6336,17 +6692,17 @@ Common procedure, with:
 
 ### FR-5.4 Ask IRIS
 
-#### 3.163 Case 163: STD-5.4-01 A cited answer from readable sources
+#### 3.170 Case 170: STD-5.4-01 A cited answer from readable sources
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.4 | Integration | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.163.1 Purpose**
+**3.170.1 Purpose**
 
 An answer rests on passages, counts and details that are exactly what the record holds and the reader may read.
 
-**3.163.2 Inputs**
+**3.170.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6354,7 +6710,7 @@ An answer rests on passages, counts and details that are exactly what the record
 | b | Count a research area as a reader and as the owner of a draft in it. |
 | c | Ask for a paper's details. |
 
-**3.163.3 Expected Outputs & Pass/Fail Criteria**
+**3.170.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6364,7 +6720,7 @@ An answer rests on passages, counts and details that are exactly what the record
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.163.4 Test Procedure**
+**3.170.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6374,17 +6730,17 @@ Common procedure, with:
 | b | `backend/apps/ai/tests/test_ai_runtime_metadata_db.py::test_an_area_count_is_exact_over_each_readers_own_population` |
 | c | `backend/apps/ai/tests/test_ai_runtime_paper_details_db.py::test_a_reader_gets_everything_the_publish_form_recorded` |
 
-#### 3.164 Case 164: STD-5.4-02 Runs: once, whole, resumable
+#### 3.171 Case 171: STD-5.4-02 Runs: once, whole, resumable
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.4 | API, Integration | FI, ST | 5 | Automated | L-01 | **Pass** |
 
-**3.164.1 Purpose**
+**3.171.1 Purpose**
 
 A question is one run, committed whole, that survives the reader leaving.
 
-**3.164.2 Inputs**
+**3.171.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6392,7 +6748,7 @@ A question is one run, committed whole, that survives the reader leaving.
 | b | Commit a Turn whose second citation breaks a database rule. |
 | c | Leave a queued run, let the worker finish it, and reconnect from the cursor. |
 
-**3.164.3 Expected Outputs & Pass/Fail Criteria**
+**3.171.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6402,7 +6758,7 @@ A question is one run, committed whole, that survives the reader leaving.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.164.4 Test Procedure**
+**3.171.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6412,17 +6768,17 @@ Common procedure, with:
 | b | `backend/apps/ai/tests/test_ai_runtime_runs_db.py::test_turn_citations_revision_and_journal_commit_together` |
 | c | `backend/apps/ai/tests/test_ai_runtime_lifecycle_db.py::test_a_reader_who_left_a_queued_run_reconnects_with_a_cursor_and_is_replayed_in_order` |
 
-#### 3.165 Case 165: STD-5.4-03 Ask IRIS refusals
+#### 3.172 Case 172: STD-5.4-03 Ask IRIS refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.4 | API, Integration | AM, EP, FI, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.165.1 Purpose**
+**3.172.1 Purpose**
 
 Ask IRIS answers nobody from what they may not read, and its old path is closed.
 
-**3.165.2 Inputs**
+**3.172.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6432,7 +6788,7 @@ Ask IRIS answers nobody from what they may not read, and its old path is closed.
 | d | Cite a paper the reader excluded, in the draft and in both repairs. |
 | e | Call Django's retired answer routes. |
 
-**3.165.3 Expected Outputs & Pass/Fail Criteria**
+**3.172.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6444,7 +6800,7 @@ Ask IRIS answers nobody from what they may not read, and its old path is closed.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.165.4 Test Procedure**
+**3.172.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6456,23 +6812,23 @@ Common procedure, with:
 | d | `backend/apps/ai/tests/test_ai_runtime_agent_loop_contract.py::test_a_citation_of_a_paper_the_reader_excluded_never_reaches_the_answer` |
 | e | `backend/apps/ai/tests/test_django_answer_path_retired.py::test_the_old_answer_routes_are_gone_and_write_nothing` |
 
-#### 3.166 Case 166: STD-5.4-04 Queue boundary
+#### 3.173 Case 173: STD-5.4-04 Queue boundary
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.4 | API | BVA | 6 | Automated | L-01 | **Pass** |
 
-**3.166.1 Purpose**
+**3.173.1 Purpose**
 
 A full queue says so and starts nothing.
 
-**3.166.2 Inputs**
+**3.173.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | With a limit of one active run a reader and two queued in all, submit four questions from three readers, repeating one. |
 
-**3.166.3 Expected Outputs & Pass/Fail Criteria**
+**3.173.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6480,7 +6836,7 @@ A full queue says so and starts nothing.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.166.4 Test Procedure**
+**3.173.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6488,31 +6844,31 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/ai/tests/test_ai_runtime_dispatch_db.py::test_full_queues_answer_busy_and_write_nothing` |
 
-#### 3.167 Case 167: STD-5.4-05 A failing draft is repaired up to twice
+#### 3.174 Case 174: STD-5.4-05 A failing draft is repaired up to twice
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.4 | Integration | BVA | 6 | Automated | L-01 | **Pass** |
 
-**3.167.1 Purpose**
+**3.174.1 Purpose**
 
 SRS v3's use case M5-4.1 says the worker repairs a failing draft up to twice.
 
-**3.167.2 Inputs**
+**3.174.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Have every draft fail its checks. |
 
-**3.167.3 Expected Outputs & Pass/Fail Criteria**
+**3.174.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Two repairs are sent, never a third. The first draft is then delivered whole, its unsupported sentences marked. | Pass |
+| a | Two repairs are sent, never a third. The failing draft is then delivered whole, its unsupported sentences marked. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.167.4 Test Procedure**
+**3.174.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6520,54 +6876,54 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/ai/tests/test_ai_runtime_agent_loop_contract.py::test_a_draft_still_invalid_after_two_repairs_keeps_every_sentence_and_marks_the_unsupported` |
 
-#### 3.168 Case 168: STD-5.4-06 A real question gets a cited, streamed answer (manual)
+#### 3.175 Case 175: STD-5.4-06 A real question gets a cited, streamed answer (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-5.4 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-5.4 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.168.1 Purpose**
+**3.175.1 Purpose**
 
 A real question is answered by the real models. It spends credits and needs approval first (IR-903).
 
-**3.168.2 Inputs**
+**3.175.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Ask a question about a published, indexed paper. |
 
-**3.168.3 Expected Outputs & Pass/Fail Criteria**
+**3.175.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The answer streams, cites passages, each citation opens the paper at its page, and the Conversation keeps it. | Pass |
+| a | The answer streams, cites passages, each citation opens the paper at its page, and the Conversation keeps it. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.168.4 Test Procedure**
+**3.175.4 Test Procedure**
 
 1. Set the runtime's provider settings and limits, with approval to spend, and index at least one published paper.
 2. Ask a question its text answers. Open a citation.
 3. Ask a follow-up, reload, and reopen the Conversation.
 
-#### 3.169 Case 169: STD-5.4-07 What the reader sees while a run works
+#### 3.176 Case 176: STD-5.4-07 What the reader sees while a run works
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.4 | Component | EP, ST | 6 | Automated | L-02 | **Pass** |
 
-**3.169.1 Purpose**
+**3.176.1 Purpose**
 
 While a run works, the reader sees no unchecked text, and the latest answer is in view (IR-1379, IR-1391).
 
-**3.169.2 Inputs**
+**3.176.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Ask a follow-up while a run drafts; start a new conversation and wait for its first answer. |
 | b | Open a conversation; ask a follow-up. |
 
-**3.169.3 Expected Outputs & Pass/Fail Criteria**
+**3.176.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6576,7 +6932,7 @@ While a run works, the reader sees no unchecked text, and the latest answer is i
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.169.4 Test Procedure**
+**3.176.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6589,24 +6945,24 @@ Common procedure, with:
 
 ### FR-5.5 Paper Chat
 
-#### 3.170 Case 170: STD-5.5-01 Paper Chat stays on its paper
+#### 3.177 Case 177: STD-5.5-01 Paper Chat stays on its paper
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.5 | API, Integration | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.170.1 Purpose**
+**3.177.1 Purpose**
 
 A Paper Chat reads its paper and nothing else.
 
-**3.170.2 Inputs**
+**3.177.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Issue a grant scoped to one paper, and one scoped to a draft the reader cannot see. |
 | b | In a Paper Chat, search, and read a page by a handle from another run. |
 
-**3.170.3 Expected Outputs & Pass/Fail Criteria**
+**3.177.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6615,7 +6971,7 @@ A Paper Chat reads its paper and nothing else.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.170.4 Test Procedure**
+**3.177.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6624,24 +6980,24 @@ Common procedure, with:
 | a | `backend/apps/ai/tests/test_reader_session_grant_http.py::test_a_paper_chat_session_reads_its_record_alone` |
 | b | `backend/apps/ai/tests/test_ai_runtime_research_db.py::test_paper_chat_stays_on_its_record` |
 
-#### 3.171 Case 171: STD-5.5-02 Paper Chat refusals
+#### 3.178 Case 178: STD-5.5-02 Paper Chat refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.5 | API, Integration | AM, DT | 2 | Automated | L-01 | **Pass** |
 
-**3.171.1 Purpose**
+**3.178.1 Purpose**
 
 Paper Chat is closed on an unpublished paper and to anyone signed out.
 
-**3.171.2 Inputs**
+**3.178.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Read a paper in review through a Paper Chat scope, as its owner. |
 | b | Ask for a grant signed out. |
 
-**3.171.3 Expected Outputs & Pass/Fail Criteria**
+**3.178.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6650,7 +7006,7 @@ Paper Chat is closed on an unpublished paper and to anyone signed out.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.171.4 Test Procedure**
+**3.178.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6659,48 +7015,48 @@ Common procedure, with:
 | a | `backend/apps/ai/tests/test_ai_disclosure_reads_db.py::test_a_paper_chat_scope_on_an_unpublished_paper_reads_nothing` |
 | b | `backend/apps/ai/tests/test_reader_session_grant_http.py::test_anonymous_readers_get_nothing` |
 
-#### 3.172 Case 172: STD-5.5-03 A real question about one paper (manual)
+#### 3.179 Case 179: STD-5.5-03 A real question about one paper (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-5.5 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-5.5 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.172.1 Purpose**
+**3.179.1 Purpose**
 
 A real question about one paper is answered by the real models. It spends credits (IR-903).
 
-**3.172.2 Inputs**
+**3.179.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | From a published, indexed paper, ask about its method. |
 
-**3.172.3 Expected Outputs & Pass/Fail Criteria**
+**3.179.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The answer cites only this paper. | Pass |
+| a | The answer cites only this paper. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.172.4 Test Procedure**
+**3.179.4 Test Procedure**
 
 1. As for STD-5.4-06, then open Paper Chat on one paper.
 2. Ask about its method, then about a different paper.
 
 ### FR-5.6 AI Overview
 
-#### 3.173 Case 173: STD-5.6-01 The Overview is generated, cited and refreshed
+#### 3.180 Case 180: STD-5.6-01 The Overview is generated, cited and refreshed
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.6 | API, Integration | CC, EP, ST | 6 | Automated | L-01 | **Pass** |
 
-**3.173.1 Purpose**
+**3.180.1 Purpose**
 
 An Overview is written once, cites its paper, and follows the manuscript.
 
-**3.173.2 Inputs**
+**3.180.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6709,7 +7065,7 @@ An Overview is written once, cites its paper, and follows the manuscript.
 | c | Re-chunk the paper and read it again. |
 | d | Open a paper brief twice, with the job run between. |
 
-**3.173.3 Expected Outputs & Pass/Fail Criteria**
+**3.180.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6720,7 +7076,7 @@ An Overview is written once, cites its paper, and follows the manuscript.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.173.4 Test Procedure**
+**3.180.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6731,17 +7087,17 @@ Common procedure, with:
 | c | `backend/apps/ai/tests/test_overview_http.py::InvalidationTests::test_re_chunking_the_record_invalidates_the_cached_row` |
 | d | `backend/apps/ai/tests/test_paper_brief_http.py::test_first_use_queues_and_second_use_reuses_cited_brief` |
 
-#### 3.174 Case 174: STD-5.6-02 Overview refusals
+#### 3.181 Case 181: STD-5.6-02 Overview refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.6 | API | AM, DT | 2 | Automated | L-01 | **Pass** |
 
-**3.174.1 Purpose**
+**3.181.1 Purpose**
 
 An Overview is withheld for the right reason, and an embargo is never named.
 
-**3.174.2 Inputs**
+**3.181.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6749,7 +7105,7 @@ An Overview is withheld for the right reason, and an embargo is never named.
 | b | The same, with an embargo too. |
 | c | Open the stored Overview of a draft as a stranger. |
 
-**3.174.3 Expected Outputs & Pass/Fail Criteria**
+**3.181.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6759,7 +7115,7 @@ An Overview is withheld for the right reason, and an embargo is never named.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.174.4 Test Procedure**
+**3.181.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6769,64 +7125,64 @@ Common procedure, with:
 | b | `backend/apps/ai/tests/test_no_consent_refusal.py::TestAiOverview::test_a_no_and_embargoed_paper_names_consent_and_never_the_embargo` |
 | c | `backend/apps/ai/tests/test_overview_security.py::test_invisible_cached_record_is_identical_to_missing_and_calls_no_model` |
 
-#### 3.175 Case 175: STD-5.6-03 A real Overview is generated and read (manual)
+#### 3.182 Case 182: STD-5.6-03 A real Overview is generated and read (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-5.6 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-5.6 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.175.1 Purpose**
+**3.182.1 Purpose**
 
 A real Overview is written by the real model. It spends credits (IR-903).
 
-**3.175.2 Inputs**
+**3.182.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Publish and index a paper, then open it. |
 
-**3.175.3 Expected Outputs & Pass/Fail Criteria**
+**3.182.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | An Overview with citations that open the cited pages. | Pass |
+| a | An Overview with citations that open the cited pages. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.175.4 Test Procedure**
+**3.182.4 Test Procedure**
 
 1. As for STD-5.1-04, with the summary model configured.
 2. Open the paper once its Overview is ready, and follow two citations.
 
 ### FR-5.7 Degradation When AI Is Unavailable
 
-#### 3.176 Case 176: STD-5.7-01 Keyword search answers when AI does not
+#### 3.183 Case 183: STD-5.7-01 Keyword search answers when AI does not
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.7 | Integration | AM, FI | 2 | Automated | L-01 | **Pass** |
 
-**3.176.1 Purpose**
+**3.183.1 Purpose**
 
 When the AI vendor fails, keyword search answers under the same rule.
 
-**3.176.2 Inputs**
+**3.183.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Retrieve while the vendor's circuit is open. |
 | b | Retrieve a draft's words by keyword as a stranger and as its author. |
 
-**3.176.3 Expected Outputs & Pass/Fail Criteria**
+**3.183.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | The keyword match is returned and marked degraded. | Pass |
-| b | Nothing for the stranger. The passage for its author. | Pass |
+| b | Nothing for the stranger. The passage for its author, on this keyword path; Ask IRIS's own retrieval discloses nothing of a draft even to its author (STD-5.4-03). | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.176.4 Test Procedure**
+**3.183.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6835,17 +7191,17 @@ Common procedure, with:
 | a | `backend/apps/ai/retrieval/tests/test_degraded.py::DegradationTests::test_an_open_circuit_degrades_rather_than_raising` |
 | b | `backend/apps/ai/retrieval/tests/test_degraded.py::FullTextFallbackTests::test_it_applies_the_same_visibility_predicate_as_the_vector_path` |
 
-#### 3.177 Case 177: STD-5.7-02 Failures are reported, not hidden
+#### 3.184 Case 184: STD-5.7-02 Failures are reported, not hidden
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.7 | API, Integration | FI, ST | 6 | Automated | L-01 | **Pass** |
 
-**3.177.1 Purpose**
+**3.184.1 Purpose**
 
 A failure is said, and never passed off as something else.
 
-**3.177.2 Inputs**
+**3.184.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6853,7 +7209,7 @@ A failure is said, and never passed off as something else.
 | b | Read an unavailable Overview, then retry it. |
 | c | Queue a manuscript's read while the queue is down. |
 
-**3.177.3 Expected Outputs & Pass/Fail Criteria**
+**3.184.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6863,7 +7219,7 @@ A failure is said, and never passed off as something else.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.177.4 Test Procedure**
+**3.184.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6875,24 +7231,24 @@ Common procedure, with:
 
 ### FR-5.8 Index Administration
 
-#### 3.178 Case 178: STD-5.8-01 Index routes keep to their roles
+#### 3.185 Case 185: STD-5.8-01 Index routes keep to their roles
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.8 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.178.1 Purpose**
+**3.185.1 Purpose**
 
-Index administration belongs to office staff, and not even they reach a draft.
+Index administration belongs to office staff, and the single-record route does not reach a draft even for them.
 
-**3.178.2 Inputs**
+**3.185.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Call every declared AI route as each role. |
 | b | As RDCO, re-embed another person's draft. |
 
-**3.178.3 Expected Outputs & Pass/Fail Criteria**
+**3.185.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6901,7 +7257,7 @@ Index administration belongs to office staff, and not even they reach a draft.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.178.4 Test Procedure**
+**3.185.4 Test Procedure**
 
 Common procedure, with:
 
@@ -6910,23 +7266,23 @@ Common procedure, with:
 | a | `backend/apps/tests/test_access_matrix.py::AccessMatrixTests::test_ai_routes` |
 | b | `backend/apps/records/test_draft_visibility.py::NobodyButItsOwnerOpensADraftTests::test_an_office_cannot_queue_a_draft_for_indexing` |
 
-#### 3.179 Case 179: STD-5.8-02 Re-embed and read the job (manual)
+#### 3.186 Case 186: STD-5.8-02 Re-embed and read the job (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.8 | Manual | EX | 6 | Manual | L-12 | **Pass** |
 
-**3.179.1 Purpose**
+**3.186.1 Purpose**
 
 The main flow of FR-5.8 has no automated test of its result, so a person runs it. It spends credits if a vendor key is set.
 
-**3.179.2 Inputs**
+**3.186.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As RDCO, re-embed one published record, then read the job list. |
 
-**3.179.3 Expected Outputs & Pass/Fail Criteria**
+**3.186.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6934,29 +7290,29 @@ The main flow of FR-5.8 has no automated test of its result, so a person runs it
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.179.4 Test Procedure**
+**3.186.4 Test Procedure**
 
 1. Sign in as RDCO and call `POST /api/v1/ai/embed/<id>/` for a published record.
 2. Call `GET /api/v1/ai/embed/jobs/` until the job ends.
 3. Call `GET /api/v1/ai/status/` and read the index's state.
 
-#### 3.180 Case 180: STD-5.8-04 Queue every record with no vector, then read the newest jobs (manual)
+#### 3.187 Case 187: STD-5.8-04 Queue every record with no vector, then read the newest jobs (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-5.8 | Manual | EX | 6 | Manual | L-12 | **Pass** |
 
-**3.180.1 Purpose**
+**3.187.1 Purpose**
 
 SRS v3's FR-5.8 queues every record with no record vector and lists the 50 newest jobs. No automated test checks either result, so a person runs it. It spends credits if a vendor key is set.
 
-**3.180.2 Inputs**
+**3.187.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As RDCO, on a stack holding published records with and without a record vector and more than 50 embedding jobs, queue every record, then read the job list. |
 
-**3.180.3 Expected Outputs & Pass/Fail Criteria**
+**3.187.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -6964,7 +7320,7 @@ SRS v3's FR-5.8 queues every record with no record vector and lists the 50 newes
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.180.4 Test Procedure**
+**3.187.4 Test Procedure**
 
 1. Sign in as RDCO and call `POST /api/v1/ai/embed/all/` on a stack holding records with and without a record vector.
 2. Read which records were queued.
@@ -6974,17 +7330,17 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### FR-6.1 Saved Records and Reading Status
 
-#### 3.181 Case 181: STD-6.1-01 Save, change status and follow the account
+#### 3.188 Case 188: STD-6.1-01 Save, change status and follow the account
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.1 | API | ST | 6 | Automated | L-01 | **Pass** |
 
-**3.181.1 Purpose**
+**3.188.1 Purpose**
 
 A save, its status and the place in the paper belong to the account.
 
-**3.181.2 Inputs**
+**3.188.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -6992,7 +7348,7 @@ A save, its status and the place in the paper belong to the account.
 | b | Save as Reading on one device and list on another. |
 | c | Save a position on page 12, replace the manuscript, and reopen. |
 
-**3.181.3 Expected Outputs & Pass/Fail Criteria**
+**3.188.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7002,7 +7358,7 @@ A save, its status and the place in the paper belong to the account.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.181.4 Test Procedure**
+**3.188.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7012,17 +7368,17 @@ Common procedure, with:
 | b | `backend/apps/library/tests.py::TwoDevicesTests::test_a_save_on_one_device_is_seen_with_its_status_on_another` |
 | c | `backend/apps/library/test_positions.py::ManuscriptIdentityTests::test_a_replaced_manuscript_never_inherits_the_old_files_place` |
 
-#### 3.182 Case 182: STD-6.1-02 Library refusals and history
+#### 3.189 Case 189: STD-6.1-02 Library refusals and history
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.1 | API | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.182.1 Purpose**
+**3.189.1 Purpose**
 
 The library refuses what it should and lists only its owner's papers.
 
-**3.182.2 Inputs**
+**3.189.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7031,7 +7387,7 @@ The library refuses what it should and lists only its owner's papers.
 | c | List while another reader has saved a different paper. |
 | d | Visit three papers and clear two of them. |
 
-**3.182.3 Expected Outputs & Pass/Fail Criteria**
+**3.189.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7042,7 +7398,7 @@ The library refuses what it should and lists only its owner's papers.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.182.4 Test Procedure**
+**3.189.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7055,24 +7411,24 @@ Common procedure, with:
 
 ### FR-6.2 Folders
 
-#### 3.183 Case 183: STD-6.2-01 Folders
+#### 3.190 Case 190: STD-6.2-01 Folders
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.2 | API | ST | 6 | Automated | L-01 | **Pass** |
 
-**3.183.1 Purpose**
+**3.190.1 Purpose**
 
 Folders hold saves, and nothing but saves.
 
-**3.183.2 Inputs**
+**3.190.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Create a folder named Methods. |
 | b | File one paper in two folders, then unsave it. |
 
-**3.183.3 Expected Outputs & Pass/Fail Criteria**
+**3.190.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7081,7 +7437,7 @@ Folders hold saves, and nothing but saves.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.183.4 Test Procedure**
+**3.190.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7090,17 +7446,17 @@ Common procedure, with:
 | a | `backend/apps/library/test_folders.py::CreateFolderTests::test_a_reader_creates_a_folder_and_finds_it_listed_empty` |
 | b | `backend/apps/library/test_folders.py::FilingTests::test_unsaving_takes_the_record_out_of_every_folder` |
 
-#### 3.184 Case 184: STD-6.2-02 Folder refusals and boundaries
+#### 3.191 Case 191: STD-6.2-02 Folder refusals and boundaries
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.2 | API | AM, BVA | 2 | Automated | L-01 | **Pass** |
 
-**3.184.1 Purpose**
+**3.191.1 Purpose**
 
 Folder names and counts are exact, and folders are private.
 
-**3.184.2 Inputs**
+**3.191.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7108,7 +7464,7 @@ Folder names and counts are exact, and folders are private.
 | b | Create folders to the limit, one more, an existing name, then delete one and create again. |
 | c | Rename and file into another reader's folder, and into one that does not exist. |
 
-**3.184.3 Expected Outputs & Pass/Fail Criteria**
+**3.191.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7118,7 +7474,7 @@ Folder names and counts are exact, and folders are private.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.184.4 Test Procedure**
+**3.191.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7130,24 +7486,24 @@ Common procedure, with:
 
 ### FR-6.3 Private Notes and Highlights
 
-#### 3.185 Case 185: STD-6.3-01 Notes keep their revision
+#### 3.192 Case 192: STD-6.3-01 Notes keep their revision
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.3 | API | CC, ST | 5 | Automated | L-01 | **Pass** |
 
-**3.185.1 Purpose**
+**3.192.1 Purpose**
 
 Every save of a note adds a revision, and a save from an old one overwrites nothing.
 
-**3.185.2 Inputs**
+**3.192.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Save a note at revision 0, then at revision 1. |
 | b | Save from two devices that both opened revision 0. |
 
-**3.185.3 Expected Outputs & Pass/Fail Criteria**
+**3.192.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7156,7 +7512,7 @@ Every save of a note adds a revision, and a save from an old one overwrites noth
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.185.4 Test Procedure**
+**3.192.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7165,17 +7521,17 @@ Common procedure, with:
 | a | `backend/apps/library/test_notes.py::ReadAndWriteTests::test_the_first_save_is_revision_one_and_each_save_adds_one` |
 | b | `backend/apps/library/test_notes.py::ConflictTests::test_a_stale_revision_is_a_409_carrying_the_servers_text_and_writes_nothing` |
 
-#### 3.186 Case 186: STD-6.3-02 Note and highlight refusals
+#### 3.193 Case 193: STD-6.3-02 Note and highlight refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.3 | API | AM, DT | 2 | Automated | L-01 | **Pass** |
 
-**3.186.1 Purpose**
+**3.193.1 Purpose**
 
 A note and a highlight are their reader's alone, on published papers.
 
-**3.186.2 Inputs**
+**3.193.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7183,7 +7539,7 @@ A note and a highlight are their reader's alone, on published papers.
 | b | Read, write and delete a note on one's own draft and paper in review. |
 | c | Highlight a paper, lose access to it, and list. |
 
-**3.186.3 Expected Outputs & Pass/Fail Criteria**
+**3.193.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7193,7 +7549,7 @@ A note and a highlight are their reader's alone, on published papers.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.186.4 Test Procedure**
+**3.193.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7203,24 +7559,24 @@ Common procedure, with:
 | b | `backend/apps/library/test_notes.py::VisibilityTests::test_an_unpublished_record_takes_no_note_even_its_owners` |
 | c | `backend/apps/library/test_highlights.py::RevokedAccessTests::test_revoked_access_withholds_the_quote_and_the_anchor_everywhere` |
 
-#### 3.187 Case 187: STD-6.3-03 Cap and staleness
+#### 3.194 Case 194: STD-6.3-03 Cap and staleness
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.3 | API | BVA, ST | 6 | Automated | L-01 | **Pass** |
 
-**3.187.1 Purpose**
+**3.194.1 Purpose**
 
 The note's length is exact, and a highlight never moves to new bytes.
 
-**3.187.2 Inputs**
+**3.194.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Save a note exactly at the cap, then one character over. |
 | b | Highlight, then replace the manuscript. |
 
-**3.187.3 Expected Outputs & Pass/Fail Criteria**
+**3.194.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7229,7 +7585,7 @@ The note's length is exact, and a highlight never moves to new bytes.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.187.4 Test Procedure**
+**3.194.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7240,17 +7596,17 @@ Common procedure, with:
 
 ### FR-6.4 Calls & Conferences
 
-#### 3.188 Case 188: STD-6.4-01 Post and confirm a call
+#### 3.195 Case 195: STD-6.4-01 Post and confirm a call
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.4 | API | DT, EP, ST | 6 | Automated | L-01 | **Pass** |
 
-**3.188.1 Purpose**
+**3.195.1 Purpose**
 
 RDCO's calls are listed at once, an Adviser's waits, and RDCO decides and removes.
 
-**3.188.2 Inputs**
+**3.195.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7259,7 +7615,7 @@ RDCO's calls are listed at once, an Adviser's waits, and RDCO decides and remove
 | c | As RDCO, confirm it. |
 | d | As RDCO, remove an Adviser's call with no reason, then with one. |
 
-**3.188.3 Expected Outputs & Pass/Fail Criteria**
+**3.195.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7270,7 +7626,7 @@ RDCO's calls are listed at once, an Adviser's waits, and RDCO decides and remove
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.188.4 Test Procedure**
+**3.195.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7281,24 +7637,24 @@ Common procedure, with:
 | c | `backend/apps/opportunities/test_call_review.py::DecisionTests::test_rdco_confirms_a_request_onto_the_board_and_the_adviser_is_told` |
 | d | `backend/apps/opportunities/test_call_review.py::RemovalTests::test_rdco_removes_an_advisers_call_with_a_reason_they_receive` |
 
-#### 3.189 Case 189: STD-6.4-02 Call refusals
+#### 3.196 Case 196: STD-6.4-02 Call refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.4 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.189.1 Purpose**
+**3.196.1 Purpose**
 
 Nobody else posts or decides.
 
-**3.189.2 Inputs**
+**3.196.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Confirm and reject as the Adviser. |
 | b | Post as a student, and as ITSO, IERC and KTTO. |
 
-**3.189.3 Expected Outputs & Pass/Fail Criteria**
+**3.196.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7307,7 +7663,7 @@ Nobody else posts or decides.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.189.4 Test Procedure**
+**3.196.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7317,17 +7673,17 @@ Common procedure, with:
 | b | `backend/apps/opportunities/tests.py::OpportunityPermissionTests::test_student_cannot_create` |
 | b | `backend/apps/opportunities/tests.py::OpportunityPermissionTests::test_clearing_offices_cannot_create` |
 
-#### 3.190 Case 190: STD-6.4-03 Deadline and state boundaries
+#### 3.197 Case 197: STD-6.4-03 Deadline and state boundaries
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.4 | API, Integration, Unit | BVA | 6 | Automated | L-01 | **Pass** |
 
-**3.190.1 Purpose**
+**3.197.1 Purpose**
 
 Deadlines and states turn on the right day, in Manila.
 
-**3.190.2 Inputs**
+**3.197.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7335,7 +7691,7 @@ Deadlines and states turn on the right day, in Manila.
 | b | Read each state on every boundary day of deadline, start and end, and at 1 a.m. Manila time on the 16th for a deadline of the 15th. |
 | c | Run the lapse job the day after a deadline over waiting, rejected, later and confirmed calls. |
 
-**3.190.3 Expected Outputs & Pass/Fail Criteria**
+**3.197.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7345,7 +7701,7 @@ Deadlines and states turn on the right day, in Manila.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.190.4 Test Procedure**
+**3.197.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7357,56 +7713,91 @@ Common procedure, with:
 | b | `backend/apps/opportunities/test_call_states.py::ManilaDateTests::test_a_deadline_of_the_15th_reads_closed_at_1am_on_the_16th_in_manila` |
 | c | `backend/apps/opportunities/test_lapsed_requests.py::RemoveLapsedRequestsTests::test_waiting_and_rejected_requests_past_their_deadline_are_deleted` |
 
-#### 3.191 Case 191: STD-6.4-04 The calendar file opens in a calendar program (manual)
+#### 3.198 Case 198: STD-6.4-04 The calendar file opens in a calendar program (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-6.4 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-6.4 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.191.1 Purpose**
+**3.198.1 Purpose**
 
 A person's calendar program accepts the file, which the automated check of its text cannot judge.
 
-**3.191.2 Inputs**
+**3.198.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Add a call to a calendar program. |
 
-**3.191.3 Expected Outputs & Pass/Fail Criteria**
+**3.198.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | One all-day event on the right Manila date, with the call's title and details. | Pass |
+| a | One all-day event on the right Manila date, with the call's title and details. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.191.4 Test Procedure**
+**3.198.4 Test Procedure**
 
 1. Open Calls & Conferences and choose Add to calendar on a call.
 2. Open the file in a calendar program.
 3. Compare its date and text with the call.
 
+#### 3.199 Case 199: STD-6.4-05 One search bar and one Filters panel
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-6.4 | Component | EP | 6 | Automated | L-02 | **Pass** |
+
+**3.199.1 Purpose**
+
+The Calls & Conferences board has one search bar with one Filters button, as Discover has (IR-1407).
+
+**3.199.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Open the board, turn filters on, and close the panel with Escape. |
+| b | Filter so that nothing matches. |
+
+**3.199.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | Every filter is in one Filters panel, whose button says how many are on, and Escape closes it. | Pass |
+| b | It offers to clear the filters. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.199.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `frontend/src/features/opportunities/CallsAndConferencesPage.test.tsx::keeps every filter in one Filters panel that says how many are on and closes with Escape (IR-1407)` |
+| b | `frontend/src/features/opportunities/CallsAndConferencesPage.test.tsx::offers to clear the filters when nothing matches` |
+
 ### FR-6.5 Personal Discovery
 
-#### 3.192 Case 192: STD-6.5-01 The recipe orders the feed
+#### 3.200 Case 200: STD-6.5-01 The recipe orders the feed
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.5 | API | DT | 6 | Automated | L-01 | **Pass** |
 
-**3.192.1 Purpose**
+**3.200.1 Purpose**
 
 The order and its reasons come from the reader's own signals.
 
-**3.192.2 Inputs**
+**3.200.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Choose two Areas, with papers in both and one in neither. |
 | b | Save one paper in an Area. |
 
-**3.192.3 Expected Outputs & Pass/Fail Criteria**
+**3.200.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7415,7 +7806,7 @@ The order and its reasons come from the reader's own signals.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.192.4 Test Procedure**
+**3.200.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7424,24 +7815,24 @@ Common procedure, with:
 | a | `backend/apps/records/test_discovery_feed.py::DiscoveryFeedTests::test_selected_areas_round_robin_by_stable_area_id_with_actual_reasons` |
 | b | `backend/apps/records/test_discovery_feed.py::DiscoveryFeedTests::test_a_saved_record_makes_its_area_an_interest_with_its_own_reason` |
 
-#### 3.193 Case 193: STD-6.5-02 Not interested, Undo and Reset
+#### 3.201 Case 201: STD-6.5-02 Not interested, Undo and Reset
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.5 | API | ST | 6 | Automated | L-01 | **Pass** |
 
-**3.193.1 Purpose**
+**3.201.1 Purpose**
 
 A reader can refuse a paper, take it back, and start over.
 
-**3.193.2 Inputs**
+**3.201.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Mark a paper Not interested while paging, then undo it. |
 | b | Choose an Area, dismiss a paper, and reset. |
 
-**3.193.3 Expected Outputs & Pass/Fail Criteria**
+**3.201.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7450,7 +7841,7 @@ A reader can refuse a paper, take it back, and start over.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.193.4 Test Procedure**
+**3.201.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7460,24 +7851,24 @@ Common procedure, with:
 | a | `backend/apps/records/test_discovery_feed.py::DiscoveryFeedTests::test_undo_restores_the_item_under_a_fresh_snapshot` |
 | b | `backend/apps/records/test_discovery_feed.py::DiscoveryFeedTests::test_reset_clears_areas_and_feedback_and_invalidates_the_feed` |
 
-#### 3.194 Case 194: STD-6.5-03 Discovery refusals
+#### 3.202 Case 202: STD-6.5-03 Discovery refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-6.5 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.194.1 Purpose**
+**3.202.1 Purpose**
 
 Signals stay with their account and never reveal a hidden record.
 
-**3.194.2 Inputs**
+**3.202.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Mark another person's draft Not interested. |
 | b | Read the interests and feed of another account. |
 
-**3.194.3 Expected Outputs & Pass/Fail Criteria**
+**3.202.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7486,7 +7877,7 @@ Signals stay with their account and never reveal a hidden record.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.194.4 Test Procedure**
+**3.202.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7499,24 +7890,24 @@ Common procedure, with:
 
 ### FR-7.1 Audit Log
 
-#### 3.195 Case 195: STD-7.1-01 Events cannot be changed
+#### 3.203 Case 203: STD-7.1-01 Events cannot be changed
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.1 | API, Integration | AM, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.195.1 Purpose**
+**3.203.1 Purpose**
 
 An audit event cannot be changed or removed, by any route or by SQL.
 
-**3.195.2 Inputs**
+**3.203.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Run UPDATE and DELETE on the audit table in raw SQL. |
 | b | Send POST, PUT, PATCH and DELETE to the log, and GET, PUT, PATCH and DELETE to one event's address. |
 
-**3.195.3 Expected Outputs & Pass/Fail Criteria**
+**3.203.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7525,7 +7916,7 @@ An audit event cannot be changed or removed, by any route or by SQL.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.195.4 Test Procedure**
+**3.203.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7536,17 +7927,17 @@ Common procedure, with:
 | b | `backend/apps/audit/tests/test_immutability.py::NoRouteMutatesTheAuditLogTests::test_every_write_method_is_not_allowed` |
 | b | `backend/apps/audit/tests/test_immutability.py::NoRouteMutatesTheAuditLogTests::test_no_url_under_the_audit_prefix_addresses_a_single_event` |
 
-#### 3.196 Case 196: STD-7.1-02 Who reads the log, and what an export holds
+#### 3.204 Case 204: STD-7.1-02 Who reads the log, and what an export holds
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.1 | API | AM, DT, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.196.1 Purpose**
+**3.204.1 Purpose**
 
 The System Admin alone reads the log, and an export is the filtered list, safe to open.
 
-**3.196.2 Inputs**
+**3.204.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7554,7 +7945,7 @@ The System Admin alone reads the log, and an export is the filtered list, safe t
 | b | Filter by record, person, type and one day, and export the same. |
 | c | Export an event whose reason starts with a formula. |
 
-**3.196.3 Expected Outputs & Pass/Fail Criteria**
+**3.204.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7564,7 +7955,7 @@ The System Admin alone reads the log, and an export is the filtered list, safe t
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.196.4 Test Procedure**
+**3.204.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7574,24 +7965,24 @@ Common procedure, with:
 | b | `backend/apps/audit/tests/test_csv_export.py::AuditCsvTests::test_date_record_actor_and_type_filters_match_the_screen` |
 | c | `backend/apps/audit/tests/test_csv_export.py::AuditCsvTests::test_csv_escaping_lists_and_formula_protection_preserve_metadata` |
 
-#### 3.197 Case 197: STD-7.1-03 Events and their act's transaction
+#### 3.205 Case 205: STD-7.1-03 Events and their act's transaction
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.1 | API, Integration | EP, ST | 5 | Automated | L-01 | **Pass** |
 
-**3.197.1 Purpose**
+**3.205.1 Purpose**
 
 An act that did not happen leaves no event.
 
-**3.197.2 Inputs**
+**3.205.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Publish inside a transaction that then rolls back. |
 | b | Send without a reason, and decide as an office. |
 
-**3.197.3 Expected Outputs & Pass/Fail Criteria**
+**3.205.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7600,7 +7991,7 @@ An act that did not happen leaves no event.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.197.4 Test Procedure**
+**3.205.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7609,23 +8000,23 @@ Common procedure, with:
 | a | `backend/apps/audit/tests/test_workflow_events.py::TransactionTests::test_a_rolled_back_decision_leaves_no_event` |
 | b | `backend/apps/audit/tests/test_workflow_events.py::TransactionTests::test_a_refused_act_writes_nothing` |
 
-#### 3.198 Case 198: STD-7.1-04 An act whose event cannot be written stands, and the failure is logged
+#### 3.206 Case 206: STD-7.1-04 An act whose event cannot be written stands, and the failure is logged
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.1 | Integration | FI | 5 | Automated | L-01 | **Pass** |
 
-**3.198.1 Purpose**
+**3.206.1 Purpose**
 
 SRS v3 says an act whose audit event cannot be written stands: the audit write is rolled back alone and logged (IR-1359).
 
-**3.198.2 Inputs**
+**3.206.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Send a Thesis to RDCO while writing audit events fails. |
 
-**3.198.3 Expected Outputs & Pass/Fail Criteria**
+**3.206.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7633,7 +8024,7 @@ SRS v3 says an act whose audit event cannot be written stands: the audit write i
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.198.4 Test Procedure**
+**3.206.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7641,23 +8032,23 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/audit/tests/test_workflow_events.py::AuditFailureTests::test_a_workflow_transition_succeeds_when_its_events_cannot_be_written` |
 
-#### 3.199 Case 199: STD-7.1-05 Filter and export (end-to-end journey)
+#### 3.207 Case 207: STD-7.1-05 Filter and export (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.1 | Journey | DT | 6 | Automated | L-07 | **Pass** |
 
-**3.199.1 Purpose**
+**3.207.1 Purpose**
 
 The log is filtered and exported on a production-settings stack. This journey drives the API; it opens no page.
 
-**3.199.2 Inputs**
+**3.207.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As the System Admin, filter to one record's resubmissions and export the record; try both as a student, the Adviser, KTTO and RDCO. |
 
-**3.199.3 Expected Outputs & Pass/Fail Criteria**
+**3.207.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7665,7 +8056,7 @@ The log is filtered and exported on a production-settings stack. This journey dr
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.199.4 Test Procedure**
+**3.207.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7675,17 +8066,17 @@ Common procedure, with:
 
 ### FR-7.2 System Admin and RDCO Consoles
 
-#### 3.200 Case 200: STD-7.2-01 Retention periods and notices
+#### 3.208 Case 208: STD-7.2-01 Retention periods and notices
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.2 | API | BVA, ST | 6 | Automated | L-01 | **Pass** |
 
-**3.200.1 Purpose**
+**3.208.1 Purpose**
 
 The System Admin sets retention, and RDCO publishes notices.
 
-**3.200.2 Inputs**
+**3.208.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7693,7 +8084,7 @@ The System Admin sets retention, and RDCO publishes notices.
 | b | Set it to a word, 0, -1, 1.5 and "one year". |
 | c | As RDCO, publish a notice. |
 
-**3.200.3 Expected Outputs & Pass/Fail Criteria**
+**3.208.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7703,7 +8094,7 @@ The System Admin sets retention, and RDCO publishes notices.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.200.4 Test Procedure**
+**3.208.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7713,37 +8104,37 @@ Common procedure, with:
 | b | `backend/apps/audit/tests/test_retention.py::SettingsApiTests::test_a_period_that_is_not_whole_days_is_refused_and_changes_nothing` |
 | c | `backend/apps/accounts/test_notice_publish.py::PublishTests::test_rdco_publishes_the_next_version_which_is_current_at_once` |
 
-#### 3.201 Case 201: STD-7.2-02 Console refusals
+#### 3.209 Case 209: STD-7.2-02 Console refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.2 | API, Configuration, Integration | AM | 2 | Automated | L-01, L-06 | **Pass** |
 
-**3.201.1 Purpose**
+**3.209.1 Purpose**
 
 Each console keeps to its role.
 
-**3.201.2 Inputs**
+**3.209.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | As RDCO, set a period. |
 | b | Read the System Admin's workflow standing. |
-| c | Read and change a system setting as RDCO, a Django superuser and the System Admin. |
+| c | Read and change a system setting as RDCO and the System Admin; read one as a Django superuser. |
 | d | Resolve Django's admin under `/admin/`, and ask nginx for `/django-admin/`. |
 
-**3.201.3 Expected Outputs & Pass/Fail Criteria**
+**3.209.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | 403, unchanged. | Pass |
 | b | Not among the staff or reviewer roles, and in no office. | Pass |
-| c | 403, 403, and 200 with the change stored. | Pass |
+| c | RDCO is refused both ways with 403, the superuser is refused the read with 403, and the System Admin gets 200 with the change stored. | Pass |
 | d | Nothing of Django's answers under `/admin/`. nginx refuses `/django-admin/` unless the address is allowlisted. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.201.4 Test Procedure**
+**3.209.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7755,23 +8146,23 @@ Common procedure, with:
 | d | `backend/apps/tests/test_django_admin_address.py::DjangoAdminAddressTests::test_nothing_of_djangos_answers_under_admin` |
 | d | CI job "Docker Compose", step "nginx closes /django-admin/ unless allowlisted" |
 
-#### 3.202 Case 202: STD-7.2-03 Only RDCO publishes a data notice
+#### 3.210 Case 210: STD-7.2-03 Only RDCO publishes a data notice
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.2 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.202.1 Purpose**
+**3.210.1 Purpose**
 
 SRS v3 says only RDCO publishes data notices (ADR-063, amending ADR-051).
 
-**3.202.2 Inputs**
+**3.210.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Publish a notice as a student, an Adviser, KTTO, ITSO, IERC, the System Admin, an account with no role, and no one signed in. |
 
-**3.202.3 Expected Outputs & Pass/Fail Criteria**
+**3.210.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7779,7 +8170,7 @@ SRS v3 says only RDCO publishes data notices (ADR-063, amending ADR-051).
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.202.4 Test Procedure**
+**3.210.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7787,23 +8178,23 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/accounts/test_notice_publish.py::PublishTests::test_no_other_role_can_publish` |
 
-#### 3.203 Case 203: STD-7.2-04 Grant a coordinator (end-to-end journey)
+#### 3.211 Case 211: STD-7.2-04 Grant a coordinator (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.2 | Journey | AM | 2 | Automated | L-07 | **Pass** |
 
-**3.203.1 Purpose**
+**3.211.1 Purpose**
 
 The coordinator grant is what permits assigning. This journey drives the API; it opens no page.
 
-**3.203.2 Inputs**
+**3.211.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Grant the flag as RDCO, then as the System Admin, then remove it, trying to open Assign after each. |
 
-**3.203.3 Expected Outputs & Pass/Fail Criteria**
+**3.211.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7811,7 +8202,7 @@ The coordinator grant is what permits assigning. This journey drives the API; it
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.203.4 Test Procedure**
+**3.211.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7821,17 +8212,17 @@ Common procedure, with:
 
 ### FR-7.3 Settings and Help
 
-#### 3.204 Case 204: STD-7.3-01 Settings and Help
+#### 3.212 Case 212: STD-7.3-01 Settings and Help
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.3 | Component | EP, ST | 6 | Automated | L-02 | **Pass** |
 
-**3.204.1 Purpose**
+**3.212.1 Purpose**
 
 Settings holds its sections, and Help opens inside it.
 
-**3.204.2 Inputs**
+**3.212.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7840,7 +8231,7 @@ Settings holds its sections, and Help opens inside it.
 | c | Open `/settings?tab=help#discover`. |
 | d | Open `/help#ask-iris`. |
 
-**3.204.3 Expected Outputs & Pass/Fail Criteria**
+**3.212.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7851,7 +8242,7 @@ Settings holds its sections, and Help opens inside it.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.204.4 Test Procedure**
+**3.212.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7862,17 +8253,17 @@ Common procedure, with:
 | c | `frontend/src/features/settings/SettingsPage.test.tsx::opens straight on Help from its address, and on the section it names` |
 | d | `frontend/src/router/redirects.test.tsx::keeps the section it named` |
 
-#### 3.205 Case 205: STD-7.3-02 Settings refusals
+#### 3.213 Case 213: STD-7.3-02 Settings refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.3 | API | AM, DT | 2 | Automated | L-01 | **Pass** |
 
-**3.205.1 Purpose**
+**3.213.1 Purpose**
 
 A person cannot change what is not theirs to change.
 
-**3.205.2 Inputs**
+**3.213.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7880,7 +8271,7 @@ A person cannot change what is not theirs to change.
 | b | Change one's own email. |
 | c | Set oneself verified, staff, RDCO and consented. |
 
-**3.205.3 Expected Outputs & Pass/Fail Criteria**
+**3.213.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7890,7 +8281,7 @@ A person cannot change what is not theirs to change.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.205.4 Test Procedure**
+**3.213.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7900,17 +8291,17 @@ Common procedure, with:
 | b | `backend/apps/accounts/tests.py::SelfProfileUpdateTests::test_user_cannot_change_their_own_email` |
 | c | `backend/apps/accounts/tests.py::SelfProfileUpdateTests::test_verification_and_role_cannot_be_self_granted` |
 
-#### 3.206 Case 206: STD-7.3-03 Guided tours of a student's pages
+#### 3.214 Case 214: STD-7.3-03 Guided tours of a student's pages
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.3 | Component | EP, ST | 6 | Automated | L-01, L-02 | **Pass** |
 
-**3.206.1 Purpose**
+**3.214.1 Purpose**
 
 A new person is walked through each of their pages once, remembered on the account; a student's page tours are a Student's alone, earlier accounts count as toured, and tours can be switched off (IR-1342, IR-1349, IR-1392).
 
-**3.206.2 Inputs**
+**3.214.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -7918,7 +8309,7 @@ A new person is walked through each of their pages once, remembered on the accou
 | b | Ask for a student page's tour as an Adviser, an office role, RDCO and an account waiting for a role; read accounts that existed before the tours, and seeded accounts. |
 | c | Tick Don't show tours again, then open a page not yet toured; start a tour from Help; untick it. |
 
-**3.206.3 Expected Outputs & Pass/Fail Criteria**
+**3.214.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7928,7 +8319,7 @@ A new person is walked through each of their pages once, remembered on the accou
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.206.4 Test Procedure**
+**3.214.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7951,23 +8342,23 @@ Common procedure, with:
 | c | `frontend/src/features/onboarding/GuidedToursHelp.test.tsx::ticking it saves it to the account and says so` |
 | c | `frontend/src/features/onboarding/GuidedToursHelp.test.tsx::unticking it turns tours back on` |
 
-#### 3.207 Case 207: STD-7.3-04 Tour refusals
+#### 3.215 Case 215: STD-7.3-04 Tour refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.3 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.207.1 Purpose**
+**3.215.1 Purpose**
 
 Tour flags belong to the person who holds them.
 
-**3.207.2 Inputs**
+**3.215.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Mark an unknown tour, mark one signed out, mark one for another person, write the flags through PATCH, and set the switch to something not true or false. |
 
-**3.207.3 Expected Outputs & Pass/Fail Criteria**
+**3.215.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -7975,7 +8366,7 @@ Tour flags belong to the person who holds them.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.207.4 Test Procedure**
+**3.215.4 Test Procedure**
 
 Common procedure, with:
 
@@ -7989,17 +8380,17 @@ Common procedure, with:
 | a | `backend/apps/accounts/test_tours_off.py::ToursOffTests::test_sets_the_caller_only` |
 | a | `backend/apps/accounts/test_tours_off.py::ToursOffTests::test_patch_cannot_write_it` |
 
-#### 3.208 Case 208: STD-7.3-05 Every role's tours
+#### 3.216 Case 216: STD-7.3-05 Every role's tours
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.3 | Component | AM, ST | 6 | Automated | L-01, L-02 | **Pass** |
 
-**3.208.1 Purpose**
+**3.216.1 Purpose**
 
 Every role has its own guided tours, offered by the same rules as the pages they explain (IR-1392 to IR-1394, IR-1396).
 
-**3.208.2 Inputs**
+**3.216.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -8008,18 +8399,18 @@ Every role has its own guided tours, offered by the same rules as the pages they
 | c | Open a paper to review as a reviewer who has not seen the Review workspace tour, then as one who has, in a new browser, and as someone with no review work; take it as an Adviser and as RDCO. |
 | d | Take RDCO's Setup tour and the System Admin's Users, Retention and Audit Log tours; open Users as RDCO. |
 
-**3.208.3 Expected Outputs & Pass/Fail Criteria**
+**3.216.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | The Adviser's tour starts on the first visit and is marked seen for that role. Nobody else's starts. Help lists each role its own tours and none of another's, and none to a role with no tour. Every tour key the server knows has a tour. | Pass |
 | b | Each sees only the steps for what is on their screen. The Office Console tour is a coordinator's only, and My Reviews' is never a Student's or the System Admin's. | Pass |
-| c | It is offered once per account, not per browser, and never without review work. An Adviser is walked to Accept & send to RDCO, and RDCO to Request review and Accept & publish. | Pass |
+| c | It is offered once per account, not per browser, and never without review work. An Adviser is walked to Accept & send, and RDCO to Request review and Accept & publish. | Pass |
 | d | Each walks through its page's sections. The Users tour is not RDCO's, though RDCO opens the same page. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.208.4 Test Procedure**
+**3.216.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8041,7 +8432,7 @@ Common procedure, with:
 | c | `frontend/src/features/records/paper-view/ReviewTour.test.tsx::offers it to a reviewer who has not seen it, without starting it` |
 | c | `frontend/src/features/records/paper-view/ReviewTour.test.tsx::is not offered once the account has seen it, though this browser never kept anything` |
 | c | `frontend/src/features/records/paper-view/ReviewTour.test.tsx::is never offered to someone without review work` |
-| c | `frontend/src/features/records/paper-view/ReviewTour.test.tsx::walks an Adviser to Accept & send to RDCO, and nothing of an office's or RDCO's` |
+| c | `frontend/src/features/records/paper-view/ReviewTour.test.tsx::walks an Adviser to Accept & send, and nothing of an office's or RDCO's` |
 | c | `frontend/src/features/records/paper-view/ReviewTour.test.tsx::walks RDCO to Request review after Details, and to Accept & publish at the end` |
 | d | `frontend/src/features/setup/SetupTour.test.tsx::walks RDCO through the sections, the record types and their requirements, and marks it seen` |
 | d | `frontend/src/features/admin/adminTours.test.tsx::walks the System Admin through finding someone, the list and each row's actions` |
@@ -8049,23 +8440,23 @@ Common procedure, with:
 | d | `frontend/src/features/admin/adminTours.test.tsx::says a blank period erases nothing, then what each kind of data shows` |
 | d | `frontend/src/features/admin/adminTours.test.tsx::walks the System Admin through the filters and the events` |
 
-#### 3.209 Case 209: STD-7.3-06 Back to Help's list
+#### 3.217 Case 217: STD-7.3-06 Back to Help's list
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.3 | Component | ST | 6 | Automated | L-02 | **Pass** |
 
-**3.209.1 Purpose**
+**3.217.1 Purpose**
 
 A tour started from Help returns to Help's list (IR-1384).
 
-**3.209.2 Inputs**
+**3.217.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Start a tour from Help and end it with Done, then Skip tour; let a tour start by itself and end it. |
 
-**3.209.3 Expected Outputs & Pass/Fail Criteria**
+**3.217.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8073,7 +8464,7 @@ A tour started from Help returns to Help's list (IR-1384).
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.209.4 Test Procedure**
+**3.217.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8084,66 +8475,105 @@ Common procedure, with:
 | a | `frontend/src/features/onboarding/usePageTour.test.tsx::a tour that started by itself leaves the person on the page (AC 2)` |
 | a | `frontend/src/features/onboarding/GuidedToursHelp.test.tsx::focuses the link of the tour just taken, so the next is one Tab away` |
 
-#### 3.210 Case 210: STD-7.3-07 Every role's tours (manual)
+#### 3.218 Case 218: STD-7.3-07 Every role's tours (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-7.3 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-7.3 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.210.1 Purpose**
+**3.218.1 Purpose**
 
 A person sees every role's tours on screen, as SRS v3 describes them.
 
-**3.210.2 Inputs**
+**3.218.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Sign in as each role with a fresh account, open each page that has a tour, and Help's Guided tours. |
 
-**3.210.3 Expected Outputs & Pass/Fail Criteria**
+**3.218.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Each role's tours start once on first visit, Help lists only that role's tours, and Don't show tours again stops them. | Pass |
+| a | Each role's tours start once on first visit, Help lists only that role's tours, and Don't show tours again stops them. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.210.4 Test Procedure**
+**3.218.4 Test Procedure**
 
 1. On the local stack of the pin, sign in as a new Student, Adviser, office member, office coordinator, RDCO and System Admin in turn.
 2. As each, open every page Help lists for that role; let its tour run and finish it.
 3. Open each page again; confirm its tour does not start again.
 4. Open Help's Guided tours; confirm it lists that role's tours only, and start one from there.
 
+#### 3.219 Case 219: STD-7.3-08 Profile photos in the sidebar and on comments
+
+| Requirement | Level | Technique | Priority | Type | Log | Result |
+| --- | --- | --- | :---: | --- | --- | :---: |
+| FR-7.3 | API, Component | EP, FI | 6 | Automated | L-01, L-02 | **Pass** |
+
+**3.219.1 Purpose**
+
+A saved profile photo shows in the sidebar's account block and beside the person's comments on published papers, with their initials where there is none (IR-1408).
+
+**3.219.2 Inputs**
+
+| | Input |
+| :---: | --- |
+| a | Open the sidebar, open and collapsed, with a saved photo, with none, and when the photo cannot be loaded. |
+| b | Read a published paper's comments by someone with a photo; deactivate that account. |
+| c | Open the comments as a reader and as a writer with photos. |
+
+**3.219.3 Expected Outputs & Pass/Fail Criteria**
+
+| | Expected output | Result |
+| :---: | --- | :---: |
+| a | The photo, read through the authenticated reader; the initials with no photo and after a failed load. | Pass |
+| b | Each comment carries the writer's versioned photo address; an inactive writer's carries none. | Pass |
+| c | Commenters' and the writer's photos are shown through authenticated reads. | Pass |
+
+Pass when every row is exactly as expected; otherwise Fail.
+
+**3.219.4 Test Procedure**
+
+Common procedure, with:
+
+| | Test |
+| :---: | --- |
+| a | `frontend/src/components/layout/Sidebar.test.tsx::shows the saved profile photo in the %s sidebar and initials when there is no photo` |
+| a | `frontend/src/components/layout/Sidebar.test.tsx::falls back to the user's initials if the saved photo cannot be loaded` |
+| b | `backend/apps/records/test_public_comments.py::WritingAndReplyingTests::test_a_visible_comment_carries_the_writers_versioned_photo_url` |
+| c | `frontend/src/features/records/paper-view/CommentsSection.test.tsx::shows saved photos for visible commenters and the signed-in writer through authenticated reads` |
+
 ### FR-7.4 Appearance: Dark Mode
 
-#### 3.211 Case 211: STD-7.4-01 Choose and keep the appearance
+#### 3.220 Case 220: STD-7.4-01 Choose and keep the appearance
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.4 | Component, Unit | EP, ST | 6 | Automated | L-02 | **Pass** |
 
-**3.211.1 Purpose**
+**3.220.1 Purpose**
 
 Each signed-in person chooses Light, Dark or System from the account menu, kept in that browser, and Light is the default (IR-1371 to IR-1378).
 
-**3.211.2 Inputs**
+**3.220.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Open IRIS with nothing saved, with each saved value (none, invalid, light, dark) on a dark system, with System chosen while the system changes, and with storage unavailable. |
 | b | In the account menu, read the appearance and change it by keyboard. |
 
-**3.211.3 Expected Outputs & Pass/Fail Criteria**
+**3.220.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
 | a | Light with nothing saved; each saved choice restored; System follows the system until an explicit choice; choices still apply without storage. | Pass |
-| b | It shows the saved choice and changes it without leaving the page. | Pass |
+| b | Three preview tiles, Light, Dark and System in that order, each a radio button (IR-1404). The saved choice is selected even when the page resolves Dark, and it changes by keyboard without leaving the page. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.211.4 Test Procedure**
+**3.220.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8154,24 +8584,24 @@ Common procedure, with:
 | a | `frontend/src/store/theme.test.ts::defaults to Light and still applies choices when storage is unavailable` |
 | b | `frontend/src/components/layout/Sidebar.test.tsx::shows the saved appearance and changes it by keyboard without leaving the page` |
 
-#### 3.212 Case 212: STD-7.4-02 Both themes are readable
+#### 3.221 Case 221: STD-7.4-02 Both themes are readable
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.4 | Component, Unit | BVA, EP | 6 | Automated | L-02 | **Pass** |
 
-**3.212.1 Purpose**
+**3.221.1 Purpose**
 
 Both themes are readable, and a paper's pages keep their own colours.
 
-**3.212.2 Inputs**
+**3.221.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Read both palettes' colour pairs, and every role's variable. |
 | b | Read the routed screens, the PDF reader and a disabled button in each theme. |
 
-**3.212.3 Expected Outputs & Pass/Fail Criteria**
+**3.221.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8180,7 +8610,7 @@ Both themes are readable, and a paper's pages keep their own colours.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.212.4 Test Procedure**
+**3.221.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8192,31 +8622,31 @@ Common procedure, with:
 | b | `frontend/src/features/records/paper-view/PaperPdfReader.test.tsx::themes the reader toolbar while keeping the rendered paper white` |
 | b | `frontend/src/components/ui/Button.test.tsx::uses the disabled semantic roles in every theme` |
 
-#### 3.213 Case 213: STD-7.4-03 Dark mode by eye (manual)
+#### 3.222 Case 222: STD-7.4-03 Dark mode by eye (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-7.4 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| FR-7.4 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.213.1 Purpose**
+**3.222.1 Purpose**
 
 A person reads every screen in Dark by eye. FR-7.4 stays PARTIAL until this is recorded; jsdom cannot check rendered contrast.
 
-**3.213.2 Inputs**
+**3.222.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Choose Dark, then System on a dark system, and open every screen of each role. |
 
-**3.213.3 Expected Outputs & Pass/Fail Criteria**
+**3.222.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Every screen is readable in Dark, statuses keep their meaning, and papers' pages stay white. | Pass |
+| a | Every screen is readable in Dark, statuses keep their meaning, and papers' pages stay white. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.213.4 Test Procedure**
+**3.222.4 Test Procedure**
 
 1. On the local stack of the pin, in Chromium, sign in as each role and choose Dark in the account menu.
 2. Open every page that role can reach, including a paper's reader, its review screen and Ask IRIS.
@@ -8225,26 +8655,26 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### FR-7.5 Research Performance
 
-#### 3.214 Case 214: STD-7.5-01 Count research performance
+#### 3.223 Case 223: STD-7.5-01 Count research performance
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.5 | API, Component | BVA, DT, EP | 6 | Automated | L-01, L-02 | **Pass** |
 
-**3.214.1 Purpose**
+**3.223.1 Purpose**
 
 The System Admin reads counts of research per college and department by completion year (IR-1388).
 
-**3.214.2 Inputs**
+**3.223.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Count papers with two owners in one department, with owners in two colleges, with a faculty owner and with an owner with no department. |
+| a | Count papers with two owners in two departments of one college, with a faculty owner and with an owner with no department. |
 | b | Read each measure and the ranking; include drafts and deleted papers; narrow to one year. |
 | c | Read a median with four measured papers, then five. |
 | d | Open the page with counts, narrow to a year, and open it with nothing to count. |
 
-**3.214.3 Expected Outputs & Pass/Fail Criteria**
+**3.223.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8255,7 +8685,7 @@ The System Admin reads counts of research per college and department by completi
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.214.4 Test Procedure**
+**3.223.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8275,24 +8705,24 @@ Common procedure, with:
 | d | `frontend/src/features/admin/ResearchPerformancePage.test.tsx::explains how papers are counted before the table` |
 | d | `frontend/src/features/admin/ResearchPerformancePage.test.tsx::has no blocking accessibility violations` |
 
-#### 3.215 Case 215: STD-7.5-02 Research performance names no one and is the System Admin's
+#### 3.224 Case 224: STD-7.5-02 Research performance names no one and is the System Admin's
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | FR-7.5 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.215.1 Purpose**
+**3.224.1 Purpose**
 
 Research performance names no one, and is the System Admin's alone.
 
-**3.215.2 Inputs**
+**3.224.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Read it as RDCO, a Student and a faculty Adviser, and signed out. |
 | b | Read the whole answer. |
 
-**3.215.3 Expected Outputs & Pass/Fail Criteria**
+**3.224.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8301,7 +8731,7 @@ Research performance names no one, and is the System Admin's alone.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.215.4 Test Procedure**
+**3.224.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8314,24 +8744,24 @@ Common procedure, with:
 
 ### NFR-P5 Maximum Upload Size
 
-#### 3.216 Case 216: STD-NFR-P5-01 The upload limit
+#### 3.225 Case 225: STD-NFR-P5-01 The upload limit
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-P5 | API, Configuration | BVA | 6 | Automated | L-01 | **Pass** |
 
-**3.216.1 Purpose**
+**3.225.1 Purpose**
 
 A PDF over 50 MB is refused by Django, and nginx leaves room for one at the limit and bounds the rest.
 
-**3.216.2 Inputs**
+**3.225.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Upload a PDF over the limit (the test lowers the limit to 10 bytes). |
 | b | Read nginx's request limits. |
 
-**3.216.3 Expected Outputs & Pass/Fail Criteria**
+**3.225.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8340,7 +8770,7 @@ A PDF over 50 MB is refused by Django, and nginx leaves room for one at the limi
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.216.4 Test Procedure**
+**3.225.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8349,31 +8779,31 @@ Common procedure, with:
 | a | `backend/apps/records/tests.py::ManuscriptValidationTests::test_a_file_over_the_limit_is_refused_naming_the_limit` |
 | b | `backend/apps/documents/tests/test_upload_size_limit.py::NginxBodyLimitTests::test_nginx_accepts_a_pdf_at_the_django_limit_and_bounds_the_rest` |
 
-#### 3.217 Case 217: STD-NFR-P5-02 A real 51 MB PDF (manual)
+#### 3.226 Case 226: STD-NFR-P5-02 A real 51 MB PDF (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| NFR-P5 | Manual | BVA | 6 | Manual | L-12 | **Pass** |
+| NFR-P5 | Manual | BVA | 6 | Manual | — | **Not executed** |
 
-**3.217.1 Purpose**
+**3.226.1 Purpose**
 
 The validation SRS v3 names: a real 51 MB file. No automated test sends one.
 
-**3.217.2 Inputs**
+**3.226.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Upload a 51 MB and a 49 MB PDF through the page. |
 
-**3.217.3 Expected Outputs & Pass/Fail Criteria**
+**3.226.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The first is refused naming 50 MB. The second is accepted. | Pass |
+| a | The first is refused naming 50 MB. The second is accepted. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.217.4 Test Procedure**
+**3.226.4 Test Procedure**
 
 1. Make a valid 51 MB PDF and a valid 49 MB one.
 2. Upload each on Publish, through nginx.
@@ -8381,24 +8811,24 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### NFR-S2 Session Expiry
 
-#### 3.218 Case 218: STD-NFR-S2-01 Inactivity boundary
+#### 3.227 Case 227: STD-NFR-S2-01 Inactivity boundary
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S2 | API | BVA | 2 | Automated | L-01 | **Pass** |
 
-**3.218.1 Purpose**
+**3.227.1 Purpose**
 
-A session ends between 29 and 31 minutes of inactivity. The exact 30-minute instant is not tested.
+A session ends between 29 and 31 minutes of inactivity. The 30-minute instant itself is not asserted as the moment a session ends.
 
-**3.218.2 Inputs**
+**3.227.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Read the account 31 minutes after signing in, with no activity between. |
 | b | Read it after 29 minutes. |
 
-**3.218.3 Expected Outputs & Pass/Fail Criteria**
+**3.227.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8407,7 +8837,7 @@ A session ends between 29 and 31 minutes of inactivity. The exact 30-minute inst
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.218.4 Test Procedure**
+**3.227.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8416,24 +8846,24 @@ Common procedure, with:
 | a | `backend/apps/accounts/test_sessions.py::InactivityExpiryTests::test_a_session_idle_for_31_minutes_is_refused` |
 | b | `backend/apps/accounts/test_sessions.py::InactivityExpiryTests::test_a_session_idle_for_29_minutes_is_not` |
 
-#### 3.219 Case 219: STD-NFR-S2-02 What counts as activity
+#### 3.228 Case 228: STD-NFR-S2-02 What counts as activity
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S2 | API | EP | 2 | Automated | L-01 | **Pass** |
 
-**3.219.1 Purpose**
+**3.228.1 Purpose**
 
 Only a person's activity counts.
 
-**3.219.2 Inputs**
+**3.228.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Act every 20 minutes for 8 hours. |
 | b | Poll every 5 minutes from an untouched tab, to 31 minutes. |
 
-**3.219.3 Expected Outputs & Pass/Fail Criteria**
+**3.228.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8442,7 +8872,7 @@ Only a person's activity counts.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.219.4 Test Procedure**
+**3.228.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8451,31 +8881,31 @@ Common procedure, with:
 | a | `backend/apps/accounts/test_sessions.py::InactivityExpiryTests::test_eight_active_hours_are_not_expired_by_elapsed_time` |
 | b | `backend/apps/accounts/test_sessions.py::BackgroundRequestsDoNotCountTests::test_polling_from_an_untouched_tab_does_not_extend_the_session` |
 
-#### 3.220 Case 220: STD-NFR-S2-03 Inactivity in a browser (manual)
+#### 3.229 Case 229: STD-NFR-S2-03 Inactivity in a browser (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| NFR-S2 | Manual | EX | 2 | Manual | L-12 | **Pass** |
+| NFR-S2 | Manual | EX | 2 | Manual | — | **Not executed** |
 
-**3.220.1 Purpose**
+**3.229.1 Purpose**
 
 A browser returns to sign-in after inactivity. The journey that checks it is opt-in and was skipped in the recorded run.
 
-**3.220.2 Inputs**
+**3.229.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Leave a signed-in page untouched past the limit, then reload. |
 
-**3.220.3 Expected Outputs & Pass/Fail Criteria**
+**3.229.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The sign-in screen. | Pass |
+| a | The sign-in screen. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.220.4 Test Procedure**
+**3.229.4 Test Procedure**
 
 1. Start the stack with a 2-minute inactivity limit.
 2. Sign in and leave the page for 3 minutes.
@@ -8483,17 +8913,17 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### NFR-S3 Encrypted Transmission
 
-#### 3.221 Case 221: STD-NFR-S3-01 HTTPS only
+#### 3.230 Case 230: STD-NFR-S3-01 HTTPS only
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S3 | Configuration | EP | 2 | Automated | L-01, L-06 | **Pass** |
 
-**3.221.1 Purpose**
+**3.230.1 Purpose**
 
 Production redirects to HTTPS, and Caddy alone faces the network, with TLS 1.2 and 1.3. CI uses a local certificate; a real one is in 2.2.
 
-**3.221.2 Inputs**
+**3.230.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -8501,7 +8931,7 @@ Production redirects to HTTPS, and Caddy alone faces the network, with TLS 1.2 a
 | b | Read the Caddyfile's protocols, and connect to Caddy with each TLS version. |
 | c | Read the production services that publish a port. |
 
-**3.221.3 Expected Outputs & Pass/Fail Criteria**
+**3.230.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8511,7 +8941,7 @@ Production redirects to HTTPS, and Caddy alone faces the network, with TLS 1.2 a
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.221.4 Test Procedure**
+**3.230.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8524,24 +8954,24 @@ Common procedure, with:
 
 ### NFR-S4 Server-Side Authorization
 
-#### 3.222 Case 222: STD-NFR-S4-01 Every route against every role
+#### 3.231 Case 231: STD-NFR-S4-01 Every route against every role
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S4 | API | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.222.1 Purpose**
+**3.231.1 Purpose**
 
 Every route has a declared answer for every role, and gives it.
 
-**3.222.2 Inputs**
+**3.231.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | List every route and compare with the access table. |
 | b | Call every declared records, accounts, documents and review route as every role in the table. |
 
-**3.222.3 Expected Outputs & Pass/Fail Criteria**
+**3.231.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8550,7 +8980,7 @@ Every route has a declared answer for every role, and gives it.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.222.4 Test Procedure**
+**3.231.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8562,17 +8992,17 @@ Common procedure, with:
 | b | `backend/apps/tests/test_access_matrix.py::AccessMatrixTests::test_documents_routes` |
 | b | `backend/apps/tests/test_access_matrix.py::AccessMatrixTests::test_review_routes` |
 
-#### 3.223 Case 223: STD-NFR-S4-02 Ownership and visibility refusals
+#### 3.232 Case 232: STD-NFR-S4-02 Ownership and visibility refusals
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S4 | API, Integration | AM | 2 | Automated | L-01 | **Pass** |
 
-**3.223.1 Purpose**
+**3.232.1 Purpose**
 
 Ownership and visibility hold at the endpoint, whatever the role.
 
-**3.223.2 Inputs**
+**3.232.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -8581,7 +9011,7 @@ Ownership and visibility hold at the endpoint, whatever the role.
 | c | Retrieve a draft's words as a stranger. |
 | d | Call every document endpoint of a record as someone with no claim on it. |
 
-**3.223.3 Expected Outputs & Pass/Fail Criteria**
+**3.232.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8592,7 +9022,7 @@ Ownership and visibility hold at the endpoint, whatever the role.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.223.4 Test Procedure**
+**3.232.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8603,23 +9033,23 @@ Common procedure, with:
 | c | `backend/apps/ai/retrieval/tests/test_visibility.py::VisibilityTests::test_a_stranger_never_receives_another_users_draft` |
 | d | `backend/apps/documents/tests/test_record_document_authorization.py::RecordDocumentAuthorizationTests::test_stranger_is_refused_by_every_document_endpoint` |
 
-#### 3.224 Case 224: STD-NFR-S4-03 Guessed ids, cross-office acts and revoked access (end-to-end journey)
+#### 3.233 Case 233: STD-NFR-S4-03 Guessed ids, cross-office acts and revoked access (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S4 | Journey | AM | 2 | Automated | L-07 | **Pass** |
 
-**3.224.1 Purpose**
+**3.233.1 Purpose**
 
 Guessing and stale permission gain nothing on a production-settings stack. These journeys drive the API; they open no page.
 
-**3.224.2 Inputs**
+**3.233.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Guess a hidden upload's id and listings; clear IERC's review as ITSO; act from a withdrawn Seat. |
 
-**3.224.3 Expected Outputs & Pass/Fail Criteria**
+**3.233.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8627,7 +9057,7 @@ Guessing and stale permission gain nothing on a production-settings stack. These
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.224.4 Test Procedure**
+**3.233.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8639,24 +9069,24 @@ Common procedure, with:
 
 ### NFR-S5 Audit Immutability and Retention
 
-#### 3.225 Case 225: STD-NFR-S5-01 Audit rows outlive the account and the retention job
+#### 3.234 Case 234: STD-NFR-S5-01 Audit rows outlive the account and the retention job
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S5 | Integration | EP, ST | 2 | Automated | L-01 | **Pass** |
 
-**3.225.1 Purpose**
+**3.234.1 Purpose**
 
 What was recorded stays recorded.
 
-**3.225.2 Inputs**
+**3.234.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Delete the account an event names. |
 | b | Run the retention job, watching every statement it sends to the audit table. |
 
-**3.225.3 Expected Outputs & Pass/Fail Criteria**
+**3.234.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8665,7 +9095,7 @@ What was recorded stays recorded.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.225.4 Test Procedure**
+**3.234.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8676,24 +9106,24 @@ Common procedure, with:
 
 ### NFR-S6 Brute-Force Protection
 
-#### 3.226 Case 226: STD-NFR-S6-01 Refused attempts are recorded and counted apart
+#### 3.235 Case 235: STD-NFR-S6-01 Refused attempts are recorded and counted apart
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S6 | API | DT, EP | 2 | Automated | L-01 | **Pass** |
 
-**3.226.1 Purpose**
+**3.235.1 Purpose**
 
 Guessing leaves a trace, and the throttle and the lockout do not feed each other.
 
-**3.226.2 Inputs**
+**3.235.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Lock an account, then try the right password. |
 | b | With a limit of one, fail twice. |
 
-**3.226.3 Expected Outputs & Pass/Fail Criteria**
+**3.235.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8702,7 +9132,7 @@ Guessing leaves a trace, and the throttle and the lockout do not feed each other
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.226.4 Test Procedure**
+**3.235.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8713,17 +9143,17 @@ Common procedure, with:
 
 ### NFR-S7 Malware Scanning
 
-#### 3.227 Case 227: STD-NFR-S7-01 The real scanner
+#### 3.236 Case 236: STD-NFR-S7-01 The real scanner
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S7 | Integration | BVA, EP | 2 | Automated | L-05 | **Pass** |
 
-**3.227.1 Purpose**
+**3.236.1 Purpose**
 
 The real ClamAV engine judges real bytes, in its own CI job.
 
-**3.227.2 Inputs**
+**3.236.2 Inputs**
 
 | | Input |
 | :---: | --- |
@@ -8731,7 +9161,7 @@ The real ClamAV engine judges real bytes, in its own CI job.
 | b | Scan a clean PDF. |
 | c | Scan a 49 MB file. |
 
-**3.227.3 Expected Outputs & Pass/Fail Criteria**
+**3.236.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8741,7 +9171,7 @@ The real ClamAV engine judges real bytes, in its own CI job.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.227.4 Test Procedure**
+**3.236.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8751,23 +9181,23 @@ Common procedure, with:
 | b | `backend/apps/documents/tests/test_real_clamav.py::test_clamav_passes_a_clean_pdf` |
 | c | `backend/apps/documents/tests/test_real_clamav.py::test_clamav_takes_a_file_near_the_upload_cap` |
 
-#### 3.228 Case 228: STD-NFR-S7-02 Production needs a scanner
+#### 3.237 Case 237: STD-NFR-S7-02 Production needs a scanner
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-S7 | Unit | EP | 2 | Automated | L-01 | **Pass** |
 
-**3.228.1 Purpose**
+**3.237.1 Purpose**
 
 Production does not run without a scanner.
 
-**3.228.2 Inputs**
+**3.237.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Configure the scanner for production with none set. |
 
-**3.228.3 Expected Outputs & Pass/Fail Criteria**
+**3.237.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8775,7 +9205,7 @@ Production does not run without a scanner.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.228.4 Test Procedure**
+**3.237.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8785,24 +9215,24 @@ Common procedure, with:
 
 ### NFR-R2 Recovery and Degradation
 
-#### 3.229 Case 229: STD-NFR-R2-01 Services recover by themselves
+#### 3.238 Case 238: STD-NFR-R2-01 Services recover by themselves
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-R2 | Configuration | EP, FI | 6 | Automated | L-06 | **Pass** |
 
-**3.229.1 Purpose**
+**3.238.1 Purpose**
 
 Services come back, and nginx finds them.
 
-**3.229.2 Inputs**
+**3.238.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Recreate the backend container under a running nginx, and run two. |
 | b | Read every production service's restart and log settings. |
 
-**3.229.3 Expected Outputs & Pass/Fail Criteria**
+**3.238.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8811,7 +9241,7 @@ Services come back, and nginx finds them.
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.229.4 Test Procedure**
+**3.238.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8820,31 +9250,31 @@ Common procedure, with:
 | a | CI job "Docker Compose", step "nginx follows a recreated backend and shares requests between two" |
 | b | CI job "Server bootstrap", step "Check every service restarts by itself and rotates its logs" |
 
-#### 3.230 Case 230: STD-NFR-R2-02 Stop a service and an AI vendor (manual)
+#### 3.239 Case 239: STD-NFR-R2-02 Stop a service and an AI vendor (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| NFR-R2 | Manual | FI | 6 | Manual | L-12 | **Pass** |
+| NFR-R2 | Manual | FI | 6 | Manual | — | **Not executed** |
 
-**3.230.1 Purpose**
+**3.239.1 Purpose**
 
 The validation SRS v3 names, on a running stack. Nobody has recorded one at this commit.
 
-**3.230.2 Inputs**
+**3.239.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Stop the backend, the AI gateway and Redis in turn. |
 
-**3.230.3 Expected Outputs & Pass/Fail Criteria**
+**3.239.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Each recovers when started. Meanwhile keyword search answers and AI screens say they are unavailable. | Pass |
+| a | Each recovers when started. Meanwhile keyword search answers and AI screens say they are unavailable. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.230.4 Test Procedure**
+**3.239.4 Test Procedure**
 
 1. Start the production-settings stack with data.
 2. Stop one service at a time, use Discover, Publish and Ask IRIS, and start it again.
@@ -8852,24 +9282,24 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### NFR-R3 Integrity Under Concurrency
 
-#### 3.231 Case 231: STD-NFR-R3-01 Transactions and races
+#### 3.240 Case 240: STD-NFR-R3-01 Transactions and races
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-R3 | Integration | CC, FI | 5 | Automated | L-01 | **Pass** |
 
-**3.231.1 Purpose**
+**3.240.1 Purpose**
 
 A failure half way through leaves nothing, and a race has one winner. SRS v3 also plans a JMeter concurrent-write test, which is in 2.2.
 
-**3.231.2 Inputs**
+**3.240.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Publish inside a transaction that rolls back. |
 | b | Sign in with the old password while a password change is being committed. |
 
-**3.231.3 Expected Outputs & Pass/Fail Criteria**
+**3.240.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8878,7 +9308,7 @@ A failure half way through leaves nothing, and a race has one winner. SRS v3 als
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.231.4 Test Procedure**
+**3.240.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8887,24 +9317,24 @@ Common procedure, with:
 | a | `backend/apps/reviews/test_transition_transactions.py::TransitionTransactionTests::test_publish_rolls_back_its_review_and_notification` |
 | b | `backend/apps/accounts/test_session_invalidation.py::ConcurrentPasswordChangeTests::test_an_old_password_login_cannot_create_a_session_after_password_change` |
 
-#### 3.232 Case 232: STD-NFR-R3-02 Integrity (end-to-end journey)
+#### 3.241 Case 241: STD-NFR-R3-02 Integrity (end-to-end journey)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-R3 | Journey | CC | 5 | Automated | L-07 | **Pass** |
 
-**3.232.1 Purpose**
+**3.241.1 Purpose**
 
 Stale and repeated acts are refused on a production-settings stack. These journeys drive the API; they open no page.
 
-**3.232.2 Inputs**
+**3.241.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Change a record under an open Decision form, then decide with the old form. |
 | b | Submit one draft twice at once. |
 
-**3.232.3 Expected Outputs & Pass/Fail Criteria**
+**3.241.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -8913,7 +9343,7 @@ Stale and repeated acts are refused on a production-settings stack. These journe
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.232.4 Test Procedure**
+**3.241.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8924,33 +9354,33 @@ Common procedure, with:
 
 ### NFR-U3 Responsive Layout
 
-#### 3.233 Case 233: STD-NFR-U3-01 Widths and cut text
+#### 3.242 Case 242: STD-NFR-U3-01 Widths and cut text
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-U3 | Smoke | BVA, EP | 6 | Automated | L-08 | **Pass** |
 
-**3.233.1 Purpose**
+**3.242.1 Purpose**
 
 Every routed screen works from 360 px up, in a real browser against the built frontend, with the API mocked.
 
-**3.233.2 Inputs**
+**3.242.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Open 45 screens at 360, 768, 1280 and 1745 px. |
+| a | Open 48 screens at 360, 768, 1280 and 1745 px. |
 | b | Open every screen at each width and look for cut text. |
 
-**3.233.3 Expected Outputs & Pass/Fail Criteria**
+**3.242.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | All 180 checks pass: no horizontal overflow, and the primary action can be reached. | Pass |
+| a | All 192 checks pass: no horizontal overflow, and the primary action can be reached. | Pass |
 | b | None is cut (48 tests). | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
-**3.233.4 Test Procedure**
+**3.242.4 Test Procedure**
 
 Common procedure, with:
 
@@ -8959,54 +9389,54 @@ Common procedure, with:
 | a | `e2e/smoke/viewport-matrix.spec.ts (192 tests)` |
 | b | `e2e/smoke/full-text.spec.ts (51 tests)` |
 
-#### 3.234 Case 234: STD-NFR-U3-02 A real phone (manual)
+#### 3.243 Case 243: STD-NFR-U3-02 A real phone (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| NFR-U3 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| NFR-U3 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.234.1 Purpose**
+**3.243.1 Purpose**
 
 A person uses a real phone, which a resized browser does not replace.
 
-**3.234.2 Inputs**
+**3.243.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Search, read a paper and submit a draft on a phone. |
 
-**3.234.3 Expected Outputs & Pass/Fail Criteria**
+**3.243.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Each can be completed without scrolling sideways. | Pass |
+| a | Each can be completed without scrolling sideways. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.234.4 Test Procedure**
+**3.243.4 Test Procedure**
 
 1. On a phone, sign in, search, open a paper and read two pages.
 2. Start a Publish draft, upload a manuscript and submit it.
 
 ### NFR-A1 Accessibility
 
-#### 3.235 Case 235: STD-NFR-A1-01 axe on every screen, state and dialog
+#### 3.244 Case 244: STD-NFR-A1-01 axe on every screen, state and dialog
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-A1 | Smoke | EP | 6 | Automated | L-08 | **Pass** |
 
-**3.235.1 Purpose**
+**3.244.1 Purpose**
 
 No screen, state or dialog has a serious or critical WCAG 2.1 A or AA finding that axe can detect, contrast included.
 
-**3.235.2 Inputs**
+**3.244.2 Inputs**
 
 | | Input |
 | :---: | --- |
-| a | Run axe on every routed screen (45), matrix state (58) and dialog (68), in a real browser with the API mocked. |
+| a | Run axe on every routed screen (48), matrix state (58) and dialog (73), in a real browser with the API mocked. |
 
-**3.235.3 Expected Outputs & Pass/Fail Criteria**
+**3.244.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -9014,7 +9444,7 @@ No screen, state or dialog has a serious or critical WCAG 2.1 A or AA finding th
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.235.4 Test Procedure**
+**3.244.4 Test Procedure**
 
 Common procedure, with:
 
@@ -9022,25 +9452,25 @@ Common procedure, with:
 | :---: | --- |
 | a | `e2e/smoke/axe-routes.spec.ts (48 tests)` |
 | a | `e2e/smoke/axe-states.spec.ts (58 tests)` |
-| a | `e2e/smoke/axe-dialogs.spec.ts (72 tests)` |
+| a | `e2e/smoke/axe-dialogs.spec.ts (73 tests)` |
 
-#### 3.236 Case 236: STD-NFR-A1-02 Keyboard and reflow
+#### 3.245 Case 245: STD-NFR-A1-02 Keyboard and reflow
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-A1 | Smoke | EP | 6 | Automated | L-08 | **Pass** |
 
-**3.236.1 Purpose**
+**3.245.1 Purpose**
 
 The core acts work without a mouse and at 400 % reflow.
 
-**3.236.2 Inputs**
+**3.245.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Publish, request a revision, resubmit, open a paper and ask a question by keyboard, and repeat the core acts at 320 CSS px. |
 
-**3.236.3 Expected Outputs & Pass/Fail Criteria**
+**3.245.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -9048,7 +9478,7 @@ The core acts work without a mouse and at 400 % reflow.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.236.4 Test Procedure**
+**3.245.4 Test Procedure**
 
 Common procedure, with:
 
@@ -9056,23 +9486,23 @@ Common procedure, with:
 | :---: | --- |
 | a | `e2e/smoke/keyboard-zoom.spec.ts (12 tests)` |
 
-#### 3.237 Case 237: STD-NFR-A1-03 axe on the journeys' key screens
+#### 3.246 Case 246: STD-NFR-A1-03 axe on the journeys' key screens
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
 | NFR-A1 | Journey | EP | 6 | Automated | L-07 | **Pass** |
 
-**3.237.1 Purpose**
+**3.246.1 Purpose**
 
 The same bar on the real application, with a real backend.
 
-**3.237.2 Inputs**
+**3.246.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Run axe on the key screens of the Thesis and Discover journeys. |
 
-**3.237.3 Expected Outputs & Pass/Fail Criteria**
+**3.246.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
@@ -9080,7 +9510,7 @@ The same bar on the real application, with a real backend.
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.237.4 Test Procedure**
+**3.246.4 Test Procedure**
 
 Common procedure, with:
 
@@ -9089,31 +9519,31 @@ Common procedure, with:
 | a | `e2e/specs/01-thesis-project.spec.ts::accessibility: no serious or critical findings on this journey's key screens` |
 | a | `e2e/specs/07-discover.spec.ts::accessibility: no serious or critical findings on this journey's key screens` |
 
-#### 3.238 Case 238: STD-NFR-A1-04 A screen-reader pass (manual)
+#### 3.247 Case 247: STD-NFR-A1-04 A screen-reader pass (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| NFR-A1 | Manual | EX | 6 | Manual | L-12 | **Pass** |
+| NFR-A1 | Manual | EX | 6 | Manual | — | **Not executed** |
 
-**3.238.1 Purpose**
+**3.247.1 Purpose**
 
 A person who uses a screen reader, or tests with one, completes the two core tasks. axe cannot judge this.
 
-**3.238.2 Inputs**
+**3.247.2 Inputs**
 
 | | Input |
 | :---: | --- |
 | a | Submit a paper and answer a revision with a screen reader. |
 
-**3.238.3 Expected Outputs & Pass/Fail Criteria**
+**3.247.3 Expected Outputs & Pass/Fail Criteria**
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Each step is announced, and both tasks are completed. | Pass |
+| a | Each step is announced, and both tasks are completed. | Not executed |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
-**3.238.4 Test Procedure**
+**3.247.4 Test Procedure**
 
 1. With NVDA and the keyboard only, sign in and submit a paper.
 2. Answer a revision request with a new Version.
@@ -9131,32 +9561,32 @@ One log describes one run and lists every case it is evidence for. **Tester** is
 
 | Field | Value |
 | --- | --- |
-| Build | `78c45730e58670503b0e09e08792798b86220a9e` (the pin), push to `main` |
-| Date | 9 December 2026, 12:17 to 12:29 |
+| Build | `f48edb0c864b45d79ab22a436a6b0c92ff740f80` (the pin), push to `main` (the merge of #1107) |
+| Date | 11 December 2026, 02:23 to 02:38 |
 | Environment | CI, Python 3.11, PostgreSQL 16 with pgvector, four shards |
 | Tester | GitHub Actions (automated) |
-| Evidence | [Run 48227307701](https://github.com/moisturicer/IRIS/actions/runs/48227307701), jobs Backend tests (1/4) to (4/4), and artifacts `backend-tests-1` to `-4` |
-| Result | 1,920 + 2,015 + 1,933 + 2,231 = **8,099 passed**; 6 skipped; 6 expected failures; 0 failed. 8,111 collected. Subtests (355, 241, 644, 462) are not added in. |
-| Cases | STD-1.1-01, 02, 03; STD-1.2-01, 02, 03; STD-1.3-01, 02; STD-1.4-01, 02, 03; STD-1.5-01, 02; STD-1.6-01, 02; STD-1.7-01, 02, 03, 04; STD-2.1-01, 02, 03, 05; STD-2.2-01, 02, 03, 04; STD-2.3-01, 02, 03; STD-2.4-01, 02, 03; STD-2.5-01, 02, 03; STD-2.6-01, 02, 03; STD-2.7-01, 02, 03, 05; STD-2.8-02; STD-2.9-01, 02; STD-2.10-01, 02; STD-2.11-01, 02, 03; STD-2.12-01, 02; STD-3.1-01, 02, 03, 04, 06; STD-3.2-01, 02, 03, 04, 05, 06; STD-3.3-01, 02, 03, 04, 05; STD-3.4-01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16; STD-3.5-01, 02, 03, 05, 08; STD-3.6-01, 02, 03, 04; STD-3.7-01, 02, 03, 04; STD-3.8-01, 02, 04, 05, 06; STD-4.1-01, 02, 03; STD-4.2-01, 02, 03; STD-5.1-01, 02, 03; STD-5.2-01, 02, 03; STD-5.3-01, 02, 03, 04; STD-5.4-01, 02, 03, 04, 05; STD-5.5-01, 02; STD-5.6-01, 02; STD-5.7-01, 02; STD-5.8-01; STD-6.1-01, 02; STD-6.2-01, 02; STD-6.3-01, 02, 03; STD-6.4-01, 02, 03; STD-6.5-01, 02, 03; STD-7.1-01, 02, 03, 04; STD-7.2-01, 02, 03; STD-7.3-02, 03, 04, 05; STD-7.5-01, 02; STD-NFR-P5-01; STD-NFR-S2-01, 02; STD-NFR-S3-01; STD-NFR-S4-01, 02; STD-NFR-S5-01; STD-NFR-S6-01; STD-NFR-S7-02; STD-NFR-R3-01 |
+| Evidence | [Run 48615687238](https://github.com/moisturicer/IRIS/actions/runs/48615687238), jobs Backend tests (1/4) to (4/4) |
+| Result | 2,019 + 2,111 + 1,737 + 2,240 = **8,107 passed**; 6 skipped; 5 expected failures; 1 unexpected pass (`test_two_stage.py::ScanDepthTests::test_a_limit_above_forty_is_reached`, an expected failure at the earlier pin); 0 failed. 8,119 collected. |
+| Cases | STD-1.1-01, 02, 03, 06; STD-1.2-01, 02, 03; STD-1.3-01, 02; STD-1.4-01, 02, 03; STD-1.5-01, 02; STD-1.6-01, 02; STD-1.7-01, 02, 03, 04; STD-2.1-01, 02, 03, 05; STD-2.2-01, 02, 03, 04; STD-2.3-01, 02, 03; STD-2.4-01, 02, 03; STD-2.5-01, 02, 03; STD-2.6-01, 02, 03; STD-2.7-01, 02, 03, 05; STD-2.8-02; STD-2.9-01, 02; STD-2.10-01, 02; STD-2.11-01, 02, 03; STD-2.12-01, 02, 03; STD-3.1-01, 02, 03, 04, 06, 07; STD-3.2-01, 02, 03, 04, 11, 12, 06; STD-3.3-01, 02, 03, 04, 05, 09; STD-3.4-01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16; STD-3.5-01, 02, 03, 05, 08; STD-3.6-01, 02, 03, 04; STD-3.7-01, 02, 03, 04; STD-3.8-01, 02, 04, 05, 06; STD-4.1-01, 02, 03; STD-4.2-01, 02, 03; STD-5.1-01, 02, 03; STD-5.2-01, 02, 03; STD-5.3-01, 02, 03, 04; STD-5.4-01, 02, 03, 04, 05; STD-5.5-01, 02; STD-5.6-01, 02; STD-5.7-01, 02; STD-5.8-01; STD-6.1-01, 02; STD-6.2-01, 02; STD-6.3-01, 02, 03; STD-6.4-01, 02, 03; STD-6.5-01, 02, 03; STD-7.1-01, 02, 03, 04; STD-7.2-01, 02, 03; STD-7.3-02, 03, 04, 05, 08; STD-7.5-01, 02; STD-NFR-P5-01; STD-NFR-S2-01, 02; STD-NFR-S3-01; STD-NFR-S4-01, 02; STD-NFR-S5-01; STD-NFR-S6-01; STD-NFR-S7-02; STD-NFR-R3-01 |
 
 **L-02 Frontend tests**
 
 | Field | Value |
 | --- | --- |
 | Build | The pin |
-| Date | 9 December 2026, 12:17 to 12:22 |
+| Date | 11 December 2026, 02:23 to 02:31 |
 | Environment | CI, Node 24.22.3, Vitest 5.0.5 in jsdom |
 | Tester | GitHub Actions (automated) |
-| Evidence | [Run 48227307701](https://github.com/moisturicer/IRIS/actions/runs/48227307701), job Frontend |
-| Result | **4,054 passed**, 3 skipped, 0 failed, in 274 files. Coverage: statements 91.44 %, branches 86.67 %, functions 88.75 %, lines 94.06 %. |
-| Cases | STD-2.1-05; STD-2.2-04; STD-2.8-01; STD-2.9-01; STD-2.10-01, 02; STD-2.11-01, 02, 03; STD-2.12-01, 02; STD-3.1-06; STD-3.2-10; STD-3.3-08; STD-3.4-24; STD-3.5-08, 09; STD-3.8-01, 02, 04, 05, 06; STD-RW-01, 02, 03; STD-4.2-05; STD-5.4-07; STD-7.3-01, 03, 05, 06; STD-7.4-01, 02; STD-7.5-01 |
+| Evidence | [Run 48615687238](https://github.com/moisturicer/IRIS/actions/runs/48615687238), job Frontend |
+| Result | **4,069 passed**, 3 skipped, 0 failed, in 273 files. Coverage: statements 91.58 %, branches 86.92 %, functions 89.01 %, lines 94.16 %. |
+| Cases | STD-1.1-06; STD-2.1-05, 06; STD-2.2-04; STD-2.8-01; STD-2.9-01; STD-2.10-01, 02; STD-2.11-01, 02, 03; STD-2.12-01, 02, 03; STD-3.1-06, 07; STD-3.2-10; STD-3.3-08, 09; STD-3.4-24; STD-3.5-08, 09, 10; STD-3.8-01, 02, 04, 05, 06; STD-RW-01, 02, 03; STD-4.2-05; STD-5.4-07; STD-6.4-05; STD-7.3-01, 03, 05, 06, 08; STD-7.4-01, 02; STD-7.5-01 |
 
 **L-03 AI gateway tests**
 
 | Field | Value |
 | --- | --- |
-| Build, date, environment, tester | The pin; 9 December 2026, 12:17; CI, Python 3.11, no database; GitHub Actions (automated) |
-| Evidence | [Run 48227307701](https://github.com/moisturicer/IRIS/actions/runs/48227307701), job AI gateway |
+| Build, date, environment, tester | The pin; 11 December 2026, 02:23 to 02:24; CI, Python 3.11, no database; GitHub Actions (automated) |
+| Evidence | [Run 48615687238](https://github.com/moisturicer/IRIS/actions/runs/48615687238), job AI gateway |
 | Result | **136 passed** |
 | Cases | Supporting evidence; no case rests on it alone |
 
@@ -9164,17 +9594,17 @@ One log describes one run and lists every case it is evidence for. **Tester** is
 
 | Field | Value |
 | --- | --- |
-| Build, date, environment, tester | The pin; 9 December 2026, 12:17 to 12:21; CI; GitHub Actions (automated) |
-| Evidence | [Run 48227307701](https://github.com/moisturicer/IRIS/actions/runs/48227307701), job Security |
-| Result | **47 passed** (the gate's own tests). Secret scan, Python and Node dependency audits, bandit, semgrep and the security gate all succeeded. |
+| Build, date, environment, tester | The pin; 11 December 2026, 02:23 to 02:28; CI; GitHub Actions (automated) |
+| Evidence | [Run 48615687238](https://github.com/moisturicer/IRIS/actions/runs/48615687238), job Security |
+| Result | **47 passed** (the gate's own tests). The job succeeded. |
 | Cases | Supporting evidence; no case rests on it alone |
 
 **L-05 Malware scan with the real ClamAV**
 
 | Field | Value |
 | --- | --- |
-| Build, date, environment, tester | The pin; 9 December 2026, 12:17 to 12:18; CI with a ClamAV container; GitHub Actions (automated) |
-| Evidence | [Run 48227307701](https://github.com/moisturicer/IRIS/actions/runs/48227307701), job Malware scan (real ClamAV) |
+| Build, date, environment, tester | The pin; 11 December 2026, 02:23 to 02:24; CI with a ClamAV container; GitHub Actions (automated) |
+| Evidence | [Run 48615687238](https://github.com/moisturicer/IRIS/actions/runs/48615687238), job Malware scan (real ClamAV) |
 | Result | **3 passed**. The job fails if any of them is skipped. |
 | Cases | STD-NFR-S7-01 |
 
@@ -9182,8 +9612,8 @@ One log describes one run and lists every case it is evidence for. **Tester** is
 
 | Field | Value |
 | --- | --- |
-| Build, date, environment, tester | The pin; 9 December 2026, 12:17 to 12:20; CI with Docker; GitHub Actions (automated) |
-| Evidence | [Run 48227307701](https://github.com/moisturicer/IRIS/actions/runs/48227307701), jobs Docker Compose and Server bootstrap, every step succeeded |
+| Build, date, environment, tester | The pin; 11 December 2026, 02:23 to 02:27; CI with Docker; GitHub Actions (automated) |
+| Evidence | [Run 48615687238](https://github.com/moisturicer/IRIS/actions/runs/48615687238), jobs Docker Compose and Server bootstrap |
 | Result | Both jobs succeeded. With L-01 to L-05 and the gate job, all 11 jobs of the run succeeded. |
 | Cases | STD-7.2-02; STD-NFR-S3-01; STD-NFR-R2-01 |
 
@@ -9191,25 +9621,37 @@ One log describes one run and lists every case it is evidence for. **Tester** is
 
 | Field | Value |
 | --- | --- |
-| Build | `78c45730e58670503b0e09e08792798b86220a9e` (the pin), dispatched by commit with the workflow's `ref` input from `main`; the run's name and artifact name the pin |
-| Date | 10 December 2026, 02:01 to 02:15 (tests from 02:09) |
+| Build | `f48edb0c864b45d79ab22a436a6b0c92ff740f80` (the pin), dispatched by commit with the workflow's `ref` input from `main`; the run's name and artifact name the pin |
+| Date | 11 December 2026, 03:17 to 03:27 (tests from 03:20) |
 | Environment | The journeys' stack of Section 2.3, on a GitHub runner; production settings |
 | Tester | GitHub Actions (automated), started by the project's documentation session |
-| Evidence | [Run 48368653603](https://github.com/moisturicer/IRIS/actions/runs/48368653603), artifact `core-journeys-78c45730…` (Playwright report and traces) |
-| Result | **60 passed, 2 skipped, 0 failed**, 0 flaky. Both skipped tests are opt-in by design (Table 12). |
-| Cases | STD-1.1-04; STD-1.3-03; STD-1.4-04; STD-1.5-03; STD-2.1-04; STD-2.8-01, 02, 03, 04; STD-3.2-07; STD-3.3-06; STD-3.4-17, 18; STD-3.5-06; STD-3.6-05; STD-3.7-05; STD-7.1-05; STD-7.2-04; STD-NFR-S4-03; STD-NFR-R3-02; STD-NFR-A1-03 |
+| Evidence | [Run 48626313287](https://github.com/moisturicer/IRIS/actions/runs/48626313287), artifact `core-journeys-f48edb0c…` (Playwright report, traces, screenshots and videos) |
+| Result | **54 passed, 1 failed, 1 skipped, 6 did not run**, 0 flaky. The one failure is the first journey, "register through the three-step form": the click on Continue came before the registration policy had loaded and was ignored (IR-1417); the six after it in that file did not run because the file's tests depend on one another. The skipped test is opt-in by design (Table 12). **No case rests on the failure or the six: L-09 re-ran them.** |
+| Cases | STD-2.1-04; STD-2.8-01, 02, 03, 04; STD-3.2-07; STD-3.3-06; STD-3.4-17, 18; STD-3.5-06; STD-3.6-05; STD-3.7-05; STD-7.1-05; STD-7.2-04; STD-NFR-S4-03; STD-NFR-R3-02; STD-NFR-A1-03 |
 
 **L-08 Frontend smoke**
 
 | Field | Value |
 | --- | --- |
-| Build | The test merge of pull request #1084 (`0217f525` into `2dc14410`), which merged as the pin. `0217f525` already contains `2dc14410`, so the test merge's tree is `0217f525`'s, **which is identical to the pin's** (checked with `git rev-parse <commit>^{tree}`). |
-| Date | 9 December 2026, 00:50 to 00:59 |
+| Build | The head of pull request #1106 (`220f72e18`), whose tree (`ba79eb124…`) **differs from the pin's only in documentation**: `README.md`, `docs/adr/032`, `043`, `047`, `078`, `docs/adr/README.md`, `docs/testing/TRACEABILITY.md` and `docs/testing/traceability/IR-1413.md` (checked with `git diff --name-only 220f72e18 f48edb0c`). The run of #1107, the pull request that produced the pin, changed only documentation, so its smoke job skipped the tests and is not used. |
+| Date | 11 December 2026, 01:22 to 01:30 |
 | Environment | Built frontend in Chromium, API answers supplied by the tests |
 | Tester | GitHub Actions (automated) |
-| Evidence | [Run 48110845659](https://github.com/moisturicer/IRIS/actions/runs/48110845659), artifact `frontend-smoke-48110845659` |
-| Result | **622 passed**, 0 skipped, 0 failed |
+| Evidence | [Run 48603116449](https://github.com/moisturicer/IRIS/actions/runs/48603116449) |
+| Result | **626 passed**, 0 failed |
 | Cases | STD-1.2-04; STD-NFR-U3-01; STD-NFR-A1-01, 02 |
+
+**L-09 Core journeys: account lifecycle, on the IR-1417 fix**
+
+| Field | Value |
+| --- | --- |
+| Build | `cf800220ffa89231ad2b2f5fde22d13eb09880c6`, the commit of the fix for L-07's failure (IR-1417, branch `fix/IR-1417-signup-continue-loading`). **It differs from the pin in one line of product code**: the sign-up page's forward button shows as loading (`loading={loadingRef}` in `SignupPage.tsx`), plus its new test and traceability file. |
+| Date | 11 December 2026, 03:53 to 03:57 |
+| Environment | The same journeys' stack, on a GitHub runner; production settings; the workflow's `grep` input chose the account-lifecycle journeys and the accessibility checks |
+| Tester | GitHub Actions (automated), started by the project's documentation session |
+| Evidence | [Run 48633391709](https://github.com/moisturicer/IRIS/actions/runs/48633391709) |
+| Result | **11 passed**, 1 skipped (the opt-in inactivity journey), 0 failed. Register, verify, approval, lockout, recovery and the accessibility check of that file all passed. |
+| Cases | STD-1.1-04; STD-1.3-03; STD-1.4-04; STD-1.5-03 |
 
 The runs of `93bf89f4` (version 2.0's evidence, and this version's first text's) are not repeated here.
 
@@ -9217,13 +9659,13 @@ The runs of `93bf89f4` (version 2.0's evidence, and this version's first text's)
 
 | Field | Value |
 | --- | --- |
-| Build | The deployed site's commit, **to be confirmed: [PENDING]**. L-12's build is pending confirmation: a manual case whose tested code differs between that build and `78c45730` will be returned to Not executed. |
+| Build | The deployed site's checkout on 9 December was **`8761adb9234da2a00f6c34100643480d650d5b0c`** (the merge of #1050, 1 December 2026), from the server's `git reflog`, read on 11 December: it moved to `7f177476` on 10 December at 13:19 and to `2f4a2376` at 15:54, so nothing newer was deployed on 9 December. The reflog records the checkout, which the deploy script builds; the running containers were not inspected. The server was updated to the pin on 11 December. |
 | Date | 9 December 2026 |
 | Environment | The deployed site (not a local build) |
 | Tester | Ashlee Sean, project team member |
 | Evidence | The tester's statement of 10 December 2026 that she ran every manual case on 9 December 2026 and each passed |
-| Result | **All 32 manual cases passed**, as the tester states. No screenshots or per-step notes were supplied, and none are claimed. |
-| Cases | STD-1.1-05; STD-2.5-04; STD-2.7-04; STD-2.9-03; STD-3.1-05; STD-3.2-08, 09; STD-3.3-07; STD-3.4-19, 20, 21, 22, 23; STD-3.5-07; STD-3.6-06; STD-3.7-06; STD-3.8-03; STD-4.2-04; STD-5.1-04; STD-5.4-06; STD-5.5-03; STD-5.6-03; STD-5.8-02, 04; STD-6.4-04; STD-7.3-07; STD-7.4-03; STD-NFR-P5-02; STD-NFR-S2-03; STD-NFR-R2-02; STD-NFR-U3-02; STD-NFR-A1-04 |
+| Result | The tester states all 32 manual cases passed. No screenshots or per-step notes were supplied, and none are claimed. **Only 2 are carried here, because the code each exercises is identical at the pin** (`git diff 8761adb9 f48edb0c`): the files of `backend/apps/ai` that STD-5.8-02 and 5.8-04 exercise (`views/embedding.py` and `urls.py`). The other 30 are Not executed (A.2). |
+| Cases | STD-5.8-02, 04 |
 
 ## A.2 Test Results
 
@@ -9235,36 +9677,71 @@ Table 9: Results by module
 
 | Module | Cases designed | Passed | Failed | Not executed | Conditions |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| 1 Accounts and Access | 25 | 25 | 0 | **0** | 56 |
-| 2 Records and Submission | 41 | 41 | 0 | **0** | 99 |
-| 3 Review Workflow (thesis core) | 77 | 77 | 0 | **0** | 154 |
-| 4 Notifications | 8 | 8 | 0 | **0** | 16 |
-| 5 Indexing and AI | 29 | 29 | 0 | **0** | 65 |
-| 6 Reader Library and Discovery | 14 | 14 | 0 | **0** | 35 |
-| 7 Audit and Administration | 21 | 21 | 0 | **0** | 46 |
-| Non-functional requirements | 23 | 23 | 0 | **0** | 40 |
-| **Total** | **238** | **238** | **0** | **0** | **511** |
+| 1 Accounts and Access | 26 | 25 | 0 | **1** | 59 |
+| 2 Records and Submission | 43 | 40 | 0 | **3** | 107 |
+| 3 Review Workflow (thesis core) | 81 | 68 | 0 | **13** | 170 |
+| 4 Notifications | 8 | 7 | 0 | **1** | 16 |
+| 5 Indexing and AI | 29 | 25 | 0 | **4** | 65 |
+| 6 Reader Library and Discovery | 15 | 14 | 0 | **1** | 37 |
+| 7 Audit and Administration | 22 | 20 | 0 | **2** | 49 |
+| Non-functional requirements | 23 | 18 | 0 | **5** | 40 |
+| **Total** | **247** | **217** | **0** | **30** | **543** |
 
-The 511 conditions: 511 passed, 0 failed, 0 not executed. They name 663 different automated tests, apart from the smoke files and CI steps. The suites hold many more: 8,099 backend and 4,054 frontend tests passed in the same run. The two cases retired in version 2.0 are not counted.
+The 543 conditions: 512 passed, 0 failed, 31 not executed. They name 714 different automated tests, apart from the smoke files and CI steps. The suites hold many more: 8,107 backend and 4,069 frontend tests passed in the same run. The two cases retired in version 2.0 and the two retired on 11 December (STD-3.2-05 and 3.2-09) are not counted.
 
 Table 10: Results by how a case is run
 
 | | Cases | Passed | Failed | Not executed |
 | --- | :---: | :---: | :---: | :---: |
-| Automated | 206 | 206 | 0 | 0 |
-| Manual | 32 | 32 | 0 | 0 |
+| Automated | 215 | 215 | 0 | 0 |
+| Manual | 32 | 2 | 0 | 30 |
 
 ### Not executed
 
-No case is Not executed. The manual cases' Pass rests on L-12, whose build is pending confirmation.
+30 cases are Not executed, and all are manual. L-12 ran on 9 December on build `8761adb9`, 57 merged pull requests before the pin. A manual case keeps its Pass only if `git diff 8761adb9 f48edb0c` shows nothing changed in the code it exercises (2 cases, L-12); the others are Not executed until a person runs them on the pin. The deployed site has been at the pin since 11 December. To run one, follow its procedure in Section 3, then add a log naming the build (`git log -1` on the server) and change the case's Log and Result.
+
+Table 11: Cases that are Not executed
+
+| Case | Title | Why |
+| --- | --- | --- |
+| STD-1.1-05 | Verification email reaches a real mailbox | The sign-up page changed after that build (IR-1406, IR-1417). |
+| STD-2.5-04 | Read the watermark on a downloaded copy | The download request screens changed after that build (theme colours). |
+| STD-2.7-04 | Import a workbook saved from Excel | The Import page changed after that build (theme colours, IR-1371 to 1378). |
+| STD-2.9-03 | Attach and download a template | Added with IR-1381 on 8 December, after that build; never run by hand. |
+| STD-3.1-05 | The Adviser sends a Thesis to the offices, or straight to RDCO | Rewritten for ADR-078: the Adviser sends to the offices or straight to RDCO. |
+| STD-3.2-08 | RDCO routes with a reason | Rewritten for ADR-078: RDCO on a paper sent straight to it. |
+| STD-3.2-13 | RDCO waits for the offices, then decides | New for ADR-078: RDCO waits for the offices, then decides. |
+| STD-3.3-07 | Claim, assign, and clear or request changes | Rewritten for ADR-078: an office requests changes or clears; no finding. |
+| STD-3.4-19 | One office asks | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
+| STD-3.4-20 | Two offices ask | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
+| STD-3.4-21 | RDCO asks | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
+| STD-3.4-22 | Refused resubmissions | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
+| STD-3.4-23 | RESTART_ALL | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
+| STD-3.5-07 | Draft, send, upload, submit and open | The Documents tab changed after that build (IR-1399, IR-1403). |
+| STD-3.6-06 | A thread on a passage | Threads and Finish review changed after that build (IR-1382, IR-1413). |
+| STD-3.7-06 | Overdue row, filter and extension | My Reviews, the Extend dialog and `readiness.py` changed after that build. |
+| STD-3.8-03 | Set an IP document Filed, then ITSO releases | Rewritten for IR-1356 (9 December): ITSO sets a Patent Draft Filed. |
+| STD-4.2-04 | A queue updates itself between two browsers | The Download requests page changed after that build (theme colours). |
+| STD-5.1-04 | A real paper is read by the real service | The Publish dialog, RDCO's Decision (ADR-078) and the paper page changed after that build. |
+| STD-5.4-06 | A real question gets a cited, streamed answer | The Ask IRIS reader's components changed after that build. |
+| STD-5.5-03 | A real question about one paper | The Ask IRIS reader's components changed after that build; Paper Chat uses them. |
+| STD-5.6-03 | A real Overview is generated and read | The paper page's AI Overview section, the PDF reader and the Publish dialog changed after that build. |
+| STD-6.4-04 | The calendar file opens in a calendar program | The Calls & Conferences page changed after that build (IR-1407). |
+| STD-7.3-07 | Every role's tours | The role tours were added and changed after that build (IR-1392 to 1396). |
+| STD-7.4-03 | Dark mode by eye | Dark mode was built after that build (IR-1371 to 1378, IR-1404, IR-1409). |
+| STD-NFR-P5-02 | A real 51 MB PDF | The Publish dialog and the document upload views changed after that build. |
+| STD-NFR-S2-03 | Inactivity in a browser | The sign-in and session components changed after that build. |
+| STD-NFR-R2-02 | Stop a service and an AI vendor | Every service's code changed since the stack that was stopped. |
+| STD-NFR-U3-02 | A real phone | Most screens changed after that build (dark mode, tiles, cards). |
+| STD-NFR-A1-04 | A screen-reader pass | Most screens changed after that build (dark mode, tiles, cards, new dialogs). |
 
 ### Failed
 
-No case failed.
+No case failed. One test failed inside a run: the first account-lifecycle journey in L-07, "register through the three-step form". It is not counted as a failed case because L-09 re-ran it on the fix (IR-1417), and it passed. See A.3.
 
 ### Tests that did not simply pass
 
-Table 12: Every skipped and expected-failure test in the runs used
+Table 12: Every skipped, failed, did-not-run, unexpectedly passing and expected-failure test in the runs used
 
 | Run | Test | Outcome | Why |
 | --- | --- | --- | --- |
@@ -9275,9 +9752,11 @@ Table 12: Every skipped and expected-failure test in the runs used
 | L-01 | `TestUnstructuredContract::test_clause[figures-reading_order]` and `[figures-boxes]` | Expected failure (2) | Formula text read by OCR is withheld until transcribed (ADR-067). |
 | L-01 | `TestUnstructuredContract::test_clause[table_across_pages-reading_order]` and `[table_across_pages-boxes]` | Expected failure (2) | Unruled pipe-separated text is read as a one-column table and loose rows. |
 | L-01 | `TestUnstructuredContract::test_clause[two_columns-reading_order]` | Expected failure (1) | Rows aligned across short columns are read row by row. |
-| L-01 | `test_two_stage.py::ScanDepthTests::test_a_limit_above_forty_is_reached` | Expected failure (1) | Marked as unstable since IR-469 because its result varies between CI runs. Here it failed as marked. Either way it is not counted as a pass. |
+| L-01 | `test_two_stage.py::ScanDepthTests::test_a_limit_above_forty_is_reached` | Unexpected pass (1) | Marked as an expected failure since IR-469 because its result varies between CI runs. Here it passed. Either way it is not counted as a pass. |
 | L-02 | `entryHeadings.test.tsx`, "makes its visible headline that heading (IR-1093)", 3 screens | Skipped (3) | The check runs only on entry screens that have a visible headline. |
-| L-07 | `00-account-lifecycle.spec.ts`, "inactivity ends the session and the next request needs reauthentication" | Skipped | Opt-in: it needs a stack with a 2-minute limit. The server rule is tested by STD-NFR-S2-01; the browser's side is STD-NFR-S2-03. |
+| L-07 | `00-account-lifecycle.spec.ts`, "register through the three-step form" | Failed | The click on Continue came before the registration policy had loaded and was ignored; the page stayed on step 1 (IR-1417, A.3). L-09 re-ran it on the fix and it passed. |
+| L-07 | `00-account-lifecycle.spec.ts`, the six tests after it (verify, approval, lockout, recovery, inactivity, accessibility) | Did not run | The file's tests depend on one another and stop after a failure. L-09 re-ran them; all passed except the opt-in one. |
+| L-09 | `00-account-lifecycle.spec.ts`, "inactivity ends the session and the next request needs reauthentication" | Skipped | Opt-in: it needs a stack with a 2-minute limit. The server rule is tested by STD-NFR-S2-01; the browser's side is STD-NFR-S2-03. |
 | L-07 | `08-csp-walkthrough.spec.ts`, "the Django admin reports no CSP violation" | Skipped | Opt-in: Django's admin is closed to the runner's network. |
 
 ### User acceptance: the MVP Validation Form
@@ -9332,7 +9811,13 @@ No answer was below 3.
 
 ### Incidents found at this pin
 
-None. Every automated case passed in its log, and the tester reports that every manual case passed (L-12). The Jira bugs that bear on the pin are in Table 16.
+**One, found by the journeys and fixed.** Table 15 gives it. The tester reports that the manual cases that rest on L-12 passed (L-12). The Jira bugs that bear on the pin are in Table 16.
+
+Table 15: Incidents found at this pin
+
+| Incident | Severity | Jira | Found by | Cause | Status |
+| --- | :---: | --- | --- | --- | --- |
+| On sign-up, Continue on Identity ignores a press made before the registration policy has loaded, and nothing says to wait. | Medium | [IR-1417](https://citiris.atlassian.net/browse/IR-1417) | L-07: "register through the three-step form" timed out, and six tests after it did not run. | IR-1406's `handleContinue` returns silently until `GET /api/v1/auth/registration-policy/` has answered, and the button stayed enabled. The trace shows the press at 1.22 s and the request, started at about 0.8 s, still in flight. A person on a slow connection gets the same no-op. | Fixed in [#1109](https://github.com/moisturicer/IRIS/pull/1109), merged on 11 December after the pin (branch commit `cf800220`): the button is disabled and shows a spinner until the form has loaded. L-09 passed on it. The fix is **not in the pin**, so at the pin the incident is open. Cases STD-1.1-04, 1.3-03, 1.4-04 and 1.5-03 rest on L-09. |
 
 ### Earlier incidents
 
@@ -9340,7 +9825,7 @@ None is open at this pin. Version 2.0's journeys run of `93bf89f4` stopped at tw
 
 ### Jira bugs that concern the pin
 
-Queried on 10 December 2026: bugs not Done that bear on the pin. **At the pin** was established from the code and history, not from the ticket's status.
+Queried on 10 December 2026 and checked again on 11 December: bugs not Done that bear on the pin. IR-1285, IR-1362, IR-1369 and IR-1417 moved to Done on 11 December, their fixes being merged; IR-1417 was raised that day, and its fix is not in the pin. **At the pin** was established from the code and history, not from the ticket's status.
 
 Table 16: Jira bugs and the pin
 
@@ -9354,9 +9839,10 @@ Table 16: Jira bugs and the pin
 | [IR-1026](https://citiris.atlassian.net/browse/IR-1026) | The loading icon is not centred in the page | Low | Medium | In Progress | **Not established.** No commit up to the pin names it, and nobody has looked on screen. | None. |
 | [IR-214](https://citiris.atlassian.net/browse/IR-214) | Sign-up asks consent to documents that do not exist | — | High | To Do | **Not as described.** Sign-up has no placeholder link and names no Terms of Service; it shows the current data notice. What the notice should say is IR-123. | STD-1.1-01, STD-1.1-04 |
 | [IR-1148](https://citiris.atlassian.net/browse/IR-1148) | The core-journeys stack cannot start or sign in | — | Medium | To Do | **No.** The environment script writes the gateway secret and the accounts use `@iris.test`; L-07's stack started and signed in. The ticket is still open. | L-07 |
-| [IR-1362](https://citiris.atlassian.net/browse/IR-1362) | Core journeys keep no stack log when startup fails | — | High | In Review | **No.** Its fix (#1049) merged on 1 December, before the pin. | L-07 |
-| [IR-1369](https://citiris.atlassian.net/browse/IR-1369) | Core journeys: two scripts out of date at `93bf89f4` | — | Medium | In Review | **No.** Its fix (#1055) merged on 6 December, before the pin; L-07 ran the corrected scripts. | STD-3.5-06, STD-2.8-04 |
-| [IR-1285](https://citiris.atlassian.net/browse/IR-1285) | Ask IRIS fails on every question after a migration | — | Medium | In Review | **No.** Its fix (#971) merged on 23 November, before the pin. | STD-5.4-01 |
+| [IR-1417](https://citiris.atlassian.net/browse/IR-1417) | Sign-up Continue ignores a click until the registration policy has loaded | Medium | Medium | Done (11 Dec) | **Yes.** The fix (#1109) was merged after the pin (Table 15). | STD-1.1-04 (L-09) |
+| [IR-1362](https://citiris.atlassian.net/browse/IR-1362) | Core journeys keep no stack log when startup fails | — | High | Done (11 Dec) | **No.** Its fix (#1049) merged on 1 December, before the pin. | L-07 |
+| [IR-1369](https://citiris.atlassian.net/browse/IR-1369) | Core journeys: two scripts out of date at `93bf89f4` | — | Medium | Done (11 Dec) | **No.** Its fix (#1055) merged on 6 December, before the pin; L-07 ran the corrected scripts. | STD-3.5-06, STD-2.8-04 |
+| [IR-1285](https://citiris.atlassian.net/browse/IR-1285) | Ask IRIS fails on every question after a migration | — | Medium | Done (11 Dec) | **No.** Its fix (#971) merged on 23 November, before the pin. | STD-5.4-01 |
 
 IR-1224 (Duplicate) and IR-1182 (Closed) are not Done in Jira's terms; neither is an open defect. IR-469 (Done) is the unstable test of Table 12.
 
