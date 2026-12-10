@@ -20,7 +20,7 @@ import { capabilitiesFor } from "@/features/records/capabilities";
 import { errorDetail } from "@/lib/errorDetail";
 import type { RecordDetail } from "@/types/records";
 
-import { RailHeading } from "./headings";
+import { RailHeading, SectionHeading } from "./headings";
 
 const BLANK: EntryFields = { kind: "journal", venue: "", year: new Date().getFullYear(), doi: "", url: "", level: "" };
 
@@ -49,7 +49,16 @@ function Where({ entry }: { entry: EntryShown }) {
 }
 
 /** Where an owner's or RDCO's entry stands, in words. */
-function Standing({ entry }: { entry: PublicationEntry }) {
+function Standing({ entry, owner }: { entry: PublicationEntry; owner: boolean }) {
+  if (entry.state === "with_submission") {
+    return (
+      <p className="text-xs text-ink-quiet">
+        {owner
+          ? "Goes with your submission: your reviewers see it, and it's public once the paper is published."
+          : "Added by the authors. Public once the paper is published."}
+      </p>
+    );
+  }
   if (entry.proposed) {
     return <p className="text-xs text-ink-quiet">Your change is waiting for RDCO; this version stays public until then.</p>;
   }
@@ -127,10 +136,20 @@ export const fieldsOf = (entry: EntryShown): EntryFields => ({
 });
 
 interface Props {
-  record: Pick<RecordDetail, "id" | "capabilities">;
+  record: Pick<RecordDetail, "id" | "capabilities"> & Partial<Pick<RecordDetail, "pipeline_status">>;
+  /**
+   * `rail`: Record details, where owners and RDCO manage entries. `publish`:
+   * Publish's Details step (IR-1412). `overview`: under the abstract, the
+   * entries readers see, and to reviewers those going with the submission;
+   * nothing to change there, and nothing shown when there is none.
+   */
+  variant?: "rail" | "publish" | "overview";
 }
 
-export function AlsoPublishedIn({ record }: Props) {
+export function AlsoPublishedIn({ record, variant = "rail" }: Props) {
+  const inPublish = variant === "publish";
+  // On a draft an entry goes with the submission, not to RDCO's queue (IR-1412).
+  const draft = inPublish || record.pipeline_status === "draft";
   const headingId = useId();
   const can = capabilitiesFor(record);
   const owner = can.has("add_publication_entry");
@@ -154,6 +173,9 @@ export function AlsoPublishedIn({ record }: Props) {
   }, [load]);
 
   const manages = owner || rdco;
+  if (variant === "overview") {
+    return <OverviewEntries entries={entries} owner={owner} />;
+  }
   if (!manages && (!entries || entries.length === 0)) return null;
 
   const remove = async () => {
@@ -169,12 +191,20 @@ export function AlsoPublishedIn({ record }: Props) {
   };
 
   return (
-    <section aria-labelledby={headingId} className="bg-surface ring-1 ring-divider rounded-card p-5 shadow-card space-y-3">
-      <RailHeading id={headingId}>Also published in</RailHeading>
+    <section aria-labelledby={headingId} className={inPublish
+      ? "mt-section border-t border-divider pt-section space-y-3"
+      : "bg-surface ring-1 ring-divider rounded-card p-5 shadow-card space-y-3"}>
+      {inPublish ? (
+        <h3 id={headingId} className="text-body font-semibold text-ink">
+          Also published in <span className="font-normal text-ink-quiet">(optional)</span>
+        </h3>
+      ) : <RailHeading id={headingId}>Also published in</RailHeading>}
       {failed && <p role="alert" className="text-small text-accent">Where else it was published couldn't be loaded.</p>}
       {entries && entries.length === 0 && (
-        <p className="text-xs text-ink-quiet">
-          Published this paper somewhere else too, like a journal or ACM? Add it, and RDCO checks it before it shows here.
+        <p className={inPublish ? "text-small text-ink-quiet" : "text-xs text-ink-quiet"}>
+          {draft
+            ? "Already published this paper somewhere else, like a journal, conference proceedings or ACM? Add it here. RDCO checks each one before it appears on your paper. You can also add them later from the paper's page."
+            : "Published this paper somewhere else too, like a journal or ACM? Add it, and RDCO checks it before it shows here."}
         </p>
       )}
       {entries && entries.length > 0 && (
@@ -182,7 +212,7 @@ export function AlsoPublishedIn({ record }: Props) {
           {entries.map((entry) => (
             <li key={entry.id} className="space-y-1">
               <Where entry={entry} />
-              {manages && <Standing entry={entry} />}
+              {(manages || entry.state === "with_submission") && <Standing entry={entry} owner={owner} />}
               {manages && (
                 <div className="flex gap-3 text-xs">
                   <button type="button" className="text-link underline" aria-label={`Edit ${entry.venue}`}
@@ -210,16 +240,18 @@ export function AlsoPublishedIn({ record }: Props) {
         <EntryDialog
           title={editing === "new" ? "Add where it was published" : "Edit where it was published"}
           initial={editing === "new" ? BLANK : fieldsOf(editing.proposed ?? editing)}
-          submitLabel={editing === "new" ? "Send to RDCO" : rdco && !owner ? "Save" : "Send to RDCO"}
+          submitLabel={rdco && !owner ? "Save" : draft || (editing !== "new" && editing.state === "with_submission") ? "Save" : "Send to RDCO"}
           intro={rdco && !owner
             ? "Your change is public at once."
-            : "RDCO checks it before anyone else sees it. A change to an approved entry stays private until RDCO approves it."}
+            : draft || (editing !== "new" && editing.state === "with_submission")
+              ? "It goes with your submission: your Adviser, the offices and RDCO see it while they review your paper, and it's public once the paper is published."
+              : "RDCO checks it before anyone else sees it. A change to an approved entry stays private until RDCO approves it."}
           send={(fields) => editing === "new"
             ? publicationEntriesApi.add(record.id, fields)
             : publicationEntriesApi.edit(editing.id, fields)}
           onClose={() => setEditing(null)}
           onDone={() => {
-            setNotice(rdco && !owner ? "Saved." : "Sent to RDCO.");
+            setNotice(rdco && !owner ? "Saved." : draft || (editing !== "new" && editing.state === "with_submission") ? "Saved." : "Sent to RDCO.");
             setEditing(null);
             load();
           }}
@@ -235,6 +267,30 @@ export function AlsoPublishedIn({ record }: Props) {
         onConfirm={() => void remove()}
         onCancel={() => setRemoving(null)}
       />
+    </section>
+  );
+}
+
+/**
+ * Under the abstract (IR-1412): what a reader sees, and to the paper's
+ * reviewers also the entries going with the submission, marked as not yet
+ * public. Entries waiting for RDCO or declined stay in Record details, where
+ * owners manage them.
+ */
+function OverviewEntries({ entries, owner }: { entries: PublicationEntry[] | null; owner: boolean }) {
+  const shown = (entries ?? []).filter((e) => !e.state || e.state === "approved" || e.state === "with_submission");
+  if (shown.length === 0) return null;
+  return (
+    <section aria-label="Also published in" className="space-y-3">
+      <SectionHeading>Also published in</SectionHeading>
+      <ul className="space-y-3">
+        {shown.map((entry) => (
+          <li key={entry.id} className="space-y-1">
+            <Where entry={entry} />
+            {entry.state === "with_submission" && <Standing entry={entry} owner={owner} />}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

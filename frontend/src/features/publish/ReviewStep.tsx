@@ -33,6 +33,8 @@ export interface ReviewSummary {
   fileName:       string | null;
   /** The other documents added to the draft, by name; null when they couldn't be read. */
   documents:      string[] | "loading" | null;
+  /** Where else it was published (IR-1412); undefined for a Proposal, null when unread. */
+  alsoPublished?: string[] | "loading" | null;
   title:          string;
   abstract:       string;
   adviserName:    string;
@@ -109,6 +111,15 @@ export function ReviewStep({
         {summary.year != null && <Row term="Year (completed)">{String(summary.year)}</Row>}
         <Row term="Research origin">{summary.origin}</Row>
         {summary.publicationYear != null && <Row term="Publication year">{String(summary.publicationYear)}</Row>}
+        {summary.alsoPublished !== undefined && (
+          <Row term="Also published in">
+            {summary.alsoPublished === "loading"
+              ? "Checking…"
+              : summary.alsoPublished == null
+                ? "Couldn't be listed. They're kept with your draft."
+                : summary.alsoPublished.length > 0 ? summary.alsoPublished.join("; ") : "None"}
+          </Row>
+        )}
       </Group>
 
       <Group title="Documents" editLabel="Edit documents" onEdit={onEditDocuments}>

@@ -81,6 +81,8 @@ import { AutofilledNote, PrefillChip } from "./PrefillChip";
 import { usePrefill, type Prefill } from "./prefill";
 import { PublishSuccess, successHeadline } from "./PublishSuccess";
 import { DocumentsStep, isSlotList } from "./DocumentsStep";
+import { publicationEntriesApi } from "@/api/publicationEntries";
+import { AlsoPublishedIn } from "@/features/records/paper-view/AlsoPublishedIn";
 import { ReviewStep } from "./ReviewStep";
 import { IrisLoader } from "@/components/brand/IrisBrand";
 import { PublishDetailsPreview } from "./PublishDetailsPreview";
@@ -352,6 +354,14 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
       ? documentsApi.slotsForRecord(draftId, { signal }).then((r) => r.data)
       : Promise.resolve(null)),
     [draftId, reachedDocuments, typeId],
+  );
+
+  // Where else it was published (IR-1412), listed in Review (step 4).
+  const alsoPublishedRead = useApiRead(
+    (signal) => (draftId != null && step === 4 && !isProposalRecord
+      ? publicationEntriesApi.list(draftId, { signal }).then((r) => r.data)
+      : Promise.resolve(null)),
+    [draftId, step, isProposalRecord],
   );
 
   const [moreOpen, setMoreOpen] = useState(false);
@@ -995,6 +1005,11 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
     documents: documentsRead.status === "ready" && isSlotList(documentsRead.data)
       ? documentsRead.data.filter((slot) => slot.uploads.length > 0).map((slot) => slot.name)
       : documentsRead.status === "loading" ? ("loading" as const) : null,
+    alsoPublished: isProposalRecord
+      ? undefined
+      : alsoPublishedRead.status === "ready" && Array.isArray(alsoPublishedRead.data)
+        ? alsoPublishedRead.data.map((entry) => `${entry.venue} (${entry.year})`)
+        : alsoPublishedRead.status === "loading" ? ("loading" as const) : null,
     title: values.title ?? "",
     abstract: values.abstract ?? "",
     adviserName: adviserName ?? "",
@@ -1205,6 +1220,11 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
                     fieldNotes={prefillNotes}
                   />
                 </form>
+                {/* Where else it was published (ADR-076 as amended, IR-1412), for every
+                    type but a Proposal. It goes with the submission: no RDCO queue. */}
+                {!isProposalRecord && (
+                  <AlsoPublishedIn record={{ id: draftId, capabilities: ["add_publication_entry"] }} variant="publish" />
+                )}
               </FormProvider>
             </PublishDetailsPreview>
           )}

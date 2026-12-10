@@ -32,7 +32,8 @@ export interface EntryShown extends EntryFields {
 /** An entry as the public reads it, or, with `state`, as owners and RDCO do. */
 export interface PublicationEntry extends EntryShown {
   id: number;
-  state?: "waiting" | "approved" | "declined";
+  /** `with_submission`: added while the paper was a draft; public once the paper is (IR-1412). */
+  state?: "waiting" | "approved" | "declined" | "with_submission";
   state_label?: string;
   /** An owner's change to an approved entry, waiting for RDCO. */
   proposed?: EntryShown | null;

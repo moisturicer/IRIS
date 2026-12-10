@@ -793,4 +793,7 @@ class ExternalPublicationState(models.TextChoices):
 
     WAITING  = "waiting", "Waiting for RDCO"
     APPROVED = "approved", "Approved"
+    #: Added while the paper was a draft (IR-1412): RDCO reviews it with the
+    #: submission, so it skips the queue and is public once the paper is.
+    WITH_SUBMISSION = "with_submission", "Public once the paper is published"
     DECLINED = "declined", "Declined"

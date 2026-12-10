@@ -6,6 +6,10 @@ appeared in, at any time, including after IRIS published it. **RDCO checks
 each entry** before anyone else sees it:
 
 - A new entry **waits for RDCO**; only the owners and RDCO see it.
+- An entry added while the paper is still a **draft** (in Publish, IR-1412)
+  goes **with the submission**: it skips RDCO's queue, because RDCO reviews it
+  with the paper, its reviewers see it, and it is public once the paper is
+  published.
 - RDCO **approves** it, which makes it public, or **declines** it with a
   reason the owners are told.
 - An owner's **change to an approved entry waits** as `proposed`; the approved
@@ -31,6 +35,8 @@ from core.enums import (
 from core.permissions import ROLE_RDCO, get_role_name, is_record_owner
 
 from .lifecycle import follows_research_rules, type_name_of
+
+WITH_SUBMISSION = ExternalPublicationState.WITH_SUBMISSION
 from .models import ExternalPublication, Record
 
 FIELDS = ("kind", "venue", "year", "doi", "url", "level")
@@ -111,7 +117,16 @@ def add(record: Record, user, data) -> ExternalPublication:
     if not may_have_entries(record):
         raise EntryError("A proposal has no publications to list: only a finished paper does.")
     fields = clean(data)
-    return ExternalPublication.objects.create(record=record, added_by=user, **fields)
+    # On a draft it goes with the submission, which RDCO reviews (IR-1412).
+    state = WITH_SUBMISSION if record.pipeline_status == PipelineStatus.DRAFT else ExternalPublicationState.WAITING
+    return ExternalPublication.objects.create(record=record, added_by=user, state=state, **fields)
+
+
+def is_public(entry) -> bool:
+    """Approved by RDCO, or added with the submission of a paper now published."""
+    if entry.state == ExternalPublicationState.APPROVED:
+        return True
+    return entry.state == WITH_SUBMISSION and entry.record.pipeline_status == PipelineStatus.PUBLISHED
 
 
 def _locked(entry) -> ExternalPublication:
@@ -139,9 +154,12 @@ def edit(entry, user, data) -> ExternalPublication:
             entry.proposed = None
             entry.decline_reason = ""
             entry.decided_by, entry.decided_at = user, timezone.now()
-        elif entry.state == ExternalPublicationState.APPROVED:
+        elif is_public(entry):
             entry.proposed = fields
             entry.decline_reason = ""
+        elif entry.state == WITH_SUBMISSION:
+            # Still with the submission: RDCO sees the change when it reviews.
+            _apply(entry, fields)
         else:
             _apply(entry, fields)
             entry.state = ExternalPublicationState.WAITING
@@ -210,9 +228,11 @@ def entry_payload(entry, *, full: bool) -> dict:
     """An entry as the public reads it, or, `full`, as its owners and RDCO do."""
     payload = {"id": entry.pk, **_fields(entry)}
     if full:
+        # One that went public with its paper reads as approved from then on.
+        state = ExternalPublicationState.APPROVED if is_public(entry) else entry.state
         payload.update({
-            "state": entry.state,
-            "state_label": ExternalPublicationState(entry.state).label,
+            "state": state,
+            "state_label": ExternalPublicationState(state).label,
             "proposed": _fields(entry.proposed) if entry.proposed is not None else None,
             "decline_reason": entry.decline_reason or None,
             "waiting": waits(entry),
@@ -221,12 +241,25 @@ def entry_payload(entry, *, full: bool) -> dict:
 
 
 def entries_for(record, viewer) -> list[dict]:
-    """The paper's entries: all of them to its owners and RDCO, the approved ones to anyone else."""
+    """
+    The paper's entries: all of them to its owners and RDCO; the public ones to
+    anyone else, and to its reviewers also the ones going with the submission,
+    with where they stand (IR-1412).
+    """
+    from core.permissions import is_record_participant
+
     full = is_rdco(viewer) or is_record_owner(viewer, record)
-    entries = record.external_publications.all()
-    if not full:
-        entries = entries.filter(state=ExternalPublicationState.APPROVED)
-    return [entry_payload(entry, full=full) for entry in entries]
+    entries = list(record.external_publications.select_related("record"))
+    if full:
+        return [entry_payload(entry, full=True) for entry in entries]
+    reviewer = is_record_participant(viewer, record)
+    shown = []
+    for entry in entries:
+        if is_public(entry):
+            shown.append(entry_payload(entry, full=False))
+        elif reviewer and entry.state == WITH_SUBMISSION:
+            shown.append(entry_payload(entry, full=True))
+    return shown
 
 
 def waiting_queue() -> list[dict]:
