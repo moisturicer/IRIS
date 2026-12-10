@@ -32,8 +32,8 @@ It is a four-person capstone thesis with a commercial track. The thesis contribu
 | Role | What they do |
 | --- | --- |
 | **Student** | Writes up a Proposal, Thesis / Research or Project, publishes it through the Publish dialog, and answers reviewers' comments and document requests. |
-| **Adviser** | Reviews their advisees' work first, routes it to the offices it needs, and decides Theses and Projects. Advisers can author research of their own. |
-| **Office reviewers** | **ITSO** (intellectual property and patents), **IERC** (ethics), **KTTO / TBI** (commercialization), and **RDCO** (the research office, which also runs the system). Each reviews what is routed to it and clears it or asks for changes. Each office has members, who claim work from the office's pool, and coordinators, who assign it. |
+| **Adviser** | Reviews their advisees' work first. Accepts or rejects a Proposal; sends a Thesis / Research or Project to the offices it needs, or straight to RDCO, or rejects it. Advisers can author research of their own. |
+| **Office reviewers** | **ITSO** (intellectual property and patents), **IERC** (ethics) and **KTTO / TBI** (commercialization) each review what is sent to them, and clear it or ask for changes. **RDCO** (the research office, which also runs the system) reviews last, once every office has cleared, and publishes, keeps unlisted or rejects the paper. Each office has members, who claim work from the office's pool, and coordinators, who assign it. |
 | **System Admin** | Manages staff accounts and system settings. |
 | **Everyone signed in** | Searches and reads the published catalogue (Discover), saves papers to My Library, browses Calls & Conferences, and asks Ask IRIS questions. |
 
@@ -42,19 +42,24 @@ New accounts ask for their role when they sign up. RDCO approves Student and Adv
 ### The review workflow
 
 ```text
-Draft ──► Adviser review ──► routed to the offices it needs ──► published
-              │                  (ITSO · IERC · KTTO / TBI · RDCO, in parallel)
-              ▼                          │
-       revisions requested ◄─────────────┘
+Draft ──► Adviser review ──► the offices it needs ──────► RDCO, last ──► published
+              │              (ITSO · IERC · KTTO / TBI,    (once every     or unlisted
+              │               in parallel)                  office cleared)
+              │                     │
+              │   or straight to RDCO, when no office needs to see it
+              ▼                     ▼
+       changes requested ◄──────────┘
               │
               ▼
    the author submits a new version
-   → only the office that asked has to clear it again
+   → only the office that asked reviews it again; the others' clearances are kept
 ```
+
+A Proposal ends with its Adviser. An office finishes its review by clearing the paper or asking for changes; its review stays open until it clears ([ADR-078](docs/adr/078-adviser-routes-to-offices-rdco-reviews-last.md)).
 
 - **Type-differentiated routing.** What a paper needs depends on its record type: Proposal, Thesis / Research or Project.
 - **Parallel multi-office clearance.** The offices review at the same time, not one after another.
-- **Clearance-aware resubmission.** When one office asks for revisions, only that office's clearance resets; the clearances the others already gave are kept.
+- **Clearance-aware resubmission.** When one office asks for changes, only that office reviews the new version; the clearances the others already gave are kept.
 - **Document requests.** A reviewer can ask the authors for a specific document, with a Template, and the request is sent when they finish their review.
 - **Embargo and disclosure.** A paper can be embargoed, and nothing embargoed is shown to readers or sent to an AI provider.
 - **Audit.** Every workflow act writes an audit event.
