@@ -1,8 +1,8 @@
 {
  "kind": "sequence",
  "format": "portrait",
- "title": "Q-7.4  Sequence: choose the appearance (proposed)",
- "caption": "SDD v3 §3.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4.",
+ "title": "Q-7.4  Sequence: choose the appearance",
+ "caption": "SDD v3 §3.7.4. From frontend/public/theme-v1.js, ui.store.ts, AccountMenu at 78c45730 (IR-1366).",
  "participants": [
   {
    "id": "p",
@@ -10,55 +10,60 @@
    "tone": "plain"
   },
   {
-   "id": "br",
-   "label": "Browser",
-   "sub": "theme-init.js, before first paint"
-  },
-  {
    "id": "spa",
    "label": "React",
-   "sub": "SettingsPage"
+   "sub": "AccountMenu"
   },
   {
-   "id": "dj",
-   "label": "Django",
-   "sub": "AppearanceView"
+   "id": "st",
+   "label": "ui.store"
   },
   {
-   "id": "db",
-   "label": "PostgreSQL"
+   "id": "br",
+   "label": "theme-v1.js",
+   "sub": "in the page head"
+  },
+  {
+   "id": "ls",
+   "label": "localStorage",
+   "sub": "this browser"
   }
  ],
  "steps": [
   {
+   "from": "br",
+   "to": "ls",
+   "label": "page load: read iris_theme_preference"
+  },
+  {
+   "from": "br",
+   "to": "br",
+   "label": "set data-theme and color-scheme before first paint"
+  },
+  {
    "from": "p",
    "to": "spa",
-   "label": "choose Dark"
+   "label": "Appearance: Dark"
   },
   {
    "from": "spa",
+   "to": "st",
+   "label": "setThemePreference(dark)"
+  },
+  {
+   "from": "st",
    "to": "br",
-   "label": "set class dark on <html>; remember it"
+   "label": "apply dark"
   },
   {
-   "from": "spa",
-   "to": "dj",
-   "label": "PATCH /users/me/appearance/ (dark)"
+   "from": "br",
+   "to": "ls",
+   "label": "keep the choice (if storage is allowed)"
   },
   {
-   "from": "dj",
-   "to": "db",
-   "label": "User.appearance (a preference, not audited)"
-  },
-  {
-   "from": "spa",
-   "to": "dj",
-   "label": "GET /users/me/ after sign-in on another browser"
-  },
-  {
-   "from": "dj",
-   "to": "spa",
-   "label": "appearance: the account's choice wins",
+   "from": "br",
+   "to": "p",
+   "label": "the page in Dark, at once",
    "dash": true
   }
  ],

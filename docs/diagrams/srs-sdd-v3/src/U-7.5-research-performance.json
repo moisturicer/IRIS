@@ -1,0 +1,66 @@
+{
+ "kind": "usecase",
+ "format": "portrait",
+ "title": "U-7.5  Use cases: research performance (FR-7.5)",
+ "caption": "SRS v3 §3.2.7.5. From apps/records/performance.py, ResearchPerformancePage, ADR-051 amendment of 2026-12-08 at 78c45730 (IR-1366).",
+ "system": "Research performance",
+ "left": [
+  {
+   "id": "Admin",
+   "label": "System Admin"
+  }
+ ],
+ "right": [],
+ "cases": [
+  {
+   "id": "UC1",
+   "label": "Read counts per college and department",
+   "wrap": 160
+  },
+  {
+   "id": "UC2",
+   "label": "Filter by completion year",
+   "wrap": 160
+  },
+  {
+   "id": "UC3",
+   "label": "Read the median days to publish",
+   "wrap": 160
+  }
+ ],
+ "links": [
+  [
+   "Admin",
+   "UC1"
+  ]
+ ],
+ "deps": [
+  {
+   "from": "UC1",
+   "to": "UC2",
+   "label": "«extend»"
+  },
+  {
+   "from": "UC1",
+   "to": "UC3",
+   "label": "«include»"
+  }
+ ],
+ "notes": [
+  {
+   "on": "UC3",
+   "text": "shown only from five measured papers",
+   "wrap": 130
+  }
+ ],
+ "legend": [
+  {
+   "line": "solid",
+   "text": "actor takes part"
+  },
+  {
+   "line": "dash arrow",
+   "text": "dependency between use cases"
+  }
+ ]
+}

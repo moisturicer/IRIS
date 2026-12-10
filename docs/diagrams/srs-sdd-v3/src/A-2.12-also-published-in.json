@@ -1,0 +1,196 @@
+{
+ "format": "portrait",
+ "direction": "DOWN",
+ "title": "A-2.12  Activity: add an entry and RDCO's check",
+ "caption": "SRS v3 §3.2.2.12. From apps/records/external_publications.py, ADR-076 at 78c45730 (IR-1366).",
+ "elk": {
+  "elk.layered.spacing.nodeNodeBetweenLayers": "16",
+  "elk.spacing.nodeNode": "22",
+  "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
+  "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",
+  "elk.aspectRatio": "0.7"
+ },
+ "nodes": [
+  {
+   "id": "start",
+   "shape": "start"
+  },
+  {
+   "id": "a1",
+   "shape": "box",
+   "tag": "Owner",
+   "label": "Add an entry: kind, where, year, DOI or link, level",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "q2",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Valid, and not a Proposal?"
+  },
+  {
+   "id": "a3",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Save it Waiting for RDCO",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "a4",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Refuse, with the reason",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "end5",
+   "shape": "end"
+  },
+  {
+   "id": "a6",
+   "shape": "box",
+   "tag": "RDCO",
+   "label": "Open Publication entries",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "q7",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Approve?"
+  },
+  {
+   "id": "a8",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Make it public under Also published in",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "a9",
+   "shape": "box",
+   "tag": "RDCO",
+   "label": "Give a reason",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "a10",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Show the owners the reason; notify them",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "q11",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Owner changes it later?"
+  },
+  {
+   "id": "a12",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "The change waits; the approved version stays public",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "stop",
+   "shape": "end"
+  }
+ ],
+ "edges": [
+  {
+   "from": "start",
+   "to": "a1"
+  },
+  {
+   "from": "a1",
+   "to": "q2"
+  },
+  {
+   "from": "q2",
+   "to": "a3",
+   "label": "yes"
+  },
+  {
+   "from": "q2",
+   "to": "a4",
+   "label": "no"
+  },
+  {
+   "from": "a4",
+   "to": "end5"
+  },
+  {
+   "from": "a3",
+   "to": "a6"
+  },
+  {
+   "from": "a6",
+   "to": "q7"
+  },
+  {
+   "from": "q7",
+   "to": "a8",
+   "label": "yes"
+  },
+  {
+   "from": "q7",
+   "to": "a9",
+   "label": "no"
+  },
+  {
+   "from": "a9",
+   "to": "a10"
+  },
+  {
+   "from": "a8",
+   "to": "q11"
+  },
+  {
+   "from": "a10",
+   "to": "q11"
+  },
+  {
+   "from": "q11",
+   "to": "a12",
+   "label": "yes"
+  },
+  {
+   "from": "a12",
+   "to": "stop"
+  },
+  {
+   "from": "q11",
+   "to": "stop",
+   "label": "no"
+  }
+ ],
+ "legend": [
+  "first line of an action: who does it",
+  {
+   "tone": "plain",
+   "text": "person"
+  },
+  {
+   "tone": "core",
+   "text": "IRIS"
+  }
+ ]
+}

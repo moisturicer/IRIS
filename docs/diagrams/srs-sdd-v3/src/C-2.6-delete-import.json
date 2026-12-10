@@ -2,7 +2,7 @@
  "kind": "columns",
  "format": "portrait",
  "title": "C-2.6  Classes: delete requests and Excel import",
- "caption": "SDD v3 §3.2.6, 3.2.7. From apps/records (models.py, views.py, services.py) at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.6, 3.2.7. From apps/records (models.py, views.py, services.py) at 78c45730 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [

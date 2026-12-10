@@ -1,18 +1,18 @@
 {
  "kind": "sequence",
  "format": "portrait",
- "title": "Q-3.8  Sequence: tag and release IP",
- "caption": "SDD v3 §3.3.8. From RecordViewSet.tags, ip_release.py at 93bf89f4 (IR-1366).",
+ "title": "Q-3.8  Sequence: set an IP document's status",
+ "caption": "SDD v3 §3.3.8. From apps/documents/ip_documents.py, records/views.py, reviews/decisions.py at 78c45730 (IR-1366).",
  "participants": [
-  {
-   "id": "s",
-   "label": "Office staff",
-   "tone": "plain"
-  },
   {
    "id": "k",
    "label": "ITSO",
    "tone": "plain"
+  },
+  {
+   "id": "spa",
+   "label": "React",
+   "sub": "IpDocuments"
   },
   {
    "id": "dj",
@@ -22,28 +22,55 @@
   {
    "id": "db",
    "label": "PostgreSQL"
+  },
+  {
+   "id": "rdco",
+   "label": "RDCO",
+   "tone": "plain"
   }
  ],
  "steps": [
   {
-   "from": "s",
+   "from": "spa",
    "to": "dj",
-   "label": "PATCH /records/<id>/tags/ (ip_type)"
+   "label": "GET /records/<id>/ip-documents/"
+  },
+  {
+   "from": "dj",
+   "to": "spa",
+   "label": "each IP document and its status",
+   "dash": true
+  },
+  {
+   "from": "k",
+   "to": "dj",
+   "label": "PUT /records/<id>/ip-documents/<slot>/ (filed)"
   },
   {
    "from": "dj",
    "to": "db",
-   "label": "is_ip, ip_type; audit"
+   "label": "ITSO? submitted? file sent? IpDocumentStatus; audit before and after"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "refresh_public_kinds: Record.ip_kinds"
+  },
+  {
+   "from": "rdco",
+   "to": "dj",
+   "label": "POST /records/<id>/decide/"
+  },
+  {
+   "from": "dj",
+   "to": "rdco",
+   "label": "ip_in_application: a warning, never a refusal",
+   "dash": true
   },
   {
    "from": "k",
    "to": "dj",
    "label": "POST /records/<id>/ip-release/"
-  },
-  {
-   "from": "dj",
-   "to": "db",
-   "label": "ip_released_at/by; audit; queue indexing if published"
   }
  ],
  "legend": [

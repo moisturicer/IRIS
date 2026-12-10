@@ -72,11 +72,41 @@ const SHOTS = [
   ['S-1.7-settings-privacy', 'student', '/settings?tab=privacy'],
   ['S-7.3-settings-help', 'student', '/settings?tab=help'],
   ['S-2.2b-guidelines', 'student', '/guidelines'],
+  // An owner adds where else paper 11 (a Project the demo student owns) was published, so it waits for RDCO (IR-1387). Before S-2.12b.
+  ['S-2.12a-also-published-in', 'student', '/records/11', async (p) => {
+    await p.getByRole('button', { name: 'Add where it was published' }).filter({ visible: true }).first().click();
+    await p.waitForTimeout(800);
+    const d = p.getByRole('dialog');
+    await d.getByLabel('Where it was published').fill('Philippine Journal of Science');
+    await d.getByLabel('Year').fill('2025');
+    await d.getByLabel('DOI').fill('10.56899/example.2025.001');
+    await d.getByRole('button', { name: /Add|Save|Send/ }).last().click();
+    await p.waitForTimeout(2000);
+    await p.getByText('Also published in').first().scrollIntoViewIfNeeded();
+    await p.waitForTimeout(500);
+  }],
+  // The account menu's Appearance choice, and a page in Dark (IR-1372). The choice is put back to
+  // Light afterwards, since the student's browser context is shared by later shots.
+  ['S-7.4a-appearance-menu', 'student', '/', async (p) => {
+    await p.getByRole('button', { name: /account menu/i }).filter({ visible: true }).first().click();
+    await p.waitForTimeout(800);
+  }],
+  ['S-7.4b-discover-dark', 'student', '/', async (p) => {
+    await p.evaluate(() => localStorage.setItem('iris_theme_preference', 'dark'));
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForTimeout(3500);
+  }],
+  ['_light-again', 'student', '/', async (p) => {
+    await p.evaluate(() => localStorage.setItem('iris_theme_preference', 'light'));
+  }],
   // seed_demo record ids on a freshly seeded database (local build at the pinned commit).
   ['S-3.4-owner-revision', 'student', '/records/13?section=review', async (p) => {
     await p.getByRole('tab', { name: 'Documents' }).filter({ visible: true }).first().click();
     await p.waitForTimeout(1500);
   }],
+  // An Adviser's first visit to My Reviews starts its tour (IR-1393). Taken before S-3.1a, which
+  // then finds it seen; every other shot skips a tour that starts (TOUR_SHOTS below).
+  ['S-7.3b-reviewer-tour', 'adviser', '/review'],
   ['S-3.1a-my-reviews', 'adviser', '/review'],
   ['S-3.1b-adviser-review', 'adviser', '/records/15?section=review'],
   ['S-3.1c-request-changes', 'adviser', '/records/15?section=review', async (p) => {
@@ -124,6 +154,20 @@ const SHOTS = [
     await p.getByRole('button', { name: /^Request documents/ }).filter({ visible: true }).first().click();
     await p.waitForTimeout(1500);
   }],
+  // A Template attached to a requested document (IR-1381). Opened and filled, never sent.
+  ['S-2.9-request-template', 'adviser', '/records/15?section=review', async (p) => {
+    await p.getByRole('tab', { name: 'Documents' }).filter({ visible: true }).first().click();
+    await p.waitForTimeout(1200);
+    await p.getByRole('button', { name: /^Request documents/ }).filter({ visible: true }).first().click();
+    await p.waitForTimeout(1500);
+    const dialog = p.getByRole('dialog');
+    await dialog.getByLabel('Other document').fill('SRS and SDD');
+    await p.waitForTimeout(800);
+    if (process.env.IRIS_SCREENSHOT_UPLOAD) {
+      await dialog.locator('input[type=file]').last().setInputFiles(process.env.IRIS_SCREENSHOT_UPLOAD);
+      await p.waitForTimeout(1200);
+    }
+  }],
   ['S-3.2a-rdco-decide', 'rdco', '/records/17?section=review'],
   ['S-3.2b-rdco-offices-reviewing', 'rdco', '/records/19?section=review'],
   // RDCO's one Finish review, its decisions in one dialog (IR-1341). Opened, never sent.
@@ -133,8 +177,11 @@ const SHOTS = [
     await p.getByRole('button', { name: /^Finish review/ }).filter({ visible: true }).first().click();
     await p.waitForTimeout(1500);
   }],
-  // ITSO releases an IP-marked paper's mark for the AI (IR-1355; KTTO's until then).
-  ['S-3.8-itso-ip-release', 'itso', '/records/1'],
+  // ITSO's IP filing card and the IP mark's release (IR-1356, IR-1355).
+  ['S-3.8-itso-ip-documents', 'itso', '/records/1', async (p) => {
+    await p.getByRole('heading', { name: 'IP filing' }).first().evaluate((h) => h.scrollIntoView({ block: 'start' }));
+    await p.waitForTimeout(800);
+  }],
   ['S-3.4b-preserved-clearances', 'rdco', '/records/14?section=review', async (p) => {
     await p.getByRole('tab', { name: 'Details' }).filter({ visible: true }).first().click();
     await p.waitForTimeout(1500);
@@ -152,10 +199,21 @@ const SHOTS = [
   ['S-6.4b-call-requests', 'rdco', '/rdco/call-requests'],
   ['S-3.3-office-console', 'ierc.coordinator', '/review/office'],
   ['S-2.7-import', 'rdco', '/records/import'],
+  // RDCO adds a record type in this throwaway database (IR-1380).
+  ['S-2.10-record-types', 'rdco', '/rdco/setup', async (p) => {
+    await p.getByLabel('New record type').fill('Capstone Project');
+    await p.getByRole('button', { name: 'Add record type' }).click();
+    await p.waitForTimeout(2000);
+  }],
+  ['S-2.11-areas', 'rdco', '/rdco/setup?section=areas'],
+  ['S-2.12b-publication-entries', 'rdco', '/rdco/publication-entries'],
+  ['S-7.5-research-performance', 'admin', '/admin/research-performance'],
   ['S-7.1-audit-log', 'admin', '/admin/audit'],
   ['S-7.2a-retention', 'admin', '/admin/retention'],
   ['S-7.2b-deletion-requests', 'admin', '/admin/account-deletion-requests'],
 ];
+
+const TOUR_SHOTS = new Set(['S-7.3b-reviewer-tour']);
 
 async function signIn(context, role) {
   const page = await context.newPage();
@@ -189,6 +247,11 @@ async function main() {
       // Not 'networkidle': every signed-in page holds its live-update stream open (ADR-073).
       await page.goto(`${BASE}${url}`, { waitUntil: 'load', timeout: 30000 });
       await page.waitForTimeout(3500);
+      // A first visit may start that page's tour (IR-1392 to IR-1396); skip it unless it is the shot.
+      if (!TOUR_SHOTS.has(id)) {
+        const skip = page.getByRole('button', { name: 'Skip tour' }).filter({ visible: true });
+        if (await skip.count()) { await skip.first().click(); await page.waitForTimeout(800); }
+      }
       if (act) await act(page);
       if (!id.startsWith('_')) await page.screenshot({ path: path.join(OUT, `${id}.png`) });
       console.log(`ok   ${id}  ${url}`);

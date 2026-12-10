@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-1.6  Activity: lock an account or revoke a session",
- "caption": "SRS v3 §3.2.1.6. From apps/accounts/views.py, sessions.py at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.1.6. From apps/accounts/views.py, sessions.py at 78c45730 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",

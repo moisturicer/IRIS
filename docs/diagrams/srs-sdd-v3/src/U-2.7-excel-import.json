@@ -2,12 +2,12 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-2.7  Use cases: bulk import from Excel (FR-2.7)",
- "caption": "SRS v3 §3.2.2.7. From RecordViewSet.download_template / import_excel, apps/records/services.py at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.2.7. From RecordViewSet.download_template / import_excel, apps/records/services.py at 78c45730 (IR-1366).",
  "system": "Excel import",
  "left": [
   {
    "id": "Staff",
-   "label": "Office staff"
+   "label": "RDCO"
   }
  ],
  "right": [],

@@ -1,0 +1,209 @@
+{
+ "format": "portrait",
+ "direction": "DOWN",
+ "title": "A-2.9  Activity: attach a Template to a document request",
+ "caption": "SRS v3 §3.2.2.9. From apps/documents/request_templates.py, requests.py at 78c45730 (IR-1366).",
+ "elk": {
+  "elk.layered.spacing.nodeNodeBetweenLayers": "16",
+  "elk.spacing.nodeNode": "22",
+  "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
+  "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",
+  "elk.aspectRatio": "0.7"
+ },
+ "nodes": [
+  {
+   "id": "start",
+   "shape": "start"
+  },
+  {
+   "id": "a1",
+   "shape": "box",
+   "tag": "Reviewer",
+   "label": "Open Request documents; choose a listed document or Other document",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "q2",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Attach a Template?"
+  },
+  {
+   "id": "q3",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Which?"
+  },
+  {
+   "id": "a4",
+   "shape": "box",
+   "tag": "Reviewer",
+   "label": "Attach a file",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "a5",
+   "shape": "box",
+   "tag": "Adviser",
+   "label": "Pick one of my My Templates",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "a6",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Check the file rules and scan it",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "q7",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Accepted?"
+  },
+  {
+   "id": "a8",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Keep the request's own copy",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "a9",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Refuse; add no request",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "end10",
+   "shape": "end"
+  },
+  {
+   "id": "a11",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Save the draft request",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "a12",
+   "shape": "box",
+   "tag": "Reviewer",
+   "label": "Finish review sends it",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "a13",
+   "shape": "box",
+   "tag": "Owner",
+   "label": "Download the reviewer's Template (else RDCO's)",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "stop",
+   "shape": "end"
+  }
+ ],
+ "edges": [
+  {
+   "from": "start",
+   "to": "a1"
+  },
+  {
+   "from": "a1",
+   "to": "q2"
+  },
+  {
+   "from": "q2",
+   "to": "q3",
+   "label": "yes"
+  },
+  {
+   "from": "q3",
+   "to": "a4",
+   "label": "file"
+  },
+  {
+   "from": "q3",
+   "to": "a5",
+   "label": "My Template"
+  },
+  {
+   "from": "a4",
+   "to": "a6"
+  },
+  {
+   "from": "a5",
+   "to": "a6"
+  },
+  {
+   "from": "a6",
+   "to": "q7"
+  },
+  {
+   "from": "q7",
+   "to": "a8",
+   "label": "yes"
+  },
+  {
+   "from": "q7",
+   "to": "a9",
+   "label": "no"
+  },
+  {
+   "from": "a9",
+   "to": "end10"
+  },
+  {
+   "from": "a8",
+   "to": "a11"
+  },
+  {
+   "from": "q2",
+   "to": "a11",
+   "label": "no"
+  },
+  {
+   "from": "a11",
+   "to": "a12"
+  },
+  {
+   "from": "a12",
+   "to": "a13"
+  },
+  {
+   "from": "a13",
+   "to": "stop"
+  }
+ ],
+ "legend": [
+  "first line of an action: who does it",
+  {
+   "tone": "plain",
+   "text": "person"
+  },
+  {
+   "tone": "core",
+   "text": "IRIS"
+  }
+ ]
+}

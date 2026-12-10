@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-5.7  Activity: degrade when AI is unavailable",
- "caption": "SRS v3 §3.2.5.7. From GET /ai/status/, apps/ai/resilience, ADR-008 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.5.7. From GET /ai/status/, apps/ai/resilience, ADR-008 at 78c45730 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",

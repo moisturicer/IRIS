@@ -1,8 +1,8 @@
 {
  "format": "portrait",
  "direction": "DOWN",
- "title": "A-3.8  Activity: tag and release IP",
- "caption": "SRS v3 §3.2.3.8. From RecordViewSet.tags, records/ip_release.py at 93bf89f4 (IR-1366).",
+ "title": "A-7.5  Activity: read research performance",
+ "caption": "SRS v3 §3.2.7.5. From apps/records/performance.py at 78c45730 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
@@ -18,53 +18,57 @@
   {
    "id": "a1",
    "shape": "box",
-   "tag": "Staff",
-   "label": "Tag the IP type on the paper",
+   "tag": "System Admin",
+   "label": "Open Research performance; maybe pick a year",
    "plain": true,
    "tone": "plain",
    "wrap": 150
   },
   {
-   "id": "a2",
-   "shape": "box",
-   "tag": "IRIS",
-   "label": "Mark it IP; keep it from AI",
-   "plain": true,
-   "tone": "core",
-   "wrap": 150
+   "id": "q2",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "A year, or none?"
   },
   {
    "id": "a3",
    "shape": "box",
-   "tag": "ITSO",
-   "label": "Release the IP mark (audited)",
+   "tag": "IRIS",
+   "label": "Count non-draft, non-deleted papers per owner's department and college",
    "plain": true,
    "tone": "core",
    "wrap": 150
   },
   {
-   "id": "q4",
-   "shape": "diamond",
-   "wrap": 150,
-   "label": "Embargo released and consent given?"
+   "id": "a4",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Median days to publish from the audit log, rows with five measured papers",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
   },
   {
    "id": "a5",
    "shape": "box",
-   "tag": "IRIS",
-   "label": "Paper may reach AI once published",
+   "tag": "System Admin",
+   "label": "Read the counts; no title or person",
    "plain": true,
-   "tone": "core",
+   "tone": "plain",
    "wrap": 150
   },
   {
    "id": "a6",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Still kept from AI",
+   "label": "Refuse (400)",
    "plain": true,
    "tone": "core",
    "wrap": 150
+  },
+  {
+   "id": "end7",
+   "shape": "end"
   },
   {
    "id": "stop",
@@ -78,32 +82,32 @@
   },
   {
    "from": "a1",
-   "to": "a2"
+   "to": "q2"
   },
   {
-   "from": "a2",
-   "to": "a3"
-  },
-  {
-   "from": "a3",
-   "to": "q4"
-  },
-  {
-   "from": "q4",
-   "to": "a5",
+   "from": "q2",
+   "to": "a3",
    "label": "yes"
   },
   {
-   "from": "q4",
+   "from": "a3",
+   "to": "a4"
+  },
+  {
+   "from": "a4",
+   "to": "a5"
+  },
+  {
+   "from": "q2",
    "to": "a6",
    "label": "no"
   },
   {
-   "from": "a5",
-   "to": "stop"
+   "from": "a6",
+   "to": "end7"
   },
   {
-   "from": "a6",
+   "from": "a5",
    "to": "stop"
   }
  ],

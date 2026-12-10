@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-5.6  Use cases: AI Overview (FR-5.6)",
- "caption": "SRS v3 §3.2.5.6. From apps/ai/overview, tasks.generate_record_overview, ADR-020 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.5.6. From apps/ai/overview, tasks.generate_record_overview, ADR-020 at 78c45730 (IR-1366).",
  "system": "AI Overview",
  "left": [
   {

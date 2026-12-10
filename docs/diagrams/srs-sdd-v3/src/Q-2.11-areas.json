@@ -1,0 +1,86 @@
+{
+ "kind": "sequence",
+ "format": "portrait",
+ "title": "Q-2.11  Sequence: rename and retire an Area",
+ "caption": "SDD v3 §3.2.11. From apps/documents/setup.py, setup_views.py at 78c45730 (IR-1366).",
+ "participants": [
+  {
+   "id": "rdco",
+   "label": "RDCO",
+   "tone": "plain"
+  },
+  {
+   "id": "spa",
+   "label": "React",
+   "sub": "AreasSection"
+  },
+  {
+   "id": "dj",
+   "label": "Django",
+   "sub": "SetupAreaView"
+  },
+  {
+   "id": "db",
+   "label": "PostgreSQL"
+  },
+  {
+   "id": "p",
+   "label": "Person",
+   "tone": "plain"
+  }
+ ],
+ "steps": [
+  {
+   "from": "spa",
+   "to": "dj",
+   "label": "GET /documents/setup/areas/"
+  },
+  {
+   "from": "dj",
+   "to": "spa",
+   "label": "Areas with paper and Call counts",
+   "dash": true
+  },
+  {
+   "from": "rdco",
+   "to": "dj",
+   "label": "PATCH /documents/setup/areas/<id>/ (name)"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "unique ignoring case and spaces; rename the one Classification; audit"
+  },
+  {
+   "from": "rdco",
+   "to": "dj",
+   "label": "PATCH /documents/setup/areas/<id>/ (retired: true)"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "retired_at; audit AREA_RETIRED"
+  },
+  {
+   "from": "p",
+   "to": "dj",
+   "label": "save a paper with a retired Area newly chosen"
+  },
+  {
+   "from": "dj",
+   "to": "p",
+   "label": "400",
+   "dash": true
+  }
+ ],
+ "legend": [
+  {
+   "line": "arrow",
+   "text": "request or write"
+  },
+  {
+   "line": "dash arrow",
+   "text": "response or notice"
+  }
+ ]
+}

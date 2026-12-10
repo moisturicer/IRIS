@@ -1,8 +1,8 @@
 {
  "format": "portrait",
  "direction": "DOWN",
- "title": "A-7.4  Activity: choose the appearance (proposed)",
- "caption": "SRS v3 §3.2.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4.",
+ "title": "A-7.4  Activity: choose the appearance",
+ "caption": "SRS v3 §3.2.7.4. From frontend/public/theme-v1.js, AccountMenu at 78c45730 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
@@ -19,7 +19,7 @@
    "id": "a1",
    "shape": "box",
    "tag": "Person",
-   "label": "Open Settings, Appearance",
+   "label": "Open the account menu",
    "plain": true,
    "tone": "plain",
    "wrap": 150
@@ -28,7 +28,7 @@
    "id": "a2",
    "shape": "box",
    "tag": "Person",
-   "label": "Choose Light, Dark or Match my device",
+   "label": "Choose Light, Dark or System",
    "plain": true,
    "tone": "plain",
    "wrap": 150
@@ -36,32 +36,56 @@
   {
    "id": "a3",
    "shape": "box",
-   "tag": "IRIS",
-   "label": "Save the choice on the account",
-   "plain": true,
-   "tone": "core",
-   "wrap": 150
-  },
-  {
-   "id": "a4",
-   "shape": "box",
    "tag": "Browser",
-   "label": "Apply it at once and remember it for the next page load",
+   "label": "Set the theme on the page at once",
    "plain": true,
    "tone": "plain",
    "wrap": 150
   },
   {
-   "id": "q5",
+   "id": "q4",
    "shape": "diamond",
    "wrap": 150,
-   "label": "Match my device?"
+   "label": "Storage allowed?"
+  },
+  {
+   "id": "a5",
+   "shape": "box",
+   "tag": "Browser",
+   "label": "Keep the choice in this browser",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
   },
   {
    "id": "a6",
    "shape": "box",
    "tag": "Browser",
+   "label": "Hold it for this page only",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "q7",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "System?"
+  },
+  {
+   "id": "a8",
+   "shape": "box",
+   "tag": "Browser",
    "label": "Follow the device; switch when the device switches",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "a9",
+   "shape": "box",
+   "tag": "Browser",
+   "label": "Next page: apply the choice before the first paint",
    "plain": true,
    "tone": "plain",
    "wrap": 150
@@ -86,25 +110,43 @@
   },
   {
    "from": "a3",
-   "to": "a4"
+   "to": "q4"
   },
   {
-   "from": "a4",
-   "to": "q5"
-  },
-  {
-   "from": "q5",
-   "to": "a6",
+   "from": "q4",
+   "to": "a5",
    "label": "yes"
   },
   {
-   "from": "a6",
-   "to": "stop"
+   "from": "q4",
+   "to": "a6",
+   "label": "no"
   },
   {
-   "from": "q5",
-   "to": "stop",
+   "from": "a5",
+   "to": "q7"
+  },
+  {
+   "from": "a6",
+   "to": "q7"
+  },
+  {
+   "from": "q7",
+   "to": "a8",
+   "label": "yes"
+  },
+  {
+   "from": "a8",
+   "to": "a9"
+  },
+  {
+   "from": "q7",
+   "to": "a9",
    "label": "no"
+  },
+  {
+   "from": "a9",
+   "to": "stop"
   }
  ],
  "legend": [

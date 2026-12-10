@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-5.8  Sequence: re-embed records",
- "caption": "SDD v3 §3.5.8. From apps/ai/views/embedding.py, tasks.embed_record at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.5.8. From apps/ai/views/embedding.py, tasks.embed_record at 78c45730 (IR-1366).",
  "participants": [
   {
    "id": "s",

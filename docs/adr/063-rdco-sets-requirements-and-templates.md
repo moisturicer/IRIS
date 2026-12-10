@@ -12,7 +12,7 @@ It **amends [ADR-051](051-system-admin-account-deletion-and-consent.md)** decisi
 
 **Amended 2026-11-14 (IR-972), see [Amendment](#amendment--2026-11-14-ir-972-setup-has-two-sections-and-only-rdco-reads-the-notices-history).** Setup has two sections, not three: each record type's description sits inside that type's Requirements & Templates tab. Only RDCO reads the Notice's past versions.
 
-**Amended 2026-12-06 (IR-1366; Accepted, 2026-12-06, Ashlee Sean), see [Amendment](#amendment--2026-12-06-ir-1366-advisers-set-their-own-required-documents).** An Adviser keeps their own list of required documents, each with its own Template and purpose, shown on their advisees' papers beside RDCO's list. Not built yet: SRS v3 FR-2.9 specifies it.
+**Amended 2026-12-06 (IR-1366; Accepted, 2026-12-06, Ashlee Sean), see [Amendment](#amendment--2026-12-06-ir-1366-advisers-set-their-own-required-documents).** An Adviser keeps their own list of required documents, each with its own Template and purpose, shown on their advisees' papers beside RDCO's list. **Not built; superseded for FR-2.9 by IR-1381's request templates, Ashlee Sean, 2026-12-10.** A reviewer attaches a Template to one document request instead ([ADR-022](022-explicit-document-requests.md) Amendment 11); SRS v3 FR-2.9 now specifies that.
 
 **Amended 2026-12-08 (IR-1380; Proposed), see [Amendment](#amendment--2026-12-08-ir-1380-rdco-adds-renames-and-retires-record-types).** RDCO adds, renames, retires and restores record types of its own. Proposal, Thesis / Research and Project stay fixed, and every type RDCO adds follows the Thesis / Research rules.
 
@@ -151,7 +151,7 @@ The decision is Hermoine Zozobrado's, made on 2026-11-19 while building IR-974.
 
 ## Amendment — 2026-12-06 (IR-1366): Advisers set their own required documents
 
-**Status: Accepted, 2026-12-06, Ashlee Sean** (as drafted). **Not built yet.** Drafted by an AI agent (Claude Code) under IR-1366, so that SRS v3 (FR-2.9) and SDD v3 can specify it; Ashlee Sean accepted it in that session. Where it differs from decisions 1, 6, 7 and 8 above, it wins.
+**Status: Accepted, 2026-12-06, Ashlee Sean** (as drafted). **Not built; superseded for FR-2.9 by IR-1381's request templates, Ashlee Sean, 2026-12-10.** Drafted by an AI agent (Claude Code) under IR-1366, so that SRS v3 (FR-2.9) and SDD v3 can specify it; Ashlee Sean accepted it in that session. Where it differs from decisions 1, 6, 7 and 8 above, it wins.
 
 **Where it comes from.** At the MVP's presentation on 1 December 2026, the SE2 professor, who acts for RDCO and is also an Adviser, advised orally that **Advisers should be able to require their own documents, each with its own template and purpose, separate from RDCO's list**. For example, an Adviser could ask students doing software-engineering research for an SRS and an SDD. The team chose to specify it in v3 (Ashlee Sean, 2026-12-06, as part of the MVP validation's scope; SRS v3 Section 2.6).
 
@@ -193,7 +193,7 @@ A8. **Audited** like decision 11: adding, editing, reordering or removing an Adv
 
 **Settled at acceptance (Ashlee Sean, 2026-12-06):** RDCO does **not** approve an Adviser's list, and there is **no** targeting by Area or any other subset: a requirement applies per record type to all of that Adviser's papers.
 
-**Related:** SRS v3 FR-2.9 and SDD v3 Section 3.2.9 (IR-1366).
+**Related:** specified as SRS v3 FR-2.9 and SDD v3 Section 3.2.9 in their text of 6 December 2026 (IR-1366). On 2026-12-10 Ashlee Sean decided that FR-2.9 becomes what IR-1381 built, a Template on one document request (ADR-022 Amendment 11), and that this amendment is not built.
 
 ## Amendment — 2026-12-08 (IR-1380): RDCO adds, renames and retires record types
 

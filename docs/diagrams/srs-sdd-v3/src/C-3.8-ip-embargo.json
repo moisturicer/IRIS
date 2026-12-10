@@ -1,8 +1,8 @@
 {
  "kind": "columns",
  "format": "portrait",
- "title": "C-3.8  Classes: IP and embargo on a record",
- "caption": "SDD v3 §3.3.8, 3.5.3. From apps/records (models.py, embargo.py, ip_release.py), ADR-052 at 93bf89f4 (IR-1366).",
+ "title": "C-3.8  Classes: IP documents, the IP label and embargo",
+ "caption": "SDD v3 §3.3.8, 3.5.3. From apps/records (models.py, embargo.py, ip_release.py), apps/documents (ip_documents.py), ADR-052, ADR-077 at 78c45730 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [
@@ -13,11 +13,53 @@
    "sections": [
     [
      "is_ip",
-     "ip_type",
+     "ip_kinds (derived)",
      "ip_released_at / _by",
      "is_embargoed",
      "embargoed_until",
      "embargo_released_at / _by"
+    ]
+   ]
+  },
+  {
+   "id": "ip_documents",
+   "shape": "class",
+   "label": "ip_documents",
+   "sections": [
+    [],
+    [
+     "documents()",
+     "set_status()",
+     "public_kinds()",
+     "in_application()"
+    ]
+   ],
+   "stereotype": "module"
+  },
+  {
+   "id": "IpDocumentStatus",
+   "shape": "class",
+   "label": "IpDocumentStatus",
+   "sections": [
+    [
+     "record → Record",
+     "slot → UploadSlot",
+     "state",
+     "set_by",
+     "set_at"
+    ]
+   ]
+  },
+  {
+   "id": "UploadSlot",
+   "shape": "class",
+   "label": "UploadSlot",
+   "sections": [
+    [
+     "record_type",
+     "name",
+     "is_required",
+     "ip_kind"
     ]
    ]
   },
@@ -64,17 +106,38 @@
  ],
  "columns": [
   [
+   "ip_documents",
    "embargo",
    "ip_release"
   ],
   [
+   "IpDocumentStatus",
    "Record"
   ],
   [
+   "UploadSlot",
    "EmbargoReminder"
   ]
  ],
  "edges": [
+  {
+   "from": "ip_documents",
+   "to": "IpDocumentStatus",
+   "dash": true
+  },
+  {
+   "from": "ip_documents",
+   "to": "Record",
+   "dash": true
+  },
+  {
+   "from": "IpDocumentStatus",
+   "to": "Record"
+  },
+  {
+   "from": "IpDocumentStatus",
+   "to": "UploadSlot"
+  },
   {
    "from": "embargo",
    "to": "Record",

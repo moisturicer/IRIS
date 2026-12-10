@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-4.2  Use cases: live updates (FR-4.2)",
- "caption": "SRS v3 §3.2.4.2. From apps/live, frontend/src/lib/live.ts, ADR-073 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.4.2. From apps/live, frontend/src/lib/live.ts, ADR-073 at 78c45730 (IR-1366).",
  "system": "Live updates",
  "left": [
   {

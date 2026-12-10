@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-2.7  Activity: import records from Excel",
- "caption": "SRS v3 §3.2.2.7. From RecordViewSet.import_excel, apps/records/services.py at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.2.7. From RecordViewSet.import_excel, apps/records/services.py at 78c45730 (IR-1366).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",

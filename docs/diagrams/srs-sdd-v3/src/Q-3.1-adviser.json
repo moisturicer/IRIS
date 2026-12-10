@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-3.1  Sequence: the Adviser accepts and sends to RDCO",
- "caption": "SDD v3 §3.3.1. From apps/reviews/routing.py accept_and_route, decisions.py at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.3.1. From apps/reviews/routing.py accept_and_route, decisions.py at 78c45730 (IR-1366).",
  "participants": [
   {
    "id": "adv",

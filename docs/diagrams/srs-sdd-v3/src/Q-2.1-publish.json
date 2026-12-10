@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-2.1  Sequence: create and submit a record",
- "caption": "SDD v3 §3.2.1. From RecordViewSet, serializers.py, versions.py at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.1. From RecordViewSet, serializers.py, versions.py at 78c45730 (IR-1366).",
  "participants": [
   {
    "id": "a",

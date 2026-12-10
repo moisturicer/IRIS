@@ -4,7 +4,7 @@ participants: (id, label, sub, tone); steps: ("m"|"r", from, to, label) or
 ("loop", label, [steps]). "r" draws a dashed response.
 """
 
-C = "at 93bf89f4 (IR-1366)."
+C = "at 78c45730 (IR-1366)."
 P = lambda i, l, s=None: (i, l, s, "plain")  # a person
 DB = ("db", "PostgreSQL", None)
 
@@ -164,7 +164,7 @@ FIGURES = {
         ("r", "dj", "o", "notification"),
     ]),
     "Q-2.7-import": fig("2.7", "3.2.7", "import records from Excel", "RecordViewSet.import_excel, apps/records/services.py",
-        [P("s", "Office staff"), DJ("RecordViewSet"), ("svc", "services", "parse_excel_import"), DB], [
+        [P("s", "RDCO"), DJ("RecordViewSet (IsAdmin)"), ("svc", "services", "parse_excel_import"), DB], [
         ("m", "s", "dj", "GET /records/download_template/"),
         ("r", "dj", "s", "styled .xlsx (openpyxl)"),
         ("m", "s", "dj", "POST /records/import_excel/"),
@@ -182,19 +182,53 @@ FIGURES = {
         ("m", "spa", "dj", "GET /records/<id>/"),
         ("r", "dj", "spa", "Paper View, or 404 if not visible"),
     ]),
-    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
-    "Q-2.9-adviser-requirements": {**fig("2.9", "3.2.9", "an Adviser's required document (proposed)", "",
-        [P("adv", "Adviser"), SPA("MyRequirementsPage"), DJ("adviser requirements"), DB, ("clam", "ClamAV", None, "ext"), P("a", "Author")], [
-        ("m", "adv", "spa", "add a requirement"),
-        ("m", "spa", "dj", "POST /documents/my-requirements/ (name, purpose, types, label)"),
-        ("m", "dj", "db", "UploadSlot per type, adviser = me; audit"),
-        ("m", "spa", "dj", "PUT /documents/my-requirements/<id>/template/"),
-        ("m", "dj", "clam", "scan the template"),
-        ("m", "dj", "db", "store the current Template; audit"),
-        ("m", "a", "dj", "GET a paper's slots"),
-        ("m", "dj", "db", "slots_for_record: RDCO's, then the named Adviser's (while they show)"),
-        ("r", "dj", "a", "both lists; the labels never block submitting"),
-    ]), "caption": "SDD v3 §3.2.9. Not built (IR-1366): specified from the ADR-063 amendment of 2026-12-06, accepted."},
+    "Q-2.9-request-templates": fig("2.9", "3.2.9", "request a document with its Template",
+        "apps/documents/request_templates.py, requests.py, finish_review.py",
+        [P("rv", "Reviewer"), SPA("RequestDocumentDialog"), DJ("document requests"), ("clam", "ClamAV", None, "ext"), DB, P("o", "Owner")], [
+        ("m", "rv", "spa", "choose a document; attach a file or a My Template"),
+        ("m", "spa", "dj", "POST /records/<id>/document-requests/ (multipart)"),
+        ("m", "dj", "clam", "scan the file (Setup's file rules first)"),
+        ("m", "dj", "db", "one transaction: draft request, item, its own Template copy"),
+        ("r", "dj", "spa", "201, or 400 and nothing added"),
+        ("m", "rv", "dj", "POST /records/<id>/finish-review/ (sends the draft)"),
+        ("m", "o", "dj", "GET /document-requests/items/<id>/template/"),
+        ("m", "dj", "db", "readable_item: may this person read the request?"),
+        ("r", "dj", "o", "the file as an attachment, or 404"),
+    ]),
+    "Q-2.10-record-types": fig("2.10", "3.2.10", "add and retire a record type", "apps/documents/setup.py, setup_views.py",
+        [P("rdco", "RDCO"), SPA("SetupPage"), DJ("SetupRecordTypeView"), DB, P("a", "Author")], [
+        ("m", "rdco", "spa", "Add record type"),
+        ("m", "spa", "dj", "POST /documents/setup/record-types/ (name)"),
+        ("m", "dj", "db", "name unique (any case); RecordType; audit RECORD_TYPE_ADDED"),
+        ("r", "dj", "spa", "201"),
+        ("m", "rdco", "dj", "PATCH /documents/setup/record-types/<id>/ (retired: true)"),
+        ("m", "dj", "db", "a default? refuse; else retired_at; audit"),
+        ("m", "a", "dj", "GET /records/record-types/"),
+        ("r", "dj", "a", "types that are not retired"),
+    ]),
+    "Q-2.11-areas": fig("2.11", "3.2.11", "rename and retire an Area", "apps/documents/setup.py, setup_views.py",
+        [P("rdco", "RDCO"), SPA("AreasSection"), DJ("SetupAreaView"), DB, P("p", "Person")], [
+        ("m", "spa", "dj", "GET /documents/setup/areas/"),
+        ("r", "dj", "spa", "Areas with paper and Call counts"),
+        ("m", "rdco", "dj", "PATCH /documents/setup/areas/<id>/ (name)"),
+        ("m", "dj", "db", "unique ignoring case and spaces; rename the one Classification; audit"),
+        ("m", "rdco", "dj", "PATCH /documents/setup/areas/<id>/ (retired: true)"),
+        ("m", "dj", "db", "retired_at; audit AREA_RETIRED"),
+        ("m", "p", "dj", "save a paper with a retired Area newly chosen"),
+        ("r", "dj", "p", "400"),
+    ]),
+    "Q-2.12-also-published-in": fig("2.12", "3.2.12", "add an entry and RDCO's check",
+        "apps/records/external_publications.py, views.py",
+        [P("o", "Owner"), SPA("AlsoPublishedIn"), DJ("external publications"), DB, P("rdco", "RDCO")], [
+        ("m", "o", "spa", "add: kind, where, year, DOI or link"),
+        ("m", "spa", "dj", "POST /records/<id>/external-publications/"),
+        ("m", "dj", "db", "clean; ExternalPublication (waiting)"),
+        ("r", "dj", "spa", "201: Waiting for RDCO"),
+        ("m", "rdco", "dj", "GET /records/publication-entries/"),
+        ("m", "rdco", "dj", "POST /records/publication-entries/<id>/approve/"),
+        ("m", "dj", "db", "approved; decided_by, decided_at"),
+        ("r", "dj", "o", "or decline with a reason: notification"),
+    ]),
     # ---------------------------------------------------------------- Module 3
     "Q-3.1-adviser": fig("3.1", "3.3.1", "the Adviser accepts and sends to RDCO", "apps/reviews/routing.py accept_and_route, decisions.py",
         [P("adv", "Adviser"), DJ("RecordViewSet"), ("rt", "routing", None), DB, P("rdco", "RDCO")], [
@@ -273,12 +307,16 @@ FIGURES = {
         ("r", "task", "coord", "overdue: escalation, then every 5 working days"),
         ("m", "task", "db", "record each moment once"),
     ]),
-    "Q-3.8-ip": fig("3.8", "3.3.8", "tag and release IP", "RecordViewSet.tags, ip_release.py",
-        [P("s", "Office staff"), P("k", "ITSO"), DJ("RecordViewSet"), DB], [
-        ("m", "s", "dj", "PATCH /records/<id>/tags/ (ip_type)"),
-        ("m", "dj", "db", "is_ip, ip_type; audit"),
+    "Q-3.8-ip": fig("3.8", "3.3.8", "set an IP document's status", "apps/documents/ip_documents.py, records/views.py, reviews/decisions.py",
+        [P("k", "ITSO"), SPA("IpDocuments"), DJ("RecordViewSet"), DB, P("rdco", "RDCO")], [
+        ("m", "spa", "dj", "GET /records/<id>/ip-documents/"),
+        ("r", "dj", "spa", "each IP document and its status"),
+        ("m", "k", "dj", "PUT /records/<id>/ip-documents/<slot>/ (filed)"),
+        ("m", "dj", "db", "ITSO? submitted? file sent? IpDocumentStatus; audit before and after"),
+        ("m", "dj", "db", "refresh_public_kinds: Record.ip_kinds"),
+        ("m", "rdco", "dj", "POST /records/<id>/decide/"),
+        ("r", "dj", "rdco", "ip_in_application: a warning, never a refusal"),
         ("m", "k", "dj", "POST /records/<id>/ip-release/"),
-        ("m", "dj", "db", "ip_released_at/by; audit; queue indexing if published"),
     ]),
     # ---------------------------------------------------------------- Module 4
     "Q-4.1-notify": fig("4.1", "3.4.1", "notify and settle", "apps/notifications/services.py, settling.py",
@@ -427,14 +465,22 @@ FIGURES = {
         ("m", "dj", "db", "User.ai_consent; NoticeAnswer; audit"),
         ("r", "dj", "spa", "applies to papers from now on"),
     ]),
-    # Proposed in v3 from the MVP validation; nothing is built (IR-1366).
-    "Q-7.4-appearance": {**fig("7.4", "3.7.4", "choose the appearance (proposed)", "",
-        [P("p", "Person"), ("br", "Browser", "theme-init.js, before first paint"), SPA("SettingsPage"), DJ("AppearanceView"), DB], [
-        ("m", "p", "spa", "choose Dark"),
-        ("m", "spa", "br", "set class dark on <html>; remember it"),
-        ("m", "spa", "dj", "PATCH /users/me/appearance/ (dark)"),
-        ("m", "dj", "db", "User.appearance (a preference, not audited)"),
-        ("m", "spa", "dj", "GET /users/me/ after sign-in on another browser"),
-        ("r", "dj", "spa", "appearance: the account's choice wins"),
-    ]), "caption": "SDD v3 §3.7.4. Proposed, not built (IR-1366): SRS v3 FR-7.4 and SDD v3 §3.7.4."},
+    "Q-7.4-appearance": fig("7.4", "3.7.4", "choose the appearance", "frontend/public/theme-v1.js, ui.store.ts, AccountMenu",
+        [P("p", "Person"), SPA("AccountMenu"), ("st", "ui.store", None), ("br", "theme-v1.js", "in the page head"), ("ls", "localStorage", "this browser")], [
+        ("m", "br", "ls", "page load: read iris_theme_preference"),
+        ("m", "br", "br", "set data-theme and color-scheme before first paint"),
+        ("m", "p", "spa", "Appearance: Dark"),
+        ("m", "spa", "st", "setThemePreference(dark)"),
+        ("m", "st", "br", "apply dark"),
+        ("m", "br", "ls", "keep the choice (if storage is allowed)"),
+        ("r", "br", "p", "the page in Dark, at once"),
+    ]),
+    "Q-7.5-research-performance": fig("7.5", "3.7.5", "read research performance", "apps/records/performance.py, views.py",
+        [P("sa", "System Admin"), SPA("ResearchPerformancePage"), DJ("ResearchPerformanceView"), DB], [
+        ("m", "spa", "dj", "GET /records/performance/?year=2026"),
+        ("m", "dj", "dj", "IsSystemAdmin; a year?"),
+        ("m", "dj", "db", "papers, owners' departments and colleges"),
+        ("m", "dj", "db", "workflow audit events: submitted, published"),
+        ("r", "dj", "spa", "counts per row; median from five measured papers"),
+    ]),
 }

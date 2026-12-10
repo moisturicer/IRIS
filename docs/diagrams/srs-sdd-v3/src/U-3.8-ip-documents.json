@@ -1,0 +1,88 @@
+{
+ "kind": "usecase",
+ "format": "portrait",
+ "title": "U-3.8  Use cases: IP documents and the IP label (FR-3.8)",
+ "caption": "SRS v3 §3.2.3.8. From apps/documents/ip_documents.py, IpDocuments, records/ip_release.py, ADR-077, ADR-052 at 78c45730 (IR-1366).",
+ "system": "IP documents",
+ "left": [
+  {
+   "id": "RDCO",
+   "label": "RDCO"
+  },
+  {
+   "id": "ITSO",
+   "label": "ITSO"
+  },
+  {
+   "id": "Reader",
+   "label": "Reader"
+  }
+ ],
+ "right": [],
+ "cases": [
+  {
+   "id": "UC1",
+   "label": "Mark a requirement as an IP document of a kind",
+   "wrap": 160
+  },
+  {
+   "id": "UC2",
+   "label": "Set an IP document's status",
+   "wrap": 160
+  },
+  {
+   "id": "UC3",
+   "label": "Derive the IP label (Filed or Approved)",
+   "wrap": 160
+  },
+  {
+   "id": "UC4",
+   "label": "Warn before publishing while not filed",
+   "wrap": 160
+  },
+  {
+   "id": "UC5",
+   "label": "Release an IP mark so the paper may reach AI",
+   "wrap": 160
+  },
+  {
+   "id": "UC6",
+   "label": "Filter Discover by IP filed",
+   "wrap": 160
+  }
+ ],
+ "links": [
+  [
+   "RDCO",
+   "UC1",
+   "UC4"
+  ],
+  [
+   "ITSO",
+   "UC2",
+   "UC5"
+  ],
+  [
+   "Reader",
+   "UC6"
+  ]
+ ],
+ "deps": [
+  {
+   "from": "UC2",
+   "to": "UC3",
+   "label": "«include»"
+  }
+ ],
+ "notes": [],
+ "legend": [
+  {
+   "line": "solid",
+   "text": "actor takes part"
+  },
+  {
+   "line": "dash arrow",
+   "text": "dependency between use cases"
+  }
+ ]
+}

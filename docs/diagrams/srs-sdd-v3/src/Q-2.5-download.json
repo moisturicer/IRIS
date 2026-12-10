@@ -2,7 +2,7 @@
  "kind": "sequence",
  "format": "portrait",
  "title": "Q-2.5  Sequence: request and download a copy",
- "caption": "SDD v3 §3.2.5. From DownloadRequestViewSet, download_service.py, watermark.py at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.2.5. From DownloadRequestViewSet, download_service.py, watermark.py at 78c45730 (IR-1366).",
  "participants": [
   {
    "id": "rd",

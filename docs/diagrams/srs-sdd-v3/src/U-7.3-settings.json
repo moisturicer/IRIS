@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-7.3  Use cases: Settings and Help (FR-7.3)",
- "caption": "SRS v3 §3.2.7.3. From features/settings, features/help at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.7.3. From features/settings, features/help at 78c45730 (IR-1366).",
  "system": "Settings",
  "left": [
   {
@@ -36,6 +36,21 @@
    "id": "UC5",
    "label": "Read Help",
    "wrap": 160
+  },
+  {
+   "id": "UC6",
+   "label": "Take a page's tour the first time",
+   "wrap": 160
+  },
+  {
+   "id": "UC7",
+   "label": "Take a tour again from Help",
+   "wrap": 160
+  },
+  {
+   "id": "UC8",
+   "label": "Don't show tours again",
+   "wrap": 160
   }
  ],
  "links": [
@@ -45,11 +60,29 @@
    "UC2",
    "UC3",
    "UC4",
-   "UC5"
+   "UC5",
+   "UC6"
   ]
  ],
- "deps": [],
- "notes": [],
+ "deps": [
+  {
+   "from": "UC5",
+   "to": "UC7",
+   "label": "«extend»"
+  },
+  {
+   "from": "UC6",
+   "to": "UC8",
+   "label": "«extend»"
+  }
+ ],
+ "notes": [
+  {
+   "on": "UC6",
+   "text": "tours for every role",
+   "wrap": 130
+  }
+ ],
  "legend": [
   {
    "line": "solid",

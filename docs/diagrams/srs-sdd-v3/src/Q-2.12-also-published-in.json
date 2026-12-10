@@ -1,0 +1,86 @@
+{
+ "kind": "sequence",
+ "format": "portrait",
+ "title": "Q-2.12  Sequence: add an entry and RDCO's check",
+ "caption": "SDD v3 §3.2.12. From apps/records/external_publications.py, views.py at 78c45730 (IR-1366).",
+ "participants": [
+  {
+   "id": "o",
+   "label": "Owner",
+   "tone": "plain"
+  },
+  {
+   "id": "spa",
+   "label": "React",
+   "sub": "AlsoPublishedIn"
+  },
+  {
+   "id": "dj",
+   "label": "Django",
+   "sub": "external publications"
+  },
+  {
+   "id": "db",
+   "label": "PostgreSQL"
+  },
+  {
+   "id": "rdco",
+   "label": "RDCO",
+   "tone": "plain"
+  }
+ ],
+ "steps": [
+  {
+   "from": "o",
+   "to": "spa",
+   "label": "add: kind, where, year, DOI or link"
+  },
+  {
+   "from": "spa",
+   "to": "dj",
+   "label": "POST /records/<id>/external-publications/"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "clean; ExternalPublication (waiting)"
+  },
+  {
+   "from": "dj",
+   "to": "spa",
+   "label": "201: Waiting for RDCO",
+   "dash": true
+  },
+  {
+   "from": "rdco",
+   "to": "dj",
+   "label": "GET /records/publication-entries/"
+  },
+  {
+   "from": "rdco",
+   "to": "dj",
+   "label": "POST /records/publication-entries/<id>/approve/"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "approved; decided_by, decided_at"
+  },
+  {
+   "from": "dj",
+   "to": "o",
+   "label": "or decline with a reason: notification",
+   "dash": true
+  }
+ ],
+ "legend": [
+  {
+   "line": "arrow",
+   "text": "request or write"
+  },
+  {
+   "line": "dash arrow",
+   "text": "response or notice"
+  }
+ ]
+}

@@ -5,7 +5,7 @@ operations are the module's functions (the upper box is empty for a module).
 Workflow (§3.3.1–3.3.4) reuses D-20 and the AI runtime (§3.5.4–3.5.5) D-21.
 """
 
-C = "at 93bf89f4 (IR-1366)."
+C = "at 78c45730 (IR-1366)."
 MOD = {"stereotype": "module"}
 VIEW = {"stereotype": "view"}
 
@@ -176,14 +176,29 @@ FIGURES = {
         ("RecordAssignment", "Extension", "owns"), ("RecordAssignment", "DeadlineMoment", "owns"),
         ("reminders", "DeadlineMoment", "uses"),
     ]),
-    "C-3.8-ip-embargo": fig("3.8", "3.3.8, 3.5.3", "IP and embargo on a record",
-        "apps/records (models.py, embargo.py, ip_release.py), ADR-052", [
-        ("Record", ["is_ip", "ip_type", "ip_released_at / _by", "is_embargoed", "embargoed_until", "embargo_released_at / _by"]),
+    "C-3.8-ip-embargo": fig("3.8", "3.3.8, 3.5.3", "IP documents, the IP label and embargo",
+        "apps/records (models.py, embargo.py, ip_release.py), apps/documents (ip_documents.py), ADR-052, ADR-077", [
+        ("Record", ["is_ip", "ip_kinds (derived)", "ip_released_at / _by", "is_embargoed", "embargoed_until", "embargo_released_at / _by"]),
+        ("ip_documents", [], ["documents()", "set_status()", "public_kinds()", "in_application()"], MOD),
+        ("IpDocumentStatus", ["record → Record", "slot → UploadSlot", "state", "set_by", "set_at"]),
+        ("UploadSlot", ["record_type", "name", "is_required", "ip_kind"]),
         ("embargo", [], ["set_embargo()", "release_embargo()", "state_payload()"], MOD),
         ("ip_release", [], ["why_not_releasable()", "release_ip()"], MOD),
         ("EmbargoReminder", ["record → Record", "embargo_set_at", "step", "sent_at"]),
-    ], [["embargo", "ip_release"], ["Record"], ["EmbargoReminder"]], [
+    ], [["ip_documents", "embargo", "ip_release"], ["IpDocumentStatus", "Record"], ["UploadSlot", "EmbargoReminder"]], [
+        ("ip_documents", "IpDocumentStatus", "uses"), ("ip_documents", "Record", "uses"),
+        ("IpDocumentStatus", "Record", "assoc"), ("IpDocumentStatus", "UploadSlot", "assoc"),
         ("embargo", "Record", "uses"), ("ip_release", "Record", "uses"), ("Record", "EmbargoReminder", "owns"),
+    ]),
+    "C-2.12-external-publications": fig("2.12", "3.2.12", "Also published in",
+        "apps/records (models.py, external_publications.py, views.py), ADR-076", [
+        ("PublicationEntryView", [], ["patch()", "delete()"], VIEW),
+        ("external_publications", [], ["clean()", "add()", "edit()", "remove()", "approve()", "decline()", "entries_for()", "waiting_queue()"], MOD),
+        ("ExternalPublication", ["record → Record", "kind", "venue", "year", "doi", "url", "level", "state", "proposed", "decline_reason", "decided_by", "decided_at"]),
+        ("Record", ["title", "record_type", "workflow_state"]),
+    ], [["PublicationEntryView", "external_publications"], ["ExternalPublication"], ["Record"]], [
+        ("PublicationEntryView", "external_publications", "uses"), ("external_publications", "ExternalPublication", "uses"),
+        ("Record", "ExternalPublication", "owns"),
     ]),
     "C-4.1-notifications": fig("4.1", "3.4.1, 3.4.2", "notifications and live hints",
         "apps/notifications (models.py, services.py, settling.py), apps/live", [

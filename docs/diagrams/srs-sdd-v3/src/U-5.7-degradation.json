@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-5.7  Use cases: degradation when AI is unavailable (FR-5.7)",
- "caption": "SRS v3 §3.2.5.7. From GET /ai/status/, apps/ai/resilience, ADR-008 at 93bf89f4 (IR-1366).",
+ "caption": "SRS v3 §3.2.5.7. From GET /ai/status/, apps/ai/resilience, ADR-008 at 78c45730 (IR-1366).",
  "system": "Degradation",
  "left": [
   {

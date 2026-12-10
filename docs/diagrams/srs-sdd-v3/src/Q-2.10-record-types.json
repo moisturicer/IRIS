@@ -1,0 +1,86 @@
+{
+ "kind": "sequence",
+ "format": "portrait",
+ "title": "Q-2.10  Sequence: add and retire a record type",
+ "caption": "SDD v3 §3.2.10. From apps/documents/setup.py, setup_views.py at 78c45730 (IR-1366).",
+ "participants": [
+  {
+   "id": "rdco",
+   "label": "RDCO",
+   "tone": "plain"
+  },
+  {
+   "id": "spa",
+   "label": "React",
+   "sub": "SetupPage"
+  },
+  {
+   "id": "dj",
+   "label": "Django",
+   "sub": "SetupRecordTypeView"
+  },
+  {
+   "id": "db",
+   "label": "PostgreSQL"
+  },
+  {
+   "id": "a",
+   "label": "Author",
+   "tone": "plain"
+  }
+ ],
+ "steps": [
+  {
+   "from": "rdco",
+   "to": "spa",
+   "label": "Add record type"
+  },
+  {
+   "from": "spa",
+   "to": "dj",
+   "label": "POST /documents/setup/record-types/ (name)"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "name unique (any case); RecordType; audit RECORD_TYPE_ADDED"
+  },
+  {
+   "from": "dj",
+   "to": "spa",
+   "label": "201",
+   "dash": true
+  },
+  {
+   "from": "rdco",
+   "to": "dj",
+   "label": "PATCH /documents/setup/record-types/<id>/ (retired: true)"
+  },
+  {
+   "from": "dj",
+   "to": "db",
+   "label": "a default? refuse; else retired_at; audit"
+  },
+  {
+   "from": "a",
+   "to": "dj",
+   "label": "GET /records/record-types/"
+  },
+  {
+   "from": "dj",
+   "to": "a",
+   "label": "types that are not retired",
+   "dash": true
+  }
+ ],
+ "legend": [
+  {
+   "line": "arrow",
+   "text": "request or write"
+  },
+  {
+   "line": "dash arrow",
+   "text": "response or notice"
+  }
+ ]
+}

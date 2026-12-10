@@ -2,7 +2,7 @@
  "kind": "columns",
  "format": "portrait",
  "title": "C-6.5  Classes: personal discovery",
- "caption": "SDD v3 §3.6.5. From apps/records (models.py, discovery.py), ADR-062 at 93bf89f4 (IR-1366).",
+ "caption": "SDD v3 §3.6.5. From apps/records (models.py, discovery.py), ADR-062 at 78c45730 (IR-1366).",
  "gutter": 60,
  "vgap": 30,
  "nodes": [
