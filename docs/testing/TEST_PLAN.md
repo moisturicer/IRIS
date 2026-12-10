@@ -210,7 +210,7 @@ Non-functional requirements need their own evidence, and most of it can't come f
 | Group | NFRs | How |
 |---|---|---|
 | Security | NFR-S1…S6 | [`SECURITY_CHECKLIST.md`](SECURITY_CHECKLIST.md): authorization matrix tests + manual verification of session expiry and audit immutability |
-| Performance | NFR-P1…P5 | Targets are those of SRS v3 for NFR-P1 and NFR-P2 (100 simultaneous sessions, average response within 2 seconds, no session failures, 95th percentile within 2 seconds), confirmed by the team lead, Hermoine Zozobrado, on 11 December 2026. NFR-P3 and NFR-P4 are not tested because they need paid calls. A first small measurement on the deployed site is in the Performance Testing Report; the 100-user load test has not been run ([IR-95](https://citiris.atlassian.net/browse/IR-95)) |
+| Performance | NFR-P1…P5 | Targets are those of SRS v3 for NFR-P1 and NFR-P2 (100 simultaneous sessions, average response within 2 seconds, no session failures, 95th percentile within 2 seconds), confirmed by the team lead, Hermoine Zozobrado, on 11 December 2026. NFR-P3 and NFR-P4 are not tested because they need paid calls. A 100-user JMeter load test was run on the deployed site on 11 December 2026 (Performance Testing Report): NFR-P1 was met for a read-only mix of five requests, and NFR-P2 was not met (95th percentile 3.26 s against 2 s). It did not cover the journeys that write or Ask IRIS ([IR-95](https://citiris.atlassian.net/browse/IR-95)) |
 | Usability | NFR-U1, **NFR-U2** | Task-based testing. **NFR-U2 requires 5 of 5 participants to complete a submission in under 10 minutes** |
 | Accessibility | NFR-U3 | axe-core in CI and the browser journeys, 360 px checks in the journeys, plus a manual keyboard and screen reader pass. **No horizontal scroll at 360 px** |
 | Reliability | NFR-R2…R4 | Failure injection. Restore needs a rehearsal that hasn't happened (IR-167) |
@@ -225,7 +225,7 @@ These are limits on the evidence. Security risks, with severity and reason, are 
 
 | Limit | Why | Ticket |
 |---|---|---|
-| Capacity and response times are unmeasured | Targets agreed (11 December 2026); the 100-user load test has not been run | [IR-95](https://citiris.atlassian.net/browse/IR-95) |
+| NFR-P2 not met in the 11 December load test; the journeys that write and Ask IRIS were not load tested | Targets agreed (11 December 2026); cause of the slow Discover list and search not investigated | [IR-95](https://citiris.atlassian.net/browse/IR-95) |
 | Some security checklist items need a check by hand, and nobody has done it | Reading the code can't settle them | [IR-829](https://citiris.atlassian.net/browse/IR-829) |
 | Restore is unrehearsed | No backups exist to restore | [IR-167](https://citiris.atlassian.net/browse/IR-167) |
 | Real Ask IRIS answers aren't driven by the journeys | Every question answers "no readable sources" until the embargo work lands | [IR-250](https://citiris.atlassian.net/browse/IR-250) |

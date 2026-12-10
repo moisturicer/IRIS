@@ -356,7 +356,7 @@ Table 5: Requirements and activities not tested, and why
 
 | Item | Reason |
 | --- | --- |
-| **NFR-P1** concurrent users, **NFR-P2** page load | No load test has been run ([IR-95](https://citiris.atlassian.net/browse/IR-95)). The targets of SRS v3 (100 simultaneous sessions with an average response within 2 seconds and no session failures; the 95th percentile within 2 seconds) were confirmed by the team lead on 11 December 2026. The load test is planned with Apache JMeter. The Performance Testing Report records a first small measurement, which is not that test. |
+| **NFR-P1** concurrent users, **NFR-P2** page load | A load test with 100 simulated users for 15 minutes was run on 11 December 2026 (Performance Testing Report; [IR-95](https://citiris.atlassian.net/browse/IR-95)). The targets are those of SRS v3, confirmed by the team lead. NFR-P1 was met for a read-only mix of five requests: 22,012 requests, none failed, average 0.95 s. NFR-P2 was not met: the 95th percentile was 3.26 s against 2 s. The test did not cover the journeys that write or Ask IRIS, and no STD case covers these two requirements, so they are outside the case counts. |
 | **NFR-P3** Ask IRIS responsiveness | Needs paid answers ([IR-903](https://citiris.atlassian.net/browse/IR-903)). The team lead decided on 11 December 2026 not to spend on it. |
 | **NFR-P4** indexing time | Needs paid calls to Unstructured and Voyage. The team lead decided on 11 December 2026 not to spend on it. |
 | **NFR-S1** encryption at rest | A property of the AWS volume. The server is switched off to save cost, and nothing here inspects it. |
