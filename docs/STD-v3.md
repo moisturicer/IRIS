@@ -23,7 +23,7 @@ COLLEGE OF COMPUTER STUDIES
 | 3.0 | December 5, 2026 | First text (IR-1367): 211 test cases for SRS v3 at `93bf89f4`, with FR-2.9 (Advisers' own required documents) and FR-7.4 (dark mode) specified and not built; the MVP Validation Form reported as acceptance evidence. | Pending review |
 | 3.0 | December 10, 2026 | Rewritten for SRS v3 as built at `78c45730` (IR-1367): 238 test cases, of which 27 are new and 5 changed since version 2.0. Cases for the six requirements added after the validation (FR-2.9 to FR-2.12, FR-7.4, FR-7.5) and for the rewritten FR-2.1, 2.2, 2.7, 3.1, 3.4, 3.8, 5.4 and 7.3. FR-2.9 is now templates on a document request (IR-1381); Advisers' own required documents were not built. Every automated log is a run of the pin; the 32 manual cases pass by L-12, run by Ashlee on the deployed site on 9 December 2026, build pending confirmation. Still version 3. | Pending review |
 | 3.0 | December 11, 2026 | Re-pinned from `78c45730` to `f48edb0c` (IR-1416), still version 3.0: 247 test cases, with 11 added, 2 retired and 29 changed, for the review flow of ADR-078 (IR-1413) and the work of IR-1398 to IR-1412. Results are from CI run 48615687238 (L-01 to L-06), smoke run 48603116449 on #1106 (L-08), core journeys run 48626313287 (L-07), and the account-lifecycle journeys re-run on the sign-up fix, IR-1417 (L-09), which is not in the pin. L-12 turned out to have run on `8761adb9`, so 30 manual cases are Not executed until a person runs them. | Pending review |
-| 3.0 | December 11, 2026 | L-13 (IR-1416): Ashlee's manual run on the deployed site at the pin. 27 of the 30 Not executed cases are now Pass; 3 remain Not executed (an Excel workbook import, a real phone and a screen-reader pass). 244 Pass, 0 Fail, 3 Not executed. | Pending review |
+| 3.0 | December 11, 2026 | L-13 (IR-1416): the manual run on the deployed site at the pin. 27 of the 30 Not executed cases are now Pass; 3 remain Not executed (an Excel workbook import, a real phone and a screen-reader pass). 244 Pass, 0 Fail, 3 Not executed. | Pending review |
 
 # Table of Contents
 
@@ -9664,8 +9664,8 @@ The runs of `93bf89f4` (version 2.0's evidence, and this version's first text's)
 | Date | 9 December 2026 |
 | Environment | The deployed site (not a local build) |
 | Tester | Ashlee Sean, project team member |
-| Evidence | Ashlee's statement of 10 December 2026 that he ran every manual case on 9 December 2026 and each passed |
-| Result | Ashlee states all 32 manual cases passed. No screenshots or per-step notes were supplied, and none are claimed. **Only 2 are carried here, because the code each exercises is identical at the pin** (`git diff 8761adb9 f48edb0c`): the files of `backend/apps/ai` that STD-5.8-02 and 5.8-04 exercise (`views/embedding.py` and `urls.py`). The other 30 are Not executed (A.2). |
+| Evidence | Ashlee's statement of 10 December 2026 that every manual case was run on 9 December 2026 and each passed |
+| Result | Ashlee reports all 32 manual cases as passed. No screenshots or per-step notes were supplied, and none are claimed. **Only 2 are carried here, because the code each exercises is identical at the pin** (`git diff 8761adb9 f48edb0c`): the files of `backend/apps/ai` that STD-5.8-02 and 5.8-04 exercise (`views/embedding.py` and `urls.py`). The other 30 are Not executed (A.2). |
 | Cases | STD-5.8-02, 04 |
 
 **L-13 Manual run on the pin**
@@ -9673,11 +9673,11 @@ The runs of `93bf89f4` (version 2.0's evidence, and this version's first text's)
 | Field | Value |
 | --- | --- |
 | Build | **`f48edb0c864b45d79ab22a436a6b0c92ff740f80`** (the pin), from the server's `git reflog`, read on 11 December: the checkout moved to the pin at 03:39 on 11 December (UTC+8; 19:39 UTC on 10 December) and to `24b8d6eb` (the merge of #1110, which holds the IR-1417 fix) at 05:34. The reflog records the checkout; it does not record when the running containers were rebuilt. |
-| Date | 11 December 2026, between 03:39 and 05:34 (UTC+8). Ashlee did not record the time; the project lead places the run inside this window. |
+| Date | 11 December 2026, between 03:39 and 05:34 (UTC+8). The time of the run was not recorded; the project lead places it inside this window. |
 | Environment | The deployed site (not a local build) |
 | Tester | Ashlee Sean, project team member |
-| Evidence | Ashlee's statement, relayed by the project lead on 11 December 2026, that he tested by hand on the deployed site, by browsing and using the system, and that every case in the list below was done and okay |
-| Result | Ashlee states the 27 cases below were done and okay. He did not do three, and they stay Not executed: STD-2.7-04 (importing a workbook saved from Excel), STD-NFR-U3-02 (a real phone) and STD-NFR-A1-04 (a screen-reader pass). No screenshots or per-step notes were supplied, and none are claimed. |
+| Evidence | Ashlee's statement, relayed by the project lead on 11 December 2026: the cases were tested by hand on the deployed site, by browsing and using the system, and every case in the list below was done and okay |
+| Result | Ashlee reports the 27 cases below as done and okay. Three were not part of the run and stay Not executed: STD-2.7-04 (importing a workbook saved from Excel), STD-NFR-U3-02 (a real phone) and STD-NFR-A1-04 (a screen-reader pass). No screenshots or per-step notes were supplied, and none are claimed. |
 | Cases | STD-1.1-05; STD-2.5-04; STD-2.9-03; STD-3.1-05; STD-3.2-08, 13; STD-3.3-07; STD-3.4-19, 20, 21, 22, 23; STD-3.5-07; STD-3.6-06; STD-3.7-06; STD-3.8-03; STD-4.2-04; STD-5.1-04; STD-5.4-06; STD-5.5-03; STD-5.6-03; STD-6.4-04; STD-7.3-07; STD-7.4-03; STD-NFR-P5-02; STD-NFR-S2-03; STD-NFR-R2-02 |
 
 ## A.2 Test Results
@@ -9711,14 +9711,14 @@ Table 10: Results by how a case is run
 
 ### Not executed
 
-3 cases are Not executed, and all are manual. L-12 ran on 9 December on build `8761adb9`, 57 merged pull requests before the pin, and 2 cases rest on it, because `git diff 8761adb9 f48edb0c` shows nothing changed in the code they exercise. **L-13 ran on the deployed site at the pin on 11 December, and 27 manual cases rest on it.** The 3 that remain were not part of L-13: Ashlee did not import a workbook saved from Excel, use a real phone or make a screen-reader pass. To run one, follow its procedure in Section 3, then add a log naming the build (`git log -1` on the server) and change the case's Log and Result.
+3 cases are Not executed, and all are manual. L-12 ran on 9 December on build `8761adb9`, 57 merged pull requests before the pin, and 2 cases rest on it, because `git diff 8761adb9 f48edb0c` shows nothing changed in the code they exercise. **L-13 ran on the deployed site at the pin on 11 December, and 27 manual cases rest on it.** The 3 that remain were not part of L-13: no workbook saved from Excel was imported, no real phone was used and no screen-reader pass was made. To run one, follow its procedure in Section 3, then add a log naming the build (`git log -1` on the server) and change the case's Log and Result.
 
 Table 11: Cases that are Not executed
 
 | Case | Title | Why |
 | --- | --- | --- |
-| STD-2.7-04 | Import a workbook saved from Excel | Not part of L-13: Ashlee did not import a workbook saved from Excel. |
-| STD-NFR-U3-02 | A real phone | Not part of L-13: Ashlee did not use a real phone. |
+| STD-2.7-04 | Import a workbook saved from Excel | Not part of L-13: no workbook saved from Excel was imported. |
+| STD-NFR-U3-02 | A real phone | Not part of L-13: no real phone was used. |
 | STD-NFR-A1-04 | A screen-reader pass | Not part of L-13: no screen-reader pass was made. |
 
 ### Failed
