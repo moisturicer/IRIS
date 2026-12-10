@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { ResearchOriginBadge } from "@/components/shared/ResearchOriginBadge";
+import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 import { PILL_SECONDARY } from "@/components/ui/pillStyles";
 import type { Capability, PaperSection } from "@/features/records/capabilities";
 import { cn } from "@/lib/utils";
@@ -21,8 +22,19 @@ export function LineageLinks({ lineage }: { lineage: RecordDetail["lineage"] }) 
         </Link>
       )}
       {lineage?.continued_as && (
-        <Link to={`/records/${lineage.continued_as.id}`} className="text-small underline">
-          Continued as {lineage.continued_as.record_type_name} #{lineage.continued_as.id}
+        <Link
+          to={`/records/${lineage.continued_as.id}`}
+          className={cn(
+            "inline-flex max-w-full flex-wrap items-center justify-start gap-x-2 gap-y-1 rounded-control bg-action px-3 py-2 text-left text-small font-semibold text-action-ink hover:bg-action-hover active:bg-action-press touch:min-h-11",
+            COLOUR_TRANSITION,
+            FOCUS_RING,
+          )}
+        >
+          <i className="fas fa-code-branch shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">
+            Continued as {lineage.continued_as.record_type_name} #{lineage.continued_as.id}
+          </span>
+          <i className="fas fa-arrow-right shrink-0" aria-hidden="true" />
         </Link>
       )}
     </>

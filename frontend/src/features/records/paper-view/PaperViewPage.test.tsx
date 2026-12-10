@@ -512,10 +512,25 @@ describe("Proposal lineage", () => {
     } };
   });
 
-  it("renders the supplied child link and continuation actions", async () => {
+  it("renders the supplied child link as an accessible filled continuation action", async () => {
     signInAs(OWNER_ID, "Student");
     renderPaperView();
-    expect(await screen.findByRole("link", { name: "Continued as Thesis / Research #456" })).toHaveAttribute("href", "/records/456");
+    const continuationLink = await screen.findByRole("link", { name: "Continued as Thesis / Research #456" });
+    expect(continuationLink).toHaveAttribute("href", "/records/456");
+    expect(continuationLink).toHaveClass(
+      "bg-action",
+      "text-action-ink",
+      "rounded-control",
+      "hover:bg-action-hover",
+      "active:bg-action-press",
+      "focus-visible:ring-2",
+      "motion-reduce:transition-none",
+      "touch:min-h-11",
+      "flex-wrap",
+    );
+    expect(continuationLink.querySelector("span")).toHaveClass("break-words");
+    expect(continuationLink).not.toHaveClass("underline", "border", "ring-1");
+    expect(continuationLink.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Continue as Thesis" })).toBeInTheDocument();
   });
 
