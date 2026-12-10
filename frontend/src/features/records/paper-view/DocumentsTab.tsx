@@ -3,9 +3,12 @@
  * replaces the "All documents" drawer (IR-879), which held the Files section
  * (IR-411) as it was.
  *
- * Everything filed with the record, one compact `DocumentRow` each: the
- * manuscript, each document slot with its versions, what reviewers have asked
- * for, and any supplementary attachment. Each of RDCO's requirements, and
+ * Everything filed with the record, one line each (`DocumentRow`), in three
+ * groups (IR-1403): **Needs your upload** to the owner, or **Requested** to a
+ * reviewer, where each request is said once -- who asked, when, its message,
+ * and Withdraw for the reviewer who may -- over the documents it asks for;
+ * **Submitted**, the manuscript and every other document; and
+ * **Attachments**, the supplementary files. Each of RDCO's requirements, and
  * the manuscript, carries its Required/Optional label and its Template, read
  * from Guidelines' list (IR-973, ADR-063 decision 6).
  *
@@ -43,7 +46,6 @@ import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { TONES } from "@/components/ui/statusTones";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
-import { SMALL_ACTION_PILL, SMALL_ACTION_TARGET } from "@/components/ui/pillStyles";
 import { cn, downloadBlob, formatDate, joinLabels } from "@/lib/utils";
 import type { RecordFile, RecordUpload, SlotWithUploads } from "@/types/documents";
 import type { DocumentRequest, DocumentRequestItem, RecordDetail } from "@/types/records";
@@ -51,7 +53,9 @@ import type { DocumentRequest, DocumentRequestItem, RecordDetail } from "@/types
 import { errorDetail } from "@/lib/errorDetail";
 import { ItemStatusChip, itemStatus } from "@/features/document-requests/itemStatus";
 import { RequestedTemplate } from "@/features/document-requests/RequestedTemplate";
-import { ReviewerDocumentRequests } from "@/features/document-requests/ReviewerDocumentRequests";
+import {
+  RequestControls, ReviewerDocumentRequests, needsTheRequester,
+} from "@/features/document-requests/ReviewerDocumentRequests";
 import {
   GuideUnavailable, ManuscriptTemplate, useRequirementGuide,
 } from "@/features/guidelines/requirementGuide";
@@ -60,7 +64,6 @@ import { CONTROL_SIZE } from "./controls";
 import { DocumentRow, byline } from "./DocumentRow";
 import { useReviewPane } from "./reviewPane";
 import { extensionOf, opensInReader, readerFormat, slotUploadDocument, type ReaderDocument } from "./readerDocument";
-import { SectionHeading } from "./headings";
 import { useRowUploads } from "./rowUploads";
 import { SubmitChangesBar, unsentChanges } from "./SubmitNewVersionBar";
 
@@ -312,6 +315,162 @@ export function DocumentsTab({
     void documentsApi.uploadSeen(u.id).catch(() => undefined);
   };
 
+  const slotRow = (slot: SlotWithUploads) => {
+    const asked = bySlot.get(slot.id);
+    const key = `slot:${slot.id}`;
+    const canUpload = owner && (drafting || (asked != null && needsUpload(asked)));
+    // Newest first, as the server lists them.
+    const [latest] = slot.uploads;
+    const requirement = guide?.requirement(slot.id) ?? null;
+    return (
+      <DocumentRow
+        key={key}
+        layout="line"
+        fileType={latest ? extensionOf(latest.file) : null}
+        name={slot.name}
+        required={requirement?.is_required}
+        // The requester's own Template wins while it is asked for (IR-1381).
+        template={<RequestedTemplate item={asked?.item ?? null} requirement={requirement} asker={asked?.asker ?? null} />}
+        latest={latest ? byline(latest.version, latest.uploaded_by_name, latest.created_at) : null}
+        status={(asked || slot.uploads.some(isNew)) && (
+          <span className="flex flex-wrap items-center gap-1.5">
+            {slot.uploads.some(isNew) && <NewBadge />}
+            {asked && <ItemStatusChip item={asked.item} />}
+          </span>
+        )}
+        // Who asked is said once, by its request (IR-1403); a replacement's
+        // reason and whether the newest file is still the owner's alone stay
+        // on the row (ADR-022 Amendment 8, IR-1322).
+        note={(replacementReason(asked) || latest?.held) && (
+          <>
+            {replacementReason(asked) && <p>{replacementReason(asked)}</p>}
+            {latest?.held && <NotYetSubmitted>Added, not sent yet</NotYetSubmitted>}
+          </>
+        )}
+        // No Download here: each version, the newest too, is downloaded
+        // from its own row in the versions list (IR-1330).
+        actions={((owner && latest?.held) || canUpload) && (
+          <>
+            {owner && latest?.held && (
+              <RemoveButton name={`${slot.name} version ${latest.version}`} onClick={() =>
+                askToRemove(`${slot.name} version ${latest.version}`, async () => {
+                  await documentsApi.deleteUpload(latest.id);
+                  await changed();
+                })} />
+            )}
+            {canUpload && pdfUpload(key, `Upload ${slot.name}`,
+              (file, onProgress) => documentsApi.upload(record.id, slot.id, file, { onProgress }))}
+          </>
+        )}
+        versions={{
+          count: slot.uploads.length,
+          list: (
+            <Versions
+              name={slot.name}
+              uploads={slot.uploads}
+              removable={(u) => owner && (editable || u.held === true)}
+              openable={(u) => openVersion(slot.name, u, u.id === latest?.id)}
+              isNew={isNew}
+              onDownload={(u) => downloadVersion(slot.name, u)}
+              onRemove={(u) =>
+                askToRemove(`${slot.name} version ${u.version}`, async () => {
+                  await documentsApi.deleteUpload(u.id);
+                  await changed();
+                })
+              }
+            />
+          ),
+        }}
+      />
+    );
+  };
+  const otherRow = (asked: Asked) => {
+    const key = `item:${asked.item.id}`;
+    // Its file sits in a slot named for it, held like any other (IR-1322).
+    const held = slots.some((s) => s.name === asked.item.label && s.uploads[0]?.held);
+    const answered = itemStatus(asked.item) !== "requested";
+    return (
+      <DocumentRow
+        key={key}
+        layout="line"
+        fileType={answered ? "pdf" : null}
+        name={asked.item.label}
+        template={<RequestedTemplate item={asked.item} requirement={null} asker={asked.asker} />}
+        // An Other item keeps no versions of its own: only whether it was answered.
+        latest={answered ? "Uploaded" : null}
+        status={<ItemStatusChip item={asked.item} />}
+        note={(replacementReason(asked) || held) && <>
+          {replacementReason(asked) && <p>{replacementReason(asked)}</p>}
+          {held && <NotYetSubmitted>Added, not sent yet</NotYetSubmitted>}
+        </>}
+        actions={owner && needsUpload(asked) && !held && pdfUpload(key, `Upload ${asked.item.label}`,
+          (file, onProgress) => documentsApi.uploadForRequestItem(record.id, asked.item.id, file, { onProgress }))}
+      />
+    );
+  };
+  const manuscriptRow = (
+    <DocumentRow
+      key="manuscript"
+      layout="line"
+      fileType="pdf"
+      name="Manuscript"
+      required={guide ? true : undefined}
+      template={<ManuscriptTemplate recordType={guide?.recordType({ name: record.record_type_name }) ?? null} />}
+      latest={record.abstract_file
+        ? manuscript ? byline(manuscript.number, manuscript.created_by_name, manuscript.created_at) : "Uploaded"
+        : null}
+      note={record.manuscript_unsubmitted && <NotYetSubmitted>Revised, not yet submitted</NotYetSubmitted>}
+      actions={(record.abstract_file || replaceManuscript) && (
+        <>
+          {record.abstract_file && (
+            <DownloadButton name="the manuscript"
+              onClick={() => download(() => recordsApi.manuscriptBlob(record.id), "manuscript.pdf")} />
+          )}
+          {/* A revision request is answered with a new version, which may
+              carry a revised manuscript (IR-273). Reviewers keep reading
+              the submitted one until the owner submits; the server allows
+              the replacement only to an owner, only while a revision is
+              asked for. */}
+          {replaceManuscript && pdfUpload("manuscript", "Upload revised manuscript",
+            (file, onProgress) => recordsApi.uploadManuscript(record.id, file, { onProgress }))}
+        </>
+      )}
+    />
+  );
+
+  // Each request is shown once, as a heading over its documents (IR-1403):
+  // to the owner, an open request still waiting on an upload; to a
+  // reviewer, the requests their party may still withdraw, and their drafts.
+  const waiting = owner
+    ? requests.filter((r) => r.state === "open" && r.items.some((i) => needsUpload({ item: i, asker: r.label, open: true })))
+    : reviewing ? requests.filter(needsTheRequester) : [];
+  const placed = new Set<string>();
+  const requestRows = (r: DocumentRequest) => r.items.flatMap((item) => {
+    if (item.slot != null) {
+      const slot = slots.find((s) => s.id === item.slot);
+      if (!slot || placed.has(`slot:${slot.id}`)) return [];
+      placed.add(`slot:${slot.id}`);
+      return [slotRow(slot)];
+    }
+    if (placed.has(`item:${item.id}`)) return [];
+    placed.add(`item:${item.id}`);
+    // An Other item's file sits in a slot named for it (IR-1322): kept beside it.
+    const own = slots.find((s) => s.name === item.label && !placed.has(`slot:${s.id}`));
+    if (own) placed.add(`slot:${own.id}`);
+    return [...(own ? [slotRow(own)] : []), otherRow({ item, asker: r.label, open: r.state === "open" })];
+  });
+  const waitingBlocks = waiting.map((r) => ({ request: r, rows: requestRows(r) }));
+  const submittedRows = [
+    manuscriptRow,
+    ...shownSlots.filter((s) => !placed.has(`slot:${s.id}`)).map(slotRow),
+    ...other.filter((a) => !placed.has(`item:${a.item.id}`)).map(otherRow),
+  ];
+  const waitingTitle = owner ? "Needs your upload" : "Requested";
+  // The owner counts what still needs a file; a reviewer, all they asked for.
+  const waitingCount = waitingBlocks.reduce((n, { request: r }) => n + (owner
+    ? r.items.filter((i) => needsUpload({ item: i, asker: r.label, open: r.state === "open" })).length
+    : r.items.length), 0);
+
   return (
     <div className="space-y-section">
       {owner && hint && onSubmitNewVersion ? (
@@ -330,128 +489,34 @@ export function DocumentsTab({
       )}
 
       <GuideUnavailable read={guideRead} />
-      <ul aria-label="Documents" className="divide-y divide-divider/70 rounded-card border border-divider/70 bg-surface">
-        <DocumentRow
-          name="Manuscript"
-          required={guide ? true : undefined}
-          template={<ManuscriptTemplate recordType={guide?.recordType({ name: record.record_type_name }) ?? null} />}
-          latest={record.abstract_file
-            ? manuscript ? byline(manuscript.number, manuscript.created_by_name, manuscript.created_at) : "Uploaded"
-            : null}
-          note={record.manuscript_unsubmitted && <NotYetSubmitted>Revised, not yet submitted</NotYetSubmitted>}
-          actions={(record.abstract_file || replaceManuscript) && (
-            <>
-              {record.abstract_file && (
-                <DownloadButton name="the manuscript"
-                  onClick={() => download(() => recordsApi.manuscriptBlob(record.id), "manuscript.pdf")} />
+
+      {waitingBlocks.length > 0 && (
+        <DocumentGroup title={waitingTitle} count={waitingCount}>
+          {waitingBlocks.map(({ request, rows }) => (
+            <li key={request.id}>
+              <RequestHeading request={request} manage={reviewing && !owner} onChanged={changed} />
+              {rows.length > 0 && (
+                <ul aria-label={`Documents ${request.label} asked for`} className="divide-y divide-divider/70">
+                  {rows}
+                </ul>
               )}
-              {/* A revision request is answered with a new version, which may
-                  carry a revised manuscript (IR-273). Reviewers keep reading
-                  the submitted one until the owner submits; the server allows
-                  the replacement only to an owner, only while a revision is
-                  asked for. */}
-              {replaceManuscript && pdfUpload("manuscript", "Upload revised manuscript",
-                (file, onProgress) => recordsApi.uploadManuscript(record.id, file, { onProgress }))}
-            </>
-          )}
-        />
-        {shownSlots.map((slot) => {
-          const asked = bySlot.get(slot.id);
-          const key = `slot:${slot.id}`;
-          const canUpload = owner && (drafting || (asked != null && needsUpload(asked)));
-          // Newest first, as the server lists them.
-          const [latest] = slot.uploads;
-          const requirement = guide?.requirement(slot.id) ?? null;
-          return (
-            <DocumentRow
-              key={slot.id}
-              name={slot.name}
-              required={requirement?.is_required}
-              // The requester's own Template wins while it is asked for (IR-1381).
-              template={<RequestedTemplate item={asked?.item ?? null} requirement={requirement} asker={asked?.asker ?? null} />}
-              latest={latest ? byline(latest.version, latest.uploaded_by_name, latest.created_at) : null}
-              status={(asked || slot.uploads.some(isNew)) && (
-                <span className="flex flex-wrap items-center gap-1.5">
-                  {slot.uploads.some(isNew) && <NewBadge />}
-                  {asked && <ItemStatusChip item={asked.item} />}
-                </span>
-              )}
-              // Who asked, and whether the newest file is still the owner's
-              // alone: added, not sent yet (ADR-022 Amendment 8, IR-1322).
-              note={(asked || latest?.held) && (
-                <>
-                  {asked && <AskedNote asked={asked} />}
-                  {latest?.held && <NotYetSubmitted>Added, not sent yet</NotYetSubmitted>}
-                </>
-              )}
-              // No Download here: each version, the newest too, is downloaded
-              // from its own row in the versions list (IR-1330).
-              actions={((owner && latest?.held) || canUpload) && (
-                <>
-                  {owner && latest?.held && (
-                    <RemoveButton name={`${slot.name} version ${latest.version}`} onClick={() =>
-                      askToRemove(`${slot.name} version ${latest.version}`, async () => {
-                        await documentsApi.deleteUpload(latest.id);
-                        await changed();
-                      })} />
-                  )}
-                  {canUpload && pdfUpload(key, `Upload ${slot.name}`,
-                    (file, onProgress) => documentsApi.upload(record.id, slot.id, file, { onProgress }))}
-                </>
-              )}
-              versions={{
-                count: slot.uploads.length,
-                list: (
-                  <Versions
-                    name={slot.name}
-                    uploads={slot.uploads}
-                    removable={(u) => owner && (editable || u.held === true)}
-                    openable={(u) => openVersion(slot.name, u, u.id === latest?.id)}
-                    isNew={isNew}
-                    onDownload={(u) => downloadVersion(slot.name, u)}
-                    onRemove={(u) =>
-                      askToRemove(`${slot.name} version ${u.version}`, async () => {
-                        await documentsApi.deleteUpload(u.id);
-                        await changed();
-                      })
-                    }
-                  />
-                ),
-              }}
-            />
-          );
-        })}
-        {other.map((asked) => {
-          const key = `item:${asked.item.id}`;
-          // Its file sits in a slot named for it, held like any other (IR-1322).
-          const held = slots.some((s) => s.name === asked.item.label && s.uploads[0]?.held);
-          return (
-            <DocumentRow
-              key={key}
-              name={asked.item.label}
-              template={<RequestedTemplate item={asked.item} requirement={null} asker={asked.asker} />}
-              // An Other item keeps no versions of its own: only whether it was answered.
-              latest={itemStatus(asked.item) === "requested" ? null : "Uploaded"}
-              status={<ItemStatusChip item={asked.item} />}
-              note={<>
-                <AskedNote asked={asked} />
-                {held && <NotYetSubmitted>Added, not sent yet</NotYetSubmitted>}
-              </>}
-              actions={owner && needsUpload(asked) && !held && pdfUpload(key, `Upload ${asked.item.label}`,
-                (file, onProgress) => documentsApi.uploadForRequestItem(record.id, asked.item.id, file, { onProgress }))}
-            />
-          );
-        })}
-      </ul>
-      {shownSlots.length === 0 && other.length === 0 && (
-        <p className="text-small text-ink-quiet">
+            </li>
+          ))}
+        </DocumentGroup>
+      )}
+
+      <DocumentGroup title="Submitted" count={submittedRows.length}>
+        {submittedRows}
+      </DocumentGroup>
+      {shownSlots.length === 0 && other.length === 0 && waitingBlocks.length === 0 && (
+        <p className="-mt-3 text-small text-ink-quiet">
           No other documents yet. A document appears here once it is uploaded or a reviewer asks for it.
         </p>
       )}
 
       {(files.length > 0 || attach) && (
-        <section className="space-y-3">
-          <SectionHeading>Supplementary attachments</SectionHeading>
+        <section className="space-y-2">
+          <GroupHeading title="Attachments" count={files.length} hint="Extra files, not part of the requirements" />
           {attach && (
             <UploadDropzone
               label="Attach a supplementary file"
@@ -468,10 +533,12 @@ export function DocumentsTab({
             />
           )}
           {files.length > 0 && (
-            <ul aria-label="Supplementary attachments" className="divide-y divide-divider/70 rounded-card border border-divider/70 bg-surface">
+            <ul aria-label="Attachments" className="divide-y divide-divider/70 rounded-card border border-divider/70 bg-surface">
               {files.map((f) => (
                 <DocumentRow
                   key={f.id}
+                  layout="line"
+                  fileType={extensionOf(f.filename)}
                   name={f.filename}
                   // Its name opens it (IR-1325), as a version's title does.
                   onOpenName={onOpen && opensInReader(f.filename, "") ? (opener) => open({
@@ -533,18 +600,62 @@ function NewBadge() {
   );
 }
 
-/** Who asked for a document, and why its last upload was asked for again (before IR-1338). */
-function AskedNote({ asked }: { asked: Asked }) {
+/**
+ * Why a document is asked for again, when its last upload was not accepted
+ * (before IR-1338). Who asked is the request's heading's to say (IR-1403).
+ */
+function replacementReason(asked: Asked | undefined): string | null {
+  if (!asked || itemStatus(asked.item) !== "replacement_needed" || !asked.item.rejection_reason) return null;
+  return `${asked.asker} did not accept the last upload: “${asked.item.rejection_reason}”`;
+}
+
+/** A group's heading (IR-1403): small capitals, how many it holds, and a line of help. */
+function GroupHeading({ title, count, hint, id }: { title: string; count: number; hint?: string; id?: string }) {
   return (
-    <p>
-      Requested by {asked.asker}.
-      {itemStatus(asked.item) === "replacement_needed" && asked.item.rejection_reason && (
-        <>
-          {" "}
-          {asked.asker} did not accept the last upload: “{asked.item.rejection_reason}”
-        </>
+    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+      <h2 id={id} className="text-label font-bold uppercase tracking-wide text-ink-quiet">
+        {title} <span aria-hidden className="font-semibold text-ink-quiet/80">{count}</span>
+      </h2>
+      {hint && <p className="text-label text-ink-quiet">{hint}</p>}
+    </div>
+  );
+}
+
+/** One group of the tab (IR-1403): its heading over one bordered list, named as the heading reads. */
+function DocumentGroup({ title, count, children }: { title: string; count: number; children: ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <GroupHeading title={title} count={count} />
+      <ul aria-label={title} className="divide-y divide-divider/70 rounded-card border border-divider/70 bg-surface">
+        {children}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * A request, said once over the documents it asks for (IR-1403): who asked
+ * and when, their message, and -- to a reviewer who may -- Withdraw, or
+ * Remove for a draft not sent yet.
+ */
+function RequestHeading({ request, manage, onChanged }: {
+  request: DocumentRequest;
+  manage: boolean;
+  onChanged: () => Promise<void>;
+}) {
+  return (
+    <div className="border-b border-divider/70 bg-canvas/60 px-4 py-2.5">
+      <p className="text-label text-ink-quiet">
+        {request.state === "draft"
+          ? <>{request.label} · Not sent yet · goes with your review</>
+          : <>{request.label} · {formatDate(request.created_at, "MMM d")}</>}
+      </p>
+      {/* A text node, never innerHTML (ADR-022 §Security). */}
+      {request.message && (
+        <p className="mt-0.5 whitespace-pre-line break-words text-small italic text-ink">“{request.message}”</p>
       )}
-    </p>
+      {manage && <RequestControls request={request} onChanged={onChanged} />}
+    </div>
   );
 }
 
@@ -616,8 +727,8 @@ function Versions({
 
 /**
  * One action on a row's document: an icon and a verb, named for the document
- * it acts on ("Download Consent Paper version 2"), drawn as a small pill in a
- * full-size target (IR-1325). Hands back the button pressed, so a caller can
+ * it acts on ("Download Consent Paper version 2"), drawn as a quiet text link
+ * in a full-size target (IR-1325, IR-1403). Hands back the button pressed, so a caller can
  * return focus to it.
  */
 function RowAction({ icon, verb, name, onClick }: {
@@ -631,12 +742,14 @@ function RowAction({ icon, verb, name, onClick }: {
       type="button"
       onClick={(e) => onClick(e.currentTarget)}
       aria-label={`${verb} ${name}`}
-      className={cn(SMALL_ACTION_TARGET, FOCUS_RING)}
+      className={cn(
+        "inline-flex min-h-11 reading-split:min-h-9 items-center gap-1.5 rounded-control px-2 text-small font-semibold text-accent hover:bg-selected",
+        COLOUR_TRANSITION,
+        FOCUS_RING,
+      )}
     >
-      <span className={SMALL_ACTION_PILL}>
-        <i className={cn("fas text-2xs", icon)} aria-hidden />
-        {verb}
-      </span>
+      <i className={cn("fas text-2xs", icon)} aria-hidden />
+      {verb}
     </button>
   );
 }

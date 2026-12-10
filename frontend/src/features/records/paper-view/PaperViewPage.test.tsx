@@ -3138,8 +3138,10 @@ describe("the Review section (IR-412)", () => {
       renderPaper(`/records/${RECORD_ID}?section=review&documents=open`);
 
       const panel = await screen.findByRole("tabpanel", { name: "Documents" });
-      const consent = await within(panel).findByRole("group", { name: "Consent Paper" });
-      expect(await within(consent).findByText("Requested by IERC.")).toBeInTheDocument();
+      // Changed deliberately by IR-1403: who asked is the request's own line,
+      // over the documents it asks for, not repeated on each row.
+      const asked = await within(panel).findByRole("list", { name: "Documents IERC asked for" });
+      const consent = within(asked).getByRole("group", { name: "Consent Paper" });
       expect(within(consent).getByRole("button", { name: /^Upload Consent Paper/ })).toBeInTheDocument();
       expect(within(within(panel).getByRole("group", { name: "Ethics Clearance" })).queryByRole("button", { name: /^Upload Ethics Clearance/ }))
         .not.toBeInTheDocument();

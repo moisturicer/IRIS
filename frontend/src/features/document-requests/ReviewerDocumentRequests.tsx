@@ -1,56 +1,49 @@
-import { useCallback, useEffect, useId, useState } from "react";
+import { useState } from "react";
 
 import { recordsApi } from "@/api/records";
 import { Button } from "@/components/ui/Button";
-import { cn, formatDate } from "@/lib/utils";
-import type {
-  DocumentRequest,
-  DocumentRequestItem,
-  RecordDetail,
-} from "@/types/records";
+import { cn } from "@/lib/utils";
+import type { DocumentRequest, RecordDetail } from "@/types/records";
 
 import { errorDetail } from "@/lib/errorDetail";
-import { ItemStatusChip } from "./itemStatus";
 import { RequestDocumentDialog } from "./RequestDocumentDialog";
 
 interface ReviewerDocumentRequestsProps {
   record: Pick<RecordDetail, "id" | "can_request_document" | "current_holders">;
   /**
    * Whether the viewer takes part in the review, as the capabilities adapter
-   * says. Requests are loaded only then: for anyone else the list endpoint
-   * would refuse (IR-349).
+   * says. The strip is shown only then.
    */
   reviewing: boolean;
-  /** Told after a request is made, decided or withdrawn, so the page can re-read. */
+  /** Told after a request is made, so the page can re-read. */
   onChanged?: () => void;
   /** Placement on the host page; applied only when there is something to show. */
   className?: string;
 }
 
 /** A request still asks something of the party that made it, or is the viewer's own draft. */
-function needsTheRequester(r: DocumentRequest): boolean {
+export function needsTheRequester(r: DocumentRequest): boolean {
   if (r.state === "draft") return true;
   if (!r.can_manage || r.state === "withdrawn") return false;
   return r.state === "open";
 }
 
 /**
- * The reviewer's side of document requests, shared by the reviewer page and the
- * paper view (IR-262, IR-263; ADR-022 §3.4, §4).
+ * The reviewer's way to ask for documents, at the top of the Documents tab
+ * (IR-262, IR-263; ADR-022 §3.4, §4): one slim strip with **Request
+ * documents**, when the API names a party the viewer may ask as
+ * (`can_request_document`). A request waits as the viewer's draft, which only
+ * they see, until their *Finish review* sends it with *Request changes* or
+ * *Comment only* (ADR-022 Amendment 9, IR-1325).
  *
- * Two parts. **Request documents**, when the API names a party the viewer may
- * ask as (`can_request_document`). A request waits as the viewer's draft,
- * which only they see, until their *Finish review* sends it with *Request
- * changes* or *Comment only* (ADR-022 Amendment 9, IR-1325); they can remove
- * it until then. And the requests the viewer's party made
- * that are still open, with Withdraw. A sent document is supplied, with no
- * Accept or Reject (ADR-022 Amendment 10, IR-1338): if it is the wrong file,
- * the reviewer asks again with a new request.
- * Who may manage a request is the server's `can_manage`, never decided here.
+ * The requests themselves are listed by the tab, each once, over the
+ * documents they ask for (IR-1403), with `RequestControls` to withdraw an
+ * open one or remove a draft. A sent document is supplied, with no Accept or
+ * Reject (ADR-022 Amendment 10, IR-1338): if it is the wrong file, the
+ * reviewer asks again with a new request.
  *
- * Requests are loaded only for a viewer the caller says is reviewing, which
- * comes from the capabilities adapter, never from a role name (IR-411). A 403
- * here still just means there is nothing to manage.
+ * Shown only to a viewer the caller says is reviewing, which comes from the
+ * capabilities adapter, never from a role name (IR-411).
  */
 export function ReviewerDocumentRequests({
   record,
@@ -58,69 +51,37 @@ export function ReviewerDocumentRequests({
   onChanged,
   className,
 }: ReviewerDocumentRequestsProps) {
-  const headingId = useId();
-  const [requests, setRequests] = useState<DocumentRequest[]>([]);
   const [requesting, setRequesting] = useState(false);
   const [requested, setRequested] = useState(false);
 
-  const load = useCallback(() => {
-    if (!reviewing) return Promise.resolve();
-    return recordsApi
-      .documentRequests(record.id)
-      .then(({ data }) => setRequests(data))
-      .catch(() => setRequests([]));
-  }, [reviewing, record.id]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const changed = async () => {
-    await load();
-    onChanged?.();
-  };
-
-  const mine = requests.filter(needsTheRequester);
   const canRequest = record.can_request_document.length > 0;
-  if (!canRequest && mine.length === 0) return null;
+  if (!reviewing || !canRequest) return null;
 
   return (
-    <div className={cn("space-y-3", className)}>
-      {canRequest && (
-        <div>
-          <p className="text-xs text-ink-quiet">
-            Ask for documents here. They go to the authors when you finish your review.
-          </p>
-          {/* The maroon primary button with a +, so a reviewer finds it (IR-1399). */}
-          <Button
-            type="button"
-            size="sm"
-            className="mt-2"
-            onClick={() => {
-              setRequested(false);
-              setRequesting(true);
-            }}
-          >
-            <i className="fas fa-plus text-2xs" aria-hidden />
-            Request documents
-          </Button>
-          {requested && (
-            <p role="status" className="mt-2 text-xs text-ink">
-              Added to your review. It is sent when you finish your review with Request changes or Comment only.
-            </p>
-          )}
-        </div>
-      )}
-
-      {mine.length > 0 && (
-        <section aria-labelledby={headingId} className="space-y-2">
-          <h2 id={headingId} className="text-2xs font-bold text-ink-quiet">
-            Documents you requested
-          </h2>
-          {mine.map((r) => (
-            <ManagedRequest key={r.id} request={r} onChanged={changed} />
-          ))}
-        </section>
+    <div className={cn("space-y-2", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card border border-divider/70 bg-surface px-4 py-2.5">
+        <p className="text-small text-ink-quiet">
+          Ask the authors for a document. It goes to them when you finish your
+          review.
+        </p>
+        {/* The maroon primary button with a +, so a reviewer finds it (IR-1399). */}
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => {
+            setRequested(false);
+            setRequesting(true);
+          }}
+        >
+          <i className="fas fa-plus text-2xs" aria-hidden />
+          Request documents
+        </Button>
+      </div>
+      {requested && (
+        <p role="status" className="text-xs text-ink">
+          Added to your review. It is sent when you finish your review with
+          Request changes or Comment only.
+        </p>
       )}
 
       {requesting && (
@@ -134,7 +95,7 @@ export function ReviewerDocumentRequests({
           onCreated={() => {
             setRequesting(false);
             setRequested(true);
-            void changed();
+            onChanged?.();
           }}
         />
       )}
@@ -142,57 +103,21 @@ export function ReviewerDocumentRequests({
   );
 }
 
-function ManagedRequest({
+/**
+ * What a reviewer may do to a request their party made (IR-1403): Withdraw an
+ * open one, or Remove a draft not sent yet. The Documents tab draws it under
+ * the request's heading; who may is the server's `can_manage`.
+ */
+export function RequestControls({
   request,
   onChanged,
 }: {
   request: DocumentRequest;
   onChanged: () => Promise<void>;
 }) {
-  const listId = useId();
-  return (
-    <article className="bg-surface border border-divider rounded-card p-3.5">
-      <p className="text-2xs text-ink-quiet">
-        {request.state === "draft"
-          ? <>{request.label} · Not sent yet · goes with your review</>
-          : <>{request.label} · {request.state_label} · {formatDate(request.created_at, "MMM d")}</>}
-      </p>
-      {/* A text node, never innerHTML (ADR-022 §Security). */}
-      <p className="text-justified text-sm text-ink-quiet leading-relaxed mt-1 whitespace-pre-line break-words">
-        {request.message}
-      </p>
-      <p id={listId} className="sr-only">
-        Documents in this request
-      </p>
-      <ul aria-labelledby={listId} className="mt-2 divide-y divide-divider">
-        {request.items.map((item) => (
-          <ManagedItem key={item.id} item={item} />
-        ))}
-      </ul>
-      {request.state === "open" && <Withdraw request={request} onChanged={onChanged} />}
-      {request.state === "draft" && <RemoveDraft request={request} onChanged={onChanged} />}
-    </article>
-  );
-}
-
-function ManagedItem({ item }: { item: DocumentRequestItem }) {
-  return (
-    <li className="py-2 first:pt-0 last:pb-0">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <span className="text-sm font-semibold text-ink min-w-0 break-words">
-          {item.label}
-        </span>
-        <ItemStatusChip item={item} />
-      </div>
-
-      {/* A rejection made before IR-1338 stays readable. */}
-      {item.state === "missing" && item.rejection_reason && (
-        <p className="text-xs text-ink-quiet mt-1 break-words">
-          You rejected the last upload: “{item.rejection_reason}”
-        </p>
-      )}
-    </li>
-  );
+  if (request.state === "open" && request.can_manage) return <Withdraw request={request} onChanged={onChanged} />;
+  if (request.state === "draft") return <RemoveDraft request={request} onChanged={onChanged} />;
+  return null;
 }
 
 function Withdraw({
