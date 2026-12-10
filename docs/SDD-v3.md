@@ -23,7 +23,7 @@ COLLEGE OF COMPUTER STUDIES
 | December 6, 2026 | **v3: the design as built at `93bf89f4`; see SRS v3.** IP release moves to ITSO (`records.0045`); document requests lose accept and reject and gain `UploadSeen` (`documents.0031`); the review workspace's *Start review* cover, *Finish review* footer, *Add a colleague* link and `useViewLocation`; `useFocusRefresh` and the queue hints; student tours (`accounts.0025`, `0026`); the frontend shell's page frame, sidebar groups and close X. §3 gives the test runs at the pin, and Annex A maps IEEE 1016. Proposes, not built, the designs of the two requirements the MVP validation called for: §3.2.9, Advisers' required documents (under an ADR-063 amendment accepted on 2026-12-06), and §3.7.4, dark mode. Diagrams redrawn at the pin and screens retaken from a local build. | |
 | December 10, 2026 | **v2 re-fixed** from `2d8d4e4a` to `93bf89f4`, the last commit before any work that came from the MVP validation (IR-1275). | Pending review (IR-1275) |
 | December 10, 2026 | **v3 rewritten as built at `78c45730`; see SRS v3.** The text of 6 December gave a proposed design for FR-2.9 (Advisers' own required documents) and FR-7.4 (dark mode). FR-7.4 is now described as built: a browser-kept preference applied by `theme-v1.js` before the first paint, and semantic theme tokens, with no backend field. FR-2.9 now describes the Template on a document request (IR-1381, `documents.0032`); the Advisers' list was not built. New designs for record types (`records.0047`), Areas (`records.0049`), Also published in (`records.0048`), IP document status (`records.0050`, ADR-077) and research performance; updated owner picker, continuation drafts (`records.0046`), next steps, RDCO-only import and guided tours for every role. Diagrams redrawn and screens retaken at `78c45730`. | IRIS MVP Validation Form; the SE2 professor (RDCO and Adviser) |
-| December 11, 2026 | **v3 re-pinned from `78c45730` to `f48edb0c`; see SRS v3** (IR-1416), still version 3. The review flow follows ADR-078 (IR-1413): `routing.accept_and_route` sends to the offices or to RDCO, never both; `routing.hand_back` opens RDCO's turn once every office has cleared, and `decisions` refuses RDCO's Decision until then; offices finish only by clearing, and the *Clear* and *Record finding* dialog is gone. Also the *Your next steps* card (IR-1401), the Documents tab's groups (IR-1403, IR-1399), Publish by record type and *Also published in* while publishing (`records.0051`; IR-1405, IR-1412), the registration policy (IR-1406), the Calls filters (IR-1407), appearance tiles (IR-1404) and profile photos (IR-1408). Every test file named here was checked to exist at `f48edb0c`; the three end-to-end titles quoted inexactly at `78c45730` are corrected. Sequence diagrams of FR-3.1 to FR-3.3 redrawn; the affected screens are still those of `78c45730` and are retaken separately. | Hermoine Zozobrado (ADR-078) |
+| December 11, 2026 | **v3 re-pinned from `78c45730` to `f48edb0c`; see SRS v3** (IR-1416), still version 3. The review flow follows ADR-078 (IR-1413): `routing.accept_and_route` sends to the offices or to RDCO, never both; `routing.hand_back` opens RDCO's turn once every office has cleared, and `decisions` refuses RDCO's Decision until then; offices finish only by clearing, and the *Clear* and *Record finding* dialog is gone. Also the *Your next steps* card (IR-1401), the Documents tab's groups (IR-1403, IR-1399), Publish by record type and *Also published in* while publishing (`records.0051`; IR-1405, IR-1412), the registration policy (IR-1406), the Calls filters (IR-1407), appearance tiles (IR-1404) and profile photos (IR-1408). Every test file named here was checked to exist at `f48edb0c`; the three end-to-end titles quoted inexactly at `78c45730` are corrected. Sequence diagrams of FR-3.1 to FR-3.3 redrawn; the affected screens retaken from a local build at `f48edb0c`. | Hermoine Zozobrado (ADR-078) |
 
 **Preface**
 
@@ -1344,7 +1344,7 @@ Every record enters with its Adviser, who alone decides a Proposal and sends a T
 *Figure 73: My Reviews (Adviser) (local build)*
 
 ![Figure 74](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
-*Figure 74: Review workspace (Adviser) (local build)*
+*Figure 74: Review workspace (Adviser): Accept & send, to the offices it needs or straight to RDCO (local build)*
 
 ![Figure 75](diagrams/srs-sdd-v3/screens/S-3.1c-request-changes.png)
 *Figure 75: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (SRS v3 Appendix C) (local build)*
@@ -2666,7 +2666,7 @@ Calls are listed after RDCO confirms them (ADR-050).
 1. User Interface Design
 
 ![Figure 136](diagrams/srs-sdd-v3/screens/S-6.4-calls.png)
-*Figure 136: Calls & Conferences: the empty board (local build)*
+*Figure 136: Calls & Conferences: one search bar, Filters, and each call on its own card (local build)*
 
 ![Figure 137](diagrams/srs-sdd-v3/screens/S-6.4b-call-requests.png)
 *Figure 137: Call requests (RDCO) (local build)*
