@@ -387,12 +387,20 @@ At `md` and above it is a centred dialog up to 720 px wide. Below `md` it is a f
   - the first invalid field receives focus.
 - Details are patched onto the draft on Continue, so closing the dialog never loses them.
 
+**Amendment, 2026-12-10 (IR-1405, project lead): Details follow the record type.** A Proposal asks for its title, summary, Adviser and authors/team members; keywords and additional owners are optional. It has no completion year or publication year. Thesis / Research asks for title, abstract, Adviser, authors and completion year. Project asks for title, summary, Adviser, authors/team members and completion year. Keywords and additional owners remain optional for both. A later Thesis or Project continued from a Proposal asks for its own completion year.
+
+Research origin stays available under **More details** for every type, including Synthetic for demonstrations and tests. Publication year appears only after the author confirms the work was already published, and it is required after that confirmation. Classification and PSCED stay optional. Proposal ethics and IP flags are information for its Adviser; a Proposal has no specialist-office routing. Thesis / Research and Project retain the applicable adviser flags.
+
 **Step 3 — "Review & submit".**
+
+**Amendment, 2026-12-10 (IR-1405):** the Details summary includes Research origin and, when applicable, Publication year. It omits fields that do not apply to the selected type.
 
 - A read-only summary grouped as *Manuscript · Details · Hints*, each with an **Edit** link back to its step.
 - The data-privacy consent, reusing `DpaConsentInline`.
 - For a Proposal, once the backend supports it: a **Visibility** choice (Private · Discoverable), with the consent text from ADR-032 §8 as amended. There is no "Looking for" note.
 - **Submit** calls the existing submit action with the consent flag.
+
+**Document requirement labels (IR-1405).** The manuscript is labelled **Required to submit**. Supporting files configured as required by RDCO are labelled **Required for review**; the others are **Optional**. Those labels do not add submit blockers. Proposal guidance asks the author to check with the Adviser about supporting documents.
 
 **Success.** The dialog body becomes a confirmation:
 

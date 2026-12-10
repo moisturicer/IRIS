@@ -27,7 +27,15 @@ export const ADVISER_IS_SELF = "You can't be your own adviser. Choose another fa
  * owner's revision with no Adviser recorded, and requiring one there blocked
  * Save with no field to fix and no message shown.
  */
-export function metadataSchema(selfId: number | null, { submitted = false }: { submitted?: boolean } = {}) {
+export function metadataSchema(
+  selfId: number | null,
+  { submitted = false, isProposal = false, conditionalPublicationYear = false }: {
+    submitted?: boolean;
+    isProposal?: boolean;
+    /** Publish asks whether the work was previously published before its year. */
+    conditionalPublicationYear?: boolean;
+  } = {},
+) {
   const adviser = z
     .number({ error: ADVISER_REQUIRED })
     .int()
@@ -53,7 +61,8 @@ export function metadataSchema(selfId: number | null, { submitted = false }: { s
       .number({ error: "Year is required." })
       .int("Year is required.")
       .min(1990, "Year must be 1990 or later.")
-      .max(new Date().getFullYear() + 1, "Year cannot be in the future."),
+      .max(new Date().getFullYear() + 1, "Year cannot be in the future.")
+      .optional(),
 
     // The cast keeps `MetadataValues` one type for both forms; a submitted
     // record's value is display-only and `metadataPayload` leaves it out.
@@ -63,6 +72,7 @@ export function metadataSchema(selfId: number | null, { submitted = false }: { s
     keywords: z.string().optional(),
     origin: z.enum(["unknown", "institutional", "imported_reference", "synthetic"]).optional(),
     publication_year: z.number().int().min(1).max(9999).nullable().optional(),
+    previously_published: z.boolean().optional(),
     // The co-owners, chosen by name (IR-1386). Sent as account ids.
     owners: z.array(z.object({
       id: z.number().int().positive(),
@@ -78,6 +88,13 @@ export function metadataSchema(selfId: number | null, { submitted = false }: { s
     is_ip:                  z.boolean(),
     requires_ethics_review: z.boolean(),
     for_commercialization:  z.boolean(),
+  }).superRefine((values, context) => {
+    if (!isProposal && values.year == null) {
+      context.addIssue({ code: "custom", path: ["year"], message: "Year is required." });
+    }
+    if (conditionalPublicationYear && !isProposal && values.previously_published && values.publication_year == null) {
+      context.addIssue({ code: "custom", path: ["publication_year"], message: "Enter the publication year." });
+    }
   });
 }
 
@@ -91,6 +108,7 @@ export function emptyMetadata(authorName?: string): MetadataValues {
     year: new Date().getFullYear(),
     origin: "unknown",
     publication_year: null,
+    previously_published: false,
     // `adviser` is required by the schema, so "unchosen" is the one value it
     // refuses; the cast keeps the type honest everywhere else.
     adviser: undefined as unknown as number,
@@ -141,14 +159,16 @@ export function metadataPayload(
   // would erase a value the draft already holds, so such a field is left out.
   unloaded: { classification?: boolean; psced?: boolean } = {},
   // A submitted record's revision: its fixed fields are left out (IR-507).
-  { submitted = false }: { submitted?: boolean } = {},
+  { submitted = false, isProposal = false, conditionalPublicationYear = false }: {
+    submitted?: boolean;
+    isProposal?: boolean;
+    conditionalPublicationYear?: boolean;
+  } = {},
 ): Partial<RecordFormData> {
   const payload: Partial<RecordFormData> = {
     title:                  values.title.trim(),
     abstract:               values.abstract.trim(),
-    year_accomplished:      values.year,
     origin:                 values.origin,
-    publication_year:       values.publication_year,
     adviser:                values.adviser,
     authors:                values.authors,
     // null, not undefined: a cleared field must reach the server as cleared.
@@ -156,8 +176,16 @@ export function metadataPayload(
     psced:                  values.psced ?? null,
     is_ip:                  values.is_ip,
     requires_ethics_review: values.requires_ethics_review,
-    for_commercialization:  values.for_commercialization,
+    for_commercialization:  isProposal ? false : values.for_commercialization,
   };
+  // Proposals have no completion or publication year. In Publish, a year is
+  // sent only after the author says the work was previously published.
+  payload.year_accomplished = isProposal ? null : values.year ?? null;
+  if (!conditionalPublicationYear || (!isProposal && values.previously_published)) {
+    payload.publication_year = values.publication_year ?? null;
+  } else {
+    payload.publication_year = null;
+  }
   if (unloaded.classification) delete payload.classification;
   const commaList = (value: string) => value.split(",").map((item) => item.trim()).filter(Boolean);
   if (values.keywords !== undefined) payload.keywords = commaList(values.keywords);

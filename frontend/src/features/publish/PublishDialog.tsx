@@ -250,6 +250,12 @@ const STALE_DRAFT = "This draft was changed somewhere else, so your latest chang
 const FIELD_NAMES: Record<AutofillField, string> = {
   title: "title", abstract: "abstract", authors: "authors", keywords: "keywords", publication_year: "publication year",
 };
+const ORIGIN_LABELS = {
+  unknown: "Unknown",
+  institutional: "Institutional",
+  imported_reference: "Imported reference",
+  synthetic: "Synthetic (demonstration or test)",
+} as const;
 
 const NO_LISTS: Lists = { recordTypes: [], advisers: [], classifications: [], psceds: [] };
 
@@ -266,16 +272,6 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   // that must not reload the flow under an upload in progress.
   const [startTarget] = useState(initialTarget);
   const selfId = user.id;
-  const schema = useMemo(() => metadataSchema(selfId), [selfId]);
-  const form = useForm<MetadataValues>({
-    resolver: zodResolver(schema),
-    defaultValues: { ...emptyMetadata(personName(user)), owners: [{ id: user.id, name: personName(user) }] },
-    mode: "onTouched",
-    // Focus is moved by hand: the adviser is a custom control, and a field
-    // inside a closed More details must be opened before it can take focus.
-    shouldFocusError: false,
-  });
-
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [lists, setLists] = useState<Lists>(NO_LISTS);
   // Which reference lists failed. Details still opens; a failed list's field is
@@ -289,6 +285,23 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   // starts naming what is missing. Cleared on leaving the step.
   const [continueTried, setContinueTried] = useState(false);
   const [typeId, setTypeId] = useState<number | null>(null);
+  const typeName = lists.recordTypes.find((t) => t.id === typeId)?.name ?? "";
+  const isProposalRecord = isProposal(typeName);
+  const publishRecordType = typeName === "Proposal" ? "proposal" as const
+    : typeName === "Project" ? "project" as const
+      : typeName ? "research" as const : undefined;
+  const schema = useMemo(
+    () => metadataSchema(selfId, { isProposal: isProposalRecord, conditionalPublicationYear: true }),
+    [selfId, isProposalRecord],
+  );
+  const form = useForm<MetadataValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { ...emptyMetadata(personName(user)), owners: [{ id: user.id, name: personName(user) }] },
+    mode: "onTouched",
+    // Focus is moved by hand: the adviser is a custom control, and a field
+    // inside a closed More details must be opened before it can take focus.
+    shouldFocusError: false,
+  });
   const [isContinuation, setIsContinuation] = useState(false);
   // The type the server holds, so Continue saves only a change.
   const savedTypeId = useRef<number | null>(null);
@@ -316,7 +329,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   const watched = form.watch();
   // Read in render so react-hook-form tracks it; `changedButUnsaved` reads it later.
   void form.formState.dirtyFields;
-  const complete = completeBody(watched, decisions, listsFailed);
+  const complete = completeBody(watched, decisions, listsFailed, isProposalRecord);
   const invalid = new Set((schema.safeParse(watched).error?.issues ?? []).map((issue) => String(issue.path[0])));
   const autosaveBody = Object.fromEntries(
     Object.entries(complete).filter(([key]) => !UNSAVED_UNTIL_CONTINUE.has(key) && !invalid.has(FORM_FIELD[key] ?? key)),
@@ -423,6 +436,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
           return;
         }
         const state = stateFromDraft(record, loaded);
+        const draftTypeName = loaded.recordTypes.find((type) => type.id === state.typeId)?.name ?? "";
         setIsContinuation(Boolean(record.lineage?.derived_from));
         form.reset(state.values);
         // Saved decisions come back as they were. A value the dialog or the
@@ -437,14 +451,14 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
         autosave.reset(completeBody(state.values, onDraft, {
           classification: classifications.status === "rejected",
           psced: psceds.status === "rejected",
-        }));
+        }, isProposal(draftTypeName)));
         draftIdRef.current = id;
         setDraftId(id);
         setTypeId(state.typeId);
         savedTypeId.current = state.typeId;
         const hasManuscript = Boolean(record.abstract_file);
         setUpload(hasManuscript ? { status: "done", fileName: null, size: null } : { status: "idle" });
-        setStep(firstIncompleteStep({ typeId: state.typeId, hasManuscript, values: state.values }, selfId));
+        setStep(firstIncompleteStep({ typeId: state.typeId, isProposal: isProposal(draftTypeName), hasManuscript, values: state.values }, selfId));
         setPhase({ kind: "form" });
       } catch (err) {
         if (cancelled) return;
@@ -608,7 +622,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
     setStepFailure(null);
     try {
       // In the autosave queue, so no autosave names the same revision.
-      const body = completeBody(values, decisions, listsFailed);
+      const body = completeBody(values, decisions, listsFailed, isProposalRecord);
       await autosave.exclusive(() => patchDetails(id, body));
       autosave.markSaved(body);
       await refreshMatches(id).catch(() => setMatchFailure("Matches could not be checked. Try again before submitting."));
@@ -733,6 +747,9 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   /** Fill a field from the PDF at the author's word, and put them in it. */
   function acceptSuggestion(field: AutofillField, value: FormValue) {
     systemSet(field, value);
+    if (field === "publication_year") {
+      form.setValue("previously_published", true, { shouldDirty: true, shouldValidate: true });
+    }
     setDecisions((prev) => ({ ...prev, [field]: { state: "accepted", source_revision: reading.revision } }));
     form.setFocus(field);
   }
@@ -944,7 +961,9 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   const offers = Object.fromEntries(
     AUTOFILL_FIELDS.map((field) => [
       field,
-      reading.status === "ready" ? offerFor(field, reading.fields, reading.revision, decisions[field], values[field]) : null,
+      field === "publication_year" && isProposalRecord
+        ? null
+        : reading.status === "ready" ? offerFor(field, reading.fields, reading.revision, decisions[field], values[field]) : null,
     ]),
   ) as Record<AutofillField, FieldOffer>;
   const prefillNotes = prefillFieldNotes(reading, (field) => {
@@ -968,8 +987,6 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
   });
   const adviser = lists.advisers.find((a) => a.id === values.adviser);
   const adviserName = adviser ? personName(adviser) : null;
-  const typeName = lists.recordTypes.find((t) => t.id === typeId)?.name ?? "";
-
   const summary = {
     keywords: values.keywords,
     owners: values.owners?.map((owner) => owner.name).join(", "),
@@ -982,13 +999,15 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
     abstract: values.abstract ?? "",
     adviserName: adviserName ?? "",
     authors: values.authors ?? [],
-    year: values.year,
+    year: isProposalRecord ? undefined : values.year,
+    origin: ORIGIN_LABELS[values.origin ?? "unknown"],
+    publicationYear: values.previously_published ? values.publication_year ?? null : null,
     classification: lists.classifications.find((c) => c.id === values.classification)?.name ?? null,
     psced: lists.psceds.find((p) => p.id === values.psced)?.name ?? null,
     hints: [
       values.is_ip && "Possible intellectual property",
       values.requires_ethics_review && "Human participants, animal subjects or sensitive data",
-      values.for_commercialization && "Commercial potential",
+      !isProposalRecord && values.for_commercialization && "Commercial potential",
     ].filter((hint): hint is string => Boolean(hint)),
   };
 
@@ -1182,6 +1201,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
                     loadErrorMessage={listError}
                     moreOpen={moreOpen}
                     onMoreOpenChange={setMoreOpen}
+                    publishRecordType={publishRecordType}
                     fieldNotes={prefillNotes}
                   />
                 </form>
@@ -1197,7 +1217,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
               manuscriptName={acceptedUpload?.fileName ?? null}
               slots={documentsRead}
               adviser={adviser && adviserName ? { id: adviser.id, name: adviserName } : null}
-              isProposal={isProposal(typeName)}
+              isProposal={isProposalRecord}
             />
           )}
 
@@ -1327,8 +1347,12 @@ function completeBody(
   values: MetadataValues,
   decisions: MetadataSources,
   unloaded: { classification?: boolean; psced?: boolean },
+  isProposalRecord: boolean,
 ): Partial<RecordFormData> {
-  return { ...metadataPayload(values, unloaded), metadata_sources: decisions };
+  return {
+    ...metadataPayload(values, unloaded, { isProposal: isProposalRecord, conditionalPublicationYear: true }),
+    metadata_sources: decisions,
+  };
 }
 
 /** Said in the footer while Details is shown. Not announced: a conflict has its own alert. */

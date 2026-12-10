@@ -5,6 +5,6 @@ import { Badge } from "@/components/ui/Badge";
  * people what RDCO expects and never blocks submitting. Setup and Guidelines
  * show the same one.
  */
-export function RequirementLabel({ required }: { required: boolean }) {
-  return <Badge variant={required ? "warning" : "neutral"}>{required ? "Required" : "Optional"}</Badge>;
+export function RequirementLabel({ required, label }: { required: boolean; label?: string }) {
+  return <Badge variant={required ? "warning" : "neutral"}>{label ?? (required ? "Required" : "Optional")}</Badge>;
 }
