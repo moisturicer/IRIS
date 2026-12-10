@@ -15,7 +15,10 @@ describe("Button", () => {
   it("marks a danger action with a glyph, without changing its accessible name", () => {
     const { container } = renderScreen(<Button variant="danger">Decline</Button>);
 
-    expect(screen.getByRole("button", { name: "Decline" })).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Decline" });
+    expect(button).toBeInTheDocument();
+    expect(button).toHaveClass("bg-action", "text-action-ink", "hover:bg-action-hover", "active:bg-action-press");
+    expect(button.className).not.toMatch(/(?:^|\s)(?:bg|text|border|ring)-brand(?:-[\w-]+)?(?:\s|$)/);
     expect(container.querySelector("i.fa-triangle-exclamation")).toHaveAttribute("aria-hidden");
   });
 
