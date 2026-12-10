@@ -1,51 +1,65 @@
 {
- "format": "portrait",
- "direction": "DOWN",
- "title": "T-2  The commits the evidence comes from, against the pin",
- "caption": "Trees compared with git rev-parse <commit>^{tree} and git diff --name-only (IR-1367). Every automated result was produced on the pin's tree; the manual run (L-12) used the deployed site, whose commit is pending confirmation.",
- "elk": {
-  "elk.layered.spacing.nodeNodeBetweenLayers": "40",
-  "elk.spacing.nodeNode": "40"
- },
- "nodes": [
-  {
-   "id": "s",
-   "shape": "box",
-   "tag": "0217f525, head of #1084 (its test merge has the same tree)",
-   "label": "Smoke run 48110845659: 622 passed",
-   "plain": true,
-   "tone": "plain",
-   "wrap": 210
+  "format": "portrait",
+  "direction": "DOWN",
+  "title": "T-2  The commits the evidence comes from, against the pin",
+  "caption": "Trees compared with git rev-parse <commit>^{tree} and git diff --name-only (IR-1416). Every automated result was produced on the pin's tree, or on one that differs from it only in documentation or, for L-09, in one line of product code; the manual run (L-12) was on 8761adb9.",
+  "elk": {
+    "elk.layered.spacing.nodeNodeBetweenLayers": "40",
+    "elk.spacing.nodeNode": "40"
   },
-  {
-   "id": "p",
-   "shape": "box",
-   "tag": "78c45730, the pin",
-   "label": "CI run 48227307701: 8,099 backend and 4,054 frontend tests passed. Journeys run 48368653603 (L-07): 60 passed, 2 skipped by design, 0 failed",
-   "plain": true,
-   "tone": "core",
-   "wrap": 230
-  },
-  {
-   "id": "m",
-   "shape": "box",
-   "tag": "7a2bb33f, main on 10 December",
-   "label": "SRS v2, SDD v2 and STD 2.0 re-fixed; no product file differs",
-   "plain": true,
-   "tone": "plain",
-   "wrap": 190
-  }
- ],
- "edges": [
-  {
-   "from": "s",
-   "to": "p",
-   "label": "identical tree"
-  },
-  {
-   "from": "p",
-   "to": "m",
-   "label": "only docs/ differs (#1085, #1086)"
-  }
- ]
+  "nodes": [
+    {
+      "id": "s",
+      "shape": "box",
+      "tag": "220f72e18, head of #1106",
+      "label": "Smoke run 48603116449: 626 passed",
+      "plain": true,
+      "tone": "plain",
+      "wrap": 210
+    },
+    {
+      "id": "p",
+      "shape": "box",
+      "tag": "f48edb0c, the pin",
+      "label": "CI run 48615687238: 8,107 backend and 4,069 frontend tests passed. Journeys run 48626313287 (L-07): 54 passed, 1 failed, 1 skipped, 6 did not run",
+      "plain": true,
+      "tone": "core",
+      "wrap": 230
+    },
+    {
+      "id": "m",
+      "shape": "box",
+      "tag": "cf800220, the IR-1417 fix",
+      "label": "Account-lifecycle journeys run 48633391709 (L-09): 11 passed, 1 skipped, 0 failed",
+      "plain": true,
+      "tone": "plain",
+      "wrap": 190
+    },
+    {
+      "id": "l",
+      "shape": "box",
+      "tag": "8761adb9, 1 December",
+      "label": "Manual run L-12 (9 December), on the deployed site: only 2 of its 32 cases carry to the pin",
+      "plain": true,
+      "tone": "plain",
+      "wrap": 200
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "p",
+      "label": "only docs/ differs"
+    },
+    {
+      "from": "p",
+      "to": "m",
+      "label": "one line of product code (SignupPage.tsx)"
+    },
+    {
+      "from": "l",
+      "to": "p",
+      "label": "code changed since; 30 cases Not executed"
+    }
+  ]
 }
