@@ -10,6 +10,8 @@ import { PaperAiOverview } from "./PaperAiOverview";
 import { RelatedPublishedResearch } from "./RelatedPublishedResearch";
 import { RelatedWorks } from "./RelatedWorks";
 import { isReaderFacing } from "./readerFacing";
+import { isProposal } from "@/features/publish/draft";
+import { AlsoPublishedIn } from "./AlsoPublishedIn";
 
 interface OverviewSectionProps {
   record: RecordDetail;
@@ -75,6 +77,10 @@ export function OverviewSection({
           {actions}
         </div>
       </section>
+
+      {/* Where else it was published, under the abstract (IR-1412): what readers
+          see, and to reviewers what goes with the submission. */}
+      {!isProposal(record.record_type_name ?? "") && <AlsoPublishedIn record={record} variant="overview" />}
 
       {readerFacing && <PaperAiOverview record={record} />}
 

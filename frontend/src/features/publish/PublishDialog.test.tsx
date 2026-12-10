@@ -68,6 +68,12 @@ vi.mock("@/api/documents", () => ({
   documentsApi: { slots: vi.fn(), slotsForRecord: vi.fn(), upload: vi.fn() },
 }));
 
+// Where else it was published (IR-1412): the real labels, a mocked list and add.
+vi.mock("@/api/publicationEntries", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/publicationEntries")>()),
+  publicationEntriesApi: { list: vi.fn(), add: vi.fn(), edit: vi.fn(), remove: vi.fn() },
+}));
+
 vi.mock("@/api/guidelines", () => ({
   guidelinesApi: {
     list: vi.fn(),
@@ -82,6 +88,8 @@ const { recordsApi } = await import("@/api/records");
 const { accountsApi } = await import("@/api/accounts");
 const { documentsApi } = await import("@/api/documents");
 const { guidelinesApi } = await import("@/api/guidelines");
+const { publicationEntriesApi } = await import("@/api/publicationEntries");
+type PublicationEntry = import("@/api/publicationEntries").PublicationEntry;
 
 const SELF_ID = 7;
 
@@ -189,7 +197,16 @@ function suggestions(state: string, found: { title?: string; abstract?: string }
   };
 }
 
+let entriesAdded: PublicationEntry[] = [];
+
 beforeEach(() => {
+  entriesAdded = [];
+  vi.mocked(publicationEntriesApi.list).mockImplementation(() => Promise.resolve({ data: structuredClone(entriesAdded) }) as never);
+  vi.mocked(publicationEntriesApi.add).mockImplementation((_record, fields) => {
+    const entry = { id: 70 + entriesAdded.length, ...fields, kind_label: "Journal", level_label: "", state: "with_submission" as const, state_label: "Public once the paper is published", proposed: null };
+    entriesAdded.push(entry);
+    return Promise.resolve({ data: entry }) as never;
+  });
   draftSlots = [draftSlot(APPROVAL, "Approval Sheet", true), draftSlot(PATENT_SEARCH, "Patent Search Report", false)];
   vi.mocked(documentsApi.slotsForRecord).mockImplementation(() => Promise.resolve({ data: structuredClone(draftSlots) }) as never);
   vi.mocked(documentsApi.upload).mockImplementation((_record, slotId, file) => {
@@ -800,10 +817,46 @@ describe("Details", () => {
       screen.getByText("More details").closest("summary")!.focus();
       await user.tab();
 
+      // Changed deliberately by IR-1412: "Also published in" now sits between
+      // More details and the footer, so its button comes first, then Back.
+      expect(await screen.findByRole("button", { name: "Add where it was published" })).toHaveFocus();
+      await user.tab();
       expect(screen.getByRole("button", { name: "Back" })).toHaveFocus();
     } finally {
       layout.mockRestore();
     }
+  });
+
+  it("adds where else the paper was published, going with the submission, and Review lists it (IR-1412)", async () => {
+    const user = userEvent.setup();
+    await openNew();
+    await completeManuscript(user);
+
+    const section = await screen.findByRole("region", { name: /Also published in/ });
+    expect(within(section).getByText(/RDCO checks each one before it appears/)).toBeInTheDocument();
+    await user.click(within(section).getByRole("button", { name: "Add where it was published" }));
+    const form = await screen.findByRole("dialog", { name: "Add where it was published" });
+    expect(within(form).getByText(/goes with your submission/)).toBeInTheDocument();
+    await user.type(within(form).getByRole("textbox", { name: "Where it was published" }), "ACM Digital Library");
+    await user.type(within(form).getByRole("textbox", { name: "DOI" }), "10.1145/3600000");
+    await user.click(within(form).getByRole("button", { name: "Save" }));
+
+    expect(publicationEntriesApi.add).toHaveBeenCalledWith(42, expect.objectContaining({ venue: "ACM Digital Library" }));
+    expect(await within(section).findByText("ACM Digital Library")).toBeInTheDocument();
+    expect(within(section).getByText(/Goes with your submission/)).toBeInTheDocument();
+
+    await completeDetails(user);
+    const details = screen.getByRole("region", { name: "Details" });
+    expect(await within(details).findByText(/ACM Digital Library \(\d{4}\)/)).toBeInTheDocument();
+  });
+
+  it("asks nothing about other publications for a Proposal", async () => {
+    const user = userEvent.setup();
+    await openNew();
+    await completeManuscript(user, /Proposal/);
+
+    expect(screen.queryByRole("region", { name: /Also published in/ })).not.toBeInTheDocument();
+    expect(publicationEntriesApi.list).not.toHaveBeenCalled();
   });
 
   it("passes axe with More details open", async () => {

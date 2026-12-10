@@ -103,3 +103,43 @@ describe("an owner", () => {
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Give a DOI or a link");
   });
 });
+
+describe("entries going with the submission (IR-1412)", () => {
+  const WITH: PublicationEntry = { ...ACM, id: 9, venue: "IEEE Xplore", state: "with_submission", state_label: "Public once the paper is published", proposed: null };
+
+  it("under the abstract, a reviewer sees an authors' entry marked as not yet public, and nothing to change", async () => {
+    vi.mocked(publicationEntriesApi.list).mockResolvedValue(answer([WITH]));
+    const { container } = renderScreen(<AlsoPublishedIn record={paper()} variant="overview" />);
+
+    const section = await screen.findByRole("region", { name: "Also published in" });
+    expect(within(section).getByText("IEEE Xplore")).toBeInTheDocument();
+    expect(within(section).getByText("Added by the authors. Public once the paper is published.")).toBeInTheDocument();
+    expect(within(section).queryByRole("button")).not.toBeInTheDocument();
+    await expectNoBlockingA11yViolations(container);
+  });
+
+  it("under the abstract, leaves out entries waiting for RDCO or declined, and shows nothing when none is left", async () => {
+    vi.mocked(publicationEntriesApi.list).mockResolvedValue(answer([
+      { ...ACM, state: "waiting", state_label: "Waiting for RDCO" },
+      { ...ACM, id: 5, state: "declined", state_label: "Declined", decline_reason: "No DOI." },
+    ]));
+    renderScreen(<AlsoPublishedIn record={paper(["add_publication_entry"])} variant="overview" />);
+
+    await vi.waitFor(() => expect(publicationEntriesApi.list).toHaveBeenCalled());
+    expect(screen.queryByRole("region", { name: "Also published in" })).not.toBeInTheDocument();
+  });
+
+  it("on a draft, an owner's entry is saved with the submission, not sent to RDCO", async () => {
+    vi.mocked(publicationEntriesApi.list).mockResolvedValue(answer([]));
+    vi.mocked(publicationEntriesApi.add).mockResolvedValue(answer(WITH));
+    const user = userEvent.setup();
+    const draft = { id: 7, capabilities: ["add_publication_entry"], pipeline_status: "draft" } as unknown as RecordDetail;
+    renderScreen(<AlsoPublishedIn record={draft} />);
+
+    await user.click(await screen.findByRole("button", { name: "Add where it was published" }));
+    const form = screen.getByRole("dialog", { name: "Add where it was published" });
+    expect(within(form).getByText(/goes with your submission/)).toBeInTheDocument();
+    expect(within(form).queryByRole("button", { name: "Send to RDCO" })).not.toBeInTheDocument();
+    expect(within(form).getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+});

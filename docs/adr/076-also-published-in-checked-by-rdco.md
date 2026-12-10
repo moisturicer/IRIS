@@ -4,6 +4,8 @@
 
 **Proposed** — 2026-12-08 ([IR-1387](https://citiris.atlassian.net/browse/IR-1387)). Decisions by Hermoine Zozobrado in the MVP-feedback design session of 2026-12-08. Accepted when the IR-1387 PR merges with a reviewer's approval.
 
+**Amended 2026-12-10 ([IR-1412](https://citiris.atlassian.net/browse/IR-1412)), Proposed:** entries added while the paper is a draft, including in Publish, go with the submission instead of RDCO's queue, and the Overview shows entries under the abstract. See [§Amendment 2026-12-10](#amendment-2026-12-10-entries-added-while-publishing-go-with-the-submission). Accepted when the IR-1412 PR merges with a reviewer's approval.
+
 ## Context
 
 Faculty asked, in the MVP validation, for a Thesis / Research paper to say it **also appeared somewhere else**: a journal, conference proceedings, or a repository such as the ACM Digital Library. Readers then find the published version, and the college can count external publication.
@@ -47,3 +49,23 @@ A paper can appear in more than one place, and owners know where. But an entry s
 - No check that a DOI resolves: RDCO reads it. A later ticket could look DOIs up.
 - The level is a fixed list of three; a different scheme would need a migration.
 - The old `Publication` and `Conference` models stay, unused, beside the new one.
+
+## Amendment 2026-12-10: entries added while publishing go with the submission
+
+**Proposed — decided by Hermoine Zozobrado on 2026-12-10** ([IR-1412](https://citiris.atlassian.net/browse/IR-1412)). Accepted when its PR merges with a reviewer's approval.
+
+**Why.** Owners asked to say where else a paper was published *while* publishing it, not only afterwards on the paper's page. An entry added then doesn't need RDCO's separate check: RDCO reviews the whole submission, entries included, before the paper is published.
+
+**Decision.**
+1. **Publish's Details step** has an optional *Also published in* section, with the same form, for every type but a Proposal (decision 2 unchanged). Review & submit lists the entries.
+2. **An entry added while the paper is a draft** (in Publish, or on the draft's page) has the new state `with_submission`. It is **not in RDCO's queue** and has nothing to approve or decline. An owner's change to it before publication keeps it there.
+3. **The paper's reviewers see it.** Its owners, RDCO and anyone who holds a seat on the paper (`is_record_participant`) see it, marked "Public once the paper is published". Nobody else does.
+4. **It is public once the paper is published**, with no further act, and from then on it is an approved entry: an owner's change waits for RDCO as `proposed` (decision 5).
+5. **An entry added after the paper is submitted** still waits for RDCO (decision 3 unchanged).
+6. **Where it shows** (amends decision 9): also **under the abstract** in the Overview, listing what readers see and, to the paper's reviewers, the entries going with the submission. The Record details card stays, where owners and RDCO manage entries.
+
+**What it gives up.**
+- A draft's entry is checked only as part of the review, not on its own. A reviewer who doesn't look at it lets it through when the paper is published.
+- `decided_by` and `decided_at` stay empty on an entry that went public with its paper: who published the paper says who let it through.
+- Two places show the same entries on a published paper.
+

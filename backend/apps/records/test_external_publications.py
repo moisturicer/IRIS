@@ -162,6 +162,70 @@ class ExternalPublicationTests(APITestCase):
 
     # -- AC: the record export -----------------------------------------------
 
+    # -- IR-1412: added while publishing, it goes with the submission ----------
+
+    def draft(self):
+        """A draft, as Publish makes it: its creator is the owner (a draft is its creator's alone)."""
+        record = self.record(RecordTypeName.THESIS_RESEARCH, status=PipelineStatus.DRAFT)
+        Record.objects.filter(pk=record.pk).update(added_by=self.owner)
+        record.refresh_from_db()
+        return record
+
+    def submitted_with_adviser(self, record):
+        from apps.reviews import routing
+
+        adviser = make_user("adviser@cit.edu", RoleName.ADVISER)
+        record.adviser = adviser
+        record.save(update_fields=["adviser"])
+        routing.enter_at_adviser(record, self.owner)
+        record.refresh_from_db()
+        return adviser
+
+    def test_an_entry_added_on_a_draft_skips_rdcos_queue_and_its_reviewers_see_it(self):
+        draft = self.draft()
+        entry = self.add(draft).json()
+        self.assertEqual(entry["state"], "with_submission")
+        self.assertEqual(entry["state_label"], "Public once the paper is published")
+        adviser = self.submitted_with_adviser(draft)
+
+        self.assertEqual(self.as_(self.rdco).get(reverse("publication-entries")).json(), [])
+        seen = self.listed(adviser, draft)
+        self.assertEqual([(e["id"], e["state"]) for e in seen], [(entry["id"], "with_submission")])
+        self.assertEqual(len(self.listed(self.rdco, draft)), 1)
+        # Nothing to approve or decline: RDCO reviews it with the paper.
+        self.assertEqual(self.act(self.rdco, entry["id"], "approve").status_code, 400)
+
+    def test_it_is_public_once_the_paper_is_published_with_no_further_act(self):
+        draft = self.draft()
+        entry = self.add(draft).json()
+        Record.objects.filter(pk=draft.pk).update(pipeline_status=PipelineStatus.PUBLISHED)
+
+        public = self.listed(self.reader, draft)
+        self.assertEqual([e["venue"] for e in public], ["ACM Digital Library"])
+        self.assertNotIn("state", public[0])
+        self.assertEqual(self.listed(self.owner, draft)[0]["state"], "approved")
+        # From then on it is an approved entry: an owner's change waits for RDCO.
+        self.as_(self.owner).patch(reverse("publication-entry", args=[entry["id"]]), {"venue": "IEEE Xplore"}, format="json")
+        self.assertEqual(self.listed(self.reader, draft)[0]["venue"], "ACM Digital Library")
+        self.assertEqual([e["id"] for e in self.as_(self.rdco).get(reverse("publication-entries")).json()], [entry["id"]])
+
+    def test_an_owners_change_before_publication_stays_with_the_submission(self):
+        draft = self.draft()
+        entry = self.add(draft).json()
+        self.submitted_with_adviser(draft)
+        changed = self.as_(self.owner).patch(reverse("publication-entry", args=[entry["id"]]), {"venue": "IEEE Xplore"}, format="json").json()
+        self.assertEqual((changed["venue"], changed["state"]), ("IEEE Xplore", "with_submission"))
+        self.assertEqual(self.as_(self.rdco).get(reverse("publication-entries")).json(), [])
+
+    def test_an_entry_added_after_submitting_still_waits_for_rdco(self):
+        draft = self.draft()
+        self.submitted_with_adviser(draft)
+        entry = self.add(draft).json()
+        self.assertEqual(entry["state"], "waiting")
+        Record.objects.filter(pk=draft.pk).update(pipeline_status=PipelineStatus.PUBLISHED)
+        self.assertEqual([e["id"] for e in self.as_(self.rdco).get(reverse("publication-entries")).json()], [entry["id"]])
+        self.assertEqual(self.listed(self.reader, draft), [])
+
     def test_the_owners_personal_data_export_lists_the_entries(self):
         from apps.accounts.personal_data.export import papers_owned
 
