@@ -522,7 +522,8 @@ export const SCREENS: Screen[] = [
       api.on("GET", "/opportunities/saved/", { results: [] });
     }),
     heading: "Calls & Conferences",
-    primary: (p) => p.getByRole("button", { name: /^All\s*\d*$/ }).first(), primaryLabel: "All (filter)",
+    // One Filters button holds type, Area and Saved (IR-1407).
+    primary: (p) => p.getByRole("button", { name: /^Filters/ }), primaryLabel: "Filters",
   },
   {
     // A poster's own Calls (IR-765). RDCO and Advisers reach it; the smoke roles have no Adviser.

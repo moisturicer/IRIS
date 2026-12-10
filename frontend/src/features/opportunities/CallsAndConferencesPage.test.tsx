@@ -105,6 +105,12 @@ function serve(items: Opportunity[], canPost = false, canFeature = false) {
   board.mockResolvedValue({ items, can_post: canPost, can_feature: canFeature });
 }
 
+/** Opens the one Filters panel (IR-1407), where type, Area and Saved are. */
+async function openFilters(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: /^Filters/ }));
+  return screen.getByRole("dialog", { name: "Filters" });
+}
+
 async function renderBoard() {
   const view = renderScreen(<CallsAndConferencesPage />);
   await screen.findByRole("heading", { level: 1, name: "Calls & Conferences" });
@@ -293,7 +299,8 @@ describe("filters", () => {
     await renderBoard();
     const user = userEvent.setup();
 
-    const types = screen.getByRole("group", { name: "Filter by type" });
+    // Changed deliberately by IR-1407: the type chips are in the Filters panel.
+    const types = within(await openFilters(user)).getByRole("group", { name: "Type" });
     const conference = within(types).getByRole("button", { name: /^Conference\s*1/ });
     await user.click(conference);
 
@@ -308,7 +315,8 @@ describe("filters", () => {
     await renderBoard();
     const user = userEvent.setup();
 
-    const area = screen.getByRole("combobox", { name: "Area" });
+    // Changed deliberately by IR-1407: the Area select is in the Filters panel.
+    const area = within(await openFilters(user)).getByRole("combobox", { name: "Area" });
     expect(within(area).getAllByRole("option").map((o) => o.textContent))
       .toEqual(["All Areas", "Artificial Intelligence", "Clean Energy"]);
     await user.selectOptions(area, "Clean Energy");
@@ -320,12 +328,34 @@ describe("filters", () => {
 
   // IR-1313: the Area box is one width from `sm` up, so the row does not move
   // when the board's Areas arrive or change; the chosen Area is named on hover.
-  it("keeps the Area filter one width, and names the chosen Area on hover", async () => {
+  // Changed deliberately by IR-1407: the select is the panel's width, so only
+  // naming the chosen Area on hover remains to check.
+  it("keeps every filter in one Filters panel that says how many are on and closes with Escape (IR-1407)", async () => {
+    serve([soon(), month(), later()]);
+    await renderBoard();
+    const user = userEvent.setup();
+
+    const trigger = screen.getByRole("button", { name: "Filters" });
+    const panel = await openFilters(user);
+    await user.click(within(panel).getByRole("button", { name: /^Journal/ }));
+    await user.selectOptions(within(panel).getByRole("combobox", { name: "Area" }), "Clean Energy");
+    expect(within(panel).getByRole("button", { name: "Show 1 call" })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Filters" })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAccessibleName("Filters, 2 active");
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+
+    await user.click(within(await openFilters(user)).getByRole("button", { name: "Clear filters" }));
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+  });
+
+  it("names the chosen Area on hover", async () => {
     serve([soon(), month(), later()]);
     await renderBoard();
 
-    const area = screen.getByRole("combobox", { name: "Area" });
-    expect(area).toHaveClass("sm:w-72");
+    const area = within(await openFilters(userEvent.setup())).getByRole("combobox", { name: "Area" });
     expect(area).toHaveAttribute("title", "All Areas");
     await userEvent.setup().selectOptions(area, "Artificial Intelligence");
     expect(area).toHaveAttribute("title", "Artificial Intelligence");
@@ -359,7 +389,8 @@ describe("filters", () => {
     expect(localStorage.getItem("iris_saved_opportunities")).toBeNull();
     expect(screen.queryByText(/in this browser/)).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: /^Saved\s*1/ }));
+    // Changed deliberately by IR-1407: Saved is "Saved only" in the Filters panel.
+    await user.click(within(await openFilters(user)).getByRole("button", { name: /^Saved only\s*1/ }));
     expect(screen.getAllByRole("article")).toHaveLength(1);
     expect(screen.getByRole("article", { name: "ICACSIS 2026 paper deadline" })).toBeInTheDocument();
   });
@@ -376,9 +407,11 @@ describe("saved calls (IR-766)", () => {
     serve([soon(), month()]);
     await renderBoard();
 
-    const filter = await screen.findByRole("button", { name: /^Saved\s*1$/ });
-    expect(screen.getByRole("button", { name: "Save Workshop on Edge AI" })).toHaveAttribute("aria-pressed", "true");
-    await userEvent.setup().click(filter);
+    expect(await screen.findByRole("button", { name: "Save Workshop on Edge AI" })).toHaveAttribute("aria-pressed", "true");
+    // Changed deliberately by IR-1407: Saved is "Saved only" in the Filters panel.
+    const user = userEvent.setup();
+    const filter = within(await openFilters(user)).getByRole("button", { name: /^Saved only\s*1$/ });
+    await user.click(filter);
     expect(screen.getAllByRole("article").map((a) => within(a).getByRole("heading").textContent)).toEqual(["Workshop on Edge AI"]);
   });
 
@@ -389,7 +422,8 @@ describe("saved calls (IR-766)", () => {
 
     expect(screen.getByRole("button", { name: "Save Marked saved" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Save Not saved" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: /^Saved\s*1$/ })).toBeInTheDocument();
+    // Changed deliberately by IR-1407: Saved is "Saved only" in the Filters panel.
+    expect(within(await openFilters(userEvent.setup())).getByRole("button", { name: /^Saved only\s*1$/ })).toBeInTheDocument();
   });
 
   it("rolls a failed save back and says so in a toast with Try again", async () => {
@@ -442,11 +476,13 @@ describe("states", () => {
     renderScreen(<CallsAndConferencesPage />);
 
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "Filter by type" })).not.toBeInTheDocument();
+    // Changed deliberately by IR-1407: one Filters button stands for the chips.
+    expect(screen.queryByRole("button", { name: /^Filters/ })).not.toBeInTheDocument();
 
     resolve({ items: [soon()], can_post: false, can_feature: false });
     expect(await screen.findByRole("searchbox", { name: "Search calls by title, location or Area" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^All/ })).toHaveTextContent(/^All\s*1$/);
+    const panel = await openFilters(userEvent.setup());
+    expect(within(panel).getByRole("button", { name: /^All/ })).toHaveTextContent(/^All\s*1$/);
   });
 
   it("never shows search or filters on an empty board, not even while it loads", async () => {
@@ -898,8 +934,8 @@ describe("at 360 px", () => {
       expect(button.parentElement!.className).toMatch(/\bflex-wrap\b/);
       expect(button.closest(".truncate, [class*='line-clamp']")).toBeNull();
     }
-    // The filter that holds the Area select takes the full width on a phone.
-    expect(screen.getByRole("combobox", { name: "Area" }).closest(".w-full")).not.toBeNull();
+    // Changed deliberately by IR-1407: the search bar takes the row, Filters at its end.
+    expect(screen.getByRole("searchbox").closest(".flex-1")).not.toBeNull();
     await expectNoBlockingA11yViolations(container);
   });
 });

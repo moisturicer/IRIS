@@ -256,6 +256,11 @@ export const DIALOGS: DialogCase[] = [
     open: press(/^Filters/), dialog: (page) => page.getByRole("dialog", { name: "Filters" }),
   },
   {
+    // IR-1407: type, Area and Saved in one panel at the end of the search bar.
+    id: "calls filters", screen: "opportunities", sources: ["features/opportunities/CallsFilters.tsx"],
+    open: press(/^Filters/), dialog: (page) => page.getByRole("dialog", { name: "Filters" }),
+  },
+  {
     id: "notifications", screen: "help", sources: ["components/layout/NotificationBell.tsx"],
     // The bell is the phone bar's since IR-1288; from md the sidebar has a link instead.
     viewport: { width: 390, height: 844 },
