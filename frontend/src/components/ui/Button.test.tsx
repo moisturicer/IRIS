@@ -17,8 +17,8 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "Decline" });
     expect(button).toBeInTheDocument();
-    expect(button).toHaveClass("bg-brand-dark", "hover:bg-brand", "active:bg-brand-press");
-    expect(button).not.toHaveClass("bg-action-dark");
+    expect(button).toHaveClass("bg-action", "text-action-ink", "hover:bg-action-hover", "active:bg-action-press");
+    expect(button.className).not.toMatch(/(?:^|\s)(?:bg|text|border|ring)-brand(?:-[\w-]+)?(?:\s|$)/);
     expect(container.querySelector("i.fa-triangle-exclamation")).toHaveAttribute("aria-hidden");
   });
 
