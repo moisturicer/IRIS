@@ -722,8 +722,11 @@ describe("the new-version control follows revision requests", () => {
     signInAs(OWNER_ID, "Student");
     renderPaperView();
 
-    const banner = await screen.findByRole("region", { name: "Revision requested" });
-    expect(banner).toHaveTextContent("IERC asked for changes · on v2");
+    // Changed deliberately (IR-1401): the Revision requested box and the Action
+    // required panel became the owner's "Your next steps" card above Record details.
+    const banner = await screen.findByRole("region", { name: "Your next steps" });
+    expect(banner).toHaveTextContent("IERC asked for changes");
+    expect(banner).toHaveTextContent("on v2");
     expect(banner).toHaveTextContent("Add the assent form for participants under 18.");
     expect(screen.queryByRole("button", RESUBMIT)).not.toBeInTheDocument();
   });
@@ -745,7 +748,9 @@ describe("the new-version control follows revision requests", () => {
     signInAs(OWNER_ID, "Student");
     renderPaperView();
 
-    const banner = await screen.findByRole("region", { name: "Revision requested" });
+    // Changed deliberately (IR-1401): the Revision requested box and the Action
+    // required panel became the owner's "Your next steps" card above Record details.
+    const banner = await screen.findByRole("region", { name: "Your next steps" });
     expect(await within(banner).findByText("1 must fix · 1 suggestion · 1 answered")).toBeInTheDocument();
     await userEvent.click(within(banner).getByRole("button", { name: "Read the Adviser's comments" }));
     expect(await screen.findByRole("tab", { name: /Threads/, selected: true })).toBeInTheDocument();
@@ -774,19 +779,19 @@ describe("the new-version control follows revision requests", () => {
     signInAs(OWNER_ID, "Student");
     renderPaperView();
 
-    const banner = await screen.findByRole("region", { name: "Revision requested" });
+    // Changed deliberately (IR-1401): the Revision requested box and the Action
+    // required panel became the owner's "Your next steps" card above Record details.
+    // The three steps are a numbered list; the one button goes to Documents.
+    const banner = await screen.findByRole("region", { name: "Your next steps" });
     expect(await within(banner).findByText("1 must fix · 0 answered")).toBeInTheDocument();
     expect(within(banner).getByText("1 suggestion · 0 answered")).toBeInTheDocument();
     expect(within(banner).getByRole("button", { name: "Read the Adviser's comments" })).toBeInTheDocument();
     expect(within(banner).getByRole("button", { name: "Read the IERC's comments" })).toBeInTheDocument();
-    expect(within(banner).getByText("Clarify ownership.").closest("li")).not.toHaveTextContent("answered");
     expect(within(banner).queryByRole("button", { name: "Read the KTTO's comments" })).not.toBeInTheDocument();
-    expect(within(banner).getByRole("link", { name: /1\. Read and answer the comments/ })).toBeInTheDocument();
-    expect(within(banner).getByRole("link", { name: /2\. Upload your changes/ })).toHaveAttribute("href", `/records/${RECORD_ID}?section=review&documents=open`);
-    expect(within(banner).getByRole("link", { name: /3\. Submit new version/ })).toHaveAttribute("href", `/records/${RECORD_ID}?section=review&documents=open`);
-    await userEvent.click(within(banner).getByRole("link", { name: /1\. Read and answer the comments/ }));
-    expect(await screen.findByRole("tab", { name: /Threads/, selected: true })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Filter by reviewer" })).toHaveValue("all");
+    const steps = within(banner).getByRole("list", { name: "Steps" });
+    expect(steps).toHaveTextContent(/Answer the comments.*Upload what was asked.*Submit new version/);
+    await userEvent.click(within(banner).getByRole("button", { name: "Continue in Documents" }));
+    expect(await screen.findByRole("tab", { name: "Documents", selected: true })).toBeInTheDocument();
   });
 
   it("explains when reviewer comments cannot be loaded, while keeping the revision reason and next steps (IR-1382)", async () => {
@@ -795,10 +800,12 @@ describe("the new-version control follows revision requests", () => {
     signInAs(OWNER_ID, "Student");
     renderPaperView();
 
-    const banner = await screen.findByRole("region", { name: "Revision requested" });
+    // Changed deliberately (IR-1401): the Revision requested box and the Action
+    // required panel became the owner's "Your next steps" card above Record details.
+    const banner = await screen.findByRole("region", { name: "Your next steps" });
     expect(await within(banner).findByRole("alert")).toHaveTextContent("Could not load the reviewers' comments.");
     expect(within(banner).getByText("Add the assent form.")).toBeInTheDocument();
-    expect(within(banner).getByRole("link", { name: /2\. Upload your changes/ })).toBeInTheDocument();
+    expect(within(banner).getByRole("list", { name: "Steps" })).toHaveTextContent("Upload what was asked");
   });
 
   /** The adviser-first model's revision, with the server offering a new version (IR-273). */
@@ -834,12 +841,14 @@ describe("the new-version control follows revision requests", () => {
     signInAs(OWNER_ID, "Student");
     renderPaperView();
 
-    const banner = await screen.findByRole("region", { name: "Revision requested" });
+    // Changed deliberately (IR-1401): the Revision requested box and the Action
+    // required panel became the owner's "Your next steps" card above Record details.
+    const banner = await screen.findByRole("region", { name: "Your next steps" });
     expect(screen.queryByRole("button", RESUBMIT)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Submit new version" })).not.toBeInTheDocument();
     expect(within(banner).queryByLabelText(/revised manuscript/i)).not.toBeInTheDocument();
 
-    await userEvent.click(within(banner).getByRole("link", { name: /Upload your changes/ }));
+    await userEvent.click(within(banner).getByRole("button", { name: "Continue in Documents" }));
 
     const bar = await screen.findByRole("region", { name: "Changes requested by IERC" });
     expect(bar).toHaveTextContent("1 change not sent yet: revised manuscript.");
@@ -1005,13 +1014,15 @@ describe("document requests (IR-262)", () => {
     }],
   };
 
-  it("shows the owner an Action required panel for an open request", async () => {
+  // Changed deliberately (IR-1401): the Action required panel is now the
+  // owner's "Your next steps" card above Record details.
+  it("shows the owner their next steps for an open request", async () => {
     documentRequests.mockResolvedValueOnce({ data: [openRequest] });
     shownRecord = { ...inReview, workflow_state: "awaiting_document", workflow_state_label: "Awaiting document" };
     signInAs(OWNER_ID, "Student");
     renderPaperView();
 
-    const panel = await screen.findByRole("region", { name: "Action required" });
+    const panel = await screen.findByRole("region", { name: "Your next steps" });
     expect(panel).toHaveTextContent("The signed consent forms are missing.");
   });
 
@@ -1131,14 +1142,17 @@ describe("the submitter's own status (IR-625)", () => {
     expect(screen.queryByRole("list", { name: "Version history" })).not.toBeInTheDocument();
   });
 
+  // Changed deliberately (IR-1401): the link lands on the upload step of
+  // "Your next steps", which carries the anchor the panel used to.
   it("lands on the request a My Library link named, once it has loaded", async () => {
     documentRequests.mockResolvedValueOnce({ data: [openRequest] });
     shownRecord = waitingOwner;
     signInAs(OWNER_ID, "Student");
     renderPaper(`/records/${RECORD_ID}?section=overview#documents-requested`);
 
-    const panel = await screen.findByRole("region", { name: "Action required" });
-    await waitFor(() => expect(panel).toHaveFocus());
+    const card = await screen.findByRole("region", { name: "Your next steps" });
+    const step = within(card).getByText("Upload what was asked").closest("li")!;
+    await waitFor(() => expect(step).toHaveFocus());
   });
 });
 
@@ -1634,14 +1648,28 @@ describe("Cite only where the server offers it (IR-1305)", () => {
     expect(screen.getByRole("button", { name: "Cite" })).toBeInTheDocument();
   });
 
-  it("hides Cite on a Proposal, and keeps Save and Share", async () => {
+  // Changed deliberately (IR-1401): a Proposal is never public, so it offers
+  // none of a reader's actions; it used to keep Save and Share.
+  it("offers no Cite, Save or Share on a Proposal", async () => {
     shownRecord = approvedProposal;
     renderPaperView();
     await waitForRecord(approvedProposal.title);
 
     expect(screen.queryByRole("button", { name: "Cite" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Save/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument();
+  });
+
+  it("offers no Save, Share, AI Overview or Related works on a Thesis still in review (IR-1401)", async () => {
+    shownRecord = { ...inReview, capabilities: ["cite"] };
+    renderPaperView();
+    await waitForRecord(inReview.title);
+
+    expect(screen.queryByRole("button", { name: "Cite" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "AI Overview" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Related works" })).not.toBeInTheDocument();
   });
 
   it("hides Cite on a Thesis still in review", async () => {
