@@ -44,15 +44,77 @@ export interface DocumentRowProps {
   versions?: { count: number; list: ReactNode };
   /** Opens the document in the reader by its name (IR-1325), for one with no versions list. */
   onOpenName?: (opener: HTMLElement) => void;
+  /**
+   * `line` (the Documents tab, IR-1403): one line per document -- a file-type
+   * tile, the name and its version line, with status and actions on the
+   * right and the Template or note under the name. `stack` (the default,
+   * Publish's Documents step) keeps each part on its own line.
+   */
+  layout?: "stack" | "line";
+  /** The file's type for the `line` tile ("pdf", "xlsx"); a dash when nothing is uploaded. */
+  fileType?: string | null;
+}
+
+/** The `line` layout's file tile: the file's type in small capitals, or a dash. */
+function FileTile({ type }: { type: string | null | undefined }) {
+  return (
+    <span aria-hidden className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-divider bg-canvas text-2xs font-bold uppercase leading-none text-ink-quiet">
+      {type ? type.slice(0, 4) : "—"}
+    </span>
+  );
 }
 
 export function DocumentRow({
-  name, required, template, latest, status, note, actions, versions, onOpenName,
+  name, required, template, latest, status, note, actions, versions, onOpenName, layout = "stack", fileType,
 }: DocumentRowProps) {
   const ids = useId();
   const [open, setOpen] = useState(false);
   const hasVersions = versions != null && versions.count > 0;
   const countWords = hasVersions ? `${versions.count} version${versions.count === 1 ? "" : "s"}` : "";
+  const title = onOpenName ? (
+    <button type="button" onClick={(e) => onOpenName(e.currentTarget)} aria-label={`Open ${name}`}
+      className={cn("rounded-control text-left text-accent underline-offset-2 hover:underline", FOCUS_RING)}>
+      {name}
+    </button>
+  ) : name;
+  const versionsToggle = hasVersions && (
+    // The drawn words lead the name (WCAG 2.5.3), the document's name tells rows apart.
+    <button type="button" aria-expanded={open} aria-controls={`${ids}-versions`}
+      aria-label={`${countWords} of ${name}`} onClick={() => setOpen((o) => !o)}
+      className={cn(CONTROL_SIZE, "inline-flex items-center gap-1.5 rounded-control px-2 text-small font-semibold text-ink-quiet hover:text-accent", FOCUS_RING)}>
+      <i className={cn("fas text-2xs", open ? "fa-chevron-up" : "fa-chevron-down")} aria-hidden />
+      {countWords}
+    </button>
+  );
+  if (layout === "line") {
+    return (
+      <li>
+        <div role="group" aria-labelledby={`${ids}-name`} className="px-4 py-3">
+          <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+            <FileTile type={latest ? fileType : null} />
+            <div className="min-w-[10rem] flex-1">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                {/* min-w-0: a long unbroken name wraps instead of pushing past the row (IR-1218). */}
+                <h3 id={`${ids}-name`} className="min-w-0 max-w-full break-words text-small font-semibold text-ink">{title}</h3>
+                {required != null && <RequirementLabel required={required} />}
+              </div>
+              <p className="text-label text-ink-quiet">{latest ?? "Not uploaded yet"}</p>
+              {template && <div className="mt-1 text-label">{template}</div>}
+              {note && <div className="mt-0.5 text-label text-ink-quiet">{note}</div>}
+            </div>
+            {(status || actions || hasVersions) && (
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
+                {status}
+                {actions}
+                {versionsToggle}
+              </div>
+            )}
+          </div>
+          {hasVersions && open && <div id={`${ids}-versions`} className="mt-2 sm:ml-11">{versions.list}</div>}
+        </div>
+      </li>
+    );
+  }
   return (
     <li>
       <div role="group" aria-labelledby={`${ids}-name`} className="space-y-1.5 px-card-compact py-3">
