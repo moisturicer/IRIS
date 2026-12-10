@@ -81,6 +81,7 @@ export function stateFromDraft(
       year: record.year_accomplished ?? blank.year,
       origin: record.origin ?? "unknown",
       publication_year: record.publication_year ?? null,
+      previously_published: record.publication_year != null,
       adviser: (record.adviser ?? undefined) as number,
       authors: (record.authors ?? []).map((a) => a.name).filter(Boolean),
       keywords: (record.keywords ?? []).join(", "),
@@ -101,11 +102,11 @@ export function stateFromDraft(
  * accepts; anything past that is ready to review.
  */
 export function firstIncompleteStep(
-  draft: { typeId: number | null; hasManuscript: boolean; values: MetadataValues },
+  draft: { typeId: number | null; isProposal?: boolean; hasManuscript: boolean; values: MetadataValues },
   selfId: number | null,
 ): PublishStep {
   if (draft.typeId == null || !draft.hasManuscript) return 1;
-  if (!metadataSchema(selfId).safeParse(draft.values).success) return 2;
+  if (!metadataSchema(selfId, { isProposal: draft.isProposal, conditionalPublicationYear: true }).safeParse(draft.values).success) return 2;
   // Documents never hold a draft back (ADR-063 decision 3): a complete one resumes at Review.
   return 4;
 }

@@ -43,6 +43,7 @@ export const METADATA_FIELD_IDS: Record<keyof MetadataValues, string> = {
   year: "metadata-year",
   origin: "metadata-origin",
   publication_year: "metadata-publication-year",
+  previously_published: "metadata-previously-published",
   classification: "metadata-classification",
   psced: "metadata-psced",
   is_ip: "metadata-is-ip",
@@ -57,7 +58,7 @@ export const METADATA_FIELD_ORDER: Array<keyof MetadataValues> = [
 
 /** Fields that live inside More details, which must be open to be focused. */
 export const MORE_DETAILS_FIELDS: Array<keyof MetadataValues> = [
-  "classification", "psced", "is_ip", "requires_ethics_review", "for_commercialization",
+  "origin", "publication_year", "classification", "psced", "is_ip", "requires_ethics_review", "for_commercialization",
 ];
 
 /** Server field → form field, so a refusal's field errors land in place. */
@@ -103,6 +104,8 @@ interface MetadataFormProps {
    * (IR-507): they are shown, not edited, and the caller does not send them.
    */
   submitted?:      boolean;
+  /** Publish-only wording and field rules; omitted in Paper View's edit form. */
+  publishRecordType?: "proposal" | "research" | "project";
   /**
    * Shown under the fields Publish can fill in from the PDF (IR-409, IR-833);
    * the form itself knows nothing of where a suggestion came from.
@@ -122,6 +125,7 @@ export function MetadataForm({
   moreOpen,
   onMoreOpenChange,
   submitted = false,
+  publishRecordType,
   fieldNotes,
 }: MetadataFormProps) {
   const {
@@ -135,9 +139,19 @@ export function MetadataForm({
   const abstract = watch("abstract") ?? "";
   const authors = watch("authors") ?? [];
   const adviserId = watch("adviser");
+  const previouslyPublished = watch("previously_published") ?? false;
   const adviser = advisers.find((a) => a.id === adviserId);
-  const flagged = HINTS.filter(({ field }) => watch(field));
+  const visibleHints = publishRecordType === "proposal"
+    ? HINTS.filter(({ field }) => field !== "for_commercialization") : HINTS;
+  const flagged = visibleHints.filter(({ field }) => watch(field));
   const [authorInput, setAuthorInput] = useState("");
+  const titleLabel = publishRecordType === "proposal" ? "Proposal title"
+    : publishRecordType === "project" ? "Project title"
+      : publishRecordType === "research" ? "Research title" : "Title";
+  const abstractLabel = publishRecordType === "proposal" ? "Proposal summary"
+    : publishRecordType === "project" ? "Project summary" : "Abstract";
+  const authorsLabel = publishRecordType === "proposal" || publishRecordType === "project"
+    ? "Authors or team members" : "Authors";
 
   // `register` also returns a `required` slot, which `Select` refuses beside
   // `optional`; the field's requiredness is the schema's, not the DOM's.
@@ -173,7 +187,7 @@ export function MetadataForm({
         </p>
       )}
 
-      <Field label="Title" htmlFor={ids.title} error={errors.title?.message} errorId={errorId("title")}>
+      <Field label={titleLabel} htmlFor={ids.title} error={errors.title?.message} errorId={errorId("title")}>
         <input
           id={ids.title}
           {...register("title")}
@@ -217,7 +231,7 @@ export function MetadataForm({
 
       <div>
         <div className="flex items-baseline justify-between gap-3">
-          <FieldLabel htmlFor={ids.abstract} label="Abstract" className="mb-1" />
+          <FieldLabel htmlFor={ids.abstract} label={abstractLabel} className="mb-1" />
           <span id={`${ids.abstract}-count`} className="text-small text-ink-quiet tabular-nums">
             {abstract.length} / {MAX_ABSTRACT}
           </span>
@@ -276,6 +290,7 @@ export function MetadataForm({
         </div>
         )}
 
+        {publishRecordType !== "proposal" && (
         <Field label="Year (completed)" htmlFor={ids.year} error={errors.year?.message} errorId={errorId("year")}>
           <input
             id={ids.year}
@@ -288,7 +303,8 @@ export function MetadataForm({
             className={fieldClasses(Boolean(errors.year))}
           />
         </Field>
-        <Select
+        )}
+        {!publishRecordType && <Select
           id={ids.origin}
           label="Research origin"
           {...register("origin")}
@@ -299,19 +315,19 @@ export function MetadataForm({
           <option value="institutional">Institutional ({INSTITUTION.shortName} research)</option>
           <option value="imported_reference">Imported reference</option>
           <option value="synthetic">Synthetic (demonstration or test)</option>
-        </Select>
-        <Field label="Publication year" htmlFor={ids.publication_year} error={errors.publication_year?.message} errorId={errorId("publication_year")}>
+        </Select>}
+        {!publishRecordType && <Field label="Publication year" htmlFor={ids.publication_year} error={errors.publication_year?.message} errorId={errorId("publication_year")}>
           <input id={ids.publication_year} type="number" inputMode="numeric" min={1} max={9999}
             {...register("publication_year", { setValueAs: (value) => value == null || value === "" ? null : Number(value) })}
             aria-invalid={Boolean(errors.publication_year) || undefined} aria-describedby={describedBy("publication_year")}
             className={fieldClasses(Boolean(errors.publication_year))} />
           <p className="mt-1 text-small text-ink-quiet">Leave blank if not recorded. This is separate from the completion year.</p>
           {fieldNotes?.publication_year}
-        </Field>
+        </Field>}
       </div>
 
       <div>
-        <FieldLabel htmlFor={ids.authors} label="Authors" className="mb-1" />
+        <FieldLabel htmlFor={ids.authors} label={authorsLabel} className="mb-1" />
         <div className="flex gap-2">
           <input
             id={ids.authors}
@@ -374,6 +390,44 @@ export function MetadataForm({
           <span className="ml-2 font-normal text-ink-quiet">Field, PSCED and hints for your adviser</span>
         </summary>
         <div className="flex flex-col gap-section border-t border-divider px-4 py-4">
+          {publishRecordType && (
+            <div className="flex flex-col gap-section-sm">
+              <Select id={ids.origin} label="Research origin" {...register("origin")} error={errors.origin?.message}
+                aria-describedby={describedBy("origin")}>
+                <option value="unknown">Unknown</option>
+                <option value="institutional">Institutional ({INSTITUTION.shortName} research)</option>
+                <option value="imported_reference">Imported reference</option>
+                <option value="synthetic">Synthetic (demonstration or test)</option>
+              </Select>
+              {publishRecordType !== "proposal" && (
+                <fieldset>
+                  <legend className="text-body font-medium text-ink">Publication details</legend>
+                  <div className="mt-2 flex items-start gap-2.5">
+                    <input id={ids.previously_published} type="checkbox"
+                      {...register("previously_published", { onChange: (event) => {
+                        if (!event.target.checked) setValue("publication_year", null, { shouldValidate: true, shouldDirty: true });
+                      } })}
+                      className={cn(CHECKBOX, "mt-1")} />
+                    <label htmlFor={ids.previously_published} className="text-body text-ink-quiet">
+                      This work has already been published
+                    </label>
+                  </div>
+                  {(previouslyPublished || fieldNotes?.publication_year != null) && (
+                    <Field label="Publication year" htmlFor={ids.publication_year}
+                      error={errors.publication_year?.message} errorId={errorId("publication_year")}>
+                      <input id={ids.publication_year} type="number" inputMode="numeric" min={1} max={9999}
+                        {...register("publication_year", { setValueAs: (value) => value == null || value === "" ? null : Number(value) })}
+                        aria-required aria-invalid={Boolean(errors.publication_year) || undefined}
+                        aria-describedby={describedBy("publication_year")}
+                        className={fieldClasses(Boolean(errors.publication_year))} />
+                      <p className="mt-1 text-small text-ink-quiet">This is separate from the completion year.</p>
+                      {fieldNotes?.publication_year}
+                    </Field>
+                  )}
+                </fieldset>
+              )}
+            </div>
+          )}
           <div className="grid gap-section sm:grid-cols-2">
             <Select
               id={ids.classification}
@@ -419,10 +473,12 @@ export function MetadataForm({
           <fieldset aria-describedby="metadata-hints-note">
             <legend className="text-body font-medium text-ink">Flag for your adviser</legend>
             <p id="metadata-hints-note" className="mt-1 text-small text-ink-quiet">
-              Your adviser sees these. They decide which offices, if any, review your work.
+              {publishRecordType === "proposal"
+                ? "These are information for your Adviser while they review your Proposal. Proposals aren't routed to specialist offices."
+                : "Your Adviser sees these as information. They decide which offices, if any, review your work."}
             </p>
             <div className="mt-3 flex flex-col gap-2.5">
-              {HINTS.map(({ field, label }) => (
+              {visibleHints.map(({ field, label }) => (
                 <div key={field} className="flex items-start gap-2.5">
                   <input id={ids[field]} type="checkbox" {...register(field)} className={cn(CHECKBOX, "mt-1")} />
                   <label htmlFor={ids[field]} className="text-body text-ink-quiet">{label}</label>

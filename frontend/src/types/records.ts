@@ -1539,7 +1539,7 @@ export interface RecordFormData {
   /** The owners by account id, as Publish's name picker sends them (IR-1386). */
   owner_ids?:            number[];
   title:                 string;
-  year_accomplished?:    number;
+  year_accomplished?:    number | null;
   year_completed?:       number;
   abstract?:             string;
   classification?:       number | null;

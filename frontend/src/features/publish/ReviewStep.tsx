@@ -22,7 +22,7 @@ import { usePublishHref } from "./publishLink";
 const DETAIL_FIELDS: Record<string, true> = {
   keywords: true, owner_emails: true, owner_ids: true,
   title: true, abstract: true, adviser: true, authors: true,
-  year_accomplished: true, classification: true, psced: true,
+  year_accomplished: true, origin: true, publication_year: true, classification: true, psced: true,
 };
 
 export interface ReviewSummary {
@@ -37,7 +37,9 @@ export interface ReviewSummary {
   abstract:       string;
   adviserName:    string;
   authors:        string[];
-  year:           number;
+  year:           number | undefined;
+  origin:         string;
+  publicationYear: number | null;
   classification: string | null;
   psced:          string | null;
   hints:          string[];
@@ -96,15 +98,17 @@ export function ReviewStep({
       </Group>
 
       <Group title="Details" editLabel="Edit details" onEdit={onEditDetails}>
-        <Row term="Title">{summary.title}</Row>
-        <Row term="Abstract">
+        <Row term={summary.typeName === "Proposal" ? "Proposal title" : summary.typeName === "Project" ? "Project title" : "Research title"}>{summary.title}</Row>
+        <Row term={summary.typeName === "Proposal" ? "Proposal summary" : summary.typeName === "Project" ? "Project summary" : "Abstract"}>
           <span className="text-justified block whitespace-pre-line">{summary.abstract}</span>
         </Row>
         <Row term="Adviser">{summary.adviserName}</Row>
-        <Row term="Authors">{summary.authors.join(", ")}</Row>
+        <Row term={summary.typeName === "Proposal" || summary.typeName === "Project" ? "Authors or team members" : "Authors"}>{summary.authors.join(", ")}</Row>
         {summary.keywords && <Row term="Keywords">{summary.keywords}</Row>}
         {summary.owners && <Row term="Owners">{summary.owners}</Row>}
-        <Row term="Year">{String(summary.year)}</Row>
+        {summary.year != null && <Row term="Year (completed)">{String(summary.year)}</Row>}
+        <Row term="Research origin">{summary.origin}</Row>
+        {summary.publicationYear != null && <Row term="Publication year">{String(summary.publicationYear)}</Row>}
       </Group>
 
       <Group title="Documents" editLabel="Edit documents" onEdit={onEditDocuments}>

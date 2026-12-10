@@ -30,6 +30,8 @@ export interface DocumentRowProps {
   name: string;
   /** RDCO's label, for one of its requirements; absent for anything else. */
   required?: boolean;
+  /** Context-specific wording; the default remains Required / Optional. */
+  requirementLabel?: string;
   /** The requirement's Template to download (a `TemplateDownload`), when it has one. */
   template?: ReactNode;
   /** The latest version in words, e.g. "v2 · Ana Cruz · Nov 3, 2026"; null when nothing is uploaded. */
@@ -65,7 +67,7 @@ function FileTile({ type }: { type: string | null | undefined }) {
 }
 
 export function DocumentRow({
-  name, required, template, latest, status, note, actions, versions, onOpenName, layout = "stack", fileType,
+  name, required, requirementLabel, template, latest, status, note, actions, versions, onOpenName, layout = "stack", fileType,
 }: DocumentRowProps) {
   const ids = useId();
   const [open, setOpen] = useState(false);
@@ -96,7 +98,7 @@ export function DocumentRow({
               <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                 {/* min-w-0: a long unbroken name wraps instead of pushing past the row (IR-1218). */}
                 <h3 id={`${ids}-name`} className="min-w-0 max-w-full break-words text-small font-semibold text-ink">{title}</h3>
-                {required != null && <RequirementLabel required={required} />}
+                {required != null && <RequirementLabel required={required} label={requirementLabel} />}
               </div>
               <p className="text-label text-ink-quiet">{latest ?? "Not uploaded yet"}</p>
               {template && <div className="mt-1 text-label">{template}</div>}
@@ -130,7 +132,7 @@ export function DocumentRow({
                   </button>
                 ) : name}
               </h3>
-              {required != null && <RequirementLabel required={required} />}
+              {required != null && <RequirementLabel required={required} label={requirementLabel} />}
             </div>
             <p className="text-small text-ink-quiet">{latest ?? "Not uploaded yet"}</p>
           </div>

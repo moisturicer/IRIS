@@ -254,12 +254,13 @@ it("opens a continuation in Publish, requires its manuscript, and keeps copied d
   await screen.findByRole("button", { name: /^Upload manuscript/ });
   await user.click(screen.getByRole("button", { name: "Continue" }));
   expect(screen.getByRole("alert")).toHaveTextContent("Upload your manuscript as a PDF to continue.");
-  expect(screen.queryByRole("textbox", { name: /^Title/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ })).not.toBeInTheDocument();
   dropFile(pdf("full-thesis.pdf"));
   await screen.findByText(/uploaded/i, { selector: "p" });
   await user.click(screen.getByRole("button", { name: "Continue" }));
-  expect(screen.getByRole("textbox", { name: /^Title/ })).toHaveValue(COMPLETE.title);
-  expect(screen.getByRole("textbox", { name: /^Abstract/ })).toHaveValue(COMPLETE.abstract);
+  expect(screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ })).toHaveValue(COMPLETE.title);
+  expect(screen.getByRole("textbox", { name: /^(Abstract|Proposal summary|Project summary)/ })).toHaveValue(COMPLETE.abstract);
+  expect(screen.getByRole("spinbutton", { name: /Year \(completed\)/ })).toBeRequired();
   expect(screen.getByRole("textbox", { name: "Keywords" })).toHaveValue("clearance");
   // Changed deliberately for IR-1386: owners are tags found by name and sent
   // as account ids, not typed emails.
@@ -294,7 +295,7 @@ async function completeManuscript(user: ReturnType<typeof userEvent.setup>, type
   dropFile(pdf());
   await screen.findByText(/uploaded/i, { selector: "p" });
   await user.click(screen.getByRole("button", { name: "Continue" }));
-  await screen.findByRole("textbox", { name: /^Title/ });
+  await screen.findByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
 }
 
 async function chooseAdviser(user: ReturnType<typeof userEvent.setup>, name: string) {
@@ -306,10 +307,10 @@ async function chooseAdviser(user: ReturnType<typeof userEvent.setup>, name: str
 
 /** Step 2 filled with valid values. */
 async function fillDetails(user: ReturnType<typeof userEvent.setup>) {
-  const title = screen.getByRole("textbox", { name: /^Title/ });
+  const title = screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
   await user.clear(title);
   await user.type(title, COMPLETE.title);
-  await user.type(screen.getByRole("textbox", { name: /^Abstract/ }), COMPLETE.abstract);
+  await user.type(screen.getByRole("textbox", { name: /^(Abstract|Proposal summary|Project summary)/ }), COMPLETE.abstract);
   await chooseAdviser(user, "Maria C. Santos");
 }
 
@@ -575,7 +576,7 @@ describe("Continue on step 1", () => {
     await screen.findByText(/uploaded/i, { selector: "p" });
     expect(screen.queryByText(/still uploading/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    await screen.findByRole("textbox", { name: /^Title/ });
+    await screen.findByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
   });
 
   it("saves a changed type onto the draft", async () => {
@@ -588,7 +589,7 @@ describe("Continue on step 1", () => {
     await chooseType(user, /Project/);
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    await screen.findByRole("textbox", { name: /^Title/ });
+    await screen.findByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
     expect(recordsApi.update).toHaveBeenCalledWith(42, { record_type: 3 });
     expect(recordsApi.create).toHaveBeenCalledTimes(1);
   });
@@ -623,12 +624,12 @@ describe("the adviser", () => {
     expect(combobox).toHaveValue("Maria C. Santos");
   });
 
-  it("is required for every type", async () => {
+  it.each([/Proposal/, /Thesis \/ Research/, /Project/])("requires an adviser for %s", async (type) => {
     const user = userEvent.setup();
     await openNew();
-    await completeManuscript(user);
+    await completeManuscript(user, type);
 
-    await user.type(screen.getByRole("textbox", { name: /^Abstract/ }), COMPLETE.abstract);
+    await user.type(screen.getByRole("textbox", { name: /^(Abstract|Proposal summary|Project summary)/ }), COMPLETE.abstract);
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(await screen.findByText("Choose your adviser.")).toBeInTheDocument();
@@ -675,12 +676,77 @@ describe("IR-834 manuscript preview", () => {
 });
 
 describe("Details", () => {
+  it("asks Proposal details without completion or publication years and submits without them", async () => {
+    const user = userEvent.setup();
+    await openNew();
+    await completeManuscript(user, /Proposal/);
+
+    expect(screen.getByRole("textbox", { name: /^Proposal title/ })).toHaveValue("My Clearance Study");
+    expect(screen.getByRole("textbox", { name: /^Proposal summary/ })).toBeRequired();
+    expect(screen.getByRole("textbox", { name: /^Authors or team members/ })).toBeRequired();
+    expect(screen.queryByRole("spinbutton", { name: /Year \(completed\)/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("spinbutton", { name: "Publication year" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByText("More details"));
+    expect(screen.getByRole("combobox", { name: /^Research origin/ })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Flag for your adviser" })).toHaveTextContent("information for your Adviser");
+    expect(screen.queryByRole("checkbox", { name: /commercial potential/ })).not.toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: /^Proposal summary/ }), COMPLETE.abstract);
+    await chooseAdviser(user, "Maria C. Santos");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByRole("list", { name: "Documents" })).toBeInTheDocument();
+    expect(recordsApi.update).toHaveBeenCalledWith(42, expect.objectContaining({
+      year_accomplished: null,
+      publication_year: null,
+      abstract: COMPLETE.abstract,
+    }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByRole("button", { name: "Submit for review" })).toBeEnabled();
+    expect(within(screen.getByRole("region", { name: "Details" })).queryByText("Year (completed)")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Submit for review" }));
+    await waitFor(() => expect(recordsApi.submit).toHaveBeenCalledWith(42));
+  });
+
+  it.each([/Thesis \/ Research/, /Project/])("still requires a completion year for %s", async (type) => {
+    const user = userEvent.setup();
+    await openNew();
+    await completeManuscript(user, type);
+    await user.clear(screen.getByRole("spinbutton", { name: /Year \(completed\)/ }));
+    await fillDetails(user);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByText("Year is required.")).toBeInTheDocument();
+    expect(recordsApi.update).not.toHaveBeenCalled();
+  });
+
+  it("shows publication year only after the author confirms prior publication and includes it in review", async () => {
+    const user = userEvent.setup();
+    await openNew();
+    await completeManuscript(user);
+    await user.click(screen.getByText("More details"));
+
+    expect(screen.queryByRole("spinbutton", { name: "Publication year" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "This work has already been published" }));
+    const publicationYear = screen.getByRole("spinbutton", { name: "Publication year" });
+    expect(publicationYear).toBeRequired();
+    await user.type(publicationYear, "2024");
+    await user.selectOptions(screen.getByRole("combobox", { name: /^Research origin/ }), "synthetic");
+    await completeDetails(user);
+
+    const details = screen.getByRole("region", { name: "Details" });
+    expect(within(details).getByText("Research origin")).toBeInTheDocument();
+    expect(within(details).getByText("Synthetic (demonstration or test)")).toBeInTheDocument();
+    expect(within(details).getByText("Publication year")).toBeInTheDocument();
+    expect(within(details).getByText("2024")).toBeInTheDocument();
+  });
+
   it("starts with the provisional title and the author's own name", async () => {
     const user = userEvent.setup();
     await openNew();
     await completeManuscript(user);
 
-    expect(screen.getByRole("textbox", { name: /^Title/ })).toHaveValue("My Clearance Study");
+    expect(screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ })).toHaveValue("My Clearance Study");
     expect(screen.getByRole("list", { name: "Authors added" })).toHaveTextContent("Ada Reyes");
   });
 
@@ -714,10 +780,10 @@ describe("Details", () => {
     const user = userEvent.setup();
     await openNew();
     await completeManuscript(user);
-    await user.clear(screen.getByRole("textbox", { name: /^Title/ }));
+    await user.clear(screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    const title = screen.getByRole("textbox", { name: /^Title/ });
+    const title = screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
     await waitFor(() => expect(title).toHaveFocus());
     expect(title).toHaveAttribute("aria-invalid", "true");
     expect(title).toHaveAccessibleDescription("Title must be at least 5 characters.");
@@ -773,7 +839,7 @@ describe("the review", () => {
     }
 
     await user.click(screen.getByRole("button", { name: "Edit details" }));
-    expect(await screen.findByRole("textbox", { name: /^Title/ })).toHaveValue(COMPLETE.title);
+    expect(await screen.findByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ })).toHaveValue(COMPLETE.title);
 
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(await screen.findByRole("radio", { name: /Thesis \/ Research/ })).toBeChecked();
@@ -819,10 +885,10 @@ describe("documents", () => {
     expect(screen.getByRole("list", { name: "Publish steps" })).toHaveTextContent("Step 3: Documents");
     const names = within(screen.getByRole("list", { name: "Documents" })).getAllByRole("heading").map((h) => h.textContent);
     expect(names).toEqual(["Manuscript", "Approval Sheet", "Patent Search Report"]);
-    expect(await within(row("Manuscript")).findByText("Required")).toBeInTheDocument();
+    expect(await within(row("Manuscript")).findByText("Required to submit")).toBeInTheDocument();
     expect(within(row("Manuscript")).getByText("My_Clearance-Study.pdf")).toBeInTheDocument();
     expect(within(row("Manuscript")).getByRole("button", { name: "Download the Manuscript Template, thesis-format.docx" })).toBeInTheDocument();
-    expect(within(row("Approval Sheet")).getByText("Required")).toBeInTheDocument();
+    expect(within(row("Approval Sheet")).getByText("Required for review")).toBeInTheDocument();
     expect(within(row("Approval Sheet")).getByRole("button", { name: "Download the Approval Sheet Template, approval-sheet.docx" })).toBeInTheDocument();
     expect(within(row("Patent Search Report")).getByText("Optional")).toBeInTheDocument();
     expect(within(row("Patent Search Report")).queryByRole("button", { name: /Template/ })).not.toBeInTheDocument();
@@ -1154,7 +1220,7 @@ describe("resuming a draft from /?publish=<id>", () => {
   it("opens at Details when the manuscript is there but the details are not", async () => {
     renderScreen(<PublishDialog />, { route: "/?publish=42" });
 
-    expect(await screen.findByRole("textbox", { name: /^Title/ })).toHaveValue("My Clearance Study");
+    expect(await screen.findByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ })).toHaveValue("My Clearance Study");
     expect(recordsApi.detail).toHaveBeenCalledWith(42);
     expect(recordsApi.create).not.toHaveBeenCalled();
   });
@@ -1186,7 +1252,7 @@ describe("resuming a draft from /?publish=<id>", () => {
     } as never);
     renderScreen(<PublishDialog />, { route: "/?publish=42" });
 
-    await user.type(await screen.findByRole("textbox", { name: /^Abstract/ }), COMPLETE.abstract);
+    await user.type(await screen.findByRole("textbox", { name: /^(Abstract|Proposal summary|Project summary)/ }), COMPLETE.abstract);
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("heading", { name: "Manuscript" });
 
@@ -1248,7 +1314,7 @@ describe("closing", () => {
     async function closeDraft() {
       const user = userEvent.setup();
       renderScreen(<PublishDialog />, { route: "/?publish=42" });
-      await screen.findByRole("textbox", { name: /^Title/ });
+      await screen.findByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
       await user.click(screen.getByRole("button", { name: "Close" }));
       return user;
     }
@@ -1292,7 +1358,7 @@ describe("closing", () => {
     it("leaves the reader on the page it opened over, query and all (IR-1258)", async () => {
       const user = userEvent.setup();
       renderScreen(<><PublishDialog /><Address /></>, { route: "/records/mine?section=research&publish=42" });
-      await screen.findByRole("textbox", { name: /^Title/ });
+      await screen.findByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
       await user.click(screen.getByRole("button", { name: "Close" }));
       await user.click(screen.getByRole("button", { name: "Keep as draft" }));
 
@@ -1315,7 +1381,7 @@ describe("closing", () => {
       await user.click(screen.getByRole("button", { name: "Keep editing" }));
 
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-      expect(screen.getByRole("textbox", { name: /^Title/ })).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ })).toBeInTheDocument();
     });
 
     // IR-1256: asked in a dialog over the form, as My Library asks, rather than inline.
@@ -1428,7 +1494,7 @@ describe("leaving by Back, another page, reload or Keep as draft (IR-1312)", () 
 
   async function openDraftFromLibrary() {
     await openFromLibrary("42");
-    await screen.findByRole("textbox", { name: /^Title/ });
+    await screen.findByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
   }
 
   /** Whether the browser would warn before a reload or tab close. */
@@ -1550,7 +1616,7 @@ describe("leaving by Back, another page, reload or Keep as draft (IR-1312)", () 
     await openDraftFromLibrary();
     expect(reloadWarns()).toBe(false);
 
-    await user.type(screen.getByRole("textbox", { name: /^Title/ }), " Revised");
+    await user.type(screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ }), " Revised");
     expect(reloadWarns()).toBe(true);
 
     expect(await screen.findByText("All changes saved.", {}, { timeout: 4000 })).toBeInTheDocument();
@@ -1558,7 +1624,7 @@ describe("leaving by Back, another page, reload or Keep as draft (IR-1312)", () 
   });
 
   describe("Keep as draft saves first", () => {
-    const titleField = () => screen.getByRole("textbox", { name: /^Title/ });
+    const titleField = () => screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
 
     async function editThenKeep(user: ReturnType<typeof userEvent.setup>, title: string) {
       await openDraftFromLibrary();
@@ -1651,8 +1717,8 @@ describe("autofill from the manuscript (IR-833; supersedes IR-409's chips)", () 
   const FOUND_ABSTRACT = "This study examines how a research office can preserve clearances across revisions.";
   const NEUTRAL = "We couldn't read details from this file — fill them in below.";
 
-  const titleField = () => screen.getByRole("textbox", { name: /^Title/ });
-  const abstractField = () => screen.getByRole("textbox", { name: /^Abstract/ });
+  const titleField = () => screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
+  const abstractField = () => screen.getByRole("textbox", { name: /^(Abstract|Proposal summary|Project summary)/ });
   const chip = (field: string) => screen.queryByRole("group", { name: `Suggested ${field}` });
   const filled = (field: string) => screen.queryByRole("group", { name: `Filled in ${field}` });
 
@@ -2201,14 +2267,14 @@ describe("autofill from the manuscript (IR-833; supersedes IR-409's chips)", () 
 });
 
 describe("saving Details as the author works (IR-833)", () => {
-  const titleField = () => screen.getByRole("textbox", { name: /^Title/ });
+  const titleField = () => screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
 
   async function resumeAtDetails(overrides: Record<string, unknown> = {}) {
     vi.mocked(recordsApi.detail).mockResolvedValue({ data: draftDetail({
       details_revision: 3, owners: [{ user: SELF_ID, email: "ktto@cit.edu" }], ...overrides,
     }) } as never);
     renderScreen(<PublishDialog />, { route: "/?publish=42" });
-    await screen.findByRole("textbox", { name: /^Title/ });
+    await screen.findByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ });
   }
 
   it("saves a change a moment after typing stops, naming the revision it was made from", async () => {
@@ -2259,7 +2325,7 @@ describe("saving Details as the author works (IR-833)", () => {
 
     vi.mocked(recordsApi.detail).mockResolvedValue({ data: draftDetail({ title: "The Newer Title", details_revision: 5 }) } as never);
     await user.click(within(alert).getByRole("button", { name: "Reload draft" }));
-    await waitFor(() => expect(screen.getByRole("textbox", { name: /^Title/ })).toHaveValue("The Newer Title"));
+    await waitFor(() => expect(screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ })).toHaveValue("The Newer Title"));
   });
 
   it("reports a stale Continue instead of overwriting the newer draft", async () => {
@@ -2326,6 +2392,6 @@ describe("every paper starts embargoed (ADR-052 as amended for IR-882)", () => {
     await completeManuscript(user);
 
     await waitFor(() => expect(recordsApi.metadataSuggestions).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByRole("textbox", { name: /^Title/ })).toHaveValue("A found title that is long enough"));
+    await waitFor(() => expect(screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ })).toHaveValue("A found title that is long enough"));
   });
 });

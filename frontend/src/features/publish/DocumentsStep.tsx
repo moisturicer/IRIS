@@ -63,7 +63,9 @@ export function DocumentsStep({ recordId, typeId, typeName, manuscriptName, slot
     <div className="flex flex-col gap-section">
       <div className="space-y-2">
         <p className="text-body text-ink-quiet">
-          Only the manuscript is needed to submit. Add any other document now, or later when an office asks for it.
+          {isProposal
+            ? "Only the manuscript is needed to submit. Ask your Adviser which supporting documents to include for review."
+            : "Only the manuscript is needed to submit. Add supporting documents now or later when a reviewer asks for them."}
           Uploads are PDF only, so save a Word or Excel file as a PDF first.
         </p>
         <GuidelinesLink typeName={typeName || null} />
@@ -85,7 +87,8 @@ export function DocumentsStep({ recordId, typeId, typeName, manuscriptName, slot
         <ul aria-label="Documents" className="divide-y divide-divider rounded-card border border-divider bg-surface">
           <DocumentRow
             name="Manuscript"
-            required={guide ? true : undefined}
+            required
+            requirementLabel="Required to submit"
             note={<DocumentDescription text={guide?.recordType({ id: typeId })?.manuscript.description ?? ""} />}
             template={<ManuscriptTemplate recordType={guide?.recordType({ id: typeId }) ?? null} />}
             latest={manuscriptName ?? "Uploaded"}
@@ -100,6 +103,7 @@ export function DocumentsStep({ recordId, typeId, typeName, manuscriptName, slot
                 key={slot.id}
                 name={slot.name}
                 required={requirement?.is_required}
+                requirementLabel={requirement == null ? undefined : requirement.is_required ? "Required for review" : "Optional"}
                 note={<DocumentDescription text={requirement?.description ?? ""} />}
                 template={<RequirementTemplate requirement={requirement} />}
                 latest={latest ? byline(latest.version, latest.uploaded_by_name, latest.created_at) : null}

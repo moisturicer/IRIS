@@ -58,6 +58,21 @@ describe("firstIncompleteStep", () => {
       step: 2,
     },
     { label: "the author as adviser", draft: { typeId: 2, hasManuscript: true, values: { ...complete, adviser: 7 } }, step: 2 },
+    {
+      label: "a Proposal with no completion or publication year",
+      draft: { typeId: 1, isProposal: true, hasManuscript: true, values: { ...complete, year: undefined, publication_year: null } },
+      step: 4,
+    },
+    {
+      label: "a published Thesis without its year",
+      draft: { typeId: 2, hasManuscript: true, values: { ...complete, previously_published: true, publication_year: null } },
+      step: 2,
+    },
+    {
+      label: "a Project without its completion year",
+      draft: { typeId: 3, hasManuscript: true, values: { ...complete, year: undefined } },
+      step: 2,
+    },
     // Documents (step 3) never hold a draft back (IR-973, ADR-063 decision 3).
     { label: "everything", draft: { typeId: 2, hasManuscript: true, values: complete }, step: 4 },
   ];
