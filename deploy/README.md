@@ -150,7 +150,7 @@ The AI runtime keeps its runs and conversations in its own schema, `iris_ai`, wh
 Every upload is scanned by the `clamav` service before it is stored. While ClamAV is down or still loading its signatures, **uploads are refused** with "File checking is temporarily unavailable"; reading and downloading carry on. The image bundles the signatures, so a first start needs no download: with no network clamd was up in 12 seconds (laptop, 2026-12-01). It then downloads only what is newer than the image; step 4 waits for clamd.
 
 - **Memory:** 947.7 MiB with the signatures loaded on the demo host (measured 2026-11-20 after the first deploy, `clamav/clamav:stable`, idle), about 62% of its 1.5 GiB limit; about 1.0 GiB on a development machine (2026-11-16). To check it again: `docker stats --no-stream $(docker compose -f docker-compose.prod.yml ps -q clamav)`. Plain `docker stats clamav` finds nothing, because Compose names the container `iris-clamav-1`.
-- **Memory while an update is applied (IR-1362):** freshclam test-loads the update beside clamd, so this, not idle, is the peak. Measured 2026-12-01 **on a laptop** (12 CPUs, cgroup v2, image `sha256:64e30c0b…`, signatures 28191 → 28198), sampled about every half second to 1.5 seconds. *Anonymous* memory is the part that can't be dropped; the page cache can be. **The same measurement on the demo host is still owed** (ADR-074 decision 5).
+- **Memory while an update is applied (IR-1362):** freshclam test-loads the update beside clamd, so this, not idle, is the peak. Measured 2026-12-01 **on a laptop** (12 CPUs, cgroup v2, image `sha256:64e30c0b…`, signatures 28191 → 28198), sampled about every half second to 1.5 seconds. *Anonymous* memory is the part that can't be dropped; the page cache can be.
 
   | Case | Limit | Swap | Highest anonymous memory | Result |
   |---|---|---|---|---|
@@ -160,6 +160,14 @@ Every upload is scanned by the `clamav` service before it is stored. While ClamA
   | Update during four 49 MB scans | 1536M | off | 1,524 MiB | **clamd killed for memory**; the container stayed `running` |
   | Update during four 49 MB scans | 1536M | on | 1,427 MiB, plus 288 MiB of swap | fine, 3,620 limit hits |
   | Update during four 49 MB scans | 2G | off | 1,592 MiB | fine |
+- **The same on the demo host (IR-1411, ADR-074 decision 5):** measured 2026-12-10 on `iris-citu.duckdns.org` while it served (2 vCPUs, 7,776 MiB, 4 GB swap, kernel 7.0.0-1018-aws, image `sha256:12177441…`, limit and swap limit 1536M), sampled every second from the container's cgroup. `freshclam` run by hand applied daily 28206 → 28207, test-loaded it and notified clamd:
+
+  | Case | Limit | Swap | Highest anonymous memory | Result |
+  |---|---|---|---|---|
+  | Idle, before the update | 1536M | on | 947 MiB | — |
+  | Update, no scan | 1536M | on | **1,503 MiB**, plus 114 MiB of swap | fine: back to 943 MiB within about 25 seconds, `oom_kill 0`, still `healthy` |
+
+  It matches the laptop's 1,496 MiB. The container's `memory.events` showed `max 1579` over its two weeks up, so every update reaches the limit and swap absorbs it. An update during large scans, the laptop's worst case, was not reproduced on the live server.
 
 - **Why the limit stays 1536M:** Compose lets a container use as much swap as its limit, and `bootstrap_server.sh` gives the host 4 GB of it, which absorbed the overshoot. The limits already add up to 10.25 GB on the 8 GB host: `backend` 2, `ai-gateway` 1, five `ai-runs-worker` 5, `frontend` 0.5, `caddy` 0.25, `clamav` 1.5. PostgreSQL, Redis and Celery have none. Raising this one would let ClamAV take memory they need. **The cost:** an update while people upload can be slow, and if swap is off or full clamd can be killed and stays dead (IR-1363). So don't turn swap off.
 - **Is it up?** `docker compose -f docker-compose.prod.yml ps clamav` shows `healthy`.
