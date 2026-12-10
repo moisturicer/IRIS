@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useState } from "react";
 
 import { recordsApi } from "@/api/records";
+import { Button } from "@/components/ui/Button";
 import { cn, formatDate } from "@/lib/utils";
 import type {
   DocumentRequest,
@@ -90,17 +91,19 @@ export function ReviewerDocumentRequests({
           <p className="text-xs text-ink-quiet">
             Ask for documents here. They go to the authors when you finish your review.
           </p>
-          <button
+          {/* The maroon primary button with a +, so a reviewer finds it (IR-1399). */}
+          <Button
             type="button"
+            size="sm"
+            className="mt-2"
             onClick={() => {
               setRequested(false);
               setRequesting(true);
             }}
-            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-divider bg-surface text-xs font-bold text-ink-quiet hover:border-accent/40 transition-colors"
           >
-            <i className="fas fa-file-circle-plus text-2xs" aria-hidden />
+            <i className="fas fa-plus text-2xs" aria-hidden />
             Request documents
-          </button>
+          </Button>
           {requested && (
             <p role="status" className="mt-2 text-xs text-ink">
               Added to your review. It is sent when you finish your review with Request changes or Comment only.
