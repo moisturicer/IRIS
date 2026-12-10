@@ -33,7 +33,7 @@ export interface FinishReviewDialogProps {
 const SUBMIT_WORDS: Record<ReviewVerdict, string> = {
   comment_only: "Send review",
   request_revision: "Request changes",
-  send_to_rdco: "Choose offices…",
+  send_to_rdco: "Choose where it goes…",
   cleared: "Clear",
   finding: "Record finding",
   accept: "Accept",

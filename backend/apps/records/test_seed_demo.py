@@ -444,7 +444,7 @@ class SeedDemoRecordTests(TestCase):
 
     # Changed deliberately by IR-1413 (ADR-078): RDCO decides last, so the
     # record that showed RDCO deciding early now shows it waiting for offices
-    # the Adviser chose, with ITSO's finding back with the student.
+    # the Adviser chose, with ITSO's request for changes open.
     def test_rdco_waits_while_the_offices_the_adviser_chose_review(self):
         from apps.reviews.models import ResubmissionRequest
 
@@ -453,7 +453,7 @@ class SeedDemoRecordTests(TestCase):
         self.assertEqual(
             set(RecordAssignment.objects.filter(record=record).values_list("party", "state")),
             {
-                ("adviser", "completed"), ("itso", "completed"),
+                ("adviser", "completed"), ("itso", "active"),
                 ("ierc", "active"), ("ktto", "active"),
             },
         )

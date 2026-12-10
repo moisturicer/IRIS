@@ -416,7 +416,7 @@ class WhatMustFixBlocksTests(ThreadTestBase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Must fix", response.data["detail"])
 
-    def test_an_office_s_open_must_fix_blocks_its_clear_and_its_finding(self):
+    def test_an_office_s_open_must_fix_blocks_its_clear(self):
         """
         Changed deliberately by IR-1226 (2026-11-19): a finding ends the seat
         as Clear does, so it waits on the office's own open Must fix too. It
@@ -428,30 +428,16 @@ class WhatMustFixBlocksTests(ThreadTestBase):
         clear = self.review(record, self.itso)
         self.assertEqual(clear.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("ITSO has 1 open Must fix thread", clear.data["detail"])
-        finding = self.review(record, self.itso, "finding", "Prior art found.")
-        self.assertEqual(finding.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("before recording a finding", finding.data["detail"])
+        # Changed deliberately by IR-1413: offices no longer record findings
+        # (ADR-078 §6), so only Clear is held and only its flag is sent.
         flags = self.detail(record, self.itso)["office_review"]
         self.assertEqual(flags["clear_blocked"], clear.data["detail"])
-        self.assertEqual(flags["finding_blocked"], finding.data["detail"])
+        self.assertNotIn("finding_blocked", flags)
         self.assertIsNone(flags["blocked"])
 
-    def test_a_finding_waits_until_the_must_fix_is_a_suggestion(self):
-        record = self.itso_open()
-        made = self.must_fix_sent(record, self.itso)
-        self.assertEqual(self.act(record, self.itso, made["id"], "severity", {"severity": SUGGEST}).status_code, 200)
-
-        self.assertEqual(self.found(record, self.itso).status_code, status.HTTP_200_OK)
-        self.assertEqual(self.clearance(record, Party.ITSO), ClearanceStatus.NOT_CLEARED)
-
-    def test_a_finding_that_would_send_a_must_fix_is_refused(self):
-        record = self.itso_open()
-        self.thread(record, self.itso, "Redo the search.", severity=FIX)
-
-        response = self.finish(record, self.itso, "finding", summary="Prior art found.")
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("record a finding while sending a Must fix", response.data["detail"])
+    # Changed deliberately by IR-1413: the two finding tests here (waits for
+    # the Must fix to be a Suggestion; refused when it would send one) are
+    # gone with findings themselves (ADR-078 §6). Clear's own versions stay.
 
     def test_a_revision_request_is_never_held_by_a_thread(self):
         record = self.itso_open()

@@ -816,13 +816,13 @@ class Command(BaseCommand):
     def _scenario_offices_before_rdco(self, users):
         """
         RDCO reviews last (ADR-078). The Adviser sent the project straight to one
-        ITSO officer, IERC's whole office and two KTTO officers. ITSO's finding
-        went back to the student as its revision request; IERC and KTTO have not
-        finished, so RDCO has no turn yet. It opens by itself once all three clear.
+        ITSO officer, IERC's whole office and two KTTO officers. ITSO requested
+        changes and keeps its review open; IERC and KTTO have not finished, so
+        RDCO has no turn yet. It opens by itself once all three clear.
         """
         from apps.reviews import seats
         from apps.reviews.models import RecordAssignment
-        from apps.reviews.office_review import FINDING, record_office_review
+        from apps.reviews.revisions import request_revision
         from apps.reviews.routing import accept_and_route
 
         student, adviser, itso, ktto = (
@@ -849,9 +849,9 @@ class Command(BaseCommand):
         )
         itso_assignment = RecordAssignment.objects.get(record=record, party="itso", state="active")
         seats.open_review(itso_assignment.seats.get(reviewer=itso), itso)
-        record_office_review(
-            record, itso, outcome=FINDING,
-            comment="The reported results could not be reproduced from the method described.",
+        request_revision(
+            record, itso,
+            reason="The reported results could not be reproduced from the method described.",
         )
         self._done(record)
 

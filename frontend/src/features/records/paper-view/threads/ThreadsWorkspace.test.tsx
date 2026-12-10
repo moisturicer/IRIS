@@ -258,9 +258,11 @@ describe("threads in the review workspace", () => {
     });
   });
 
+  // Changed deliberately by IR-1413: an office has no verdict button of its own
+  // any more (its Clear is only in Finish review), so a revision request stands in.
   it("keeps the verdict buttons where finish_review is not granted", async () => {
-    openWorkspace(["office_review"]);
-    expect(await screen.findByRole("button", { name: "Clear…" })).toBeInTheDocument();
+    openWorkspace(["request_revision"]);
+    expect(await screen.findByRole("button", { name: "Request Revision…" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Finish review…" })).toBeNull();
   });
 

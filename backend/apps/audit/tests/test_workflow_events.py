@@ -269,19 +269,6 @@ class OfficeVerdictTests(AuditTestBase):
         for row in self.events(record):
             self.assertNotIn(FINDING, json.dumps(row["metadata"]))
 
-    def test_the_revision_request_a_finding_opens_says_so_without_its_text(self):
-        """IR-1413 (ADR-078 §6): a finding becomes the office's revision request."""
-        record = self.routed(Party.ITSO)
-        self.claimed_and_opened(record, Party.ITSO, self.itso)
-
-        self.found(record, self.itso, FINDING)
-
-        row = self.one(record, AuditEvent.RESUBMISSION_REQUESTED)
-        self.assertEqual(row["user"], self.itso.pk)
-        self.assertEqual(row["metadata"]["party"], Party.ITSO)
-        self.assertIs(row["metadata"]["from_finding"], True)
-        self.assertNotIn("reason", row["metadata"])
-
 
 class DecisionTests(AuditTestBase):
     """AC: `DECISION_RECORDED` for every decision; `PUBLISHED` only when it goes public."""
