@@ -90,11 +90,23 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function responseResults<T>(response: unknown): T[] {
+function responseResults<T>(response: unknown, isItem: (value: unknown) => value is T): T[] {
   const data = isObject(response) ? response.data : null;
   const results = isObject(data) ? data.results : null;
-  if (!Array.isArray(results)) throw new Error("Invalid registration reference data.");
-  return results as T[];
+  if (!Array.isArray(results) || !results.every(isItem)) throw new Error("Invalid registration reference data.");
+  return results;
+}
+
+function isCollege(value: unknown): value is College {
+  return isObject(value) && typeof value.id === "number" && typeof value.name === "string" && typeof value.code === "string";
+}
+
+function isDepartment(value: unknown): value is Department {
+  return isObject(value) && typeof value.id === "number" && typeof value.name === "string" && typeof value.college === "number";
+}
+
+function isCourse(value: unknown): value is Course {
+  return isObject(value) && typeof value.id === "number" && typeof value.name === "string" && typeof value.department === "number";
 }
 
 function isCurrentNotice(value: unknown): value is DataNotice {
@@ -245,9 +257,9 @@ export default function SignupPage() {
       noticeApi.current(),
     ]).then(([colRes, deptRes, courseRes, noticeRes]) => {
       if (!isCurrentNotice(noticeRes.data)) throw new Error("Invalid current data notice.");
-      setColleges(responseResults<College>(colRes));
-      setAllDepts(responseResults<Department>(deptRes));
-      setAllCourses(responseResults<Course>(courseRes));
+      setColleges(responseResults(colRes, isCollege));
+      setAllDepts(responseResults(deptRes, isDepartment));
+      setAllCourses(responseResults(courseRes, isCourse));
       setNotice(noticeRes.data);
     });
     const policy = authApi.registrationPolicy().then((policyRes) => {

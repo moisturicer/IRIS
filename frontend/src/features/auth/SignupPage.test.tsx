@@ -1205,7 +1205,7 @@ describe("form options that fail to load", { timeout: 30_000 }, () => {
   it("offers retry when a reference response has the wrong shape", async () => {
     const user = userEvent.setup();
     vi.spyOn(accountsApi, "colleges")
-      .mockResolvedValueOnce({ data: { results: {} } } as never)
+      .mockResolvedValueOnce({ data: { results: [null] } } as never)
       .mockResolvedValue(page(COLLEGES) as never);
     vi.spyOn(accountsApi, "departments").mockResolvedValue(page(DEPARTMENTS) as never);
     vi.spyOn(accountsApi, "courses").mockResolvedValue(page(COURSES) as never);
