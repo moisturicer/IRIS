@@ -98,7 +98,7 @@ const LEDE = {
 };
 
 // ── Validation ─────────────────────────────────────────────────────────────
-function validateAll(f: FormState, role: Role): FieldErrors {
+function validateAll(f: FormState, role: Role, emailDomains: string[] | null): FieldErrors {
   const e: FieldErrors = {};
 
   for (const [field, label] of [["first_name", "First name"], ["last_name", "Last name"]] as const) {
@@ -112,6 +112,11 @@ function validateAll(f: FormState, role: Role): FieldErrors {
   if (!f.email.trim())      e.email = "Email is required.";
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email))
     e.email = "Enter a valid email address.";
+  else if (emailDomains?.length) {
+    const normalizedEmail = f.email.trim();
+    const domain = normalizedEmail.slice(normalizedEmail.lastIndexOf("@") + 1).toLowerCase();
+    if (!emailDomains.includes(domain)) e.email = emailDomainMessage(emailDomains);
+  }
 
   if (!f.password)          e.password = "Password is required.";
   else if (passwordLengthError(f.password))
@@ -131,10 +136,14 @@ function validateAll(f: FormState, role: Role): FieldErrors {
   return e;
 }
 
-function validateLive(f: FormState, role: Role): FieldErrors {
-  const e = validateAll(f, role);
+function validateLive(f: FormState, role: Role, emailDomains: string[] | null): FieldErrors {
+  const e = validateAll(f, role, emailDomains);
   if (!f.password2) delete e.password2;
   return e;
+}
+
+function emailDomainMessage(domains: string[]) {
+  return `Use your institutional email address, ending in ${domains.map((domain) => `@${domain}`).join(" or ")}.`;
 }
 
 /** Only the errors on one step's fields. */
@@ -206,13 +215,14 @@ export default function SignupPage() {
   const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [loadingRef, setLoadingRef] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [emailDomains, setEmailDomains] = useState<string[] | null>(null);
 
   // A failure is said inside the form, with a retry that keeps what was typed
   // (IR-540), in place of a toast that left three empty selects behind it.
   const loadOptions = useCallback(() => {
     setLoadingRef(true);
     setLoadFailed(false);
-    Promise.all([
+    const references = Promise.all([
       accountsApi.colleges(),
       accountsApi.departments(),
       accountsApi.courses(),
@@ -222,7 +232,15 @@ export default function SignupPage() {
       setAllDepts(deptRes.data.results);
       setAllCourses(courseRes.data.results);
       setNotice(noticeRes.data);
-    }).catch(() => {
+    });
+    const policy = authApi.registrationPolicy().then((policyRes) => {
+      const domains = policyRes.data?.email_domains;
+      if (!Array.isArray(domains) || domains.some((domain) => typeof domain !== "string")) {
+        throw new Error("Invalid registration email policy.");
+      }
+      setEmailDomains(domains);
+    });
+    Promise.all([references, policy]).catch(() => {
       setLoadFailed(true);
     }).finally(() => setLoadingRef(false));
   }, []);
@@ -250,7 +268,7 @@ export default function SignupPage() {
 
   // Completion is derived from the answers every render, never stored, so a
   // change that invalidates a step reopens it at once (IR-704).
-  const allErrors = validateAll(form, role);
+  const allErrors = validateAll(form, role, emailDomains);
   const answered = answers.agree && answers.ai !== null;
   const complete = STEPS.map((_, i) =>
     !hasAny(stepErrors(allErrors, i)) && (i !== LAST_STEP || answered),
@@ -288,7 +306,7 @@ export default function SignupPage() {
     });
     setForm(next);
     setTouched((prev) => ({ ...prev, [name]: true }));
-    const liveErrs = validateLive(next, role);
+    const liveErrs = validateLive(next, role, emailDomains);
     const patch: FieldErrors = { [name]: liveErrs[name] };
     if (name === "password" && next.password2) patch.password2 = liveErrs.password2;
     setErrors((prev) => ({ ...prev, ...patch }));
@@ -296,7 +314,7 @@ export default function SignupPage() {
 
   const handleBlur = (name: FieldName) => {
     setTouched((prev) => ({ ...prev, [name]: true }));
-    const errs = validateAll(form, role);
+    const errs = validateAll(form, role, emailDomains);
     setErrors((prev) => ({ ...prev, [name]: errs[name] }));
   };
 
@@ -309,7 +327,8 @@ export default function SignupPage() {
 
   /** Continue checks the step on screen and nothing after it (IR-704 story 18). */
   const handleContinue = () => {
-    const errs = validateAll(form, role);
+    if (step === 0 && emailDomains === null) return;
+    const errs = validateAll(form, role, emailDomains);
     revealStep(step, errs);
     if (hasAny(stepErrors(errs, step)) || refused[step]) {
       focusInvalid.current = true;
@@ -319,7 +338,7 @@ export default function SignupPage() {
   };
 
   const handleRegister = async () => {
-    const errs = validateAll(form, role);
+    const errs = validateAll(form, role, emailDomains);
     // The notice's answers are checked with the fields, not after them, so one
     // press of Register shows everything that is missing at once (IR-540).
     setAnswerErrors(missingAnswers(answers));
@@ -636,9 +655,9 @@ export default function SignupPage() {
         {/* gap-3, as on sign in: each field already keeps a 20px error line
             under it, so gap-5 on top of that read as loose. */}
         <div key={step} className="flex flex-col gap-3 motion-safe:animate-step-fade lg:col-span-3">
-          {loadFailed && step === 1 && (
+          {loadFailed && step <= 1 && (
             <AuthAlert variant="error" title="Some of this form didn't load">
-              IRIS couldn&apos;t load the colleges, programs and departments to choose from.
+              IRIS couldn&apos;t load the colleges, programs and departments to choose from, or the accepted email domains.
               <div className="mt-3">
                 <Button type="button" variant="outline" size="full" onClick={loadOptions}>
                   Try again
@@ -696,6 +715,15 @@ export default function SignupPage() {
 
               <Input id="signup-email" label="Institutional email" required type="email"
                 autoComplete="email" {...field("email")} />
+              {emailDomains?.length ? (
+                <p className="-mt-2 text-small text-ink-quiet">
+                  Accepted domains: {emailDomains.map((domain) => `@${domain}`).join(" or ")}.
+                </p>
+              ) : emailDomains !== null ? (
+                <p className="-mt-2 text-small text-ink-quiet">Any email domain may be used.</p>
+              ) : !loadFailed ? (
+                <p role="status" className="-mt-2 text-small text-ink-quiet">Loading accepted email domains…</p>
+              ) : null}
             </>
           )}
 

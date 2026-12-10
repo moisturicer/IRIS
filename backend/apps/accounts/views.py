@@ -253,6 +253,14 @@ class RefreshView(APIView):
         return response
 
 
+class RegistrationPolicyView(APIView):
+    """Public registration rules needed before a visitor submits the form."""
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({"email_domains": settings.REGISTRATION_EMAIL_DOMAINS})
+
+
 class CurrentNoticeView(APIView):
     """
     GET /auth/notice/

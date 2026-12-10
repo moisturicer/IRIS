@@ -101,3 +101,23 @@ describe("a dialog over another (IR-1256)", () => {
     }
   });
 });
+
+describe("a long dialog body (IR-1406)", () => {
+  it("lets keyboard users focus and scroll the named content region", async () => {
+    const user = userEvent.setup();
+    render(<Modal open onClose={() => {}} title="Data privacy">
+      <p>Long notice</p>
+    </Modal>);
+
+    const region = screen.getByRole("region", { name: "Data privacy content" });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(region).toHaveClass("overflow-y-auto");
+
+    await user.tab(); // Close
+    await user.tab();
+    expect(region).toHaveFocus();
+    await user.keyboard("{PageDown}{End}");
+    expect(region).toHaveFocus();
+    expect(screen.getByRole("dialog", { name: "Data privacy" })).toBeInTheDocument();
+  });
+});

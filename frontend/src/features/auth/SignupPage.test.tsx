@@ -61,15 +61,16 @@ function stubNotice(notice = NOTICE) {
   return vi.spyOn(noticeApi, "current").mockResolvedValue({ data: notice } as never);
 }
 
-function stubOptions() {
+function stubOptions(emailDomains = ["cit.edu", "cit-u.edu.ph"]) {
   stubNotice();
+  vi.spyOn(authApi, "registrationPolicy").mockResolvedValue({ data: { email_domains: emailDomains } } as never);
   vi.spyOn(accountsApi, "colleges").mockResolvedValue(page(COLLEGES) as never);
   vi.spyOn(accountsApi, "departments").mockResolvedValue(page(DEPARTMENTS) as never);
   vi.spyOn(accountsApi, "courses").mockResolvedValue(page(COURSES) as never);
 }
 
-function renderSignup() {
-  stubOptions();
+function renderSignup(emailDomains?: string[]) {
+  stubOptions(emailDomains);
   return renderScreen(<><SignupPage /><LocationProbe /></>, { route: "/signup" });
 }
 
@@ -145,6 +146,64 @@ afterEach(() => {
 // Each walk through the steps types key by key, which took close to the 15s
 // default in the dev container, so the blocks get room rather than a flaky edge.
 describe("the register steps", { timeout: 30_000 }, () => {
+  it("shows configured domains and keeps an unsupported email on Identity", async () => {
+    const user = userEvent.setup();
+    renderSignup();
+    await user.type(firstName(), "Ana");
+    await user.type(lastName(), "Comer");
+    await user.type(email(), "ana@cit.edu.evil.com");
+
+    expect(screen.getByText("Use your institutional email address, ending in @cit.edu or @cit-u.edu.ph.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Continue to affiliation" }));
+
+    expect(stepHeading()).toHaveTextContent("Step 1 of 3 · Identity");
+    expect(email()).toHaveAccessibleDescription("Use your institutional email address, ending in @cit.edu or @cit-u.edu.ph.");
+  });
+
+  it("accepts a configured domain regardless of case", async () => {
+    const user = userEvent.setup();
+    renderSignup();
+    await user.type(firstName(), "Ana");
+    await user.type(lastName(), "Comer");
+    await user.type(email(), "ana@CIT-U.EDU.PH");
+    await user.click(screen.getByRole("button", { name: "Continue to affiliation" }));
+
+    expect(stepHeading()).toHaveTextContent("Step 2 of 3 · Affiliation");
+  });
+
+  it("keeps the unrestricted development configuration", async () => {
+    const user = userEvent.setup();
+    renderSignup([]);
+    await user.type(firstName(), "Ana");
+    await user.type(lastName(), "Comer");
+    await user.type(email(), "ana@example.invalid");
+
+    expect(screen.getByText("Any email domain may be used.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Continue to affiliation" }));
+
+    expect(stepHeading()).toHaveTextContent("Step 2 of 3 · Affiliation");
+  });
+
+  it("keeps the typed identity and offers a retry if the policy cannot load", async () => {
+    const user = userEvent.setup();
+    const policy = vi.spyOn(authApi, "registrationPolicy")
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ data: { email_domains: ["cit.edu"] } } as never);
+    renderSignup();
+    await user.type(firstName(), "Ana");
+    await user.type(lastName(), "Comer");
+    await user.type(email(), "ana@cit.edu");
+    const retry = await screen.findByRole("button", { name: "Try again" });
+    expect(stepHeading()).toHaveTextContent("Step 1 of 3 · Identity");
+    await user.click(retry);
+
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument());
+    expect(firstName()).toHaveValue("Ana");
+    expect(lastName()).toHaveValue("Comer");
+    expect(email()).toHaveValue("ana@cit.edu");
+    expect(policy).toHaveBeenCalledTimes(2);
+  });
+
   it("offers one Sign in link and opens the policy dialogs without losing identity", async () => {
     const user = userEvent.setup();
     renderSignup();
@@ -1151,6 +1210,7 @@ describe("form options that fail to load", { timeout: 30_000 }, () => {
     vi.spyOn(accountsApi, "departments").mockResolvedValue(page(DEPARTMENTS) as never);
     vi.spyOn(accountsApi, "courses").mockResolvedValue(page(COURSES) as never);
     stubNotice();
+    vi.spyOn(authApi, "registrationPolicy").mockResolvedValue({ data: { email_domains: ["cit.edu"] } } as never);
     renderScreen(<SignupPage />, { route: "/signup" });
     await fillIdentity(user);
 

@@ -7,6 +7,8 @@ import type {
 } from "@/types/auth";
 
 export const authApi = {
+  /** Institutional domains accepted during registration; empty in unrestricted development. */
+  registrationPolicy: () => apiClient.get<{ email_domains: string[] }>("/auth/registration-policy/"),
   login:          (data: LoginPayload)          => apiClient.post<LoginResponse>("/auth/login/", data),
   register:       (data: RegisterPayload)       => apiClient.post("/auth/register/", data),
   // ADR-072: the refresh token travels in its HttpOnly cookie, never the body,
