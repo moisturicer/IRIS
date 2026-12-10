@@ -283,6 +283,7 @@ export interface RecordFileItem {
 export interface PublicComment {
   id: number;
   author_name: string | null;
+  author_photo_url: string | null;
   body: string | null;
   created_at: string;
   edited_at: string | null;

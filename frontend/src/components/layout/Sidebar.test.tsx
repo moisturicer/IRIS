@@ -9,12 +9,13 @@
  * Every query goes through the accessible tree, by role and accessible name.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 
 import { makeUser } from "@/test/authFixtures";
 import { expectNoBlockingA11yViolations } from "@/test/axe";
+import { profileApi } from "@/api/profile";
 import { ROLES, type RoleName } from "@/lib/constants";
 import { useAuthStore } from "@/store/auth.store";
 import { useUIStore } from "@/store/ui.store";
@@ -717,6 +718,51 @@ describe("Help is not in the sidebar (IR-1217)", () => {
 });
 
 describe("the account menu", () => {
+  it.each([
+    ["expanded", false],
+    ["collapsed", true],
+  ])("shows the saved profile photo in the %s sidebar and initials when there is no photo", async (_, collapsed) => {
+    useUIStore.setState({ sidebarCollapsed: collapsed });
+    signIn(ROLES.STUDENT);
+    useAuthStore.setState((state) => ({
+      user: state.user ? { ...state.user, photo_url: "/users/7/photo/?v=3" } : null,
+    }));
+    vi.spyOn(profileApi, "photo").mockResolvedValue({ data: new Blob(["photo"], { type: "image/png" }) } as never);
+    vi.stubGlobal("URL", Object.assign(URL, {
+      createObjectURL: vi.fn().mockReturnValue("blob:account-photo"),
+      revokeObjectURL: vi.fn(),
+    }));
+    renderAt("/records/mine");
+
+    const trigger = await screen.findByRole("button", { name: /account menu/ });
+    await waitFor(() => expect(trigger.querySelector("img")).toHaveAttribute("src", "blob:account-photo"));
+    expect(trigger.querySelector("img")).toHaveClass("h-8", "w-8");
+    expect(profileApi.photo).toHaveBeenCalledWith("/users/7/photo/?v=3");
+    fireEvent.error(trigger.querySelector("img")!);
+    expect(within(trigger).getByText("AA")).toBeInTheDocument();
+    expect(trigger.querySelector("img")).toBeNull();
+
+    useAuthStore.setState((state) => ({
+      user: state.user ? { ...state.user, photo_url: null } : null,
+    }));
+    expect(await within(trigger).findByText("AA")).toBeInTheDocument();
+    expect(trigger.querySelector("img")).toBeNull();
+  });
+
+  it("falls back to the user's initials if the saved photo cannot be loaded", async () => {
+    signIn(ROLES.STUDENT);
+    useAuthStore.setState((state) => ({
+      user: state.user ? { ...state.user, photo_url: "/users/7/photo/?v=3" } : null,
+    }));
+    vi.spyOn(profileApi, "photo").mockRejectedValue(new Error("Photo unavailable"));
+    renderAt("/records/mine");
+
+    const trigger = await screen.findByRole("button", { name: /account menu/ });
+    expect(profileApi.photo).toHaveBeenCalledWith("/users/7/photo/?v=3");
+    expect(await within(trigger).findByText("AA")).toBeInTheDocument();
+    expect(trigger.querySelector("img")).toBeNull();
+  });
+
   it("shows the saved appearance and changes it by keyboard without leaving the page", async () => {
     const user = userEvent.setup();
     const setPreference = vi.fn();

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-import { useAuthedImage } from "./useAuthedImage";
+import { AvatarPhoto } from "./AvatarPhoto";
 
 interface PersonAvatarProps {
   /** Relative to the API base, or `null` for the initials. Fetched with auth. */
@@ -8,7 +8,7 @@ interface PersonAvatarProps {
   initials: string;
   /** Spoken for the large photo; the small one beside a name is decoration. */
   alt?:     string;
-  size:     "sm" | "lg";
+  size:     "xs" | "sm" | "lg";
 }
 
 /**
@@ -19,21 +19,19 @@ interface PersonAvatarProps {
  * Title Rule).
  */
 export function PersonAvatar({ photoUrl, initials, alt = "", size }: PersonAvatarProps) {
-  const src = useAuthedImage(photoUrl);
-  const box = size === "lg" ? "h-20 w-20 sm:h-28 sm:w-28" : "h-10 w-10";
-  if (src) {
-    return <img src={src} alt={alt} className={cn(box, "shrink-0 rounded-full object-cover ring-1 ring-divider")} />;
-  }
+  const box = size === "lg" ? "h-20 w-20 sm:h-28 sm:w-28" : size === "xs" ? "h-8 w-8" : "h-10 w-10";
   return (
-    <span
-      aria-hidden
-      className={cn(
-        box,
-        "grid shrink-0 place-items-center rounded-full bg-action font-semibold text-action-ink",
-        size === "lg" ? "font-display text-title sm:text-display" : "text-small",
-      )}
-    >
-      {initials}
-    </span>
+    <AvatarPhoto photoUrl={photoUrl} alt={alt} className={cn(box, "shrink-0 rounded-full object-cover ring-1 ring-divider")}>
+      <span
+        aria-hidden
+        className={cn(
+          box,
+          "grid shrink-0 place-items-center rounded-full bg-action font-semibold text-action-ink",
+          size === "lg" ? "font-display text-title sm:text-display" : size === "xs" ? "text-2xs" : "text-small",
+        )}
+      >
+        {initials}
+      </span>
+    </AvatarPhoto>
   );
 }

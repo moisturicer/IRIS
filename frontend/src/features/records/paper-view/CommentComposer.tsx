@@ -18,6 +18,7 @@ interface CommentComposerProps {
   maxLength: number;
   saving: boolean;
   viewerName: string | null;
+  viewerPhotoUrl?: string | null;
   size?: "md" | "sm";
   autoFocus?: boolean;
   /** Under the field: who is being answered and how to leave. */
@@ -39,6 +40,7 @@ export function CommentComposer({
   maxLength,
   saving,
   viewerName,
+  viewerPhotoUrl = null,
   size = "md",
   autoFocus = false,
   footer,
@@ -71,7 +73,7 @@ export function CommentComposer({
 
   return (
     <form onSubmit={submit} className="flex items-start gap-2.5">
-      <CommentAvatar name={viewerName} size={size} />
+      <CommentAvatar name={viewerName} photoUrl={viewerPhotoUrl} size={size} />
       <div className="relative min-w-0 flex-1">
         <label htmlFor={fieldId} className="sr-only">{label}</label>
         <textarea

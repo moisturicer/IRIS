@@ -611,6 +611,7 @@ export default function PaperViewPage() {
                 userIsOwner={userIsOwner}
                 viewerId={user?.id ?? null}
                 viewerName={user ? `${user.first_name} ${user.last_name}`.trim() : null}
+                viewerPhotoUrl={user?.photo_url ?? null}
                 actions={<>{viewAction}{saveCiteShare}</>}
                 onRecordReplaced={replaceRecord}
               />

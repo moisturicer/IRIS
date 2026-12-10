@@ -8,6 +8,7 @@ import { preloadScreen } from "@/router/lazyScreens";
 import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 import { AppearanceSelector } from "@/components/ui/AppearanceSelector";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { PersonAvatar } from "@/features/profile/PersonAvatar";
 import { cn } from "@/lib/utils";
 
 /** Start a screen's download on hover or focus, before the click (IR-1248). */
@@ -114,12 +115,7 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
           COLOUR_TRANSITION,
         )}
       >
-        <span
-          aria-hidden
-          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-action text-2xs font-semibold text-action-ink"
-        >
-          {initials}
-        </span>
+        <PersonAvatar photoUrl={user?.photo_url ?? null} initials={initials} size="xs" />
         <span className={cn("min-w-0 flex-1", collapsed && "md:sr-only")}>
           <span className="block break-words text-xs font-semibold text-ink">{fullName}</span>
           {subtitle && (

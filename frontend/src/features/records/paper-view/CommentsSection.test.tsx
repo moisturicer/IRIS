@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { moderationApi } from "@/api/moderation";
 import { recordsApi } from "@/api/records";
+import { profileApi } from "@/api/profile";
 import * as queueCounts from "@/lib/queueCounts";
 import { expectNoBlockingA11yViolations } from "@/test/axe";
 import { fireEvent, renderScreen, screen, userEvent, waitFor, within } from "@/test/render";
@@ -16,6 +17,7 @@ function comment(overrides: Partial<PublicComment> = {}): PublicComment {
   return {
     id: 1,
     author_name: "Ana Reyes",
+    author_photo_url: null,
     body: "A useful paper.",
     created_at: "2026-11-01T09:00:00Z",
     edited_at: null,
@@ -45,8 +47,8 @@ let deleteComment: ReturnType<typeof vi.spyOn>;
 let reportComment: ReturnType<typeof vi.spyOn>;
 let removeComment: ReturnType<typeof vi.spyOn>;
 
-function renderComments(viewerId: number | null = VIEWER_ID) {
-  return renderScreen(<CommentsSection recordId={RECORD_ID} viewerId={viewerId} viewerName="Lee Reader" />);
+function renderComments(viewerId: number | null = VIEWER_ID, viewerPhotoUrl: string | null = null) {
+  return renderScreen(<CommentsSection recordId={RECORD_ID} viewerId={viewerId} viewerName="Lee Reader" viewerPhotoUrl={viewerPhotoUrl} />);
 }
 
 function setComments(comments: PublicComment[]) {
@@ -75,6 +77,23 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("published paper comments", () => {
+  it("shows saved photos for visible commenters and the signed-in writer through authenticated reads", async () => {
+    setComments([onDay(1, 1, { author_photo_url: "/users/3/photo/?v=2" })]);
+    const photo = vi.spyOn(profileApi, "photo").mockResolvedValue({ data: new Blob(["photo"], { type: "image/png" }) } as never);
+    vi.stubGlobal("URL", Object.assign(URL, {
+      createObjectURL: vi.fn().mockReturnValue("blob:comment-photo"),
+      revokeObjectURL: vi.fn(),
+    }));
+    renderComments(VIEWER_ID, "/users/11/photo/?v=5");
+
+    const article = await screen.findByRole("article");
+    await waitFor(() => expect(article.querySelector("img")).toHaveAttribute("src", "blob:comment-photo"));
+    expect(photo).toHaveBeenCalledWith("/users/3/photo/?v=2");
+    expect(photo).toHaveBeenCalledWith("/users/11/photo/?v=5");
+    const composer = (await screen.findByRole("textbox", { name: "Add a comment" })).closest("form");
+    await waitFor(() => expect(composer?.querySelector("img")).toHaveAttribute("src", "blob:comment-photo"));
+  });
+
   it("shows an empty state and the live count", async () => {
     renderComments();
 
