@@ -372,7 +372,7 @@ Table 5: Requirements and activities not tested, and why
 | Advisers' own standing list of required documents (ADR-063's amendment of 6 December 2026) | Not built. The team decided on 10 December 2026 that FR-2.9 is what IR-1381 built, templates on a document request, which Section 3 tests. |
 | Requests from the validation that are still not built (SRS v3 Appendix C) | Not requirements, so not tested. |
 
-**Merged after the pin.** Nothing: the pin is the head of `main` on 11 December 2026 (`git rev-parse origin/main`), apart from this document's own pull request.
+**Merged after the pin.** One pull request besides this document's own: #1109, the fix for IR-1417 (merged 11 December 2026, 04:16, as `5fc62d407`). It changes one line of `SignupPage.tsx` (a loading state on the Continue button, with a comment), and adds its test and traceability file. L-09 ran on it, and the four cases that rest on L-09 name it as their log.
 
 > **Office roles.** **ITSO** is the IP office: it releases IP marks and, since IR-1356, sets each IP document's status. **KTTO** is the commercialization office (IR-1355).
 
