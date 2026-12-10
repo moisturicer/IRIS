@@ -600,3 +600,11 @@ production-settings test); with it disabled, the next failure was in the
 already-dirty `apps.ai.tasks` chunking callback signature.
 No live vendor call, cost, or quality result is claimed. IR-889 remains
 blocked before real-paper and live-pilot criteria.
+
+### IR-1398 — Continued Proposal draft delete dialog has no confirm action
+
+The shared danger button now uses the configured maroon theme classes. Its
+previous `bg-action-dark` class referenced an undefined Tailwind color, so the
+white destructive label and warning icon blended into the dialog. See
+[IR-1398 traceability](traceability/IR-1398.md). The targeted Button test file
+passed all 33 tests; browser verification has not been run.
