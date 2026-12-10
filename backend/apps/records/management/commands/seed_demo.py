@@ -168,9 +168,11 @@ _PREFIX = "[DEMO]"
 
 FLAGSHIP_TITLE = f"{_PREFIX} Declined by IERC, ITSO and KTTO preserved"
 RESUBMITTED_TITLE = f"{_PREFIX} Resubmitted, ITSO and KTTO preserved"
-NEW_MODEL_TITLE = f"{_PREFIX} Thesis at its Adviser, ready to accept and send to RDCO"
+NEW_MODEL_TITLE = f"{_PREFIX} Thesis at its Adviser, ready to accept and send on"
 IN_RDCO_POOL_TITLE = f"{_PREFIX} Thesis in RDCO's pool, Adviser suggests ITSO and IERC"
-RDCO_DECIDES_EARLY_TITLE = f"{_PREFIX} Project with IERC and KTTO still reviewing, RDCO can decide"
+#: IR-1413 (ADR-078) replaced "Project with IERC and KTTO still reviewing, RDCO
+#: can decide": RDCO now decides last, so that record can no longer be built.
+OFFICES_BEFORE_RDCO_TITLE = f"{_PREFIX} Project its Adviser sent to ITSO, IERC and KTTO, RDCO waits"
 AT_RDCO_TITLE = f"{_PREFIX} Thesis ITSO cleared, RDCO's turn to decide"
 PROPOSAL_AT_ADVISER_TITLE = f"{_PREFIX} Proposal at its Adviser, ready to accept or reject"
 AWAITING_DOCUMENT_TITLE = f"{_PREFIX} Adviser requested a supporting document"
@@ -234,7 +236,7 @@ class Command(BaseCommand):
             self.stdout.write("    (upload a document as the student first -- resubmission requires one)")
             self.stdout.write(f"  Already-preserved badges render on: '{RESUBMITTED_TITLE}'")
             self.stdout.write(f"  Pick the offices as RDCO on: '{IN_RDCO_POOL_TITLE}'")
-            self.stdout.write(f"  Decide early as RDCO on: '{RDCO_DECIDES_EARLY_TITLE}'")
+            self.stdout.write(f"  Offices review before RDCO on: '{OFFICES_BEFORE_RDCO_TITLE}'")
             self.stdout.write(f"  Under embargo until a date, so RDCO can't publish it: '{EMBARGOED_TITLE}'")
             self.stdout.write(f"  Under embargo with no date, for the Adviser to release: '{UNDATED_EMBARGO_TITLE}'")
 
@@ -416,7 +418,7 @@ class Command(BaseCommand):
             self._scenario_awaiting_document,
             self._scenario_new_model_at_rdco,
             self._scenario_in_rdco_pool,
-            self._scenario_rdco_decides_early,
+            self._scenario_offices_before_rdco,
             self._scenario_new_model_proposal_at_adviser,
         ):
             scenario(users)
@@ -719,7 +721,7 @@ class Command(BaseCommand):
         A Thesis/Research on the adviser-first model, at its Adviser (IR-261).
 
         Entered through `routing.enter_at_adviser`, as every submission is.
-        This one is where *Accept & send to RDCO…* is demoed (as adviser@iris.test).
+        This one is where *Accept & send…* is demoed (as adviser@iris.test).
         """
         record = self._make(
             NEW_MODEL_TITLE, RecordTypeName.THESIS_RESEARCH, users[RoleName.STUDENT],
@@ -811,39 +813,33 @@ class Command(BaseCommand):
             self._done(record)
 
     @transaction.atomic
-    def _scenario_rdco_decides_early(self, users):
+    def _scenario_offices_before_rdco(self, users):
         """
-        RDCO deciding with work still open (ADR-047 §3 and §5). RDCO asked one
-        ITSO officer, IERC's whole office and two KTTO officers. ITSO recorded a
-        finding, and IERC and KTTO have not finished. rdco@iris.test's Decision
-        dialog names both offices and the finding before anything closes.
+        RDCO reviews last (ADR-078). The Adviser sent the project straight to one
+        ITSO officer, IERC's whole office and two KTTO officers. ITSO's finding
+        went back to the student as its revision request; IERC and KTTO have not
+        finished, so RDCO has no turn yet. It opens by itself once all three clear.
         """
         from apps.reviews import seats
         from apps.reviews.models import RecordAssignment
         from apps.reviews.office_review import FINDING, record_office_review
-        from apps.reviews.routing import accept_and_route, route
+        from apps.reviews.routing import accept_and_route
 
-        student, adviser, rdco, itso, ktto = (
-            users[RoleName.STUDENT], users[RoleName.ADVISER], users[RoleName.RDCO],
+        student, adviser, itso, ktto = (
+            users[RoleName.STUDENT], users[RoleName.ADVISER],
             users[RoleName.ITSO], users[RoleName.KTTO],
         )
         record = self._make(
-            RDCO_DECIDES_EARLY_TITLE, RecordTypeName.PROJECT, student, adviser=adviser,
+            OFFICES_BEFORE_RDCO_TITLE, RecordTypeName.PROJECT, student, adviser=adviser,
             requires_ethics_review=True, for_commercialization=True,
         )
         if not record:
             return
         entry = self._submit(record, student)
         seats.open_review(entry.seats.get(), adviser)
-        accept_and_route(
-            record, adviser, to=[{"party": "rdco", "nominees": [rdco.pk]}],
-            reason="Ready for institutional review.",
-        )
-        rdco_assignment = RecordAssignment.objects.get(record=record, party="rdco", state="active")
-        seats.open_review(rdco_assignment.seats.get(reviewer=rdco), rdco)
         ktto_coordinator = User.objects.get(email="ktto.coordinator@iris.test")
-        route(
-            record, rdco,
+        accept_and_route(
+            record, adviser,
             to=[
                 {"party": "itso", "nominees": [itso.pk]},
                 {"party": "ierc"},

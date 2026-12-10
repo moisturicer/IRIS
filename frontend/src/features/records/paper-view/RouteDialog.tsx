@@ -11,15 +11,13 @@ import type { Party, RouteOptions, RouteRequest } from "@/types/records";
 
 interface RouteDialogProps {
   recordId: number;
-  /** *Accept & send to RDCO* (the Adviser) or a request to another office (an office seat holder). */
+  /** *Accept & send* (the Adviser) or a request to another office (an office seat holder). */
   mode: "accept" | "route";
-  /** The offices the author flagged, shown beside the Adviser's suggestions. */
-  authorHints?: string[];
   onClose: () => void;
   /** Routed: the offices it went to, for the bar to announce. */
   onRouted: (officeLabels: string[]) => void;
   /**
-   * Sends the choice another way: *Finish review*'s Accept & send to RDCO
+   * Sends the choice another way: *Finish review*'s Accept & send
    * goes through `finish-review/`, so the reviewer's drafts go with it
    * (IR-875). Absent, the dialog posts to the routing endpoints itself.
    */
@@ -34,26 +32,30 @@ interface Choice {
   nominees: number[];
 }
 
+/** Where the Adviser sends it (ADR-078 §1): the offices, or straight to RDCO. */
+type AcceptPath = "offices" | "rdco";
+
 /**
- * Send a record to RDCO, or request another office's review (ADR-047 §1–§3).
+ * Accept & send, or request another office's review (ADR-047 §1–§3, ADR-078).
  *
  * The offices, their members and the author's hints come from the server
- * (`route-options`), which also decides who may route at all. The Adviser's
- * only target is RDCO, so it comes ticked; the offices they tick are
- * suggestions RDCO reads, never requests. An office's request ticks nothing,
- * even where the author flagged an office. An office that already holds the
- * record can only gain a nominee, so its picker has no "leave in pool".
+ * (`route-options`), which also decides who may route at all. The Adviser
+ * first chooses a path: the specialist offices that need to review it, or
+ * straight to RDCO. Never both, and nothing is chosen for them (IR-1413): RDCO
+ * reviews last, once every office has cleared it. An office's request ticks
+ * nothing, even where the author flagged an office. An office that already
+ * holds the record can only gain a nominee, so its picker has no "leave in pool".
  *
  * Adding a colleague from your own office is a different act (ADR-032 §4) and
  * is not here.
  */
-export function RouteDialog({ recordId, mode, authorHints = [], onClose, onRouted, send, initialReason = "" }: RouteDialogProps) {
+export function RouteDialog({ recordId, mode, onClose, onRouted, send, initialReason = "" }: RouteDialogProps) {
   const ids = useId();
   const [options, setOptions] = useState<RouteOptions | null>(null);
   const [loadFailed, setLoadFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [choices, setChoices] = useState<Partial<Record<Party, Choice>>>({});
-  const [suggested, setSuggested] = useState<string[]>([]);
+  const [path, setPath] = useState<AcceptPath | null>(null);
   const [reason, setReason] = useState(initialReason);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -66,10 +68,6 @@ export function RouteDialog({ recordId, mode, authorHints = [], onClose, onRoute
       .then(({ data }) => {
         if (cancelled) return;
         setOptions(data);
-        // The Adviser sends to RDCO alone: nothing to choose but whom.
-        if (data.accept && data.targets.length === 1) {
-          setChoices({ [data.targets[0].party]: { ticked: true, nominees: [] } });
-        }
       })
       .catch((err) => {
         if (!cancelled) setLoadFailed(failureMessage(err, { lead: "The offices could not be loaded." }));
@@ -80,12 +78,22 @@ export function RouteDialog({ recordId, mode, authorHints = [], onClose, onRoute
   }, [recordId, attempt]);
 
   const accepting = mode === "accept";
-  const title = accepting ? "Accept & send to RDCO" : "Request review";
+  const title = accepting ? "Accept & send" : "Request review";
   const choiceFor = (party: Party): Choice => choices[party] ?? { ticked: false, nominees: [] };
   const setChoice = (party: Party, change: Partial<Choice>) =>
     setChoices((prev) => ({ ...prev, [party]: { ...choiceFor(party), ...change } }));
 
-  const ticked = (options?.targets ?? []).filter((t) => choiceFor(t.party).ticked);
+  const targets = options?.targets ?? [];
+  const rdcoTarget = accepting ? targets.find((t) => t.party === "rdco") : undefined;
+  const officeTargets = accepting ? targets.filter((t) => t.party !== "rdco") : targets;
+  // The Adviser's path decides what is sent: RDCO alone, or the offices ticked.
+  const ticked = !accepting
+    ? targets.filter((t) => choiceFor(t.party).ticked)
+    : path === "rdco"
+      ? (rdcoTarget ? [rdcoTarget] : [])
+      : path === "offices"
+        ? officeTargets.filter((t) => choiceFor(t.party).ticked)
+        : [];
   // An office already reviewing it gains only a nominee: one must be named.
   const missingNominee = ticked.some((t) => t.already_holds && !choiceFor(t.party).nominees.length);
   const ready = ticked.length > 0 && reason.trim() !== "" && !missingNominee;
@@ -97,7 +105,6 @@ export function RouteDialog({ recordId, mode, authorHints = [], onClose, onRoute
     setSending(true);
     const body: RouteRequest = {
       reason: reason.trim(),
-      ...(accepting ? { suggested_offices: suggested } : {}),
       to: ticked.map((t) => {
         const nominees = choiceFor(t.party).nominees;
         return nominees.length ? { party: t.party, nominees } : { party: t.party };
@@ -114,6 +121,85 @@ export function RouteDialog({ recordId, mode, authorHints = [], onClose, onRoute
     }
   };
 
+  /**
+   * One target: an office the router may tick, or (`checkbox` false) the
+   * Adviser's RDCO path, where only who at RDCO is left to choose.
+   */
+  const renderTarget = (target: RouteOptions["targets"][number], checkbox: boolean) => {
+    const choice = checkbox ? choiceFor(target.party) : { ...choiceFor(target.party), ticked: true };
+    const checkId = `${ids}-${target.party}`;
+    const pickId = `${checkId}-nominee`;
+    const hintId = `${checkId}-hint`;
+    // Already reviewing: routing there only adds someone, so a
+    // reviewer must be chosen -- and the dialog says so.
+    const needsNominee = choice.ticked && target.already_holds && !choice.nominees.length;
+    return (
+      <li key={target.party} className="rounded-control border border-divider/70 px-3 py-2.5">
+        <div className="flex items-start gap-2.5">
+          {checkbox && (
+            <input
+              id={checkId}
+              type="checkbox"
+              className={`${CHECKBOX} mt-0.5`}
+              checked={choice.ticked}
+              onChange={(e) => setChoice(target.party, { ticked: e.target.checked })}
+              aria-describedby={target.author_hint ? hintId : undefined}
+            />
+          )}
+          <div className="min-w-0">
+            <label htmlFor={checkbox ? checkId : undefined} className="text-body font-medium text-ink">
+              {target.label}
+              {/* A real space, not only a margin: the checkbox's accessible
+                  name must read "ITSO already reviewing", not run together. */}
+              {target.already_holds && " "}
+              {target.already_holds && (
+                <span className="ml-1 text-small font-normal text-ink-quiet">
+                  already reviewing
+                </span>
+              )}
+            </label>
+            {target.author_hint && (
+              <p id={hintId} className="mt-0.5 text-small text-ink-quiet">
+                <i className="fas fa-flag mr-1.5 text-label" aria-hidden />
+                {target.author_hint}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {choice.ticked && (
+          <div className={checkbox ? "mt-2.5 pl-6" : "mt-2.5"}>
+            <p className={LABEL}>
+              {target.already_holds ? `Add officers to ${target.label}'s review` : `Who at ${target.label}?`}
+            </p>
+            <fieldset id={pickId} aria-label={`Officers at ${target.label}`}
+              aria-describedby={needsNominee ? `${pickId}-why` : undefined} className="space-y-2">
+              {target.members.map((m) => (
+                <label key={m.id} className="flex items-center gap-2 text-small">
+                  <input type="checkbox" className={CHECKBOX} checked={choice.nominees.includes(m.id)}
+                    onChange={(e) => setChoice(target.party, { nominees: e.target.checked
+                      ? [...choice.nominees, m.id] : choice.nominees.filter((id) => id !== m.id) })} />
+                  {m.name}
+                </label>
+              ))}
+            </fieldset>
+            {needsNominee ? (
+              <p id={`${pickId}-why`} className="mt-1 text-small text-accent">
+                {target.label} already has this record. Choose someone to add.
+              </p>
+            ) : (
+              <p className="mt-1 text-small text-ink-quiet">
+                {choice.nominees.length
+                  ? `${joinLabels(target.members.filter((m) => choice.nominees.includes(m.id)).map((m) => m.name))} ${choice.nominees.length > 1 ? "are" : "is"} asked directly and told now.`
+                  : `Nobody picked: it goes to ${target.label}'s pool, and anyone there can claim it.`}
+              </p>
+            )}
+          </div>
+        )}
+      </li>
+    );
+  };
+
   const formId = `${ids}-form`;
 
   return (
@@ -128,7 +214,7 @@ export function RouteDialog({ recordId, mode, authorHints = [], onClose, onRoute
             Cancel
           </Button>
           <Button type="submit" form={formId} disabled={!ready} loading={sending}>
-            {accepting ? "Accept & send to RDCO" : "Send request"}
+            {accepting ? "Accept & send" : "Send request"}
           </Button>
         </div>
       }
@@ -136,7 +222,7 @@ export function RouteDialog({ recordId, mode, authorHints = [], onClose, onRoute
       <form id={formId} onSubmit={submit} noValidate className="space-y-5">
         <p className="text-body text-ink-quiet leading-relaxed">
           {accepting
-            ? "This accepts the work at your stage and sends it to RDCO. RDCO decides, and asks the offices it needs. Only RDCO publishes."
+            ? "This accepts the work at your stage. Send it to the offices that need to review it, or straight to RDCO. RDCO reviews last and decides; only RDCO publishes."
             : "Ask another office, as a whole or specific officers in it. Your own review carries on."}
         </p>
 
@@ -145,95 +231,46 @@ export function RouteDialog({ recordId, mode, authorHints = [], onClose, onRoute
         ) : options == null ? (
           <Skeleton rows={3} label="Loading the offices…" onRetry={() => setAttempt((n) => n + 1)} />
         ) : (
-          <fieldset>
-            <legend className={LABEL}>Offices</legend>
-            <ul className="space-y-3">
-              {options.targets.map((target) => {
-                const choice = choiceFor(target.party);
-                const checkId = `${ids}-${target.party}`;
-                const pickId = `${checkId}-nominee`;
-                const hintId = `${checkId}-hint`;
-                // Already reviewing: routing there only adds someone, so a
-                // reviewer must be chosen -- and the dialog says so.
-                const needsNominee = choice.ticked && target.already_holds && !choice.nominees.length;
-                return (
-                  <li key={target.party} className="rounded-control border border-divider/70 px-3 py-2.5">
-                    <div className="flex items-start gap-2.5">
-                      <input
-                        id={checkId}
-                        type="checkbox"
-                        className={`${CHECKBOX} mt-0.5`}
-                        checked={choice.ticked}
-                        onChange={(e) => setChoice(target.party, { ticked: e.target.checked })}
-                        aria-describedby={target.author_hint ? hintId : undefined}
-                      />
-                      <div className="min-w-0">
-                        <label htmlFor={checkId} className="text-body font-medium text-ink">
-                          {target.label}
-                          {/* A real space, not only a margin: the checkbox's accessible
-                              name must read "ITSO already reviewing", not run together. */}
-                          {target.already_holds && " "}
-                          {target.already_holds && (
-                            <span className="ml-1 text-small font-normal text-ink-quiet">
-                              already reviewing
-                            </span>
-                          )}
-                        </label>
-                        {target.author_hint && (
-                          <p id={hintId} className="mt-0.5 text-small text-ink-quiet">
-                            <i className="fas fa-flag mr-1.5 text-label" aria-hidden />
-                            {target.author_hint}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+          <>
+            {accepting && (
+              <fieldset>
+                <legend className={LABEL}>Where does it go next?</legend>
+                <div className="space-y-2">
+                  {([
+                    ["offices", "To the offices that need to review it",
+                      "ITSO, IERC or KTTO. RDCO gets it once every office you choose has cleared it."],
+                    ["rdco", "Straight to RDCO",
+                      "No office needs to review it. RDCO decides, and can still ask an office."],
+                  ] as const).map(([value, label, help]) => (
+                    <label key={value} className="flex items-start gap-2.5 rounded-control border border-divider/70 px-3 py-2.5">
+                      <input type="radio" name={`${ids}-path`} value={value} className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-accent"
+                        checked={path === value} onChange={() => setPath(value)}
+                        aria-describedby={`${ids}-path-${value}`} />
+                      <span className="min-w-0">
+                        <span className="text-body font-medium text-ink">{label}</span>
+                        <span id={`${ids}-path-${value}`} className="mt-0.5 block text-small text-ink-quiet">{help}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
 
-                    {choice.ticked && (
-                      <div className="mt-2.5 pl-6">
-                        <p className={LABEL}>
-                          {target.already_holds ? `Add officers to ${target.label}'s review` : `Who at ${target.label}?`}
-                        </p>
-                        <fieldset id={pickId} aria-label={`Officers at ${target.label}`}
-                          aria-describedby={needsNominee ? `${pickId}-why` : undefined} className="space-y-2">
-                          {target.members.map((m) => (
-                            <label key={m.id} className="flex items-center gap-2 text-small">
-                              <input type="checkbox" className={CHECKBOX} checked={choice.nominees.includes(m.id)}
-                                onChange={(e) => setChoice(target.party, { nominees: e.target.checked
-                                  ? [...choice.nominees, m.id] : choice.nominees.filter((id) => id !== m.id) })} />
-                              {m.name}
-                            </label>
-                          ))}
-                        </fieldset>
-                        {needsNominee ? (
-                          <p id={`${pickId}-why`} className="mt-1 text-small text-accent">
-                            {target.label} already has this record. Choose someone to add.
-                          </p>
-                        ) : (
-                          <p className="mt-1 text-small text-ink-quiet">
-                            {choice.nominees.length
-                              ? `${joinLabels(target.members.filter((m) => choice.nominees.includes(m.id)).map((m) => m.name))} ${choice.nominees.length > 1 ? "are" : "is"} asked directly and told now.`
-                              : `Nobody picked: it goes to ${target.label}'s pool, and anyone there can claim it.`}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </fieldset>
+            {(!accepting || path === "offices") && (
+              <fieldset>
+                <legend className={LABEL}>Offices</legend>
+                <ul className="space-y-3">
+                  {officeTargets.map((target) => renderTarget(target, true))}
+                </ul>
+              </fieldset>
+            )}
+
+            {accepting && path === "rdco" && rdcoTarget && (
+              <ul>{renderTarget(rdcoTarget, false)}</ul>
+            )}
+          </>
         )}
 
-        {accepting && <fieldset className="space-y-2">
-          <legend className={LABEL}>Suggested specialist offices (optional)</legend>
-          <p className="text-small text-ink-quiet">RDCO sees these and decides which offices to ask. A suggestion requests nothing.</p>
-          {authorHints.length > 0 && <p className="text-small text-ink-quiet">
-            <i className="fas fa-flag mr-1.5 text-label" aria-hidden />The author flagged: {authorHints.join("; ")}
-          </p>}
-          {["itso", "ierc", "ktto"].map((p) => <label key={p} className="flex items-center gap-2 text-small">
-            <input type="checkbox" className={CHECKBOX} checked={suggested.includes(p)} onChange={(e) => setSuggested(e.target.checked ? [...suggested, p] : suggested.filter((v) => v !== p))} />{p.toUpperCase()}
-          </label>)}
-        </fieldset>}
         {!accepting && !!options?.suggested_offices?.length && <p className="text-small text-ink-quiet">
           The Adviser suggested {joinLabels(options.suggested_offices.map((p) => p.toUpperCase()))}. Only the offices you tick are asked.
         </p>}
@@ -252,7 +289,7 @@ export function RouteDialog({ recordId, mode, authorHints = [], onClose, onRoute
             className={fieldClasses(false)}
           />
           <p id={`${ids}-reason-help`} className="mt-1 text-small text-ink-quiet">
-            {accepting ? "RDCO sees this with the record." : "The offices see this with the record."}
+            {accepting && path === "rdco" ? "RDCO sees this with the record." : "The offices see this with the record."}
           </p>
         </div>
 

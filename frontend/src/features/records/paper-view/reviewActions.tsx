@@ -99,7 +99,7 @@ function SendToRdcoAction({ record, onClose, onDone }: ReviewActionDialogProps) 
     <RouteDialog
       recordId={record.id}
       mode="accept"
-      authorHints={record.decision?.author_hints ?? []}
+     
       onClose={onClose}
       onRouted={(offices) => onDone(`Accepted and sent to ${joinLabels(offices)}.`)}
     />
@@ -211,8 +211,8 @@ export const VERDICT_CAPABILITIES: readonly Capability[] = [
 /**
  * Order matters: the bar fills its first granted action. A Proposal's Adviser
  * has *Accept* as primary (IR-271). RDCO's primary on a Thesis or Project is
- * *Accept & publish*, then *Keep unlisted*; the Adviser's is *Accept & send to
- * RDCO*, since only RDCO publishes (ADR-047). An office reviewer's is *Clear*,
+ * *Accept & publish*, then *Keep unlisted*; the Adviser's is *Accept & send*
+ * (to the offices or straight to RDCO, ADR-078), since only RDCO publishes. An office reviewer's is *Clear*,
  * with *Record finding* beside it (ui-ux/16's order), then *Request Revision*,
  * *Request documents*, *Add reviewer* and *Request review*. *Reject* is the last of the dialogs. A reviewer whose party has
  * already asked for a revision is offered *Withdraw revision request* instead,
@@ -247,7 +247,7 @@ export const REVIEW_ACTIONS: readonly ReviewAction[] = [
   {
     kind: "dialog",
     capability: "send_to_rdco",
-    label: "Accept & send to RDCO…",
+    label: "Accept & send…",
     icon: "fa-share-from-square",
     // Accepting is a decision: refused while a revision request is open (IR-272).
     blockedReason: (record) => record.revision.decision_blocked,

@@ -150,7 +150,7 @@ def _reset_offices(record, parties) -> list[str]:
 
 def _reopened_assignments(record, parties, reset) -> list:
     """
-    The completed assignments of the reset offices that did not ask: under
+    The completed assignments of the reset offices: under
     `RESTART_ALL` they review the new version too (ADR-032 §5, IR-632
     amendment). Each office's latest assignment, and only when it completed:
     one still active has nothing to redo, and a withdrawn one was not
@@ -159,8 +159,9 @@ def _reopened_assignments(record, parties, reset) -> list:
     """
     reopened = []
     for office in reset:
-        if office in parties:
-            continue
+        # A requesting office normally still holds the record. One whose
+        # finding became its request (ADR-078 §6) had completed, so its round
+        # reopens too, with the same reviewers.
         latest = RecordAssignment.objects.filter(record=record, party=office).order_by("-pk").first()
         if latest is not None and latest.state == AssignmentState.COMPLETED:
             reopened.append(latest)

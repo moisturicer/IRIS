@@ -324,16 +324,21 @@ class DraftsDiscardedAtRemovalTests(SeatTestBase):
         self.replace_adviser(record)
         self.assertFalse(ReviewComment.objects.filter(pk=draft["id"]).exists())
 
+    # Changed deliberately by IR-1413 (ADR-078 §3): RDCO decides only once the
+    # offices have cleared, so the other reviewer is an RDCO colleague whose
+    # seat the Decision closes, not ITSO.
     def test_a_decision_discards_the_other_reviewers_drafts_not_the_decider_s(self):
-        record = self.routed(Party.ITSO)
-        self.opened_seat(record, Party.ITSO, self.itso)
-        itso_draft = self.thread(record, self.itso, "Not sent yet.")
+        record = self.routed(Party.RDCO)
         self.opened_seat(record, Party.RDCO, self.rdco)
+        rdco = RecordAssignment.objects.get(record=record, party=Party.RDCO, state=AssignmentState.ACTIVE)
+        seats.add_reviewer(rdco, self.rdco, self.rdco2)
+        self.opened_seat(record, Party.RDCO, self.rdco2)
+        colleague_draft = self.thread(record, self.rdco2, "Not sent yet.")
         rdco_draft = self.thread(record, self.rdco, "Mine, not sent.")
 
         self.decided(record, self.rdco, "reject", "Duplicates a thesis published in 2023.")
 
-        self.assertFalse(ReviewComment.objects.filter(pk=itso_draft["id"]).exists())
+        self.assertFalse(ReviewComment.objects.filter(pk=colleague_draft["id"]).exists())
         self.assertTrue(ReviewComment.objects.filter(pk=rdco_draft["id"]).exists())
 
 

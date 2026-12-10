@@ -153,12 +153,16 @@ def published_from_unlisted(record, actor) -> None:
 
 # --- revisions ---------------------------------------------------------------------
 
-def resubmission_requested(request, actor):
-    """A party asked the owners to revise the work."""
+def resubmission_requested(request, actor, *, from_finding=False):
+    """
+    A party asked the owners to revise the work. A request made from an office's
+    finding (ADR-078 §6) records that, never the finding's text, which the audit
+    trail does not keep (`office_review_recorded`).
+    """
+    detail = {"from_finding": True} if from_finding else {"reason": request.reason}
     _write(
         AuditEvent.RESUBMISSION_REQUESTED, actor, request.record,
-        party=str(request.party), request=request.pk, reason=request.reason,
-        version=_version(request.record),
+        party=str(request.party), request=request.pk, version=_version(request.record), **detail,
     )
 
 

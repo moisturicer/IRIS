@@ -249,7 +249,7 @@ export function publishTourSteps({ step }: { step: number }): TourStep[] {
       body: "After you submit, the record moves through review.",
       items: [
         { name: "1. Your Adviser", text: "Reviews it first, and may ask for a revision, reject it, or accept it. A Proposal ends there." },
-        { name: "2. RDCO and the offices", text: "For a Thesis / Research or Project, RDCO decides what happens next and may ask offices to review it." },
+        { name: "2. The offices, then RDCO", text: "For a Thesis / Research or Project, your Adviser sends it to the offices that need to review it, or straight to RDCO. RDCO reviews last, once every office has cleared it." },
         { name: "3. Revisions", text: "If anyone asks for changes, the record waits on you in My Library: submit a new version." },
       ],
     },

@@ -69,11 +69,13 @@ class ReadinessTests(ReadinessTestBase):
         self.assertEqual(self.kinds(readiness, "blocker"), [])
         self.publish_via_rdco(record, COMMENT)
 
-    def test_rdco_is_told_it_can_decide_at_any_time(self):
+    # Changed deliberately by IR-1413 (ADR-078 §3): RDCO decides last, once
+    # every office has cleared, so the headline says that instead.
+    def test_rdco_is_told_every_office_has_cleared(self):
         record = self.at_rdco()
         readiness = self.readiness(record, self.rdco)
         self.assertEqual(readiness["verdict"], "ready")
-        self.assertEqual(readiness["headline"], "RDCO can decide at any time.")
+        self.assertEqual(readiness["headline"], "Every office has cleared it. Ready for RDCO's Decision.")
 
     def test_an_unopened_seat_is_a_blocker_that_offers_open_review(self):
         record = self.new_model()
@@ -146,16 +148,18 @@ class ReadinessTests(ReadinessTestBase):
                 self.assertEqual(readiness is None, not readable)
         self.assertIsNone(self.readiness(record, self.ktto))
 
-    def test_an_open_ierc_revision_request_informs_rdco_and_names_who_asked_and_when(self):
+    # Changed deliberately by IR-1413 (ADR-078 §3): IERC's open request now
+    # holds RDCO's Decision, so it is a blocker for RDCO, not information.
+    def test_an_open_ierc_revision_request_blocks_rdco_and_names_who_asked_and_when(self):
         # IR-682's first criterion names the Adviser, but an Adviser can no
         # longer decide once the record has gone to an office, and IERC never
         # holds it before then. RDCO is the party that decides here.
         record, request = self.rdco_with_ierc_asking()
         readiness = self.readiness(record, self.rdco)
 
-        self.assertEqual(readiness["verdict"], "ready")
+        self.assertEqual(readiness["verdict"], "blocked")
         blockers = [i for i in readiness["items"] if i["kind"] == "revision_request"]
-        self.assertEqual([i["kind"] for i in blockers], ["revision_request"])
+        self.assertEqual([i["severity"] for i in blockers], ["blocker"])
         item = blockers[0]
         self.assertEqual(item["party"], Party.IERC)
         self.assertIn("IERC", item["label"])
@@ -171,21 +175,24 @@ class PartiesReviewingAndUnclaimedPoolsTests(ReadinessTestBase):
     def of_kind(self, readiness, kind):
         return [i for i in readiness["items"] if i["kind"] == kind]
 
-    def test_rdco_sees_itso_reviewing_and_ierc_unclaimed_as_information(self):
+    # Changed deliberately by IR-1413 (ADR-078 §3): an office still reviewing,
+    # or waiting to be claimed, now holds RDCO's Decision, so both are blockers.
+    def test_rdco_sees_itso_reviewing_and_ierc_unclaimed_as_blockers(self):
         record = self.rdco_with_itso_reviewing_and_ierc_unclaimed()
         readiness = self.readiness(record, self.rdco)
 
         reviewing = self.of_kind(readiness, "party_reviewing")
         unclaimed = self.of_kind(readiness, "pool_unclaimed")
-        self.assertEqual([(i["party"], i["severity"]) for i in reviewing], [(Party.ITSO, "info")])
-        self.assertEqual([(i["party"], i["severity"]) for i in unclaimed], [(Party.IERC, "info")])
+        self.assertEqual([(i["party"], i["severity"]) for i in reviewing], [(Party.ITSO, "blocker")])
+        self.assertEqual([(i["party"], i["severity"]) for i in unclaimed], [(Party.IERC, "blocker")])
         self.assertEqual(reviewing[0]["actor_name"], self.itso.get_full_name())
         for item in reviewing + unclaimed:
             # Each says how long it has waited, and offers its jump to the party.
             self.assertIsNotNone(item["since"])
             self.assertEqual(item["action"], {"kind": "show_party", "target": item["party"]})
-        # Neither is a blocker: a Decision would close them, not be refused by them.
-        self.assertEqual(readiness["verdict"], "ready")
+        # RDCO decides only once both have cleared.
+        self.assertEqual(readiness["verdict"], "blocked")
+        self.assertEqual(readiness["headline"], "You can't decide yet.")
 
     def test_the_owner_is_told_a_reviewer_waits_for_their_revision(self):
         # IR-875: the seat stays open after a revision request, so the owner's
@@ -234,16 +241,16 @@ class PartiesReviewingAndUnclaimedPoolsTests(ReadinessTestBase):
             # The Adviser no longer decides, so is not told what a Decision closes.
             self.assertNotIn("A Decision now closes", item["label"])
 
-    def test_rdco_is_told_in_words_that_a_decision_closes_itso_and_ierc(self):
+    # Changed deliberately by IR-1413 (ADR-078 §3): a Decision can no longer
+    # close an office's review, so RDCO is never told that it would.
+    def test_rdco_is_not_told_a_decision_closes_an_office(self):
         record = self.rdco_with_itso_reviewing_and_ierc_unclaimed()
         payload = self.detail(record, self.rdco)
-        closing = {a["party"] for a in payload["decision"]["closes"]["assignments"]}
-        self.assertEqual(closing, {Party.ITSO, Party.IERC})
 
         said = {i["party"] for i in payload["readiness"]["items"]
                 if i["kind"] in ("party_reviewing", "pool_unclaimed")
                 and "A Decision now closes its review." in i["label"]}
-        self.assertEqual(said, closing)
+        self.assertEqual(said, set())
 
     def test_a_viewer_who_cannot_decide_is_not_told_what_a_decision_closes(self):
         record = self.rdco_with_itso_reviewing_and_ierc_unclaimed()
@@ -319,8 +326,12 @@ class ReadinessExplainsEveryRefusalTests(ReadinessTestBase):
 
     #: The states above a Decision is refused in. A state moving in or out of
     #: this set is a change to the workflow, not to readiness.
+    #: Changed deliberately by IR-1413 (ADR-078 §3): an office still at work
+    #: now refuses RDCO's Decision, so the four office states join the set.
     REFUSED = {
         "unopened adviser", "unopened second rdco seat",
+        "ierc asked for a revision", "ierc asked for a document",
+        "itso reviewing, ierc unclaimed", "itso reviewing, ierc unclaimed, rdco asked",
     }
 
     def test_a_refused_decision_is_always_explained_by_a_blocker_already_shown(self):

@@ -12,6 +12,8 @@
 
 **Amended 2026-11-04 (Hermoine Zozobrado, design session; Accepted): §9 and §10 added.** §9 records where a resubmission goes and what the Adviser may do after the send. Both were built in IR-767 and stated only in code (`apps/reviews/new_version.py:18-24`) and in an ADR-032 §5 line. §10 lets RDCO publish an Unlisted paper later, and makes publishing, at the Decision or later, require the embargo to be None or Released. That reverses [ADR-052](052-each-paper-states-its-embargo-and-a-person-ends-it.md) decision 14. §10 is built: its Decision half by IR-882, and `publish_unlisted` by IR-878 (see the notes at its end).
 
+**Superseded in part, 2026-12-10, by [ADR-078](078-adviser-routes-to-offices-rdco-reviews-last.md) (IR-1413, Proposed):** §1's send to RDCO alone and suggested offices, §2's `adviser` row, §4 for a paper sent to the offices, and §5's deciding at any time. The Adviser now sends to the offices or straight to RDCO, and RDCO decides last, once every office has cleared.
+
 **Supersedes, in part, [ADR-032](032-adviser-first-review-and-office-reviewer-pools.md):**
 
 - §3: *Accept & publish* for the Adviser, *Accept & route*, "RDCO enters only on the specialist path", "Nobody routes to RDCO by hand", and the hand-back

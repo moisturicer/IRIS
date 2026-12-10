@@ -26,9 +26,10 @@ interface OfficeReviewDialogProps {
  * (ADR-032 §3-§4, IR-269).
  *
  * Either ends the viewer's own part of the office's review. The office
- * finishes when every reviewer seated for it has, and the record goes to
- * RDCO once no office is still reviewing -- the server decides both, so this
- * dialog only says so. A finding needs a comment; a clearance may carry one.
+ * finishes when every reviewer seated for it has. A clearance sends the
+ * record to RDCO once every office has cleared it; a finding sends it back
+ * to the owners as the office's revision request (ADR-078) -- the server
+ * decides both, so this dialog only says so. A finding needs a comment; a clearance may carry one.
  * Offices never reject and never publish, so neither is offered.
  *
  * **The typed comment survives** (IR-143's carried criteria): it is kept in
@@ -97,7 +98,7 @@ export function OfficeReviewDialog({ record, outcome, onClose, onDone }: OfficeR
       <form id={formId} onSubmit={submit} noValidate className="space-y-5">
         <p className="text-body text-ink-quiet leading-relaxed">
           {finding
-            ? `A finding records a concern for ${office}. It does not reject the record or send it back: RDCO sees it and decides.`
+            ? `A finding records a concern for ${office}. It does not reject the record: it goes back to the owners as ${office}'s revision request, and ${office} reviews their next version.`
             : `You find nothing for ${office} to hold this record on.`}{" "}
           Your part of {office}&apos;s review ends here. {office} finishes once everyone reviewing for it
           has.
@@ -118,7 +119,7 @@ export function OfficeReviewDialog({ record, outcome, onClose, onDone }: OfficeR
           />
           <p id={helpId} className="mt-1 text-small text-ink-quiet">
             {finding
-              ? "RDCO and the author see this with the record."
+              ? "The author and RDCO see this with the record."
               : "If you add one, the author and the other reviewers see it with the record."}
           </p>
         </div>

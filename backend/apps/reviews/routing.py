@@ -7,7 +7,7 @@ and tests all call `enter_at_adviser()`.
 
 **Two acts, one core.**
 
-- *Accept & send to RDCO* (the record's Adviser, Thesis/Research or Project only)
+- *Accept & send* (the record's Adviser, Thesis/Research or Project only), to the offices it needs or straight to RDCO (ADR-078)
   accepts the work -- an `approved` `Review` at stage `adviser` -- finishes the
   Adviser's seat, which completes the Adviser's assignment, and routes.
 - *Route* (an office or RDCO seat holder) sends the record onward; the
@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
+from typing import Optional
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
@@ -59,9 +60,12 @@ from core.text_limits import too_long, too_long_message
 from . import seats
 from .models import RecordAssignment, RecordClearance, Review, ReviewerSeat, RoutingEvent
 
-#: ADR-047: the Adviser sends to RDCO; offices request specialist reviews.
+#: ADR-078 (supersedes ADR-047 §2): the Adviser sends to one or more of the
+#: specialist offices, or straight to RDCO; offices request one another; RDCO,
+#: at its turn, may still ask an office. RDCO is last: it gets a record the
+#: Adviser sent to offices once every office has cleared it (`hand_back`).
 ROUTE_TARGETS = {
-    str(Party.ADVISER): (str(Party.RDCO),),
+    str(Party.ADVISER): (str(Party.ITSO), str(Party.IERC), str(Party.KTTO), str(Party.RDCO)),
     str(Party.ITSO): (str(Party.IERC), str(Party.KTTO)),
     str(Party.IERC): (str(Party.ITSO), str(Party.KTTO)),
     str(Party.KTTO): (str(Party.ITSO), str(Party.IERC)),
@@ -444,7 +448,7 @@ def _notify(record, actor, plan, opened, *, accepted, threads=0):
 def _locked(record):
     """
     Re-read `record` under a row lock, so routing requests on it run one after
-    the other: a double-clicked *Accept & send to RDCO*, or two offices routing to the
+    the other: a double-clicked *Accept & send*, or two offices routing to the
     same third one at once, then refuse cleanly instead of racing.
     """
     from apps.records.models import Record
@@ -467,7 +471,8 @@ def _seat_errors_as_routing_errors(act):
 @transaction.atomic
 def accept_and_route(record, actor, *, to, reason, suggested_offices=None, threads=0):
     """
-    The Adviser accepts the work and sends it to RDCO (ADR-047). The Adviser's review is an `approved` `Review` carrying the
+    The Adviser accepts the work and sends it to one or more specialist offices,
+    or straight to RDCO (ADR-078). The Adviser's review is an `approved` `Review` carrying the
     reason; their seat is done, so their assignment completes. The record stays
     `in_review`.
     """
@@ -481,6 +486,12 @@ def accept_and_route(record, actor, *, to, reason, suggested_offices=None, threa
     if blocked:
         raise RoutingError(blocked)
     plan = _plan(record, from_party, to, reason)
+    parties = {t.party for t in plan.targets}
+    if str(Party.RDCO) in parties and parties - {str(Party.RDCO)}:
+        raise RoutingError(
+            "Send it to the offices that need to review it, or straight to RDCO, not both. "
+            "RDCO gets it once the offices have cleared it."
+        )
     suggestions = [] if suggested_offices is None else suggested_offices
     if not isinstance(suggestions, list) or any(not isinstance(p, str) or p not in _CLEARING_OFFICES for p in suggestions):
         raise RoutingError("Suggested offices must be ITSO, IERC or KTTO.")
@@ -522,3 +533,53 @@ def route(record, actor, *, to, reason):
     opened = _seat_errors_as_routing_errors(lambda: _apply(record, actor, plan))
     _notify(record, actor, plan, opened, accepted=False)
     return plan
+
+
+# --- RDCO is last: the hand-back (ADR-078) ---------------------------------------------
+
+def rdco_wait_reason(record) -> Optional[str]:
+    """
+    Why RDCO can't take its turn yet, or None: an office still reviewing, or one
+    that hasn't cleared the record (ADR-078 §3). Said as the screen shows it.
+    """
+    active = list(
+        RecordAssignment.objects.filter(
+            record=record, party__in=_CLEARING_OFFICES, state=AssignmentState.ACTIVE,
+        ).values_list("party", flat=True)
+    )
+    if active:
+        names = ", ".join(_label(p) for p in sorted(set(active)))
+        return f"{names} {'is' if len(set(active)) == 1 else 'are'} still reviewing it. RDCO decides once every office has cleared it."
+    held = RecordClearance.objects.filter(record=record, office__in=_CLEARING_OFFICES).exclude(
+        status=ClearanceStatus.CLEARED,
+    ).exclude(status=ClearanceStatus.PENDING)
+    waiting = sorted({str(c.office) for c in held})
+    if waiting:
+        names = ", ".join(_label(p) for p in waiting)
+        return f"{names} hasn't cleared it yet. RDCO decides once every office has cleared it."
+    return None
+
+
+def hand_back(record, actor, from_party) -> bool:
+    """
+    Open RDCO's turn once every office the record went to has cleared it, no
+    revision request is open and RDCO doesn't already hold it (ADR-078 §2).
+    Called when an office completes. Returns whether RDCO's turn opened.
+    """
+    from .revisions import open_requests
+
+    if not is_in_review(record) or not follows_research_rules(type_name_of(record)):
+        return False
+    if RecordAssignment.objects.filter(record=record, party=Party.RDCO, state=AssignmentState.ACTIVE).exists():
+        return False
+    if RecordAssignment.objects.filter(record=record, party=Party.ADVISER, state=AssignmentState.ACTIVE).exists():
+        return False
+    if open_requests(record).exists() or rdco_wait_reason(record):
+        return False
+    if not RecordClearance.objects.filter(record=record, office__in=_CLEARING_OFFICES).exists():
+        return False
+    plan = _Plan(from_party=from_party, reason="Every office it was sent to has cleared it.")
+    plan.targets.append(_Target(party=str(Party.RDCO), nominees=[], assignment=None))
+    opened = _apply(record, actor, plan)
+    _notify(record, actor, plan, opened, accepted=False)
+    return bool(opened)

@@ -2282,7 +2282,8 @@ describe("the Review section (IR-412)", () => {
   });
 
   it.each([
-    { role: "Adviser", party: "adviser", capabilities: ["send_to_rdco", "reject"], primary: "Accept & send to RDCO…" },
+    // Changed deliberately by IR-1413 (ADR-078): the Adviser's action is now *Accept & send*.
+    { role: "Adviser", party: "adviser", capabilities: ["send_to_rdco", "reject"], primary: "Accept & send…" },
     { role: "ITSO", party: "itso", capabilities: ["office_review", "request_revision", "route"], primary: "Clear…" },
     { role: "RDCO", party: "rdco", capabilities: ["accept_publish", "keep_unlisted", "reject"], primary: "Accept & publish…" },
   ] as const)("keeps one filled footer action for $role from its granted actions (IR-681)", async ({ role, party, capabilities, primary }) => {

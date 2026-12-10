@@ -177,10 +177,11 @@ describe("Finish review", () => {
     expect(finishReview).toHaveBeenCalledWith(9, { verdict: "comment_only", summary: "Reads well so far." });
   });
 
-  it("hands Accept & send to RDCO on to the routing step with the summary", async () => {
+  // Changed deliberately by IR-1413 (ADR-078): the verdict is now *Accept & send*.
+  it("hands Accept & send on to the routing step with the summary", async () => {
     const user = userEvent.setup();
     const { onSendToRdco } = open(["send_to_rdco"]);
-    await user.click(screen.getByRole("radio", { name: /Accept & send to RDCO/ }));
+    await user.click(screen.getByRole("radio", { name: /Accept & send/ }));
     await user.type(screen.getByRole("textbox", { name: /Summary/ }), "Ready for RDCO.");
     await user.click(screen.getByRole("button", { name: "Choose offices…" }));
     expect(onSendToRdco).toHaveBeenCalledWith("Ready for RDCO.");

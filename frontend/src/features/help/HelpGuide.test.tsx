@@ -76,16 +76,20 @@ describe("Help", () => {
     expect(within(stuck).queryByRole("link")).not.toBeInTheDocument();
   });
 
-  it("says the Adviser sends a paper to RDCO and only RDCO publishes (ADR-047)", () => {
+  // Changed deliberately by IR-1413 (ADR-078): the Adviser sends to the offices
+  // or straight to RDCO, and RDCO reviews last.
+  it("says the Adviser sends to the offices or RDCO, RDCO reviews last and only RDCO publishes", () => {
     renderAs({ role_name: ROLES.STUDENT, can_author: true });
 
     const workflow = section("How a record moves through review")!;
-    expect(within(workflow).getByText(/accept it and send it to RDCO/)).toBeInTheDocument();
+    expect(within(workflow).getByText(/to the offices that need to review it, or straight to RDCO/)).toBeInTheDocument();
+    expect(within(workflow).getByText(/RDCO reviews last/)).toBeInTheDocument();
     expect(within(workflow).getByText(/Only RDCO can publish a paper/)).toBeInTheDocument();
     expect(within(workflow).queryByText(/accept and publish/)).not.toBeInTheDocument();
     expect(within(workflow).queryByText(/When the last one finishes/)).not.toBeInTheDocument();
     // IR-1355 changed this deliberately: ITSO reviews IP and patents.
-    expect(within(workflow).getByText(/ITSO to review intellectual property and patents/)).toBeInTheDocument();
+    // Changed again by IR-1413: the sentence no longer says RDCO asks ITSO.
+    expect(within(workflow).getByText(/ITSO reviews intellectual property and patents/)).toBeInTheDocument();
   });
 
   it("shows reviewing only to someone the server says has review work", () => {

@@ -332,8 +332,13 @@ class RefusalTests(RoutingTestBase):
         response = self.route(self.record, self.itso, [{"party": Party.KTTO}])
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN, response.data)
 
+    # Changed deliberately by IR-1413 (ADR-078 §1): the Adviser may now send
+    # to ITSO, IERC or KTTO, so only the Adviser itself, intake and nonsense
+    # stay outside its graph; mixing offices with RDCO is refused too.
     def test_targets_outside_the_graph_are_refused(self):
-        for target in (Party.ADVISER, Party.ITSO, Party.IERC, Party.KTTO, Party.INTAKE, "nonsense"):
+        mixed = self.accept(self.record, [{"party": Party.ITSO}, {"party": Party.RDCO}])
+        self.assertEqual(mixed.status_code, status.HTTP_400_BAD_REQUEST, mixed.data)
+        for target in (Party.ADVISER, Party.INTAKE, "nonsense"):
             with self.subTest(target=target):
                 response = self.accept(self.record, [{"party": target}])
                 self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
@@ -381,13 +386,16 @@ class RefusalTests(RoutingTestBase):
 
 class RoutingOptionsTests(RoutingTestBase):
 
-    def test_the_adviser_sees_only_rdco_and_its_members(self):
+    # Changed deliberately by IR-1413 (ADR-078 §1): the Adviser's choices are
+    # the three specialist offices and RDCO, each with its members.
+    def test_the_adviser_sees_the_offices_and_rdco_with_their_members(self):
         record = self.new_model(requested_itso=True)
         self.client.force_authenticate(self.adviser)
         data = self.client.get(options_url(record)).data
         self.assertEqual((data["from_party"], data["accept"]), (Party.ADVISER, True))
-        self.assertEqual([t["party"] for t in data["targets"]], [Party.RDCO])
-        self.assertEqual({m["id"] for m in data["targets"][0]["members"]}, {self.rdco.pk})
+        self.assertEqual([t["party"] for t in data["targets"]], [Party.ITSO, Party.IERC, Party.KTTO, Party.RDCO])
+        rdco = next(t for t in data["targets"] if t["party"] == Party.RDCO)
+        self.assertEqual({m["id"] for m in rdco["members"]}, {self.rdco.pk})
 
     # IR-1355: ITSO handles IP and patents; KTTO (and TBI, once built) handles
     # commercialization. Changed from the IP flag pointing at KTTO.

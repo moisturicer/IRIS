@@ -424,16 +424,17 @@ describe("leaving the tour (IR-997)", () => {
 });
 
 describe("each role's own actions (IR-1396)", () => {
-  const ACTION_STEPS = ["Accept & send to RDCO", "Clear or record a finding", "Accept & publish", "Request documents", "Request review"];
+  // Changed deliberately by IR-1413 (ADR-078): the Adviser's step is now *Accept & send*.
+  const ACTION_STEPS = ["Accept & send", "Clear or record a finding", "Accept & publish", "Request documents", "Request review"];
   const actionSteps = (titles: string[]) => titles.filter((t) => ACTION_STEPS.includes(t));
 
-  it("walks an Adviser to Accept & send to RDCO, and nothing of an office's or RDCO's", async () => {
+  it("walks an Adviser to Accept & send, and nothing of an office's or RDCO's", async () => {
     const user = userEvent.setup();
     openWorkspace({ caps: ["comment_review", "finish_review", "send_to_rdco", "request_revision"] });
     await user.click(screen.getByRole("button", { name: "Take a tour" }));
     const titles = await walk(user);
-    expect(actionSteps(titles)).toEqual(["Accept & send to RDCO"]);
-    expect(titles.indexOf("Accept & send to RDCO")).toBe(titles.indexOf("Your part") + 1);
+    expect(actionSteps(titles)).toEqual(["Accept & send"]);
+    expect(titles.indexOf("Accept & send")).toBe(titles.indexOf("Your part") + 1);
   });
 
   it("tells an office reviewer how to clear for their office, and where to request documents", async () => {

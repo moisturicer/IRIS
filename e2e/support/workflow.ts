@@ -102,12 +102,19 @@ export async function claimAndOpen(client: Client, recordId: number, partyName: 
 export type RouteTarget = { party: "itso" | "ierc" | "ktto"; nominees?: number[] };
 
 /**
- * *Accept & send to RDCO*, the Adviser's only accept on a Thesis/Research or
- * Project (ADR-047 §1). It opens RDCO's assignment in its pool and routes no
- * office: only RDCO requests ITSO, IERC or KTTO (§2).
+ * *Accept & send*, straight to RDCO (ADR-078 §1): opens RDCO's assignment in
+ * its pool and routes no office. RDCO can still ask ITSO, IERC or KTTO.
  */
 export async function sendToRdco(adviser: Client, recordId: number, reason: string) {
   return adviser.act(`/records/${recordId}/accept-and-route/`, { to: [{ party: "rdco" }], reason });
+}
+
+/**
+ * *Accept & send* to the specialist offices (ADR-078 §1, IR-1413): opens each
+ * office's assignment and not RDCO's, which opens once every one has cleared.
+ */
+export async function sendToOffices(adviser: Client, recordId: number, to: RouteTarget[], reason: string) {
+  return adviser.act(`/records/${recordId}/accept-and-route/`, { to, reason });
 }
 
 /** A seated RDCO officer, or an office, requests review from `to`; their own turn stays active (ADR-047 §2). */
@@ -116,8 +123,8 @@ export async function route(router: Client, recordId: number, to: RouteTarget[],
 }
 
 /**
- * The ADR-047 path to the specialist offices: the Adviser sends to RDCO, an
- * RDCO officer claims and opens RDCO's turn, and routes to `to`.
+ * RDCO asking the specialist offices (ADR-047 §2, kept by ADR-078): the Adviser
+ * sends to RDCO, an RDCO officer claims and opens RDCO's turn, and routes to `to`.
  */
 export async function throughRdco(adviser: Client, rdco: Client, recordId: number, to: RouteTarget[], reason: string) {
   await sendToRdco(adviser, recordId, reason);

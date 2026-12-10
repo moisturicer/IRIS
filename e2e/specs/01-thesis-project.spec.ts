@@ -1,10 +1,10 @@
 // AC2 · Thesis/Project: the thesis contribution, end to end on one build.
 //
-// Adviser-first review, the Adviser's send to RDCO and RDCO's routing to
-// parallel office pools (ADR-047), claim and coordinator assignment, a
-// document request and its fulfilment, a Revision request from one office, a
-// new Version that resets only that office's Clearance while the others are
-// preserved, and RDCO's Decision once every office has finished.
+// Adviser-first review, the Adviser's send to three parallel office pools
+// (ADR-078, IR-1413), claim and coordinator assignment, a document request and
+// its fulfilment, a Revision request from one office, a new Version that
+// resets only that office's Clearance while the others are preserved, RDCO's
+// turn opening by itself once every office has cleared, and RDCO's Decision.
 //
 // Workflow acts go through the API the review screens call; what a reader of
 // the record is shown about them is checked in the browser.
@@ -16,7 +16,7 @@ import { ACCOUNTS, uniqueTitle } from "../support/accounts";
 import { A11yLedger } from "../support/a11y";
 import {
   claimAndOpen, clear, createDraft, decide, newVersion, party, releaseEmbargo,
-  requestRevision, reviewRow, reviseAbstract, route, sendComments, sendToRdco, submit, tracker,
+  requestRevision, reviewRow, reviseAbstract, sendComments, sendToOffices, submit, tracker,
 } from "../support/workflow";
 
 test.describe.configure({ mode: "serial" });
@@ -90,27 +90,21 @@ test("the Adviser requests a document and the owner fulfils it", async () => {
   expect(party(t, "adviser").awaiting_document, "sending the document answers the request").toBe(false);
 });
 
-test("the Adviser sends to RDCO, and RDCO routes to three offices in parallel pools", async () => {
-  // ADR-047 §1-2: the Adviser's only accept is the send to RDCO, which opens no
-  // office. Only RDCO requests ITSO, IERC or KTTO.
-  await sendToRdco(adviser, recordId, "Ready for the offices (IR-631 journey).");
-  let t = await tracker(student, recordId);
-  expect(party(t, "adviser").state, "the Adviser's turn completes on the send").toBe("completed");
-  expect(party(t, "rdco").state, "RDCO's pool opens on the send").toBe("active");
-  expect(party(t, "rdco").in_pool, "nobody named, so it waits in RDCO's pool").toBe(true);
-  for (const office of OFFICES) expect(party(t, office).state, `${office} not yet requested`).not.toBe("active");
-
-  await claimAndOpen(rdco, recordId, "rdco");
-  await route(rdco, recordId, [
+// Changed deliberately by IR-1413 (ADR-078 §1-2): the Adviser sends to the
+// offices itself, and RDCO has no turn until every office has cleared.
+test("the Adviser sends to three offices in parallel pools, and RDCO waits", async () => {
+  await sendToOffices(adviser, recordId, [
     { party: "itso" },                               // pool: a member claims it
     { party: "ierc", nominees: [ierc.userId] },      // nominated reviewer
     { party: "ktto" },                               // pool: the coordinator assigns it
   ], "Prior-art, ethics and commercialisation review (IR-631 journey).");
 
-  t = await tracker(student, recordId);
+  const t = await tracker(student, recordId);
+  expect(party(t, "adviser").state, "the Adviser's turn completes on the send").toBe("completed");
   for (const office of OFFICES) expect(party(t, office).state, office).toBe("active");
   expect(party(t, "itso").in_pool).toBe(true);
-  expect(party(t, "rdco").state, "routing keeps RDCO's own turn active").toBe("active");
+  const rdcoRow = (t.parties as { party: string; state: string }[]).find((p) => p.party === "rdco");
+  expect(rdcoRow?.state, "RDCO has no turn while the offices review").not.toBe("active");
 });
 
 test("a member claims from the pool and a coordinator assigns a seat", async () => {
@@ -154,18 +148,19 @@ test("a new Version resets only IERC; ITSO and KTTO are preserved", async ({ pag
   await a11y.reflow360(page, "paper-view-after-new-version");
 });
 
-test("IERC clears, RDCO still holds the record, and RDCO decides", async () => {
+// Changed deliberately by IR-1413 (ADR-078 §2): RDCO's turn opens by itself,
+// in its pool, once the last office clears; RDCO then claims it and decides.
+test("IERC clears, RDCO's turn opens by itself, and RDCO decides", async () => {
   await claimAndOpen(ierc, recordId, "ierc");
   const toldBefore = await mentions(rdco);
   await clear(ierc, recordId, "Consent form received.");
 
-  // ADR-047 §4: RDCO holds the record from the Adviser's send onward. An office
-  // finishing notifies RDCO and opens nothing, so there is no Hand-back and
-  // RDCO decides from the seat it opened when it routed.
-  await expect.poll(() => mentions(rdco), { message: "IERC finishing notifies RDCO" }).toBeGreaterThan(toldBefore);
+  await expect.poll(() => mentions(rdco), { message: "the last office clearing notifies RDCO" }).toBeGreaterThan(toldBefore);
   let t = await tracker(student, recordId);
-  expect(party(t, "rdco").state, "RDCO's turn is still active").toBe("active");
+  expect(party(t, "rdco").state, "RDCO's turn opens on the last clearance").toBe("active");
+  expect(party(t, "rdco").in_pool, "nobody named, so it waits in RDCO's pool").toBe(true);
   for (const office of OFFICES) expect(party(t, office).outcome, office).toBe("cleared");
+  await claimAndOpen(rdco, recordId, "rdco");
 
   // Every paper starts embargoed and an embargoed paper is never published.
   await releaseEmbargo(rdco, recordId);

@@ -120,6 +120,19 @@ class OfficeReviewTestBase(RoutingTestBase):
     def rdco_assignments(self, record):
         return RecordAssignment.objects.filter(record=record, party=Party.RDCO)
 
+    def resubmitted(self, record):
+        """The owner edits the record and sends a new version (IR-1413)."""
+        self.client.force_authenticate(self.owner)
+        edited = self.client.patch(
+            reverse("record-detail", args=[record.pk]),
+            {"abstract": "Revised consent forms and methods after the office's finding. " * 2},
+            format="json",
+        )
+        self.assertEqual(edited.status_code, status.HTTP_200_OK, edited.data)
+        response = self.post(reverse("record-new-version", args=[record.pk]), self.owner, {})
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        return response
+
 
 # --- AC: clear, one seat ---------------------------------------------------------------
 
@@ -502,14 +515,22 @@ class LatestRoundWinsTests(OfficeReviewTestBase):
         row = self.rows(self.tracker(record))[Party.ITSO]
         self.assertFalse(row["outcome_earlier"])
 
+    # Changed deliberately by IR-1413 (ADR-078 §6): a finding now goes back to
+    # the authors as ITSO's revision request, so the new round comes from their
+    # next version, not from RDCO routing it to ITSO again.
     def test_and_in_the_other_direction_a_new_clearance_replaces_a_finding(self):
         record = self.routed(Party.ITSO)
         self.opened_seat(record, Party.ITSO, self.itso)
         self.found(record, self.itso)
         self.assertEqual(self.clearance(record, Party.ITSO), ClearanceStatus.NOT_CLEARED)
-        self.route_back_to_itso(record)
+        self.resubmitted(record)
+        seat = ReviewerSeat.objects.get(
+            assignment__record=record, assignment__state=AssignmentState.ACTIVE,
+            assignment__party=Party.ITSO, reviewer=self.itso,
+        )
+        seats.open_review(seat, self.itso)
 
-        self.cleared(record, self.itso2)
+        self.cleared(record, self.itso)
 
         self.assertEqual(self.clearance(record, Party.ITSO), ClearanceStatus.CLEARED)
 
