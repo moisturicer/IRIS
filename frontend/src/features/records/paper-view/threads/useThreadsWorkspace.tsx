@@ -130,7 +130,7 @@ export function useThreadsWorkspace({ record, can, onChanged, showThreads, showP
       )}
       {routingSummary !== null && (
         <RouteDialog
-          recordId={record.id} mode="accept" authorHints={record.decision?.author_hints ?? []}
+          recordId={record.id} mode="accept"
           initialReason={routingSummary}
           send={(body) => recordsApi.finishReview(record.id, {
             verdict: "send_to_rdco", summary: body.reason, to: body.to, suggested_offices: body.suggested_offices,

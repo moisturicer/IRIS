@@ -29,7 +29,7 @@ from typing import Optional
 
 from django.utils import dateformat, timezone
 
-from core.enums import AssignmentState, DocumentRequestState, Party, ResubmissionRequestState, SeatState
+from core.enums import AssignmentState, DocumentRequestState, Office, Party, ResubmissionRequestState, SeatState
 
 from .models import RecordAssignment
 from .seats import _label, _name
@@ -175,6 +175,10 @@ def build_readiness(*, user, readable: bool, in_review: bool, decision: dict,
     closing = {a["party"] for a in (decision.get("closes") or {}).get("assignments", [])}
     viewer = getattr(user, "pk", None)
     items: list[dict] = []
+    # RDCO is last (ADR-078 §3): an office still at work holds RDCO's Decision,
+    # so for RDCO it is a blocker, not information a Decision would close.
+    rdco_deciding = deciding and decision.get("party") == Party.RDCO
+    offices = {str(o) for o in Office}
 
     unopened = next((s for s in my_seats if s["state"] == SeatState.ASSIGNED), None)
     if (deciding or office) and unopened is not None:
@@ -187,7 +191,8 @@ def build_readiness(*, user, readable: bool, in_review: bool, decision: dict,
     # Decision's owner names the requests it may override; Readiness consumes that fact.
     for request in revision.get(ResubmissionRequestState.OPEN.value) or []:
         # Any open request blocks a Decision; an office only by its own.
-        blocks = (deciding and request["id"] not in overridden_revisions) or request["party"] == office
+        blocks = ((deciding and request["id"] not in overridden_revisions) or request["party"] == office
+                  or (rdco_deciding and request["party"] in offices))
         items.append(_item(
             "revision_request", BLOCKER if blocks else INFO,
             f"{request['label']} asked the author for a revision.",
@@ -204,7 +209,8 @@ def build_readiness(*, user, readable: bool, in_review: bool, decision: dict,
     for request in facts["document_requests"]:
         # The service refuses an office's finish only on its own request.
         items.append(_item(
-            "document_request", BLOCKER if request["party"] == office else INFO,
+            "document_request",
+            BLOCKER if request["party"] == office or (rdco_deciding and request["party"] in offices) else INFO,
             f"{request['label']} asked the author for a document.",
             party=request["party"], actor_name=request["requested_by"], since=request["created_at"],
             action=_action("open_documents", request["id"]),
@@ -212,9 +218,12 @@ def build_readiness(*, user, readable: bool, in_review: bool, decision: dict,
 
     # Who is still reviewing and whose Pool waits are information: a Decision
     # closes them rather than being refused by them (IR-683). The decider is
-    # told so in words, read from `decision.closes`; nobody else is.
+    # told so in words, read from `decision.closes`; nobody else is. An office
+    # never is for RDCO: it holds the Decision instead (ADR-078 §3).
     if not deciding:
         closing = set()
+    elif rdco_deciding:
+        closing -= offices
 
     # Parties whose open revision request the owner is already told about (IR-875):
     # their seat stays open until a decision, so the card says what it waits for.
@@ -229,7 +238,7 @@ def build_readiness(*, user, readable: bool, in_review: bool, decision: dict,
             # viewer's own Pool offer, which `claim/` re-checks.
             claimable = review_claim and review_claim["assignment"] == assignment["id"]
             items.append(_item(
-                "pool_unclaimed", INFO,
+                "pool_unclaimed", BLOCKER if rdco_deciding and party in offices else INFO,
                 f"Nobody at {label} has claimed this review yet.{_closing_suffix(party, closing)}",
                 party=party, since=assignment["opened_at"],
                 action=_action("claim", assignment["id"]) if claimable else _action("show_party", party),
@@ -238,7 +247,7 @@ def build_readiness(*, user, readable: bool, in_review: bool, decision: dict,
         waiting = " is reviewing, waiting for your revision." if facts.get("owner") and party in revision_asked \
             else " is reviewing."
         items.append(_item(
-            "party_reviewing", INFO, f"{label}{waiting}{_closing_suffix(party, closing)}", party=party,
+            "party_reviewing", BLOCKER if rdco_deciding and party in offices else INFO, f"{label}{waiting}{_closing_suffix(party, closing)}", party=party,
             actor_name=", ".join(s["name"] for s in assignment["seats"] if s["name"]) or None,
             since=assignment["opened_at"], action=_action("show_party", party),
         ))
@@ -272,14 +281,14 @@ def build_readiness(*, user, readable: bool, in_review: bool, decision: dict,
         verdict = "blocked" if blocked else "ready"
         headline = (
             "You can't decide yet." if blocked
-            # RDCO need not wait for the offices (ADR-047 §5).
-            else "RDCO can decide at any time." if decision.get("party") == Party.RDCO
+            # RDCO is last: it is ready once every office has cleared (ADR-078 §3).
+            else "Every office has cleared it. Ready for RDCO's Decision." if decision.get("party") == Party.RDCO
             else "Ready for your Decision."
         )
     elif office:
         verdict = "blocked" if blocked else "waiting_on_you"
         headline = (f"{office_review['label']} can't finish yet." if blocked
-                    else "Ready to clear or record a finding.")
+                    else "Ready to clear, or to send a finding back to the authors.")
     elif review_claim:
         verdict = "waiting_on_you"
         headline = f"{review_claim['party_label']} has not claimed this review yet."

@@ -192,12 +192,12 @@ export const HELP_SECTIONS: HelpSection[] = [
         </p>
         <p>
           For a Thesis / Research or Project, the Adviser can request a revision, reject it, or
-          accept it and send it to RDCO, suggesting which offices should look at it. RDCO decides
-          what happens next. It can ask ITSO to review intellectual property and patents, IERC for
-          ethics compliance or KTTO to evaluate commercial potential, and those offices review at
-          the same time, each
-          settling its own clearance. Only RDCO can publish a paper or keep it unlisted. It can do
-          that, or reject the paper, at any time, even while offices are still reviewing.
+          accept it and send it on: to the offices that need to review it, or straight to RDCO.
+          ITSO reviews intellectual property and patents, IERC ethics compliance and KTTO
+          commercial potential. The offices review at the same time, each settling its own
+          clearance, and RDCO can ask an office too. RDCO reviews last: the paper reaches RDCO
+          once every office has cleared it. Only RDCO can publish a paper or keep it unlisted, and
+          RDCO decides, or rejects the paper, only once every office has cleared it.
         </p>
         <p>
           Any reviewer may ask the owners for a revision. The owners answer with a new version, and
@@ -220,8 +220,10 @@ export const HELP_SECTIONS: HelpSection[] = [
         </p>
         <p>
           Record your verdict with a written reason. A specialist office never rejects or returns a
-          record itself: a negative verdict is a finding, and it travels to RDCO, which decides. To
-          get changes made, request a revision; while it is open, the record waits on its owners.
+          record itself: a negative verdict is a finding, and it goes back to the owners as your
+          office&rsquo;s revision request. Once they send a new version, your office reviews it again.
+          To get changes made without a finding, request a revision; while it is open, the record
+          waits on its owners.
         </p>
       </>
     ),

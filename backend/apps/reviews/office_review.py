@@ -33,9 +33,15 @@ last verdict or by a coordinator withdrawing the last unfinished seat --
    again replaces its earlier outcome only when its new round completes.
    `reviewed_by` and `comment` stay empty: each seat's verdict is its own
    `Review`.
-2. **RDCO is notified.** It already holds the record; completing an office
-   opens no assignment (ADR-047).
-3. **Notifications**, after commit (`notify_office_completed`).
+2. **A finding goes back to the authors** (ADR-078 §6): the office's finding
+   opens a revision request from that office, carrying the finding. The
+   authors resubmit, only that office reviews again (its round reopens,
+   `new_version`), and RDCO gets the record once every office has cleared.
+3. **RDCO is last** (ADR-078 §2): once every office the record went to has
+   cleared it, `routing.hand_back` opens RDCO's turn. When RDCO already holds
+   the record -- it asked the office at its turn, or the record was sent to
+   RDCO before ADR-078 -- RDCO is notified, as before.
+4. **Notifications**, after commit (`notify_office_completed`).
 """
 
 from __future__ import annotations
@@ -218,9 +224,7 @@ def office_completed(assignment, actor, threads=0) -> None:
         return
     record = assignment.record
 
-    finding = Review.objects.filter(
-        assignment=assignment, status=ReviewDecision.NEGATIVE_FINDING,
-    ).exists()
+    finding = _latest_round_has_finding(assignment)
     outcome = ClearanceStatus.NOT_CLEARED if finding else ClearanceStatus.CLEARED
     clearance, _ = RecordClearance.objects.get_or_create(
         record=record, office=party, defaults={"status": outcome},
@@ -230,10 +234,58 @@ def office_completed(assignment, actor, threads=0) -> None:
     clearance.comment = ""
     clearance.save(update_fields=["status", "reviewed_by", "comment", "updated_at"])
 
+    if finding:
+        _send_finding_to_authors(record, assignment, actor, threads=threads)
+    else:
+        routing.hand_back(record, actor, party)
+
     rdco = RecordAssignment.objects.filter(
         record=record, party=Party.RDCO, state=AssignmentState.ACTIVE,
     ).first()
     _notify(record, actor, party, outcome, rdco, threads=threads)
+
+
+def _latest_round_has_finding(assignment) -> bool:
+    """
+    Whether any reviewer's latest review on `assignment` is a finding. An office
+    whose finding went back to the authors reopens on the same assignment
+    (ADR-078 §6), so its earlier finding must not outlive the reviewer's new verdict.
+    """
+    latest: dict = {}
+    for reviewer, status in (
+        Review.objects.filter(assignment=assignment).order_by("created_at", "pk")
+        .values_list("reviewed_by", "status")
+    ):
+        latest[reviewer] = status
+    return ReviewDecision.NEGATIVE_FINDING in latest.values()
+
+
+def _send_finding_to_authors(record, assignment, actor, threads=0):
+    """
+    The office's finding, as its revision request to the authors (ADR-078 §6).
+    Asked once: an office with a request already open adds none.
+    """
+    from apps.notifications.services import notify_revision_requested
+
+    from .models import ResubmissionRequest
+
+    party = str(assignment.party)
+    if revisions.open_request_for(record, party) is not None:
+        return
+    findings = list(
+        Review.objects.filter(assignment=assignment, status=ReviewDecision.NEGATIVE_FINDING)
+        .order_by("created_at", "pk")
+    )
+    review = findings[-1]
+    reason = "\n\n".join(f.comment for f in findings if f.comment) or review.comment
+    request = ResubmissionRequest.objects.create(
+        record=record, party=party, assignment=assignment, review=review,
+        requested_by=review.reviewed_by or actor, reason=reason, created_at=review.created_at,
+    )
+    audit.resubmission_requested(request, review.reviewed_by or actor, from_finding=True)
+    transaction.on_commit(lambda: notify_revision_requested(
+        request, party_label=_label(party), threads=threads,
+    ))
 
 
 def _notify(record, actor, party, outcome, rdco, threads=0):

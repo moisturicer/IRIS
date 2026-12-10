@@ -52,6 +52,7 @@ class DecisionTestBase(RevisionTestBase):
         super().setUpTestData()
         cls.other_adviser = make_user("decide-adviser2@cit.edu", RoleName.ADVISER)
         cls.reader = make_user("decide-reader@cit.edu", RoleName.STUDENT)
+        cls.rdco3 = make_user("decide-rdco3@cit.edu", RoleName.RDCO)
 
     def token(self, record, as_user):
         return self.detail(record, as_user)["decision"]["token"]
@@ -294,23 +295,27 @@ class RdcoOutcomeTests(DecisionTestBase):
 # --- AC: a decision closes the record's open work ---------------------------------------
 
 class OpenWorkClosesTests(DecisionTestBase):
+    """
+    Changed deliberately by IR-1413 (ADR-078 §3): RDCO now decides only once
+    every office has cleared, so a Decision can no longer cut an office's
+    round short. What it still closes is RDCO's own open work: a colleague's
+    unfinished seat and RDCO's own document request. Each test keeps what it
+    checked, on that work.
+    """
 
     def busy_rdco(self):
         """
-        RDCO holds the record with a second seat, and has sent it to IERC, whose
-        reviewer has opened it and asked the owner for a document.
+        RDCO holds the record after ITSO cleared it, with a second seat, and
+        has asked the owner for a document.
         """
         record = self.at_rdco()
         rdco = RecordAssignment.objects.get(
             record=record, party=Party.RDCO, state=AssignmentState.ACTIVE,
         )
         seats.add_reviewer(rdco, self.rdco, self.rdco2)
-        response = self.route(record, self.rdco, [{"party": Party.IERC}])
-        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-        self.opened_seat(record, Party.IERC, self.ierc)
         request = DocumentRequest.objects.create(
-            record=record, party=Party.IERC, assignment=self.assignment(record, Party.IERC),
-            requested_by=self.ierc, message="Signed consent forms, please.",
+            record=record, party=Party.RDCO, assignment=rdco,
+            requested_by=self.rdco, message="Signed consent forms, please.",
         )
         return record, request
 
@@ -320,12 +325,6 @@ class OpenWorkClosesTests(DecisionTestBase):
         self.decided(record, self.rdco, "publish")
 
         review = Review.objects.get(record=record, stage=Party.RDCO)
-        ierc = RecordAssignment.objects.get(record=record, party=Party.IERC)
-        self.assertEqual(
-            (ierc.state, ierc.closed_by, ierc.closed_by_decision),
-            (AssignmentState.WITHDRAWN, self.rdco, review),
-        )
-        self.assertEqual(ierc.seats.get().state, SeatState.WITHDRAWN)
         request.refresh_from_db()
         self.assertEqual(
             (request.state, request.closed_by_decision), (DocumentRequestState.WITHDRAWN, review),
@@ -339,13 +338,16 @@ class OpenWorkClosesTests(DecisionTestBase):
             states, {self.rdco.pk: SeatState.DONE, self.rdco2.pk: SeatState.WITHDRAWN},
         )
 
-    def test_a_withdrawn_round_leaves_the_clearance_as_it_was(self):
+    def test_an_office_still_reviewing_refuses_the_decision_and_keeps_its_round(self):
         record, _ = self.busy_rdco()
-        before = RecordClearance.objects.get(record=record, office=Party.IERC).status
+        self.assertEqual(self.route(record, self.rdco, [{"party": Party.IERC}]).status_code, 200)
 
-        self.decided(record, self.rdco, "publish")
+        response = self.decide(record, self.rdco, "publish")
 
-        self.assertEqual(self.clearance(record, Party.IERC), before)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("IERC is still reviewing it", response.data["detail"])
+        self.assertEqual(self.assignment(record, Party.IERC).state, AssignmentState.ACTIVE)
+        self.assertEqual(self.clearance(record, Party.IERC), ClearanceStatus.PENDING)
         self.assertEqual(self.clearance(record, Party.ITSO), ClearanceStatus.CLEARED)
 
     def test_the_tracker_keeps_all_of_it(self):
@@ -353,33 +355,22 @@ class OpenWorkClosesTests(DecisionTestBase):
         self.decided(record, self.rdco, "publish")
 
         tracker = self.tracker(record, self.owner)
-        ierc = self.rows(tracker)[Party.IERC]
-        self.assertEqual(ierc["state"], AssignmentState.WITHDRAWN)
-        self.assertEqual(ierc["withdrawn_by_decision"], "RDCO published the record")
-        self.assertEqual(
-            [(s["reviewer_name"], s["state"]) for s in ierc["seats"]],
-            [(self.ierc.get_full_name(), SeatState.WITHDRAWN)],
-        )
-        # IR-685: the sidebar shows what cut the seat short, in the server's words.
-        self.assertEqual(ierc["seats"][0]["state_label"], "Closed by the Decision")
         # RDCO's own turn: the decider's seat done, the colleague's withdrawn.
-        self.assertEqual(
-            [s["state"] for s in self.rows(tracker)[Party.RDCO]["seats"]],
-            [SeatState.DONE, SeatState.WITHDRAWN],
-        )
+        rdco_seats = self.rows(tracker)[Party.RDCO]["seats"]
+        self.assertEqual([s["state"] for s in rdco_seats], [SeatState.DONE, SeatState.WITHDRAWN])
+        # IR-685: the sidebar shows what cut the seat short, in the server's words.
+        self.assertEqual(rdco_seats[1]["state_label"], "Closed by the Decision")
         [document] = tracker["document_requests"]
         self.assertEqual(document["state"], DocumentRequestState.WITHDRAWN)
         # Who reviewed is still participants-only: a reader of the published
         # paper sees the outcome, not the names.
-        reader_view = self.rows(self.tracker(record, self.reader))[Party.IERC]
-        self.assertEqual(reader_view["withdrawn_by_decision"], "RDCO published the record")
-        self.assertIsNone(reader_view["seats"])
+        self.assertIsNone(self.rows(self.tracker(record, self.reader))[Party.RDCO]["seats"])
 
     def test_a_seat_a_coordinator_withdrew_earlier_stays_out_of_the_tracker(self):
         """Code review: only the seats the Decision itself withdrew are its history."""
         record, _ = self.busy_rdco()
         earlier = ReviewerSeat.objects.create(
-            assignment=self.assignment(record, Party.IERC), reviewer=self.ierc2,
+            assignment=self.assignment(record, Party.RDCO), reviewer=self.rdco3,
             state=SeatState.WITHDRAWN,  # as `seats.withdraw` leaves it
         )
 
@@ -387,9 +378,9 @@ class OpenWorkClosesTests(DecisionTestBase):
 
         earlier.refresh_from_db()
         self.assertIsNone(earlier.closed_by_decision)
-        ierc_seats = self.rows(self.tracker(record, self.owner))[Party.IERC]["seats"]
-        self.assertEqual(len(ierc_seats), 1)
-        cut = ReviewerSeat.objects.get(assignment__record=record, reviewer=self.ierc)
+        rdco_seats = self.rows(self.tracker(record, self.owner))[Party.RDCO]["seats"]
+        self.assertEqual(len(rdco_seats), 2)
+        cut = ReviewerSeat.objects.get(assignment__record=record, reviewer=self.rdco2)
         self.assertEqual(cut.closed_by_decision, Review.objects.get(record=record, stage=Party.RDCO))
 
     def test_a_document_request_racing_the_decision_is_refused_after_it(self):
@@ -404,7 +395,7 @@ class OpenWorkClosesTests(DecisionTestBase):
 
         with self.assertRaises(document_requests.NotAHolder):
             document_requests.create_request(
-                record, self.ierc, party=Party.IERC, message="One more form.", specs=[],
+                record, self.rdco2, party=Party.RDCO, message="One more form.", specs=[],
             )
         self.assertFalse(
             DocumentRequest.objects.filter(record=record, state=DocumentRequestState.OPEN).exists()
@@ -418,7 +409,7 @@ class OpenWorkClosesTests(DecisionTestBase):
             self.decided(record, self.rdco, "publish")
 
         new = Notification.objects.exclude(pk__in=before).filter(record=record)
-        self.assertEqual({n.recipient for n in new}, {self.owner, self.ierc, self.rdco2})
+        self.assertEqual({n.recipient for n in new}, {self.owner, self.rdco2})
         self.assertEqual(new.filter(recipient=self.owner).count(), 1)
         self.assertIn("document request", new.get(recipient=self.owner).message)
 
@@ -543,22 +534,22 @@ class StaleTests(DecisionTestBase):
         record = self.at_rdco()
         released_embargo(record.pk)
         token = self.token(record, self.rdco)
-        # While RDCO's dialog is open, RDCO's colleague sends it to IERC.
-        seats.add_reviewer(
-            RecordAssignment.objects.get(record=record, party=Party.RDCO, state=AssignmentState.ACTIVE),
-            self.rdco, self.rdco2,
+        # While RDCO's dialog is open, RDCO's colleague joins and asks for a
+        # document. Changed deliberately by IR-1413: it used to send the record
+        # to IERC, which now refuses the Decision outright (ADR-078 §3).
+        rdco = RecordAssignment.objects.get(record=record, party=Party.RDCO, state=AssignmentState.ACTIVE)
+        seats.add_reviewer(rdco, self.rdco, self.rdco2)
+        DocumentRequest.objects.create(
+            record=record, party=Party.RDCO, assignment=rdco,
+            requested_by=self.rdco2, message="The signed approval sheet.",
         )
-        seats.open_review(
-            ReviewerSeat.objects.get(assignment__record=record, reviewer=self.rdco2), self.rdco2,
-        )
-        self.assertEqual(self.route(record, self.rdco2, [{"party": Party.IERC}]).status_code, 200)
 
         response = self.decide(record, self.rdco, "publish", token=token)
 
         self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
         self.assertIn("changed", response.data["detail"])
         closes = response.data["decision"]["closes"]
-        self.assertIn(Party.IERC, [a["party"] for a in closes["assignments"]])
+        self.assertTrue(closes["document_requests"])
         self.assertNotEqual(response.data["decision"]["token"], token)
         record.refresh_from_db()
         self.assertEqual(record.pipeline_status, PipelineStatus.IN_REVIEW)

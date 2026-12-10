@@ -37,7 +37,7 @@ anything is written, it refuses -- who before what:
 - *Comment only* with neither a summary, a draft nor a draft document request (400);
 - any verdict but *Request changes* or *Comment only* while the caller has
   draft document requests for this party (400, Amendment 9);
-- an approval -- *Accept & send to RDCO*, *Clear*, *Accept* -- that would send
+- an approval -- *Accept & send*, *Clear*, *Accept* -- that would send
   one of the caller's own *Must fix* drafts: it would be refused by that very
   thread as soon as it was sent (400).
 

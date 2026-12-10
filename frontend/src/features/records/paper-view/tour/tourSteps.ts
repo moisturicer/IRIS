@@ -117,7 +117,7 @@ export interface TourContext {
   /**
    * The acts this viewer is granted that their role's review turns on
    * (IR-1396), each from `can`. A step is added for each one granted, so an
-   * Adviser hears of Accept & send to RDCO, an office of Clear and Request
+   * Adviser hears of Accept & send, an office of Clear and Request
    * documents, and RDCO of Request review and Accept & publish. Verdicts are
    * taken in Finish review when it is granted, so the copy says so.
    */
@@ -221,8 +221,8 @@ export function reviewTourSteps({
   });
   if (actions.sendToRdco) {
     steps.push({
-      id: "act-send", target: at.foot, title: "Accept & send to RDCO",
-      body: `When the paper is ready, ${verdictWhere(actions.finishing, "Accept & send to RDCO")}. You suggest the offices that should review it next, and RDCO decides.`,
+      id: "act-send", target: at.foot, title: "Accept & send",
+      body: `When the paper is ready, ${verdictWhere(actions.finishing, "Accept & send")}. Send it to the offices that need to review it, or straight to RDCO. RDCO reviews last, once every office has cleared it.`,
     });
   }
   if (actions.clearFor) {

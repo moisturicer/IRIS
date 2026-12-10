@@ -256,13 +256,14 @@ describe("the real actions (REVIEW_ACTIONS)", () => {
     expect(onChanged).toHaveBeenCalledOnce();
   });
 
-  // ADR-047: the Adviser's filled action is Accept & send to RDCO; an office
+  // Changed deliberately by IR-1413 (ADR-078): the Adviser's action is now *Accept & send*.
+  // ADR-047: the Adviser's filled action is Accept & send; an office
   // keeps Request documents filled, with Request review beside it.
   it("orders the routing actions so each viewer's primary is the right one", async () => {
     const { unmount } = renderBar(["send_to_rdco", "request_document"]);
     let bar = screen.getByRole("toolbar", { name: "Review actions" });
     expect(within(bar).getAllByRole("button").map((b) => b.textContent?.trim())).toEqual([
-      "Accept & send to RDCO…",
+      "Accept & send…",
       "Request documents",
     ]);
     unmount();
@@ -298,10 +299,10 @@ describe("the real actions (REVIEW_ACTIONS)", () => {
       />,
     );
 
-    const accept = screen.getByRole("button", { name: "Accept & send to RDCO…" });
+    const accept = screen.getByRole("button", { name: "Accept & send…" });
     expect(accept).toBeDisabled();
     expect(accept).toHaveAccessibleDescription("Waiting on the author: IERC asked for a revision.");
-    expect(buttonNames()).toEqual(["Accept & send to RDCO…", "Withdraw revision request"]);
+    expect(buttonNames()).toEqual(["Accept & send…", "Withdraw revision request"]);
 
     await userEvent.click(screen.getByRole("button", { name: "Withdraw revision request" }));
     const confirm = screen.getByRole("dialog", { name: "Withdraw the revision request?" });
@@ -312,12 +313,12 @@ describe("the real actions (REVIEW_ACTIONS)", () => {
     expect(onChanged).toHaveBeenCalledOnce();
   });
 
-  // ADR-047: the Adviser's primary is Accept & send to RDCO, RDCO's is Accept
+  // ADR-047: the Adviser's primary is Accept & send, RDCO's is Accept
   // & publish, and Reject is the last of the dialogs for both.
   it("orders the Decisions so each decider's acceptance is primary and rejecting comes last", async () => {
     const { unmount } = renderBar(["reject", "request_document", "send_to_rdco", "request_revision"]);
     expect(buttonNames()).toEqual([
-      "Accept & send to RDCO…", "Request Revision…", "Request documents", "Reject…",
+      "Accept & send…", "Request Revision…", "Request documents", "Reject…",
     ]);
     unmount();
 

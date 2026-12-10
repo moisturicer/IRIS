@@ -1,4 +1,9 @@
-"""ADR-047 through the record API and real workflow services."""
+"""
+ADR-047 through the record API and real workflow services, as ADR-078
+changes it: the Adviser sends to the offices or straight to RDCO, and RDCO is
+last, deciding only once every office has cleared. Tests marked "Changed
+deliberately by IR-1413" asserted ADR-047's decide-at-any-time.
+"""
 from datetime import timedelta
 from importlib import import_module
 from types import SimpleNamespace
@@ -67,11 +72,18 @@ class ExecutiveReviewTests(APITestCase):
         self.assertEqual(options["suggested_offices"], ["itso"])
         self.assertNotIn("accept_route", self.detail(self.adviser)["capabilities"])
 
-    def test_adviser_cannot_request_a_specialist(self):
-        response = self.post("accept-and-route", self.adviser, {"to": [{"party": "itso"}], "reason": "IP"})
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("RDCO", response.data["detail"])
-        self.assertFalse(self.record.assignments.filter(party="itso").exists())
+    # Changed deliberately by IR-1413 (ADR-078 §1): the Adviser sends to the
+    # offices, and only to them or only to RDCO.
+    def test_adviser_sends_to_offices_or_straight_to_rdco_never_both(self):
+        both = self.post("accept-and-route", self.adviser, {"to": [{"party": "itso"}, {"party": "rdco"}], "reason": "IP"})
+        self.assertEqual(both.status_code, 400)
+        self.assertIn("not both", both.data["detail"])
+        response = self.post("accept-and-route", self.adviser, {"to": [{"party": "itso"}, {"party": "ierc"}], "reason": "IP and ethics"})
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(
+            sorted(self.record.assignments.filter(state="active").values_list("party", flat=True)), ["ierc", "itso"],
+        )
+        self.assertFalse(self.record.assignments.filter(party="rdco").exists())
 
     def test_office_pool_or_multiple_nominees_and_validation_are_atomic(self):
         self.send()
@@ -88,7 +100,9 @@ class ExecutiveReviewTests(APITestCase):
         r = self.post("route", self.rdco, {"to": [{"party": "itso"}], "reason": "Again"})
         self.assertEqual(r.status_code, 400)
 
-    def test_rdco_can_publish_while_offices_review_and_keeps_a_completed_clearance(self):
+    # Changed deliberately by IR-1413 (ADR-078 §3): RDCO no longer publishes
+    # while an office reviews; it decides once every office has cleared.
+    def test_rdco_decides_only_once_every_office_it_asked_has_cleared(self):
         from apps.reviews.models import RecordClearance
         self.send()
         response = self.post("route", self.rdco, {"to": [
@@ -96,15 +110,24 @@ class ExecutiveReviewTests(APITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         seats.open_review(self.record.assignments.get(party="itso").seats.get(), self.itso)
         self.post("office-review", self.itso, {"outcome": "cleared"})
+        detail = self.detail(self.rdco)
+        self.assertIn("IERC is still reviewing it", detail["decision"]["blocked"])
+        response = self.post("decide", self.rdco, {"outcome": "publish", "token": detail["decision"]["token"]})
+        self.assertEqual(response.status_code, 400)
+        seats.open_review(self.record.assignments.get(party="ierc").seats.get(), self.ierc)
+        self.post("office-review", self.ierc, {"outcome": "cleared"})
         response = self.post("decide", self.rdco, {"outcome": "publish", "token": self.detail(self.rdco)["decision"]["token"]})
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(RecordClearance.objects.get(record=self.record, office="itso").status, "cleared")
-        self.assertEqual(self.record.assignments.get(party="ierc").state, "withdrawn")
 
+    # Changed deliberately by IR-1413: an office still reviewing now blocks
+    # RDCO (ADR-078 §3), so the gone account is a second RDCO reviewer's.
     def test_rdco_can_close_a_review_whose_account_no_longer_exists(self):
         self.send()
-        self.post("route", self.rdco, {"to": [{"party": "itso", "nominees": [self.itso.pk]}], "reason": "IP"})
-        self.record.assignments.get(party="itso").seats.update(reviewer=None)
+        colleague = make_user("executive-rdco2@cit.edu", RoleName.RDCO)
+        rdco = self.record.assignments.get(party="rdco")
+        seats.nominate(rdco, self.rdco, colleague)
+        rdco.seats.filter(reviewer=colleague).update(reviewer=None)
         flags = self.detail(self.rdco)["decision"]
         self.assertIn("Former reviewer", flags["closes"]["assignments"][0]["holders"])
         response = self.post("decide", self.rdco, {"outcome": "keep_unlisted", "token": flags["token"]})
@@ -123,24 +146,20 @@ class ExecutiveReviewTests(APITestCase):
         self.assertEqual(self.record.routing_events.count(), before)
         self.assertTrue(Notification.objects.filter(record=self.record, recipient=self.rdco, message__contains="ITSO finished").exists())
 
-    def test_rdco_overrides_revision_and_closes_reviews_with_history(self):
+    # Changed deliberately by IR-1413 (ADR-078 §3): RDCO can no longer
+    # override an office's open revision request; it waits for that office.
+    def test_rdco_waits_for_an_office_whose_revision_request_is_open(self):
         self.send()
         self.post("route", self.rdco, {"to": [{"party": "ierc", "nominees": [self.ierc.pk]}], "reason": "Ethics"})
         seats.open_review(self.record.assignments.get(party="ierc").seats.get(), self.ierc)
         r = self.post("request-revision", self.ierc, {"reason": "Consent missing"})
         self.assertEqual(r.status_code, 200, r.data)
         detail = self.detail(self.rdco)
-        self.assertIsNone(detail["decision"]["blocked"])
-        self.assertEqual(detail["readiness"]["verdict"], "ready")
-        self.assertEqual(detail["decision"]["closes"]["revision_requests"][0]["party"], "ierc")
-        with self.captureOnCommitCallbacks(execute=True):
-            response = self.post("decide", self.rdco, {"outcome": "reject", "comment": "Cannot proceed", "token": detail["decision"]["token"]})
-        self.assertEqual(response.status_code, 200, response.data)
-        request = ResubmissionRequest.objects.get(record=self.record)
-        self.assertEqual(request.state, "withdrawn")
-        self.assertIsNotNone(request.closed_by_decision_id)
-        self.assertEqual(request.closed_by_decision_id, self.record.assignments.get(party="ierc").closed_by_decision_id)
-        self.assertTrue(Notification.objects.filter(record=self.record, recipient=self.owner, message__contains=f"#{request.pk} from IERC").exists())
+        self.assertIn("IERC is still reviewing it", detail["decision"]["blocked"])
+        self.assertEqual(detail["readiness"]["verdict"], "blocked")
+        response = self.post("decide", self.rdco, {"outcome": "reject", "comment": "Cannot proceed", "token": detail["decision"]["token"]})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(ResubmissionRequest.objects.get(record=self.record).state, "open")
 
     def test_revision_opened_after_confirmation_makes_token_stale(self):
         self.send()
@@ -250,3 +269,74 @@ class ExecutiveReviewTests(APITestCase):
             migration.backward(apps, editor)
         request.refresh_from_db()
         self.assertEqual(request.assignment_id, assignment.pk)
+
+    # --- IR-1413 (ADR-078 §2 and §6): the Adviser sends straight to the
+    # offices, RDCO's turn opens by itself once every one has cleared, and a
+    # finding goes back to the authors as that office's revision request.
+
+    def to_offices(self, *parties):
+        nominees = {"itso": self.itso, "ierc": self.ierc}
+        response = self.post("accept-and-route", self.adviser, {
+            "to": [{"party": p, "nominees": [nominees[p].pk]} for p in parties],
+            "reason": "IP and ethics",
+        })
+        self.assertEqual(response.status_code, 200, response.data)
+        for party in parties:
+            seats.open_review(
+                self.record.assignments.get(party=party, state="active").seats.get(), nominees[party],
+            )
+
+    def active(self):
+        return set(self.record.assignments.filter(state="active").values_list("party", flat=True))
+
+    def test_rdco_opens_by_itself_once_every_office_has_cleared(self):
+        self.to_offices("itso", "ierc")
+
+        self.post("office-review", self.itso, {"outcome": "cleared"})
+        # One office still reviewing: RDCO has no turn yet.
+        self.assertEqual(self.active(), {"ierc"})
+        self.assertFalse(self.record.assignments.filter(party="rdco").exists())
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.post("office-review", self.ierc, {"outcome": "cleared"})
+
+        self.assertEqual(self.active(), {"rdco"})
+        event = RoutingEvent.objects.filter(record=self.record, to_party="rdco").latest("pk")
+        self.assertEqual(event.reason, "Every office it was sent to has cleared it.")
+        # It lands in RDCO's pool; once claimed and opened, RDCO may decide at
+        # once, as nothing is left to wait for.
+        self.assertEqual(self.detail(self.rdco)["readiness"]["headline"], "RDCO Final has not claimed this review yet.")
+        seats.open_review(seats.claim(self.record.assignments.get(party="rdco"), self.rdco), self.rdco)
+        detail = self.detail(self.rdco)
+        self.assertIsNone(detail["decision"]["blocked"])
+        self.assertEqual(detail["readiness"]["headline"], "Every office has cleared it. Ready for RDCO's Decision.")
+
+    def test_a_finding_goes_back_to_the_authors_and_only_that_office_reviews_again(self):
+        self.to_offices("itso", "ierc")
+        self.post("office-review", self.ierc, {"outcome": "cleared"})
+
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.post("office-review", self.itso, {"outcome": "finding", "comment": "Prior art not cited."})
+        self.assertEqual(response.status_code, 200, response.data)
+
+        # ITSO's finding is its revision request; RDCO does not open.
+        request = ResubmissionRequest.objects.get(record=self.record)
+        self.assertEqual((request.party, request.state, request.reason), ("itso", "open", "Prior art not cited."))
+        self.assertFalse(self.record.assignments.filter(party="rdco").exists())
+        self.assertTrue(Notification.objects.filter(record=self.record, recipient=self.owner).exists())
+
+        self.client.force_authenticate(self.owner)
+        self.client.patch(
+            reverse("record-detail", args=[self.record.pk]),
+            {"abstract": "Revised to cite the prior art the office named. " * 3}, format="json",
+        )
+        response = self.post("new-version", self.owner, {})
+        self.assertEqual(response.status_code, 200, response.data)
+
+        # Only ITSO reviews the new version; IERC's clearance is kept.
+        self.assertEqual(self.active(), {"itso"})
+        from apps.reviews.models import RecordClearance
+        self.assertEqual(RecordClearance.objects.get(record=self.record, office="ierc").status, "cleared")
+
+        self.post("office-review", self.itso, {"outcome": "cleared"})
+        self.assertEqual(self.active(), {"rdco"})

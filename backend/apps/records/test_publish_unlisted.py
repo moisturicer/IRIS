@@ -166,12 +166,23 @@ class TheHistoryStaysTrue(PublishUnlistedTestBase):
     """
 
     def unlisted_over_ierc(self):
-        """RDCO kept it unlisted while IERC was still reviewing; then it is released."""
+        """
+        RDCO kept it unlisted while IERC was still reviewing; then it is released.
+
+        Changed deliberately by IR-1413: ADR-078 §3 no longer lets RDCO decide
+        while an office reviews, but papers decided that way under ADR-047 carry
+        on (§7). So IERC's round is written as that Decision left it.
+        """
+        from apps.reviews.models import RecordAssignment, Review
+        from core.enums import AssignmentState
+
         record = self.at_rdco()
-        response = self.route(record, self.rdco, [{"party": Party.IERC}])
-        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-        self.opened_seat(record, Party.IERC, self.ierc)
         self.decided(record, self.rdco, "keep_unlisted")
+        RecordAssignment.objects.create(
+            record=record, party=Party.IERC, state=AssignmentState.WITHDRAWN,
+            closed_by=self.rdco, closed_at=timezone.now(),
+            closed_by_decision=Review.objects.get(record=record, stage=Party.RDCO),
+        )
         released_embargo(record.pk)
         return record
 

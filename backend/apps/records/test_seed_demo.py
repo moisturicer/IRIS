@@ -42,7 +42,7 @@ from .management.commands.seed_demo import (
     NEW_MODEL_TITLE,
     PASSWORD,
     PROPOSAL_AT_ADVISER_TITLE,
-    RDCO_DECIDES_EARLY_TITLE,
+    OFFICES_BEFORE_RDCO_TITLE,
     RESUBMITTED_TITLE,
     ROLE_ACCOUNTS,
     _PREFIX,
@@ -442,16 +442,18 @@ class SeedDemoRecordTests(TestCase):
         )
         self.assertTrue(record.for_commercialization)
 
-    def test_rdco_can_decide_one_project_with_offices_still_reviewing(self):
-        """ADR-047 §3 and §5: a whole office, two officers and a finding, before RDCO decides."""
-        from apps.reviews.decisions import decision_flags
+    # Changed deliberately by IR-1413 (ADR-078): RDCO decides last, so the
+    # record that showed RDCO deciding early now shows it waiting for offices
+    # the Adviser chose, with ITSO's finding back with the student.
+    def test_rdco_waits_while_the_offices_the_adviser_chose_review(self):
+        from apps.reviews.models import ResubmissionRequest
 
-        record = Record.objects.get(title=RDCO_DECIDES_EARLY_TITLE)
+        record = Record.objects.get(title=OFFICES_BEFORE_RDCO_TITLE)
         self.assertEqual(record.pipeline_status, PipelineStatus.IN_REVIEW)
         self.assertEqual(
             set(RecordAssignment.objects.filter(record=record).values_list("party", "state")),
             {
-                ("adviser", "completed"), ("rdco", "active"), ("itso", "completed"),
+                ("adviser", "completed"), ("itso", "completed"),
                 ("ierc", "active"), ("ktto", "active"),
             },
         )
@@ -459,12 +461,10 @@ class SeedDemoRecordTests(TestCase):
         ktto = RecordAssignment.objects.get(record=record, party="ktto")
         self.assertFalse(ierc.seats.exists())
         self.assertEqual(ktto.seats.count(), 2)
-
-        flags = decision_flags(record, User.objects.get(email="rdco@iris.test"))
-        self.assertEqual(flags["party"], "rdco")
-        self.assertIsNone(flags["blocked"])
-        self.assertEqual({row["party"] for row in flags["closes"]["assignments"]}, {"ierc", "ktto"})
-        self.assertEqual([f["party"] for f in flags["closes"]["findings"]], ["itso"])
+        self.assertEqual(
+            list(ResubmissionRequest.objects.filter(record=record).values_list("party", "state")),
+            [("itso", "open")],
+        )
 
     def test_the_flagship_awaits_revision_with_two_offices_cleared(self):
         record = Record.objects.get(title=FLAGSHIP_TITLE)

@@ -735,7 +735,7 @@ export interface DecisionFlags {
   reason_required?:  boolean;
   /** Echoed to `decide/`: a record that moved since is refused with a 409. */
   token:        string | null;
-  /** The author's flags, shown in the Adviser's *Accept & send to RDCO* dialog. */
+  /** The author's flags, shown in the Adviser's *Accept & send* dialog. */
   author_hints: string[];
   /** For RDCO only: while it is `active` RDCO can't publish, only keep unlisted or reject (ADR-052 §14). */
   embargo?:     RecordEmbargo | null;
@@ -901,7 +901,7 @@ export interface AddReviewerOptions {
 
 export interface RoutingFlags {
   send_to_rdco: boolean;
-  /** Why *Accept & send to RDCO* is held: the Adviser's own open Must fix threads (IR-874). */
+  /** Why *Accept & send* is held: the Adviser's own open Must fix threads (IR-874). */
   send_to_rdco_blocked?: string | null;
   route_as:         Party | null;
   /**
@@ -927,7 +927,7 @@ export interface RouteTarget {
 export interface RouteOptions {
   from_party: Party;
   from_label: string;
-  /** True for the Adviser's *Accept & send to RDCO*, false for onward routing. */
+  /** True for the Adviser's *Accept & send*, false for onward routing. */
   accept:     boolean;
   targets:    RouteTarget[];
   suggested_offices?: string[];

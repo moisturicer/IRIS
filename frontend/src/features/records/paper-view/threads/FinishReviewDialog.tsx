@@ -24,7 +24,7 @@ export interface FinishReviewDialogProps {
   /** Finished: the sentence to announce. */
   onDone: (outcome: string) => void;
   /**
-   * *Accept & send to RDCO* chooses its offices in the routing dialog, which
+   * *Accept & send* chooses where it goes in the routing dialog, which
    * finishes the review with them; this hands it the summary.
    */
   onSendToRdco: (summary: string) => void;

@@ -9,14 +9,16 @@ on who decides:
   *Accepted*, its resting state) or *reject*. RDCO has no Proposal role, and a
   Proposal is never routed, so the Adviser's seat is the only one it has.
 - **A Thesis/Research or Project, by its Adviser**, while their own seat is
-  open: *reject* only. The Adviser accepts by sending it to RDCO (ADR-047 §1).
+  open: *reject* only. The Adviser accepts by sending it to the offices it
+  needs, or straight to RDCO (ADR-078).
 - **A Thesis/Research or Project, by RDCO**, holding RDCO's seat: *publish*,
-  *keep unlisted* (`completed`) or *reject*. Only RDCO publishes (ADR-047 §5).
+  *keep unlisted* (`completed`) or *reject*. Only RDCO publishes (ADR-047 §5),
+  and only once every office has cleared it: RDCO is last (ADR-078 §3).
 
 *Reject* is the same act on every record: `rejected`, shown as *Archived*,
 terminal.
 
-Accept & send to RDCO is not a Decision. It is an acceptance that closes
+Accept & send is not a Decision. It is an acceptance that closes
 nothing; it shares only the rule that it is refused while a revision request
 is open (`revisions.decision_blocked_reason`).
 
@@ -223,8 +225,8 @@ def _refusal(record, user) -> str:
         if proposal:
             return "This proposal is no longer in your review, so there is nothing to decide."
         return (
-            "You have already accepted this record and sent it to RDCO, "
-            "so RDCO decides it now."
+            "You have already accepted this record and sent it on, "
+            "so RDCO decides it once the offices have cleared it."
         )
     if proposal:
         return "Only the proposal's Adviser decides it (ADR-032 §2)."
@@ -254,7 +256,8 @@ def _blocked_reason(record, seat) -> Optional[str]:
     if seat is not None and seat.state == SeatState.ASSIGNED:
         return "Open the review first."
     if seat is not None and seat.assignment.party == Party.RDCO:
-        return None
+        # RDCO is last (ADR-078 §3): it decides once every office has cleared.
+        return routing.rdco_wait_reason(record)
     return revisions.decision_blocked_reason(record)
 
 

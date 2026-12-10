@@ -124,6 +124,13 @@ const publishDocuments = (id: string, viewport?: { width: number; height: number
 });
 
 /** One office the reviewer may ask, with one person to nominate there. */
+/** The Adviser's choices (ADR-078 §1): the three specialist offices, or RDCO. */
+const ADVISER_TARGETS = [
+  { party: "itso", label: "ITSO", members: [{ id: 5, name: "Ines Tan" }], already_holds: false, author_hint: "The author flagged possible intellectual property." },
+  { party: "ierc", label: "IERC", members: [{ id: 7, name: "Lara Gomez" }], already_holds: false, author_hint: null },
+  { party: "ktto", label: "KTTO", members: [{ id: 8, name: "Paolo Reyes" }], already_holds: false, author_hint: null },
+  { party: "rdco", label: "RDCO", members: [{ id: 9, name: "Rosa Diaz" }], already_holds: false, author_hint: null },
+];
 const ROUTE_TARGETS = [{ party: "itso", label: "ITSO", members: [{ id: 5, name: "Ines Tan" }], already_holds: false, author_hint: null }];
 
 /** The record's tracker with nothing on it yet: valid, and enough for the review panels to draw. */
@@ -604,6 +611,11 @@ export const DIALOGS: DialogCase[] = [
         members: [{ id: 5, name: "Ines Tan", seated: false }, { id: 6, name: "Rey Cruz", seated: true }],
       });
     }, true),
+  // IR-1413 (ADR-078): the Adviser sends to the offices or straight to RDCO.
+  reviewAction("accept and send on", "send_to_rdco", "Accept & send…", "features/records/paper-view/RouteDialog.tsx",
+    (api) => {
+      api.on("GET", `/records/${PAPER.id}/route-options/`, { from_party: "adviser", from_label: "Adviser", accept: true, targets: ADVISER_TARGETS });
+    }),
   reviewAction("request a review from an office", "route", "Request review", "features/records/paper-view/RouteDialog.tsx",
     (api) => {
       api.on("GET", `/records/${PAPER.id}/`, {

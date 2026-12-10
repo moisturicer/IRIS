@@ -160,8 +160,8 @@ export function verdictOptions(
     unavailable: decisionHeld("keep_unlisted"), reasonRequired: decisionNeedsReason, decision: true,
   });
   if (can.has("send_to_rdco")) add({
-    verdict: "send_to_rdco", label: "Accept & send to RDCO",
-    description: "Accept, and ask RDCO to review. You choose the offices to suggest next.",
+    verdict: "send_to_rdco", label: "Accept & send",
+    description: "Accept, and send it to the offices that need to review it, or straight to RDCO.",
     unavailable: flags.revision.decision_blocked ?? flags.routing.send_to_rdco_blocked ?? ownMustFix,
     reasonRequired: true,
   });

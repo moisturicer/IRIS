@@ -426,7 +426,7 @@ class ReviewVerdict(models.TextChoices):
 
     COMMENT_ONLY = "comment_only", "Comment only"
     REQUEST_REVISION = "request_revision", "Request revision"
-    SEND_TO_RDCO = "send_to_rdco", "Accept & send to RDCO"
+    SEND_TO_RDCO = "send_to_rdco", "Accept & send"  # label only, IR-1413 (ADR-078)
     CLEARED = "cleared", "Clear"
     FINDING = "finding", "Record a finding"
     ACCEPT = "accept", "Accept"

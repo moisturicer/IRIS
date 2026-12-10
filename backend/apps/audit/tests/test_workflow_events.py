@@ -269,6 +269,19 @@ class OfficeVerdictTests(AuditTestBase):
         for row in self.events(record):
             self.assertNotIn(FINDING, json.dumps(row["metadata"]))
 
+    def test_the_revision_request_a_finding_opens_says_so_without_its_text(self):
+        """IR-1413 (ADR-078 §6): a finding becomes the office's revision request."""
+        record = self.routed(Party.ITSO)
+        self.claimed_and_opened(record, Party.ITSO, self.itso)
+
+        self.found(record, self.itso, FINDING)
+
+        row = self.one(record, AuditEvent.RESUBMISSION_REQUESTED)
+        self.assertEqual(row["user"], self.itso.pk)
+        self.assertEqual(row["metadata"]["party"], Party.ITSO)
+        self.assertIs(row["metadata"]["from_finding"], True)
+        self.assertNotIn("reason", row["metadata"])
+
 
 class DecisionTests(AuditTestBase):
     """AC: `DECISION_RECORDED` for every decision; `PUBLISHED` only when it goes public."""
@@ -315,9 +328,11 @@ class DecisionTests(AuditTestBase):
         self.assertEqual(self.final(record)["metadata"]["outcome"], "accept")
         self.assertEqual(self.events(record, AuditEvent.PUBLISHED), [])
 
-    def test_a_decision_closes_the_other_turns_and_withdraws_open_document_requests(self):
+    # Changed deliberately by IR-1413 (ADR-078 §3): RDCO decides only once the
+    # offices have cleared, so no office's turn is open for a Decision to close;
+    # RDCO's own turn completes and its own document request is withdrawn.
+    def test_a_decision_completes_rdcos_turn_and_withdraws_open_document_requests(self):
         record = self.at_rdco()
-        self.ok(self.route(record, self.rdco, [{"party": Party.KTTO}]))
         asked = self.ask_for_documents(record, self.rdco, [{"label": "Signed licence"}])
 
         self.decided(record, self.rdco, "publish")
@@ -330,7 +345,7 @@ class DecisionTests(AuditTestBase):
         }
         self.assertEqual(
             {party: m["how"] for party, m in closed.items()},
-            {Party.RDCO: "completed", Party.KTTO: "closed_by_decision"},
+            {Party.RDCO: "completed"},
         )
         withdrawn = self.one(record, AuditEvent.DOCUMENT_REQUEST_WITHDRAWN)["metadata"]
         self.assertEqual(
