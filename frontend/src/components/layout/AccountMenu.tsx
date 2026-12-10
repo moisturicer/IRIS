@@ -6,6 +6,7 @@ import { useRole } from "@/hooks/useRole";
 import { pathFor } from "@/lib/access";
 import { preloadScreen } from "@/router/lazyScreens";
 import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
+import { AppearanceSelector } from "@/components/ui/AppearanceSelector";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { cn } from "@/lib/utils";
 
@@ -21,12 +22,6 @@ interface AccountMenuProps {
   /** Called after an item is chosen, so the phone drawer can close. */
   onNavigate?: () => void;
 }
-
-const appearances = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "System" },
-] as const;
 
 const ITEM =
   `flex min-h-11 md:min-h-0 touch:min-h-11 w-full items-center gap-3 rounded-control px-3 py-2 text-left text-sm text-ink hover:bg-selected/60 hover:text-ink ${COLOUR_TRANSITION} ${FOCUS_RING}`;
@@ -164,36 +159,7 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
               </p>
             )}
           </div>
-          <fieldset className="mx-2 mt-2 border-b border-divider pb-2">
-            <legend className="text-xs font-semibold text-ink">Appearance</legend>
-            <div className="flex">
-              {appearances.map(({ value, label }) => (
-                <label
-                  key={value}
-                  onClick={(event) => {
-                    // The empty space around a native radio does not always
-                    // activate its label consistently across browsers. Keep
-                    // the whole option surface actionable as well.
-                    if (event.target !== event.currentTarget) return;
-                    event.preventDefault();
-                    setPreference(value);
-                    event.currentTarget.querySelector<HTMLInputElement>("input[type='radio']")?.focus();
-                  }}
-                  className="flex min-h-11 min-w-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-control px-1 text-xs text-ink hover:bg-selected/60"
-                >
-                  <input
-                    type="radio"
-                    name={menuId}
-                    value={value}
-                    checked={preference === value}
-                    onChange={() => setPreference(value)}
-                    className="h-5 w-5 shrink-0 cursor-pointer accent-accent"
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <AppearanceSelector name={menuId} preference={preference} onPreferenceChange={setPreference} />
           <ul role="list" className="pt-1.5">
             <li>
               <Link to={pathFor("profile")} onClick={choose} {...prefetch(pathFor("profile"))} className={ITEM}>

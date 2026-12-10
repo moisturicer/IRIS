@@ -34,6 +34,7 @@ const { preloadScreen } = await import("@/router/lazyScreens");
 const { apiClient } = await import("@/api/client");
 const { notificationsApi } = await import("@/api/notifications");
 const { authApi } = await import("@/api/auth");
+const initialTheme = document.documentElement.getAttribute("data-theme");
 
 function signIn(role: RoleName, myReviews?: boolean, coordinator = false) {
   useAuthStore.setState({
@@ -128,6 +129,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+  if (initialTheme === null) document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", initialTheme);
 });
 
 describe("the sidebar's list", () => {
@@ -719,28 +722,60 @@ describe("the account menu", () => {
     const setPreference = vi.fn();
     vi.stubGlobal("irisTheme", { preference: "system", setPreference });
     useUIStore.setState({ themePreference: "system" });
+    // System stays selected even when the OS currently resolves the page dark.
+    document.documentElement.dataset.theme = "dark";
     signIn(ROLES.STUDENT);
-    renderAt("/records/mine");
+    const { container } = renderAt("/records/mine");
 
     const trigger = await screen.findByRole("button", { name: /account menu/ });
     await user.click(trigger);
-    const group = within(screen.getByRole("group", { name: "Appearance" }));
+    const appearanceGroup = screen.getByRole("group", { name: "Appearance" });
+    const group = within(appearanceGroup);
+    const radios = group.getAllByRole("radio");
+    expect(radios.map((radio) => (radio as HTMLInputElement).value)).toEqual(["light", "dark", "system"]);
+    expect(appearanceGroup.querySelector("div")).toHaveClass("grid", "grid-cols-3", "min-w-0");
     const system = group.getByRole("radio", { name: "System" });
     expect(system).toBeChecked();
     const dark = group.getByRole("radio", { name: "Dark" });
+    expect(dark).not.toBeChecked();
+    const tiles = radios.map((radio) => radio.closest("label")!);
+    expect(tiles).toHaveLength(3);
+    for (const tile of tiles) {
+      expect(tile).toHaveClass("min-w-0");
+      expect(tile.querySelector("[data-appearance-tile]")).toHaveClass("min-h-11", "min-w-0");
+    }
+    expect(tiles.map((tile) => tile.querySelector("[data-appearance-preview]")?.getAttribute("aria-hidden")))
+      .toEqual(["true", "true", "true"]);
+    expect(tiles.map((tile) => tile.querySelector("[data-appearance-preview] [data-preview-palette]")?.getAttribute("data-preview-palette")))
+      .toEqual(["light", "dark", "light"]);
+    const systemPreview = tiles[2].querySelector("[data-appearance-preview]");
+    expect(systemPreview?.querySelectorAll("[data-preview-palette]")).toHaveLength(2);
+    expect(systemPreview?.querySelector('[data-preview-palette="dark"]')).toBeInTheDocument();
+    expect(tiles[0].querySelector("[data-appearance-preview]")?.nextElementSibling?.textContent).toBe("Light");
+    expect(tiles[0].querySelector('[data-preview-palette="light"]')).toHaveClass("bg-white");
+    expect(tiles[1].querySelector('[data-preview-palette="dark"]')).toHaveClass("bg-stone-950");
+    expect(tiles[2].querySelector("[data-appearance-tile]")).toHaveClass(
+      "peer-checked:bg-selected/60",
+      "peer-focus-visible:ring-2",
+    );
+    await expectNoBlockingA11yViolations(container);
     const darkOption = dark.closest("label");
     expect(darkOption).not.toBeNull();
-    expect(darkOption).toHaveClass("min-h-11", "min-w-11");
-    expect(dark).toHaveClass("h-5", "w-5");
-    // Click the option surface, away from the tiny radio control itself.
+    expect(darkOption?.querySelector("[data-appearance-tile]")).toHaveClass("min-h-11");
+    // Native radio arrow-key navigation updates the preference without dismissing the menu.
+    system.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(group.getByRole("radio", { name: "Light" })).toBeChecked();
+    expect(setPreference).toHaveBeenNthCalledWith(1, "light");
+    // Click the full option surface, away from its visually-hidden radio.
     await user.click(darkOption!);
     expect(dark).toBeChecked();
-    expect(setPreference).toHaveBeenNthCalledWith(1, "dark");
-    expect(setPreference).toHaveBeenCalledTimes(1);
+    expect(setPreference).toHaveBeenNthCalledWith(2, "dark");
+    expect(setPreference).toHaveBeenCalledTimes(2);
     await user.click(group.getByText("Light"));
     expect(group.getByRole("radio", { name: "Light" })).toBeChecked();
-    expect(setPreference).toHaveBeenNthCalledWith(2, "light");
-    expect(setPreference).toHaveBeenCalledTimes(2);
+    expect(setPreference).toHaveBeenNthCalledWith(3, "light");
+    expect(setPreference).toHaveBeenCalledTimes(3);
     await user.keyboard("{Escape}");
     expect(trigger).toHaveFocus();
     expect(screen.getByRole("heading", { name: "My Library" })).toBeVisible();

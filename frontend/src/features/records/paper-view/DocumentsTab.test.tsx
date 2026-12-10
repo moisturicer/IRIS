@@ -66,6 +66,7 @@ function answer(match: (item: DocumentRequestItem) => boolean) {
 }
 
 const sendDocuments = vi.fn();
+const withdrawDocumentRequest = vi.fn();
 
 /** An owner's upload to a record in review: held in its slot, answering nothing yet (IR-1322). */
 function hold(slotId: number, id: number) {
@@ -103,6 +104,7 @@ vi.mock("@/api/records", () => ({
     sendDocuments: (recordId: number) => sendDocuments(recordId),
     documentRequests: () => Promise.resolve({ data: structuredClone(requests) }),
     documentRequestSlots: () => Promise.resolve({ data: [] }),
+    withdrawDocumentRequest: (id: number) => withdrawDocumentRequest(id),
     uploadManuscript: (recordId: number, file: File, options: unknown) => uploadManuscript(recordId, file, options),
   },
 }));
@@ -222,6 +224,10 @@ beforeEach(() => {
     return Promise.resolve({ data: { upload: { id: 501 }, extraction: { id: 2, status: "queued" } } });
   });
   sendDocuments.mockReset().mockImplementation(() => Promise.resolve({ data: send() }));
+  withdrawDocumentRequest.mockReset().mockImplementation((id: number) => {
+    requests = requests.map((r) => r.id === id ? { ...r, state: "withdrawn", state_label: "Withdrawn" } : r);
+    return Promise.resolve({ data: null });
+  });
   deleteUpload.mockReset().mockImplementation((uploadId: number) => {
     slots = slots.map((s) => ({ ...s, uploads: s.uploads.filter((u) => u.id !== uploadId) }));
     return Promise.resolve({ data: null });
@@ -256,8 +262,13 @@ describe("the Documents tab, for the owner of a record in review", () => {
 
     const ethics = await screen.findByRole("group", { name: "Ethics Clearance" });
     expect(within(ethics).getByRole("button", { name: /^Upload Ethics Clearance/ })).toBeInTheDocument();
-    expect(within(ethics).getByText(/Requested by IERC/)).toBeInTheDocument();
     expect(within(ethics).getByText("Requested")).toBeInTheDocument();
+    // Changed deliberately by IR-1403: who asked is said once, by the request
+    // over its documents in "Needs your upload", not on every row.
+    const waiting = screen.getByRole("list", { name: "Needs your upload" });
+    const asked = within(waiting).getByRole("list", { name: "Documents IERC asked for" });
+    expect(within(asked).getByRole("group", { name: "Ethics Clearance" })).toBe(ethics);
+    expect(within(waiting).getByText(/^IERC · /)).toBeInTheDocument();
     // Nobody asked for it, so it is not offered.
     expect(screen.queryByRole("group", { name: "Patent Draft" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Upload Patent Draft/ })).not.toBeInTheDocument();
@@ -294,7 +305,8 @@ describe("the Documents tab, for the owner of a record in review", () => {
     requests = [];
     renderFiles();
 
-    await screen.findByRole("list", { name: "Documents" });
+    // Changed deliberately by IR-1403: the manuscript's list is the "Submitted" group.
+    await screen.findByRole("list", { name: "Submitted" });
     expect(screen.queryByRole("group", { name: "Patent Draft" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Upload/ })).not.toBeInTheDocument();
   });
@@ -756,7 +768,8 @@ describe("answering a request in the Documents tab (IR-1318)", () => {
     const bar = await screen.findByRole("region", { name: "Changes requested by IERC" });
     expect(bar).toHaveTextContent("2 changes not sent yet: revised manuscript and Ethics Clearance.");
     expect(bar).toHaveTextContent("IERC will review v3. KTTO's clearance is kept.");
-    const documents = screen.getByRole("list", { name: "Documents" });
+    // Changed deliberately by IR-1403: the list is the "Submitted" group.
+    const documents = screen.getByRole("list", { name: "Submitted" });
     const [manuscript, ethics] = within(documents).getAllByRole("listitem");
     expect(manuscript).toHaveTextContent("Revised, not yet submitted");
     expect(ethics).toHaveTextContent("Added, not sent yet");
@@ -787,7 +800,8 @@ describe("answering a request in the Documents tab (IR-1318)", () => {
     renderScreen(
       <DocumentsTab record={inRevision({ manuscript: true, details: false, uploads: [] })} owner editable reviewing={false} attach={false} />,
     );
-    await screen.findByRole("list", { name: "Documents" });
+    // Changed deliberately by IR-1403: the manuscript's list is the "Submitted" group.
+    await screen.findByRole("list", { name: "Submitted" });
     expect(screen.queryByRole("button", { name: "Submit new version" })).not.toBeInTheDocument();
   });
 
@@ -807,7 +821,8 @@ describe("answering a request in the Documents tab (IR-1318)", () => {
   it("tells a reviewer nothing about uploading", async () => {
     renderFiles({ owner: false, reviewing: true });
 
-    await screen.findByRole("list", { name: "Documents" });
+    // Changed deliberately by IR-1403: the manuscript's list is the "Submitted" group.
+    await screen.findByRole("list", { name: "Submitted" });
     expect(screen.queryByRole("region", { name: /Changes requested/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Submit added documents" })).not.toBeInTheDocument();
   });
@@ -917,5 +932,82 @@ describe("DocumentsTab, live (ADR-073, IR-1287)", () => {
 
     expect(await screen.findByText("consent-form.pdf")).toBeInTheDocument();
     expect(screen.getByText("clearance-certificate.pdf")).toBeInTheDocument();
+  });
+});
+
+// Moved here from ReviewerDocumentRequests.test.tsx by IR-1403, deliberately:
+// a reviewer's requests are no longer cards of their own above the tab, but
+// each said once, with its message and Withdraw, over the documents it asks
+// for. Supplied has no Accept or Reject (ADR-022 Amendment 10, IR-1338).
+describe("a reviewer's own requests, each shown once (IR-1403)", () => {
+  const mine = (overrides: Partial<DocumentRequest> = {}): DocumentRequest => ({
+    ...openRequest([
+      item({ id: 11, slot: null, label: "Consent form", state: "uploaded", state_label: "Uploaded", upload: 40 }),
+      item({ id: 12 }),
+    ]),
+    message: "The signed consent forms are missing.",
+    can_manage: true,
+    ...overrides,
+  });
+  const asReviewer = () => renderFiles({ owner: false, reviewing: true });
+
+  it("lists what the viewer's party asked for under Requested, its message once, a sent document as Supplied", async () => {
+    requests = [mine()];
+    const { container } = asReviewer();
+
+    const group = await screen.findByRole("list", { name: "Requested" });
+    expect(within(group).getAllByText("“The signed consent forms are missing.”")).toHaveLength(1);
+    const asked = within(group).getByRole("list", { name: "Documents IERC asked for" });
+    expect(within(asked).getByRole("group", { name: "Consent form" })).toHaveTextContent("Supplied");
+    expect(within(asked).getByRole("group", { name: "Ethics Clearance" })).toHaveTextContent("Requested");
+    // Each document once: nothing it asks for is listed again under Submitted.
+    expect(screen.getAllByRole("group", { name: "Ethics Clearance" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: /^Accept/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Reject/ })).not.toBeInTheDocument();
+    await expectNoBlockingA11yViolations(container);
+  });
+
+  it("shows the reason given on a document asked for again", async () => {
+    requests = [mine({ items: [item({ rejection_reason: "Unreadable scan." })] })];
+    asReviewer();
+
+    const group = await screen.findByRole("list", { name: "Requested" });
+    expect(within(group).getByText(/Unreadable scan\./)).toBeInTheDocument();
+  });
+
+  it("withdraws an open request once confirmed, asking no reason", async () => {
+    requests = [mine()];
+    asReviewer();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw request" }));
+    // IR-263 records no withdrawal reason; IR-270 defines any it needs.
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm withdrawal" }));
+
+    await waitFor(() => expect(withdrawDocumentRequest).toHaveBeenCalledWith(1));
+    await waitFor(() => expect(screen.queryByRole("list", { name: "Requested" })).not.toBeInTheDocument());
+  });
+
+  it("offers Remove on a draft not sent yet, saying it goes with the review", async () => {
+    requests = [mine({ state: "draft", state_label: "Draft" })];
+    asReviewer();
+
+    const group = await screen.findByRole("list", { name: "Requested" });
+    expect(within(group).getByText("IERC · Not sent yet · goes with your review")).toBeInTheDocument();
+    fireEvent.click(within(group).getByRole("button", { name: "Remove request for Consent form, Ethics Clearance" }));
+    await waitFor(() => expect(withdrawDocumentRequest).toHaveBeenCalledWith(1));
+  });
+
+  it("lists no request under Requested that another party made, was withdrawn or is fulfilled", async () => {
+    requests = [
+      mine({ can_manage: false }),
+      mine({ id: 2, state: "withdrawn", state_label: "Withdrawn" }),
+      mine({ id: 3, state: "fulfilled", state_label: "Fulfilled", items: [item({ state: "uploaded", state_label: "Uploaded", upload: 41 })] }),
+    ];
+    asReviewer();
+
+    await screen.findByRole("list", { name: "Submitted" });
+    expect(screen.queryByRole("list", { name: "Requested" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Withdraw request" })).not.toBeInTheDocument();
   });
 });
