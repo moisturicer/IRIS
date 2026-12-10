@@ -356,9 +356,9 @@ Table 5: Requirements and activities not tested, and why
 
 | Item | Reason |
 | --- | --- |
-| **NFR-P1** concurrent users, **NFR-P2** page load | No load test has been run, and no target is agreed for a test stack ([IR-95](https://citiris.atlassian.net/browse/IR-95)). |
-| **NFR-P3** Ask IRIS responsiveness | Needs paid answers ([IR-903](https://citiris.atlassian.net/browse/IR-903)). |
-| **NFR-P4** indexing time | Needs paid calls to Unstructured and Voyage. |
+| **NFR-P1** concurrent users, **NFR-P2** page load | No load test has been run ([IR-95](https://citiris.atlassian.net/browse/IR-95)). The targets of SRS v3 (100 simultaneous sessions with an average response within 2 seconds and no session failures; the 95th percentile within 2 seconds) were confirmed by the team lead on 11 December 2026. The load test is planned with Apache JMeter. The Performance Testing Report records a first small measurement, which is not that test. |
+| **NFR-P3** Ask IRIS responsiveness | Needs paid answers ([IR-903](https://citiris.atlassian.net/browse/IR-903)). The team lead decided on 11 December 2026 not to spend on it. |
+| **NFR-P4** indexing time | Needs paid calls to Unstructured and Voyage. The team lead decided on 11 December 2026 not to spend on it. |
 | **NFR-S1** encryption at rest | A property of the AWS volume. The server is switched off to save cost, and nothing here inspects it. |
 | **NFR-S3** on a deployed server | Configuration is tested with a local certificate. A public certificate and real TLS are not. |
 | **NFR-S8** threat model | SRS v3 validates it by review against ADR-053, not by test. |
