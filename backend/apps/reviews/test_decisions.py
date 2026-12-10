@@ -20,7 +20,7 @@ from apps.notifications.models import Notification
 from apps.records.models import Record
 from apps.records.testing import released_embargo
 from apps.reviews import seats
-from apps.reviews.models import RecordAssignment, RecordClearance, Review, ReviewerSeat
+from apps.reviews.models import RecordAssignment, Review, ReviewerSeat
 from core.enums import (
     AssignmentState,
     ClearanceStatus,
