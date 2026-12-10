@@ -1743,7 +1743,7 @@ Reviewers' points and the owner's answers stay with the Version they were made o
 
 1. User Interface Design
 
-See Figure 74 (Review workspace (Adviser) (local build)): its Threads tab. The demo data has no threads.
+See Figure 79 (RDCO's view of a record ready to decide): its Threads tab. The demo data has no threads.
 
 2. ##### Frontend Components
 

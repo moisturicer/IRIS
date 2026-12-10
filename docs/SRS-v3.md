@@ -1992,8 +1992,8 @@ Use Case M3-6.1: Discuss a Passage in a Thread
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 97](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
-*Figure 97: Review workspace: the Threads tab beside Documents; the demo data has no threads (local build)*
+![Figure 97](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
+*Figure 97: Review workspace (RDCO): the Threads tab beside Documents; the demo data has no threads (local build)*
 
 #### 3.2.3.7 Turnaround, Reminders and Escalation
 
