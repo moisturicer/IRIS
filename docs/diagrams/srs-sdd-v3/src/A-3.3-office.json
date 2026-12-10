@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-3.3  Activity: an office's review",
- "caption": "SRS v3 §3.2.3.3. From apps/reviews/seats.py, office_review.py at 78c45730 (IR-1366).",
+ "caption": "SRS v3 §3.2.3.3. From apps/reviews/seats.py, office_review.py, ADR-078 §6 at f48edb0c (IR-1416).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
@@ -61,13 +61,13 @@
    "id": "q6",
    "shape": "diamond",
    "wrap": 150,
-   "label": "Outcome?"
+   "label": "Finish review?"
   },
   {
    "id": "a7",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Clearance: cleared",
+   "label": "Clearance: cleared; complete the office's assignment",
    "plain": true,
    "tone": "core",
    "wrap": 150
@@ -76,7 +76,7 @@
    "id": "a8",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Clearance: not cleared (finding)",
+   "label": "Open RDCO's turn once every office has cleared",
    "plain": true,
    "tone": "core",
    "wrap": 150
@@ -85,9 +85,18 @@
    "id": "a9",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Complete the office's assignment; notify RDCO",
+   "label": "Open the office's revision request; keep its review open",
    "plain": true,
    "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "a10",
+   "shape": "box",
+   "tag": "Owner",
+   "label": "Submit a new version; the office reviews it",
+   "plain": true,
+   "tone": "plain",
    "wrap": 150
   },
   {
@@ -132,20 +141,24 @@
    "label": "clear"
   },
   {
-   "from": "q6",
-   "to": "a8",
-   "label": "finding"
-  },
-  {
    "from": "a7",
-   "to": "a9"
+   "to": "a8"
   },
   {
-   "from": "a8",
-   "to": "a9"
+   "from": "q6",
+   "to": "a9",
+   "label": "request changes"
   },
   {
    "from": "a9",
+   "to": "a10"
+  },
+  {
+   "from": "a8",
+   "to": "stop"
+  },
+  {
+   "from": "a10",
    "to": "stop"
   }
  ],

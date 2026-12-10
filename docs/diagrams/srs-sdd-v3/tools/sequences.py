@@ -9,8 +9,8 @@ P = lambda i, l, s=None: (i, l, s, "plain")  # a person
 DB = ("db", "PostgreSQL", None)
 
 
-def fig(fid, sec, name, src, participants, steps):
-    return {"title": f"Q-{fid}  Sequence: {name}", "caption": f"SDD v3 §{sec if '–' in sec else '3.' + fid}. From {src} {C}",
+def fig(fid, sec, name, src, participants, steps, at=None):
+    return {"title": f"Q-{fid}  Sequence: {name}", "caption": f"SDD v3 §{sec if '–' in sec else '3.' + fid}. From {src} {at or C}",
             "participants": participants, "steps": steps}
 
 
@@ -230,39 +230,38 @@ FIGURES = {
         ("r", "dj", "o", "or decline with a reason: notification"),
     ]),
     # ---------------------------------------------------------------- Module 3
-    "Q-3.1-adviser": fig("3.1", "3.3.1", "the Adviser accepts and sends to RDCO", "apps/reviews/routing.py accept_and_route, decisions.py",
-        [P("adv", "Adviser"), DJ("RecordViewSet"), ("rt", "routing", None), DB, P("rdco", "RDCO")], [
-        ("m", "adv", "dj", "POST /records/<id>/accept-and-route/ (reason, nominees, suggestions)"),
+    "Q-3.1-adviser": fig("3.1", "3.3.1", "the Adviser accepts and sends to the offices", "apps/reviews/routing.py accept_and_route, ADR-078 §1",
+        [P("adv", "Adviser"), DJ("RecordViewSet"), ("rt", "routing", None), DB, P("off", "Offices or RDCO")], [
+        ("m", "adv", "dj", "POST /records/<id>/accept-and-route/ (reason, to: offices or RDCO)"),
         ("m", "dj", "rt", "accept_and_route()"),
-        ("m", "rt", "db", "lock; refuse if a revision is open"),
+        ("m", "rt", "db", "lock; refuse if a revision is open, or offices and RDCO together"),
         ("m", "rt", "db", "complete the Adviser's assignment and Seat"),
-        ("m", "rt", "db", "open RDCO's assignment (Pool or nominated Seats); RoutingEvent"),
+        ("m", "rt", "db", "open each named office's assignment, or RDCO's (Pool or Seats); RoutingEvent"),
         ("m", "rt", "db", "audit"),
-        ("r", "dj", "rdco", "after commit: notification + live hint"),
-    ]),
-    "Q-3.2-rdco": fig("3.2", "3.3.2", "RDCO routes, then decides", "apps/reviews/routing.py, decisions.py, ADR-047",
-        [P("rdco", "RDCO"), DJ("RecordViewSet"), ("dec", "routing · decisions", None), DB, P("off", "Offices")], [
-        ("m", "rdco", "dj", "POST /records/<id>/route/ (offices, reason)"),
-        ("m", "dj", "dec", "route()"),
-        ("m", "dec", "db", "assignment per office; RoutingEvent; audit"),
-        ("r", "dec", "off", "notify each office"),
+        ("r", "dj", "off", "after commit: notification + live hint"),
+    ], at="at f48edb0c (IR-1416)."),
+    "Q-3.2-rdco": fig("3.2", "3.3.2", "RDCO's turn opens, then RDCO decides", "apps/reviews/office_review.py, routing.py hand_back, decisions.py, ADR-078 §2-§3",
+        [P("off", "Last office"), DJ("RecordViewSet"), ("dec", "routing · decisions", None), DB, P("rdco", "RDCO")], [
+        ("m", "off", "dj", "POST /records/<id>/finish-review/ (cleared)"),
+        ("m", "dj", "dec", "office_completed() → hand_back()"),
+        ("m", "dec", "db", "no office active, all cleared, no revision open?"),
+        ("m", "dec", "db", "open RDCO's assignment in its Pool; RoutingEvent"),
+        ("r", "dec", "rdco", "notify: every office has cleared"),
         ("m", "rdco", "dj", "POST /records/<id>/decide/ (publish)"),
-        ("m", "dj", "dec", "decide()"),
-        ("m", "dec", "db", "lock record + assignments; refuse if embargoed"),
-        ("m", "dec", "db", "Review; status published; withdraw open work (closed_by_decision)"),
-        ("r", "dec", "off", "each closed Seat: your review is closed"),
-    ]),
-    "Q-3.3-office": fig("3.3", "3.3.3", "an office claims and clears", "apps/reviews/seats.py, office_review.py, finish_review.py",
-        [P("m", "Office member"), DJ("seat and record views"), DB, P("rdco", "RDCO")], [
+        ("m", "dj", "dec", "decide(): refuse while an office has not cleared, or embargoed"),
+        ("m", "dec", "db", "Review; status published; close RDCO's own open work"),
+    ], at="at f48edb0c (IR-1416)."),
+    "Q-3.3-office": fig("3.3", "3.3.3", "an office claims and clears, or requests changes", "apps/reviews/seats.py, office_review.py, finish_review.py, ADR-078 §6",
+        [P("m", "Office member"), DJ("seat and record views"), DB, P("o", "Owners / RDCO")], [
         ("m", "m", "dj", "POST /assignments/<id>/claim/"),
         ("m", "dj", "db", "ReviewerSeat (claimed)"),
         ("m", "m", "dj", "POST /seats/<id>/open/"),
-        ("m", "m", "dj", "POST /records/<id>/office-review/ (cleared or finding)"),
-        ("m", "dj", "db", "Review; RecordClearance(record, office) = cleared / not_cleared"),
-        ("m", "m", "dj", "POST /records/<id>/finish-review/"),
-        ("m", "dj", "db", "complete the assignment; audit"),
-        ("r", "dj", "rdco", "the office is done"),
-    ]),
+        ("m", "m", "dj", "POST /records/<id>/finish-review/ (cleared)"),
+        ("m", "dj", "db", "Review; RecordClearance(record, office) = cleared; complete; audit"),
+        ("r", "dj", "o", "RDCO's turn opens once every office has cleared"),
+        ("m", "m", "dj", "or: finish-review/ (request_revision): office keeps the paper"),
+        ("r", "dj", "o", "owners: revision requested (a finding is refused)"),
+    ], at="at f48edb0c (IR-1416)."),
     "Q-3.4-resubmission": fig("3.4", "3.3.4", "clearance-aware resubmission", "apps/reviews/finish_review.py, new_version.py, documents/requests.py, ADR-003, ADR-022 Amendments 8-9",
         [P("rv", "Reviewer (ITSO)"), P("o", "Owner"), DJ("finish_review · new_version"), DB, P("peers", "IERC, KTTO (cleared)")], [
         ("m", "rv", "dj", "POST /records/<id>/finish-review/ (request_revision)"),

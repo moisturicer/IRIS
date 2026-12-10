@@ -9,8 +9,8 @@ ACTORS = {"Guest", "Person", "Author", "Owner", "Adviser", "RDCO", "KTTO", "Revi
 C = "at 78c45730 (IR-1366)."
 
 
-def fig(fid, sec, name, src, steps, aspect=0.7):
-    return {"title": f"A-{fid}  Activity: {name}", "caption": f"SRS v3 §{sec}. From {src} {C}",
+def fig(fid, sec, name, src, steps, aspect=0.7, at=None):
+    return {"title": f"A-{fid}  Activity: {name}", "caption": f"SRS v3 §{sec}. From {src} {at or C}",
             "steps": steps, "aspect": aspect}
 
 
@@ -231,40 +231,49 @@ FIGURES = {
         ("?", "Owner changes it later?", [(S, "The change waits; the approved version stays public")], []),
     ]),
     # ---------------------------------------------------------------- Module 3
-    "A-3.1-adviser": fig("3.1", "3.2.3.1", "the Adviser's review", "apps/reviews/decisions.py, routing.py, ADR-032, ADR-047", [
+    "A-3.1-adviser": fig("3.1", "3.2.3.1", "the Adviser's review", "apps/reviews/decisions.py, routing.py, ADR-032, ADR-078", [
         ("Adviser", "Open the record from To review"),
         ("?", "A Proposal?", [
-            ("?", "Accept?", [(S, "Set approved (Accepted); notify the owners")],
-             [("Adviser", "Request changes or reject (with a reason)")]),
+            ("?", "Accept?", [(S, "Set approved; notify the owners")],
+             [("Adviser", "Request changes or reject")]),
         ], [
             ("?", "Accept?", [
-                ("Adviser", "Give a reason; maybe nominate RDCO officers and suggest offices"),
-                (S, "Complete the Adviser's assignment; open RDCO's; notify RDCO"),
-            ], [("Adviser", "Request changes or reject (with a reason)")]),
+                ("Adviser", "Accept & send, with a reason"),
+                ("?", "Where to?", [(S, "Open each ticked office's assignment")],
+                 [(S, "Open RDCO's assignment")], ("offices", "RDCO")),
+                (S, "Complete the Adviser's turn; notify"),
+            ], [("Adviser", "Request changes or reject")]),
         ]),
-    ]),
-    "A-3.2-rdco": fig("3.2", "3.2.3.2", "RDCO routes and decides", "apps/reviews/routing.py, decisions.py, ADR-047", [
-        ("RDCO", "Open the record; read the Adviser's and author's suggestions"),
-        ("?", "Need specialist review?", [
+    ], at="at f48edb0c (IR-1416)."),
+    "A-3.2-rdco": fig("3.2", "3.2.3.2", "RDCO reviews last and decides", "apps/reviews/routing.py, decisions.py, ADR-047, ADR-078", [
+        ("Office member", "The last office clears (A-3.3)"),
+        ("?", "Every office cleared, no revision open?", [
+            (S, "Open RDCO's turn in its Pool; notify RDCO"),
+        ], [(S, "Wait for that office, or the owners' next version"), "end"]),
+        ("RDCO", "Claim; read the paper and the clearances"),
+        ("?", "Ask another office?", [
             ("RDCO", "Pick offices (Pool or named officers) with a reason"),
-            (S, "Open an assignment per office; notify them"),
-            ("Office member", "Review in parallel (A-3.3)"),
+            ("Office member", "Review in parallel (A-3.3); RDCO waits"),
         ], []),
         ("RDCO", "Choose Publish, Keep unlisted or Reject"),
-        (S, "Warn: offices still reviewing, findings recorded"),
         ("?", "Publish and still embargoed?", [(S, "Refuse until the embargo is released"), "end"], [
             (S, "Write RDCO's Review; set the status"),
-            (S, "Withdraw open assignments, Seats, document and revision requests"),
+            (S, "Close RDCO's own open Seats and requests"),
             (S, "Notify the owners once and each closed Seat"),
         ]),
-    ]),
-    "A-3.3-office": fig("3.3", "3.2.3.3", "an office's review", "apps/reviews/seats.py, office_review.py", [
+    ], at="at f48edb0c (IR-1416)."),
+    "A-3.3-office": fig("3.3", "3.2.3.3", "an office's review", "apps/reviews/seats.py, office_review.py, ADR-078 §6", [
         (S, "Assignment lands in the office's Pool"),
         ("?", "Coordinator assigns?", [("Coordinator", "Assign a reviewer")], [("Office member", "Claim it")]),
         ("Office member", "Review; maybe add a colleague or request another office"),
-        ("?", "Outcome?", [(S, "Clearance: cleared")], [(S, "Clearance: not cleared (finding)")], ("clear", "finding")),
-        (S, "Complete the office's assignment; notify RDCO"),
-    ]),
+        ("?", "Finish review?", [
+            (S, "Clearance: cleared; complete the office's assignment"),
+            (S, "Open RDCO's turn once every office has cleared"),
+        ], [
+            (S, "Open the office's revision request; keep its review open"),
+            ("Owner", "Submit a new version; the office reviews it"),
+        ], ("clear", "request changes")),
+    ], at="at f48edb0c (IR-1416)."),
     "A-3.4-resubmit": fig("3.4", "3.2.3.4", "clearance-aware resubmission", "apps/reviews/finish_review.py, new_version.py, ADR-003, ADR-004, ADR-022 Amendment 8", [
         ("Reviewer", "Finish review: Request changes (a new version)"),
         (S, "Open a ResubmissionRequest, and send the reviewer's draft document requests, in one transaction"),
