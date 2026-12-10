@@ -12,7 +12,7 @@ COLLEGE OF COMPUTER STUDIES
 
 *Software Test Document · I.R.I.S. · Document Version: 3.0*
 
-> **How to read this version.** This document tests the requirements in [SRS v3](SRS-v3.md) as built at commit `f48edb0c` on `main`, the commit SRS v3 and SDD v3 describe: the system after the MVP validation, including the review flow of ADR-078. It calls that commit **the pin**. Until 11 December 2026 the pin was `78c45730`. [Version 2.0](STD-v2.md) tests SRS v2 at `93bf89f4`, the last commit before any work that came from the validation; this version is numbered 3.0 to match SRS v3 and SDD v3. Every automated result comes from a run of the pin, or of a tree that differs from it only in documentation or, for L-09, in one named fix (each named in A.1); the manual results (L-12) come from the deployed site. A case is **Pass** only when a log in Appendix A.1 records its tests passing. **L-12 ran on 9 December, on the deployed site at `8761adb9` (1 December), long before the pin. Every manual case whose tested code changed after that build is Not executed (30 cases) until it is run again; the other 2 rest on L-12, because no code they exercise changed.** A case nobody has run is **Not executed**, and is not a pass. This is a thesis deliverable: the engineering authority for testing is [`docs/testing/TEST_PLAN.md`](testing/TEST_PLAN.md).
+> **How to read this version.** This document tests the requirements in [SRS v3](SRS-v3.md) as built at commit `f48edb0c` on `main`, the commit SRS v3 and SDD v3 describe: the system after the MVP validation, including the review flow of ADR-078. It calls that commit **the pin**. Until 11 December 2026 the pin was `78c45730`. [Version 2.0](STD-v2.md) tests SRS v2 at `93bf89f4`, the last commit before any work that came from the validation; this version is numbered 3.0 to match SRS v3 and SDD v3. Every automated result comes from a run of the pin, or of a tree that differs from it only in documentation or, for L-09, in one named fix (each named in A.1); the manual results (L-12, L-13) come from the deployed site. A case is **Pass** only when a log in Appendix A.1 records its tests passing. **L-12 ran on 9 December, on the deployed site at `8761adb9` (1 December), long before the pin, so only 2 manual cases rest on it (no code they exercise changed). L-13 ran on the deployed site at the pin on 11 December: 27 manual cases rest on it, and 3 are Not executed (an Excel workbook import, a real phone and a screen-reader pass).** A case nobody has run is **Not executed**, and is not a pass. This is a thesis deliverable: the engineering authority for testing is [`docs/testing/TEST_PLAN.md`](testing/TEST_PLAN.md).
 
 # Change History
 
@@ -23,6 +23,7 @@ COLLEGE OF COMPUTER STUDIES
 | 3.0 | December 5, 2026 | First text (IR-1367): 211 test cases for SRS v3 at `93bf89f4`, with FR-2.9 (Advisers' own required documents) and FR-7.4 (dark mode) specified and not built; the MVP Validation Form reported as acceptance evidence. | Pending review |
 | 3.0 | December 10, 2026 | Rewritten for SRS v3 as built at `78c45730` (IR-1367): 238 test cases, of which 27 are new and 5 changed since version 2.0. Cases for the six requirements added after the validation (FR-2.9 to FR-2.12, FR-7.4, FR-7.5) and for the rewritten FR-2.1, 2.2, 2.7, 3.1, 3.4, 3.8, 5.4 and 7.3. FR-2.9 is now templates on a document request (IR-1381); Advisers' own required documents were not built. Every automated log is a run of the pin; the 32 manual cases pass by L-12, run by the tester on the deployed site on 9 December 2026, build pending confirmation. Still version 3. | Pending review |
 | 3.0 | December 11, 2026 | Re-pinned from `78c45730` to `f48edb0c` (IR-1416), still version 3.0: 247 test cases, with 11 added, 2 retired and 29 changed, for the review flow of ADR-078 (IR-1413) and the work of IR-1398 to IR-1412. Results are from CI run 48615687238 (L-01 to L-06), smoke run 48603116449 on #1106 (L-08), core journeys run 48626313287 (L-07), and the account-lifecycle journeys re-run on the sign-up fix, IR-1417 (L-09), which is not in the pin. L-12 turned out to have run on `8761adb9`, so 30 manual cases are Not executed until a person runs them. | Pending review |
+| 3.0 | December 11, 2026 | L-13 (IR-1416): the tester's manual run on the deployed site at the pin. 27 of the 30 Not executed cases are now Pass; 3 remain Not executed (an Excel workbook import, a real phone and a screen-reader pass). 244 Pass, 0 Fail, 3 Not executed. | Pending review |
 
 # Table of Contents
 
@@ -264,22 +265,22 @@ Table 3: Cases new, changed or retired since version 2.0 (rows marked 11 Dec com
 | STD-7.3-08 | Added (11 Dec) | Profile photos in the sidebar and on comments (IR-1408; SRS v3 FR-7.3). | (new) |
 | STD-7.4-01 | Changed (11 Dec) | The appearance is three preview tiles (IR-1404). | (new in 3.0) |
 | STD-2.7-04 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Import page changed (dark-mode styling) after it. | Pass |
-| STD-3.7-06 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and My Reviews, the Extend dialog and `readiness.py` changed after it. | Pass |
-| STD-2.5-04 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the download request screens changed (dark-mode styling) after it. | Pass |
-| STD-4.2-04 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Download requests page changed (dark-mode styling) after it. | Pass |
-| STD-5.1-04 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Publish dialog, RDCO's Decision (ADR-078) and the paper page changed after it. | Pass |
-| STD-5.4-06 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Ask IRIS reader's components changed after it. | Pass |
-| STD-5.6-03 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the paper page's AI Overview section, the PDF reader and the Publish dialog changed after it. | Pass |
-| STD-5.5-03 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Ask IRIS reader's components changed (Paper Chat uses them) after it. | Pass |
-| STD-NFR-P5-02 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the Publish dialog and the document upload views changed after it. | Pass |
-| STD-NFR-S2-03 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and the sign-in and session components changed after it. | Pass |
-| STD-NFR-R2-02 | Changed (11 Dec) | Not executed: the manual run of 9 December was on `8761adb9`, and every service's code changed since the stack that was stopped after it. | Pass |
+| STD-3.7-06 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and My Reviews, the Extend dialog and `readiness.py` changed after it. | Pass |
+| STD-2.5-04 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and the download request screens changed (dark-mode styling) after it. | Pass |
+| STD-4.2-04 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and the Download requests page changed (dark-mode styling) after it. | Pass |
+| STD-5.1-04 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and the Publish dialog, RDCO's Decision (ADR-078) and the paper page changed after it. | Pass |
+| STD-5.4-06 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and the Ask IRIS reader's components changed after it. | Pass |
+| STD-5.6-03 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and the paper page's AI Overview section, the PDF reader and the Publish dialog changed after it. | Pass |
+| STD-5.5-03 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and the Ask IRIS reader's components changed (Paper Chat uses them) after it. | Pass |
+| STD-NFR-P5-02 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and the Publish dialog and the document upload views changed after it. | Pass |
+| STD-NFR-S2-03 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and the sign-in and session components changed after it. | Pass |
+| STD-NFR-R2-02 | Changed (11 Dec) | Run again on the pin (L-13, 11 December). The manual run of 9 December was on `8761adb9`, and every service's code changed since the stack that was stopped after it. | Pass |
 
 Table 4: Features to be tested
 
 | Requirement | Name | SRS v3 status | Cases | Pass | Fail | Not executed |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| FR-1.1 | Sign-up, Consent and Email Verification | PARTIAL | 6 | 5 | 0 | 1 |
+| FR-1.1 | Sign-up, Consent and Email Verification | PARTIAL | 6 | 6 | 0 | 0 |
 | FR-1.2 | Sign In, Stay Signed In, Sign Out | PARTIAL | 4 | 4 | 0 | 0 |
 | FR-1.3 | Account Protection | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-1.4 | Account Recovery | VERIFIED | 4 | 4 | 0 | 0 |
@@ -290,55 +291,55 @@ Table 4: Features to be tested
 | FR-2.2 | Required Documents and Templates | IMPLEMENTED | 4 | 4 | 0 | 0 |
 | FR-2.3 | Upload Checks | IMPLEMENTED | 3 | 3 | 0 | 0 |
 | FR-2.4 | Versions | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-2.5 | Download Requests and Watermarked Copies | PARTIAL | 4 | 3 | 0 | 1 |
+| FR-2.5 | Download Requests and Watermarked Copies | PARTIAL | 4 | 4 | 0 | 0 |
 | FR-2.6 | Delete Requests | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-2.7 | Bulk Import from Excel | IMPLEMENTED | 5 | 4 | 0 | 1 |
 | FR-2.8 | Discover: Browse and Search Published Records | PARTIAL | 4 | 4 | 0 | 0 |
-| FR-2.9 | Templates on Document Requests | IMPLEMENTED | 3 | 2 | 0 | 1 |
+| FR-2.9 | Templates on Document Requests | IMPLEMENTED | 3 | 3 | 0 | 0 |
 | FR-2.10 | Record Types | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | FR-2.11 | Areas | IMPLEMENTED | 3 | 3 | 0 | 0 |
 | FR-2.12 | Also Published In | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-3.1 | Adviser-First Review | IMPLEMENTED | 7 | 6 | 0 | 1 |
-| FR-3.2 | RDCO Reviews Last and Decides | VERIFIED | 11 | 9 | 0 | 2 |
-| FR-3.3 | Parallel Office Clearance | VERIFIED | 9 | 8 | 0 | 1 |
-| FR-3.4 | Clearance-Aware Resubmission | VERIFIED | 24 | 19 | 0 | 5 |
-| FR-3.5 | Explicit Document Requests | IMPLEMENTED | 9 | 8 | 0 | 1 |
-| FR-3.6 | Review Threads and Comments | VERIFIED | 6 | 5 | 0 | 1 |
-| FR-3.7 | Turnaround, Reminders and Escalation | IMPLEMENTED | 6 | 5 | 0 | 1 |
-| FR-3.8 | IP Documents and the IP Label | IMPLEMENTED | 6 | 5 | 0 | 1 |
+| FR-3.1 | Adviser-First Review | IMPLEMENTED | 7 | 7 | 0 | 0 |
+| FR-3.2 | RDCO Reviews Last and Decides | VERIFIED | 11 | 11 | 0 | 0 |
+| FR-3.3 | Parallel Office Clearance | VERIFIED | 9 | 9 | 0 | 0 |
+| FR-3.4 | Clearance-Aware Resubmission | VERIFIED | 24 | 24 | 0 | 0 |
+| FR-3.5 | Explicit Document Requests | IMPLEMENTED | 9 | 9 | 0 | 0 |
+| FR-3.6 | Review Threads and Comments | VERIFIED | 6 | 6 | 0 | 0 |
+| FR-3.7 | Turnaround, Reminders and Escalation | IMPLEMENTED | 6 | 6 | 0 | 0 |
+| FR-3.8 | IP Documents and the IP Label | IMPLEMENTED | 6 | 6 | 0 | 0 |
 | Review workspace | The Review Workspace | IMPLEMENTED (IR-1336, IR-1339, IR-1341; no FR- id) | 3 | 3 | 0 | 0 |
 | FR-4.1 | In-App and Email Notifications | PARTIAL | 3 | 3 | 0 | 0 |
-| FR-4.2 | Live Updates | PARTIAL | 5 | 4 | 0 | 1 |
-| FR-5.1 | Extraction | IMPLEMENTED | 4 | 3 | 0 | 1 |
+| FR-4.2 | Live Updates | PARTIAL | 5 | 5 | 0 | 0 |
+| FR-5.1 | Extraction | IMPLEMENTED | 4 | 4 | 0 | 0 |
 | FR-5.2 | Chunking and Embedding | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-5.3 | Disclosure Gate | VERIFIED | 4 | 4 | 0 | 0 |
-| FR-5.4 | Ask IRIS | PARTIAL | 7 | 6 | 0 | 1 |
-| FR-5.5 | Paper Chat | PARTIAL | 3 | 2 | 0 | 1 |
-| FR-5.6 | AI Overview | IMPLEMENTED | 3 | 2 | 0 | 1 |
+| FR-5.4 | Ask IRIS | PARTIAL | 7 | 7 | 0 | 0 |
+| FR-5.5 | Paper Chat | PARTIAL | 3 | 3 | 0 | 0 |
+| FR-5.6 | AI Overview | IMPLEMENTED | 3 | 3 | 0 | 0 |
 | FR-5.7 | Degradation When AI Is Unavailable | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | FR-5.8 | Index Administration | IMPLEMENTED | 3 | 3 | 0 | 0 |
 | FR-6.1 | Saved Records and Reading Status | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | FR-6.2 | Folders | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | FR-6.3 | Private Notes and Highlights | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-6.4 | Calls & Conferences | IMPLEMENTED | 5 | 4 | 0 | 1 |
+| FR-6.4 | Calls & Conferences | IMPLEMENTED | 5 | 5 | 0 | 0 |
 | FR-6.5 | Personal Discovery | VERIFIED | 3 | 3 | 0 | 0 |
 | FR-7.1 | Audit Log | VERIFIED for immutability; PARTIAL for retention | 5 | 5 | 0 | 0 |
 | FR-7.2 | System Admin and RDCO Consoles | PARTIAL | 4 | 4 | 0 | 0 |
-| FR-7.3 | Settings and Help | PARTIAL | 8 | 7 | 0 | 1 |
-| FR-7.4 | Appearance: Dark Mode | PARTIAL | 3 | 2 | 0 | 1 |
+| FR-7.3 | Settings and Help | PARTIAL | 8 | 8 | 0 | 0 |
+| FR-7.4 | Appearance: Dark Mode | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-7.5 | Research Performance | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| NFR-P5 | Maximum Upload Size | NOT STARTED | 2 | 1 | 0 | 1 |
-| NFR-S2 | Session Expiry | VERIFIED | 3 | 2 | 0 | 1 |
+| NFR-P5 | Maximum Upload Size | NOT STARTED | 2 | 2 | 0 | 0 |
+| NFR-S2 | Session Expiry | VERIFIED | 3 | 3 | 0 | 0 |
 | NFR-S3 | Encrypted Transmission | PARTIAL | 1 | 1 | 0 | 0 |
 | NFR-S4 | Server-Side Authorization | PARTIAL | 3 | 3 | 0 | 0 |
 | NFR-S5 | Audit Immutability and Retention | VERIFIED (immutability); PARTIAL (retention) | 1 | 1 | 0 | 0 |
 | NFR-S6 | Brute-Force Protection | PARTIAL | 1 | 1 | 0 | 0 |
 | NFR-S7 | Malware Scanning | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| NFR-R2 | Recovery and Degradation | IMPLEMENTED | 2 | 1 | 0 | 1 |
+| NFR-R2 | Recovery and Degradation | IMPLEMENTED | 2 | 2 | 0 | 0 |
 | NFR-R3 | Integrity Under Concurrency | NOT STARTED | 2 | 2 | 0 | 0 |
 | NFR-U3 | Responsive Layout | PARTIAL | 2 | 1 | 0 | 1 |
 | NFR-A1 | Accessibility | PARTIAL | 4 | 3 | 0 | 1 |
-| | **Total** | | **247** | **217** | **0** | **30** |
+| | **Total** | | **247** | **244** | **0** | **3** |
 
 What SRS v3 marks as not complete, and so is not claimed by any pass here:
 
@@ -405,7 +406,7 @@ Table 7: Environments
 | **CI** | GitHub-hosted Ubuntu runners. `IRIS_REQUIRE_DB=1` turns a missing database into a failure, so the backend suite cannot pass by skipping. No vendor key is present: vendors are test doubles. |
 | **Smoke** | `frontend/dist` served to Chromium. Every `/api` request is answered by the test, so nothing here speaks for the backend. |
 | **Journeys** | The production Compose file with `docker-compose.e2e.yml`: production settings, throwaway secrets, its own database and Mailpit, the lockout on, no AI gateway, and no Caddy (the proxy's header is sent instead of TLS). |
-| **Manual** | The deployed site, as run on 9 December 2026 (L-12); not a local build. It ran at `8761adb9` (L-12), and the site has been at the pin since 11 December. No password is in this document or the repository. |
+| **Manual** | The deployed site, not a local build: L-12 on 9 December 2026 at `8761adb9`, and L-13 on 11 December at the pin. The server's checkout was at the pin from 03:39 to 05:34 on 11 December (UTC+8, its `git reflog`), and at `24b8d6eb`, the merge of #1110, after that. No password is in this document or the repository. |
 
 ![Figure 2](diagrams/std-v3/png/T-2-evidence.png)
 *Figure 2: The commits the evidence comes from, against the pin*
@@ -574,7 +575,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-1.1 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-1.1 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.5.1 Purpose**
 
@@ -590,7 +591,7 @@ A real mail provider delivers the verification email, which no automated test co
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The email arrives, names the registrant, and its link verifies the account. | Not executed |
+| a | The email arrives, names the registrant, and its link verifies the account. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -2104,7 +2105,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-2.5 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-2.5 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.46.1 Purpose**
 
@@ -2120,7 +2121,7 @@ A person can read the watermark on a downloaded copy, which text extraction cann
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The tilted mark is faint enough to read the text through, the footer is legible, and both name the right person and date. | Not executed |
+| a | The tilted mark is faint enough to read the text through, the footer is legible, and both name the right person and date. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -2652,7 +2653,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-2.9 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-2.9 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.61.1 Purpose**
 
@@ -2668,7 +2669,7 @@ An Adviser attaches a template and the owner downloads it, on screen.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The owner downloads the Adviser's template, not RDCO's. | Not executed |
+| a | The owner downloads the Adviser's template, not RDCO's. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -3185,7 +3186,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.1 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.1 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.74.1 Purpose**
 
@@ -3202,8 +3203,8 @@ A person sees the Adviser's two paths on screen as SRS v3 describes them (ADR-07
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | *Where does it go next?* has neither path chosen, and nothing can be sent until a path, an office and a reason are given. Afterwards the record leaves the Adviser's To review, ITSO's and IERC's My Reviews show it, and the Review tab shows the Adviser complete and both offices active with the reason; RDCO has no turn. | Not executed |
-| b | RDCO's My Reviews shows it, and the Review tab shows the Adviser complete and RDCO active. | Not executed |
+| a | *Where does it go next?* has neither path chosen, and nothing can be sent until a path, an office and a reason are given. Afterwards the record leaves the Adviser's To review, ITSO's and IERC's My Reviews show it, and the Review tab shows the Adviser complete and both offices active with the reason; RDCO has no turn. | Pass |
+| b | RDCO's My Reviews shows it, and the Review tab shows the Adviser complete and RDCO active. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -3599,7 +3600,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.2 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.85.1 Purpose**
 
@@ -3615,7 +3616,7 @@ A person routes to several offices on screen.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The dialog refuses without a reason. Afterwards both offices show on the Review tab, unclaimed, with the reason in the history, and RDCO's Finish review says it cannot decide until they clear. | Not executed |
+| a | The dialog refuses without a reason. Afterwards both offices show on the Review tab, unclaimed, with the reason in the history, and RDCO's Finish review says it cannot decide until they clear. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -3630,7 +3631,7 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.2 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.2 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.86.1 Purpose**
 
@@ -3646,7 +3647,7 @@ A person sees RDCO's turn open by itself once the offices clear, and the Decisio
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | After ITSO clears, RDCO's My Reviews does not list it. After IERC clears, it is in RDCO's Pool. Once claimed, Readiness says every office has cleared, publishing is refused while the paper is embargoed, and succeeds once the embargo is released. | Not executed |
+| a | After ITSO clears, RDCO's My Reviews does not list it. After IERC clears, it is in RDCO's Pool. Once claimed, Readiness says every office has cleared, publishing is refused while the paper is embargoed, and succeeds once the embargo is released. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -3923,7 +3924,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.3 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.3 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.94.1 Purpose**
 
@@ -3939,7 +3940,7 @@ A person claims, assigns, clears and requests changes on screen, and finds no wa
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The claim moves the record to In review. The assignment shows in the member's My Reviews. Finish review offers Comment only, Clear for the office and Request changes, and no finding. Request changes is refused without a summary; afterwards IERC still holds the record and offers Withdraw revision request. Once the owner sends a new version, IERC's Clear for IERC shows as Cleared on the Review tab. | Not executed |
+| a | The claim moves the record to In review. The assignment shows in the member's My Reviews. Finish review offers Comment only, Clear for the office and Request changes, and no finding. Request changes is refused without a summary; afterwards IERC still holds the record and offers Withdraw revision request. Once the owner sends a new version, IERC's Clear for IERC shows as Cleared on the Review tab. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -4680,7 +4681,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.4 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.115.1 Purpose**
 
@@ -4696,7 +4697,7 @@ A person performs the contribution's basic case on screen, from each role's side
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The owner's Documents tab names IERC and what is not sent. After Submit new version, ITSO and KTTO read as kept from v1, IERC as reset by v2, only IERC's reviewer has it in My Reviews, and ITSO's and KTTO's reviewers do not. RDCO has no turn until IERC clears v2. | Not executed |
+| a | The owner's Documents tab names IERC and what is not sent. After Submit new version, ITSO and KTTO read as kept from v1, IERC as reset by v2, only IERC's reviewer has it in My Reviews, and ITSO's and KTTO's reviewers do not. RDCO has no turn until IERC clears v2. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -4713,7 +4714,7 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.4 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.116.1 Purpose**
 
@@ -4729,7 +4730,7 @@ A person sees one Version answer two offices.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The Documents tab names both askers. One Version is made. IERC and KTTO read as reset by it, and ITSO as kept. | Not executed |
+| a | The Documents tab names both askers. One Version is made. IERC and KTTO read as reset by it, and ITSO as kept. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -4744,7 +4745,7 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.4 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.117.1 Purpose**
 
@@ -4760,7 +4761,7 @@ A person sees that RDCO's own request costs no office its clearance.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Every office reads as kept, and only RDCO has the record to review. | Not executed |
+| a | Every office reads as kept, and only RDCO has the record to review. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -4775,7 +4776,7 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.4 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.118.1 Purpose**
 
@@ -4791,7 +4792,7 @@ A person is told why a Version is refused, and a discard restores the paper.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The first attempt is refused or unavailable, saying nothing changed. The second names the unanswered thread. Discarding restores v1's manuscript. After answering, the Version is submitted. | Not executed |
+| a | The first attempt is refused or unavailable, saying nothing changed. The second names the unanswered thread. Discarding restores v1's manuscript. After answering, the Version is submitted. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -4807,7 +4808,7 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.4 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.4 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.119.1 Purpose**
 
@@ -4823,7 +4824,7 @@ A person sees the comparison arm behave differently on the same steps. It needs 
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | After the Version, ITSO, KTTO and IERC are all reset by v2 and all three have the record to review again. Nothing reads as kept. | Not executed |
+| a | After the Version, ITSO, KTTO and IERC are all reset by v2 and all three have the record to review again. Nothing reads as kept. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -5071,7 +5072,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.5 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.5 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.126.1 Purpose**
 
@@ -5087,7 +5088,7 @@ A person runs a whole document request on screen, up to the reviewer opening wha
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The draft shows to its reviewer only. Before Submit added documents the reviewer does not see the file; after, it reads Supplied and New. Opening it in the reader clears New for that reviewer only. No clearance changes. | Not executed |
+| a | The draft shows to its reviewer only. Before Submit added documents the reviewer does not see the file; after, it reads Supplied and New. Opening it in the reader clears New for that reviewer only. No clearance changes. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -5402,7 +5403,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.6 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.6 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.135.1 Purpose**
 
@@ -5418,7 +5419,7 @@ A person anchors a thread to a passage and sees it after a new Version.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The thread shows beside the new text, marked changed, with the owner's answer, still open until the reviewer resolves it. | Not executed |
+| a | The thread shows beside the new text, marked changed, with the owner's answer, still open until the reviewer resolves it. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -5618,7 +5619,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.7 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-3.7 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.141.1 Purpose**
 
@@ -5634,7 +5635,7 @@ A person finds an overdue review and extends it on screen.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The row says how many days overdue. Overdue only leaves just that row. An extension is refused without a reason, and afterwards shows the new date beside the original. | Not executed |
+| a | The row says how many days overdue. Overdue only leaves just that row. An extension is refused without a reason, and afterwards shows the new date beside the original. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -5733,7 +5734,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-3.8 | Manual | EX | 3 | Manual | — | **Not executed** |
+| FR-3.8 | Manual | EX | 3 | Manual | L-13 | **Pass** |
 
 **3.144.1 Purpose**
 
@@ -5749,7 +5750,7 @@ A person sees ITSO set an IP document Filed, the label follow, and ITSO release 
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The paper's label shows Patent once published, and Discover's Patent filter finds it. Only ITSO is offered the status change and the release, and the record then shows it as released. | Not executed |
+| a | The paper's label shows Patent once published, and Discover's Patent filter finds it. Only ITSO is offered the status change and the release, and the record then shows it as released. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -6211,7 +6212,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-4.2 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-4.2 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.157.1 Purpose**
 
@@ -6227,7 +6228,7 @@ Two people watch one queue, which no automated test covers in a browser.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The request appears in RDCO's queue without a reload. | Not executed |
+| a | The request appears in RDCO's queue without a reload. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -6400,7 +6401,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-5.1 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-5.1 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.162.1 Purpose**
 
@@ -6416,7 +6417,7 @@ The real Unstructured service reads a real paper. It spends credits, so it needs
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The extraction completes with text, tables and figures, and chunking follows. | Not executed |
+| a | The extraction completes with text, tables and figures, and chunking follows. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -6880,7 +6881,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-5.4 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-5.4 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.175.1 Purpose**
 
@@ -6896,7 +6897,7 @@ A real question is answered by the real models. It spends credits and needs appr
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The answer streams, cites passages, each citation opens the paper at its page, and the Conversation keeps it. | Not executed |
+| a | The answer streams, cites passages, each citation opens the paper at its page, and the Conversation keeps it. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -7019,7 +7020,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-5.5 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-5.5 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.179.1 Purpose**
 
@@ -7035,7 +7036,7 @@ A real question about one paper is answered by the real models. It spends credit
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The answer cites only this paper. | Not executed |
+| a | The answer cites only this paper. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -7129,7 +7130,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-5.6 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-5.6 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.182.1 Purpose**
 
@@ -7145,7 +7146,7 @@ A real Overview is written by the real model. It spends credits (IR-903).
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | An Overview with citations that open the cited pages. | Not executed |
+| a | An Overview with citations that open the cited pages. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -7717,7 +7718,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-6.4 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-6.4 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.198.1 Purpose**
 
@@ -7733,7 +7734,7 @@ A person's calendar program accepts the file, which the automated check of its t
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | One all-day event on the right Manila date, with the call's title and details. | Not executed |
+| a | One all-day event on the right Manila date, with the call's title and details. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -8479,7 +8480,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-7.3 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-7.3 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.218.1 Purpose**
 
@@ -8495,7 +8496,7 @@ A person sees every role's tours on screen, as SRS v3 describes them.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Each role's tours start once on first visit, Help lists only that role's tours, and Don't show tours again stops them. | Not executed |
+| a | Each role's tours start once on first visit, Help lists only that role's tours, and Don't show tours again stops them. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -8626,7 +8627,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| FR-7.4 | Manual | EX | 6 | Manual | — | **Not executed** |
+| FR-7.4 | Manual | EX | 6 | Manual | L-13 | **Pass** |
 
 **3.222.1 Purpose**
 
@@ -8642,7 +8643,7 @@ A person reads every screen in Dark by eye. FR-7.4 stays PARTIAL until this is r
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Every screen is readable in Dark, statuses keep their meaning, and papers' pages stay white. | Not executed |
+| a | Every screen is readable in Dark, statuses keep their meaning, and papers' pages stay white. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -8783,7 +8784,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| NFR-P5 | Manual | BVA | 6 | Manual | — | **Not executed** |
+| NFR-P5 | Manual | BVA | 6 | Manual | L-13 | **Pass** |
 
 **3.226.1 Purpose**
 
@@ -8799,7 +8800,7 @@ The validation SRS v3 names: a real 51 MB file. No automated test sends one.
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The first is refused naming 50 MB. The second is accepted. | Not executed |
+| a | The first is refused naming 50 MB. The second is accepted. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -8885,7 +8886,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| NFR-S2 | Manual | EX | 2 | Manual | — | **Not executed** |
+| NFR-S2 | Manual | EX | 2 | Manual | L-13 | **Pass** |
 
 **3.229.1 Purpose**
 
@@ -8901,7 +8902,7 @@ A browser returns to sign-in after inactivity. The journey that checks it is opt
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | The sign-in screen. | Not executed |
+| a | The sign-in screen. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -9254,7 +9255,7 @@ Common procedure, with:
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| NFR-R2 | Manual | FI | 6 | Manual | — | **Not executed** |
+| NFR-R2 | Manual | FI | 6 | Manual | L-13 | **Pass** |
 
 **3.239.1 Purpose**
 
@@ -9270,7 +9271,7 @@ The validation SRS v3 names, on a running stack. Nobody has recorded one at this
 
 | | Expected output | Result |
 | :---: | --- | :---: |
-| a | Each recovers when started. Meanwhile keyword search answers and AI screens say they are unavailable. | Not executed |
+| a | Each recovers when started. Meanwhile keyword search answers and AI screens say they are unavailable. | Pass |
 
 Pass when the output is exactly as expected; otherwise Fail.
 
@@ -9667,6 +9668,18 @@ The runs of `93bf89f4` (version 2.0's evidence, and this version's first text's)
 | Result | The tester states all 32 manual cases passed. No screenshots or per-step notes were supplied, and none are claimed. **Only 2 are carried here, because the code each exercises is identical at the pin** (`git diff 8761adb9 f48edb0c`): the files of `backend/apps/ai` that STD-5.8-02 and 5.8-04 exercise (`views/embedding.py` and `urls.py`). The other 30 are Not executed (A.2). |
 | Cases | STD-5.8-02, 04 |
 
+**L-13 Manual run on the pin**
+
+| Field | Value |
+| --- | --- |
+| Build | **`f48edb0c864b45d79ab22a436a6b0c92ff740f80`** (the pin), from the server's `git reflog`, read on 11 December: the checkout moved to the pin at 03:39 on 11 December (UTC+8; 19:39 UTC on 10 December) and to `24b8d6eb` (the merge of #1110, which holds the IR-1417 fix) at 05:34. The reflog records the checkout; it does not record when the running containers were rebuilt. |
+| Date | 11 December 2026, between 03:39 and 05:34 (UTC+8). The tester did not record the time; the project lead places the run inside this window. |
+| Environment | The deployed site (not a local build) |
+| Tester | Ashlee Sean, project team member |
+| Evidence | The tester's statement, relayed by the project lead on 11 December 2026, that she tested by hand on the deployed site, by browsing and using the system, and that every case in the list below was done and okay |
+| Result | The tester states the 27 cases below were done and okay. She did not do three, and they stay Not executed: STD-2.7-04 (importing a workbook saved from Excel), STD-NFR-U3-02 (a real phone) and STD-NFR-A1-04 (a screen-reader pass). No screenshots or per-step notes were supplied, and none are claimed. |
+| Cases | STD-1.1-05; STD-2.5-04; STD-2.9-03; STD-3.1-05; STD-3.2-08, 13; STD-3.3-07; STD-3.4-19, 20, 21, 22, 23; STD-3.5-07; STD-3.6-06; STD-3.7-06; STD-3.8-03; STD-4.2-04; STD-5.1-04; STD-5.4-06; STD-5.5-03; STD-5.6-03; STD-6.4-04; STD-7.3-07; STD-7.4-03; STD-NFR-P5-02; STD-NFR-S2-03; STD-NFR-R2-02 |
+
 ## A.2 Test Results
 
 ### Results by module
@@ -9677,63 +9690,36 @@ Table 9: Results by module
 
 | Module | Cases designed | Passed | Failed | Not executed | Conditions |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| 1 Accounts and Access | 26 | 25 | 0 | **1** | 59 |
-| 2 Records and Submission | 43 | 40 | 0 | **3** | 107 |
-| 3 Review Workflow (thesis core) | 81 | 68 | 0 | **13** | 170 |
-| 4 Notifications | 8 | 7 | 0 | **1** | 16 |
-| 5 Indexing and AI | 29 | 25 | 0 | **4** | 65 |
-| 6 Reader Library and Discovery | 15 | 14 | 0 | **1** | 37 |
-| 7 Audit and Administration | 22 | 20 | 0 | **2** | 49 |
-| Non-functional requirements | 23 | 18 | 0 | **5** | 40 |
-| **Total** | **247** | **217** | **0** | **30** | **543** |
+| 1 Accounts and Access | 26 | 26 | 0 | 0 | 59 |
+| 2 Records and Submission | 43 | 42 | 0 | **1** | 107 |
+| 3 Review Workflow (thesis core) | 81 | 81 | 0 | 0 | 170 |
+| 4 Notifications | 8 | 8 | 0 | 0 | 16 |
+| 5 Indexing and AI | 29 | 29 | 0 | 0 | 65 |
+| 6 Reader Library and Discovery | 15 | 15 | 0 | 0 | 37 |
+| 7 Audit and Administration | 22 | 22 | 0 | 0 | 49 |
+| Non-functional requirements | 23 | 21 | 0 | **2** | 40 |
+| **Total** | **247** | **244** | **0** | **3** | **543** |
 
-The 543 conditions: 512 passed, 0 failed, 31 not executed. They name 714 different automated tests, apart from the smoke files and CI steps. The suites hold many more: 8,107 backend and 4,069 frontend tests passed in the same run. The two cases retired in version 2.0 and the two retired on 11 December (STD-3.2-05 and 3.2-09) are not counted.
+The 543 conditions: 540 passed, 0 failed, 3 not executed. They name 714 different automated tests, apart from the smoke files and CI steps. The suites hold many more: 8,107 backend and 4,069 frontend tests passed in the same run. The two cases retired in version 2.0 and the two retired on 11 December (STD-3.2-05 and 3.2-09) are not counted.
 
 Table 10: Results by how a case is run
 
 | | Cases | Passed | Failed | Not executed |
 | --- | :---: | :---: | :---: | :---: |
 | Automated | 215 | 215 | 0 | 0 |
-| Manual | 32 | 2 | 0 | 30 |
+| Manual | 32 | 29 | 0 | 3 |
 
 ### Not executed
 
-30 cases are Not executed, and all are manual. L-12 ran on 9 December on build `8761adb9`, 57 merged pull requests before the pin. A manual case keeps its Pass only if `git diff 8761adb9 f48edb0c` shows nothing changed in the code it exercises (2 cases, L-12); the others are Not executed until a person runs them on the pin. The deployed site has been at the pin since 11 December. To run one, follow its procedure in Section 3, then add a log naming the build (`git log -1` on the server) and change the case's Log and Result.
+3 cases are Not executed, and all are manual. L-12 ran on 9 December on build `8761adb9`, 57 merged pull requests before the pin, and 2 cases rest on it, because `git diff 8761adb9 f48edb0c` shows nothing changed in the code they exercise. **L-13 ran on the deployed site at the pin on 11 December, and 27 manual cases rest on it.** The 3 that remain were not part of L-13: the tester did not import a workbook saved from Excel, use a real phone or make a screen-reader pass. To run one, follow its procedure in Section 3, then add a log naming the build (`git log -1` on the server) and change the case's Log and Result.
 
 Table 11: Cases that are Not executed
 
 | Case | Title | Why |
 | --- | --- | --- |
-| STD-1.1-05 | Verification email reaches a real mailbox | The sign-up page changed after that build (IR-1406, IR-1417). |
-| STD-2.5-04 | Read the watermark on a downloaded copy | The download request screens changed after that build (theme colours). |
-| STD-2.7-04 | Import a workbook saved from Excel | The Import page changed after that build (theme colours, IR-1371 to 1378). |
-| STD-2.9-03 | Attach and download a template | Added with IR-1381 on 8 December, after that build; never run by hand. |
-| STD-3.1-05 | The Adviser sends a Thesis to the offices, or straight to RDCO | Rewritten for ADR-078: the Adviser sends to the offices or straight to RDCO. |
-| STD-3.2-08 | RDCO routes with a reason | Rewritten for ADR-078: RDCO on a paper sent straight to it. |
-| STD-3.2-13 | RDCO waits for the offices, then decides | New for ADR-078: RDCO waits for the offices, then decides. |
-| STD-3.3-07 | Claim, assign, and clear or request changes | Rewritten for ADR-078: an office requests changes or clears; no finding. |
-| STD-3.4-19 | One office asks | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
-| STD-3.4-20 | Two offices ask | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
-| STD-3.4-21 | RDCO asks | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
-| STD-3.4-22 | Refused resubmissions | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
-| STD-3.4-23 | RESTART_ALL | The review flow and the owners' screens changed after that build (ADR-078, IR-1401). |
-| STD-3.5-07 | Draft, send, upload, submit and open | The Documents tab changed after that build (IR-1399, IR-1403). |
-| STD-3.6-06 | A thread on a passage | Threads and Finish review changed after that build (IR-1382, IR-1413). |
-| STD-3.7-06 | Overdue row, filter and extension | My Reviews, the Extend dialog and `readiness.py` changed after that build. |
-| STD-3.8-03 | Set an IP document Filed, then ITSO releases | Rewritten for IR-1356 (9 December): ITSO sets a Patent Draft Filed. |
-| STD-4.2-04 | A queue updates itself between two browsers | The Download requests page changed after that build (theme colours). |
-| STD-5.1-04 | A real paper is read by the real service | The Publish dialog, RDCO's Decision (ADR-078) and the paper page changed after that build. |
-| STD-5.4-06 | A real question gets a cited, streamed answer | The Ask IRIS reader's components changed after that build. |
-| STD-5.5-03 | A real question about one paper | The Ask IRIS reader's components changed after that build; Paper Chat uses them. |
-| STD-5.6-03 | A real Overview is generated and read | The paper page's AI Overview section, the PDF reader and the Publish dialog changed after that build. |
-| STD-6.4-04 | The calendar file opens in a calendar program | The Calls & Conferences page changed after that build (IR-1407). |
-| STD-7.3-07 | Every role's tours | The role tours were added and changed after that build (IR-1392 to 1396). |
-| STD-7.4-03 | Dark mode by eye | Dark mode was built after that build (IR-1371 to 1378, IR-1404, IR-1409). |
-| STD-NFR-P5-02 | A real 51 MB PDF | The Publish dialog and the document upload views changed after that build. |
-| STD-NFR-S2-03 | Inactivity in a browser | The sign-in and session components changed after that build. |
-| STD-NFR-R2-02 | Stop a service and an AI vendor | Every service's code changed since the stack that was stopped. |
-| STD-NFR-U3-02 | A real phone | Most screens changed after that build (dark mode, tiles, cards). |
-| STD-NFR-A1-04 | A screen-reader pass | Most screens changed after that build (dark mode, tiles, cards, new dialogs). |
+| STD-2.7-04 | Import a workbook saved from Excel | Not part of L-13: the tester did not import a workbook saved from Excel. |
+| STD-NFR-U3-02 | A real phone | Not part of L-13: the tester did not use a real phone. |
+| STD-NFR-A1-04 | A screen-reader pass | Not part of L-13: no screen-reader pass was made. |
 
 ### Failed
 
@@ -9811,7 +9797,7 @@ No answer was below 3.
 
 ### Incidents found at this pin
 
-**One, found by the journeys and fixed.** Table 15 gives it. The tester reports that the manual cases that rest on L-12 passed (L-12). The Jira bugs that bear on the pin are in Table 16.
+**One, found by the journeys and fixed.** Table 15 gives it. The tester reports that the manual cases that rest on L-12 and L-13 passed (L-12, L-13). The Jira bugs that bear on the pin are in Table 16.
 
 Table 15: Incidents found at this pin
 
