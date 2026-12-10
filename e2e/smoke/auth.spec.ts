@@ -18,6 +18,47 @@ test("the sign-in screen has no serious or critical accessibility findings", asy
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
 });
 
+test("the privacy notice scrolls by keyboard and restores its trigger focus (IR-1406)", async ({ page, api }) => {
+  const text = Array.from({ length: 45 }, (_, index) =>
+    `Section ${index + 1}: this paragraph adds enough notice text to require scrolling in the dialog.`,
+  ).join("\n\n");
+  api.on("GET", "/auth/notice/", {
+    version: 1,
+    text,
+    published_at: "2026-11-02T08:00:00Z",
+  });
+
+  await page.goto("/login");
+  const trigger = page.getByRole("link", { name: "Data privacy" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+
+  const dialog = page.getByRole("dialog", { name: "Data privacy" });
+  const close = dialog.getByRole("button", { name: "Close" });
+  const content = page.getByRole("region", { name: "Data privacy content" });
+  await expect(dialog).toBeVisible();
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(content).toBeFocused();
+
+  const viewport = await content.evaluate((element) => ({
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+  }));
+  expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => content.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press("End");
+  await expect.poll(async () => content.evaluate((element) =>
+    element.scrollTop + element.clientHeight >= element.scrollHeight,
+  )).toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
 test("rejected credentials keep the visitor on sign-in with an explanation", async ({ page, api }) => {
   api.on("POST", "/auth/login/", { detail: "Invalid credentials." }, 401);
   await page.goto("/login");
