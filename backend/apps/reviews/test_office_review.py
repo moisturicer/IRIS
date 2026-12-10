@@ -36,7 +36,7 @@ from core.enums import (
 )
 
 from .test_routing import RoutingTestBase
-from .workflow_test_helpers import make_user
+from .workflow_test_helpers import legacy_finding, make_user
 
 
 def office_review_url(record):
@@ -103,9 +103,12 @@ class OfficeReviewTestBase(RoutingTestBase):
         return response
 
     def found(self, record, as_user, comment="Consent forms do not cover minors."):
-        response = self.review(record, as_user, "finding", comment)
-        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-        return response
+        """
+        A finding as offices recorded one before ADR-078 §6. Changed deliberately
+        by IR-1413: no act records one now, so this writes it as that act did,
+        for the tests of how a finding already in a record's history reads.
+        """
+        return legacy_finding(record, as_user, comment)
 
     def clearance(self, record, office):
         return RecordClearance.objects.get(record=record, office=office).status
@@ -119,19 +122,6 @@ class OfficeReviewTestBase(RoutingTestBase):
 
     def rdco_assignments(self, record):
         return RecordAssignment.objects.filter(record=record, party=Party.RDCO)
-
-    def resubmitted(self, record):
-        """The owner edits the record and sends a new version (IR-1413)."""
-        self.client.force_authenticate(self.owner)
-        edited = self.client.patch(
-            reverse("record-detail", args=[record.pk]),
-            {"abstract": "Revised consent forms and methods after the office's finding. " * 2},
-            format="json",
-        )
-        self.assertEqual(edited.status_code, status.HTTP_200_OK, edited.data)
-        response = self.post(reverse("record-new-version", args=[record.pk]), self.owner, {})
-        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-        return response
 
 
 # --- AC: clear, one seat ---------------------------------------------------------------
@@ -202,7 +192,7 @@ class TwoSeatsTests(OfficeReviewTestBase):
         self.opened_seat(record, Party.IERC, self.ierc2)
         self.cleared(record, self.ierc)
 
-        response = self.review(record, self.ierc, "finding", "Second thoughts.")
+        response = self.review(record, self.ierc, CLEARED, "Second thoughts.")
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(Review.objects.filter(record=record, stage=Party.IERC).count(), 1)
@@ -212,13 +202,16 @@ class TwoSeatsTests(OfficeReviewTestBase):
 
 class FindingTests(OfficeReviewTestBase):
 
-    def test_a_finding_requires_a_comment(self):
+    # Changed deliberately by IR-1413: "a finding requires a comment" became
+    # "a finding is refused" (ADR-078 §6); the office requests changes instead.
+    def test_a_finding_is_refused_and_nothing_is_written(self):
         record = self.routed(Party.IERC)
         seat = self.opened_seat(record, Party.IERC, self.ierc)
 
-        for blank in ("", "   "):
-            response = self.review(record, self.ierc, "finding", blank)
+        for comment in ("", "Consent forms do not cover minors."):
+            response = self.review(record, self.ierc, "finding", comment)
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+            self.assertIn("request changes", response.data["detail"])
 
         seat.refresh_from_db()
         self.assertEqual(seat.state, SeatState.IN_REVIEW)
@@ -312,8 +305,10 @@ class OfficeCompletionNotifiesRdcoTests(OfficeReviewTestBase):
             record=record, recipient=self.owner, message__contains="IERC finished",
         ).exists())
 
+        # Changed deliberately by IR-1413: the second reviewer clears, where it
+        # recorded a finding, which offices no longer do (ADR-078 §6).
         with self.captureOnCommitCallbacks(execute=True):
-            self.found(record, self.ierc2)
+            self.cleared(record, self.ierc2)
         self.assertTrue(Notification.objects.filter(
             record=record, recipient=self.owner, message__contains="IERC finished",
         ).exists())
@@ -453,7 +448,8 @@ class RefusalTests(OfficeReviewTestBase):
         seat.refresh_from_db()
         self.assertEqual(seat.state, SeatState.ASSIGNED)
 
-    def test_an_open_document_request_of_its_own_office_blocks_both_acts(self):
+    # Changed deliberately by IR-1413: only Clear is left to block (ADR-078 §6).
+    def test_an_open_document_request_of_its_own_office_blocks_its_clear(self):
         record = self.routed(Party.IERC, Party.ITSO)
         self.opened_seat(record, Party.IERC, self.ierc)
         request = DocumentRequest.objects.create(
@@ -461,10 +457,9 @@ class RefusalTests(OfficeReviewTestBase):
             requested_by=self.ierc, message="Signed consent forms, please.",
         )
 
-        for outcome, comment in ((CLEARED, ""), ("finding", "The forms never came.")):
-            response = self.review(record, self.ierc, outcome, comment)
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, outcome)
-            self.assertIn("Withdraw IERC's document request", response.data["detail"])
+        response = self.review(record, self.ierc, CLEARED, "")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("Withdraw IERC's document request", response.data["detail"])
         self.assertFalse(Review.objects.filter(record=record, stage=Party.IERC).exists())
 
         # Another office's open request does not hold IERC back.
@@ -515,22 +510,14 @@ class LatestRoundWinsTests(OfficeReviewTestBase):
         row = self.rows(self.tracker(record))[Party.ITSO]
         self.assertFalse(row["outcome_earlier"])
 
-    # Changed deliberately by IR-1413 (ADR-078 §6): a finding now goes back to
-    # the authors as ITSO's revision request, so the new round comes from their
-    # next version, not from RDCO routing it to ITSO again.
     def test_and_in_the_other_direction_a_new_clearance_replaces_a_finding(self):
         record = self.routed(Party.ITSO)
         self.opened_seat(record, Party.ITSO, self.itso)
         self.found(record, self.itso)
         self.assertEqual(self.clearance(record, Party.ITSO), ClearanceStatus.NOT_CLEARED)
-        self.resubmitted(record)
-        seat = ReviewerSeat.objects.get(
-            assignment__record=record, assignment__state=AssignmentState.ACTIVE,
-            assignment__party=Party.ITSO, reviewer=self.itso,
-        )
-        seats.open_review(seat, self.itso)
+        self.route_back_to_itso(record)
 
-        self.cleared(record, self.itso)
+        self.cleared(record, self.itso2)
 
         self.assertEqual(self.clearance(record, Party.ITSO), ClearanceStatus.CLEARED)
 

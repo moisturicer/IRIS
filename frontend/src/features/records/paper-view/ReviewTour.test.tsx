@@ -425,7 +425,7 @@ describe("leaving the tour (IR-997)", () => {
 
 describe("each role's own actions (IR-1396)", () => {
   // Changed deliberately by IR-1413 (ADR-078): the Adviser's step is now *Accept & send*.
-  const ACTION_STEPS = ["Accept & send", "Clear or record a finding", "Accept & publish", "Request documents", "Request review"];
+  const ACTION_STEPS = ["Accept & send", "Clear or request changes", "Accept & publish", "Request documents", "Request review"];
   const actionSteps = (titles: string[]) => titles.filter((t) => ACTION_STEPS.includes(t));
 
   it("walks an Adviser to Accept & send, and nothing of an office's or RDCO's", async () => {
@@ -437,12 +437,13 @@ describe("each role's own actions (IR-1396)", () => {
     expect(titles.indexOf("Accept & send")).toBe(titles.indexOf("Your part") + 1);
   });
 
+  // Changed deliberately by IR-1413: the office step is "Clear or request changes" (ADR-078 §6).
   it("tells an office reviewer how to clear for their office, and where to request documents", async () => {
     const user = userEvent.setup();
     openWorkspace({ caps: ["comment_review", "finish_review", "office_review", "request_document"], office: "ITSO" });
     await user.click(screen.getByRole("button", { name: "Take a tour" }));
     const titles = await walk(user);
-    expect(actionSteps(titles)).toEqual(["Request documents", "Clear or record a finding"]);
+    expect(actionSteps(titles)).toEqual(["Request documents", "Clear or request changes"]);
     expect(titles.indexOf("Request documents")).toBe(titles.indexOf("Documents") + 1);
   });
 
@@ -450,7 +451,7 @@ describe("each role's own actions (IR-1396)", () => {
     const user = userEvent.setup();
     openWorkspace({ caps: ["comment_review", "finish_review", "office_review"], office: "ITSO" });
     await user.click(screen.getByRole("button", { name: "Take a tour" }));
-    const card = await stepNamed(user, "Clear or record a finding");
+    const card = await stepNamed(user, "Clear or request changes");
     expect(card.getByText(/Clear for ITSO/)).toBeInTheDocument();
   });
 

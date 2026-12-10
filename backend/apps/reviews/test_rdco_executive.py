@@ -271,8 +271,8 @@ class ExecutiveReviewTests(APITestCase):
         self.assertEqual(request.assignment_id, assignment.pk)
 
     # --- IR-1413 (ADR-078 §2 and §6): the Adviser sends straight to the
-    # offices, RDCO's turn opens by itself once every one has cleared, and a
-    # finding goes back to the authors as that office's revision request.
+    # offices, RDCO's turn opens by itself once every one has cleared, and an
+    # office clears or requests changes, never records a finding.
 
     def to_offices(self, *parties):
         nominees = {"itso": self.itso, "ierc": self.ierc}
@@ -311,17 +311,31 @@ class ExecutiveReviewTests(APITestCase):
         self.assertIsNone(detail["decision"]["blocked"])
         self.assertEqual(detail["readiness"]["headline"], "Every office has cleared it. Ready for RDCO's Decision.")
 
-    def test_a_finding_goes_back_to_the_authors_and_only_that_office_reviews_again(self):
+    def test_an_office_cannot_record_a_finding(self):
+        """ADR-078 §6 as decided 2026-12-10: an office clears, or requests changes."""
+        self.to_offices("itso")
+        for act, body in (("office-review", {"outcome": "finding", "comment": "Prior art not cited."}),
+                          ("finish-review", {"verdict": "finding", "summary": "Prior art not cited."})):
+            with self.subTest(act=act):
+                response = self.post(act, self.itso, body)
+                self.assertEqual(response.status_code, 400, response.data)
+                self.assertIn("request changes", response.data["detail"])
+        self.assertEqual(self.active(), {"itso"})
+        self.assertFalse(self.record.reviews.filter(stage="itso").exists())
+
+    def test_an_office_asking_for_changes_keeps_the_paper_and_alone_reviews_again(self):
         self.to_offices("itso", "ierc")
         self.post("office-review", self.ierc, {"outcome": "cleared"})
 
         with self.captureOnCommitCallbacks(execute=True):
-            response = self.post("office-review", self.itso, {"outcome": "finding", "comment": "Prior art not cited."})
+            response = self.post("request-revision", self.itso, {"reason": "Prior art not cited."})
         self.assertEqual(response.status_code, 200, response.data)
 
-        # ITSO's finding is its revision request; RDCO does not open.
+        # ITSO keeps its review open and may withdraw the request; RDCO does not open.
+        self.assertEqual(self.active(), {"itso"})
         request = ResubmissionRequest.objects.get(record=self.record)
-        self.assertEqual((request.party, request.state, request.reason), ("itso", "open", "Prior art not cited."))
+        self.assertEqual((request.party, request.state), ("itso", "open"))
+        self.assertEqual(self.detail(self.itso)["revision"]["withdrawable"], request.pk)
         self.assertFalse(self.record.assignments.filter(party="rdco").exists())
         self.assertTrue(Notification.objects.filter(record=self.record, recipient=self.owner).exists())
 

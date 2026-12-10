@@ -789,8 +789,6 @@ export interface OfficeReviewFlags {
   blocked:    string | null;
   /** Why *Clear* is held: the office's own open Must fix threads (IR-874). */
   clear_blocked?: string | null;
-  /** Why *Record a finding* is held, for the same reason (IR-1226). */
-  finding_blocked?: string | null;
   assignment: number | null;
 }
 
@@ -889,7 +887,6 @@ export interface OpenRevisionRequest {
 }
 
 /** An office reviewer's two outcomes (ADR-032 §3): offices never reject or publish. */
-export type OfficeReviewOutcome = "cleared" | "finding";
 
 /** `GET /assignments/<id>/add-reviewer/`: the office's members, marked when already seated. */
 export interface AddReviewerOptions {
@@ -1297,6 +1294,7 @@ export type ReviewVerdict =
   | "request_revision"
   | "send_to_rdco"
   | "cleared"
+  /** Only on rounds from before ADR-078 §6 (IR-1413): offices no longer record findings. */
   | "finding"
   | "accept"
   | "publish"

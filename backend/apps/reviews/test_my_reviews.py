@@ -39,7 +39,7 @@ from core.enums import (
 )
 
 from .test_routing import RoutingTestBase
-from .workflow_test_helpers import make_user
+from .workflow_test_helpers import legacy_finding, make_user
 
 MINE = "/api/v1/reviews/mine/"
 
@@ -267,7 +267,8 @@ class DoneTests(MyReviewsTestBase):
         self.office_review(cleared, self.itso, "cleared")
         found = self.routed(Party.ITSO)
         self.opened(self.seat(found, Party.ITSO, self.itso))
-        self.office_review(found, self.itso, "finding")
+        # Changed deliberately by IR-1413: a finding from before ADR-078 §6, which no act records now.
+        legacy_finding(found, self.itso)
 
         page = self.page(self.itso, tab="done", outcome="finding")
         self.assertEqual([(r["record"], r["outcome"]) for r in page["rows"]], [(found.pk, "finding")])
@@ -283,7 +284,8 @@ class DoneTests(MyReviewsTestBase):
         self.office_review(cleared, self.itso, "cleared")
         found = self.routed(Party.ITSO)
         self.opened(self.seat(found, Party.ITSO, self.itso))
-        self.office_review(found, self.itso, "finding")
+        # Changed deliberately by IR-1413: a finding from before ADR-078 §6, which no act records now.
+        legacy_finding(found, self.itso)
         old = self.legacy(PipelineStatus.IN_REVIEW)
         self.legacy_review(old, self.itso, "itso", "declined")
 
@@ -360,7 +362,8 @@ class DoneTests(MyReviewsTestBase):
         response = self.route(record, self.rdco, [{"party": Party.ITSO}])
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.opened(self.seat(record, Party.ITSO, self.itso))
-        self.office_review(record, self.itso, "finding")
+        # Changed deliberately by IR-1413: a finding from before ADR-078 §6, which no act records now.
+        legacy_finding(record, self.itso)
 
         outcomes = [r["outcome"] for r in self.rows(self.itso, tab="done")]
         self.assertEqual(outcomes, ["finding", "cleared"])

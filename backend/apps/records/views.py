@@ -1482,12 +1482,13 @@ class RecordViewSet(viewsets.ModelViewSet):
     def office_review(self, request, pk=None):
         """
         POST /records/<id>/office-review/
-        `{"outcome": "cleared" | "finding", "comment": str}`
+        `{"outcome": "cleared", "comment": str}`
 
-        An ITSO, IERC or KTTO seat holder clears the record, or records a
-        finding, which needs a comment (ADR-032 §3-§4, IR-269). Their seat is
-        done; when it was their office's last, the office's clearance settles
-        and, once no office is still reviewing, RDCO's pool opens. Answers
+        An ITSO, IERC or KTTO seat holder clears the record (ADR-032 §3-§4,
+        IR-269). A finding is refused (ADR-078 §6): the office requests changes
+        instead. Their seat is done; when it was their office's last, the
+        office's clearance settles and, once every office has cleared, RDCO's
+        pool opens. Answers
         with the tracker. 404 for a record the caller cannot see, 403 for a
         caller seated for no office here, 400 for what cannot be done now.
         """

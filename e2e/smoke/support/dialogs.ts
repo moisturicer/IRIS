@@ -589,8 +589,16 @@ export const DIALOGS: DialogCase[] = [
   // The guided tour (IR-997): a non-modal dialog opened from the pane header's Take a tour.
   reviewAction("take the review workspace tour", "comment_review", "Take a tour", "components/tour/GuidedTour.tsx"),
   reviewAction("request a revision", "request_revision", "Request Revision…", "features/records/paper-view/RequestRevisionDialog.tsx"),
-  reviewAction("clear a paper at an office", "office_review", "Clear…", "features/records/paper-view/OfficeReviewDialog.tsx"),
-  reviewAction("record an office finding", "office_review", "Record finding…", "features/records/paper-view/OfficeReviewDialog.tsx"),
+  // IR-1413: an office finishes only from Finish review, with Clear or Request changes
+  // (ADR-078 §6); the separate Clear… and Record finding… dialogs are gone.
+  reviewAction("finish an office review", "finish_review", "Finish review…", "features/records/paper-view/threads/FinishReviewDialog.tsx",
+    (api) => api.on("GET", `/records/${PAPER.id}/`, {
+      ...PAPER_DETAIL, is_participant: true, workflow_state: "under_review", workflow_state_label: "Under review",
+      stage_label: "Under review", capabilities: ["cite", "finish_review", "office_review", "request_revision"],
+      can_request_document: ["itso"],
+      office_review: { party: "itso", label: "ITSO", blocked: null, clear_blocked: null, assignment: 7 },
+      revision: { ...PAPER_DETAIL.revision, party: "itso", label: "ITSO" },
+    })),
   // IR-1340: a "+ Add a colleague" link under the viewer's own office in Details → Reviewers.
   reviewAction("add a reviewer", "add_reviewer", "Add a colleague to ITSO", "features/records/paper-view/AddReviewerDialog.tsx",
     (api) => {

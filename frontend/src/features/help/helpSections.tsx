@@ -219,11 +219,12 @@ export const HELP_SECTIONS: HelpSection[] = [
           yet; claim one to review it.
         </p>
         <p>
-          Record your verdict with a written reason. A specialist office never rejects or returns a
-          record itself: a negative verdict is a finding, and it goes back to the owners as your
-          office&rsquo;s revision request. Once they send a new version, your office reviews it again.
-          To get changes made without a finding, request a revision; while it is open, the record
-          waits on its owners.
+          Finish your review with <strong>Finish review</strong>. Choose <strong>Clear</strong> when
+          nothing in your office&rsquo;s area holds the record back, or <strong>Request changes</strong>{" "}
+          when something must change first, saying what. A specialist office never rejects a record.
+          After a request for changes your review stays open: the record waits on its owners, and
+          once they send a new version your office reviews it again. RDCO decides only once every
+          office has cleared.
         </p>
       </>
     ),

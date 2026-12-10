@@ -203,7 +203,8 @@ class BlockedWhileOpenTests(RevisionTestBase):
         detail = self.detail(record, self.adviser)
         self.assertIn("Waiting on the author", detail["revision"]["decision_blocked"])
 
-    def test_the_asking_office_may_neither_clear_nor_record_a_finding(self):
+    # Changed deliberately by IR-1413: only Clear is left to refuse (ADR-078 §6).
+    def test_the_asking_office_may_not_clear(self):
         """Decision 4: every seat of the asking office, not only the asker."""
         record = self.routed(Party.IERC, Party.ITSO)
         self.opened_seat(record, Party.IERC, self.ierc)
@@ -211,10 +212,9 @@ class BlockedWhileOpenTests(RevisionTestBase):
         self.asked(record, self.ierc)
 
         for reviewer in (self.ierc, self.ierc2):
-            for outcome, comment in ((CLEARED, ""), ("finding", "Minors are not covered.")):
-                response = self.review(record, reviewer, outcome, comment)
-                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, outcome)
-                self.assertIn("IERC has asked the author for a revision", response.data["detail"])
+            response = self.review(record, reviewer, CLEARED, "")
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+            self.assertIn("IERC has asked the author for a revision", response.data["detail"])
         self.assertFalse(
             Review.objects.filter(record=record, stage=Party.IERC)
             .exclude(status=ReviewDecision.DECLINED).exists()
@@ -222,7 +222,9 @@ class BlockedWhileOpenTests(RevisionTestBase):
         flags = self.detail(record, self.ierc2)["office_review"]
         self.assertIn("IERC has asked the author for a revision", flags["blocked"])
 
-    def test_another_office_may_still_clear_and_record_findings(self):
+    # Changed deliberately by IR-1413: KTTO clears where it recorded a finding,
+    # which offices no longer do (ADR-078 §6).
+    def test_another_office_may_still_clear(self):
         """Its outcome survives the new version (ADR-003), so nothing is gained by refusing it."""
         record = self.routed(Party.IERC, Party.ITSO, Party.KTTO)
         self.opened_seat(record, Party.IERC, self.ierc)
@@ -231,10 +233,10 @@ class BlockedWhileOpenTests(RevisionTestBase):
         self.asked(record, self.ierc)
 
         self.cleared(record, self.itso, "No patentable mechanism.")
-        self.found(record, self.ktto, "Licensing terms conflict with the sponsor's.")
+        self.cleared(record, self.ktto, "Licensing terms are compatible.")
 
         self.assertEqual(self.clearance(record, Party.ITSO), ClearanceStatus.CLEARED)
-        self.assertEqual(self.clearance(record, Party.KTTO), ClearanceStatus.NOT_CLEARED)
+        self.assertEqual(self.clearance(record, Party.KTTO), ClearanceStatus.CLEARED)
         # RDCO holds the record while IERC waits on its revision.
         self.assertTrue(self.rdco_assignments(record).exists())
 

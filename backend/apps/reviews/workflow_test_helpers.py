@@ -61,3 +61,28 @@ def at_the_cutover_schema():
                       if c.name == "no_active_assignment_for_a_retired_party")
     with connection.schema_editor() as editor:
         editor.remove_constraint(RecordAssignment, constraint)
+
+
+def legacy_finding(record, reviewer, comment="Consent forms do not cover minors."):
+    """
+    Record a finding the way offices did before ADR-078 §6 (IR-1413), which no
+    API offers any more: `reviewer`'s `negative_finding` Review under their open
+    office seat, audited, and the seat completed. For tests of how a finding
+    already in a record's history still reads.
+    """
+    from apps.audit import workflow as audit
+    from apps.records.versions import latest_version
+    from apps.reviews import seats
+    from apps.reviews.office_review import _open_seat, _seated_specialist
+    from apps.reviews.models import Review
+    from core.enums import ReviewDecision
+
+    party = _seated_specialist(record, reviewer)
+    seat = _open_seat(record, reviewer, party)
+    review = Review.objects.create(
+        record=record, reviewed_by=reviewer, stage=party, status=ReviewDecision.NEGATIVE_FINDING,
+        comment=comment, assignment=seat.assignment, version=latest_version(record),
+    )
+    audit.decision_recorded(record, reviewer, party=party, outcome="finding", final=False, review=review)
+    seats.complete_seat(seat, reviewer)
+    return review
