@@ -86,6 +86,22 @@ const UNREACHABLE: EntryError = {
 
 const firstMessage = (val: unknown) => (Array.isArray(val) ? String(val[0]) : String(val));
 
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function responseResults<T>(response: unknown): T[] {
+  const data = isObject(response) ? response.data : null;
+  const results = isObject(data) ? data.results : null;
+  if (!Array.isArray(results)) throw new Error("Invalid registration reference data.");
+  return results as T[];
+}
+
+function isCurrentNotice(value: unknown): value is DataNotice {
+  return isObject(value) && typeof value.version === "number" && typeof value.text === "string" &&
+    typeof value.published_at === "string";
+}
+
 /** Every message on a field, so a password refused for two reasons says both (IR-647). */
 const allMessages = (val: unknown) => (Array.isArray(val) ? val.map(String).join(" ") : String(val));
 
@@ -228,9 +244,10 @@ export default function SignupPage() {
       accountsApi.courses(),
       noticeApi.current(),
     ]).then(([colRes, deptRes, courseRes, noticeRes]) => {
-      setColleges(colRes.data.results);
-      setAllDepts(deptRes.data.results);
-      setAllCourses(courseRes.data.results);
+      if (!isCurrentNotice(noticeRes.data)) throw new Error("Invalid current data notice.");
+      setColleges(responseResults<College>(colRes));
+      setAllDepts(responseResults<Department>(deptRes));
+      setAllCourses(responseResults<Course>(courseRes));
       setNotice(noticeRes.data);
     });
     const policy = authApi.registrationPolicy().then((policyRes) => {

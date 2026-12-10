@@ -1202,6 +1202,27 @@ describe("a refused registration", { timeout: 30_000 }, () => {
  * a toast said "Please refresh." and left three empty selects behind it.
  */
 describe("form options that fail to load", { timeout: 30_000 }, () => {
+  it("offers retry when a reference response has the wrong shape", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(accountsApi, "colleges")
+      .mockResolvedValueOnce({ data: { results: {} } } as never)
+      .mockResolvedValue(page(COLLEGES) as never);
+    vi.spyOn(accountsApi, "departments").mockResolvedValue(page(DEPARTMENTS) as never);
+    vi.spyOn(accountsApi, "courses").mockResolvedValue(page(COURSES) as never);
+    stubNotice();
+    vi.spyOn(authApi, "registrationPolicy").mockResolvedValue({ data: { email_domains: ["cit.edu"] } } as never);
+    renderScreen(<SignupPage />, { route: "/signup" });
+    await fillIdentity(user);
+
+    const alert = await screen.findByRole("alert");
+    await user.click(within(alert).getByRole("button", { name: "Try again" }));
+
+    await waitFor(() =>
+      expect(within(college()).getByRole("option", { name: "College of Computer Studies" })).toBeInTheDocument(),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("say so on Affiliation, and Try again fills the selects", async () => {
     const user = userEvent.setup();
     vi.spyOn(accountsApi, "colleges")
