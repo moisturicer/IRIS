@@ -3,6 +3,7 @@ from apps.accounts import views
 from apps.accounts.recovery import views as recovery
 
 urlpatterns = [
+    path("registration-policy/", views.RegistrationPolicyView.as_view(), name="auth-registration-policy"),
     path("register/",             views.RegisterView.as_view(),       name="auth-register"),
     path("login/",                views.LoginView.as_view(),          name="auth-login"),
     # ADR-054 (IR-789): the data notice and a person's answer to it. Both stay

@@ -719,6 +719,9 @@ POSTER = row(ANON, DENY, DENY, OK, DENY, DENY, DENY, OK, DENY, DENY)
 
 ACCOUNTS = {
     "auth-register": Entry({"POST": _case(PUBLIC, data={})}),
+    # IR-1406: registration policy is public so the signup form can validate
+    # configured institutional email domains before submission.
+    "auth-registration-policy": Entry({"GET": _case(PUBLIC)}),
     # Missing credentials are rejected for every caller, including signed-in users.
     "auth-login": Entry({"POST": _case(row(*([ANON]*10)), data={})}),
     # ADR-072: logout and refresh are first-party only (X-IRIS-Auth); the

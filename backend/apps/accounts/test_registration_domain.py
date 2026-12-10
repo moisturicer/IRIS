@@ -81,3 +81,21 @@ class DomainSettingTests(SimpleTestCase):
 
     def test_an_unset_setting_is_empty(self):
         self.assertEqual(email_domains(""), [])
+
+
+class RegistrationPolicyTests(APITestCase):
+    url = reverse("auth-registration-policy")
+
+    @override_settings(REGISTRATION_EMAIL_DOMAINS=["cit.edu", "cit-u.edu.ph"])
+    def test_public_policy_returns_configured_domains(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {"email_domains": ["cit.edu", "cit-u.edu.ph"]})
+
+    @override_settings(REGISTRATION_EMAIL_DOMAINS=[])
+    def test_public_policy_returns_empty_list_when_development_allows_any_domain(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {"email_domains": []})

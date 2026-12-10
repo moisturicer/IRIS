@@ -14,6 +14,15 @@ import { installApiStub } from "@/test/apiAdapter";
 const stub = installApiStub();
 
 describe("authApi", () => {
+  it("reads the public registration email policy", async () => {
+    stub.reply({ data: { email_domains: ["cit.edu", "cit-u.edu.ph"] } });
+
+    const res = await authApi.registrationPolicy();
+
+    expect(stub.only()).toMatchObject({ method: "get", url: "/auth/registration-policy/" });
+    expect(res.data.email_domains).toEqual(["cit.edu", "cit-u.edu.ph"]);
+  });
+
   it("login posts the credentials to /auth/login/ and returns the response body", async () => {
     stub.reply({ data: { access: "a", remembered: false, user: { id: 1 } } });
 

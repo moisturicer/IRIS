@@ -104,7 +104,12 @@ export function Modal({
             </button>
           </div>
         )}
-        <div className="overflow-y-auto flex-1 p-5">
+        <div
+          role="region"
+          aria-label={title ? `${title} content` : "Dialog content"}
+          tabIndex={0}
+          className="overflow-y-auto flex-1 p-5"
+        >
           {children}
         </div>
         {footer && <div className="border-t border-divider px-5 py-3">{footer}</div>}

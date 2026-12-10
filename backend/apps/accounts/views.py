@@ -1,5 +1,6 @@
 import re
 
+from django.conf import settings
 from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
@@ -251,6 +252,14 @@ class RefreshView(APIView):
         if response.status_code == status.HTTP_401_UNAUTHORIZED:
             refresh_cookie.clear_cookie(response)
         return response
+
+
+class RegistrationPolicyView(APIView):
+    """Public registration rules needed before a visitor submits the form."""
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({"email_domains": settings.REGISTRATION_EMAIL_DOMAINS})
 
 
 class CurrentNoticeView(APIView):

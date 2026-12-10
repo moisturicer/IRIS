@@ -267,6 +267,7 @@ export const SCREENS: Screen[] = [
       api.on("GET", "/colleges/", paginated([]));
       api.on("GET", "/departments/", paginated([]));
       api.on("GET", "/courses/", paginated([]));
+      api.on("GET", "/auth/registration-policy/", { email_domains: ["cit.edu"] });
       // The server's data notice, which registration shows and answers (IR-790),
       // as its `text` (IR-800).
       api.on("GET", "/auth/notice/", {
