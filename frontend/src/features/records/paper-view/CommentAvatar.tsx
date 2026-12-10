@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { AvatarPhoto } from "@/features/profile/AvatarPhoto";
 
 import { initials } from "./commentThreads";
 
@@ -16,18 +17,21 @@ function toneFor(name: string): string {
   return TONES[hash % TONES.length];
 }
 
-/** A person's initials in a circle. Decoration: the name is always written beside it. */
-export function CommentAvatar({ name, size }: { name: string | null; size: "md" | "sm" }) {
+/** A decorative photo with initials as a fallback. */
+export function CommentAvatar({ name, photoUrl = null, size }: { name: string | null; photoUrl?: string | null; size: "md" | "sm" }) {
+  const box = size === "md" ? "h-9 w-9 text-xs" : "h-7 w-7 text-3xs";
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex shrink-0 select-none items-center justify-center rounded-full font-semibold",
-        size === "md" ? "h-9 w-9 text-xs" : "h-7 w-7 text-3xs",
-        name ? toneFor(name) : "bg-selected text-ink-quiet",
-      )}
-    >
-      {initials(name)}
-    </span>
+    <AvatarPhoto photoUrl={photoUrl} className={cn("shrink-0 select-none rounded-full object-cover", box)}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex shrink-0 select-none items-center justify-center rounded-full font-semibold",
+          box,
+          name ? toneFor(name) : "bg-selected text-ink-quiet",
+        )}
+      >
+        {initials(name)}
+      </span>
+    </AvatarPhoto>
   );
 }

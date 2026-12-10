@@ -48,6 +48,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.throttling import UserRateThrottle
 
+from apps.accounts import profile as accounts_profile
 from core.enums import PUBLICLY_VISIBLE_STATUSES, CommentDeletion, CommentReportReason, CommentReportState
 from core.permissions import is_comment_moderator
 
@@ -125,12 +126,14 @@ def comment_payload(comment: PublicComment, user, owners: set, reported: frozens
         "deletion_kind": comment.deletion_kind,
     }
     if comment.deletion_kind:
-        return {**shared, "author_name": None, "body": None, "edited_at": None,
+        return {**shared, "author_name": None, "author_photo_url": None, "body": None, "edited_at": None,
                 "is_author": False, "can_edit": False, "can_report": False, "can_remove": False}
     mine = comment.author_id is not None and comment.author_id == user.pk
+    author = comment.author
     return {
         **shared,
         "author_name": writer_name(comment),
+        "author_photo_url": accounts_profile.photo_url(author) if author is not None and author.is_active else None,
         "body": comment.body,
         "edited_at": comment.edited_at.isoformat() if comment.edited_at else None,
         "is_author": comment.author_id is not None and comment.author_id in owners,

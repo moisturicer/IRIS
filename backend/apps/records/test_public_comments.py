@@ -139,11 +139,28 @@ class WritingAndReplyingTests(CommentTestBase):
 
         # IR-691 added `can_remove`, the moderators' offer.
         self.assertEqual(set(made), {"id", "author_name", "body", "created_at", "edited_at", "is_author",
-                                     "can_edit", "can_report", "can_remove", "reply_to", "deletion_kind"})
+                                     "author_photo_url", "can_edit", "can_report", "can_remove", "reply_to",
+                                     "deletion_kind"})
         self.assertEqual(made["author_name"], "Ana Cruz")
+        self.assertIsNone(made["author_photo_url"])
         self.assertIsNone(made["edited_at"])
         self.assertIsNone(made["reply_to"])
         self.assertIsNone(made["deletion_kind"])
+
+    def test_a_visible_comment_carries_the_writers_versioned_photo_url(self):
+        self.ana.photo = "profile_photos/ana.png"
+        self.ana.photo_version = 4
+        self.ana.save(update_fields=["photo", "photo_version"])
+
+        made = self.posted(self.ana, "Hello.")
+        listed = self.thread()["comments"][0]
+
+        expected = f"/users/{self.ana.pk}/photo/?v=4"
+        self.assertEqual(made["author_photo_url"], expected)
+        self.assertEqual(listed["author_photo_url"], expected)
+
+        User.objects.filter(pk=self.ana.pk).update(is_active=False)
+        self.assertIsNone(self.thread()["comments"][0]["author_photo_url"])
 
     def test_an_account_with_no_name_never_shows_its_email(self):
         nameless = make_user("pc-nameless@cit.edu", first="", last="")
@@ -281,6 +298,8 @@ class DeletingTests(CommentTestBase):
         self.assertEqual(self.thread()["comments"], [])
 
     def test_a_deleted_comment_with_a_reply_leaves_a_marker_with_no_name_and_no_text(self):
+        self.ana.photo = "profile_photos/ana.png"
+        self.ana.save(update_fields=["photo"])
         made = self.posted(self.ana, "Secret wording.")
         reply = self.posted(self.ben, "Good point.", reply_to=made["id"])
 
@@ -291,6 +310,7 @@ class DeletingTests(CommentTestBase):
         self.assertEqual(marker["id"], made["id"])
         self.assertEqual(marker["deletion_kind"], "writer")
         self.assertIsNone(marker["author_name"])
+        self.assertIsNone(marker["author_photo_url"])
         self.assertIsNone(marker["body"])
         self.assertFalse(marker["is_author"])
         self.assertFalse(marker["can_edit"])

@@ -107,7 +107,7 @@ export function CommentItem({ comment, size, answering, showRail, ctx }: Comment
       className={cn("grid scroll-mt-24 gap-2", size === "root" ? "grid-cols-[2.25rem_minmax(0,1fr)]" : "grid-cols-[1.75rem_minmax(0,1fr)]")}
     >
       <div className="flex flex-col items-center">
-        <CommentAvatar name={deleted ? null : comment.author_name} size={avatarSize} />
+        <CommentAvatar name={deleted ? null : comment.author_name} photoUrl={deleted ? null : comment.author_photo_url} size={avatarSize} />
         {showRail && <span aria-hidden="true" className="mt-1 w-0.5 flex-1 rounded-full bg-selected" />}
       </div>
 

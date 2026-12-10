@@ -50,11 +50,14 @@ export function CommentsSection({
   recordId,
   viewerId,
   viewerName = null,
+  viewerPhotoUrl = null,
 }: {
   recordId: number;
   viewerId: number | null;
   /** The reader's own name, for the initials beside their field. */
   viewerName?: string | null;
+  /** The reader's own profile photo, beside their comment field. */
+  viewerPhotoUrl?: string | null;
 }) {
   const id = useId();
   const [comments, setComments] = useState<PublicComment[]>([]);
@@ -325,6 +328,7 @@ export function CommentsSection({
             maxLength={MAX_COMMENT_LENGTH}
             saving={saving}
             viewerName={viewerName}
+            viewerPhotoUrl={viewerPhotoUrl}
           />
         </div>
       ) : (
@@ -388,6 +392,7 @@ export function CommentsSection({
                             maxLength={MAX_COMMENT_LENGTH}
                             saving={saving}
                             viewerName={viewerName}
+                            viewerPhotoUrl={viewerPhotoUrl}
                             size="sm"
                             autoFocus
                             footer={

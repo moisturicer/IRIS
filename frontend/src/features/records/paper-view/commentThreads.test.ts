@@ -8,6 +8,7 @@ function comment(id: number, overrides: Partial<PublicComment> = {}): PublicComm
   return {
     id,
     author_name: `Reader ${id}`,
+    author_photo_url: null,
     body: `Body ${id}`,
     created_at: `2026-11-0${Math.min(id, 9)}T09:00:00Z`,
     edited_at: null,

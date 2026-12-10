@@ -18,6 +18,7 @@ interface OverviewSectionProps {
   /** The signed-in viewer, for the comments they write. */
   viewerId: number | null;
   viewerName: string | null;
+  viewerPhotoUrl?: string | null;
   /** View, Save, Cite and Share, under the abstract. */
   actions: ReactNode;
   /** A save returned the Record. */
@@ -35,6 +36,7 @@ export function OverviewSection({
   userIsOwner,
   viewerId,
   viewerName,
+  viewerPhotoUrl = null,
   actions,
   onRecordReplaced,
 }: OverviewSectionProps) {
@@ -96,7 +98,7 @@ export function OverviewSection({
 
       {/* Public comments belong to published papers' Overview only. */}
       {record.pipeline_status === "published" && (
-        <CommentsSection recordId={record.id} viewerId={viewerId} viewerName={viewerName} />
+        <CommentsSection recordId={record.id} viewerId={viewerId} viewerName={viewerName} viewerPhotoUrl={viewerPhotoUrl} />
       )}
       </div>
     </>
