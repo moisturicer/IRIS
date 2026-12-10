@@ -260,6 +260,32 @@ describe("the register steps", { timeout: 30_000 }, () => {
     expect(screen.queryByText(/Faculty/)).not.toBeInTheDocument();
   });
 
+  it("holds Continue back until the registration policy has loaded, so a click is never lost (IR-1417)", async () => {
+    const user = userEvent.setup();
+    stubOptions();
+    let answerPolicy: (response: unknown) => void = () => undefined;
+    vi.spyOn(authApi, "registrationPolicy").mockReturnValue(
+      new Promise((resolve) => { answerPolicy = resolve; }) as never,
+    );
+    renderScreen(<><SignupPage /><LocationProbe /></>, { route: "/signup" });
+
+    const forward = screen.getByRole("button", { name: "Continue to affiliation" });
+    await user.type(firstName(), "Juan");
+    await user.type(lastName(), "Dela Cruz");
+    await user.type(email(), "juan@cit.edu");
+
+    // While the policy is out the button is disabled, so the press does nothing
+    // and the person (or a script) is not left on a step that ignored them.
+    expect(forward).toBeDisabled();
+    await user.click(forward);
+    expect(stepHeading()).toHaveTextContent("Step 1 of 3 · Identity");
+
+    answerPolicy({ data: { email_domains: ["cit.edu"] } });
+    await waitFor(() => expect(forward).toBeEnabled());
+    await user.click(forward);
+    expect(stepHeading()).toHaveTextContent("Step 2 of 3 · Affiliation");
+  });
+
   it("checks only Identity on Continue, with today's messages", async () => {
     const user = userEvent.setup();
     renderSignup();
