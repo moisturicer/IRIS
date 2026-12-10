@@ -2,7 +2,7 @@
 
 ## Status
 
-**Proposed** — 2026-12-10 ([IR-1413](https://citiris.atlassian.net/browse/IR-1413)). Decisions by Hermoine Zozobrado in a design session on 2026-12-10, and §6 revised by her the same night: an office's review is not finished until it clears, so offices no longer record findings. Accepted when the IR-1413 PR merges with a reviewer's approval.
+**Accepted** — 2026-12-11, approved by Ashlee Sean Abac (relayed and recorded by Hermoine Zozobrado) when [PR #1106](https://github.com/moisturicer/IRIS/pull/1106) merged, completing the change [PR #1105](https://github.com/moisturicer/IRIS/pull/1105) began. Proposed 2026-12-10 ([IR-1413](https://citiris.atlassian.net/browse/IR-1413)). Decisions by Hermoine Zozobrado in a design session on 2026-12-10, and §6 revised by her the same night: an office's review is not finished until it clears, so offices no longer record findings.
 
 **Supersedes, in part, [ADR-047](047-rdco-routes-and-decides-at-any-time.md):**
 

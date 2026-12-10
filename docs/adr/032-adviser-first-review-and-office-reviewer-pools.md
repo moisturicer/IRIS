@@ -4,7 +4,7 @@
 
 **Accepted** — 2026-09-26, by **Lee Jasmin Adolfo** (project lead), after [PR #133](https://github.com/moisturicer/IRIS/pull/133) merged. Tracked on [IR-373](https://citiris.atlassian.net/browse/IR-373).
 
-**Superseded in part, 2026-12-10, by [ADR-078](078-adviser-routes-to-offices-rdco-reviews-last.md) §6 (IR-1413, Proposed):** an office no longer records a finding. It clears, or requests changes and keeps the record until it clears.
+**Superseded in part, 2026-12-10, by [ADR-078](078-adviser-routes-to-offices-rdco-reviews-last.md) §6 (IR-1413, Accepted 2026-12-11):** an office no longer records a finding. It clears, or requests changes and keeps the record until it clears.
 
 [ADR-051](051-system-admin-account-deletion-and-consent.md), Accepted 2026-11-01, makes "system administrator" the System Admin role, and also lets RDCO replace an Adviser, add an owner to a paper in review and withdraw one. **Partly built (corrected 2026-11-07, IR-968):** the System Admin role by IR-781, and RDCO's acts that clear what blocks an account deletion by IR-797. RDCO's controls on any paper are IR-798, in progress.
 
