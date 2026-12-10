@@ -1,12 +1,12 @@
 {
  "kind": "sequence",
  "format": "portrait",
- "title": "Q-3.2  Sequence: RDCO routes, then decides",
- "caption": "SDD v3 §3.3.2. From apps/reviews/routing.py, decisions.py, ADR-047 at 78c45730 (IR-1366).",
+ "title": "Q-3.2  Sequence: RDCO's turn opens, then RDCO decides",
+ "caption": "SDD v3 §3.3.2. From apps/reviews/office_review.py, routing.py hand_back, decisions.py, ADR-078 §2-§3 at f48edb0c (IR-1416).",
  "participants": [
   {
-   "id": "rdco",
-   "label": "RDCO",
+   "id": "off",
+   "label": "Last office",
    "tone": "plain"
   },
   {
@@ -23,31 +23,36 @@
    "label": "PostgreSQL"
   },
   {
-   "id": "off",
-   "label": "Offices",
+   "id": "rdco",
+   "label": "RDCO",
    "tone": "plain"
   }
  ],
  "steps": [
   {
-   "from": "rdco",
+   "from": "off",
    "to": "dj",
-   "label": "POST /records/<id>/route/ (offices, reason)"
+   "label": "POST /records/<id>/finish-review/ (cleared)"
   },
   {
    "from": "dj",
    "to": "dec",
-   "label": "route()"
+   "label": "office_completed() → hand_back()"
   },
   {
    "from": "dec",
    "to": "db",
-   "label": "assignment per office; RoutingEvent; audit"
+   "label": "no office active, all cleared, no revision open?"
   },
   {
    "from": "dec",
-   "to": "off",
-   "label": "notify each office",
+   "to": "db",
+   "label": "open RDCO's assignment in its Pool; RoutingEvent"
+  },
+  {
+   "from": "dec",
+   "to": "rdco",
+   "label": "notify: every office has cleared",
    "dash": true
   },
   {
@@ -58,23 +63,12 @@
   {
    "from": "dj",
    "to": "dec",
-   "label": "decide()"
+   "label": "decide(): refuse while an office has not cleared, or embargoed"
   },
   {
    "from": "dec",
    "to": "db",
-   "label": "lock record + assignments; refuse if embargoed"
-  },
-  {
-   "from": "dec",
-   "to": "db",
-   "label": "Review; status published; withdraw open work (closed_by_decision)"
-  },
-  {
-   "from": "dec",
-   "to": "off",
-   "label": "each closed Seat: your review is closed",
-   "dash": true
+   "label": "Review; status published; close RDCO's own open work"
   }
  ],
  "legend": [

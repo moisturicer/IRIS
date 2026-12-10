@@ -1,8 +1,8 @@
 {
  "format": "portrait",
  "direction": "DOWN",
- "title": "A-3.2  Activity: RDCO routes and decides",
- "caption": "SRS v3 §3.2.3.2. From apps/reviews/routing.py, decisions.py, ADR-047 at 78c45730 (IR-1366).",
+ "title": "A-3.2  Activity: RDCO reviews last and decides",
+ "caption": "SRS v3 §3.2.3.2. From apps/reviews/routing.py, decisions.py, ADR-047, ADR-078 at f48edb0c (IR-1416).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
@@ -18,8 +18,8 @@
   {
    "id": "a1",
    "shape": "box",
-   "tag": "RDCO",
-   "label": "Open the record; read the Adviser's and author's suggestions",
+   "tag": "Office member",
+   "label": "The last office clears (A-3.3)",
    "plain": true,
    "tone": "plain",
    "wrap": 150
@@ -28,10 +28,47 @@
    "id": "q2",
    "shape": "diamond",
    "wrap": 150,
-   "label": "Need specialist review?"
+   "label": "Every office cleared, no revision open?"
   },
   {
    "id": "a3",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Open RDCO's turn in its Pool; notify RDCO",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "a4",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Wait for that office, or the owners' next version",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "end5",
+   "shape": "end"
+  },
+  {
+   "id": "a6",
+   "shape": "box",
+   "tag": "RDCO",
+   "label": "Claim; read the paper and the clearances",
+   "plain": true,
+   "tone": "plain",
+   "wrap": 150
+  },
+  {
+   "id": "q7",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Ask another office?"
+  },
+  {
+   "id": "a8",
    "shape": "box",
    "tag": "RDCO",
    "label": "Pick offices (Pool or named officers) with a reason",
@@ -40,25 +77,16 @@
    "wrap": 150
   },
   {
-   "id": "a4",
-   "shape": "box",
-   "tag": "IRIS",
-   "label": "Open an assignment per office; notify them",
-   "plain": true,
-   "tone": "core",
-   "wrap": 150
-  },
-  {
-   "id": "a5",
+   "id": "a9",
    "shape": "box",
    "tag": "Office member",
-   "label": "Review in parallel (A-3.3)",
+   "label": "Review in parallel (A-3.3); RDCO waits",
    "plain": true,
    "tone": "plain",
    "wrap": 150
   },
   {
-   "id": "a6",
+   "id": "a10",
    "shape": "box",
    "tag": "RDCO",
    "label": "Choose Publish, Keep unlisted or Reject",
@@ -67,22 +95,13 @@
    "wrap": 150
   },
   {
-   "id": "a7",
-   "shape": "box",
-   "tag": "IRIS",
-   "label": "Warn: offices still reviewing, findings recorded",
-   "plain": true,
-   "tone": "core",
-   "wrap": 150
-  },
-  {
-   "id": "q8",
+   "id": "q11",
    "shape": "diamond",
    "wrap": 150,
    "label": "Publish and still embargoed?"
   },
   {
-   "id": "a9",
+   "id": "a12",
    "shape": "box",
    "tag": "IRIS",
    "label": "Refuse until the embargo is released",
@@ -91,11 +110,11 @@
    "wrap": 150
   },
   {
-   "id": "end10",
+   "id": "end13",
    "shape": "end"
   },
   {
-   "id": "a11",
+   "id": "a14",
    "shape": "box",
    "tag": "IRIS",
    "label": "Write RDCO's Review; set the status",
@@ -104,16 +123,16 @@
    "wrap": 150
   },
   {
-   "id": "a12",
+   "id": "a15",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Withdraw open assignments, Seats, document and revision requests",
+   "label": "Close RDCO's own open Seats and requests",
    "plain": true,
    "tone": "core",
    "wrap": 150
   },
   {
-   "id": "a13",
+   "id": "a16",
    "shape": "box",
    "tag": "IRIS",
    "label": "Notify the owners once and each closed Seat",
@@ -141,54 +160,68 @@
    "label": "yes"
   },
   {
-   "from": "a3",
-   "to": "a4"
+   "from": "q2",
+   "to": "a4",
+   "label": "no"
   },
   {
    "from": "a4",
-   "to": "a5"
+   "to": "end5"
   },
   {
-   "from": "a5",
+   "from": "a3",
    "to": "a6"
   },
   {
-   "from": "q2",
-   "to": "a6",
-   "label": "no"
-  },
-  {
    "from": "a6",
-   "to": "a7"
+   "to": "q7"
   },
   {
-   "from": "a7",
-   "to": "q8"
-  },
-  {
-   "from": "q8",
-   "to": "a9",
+   "from": "q7",
+   "to": "a8",
    "label": "yes"
   },
   {
-   "from": "a9",
-   "to": "end10"
+   "from": "a8",
+   "to": "a9"
   },
   {
-   "from": "q8",
-   "to": "a11",
+   "from": "a9",
+   "to": "a10"
+  },
+  {
+   "from": "q7",
+   "to": "a10",
    "label": "no"
   },
   {
-   "from": "a11",
-   "to": "a12"
+   "from": "a10",
+   "to": "q11"
+  },
+  {
+   "from": "q11",
+   "to": "a12",
+   "label": "yes"
   },
   {
    "from": "a12",
-   "to": "a13"
+   "to": "end13"
   },
   {
-   "from": "a13",
+   "from": "q11",
+   "to": "a14",
+   "label": "no"
+  },
+  {
+   "from": "a14",
+   "to": "a15"
+  },
+  {
+   "from": "a15",
+   "to": "a16"
+  },
+  {
+   "from": "a16",
    "to": "stop"
   }
  ],

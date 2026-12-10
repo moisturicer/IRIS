@@ -12,7 +12,7 @@ COLLEGE OF COMPUTER STUDIES
 
 **Version 3.0 (as built)**
 
-> **How to read this version.** This document is derived from the Architecture Decision Records in `docs/adr/` and from the code at commit `78c45730` on `main`. **Where they differ from this document, they win.** It is a thesis deliverable that describes the Minimum Viable Product (MVP) as built. It is not an engineering authority: the ADRs are. Requirement status lines are copied from `docs/testing/TRACEABILITY.md` at the same commit, and nothing here is called VERIFIED unless that file says so.
+> **How to read this version.** This document is derived from the Architecture Decision Records in `docs/adr/` and from the code at commit `f48edb0c` on `main`. **Where they differ from this document, they win.** It is a thesis deliverable that describes the Minimum Viable Product (MVP) as built. It is not an engineering authority: the ADRs are. Requirement status lines are copied from `docs/testing/TRACEABILITY.md` at the same commit, and nothing here is called VERIFIED unless that file says so.
 
 **Change History**
 
@@ -27,6 +27,7 @@ COLLEGE OF COMPUTER STUDIES
 | December 6, 2026 | **v3: the system as built at `93bf89f4` (v2 stays fixed at `2d8d4e4a`).** Adds what was built after v2: ITSO handles IP and releases IP-marked papers (IR-1355); a sent document is *Supplied* with no Accept or Reject (ADR-022 Amendment 10); the review workspace's *Start review*, one *Finish review* for RDCO and a published paper's reader view; which pages are live; guided tours for new students. Applies the six IR-1359 corrections (FR-2.6, 5.4, 5.8, 7.1, 7.2, and SDD §3). Adds Section 2.6, User Validation (33 responses: 31 to the IRIS MVP Validation Form to 4 December 2026, and the SE2 professor's oral advice as RDCO and as an Adviser). **Specifies, as NOT STARTED, the two requirements the validation called for:** FR-2.9, Advisers' required documents (under an ADR-063 amendment accepted on 2026-12-06), and FR-7.4, dark mode. The other requests are in Appendix C as requested, not planned. Also adds proposed votes and comment retraction in Section 3.4, and Appendix D on IEEE 830. Screens retaken from a local build. | IRIS MVP Validation Form; the SE2 professor (RDCO and Adviser) |
 | December 10, 2026 | **v2 re-fixed** from `2d8d4e4a` to `93bf89f4`, the last commit before any work that came from the MVP validation, so that version 2 is this semester up to the validation and version 3 is the validation (the team's version rule, decided on 2026-12-10). Recorded in SRS v2 (IR-1275). | Pending review (IR-1275) |
 | December 10, 2026 | **v3 rewritten as built at `78c45730`** (9 December 2026). The text of 6 December specified two changes as planned and NOT STARTED: FR-2.9, Advisers' own required documents, and FR-7.4, dark mode. **FR-7.4 is now built** as described here. **FR-2.9 now specifies what was built instead:** a Template attached to one document request (IR-1381, ADR-022 Amendment 11); the Advisers' standing list of the ADR-063 amendment of 2026-12-06 was not built. Adds what was built after the validation: FR-2.10 record types, FR-2.11 Areas, FR-2.12 Also published in, FR-7.5 research performance; rewrites FR-3.8 for IP document status (ADR-077); and updates FR-2.1 (co-owners by name, document descriptions), FR-2.2, FR-2.7 (RDCO only), FR-3.1 (resuming a continuation), FR-3.4 (next steps for the owners), FR-5.4 and FR-7.3 (guided tours for every role). Section 2.6 says which of them the validation asked for; Appendix C lists only the requests still not built. Diagrams redrawn and screens retaken from a local build at `78c45730`. | IRIS MVP Validation Form; the SE2 professor (RDCO and Adviser) |
+| December 11, 2026 | **v3 re-pinned from `78c45730` to `f48edb0c`** (11 December 2026, IR-1416), still version 3: the work after the MVP validation. **The review flow follows ADR-078** (IR-1413): the Adviser sends a Thesis / Research or Project to the offices it needs or straight to RDCO (FR-3.1); RDCO reviews last, its turn opening once every office has cleared, and decides only then (FR-3.2, retitled *RDCO Reviews Last and Decides*); an office finishes by clearing or asking for changes, and no longer records findings (FR-3.3). Adds what else was built since: the owners' *Your next steps* card (FR-3.4, IR-1401), the calmer Documents tab (FR-3.5, IR-1403, IR-1399), Publish by record type and *Also published in* while publishing (FR-2.1, FR-2.12, IR-1405, IR-1412), the email domain on sign-up (FR-1.1, IR-1406), the Calls & Conferences filters (FR-6.4, IR-1407), appearance tiles and the Review panel in Dark (FR-7.4, IR-1404, IR-1409), and profile photos (FR-7.3, IR-1408). Diagrams of FR-3.1 to FR-3.3 and V-4 redrawn; the affected screens retaken from a local build at `f48edb0c` (Ashlee Sean Abac). | Hermoine Zozobrado (ADR-078) |
 
 **Table of Contents**
 
@@ -71,7 +72,7 @@ COLLEGE OF COMPUTER STUDIES
       - 3.2.2.12 Also Published In
     - Module 3: Review Workflow (Thesis Core)
       - 3.2.3.1 Adviser-First Review
-      - 3.2.3.2 RDCO Routes and Decides at Any Time
+      - 3.2.3.2 RDCO Reviews Last and Decides
       - 3.2.3.3 Parallel Office Clearance
       - 3.2.3.4 Clearance-Aware Resubmission
       - 3.2.3.5 Explicit Document Requests
@@ -122,7 +123,7 @@ COLLEGE OF COMPUTER STUDIES
 
 This document is the Software Requirements Specification (SRS) for the Intelligent Research & IP System (IRIS). IRIS is a ground-up reimplementation of the Intellectual Property Asset Management System at Cebu Institute of Technology – University (CIT-U). It does not modify or extend the earlier IPAMS v2.0 codebase. It replaces it with a new backend, database schema and frontend.
 
-Version 3 describes **the system as it is built** at commit `78c45730` (9 December 2026), after the users' validation of the MVP: what a person can do in IRIS, which rules the server enforces, and what the system depends on. Version 1 (May 2026) described a planned system, and several of its plans changed during construction; Section 1.2 and Appendix A list those changes. Version 2, fixed at `93bf89f4` (1 December 2026), describes the MVP this semester up to the validation. Version 3 reports the validation (Section 2.6) and describes what was built after it. Its first text, of 6 December 2026, specified two changes the validation called for as NOT STARTED; it is rewritten here as built, and the change history says what changed.
+Version 3 describes **the system as it is built** at commit `f48edb0c` (11 December 2026), after the users' validation of the MVP: what a person can do in IRIS, which rules the server enforces, and what the system depends on. Version 1 (May 2026) described a planned system, and several of its plans changed during construction; Section 1.2 and Appendix A list those changes. Version 2, fixed at `93bf89f4` (1 December 2026), describes the MVP this semester up to the validation. Version 3 reports the validation (Section 2.6) and describes what was built after it. Its first text, of 6 December 2026, specified two changes the validation called for as NOT STARTED; it is rewritten here as built, and the change history says what changed.
 
 The intended audience of this SRS includes:
 
@@ -140,12 +141,12 @@ The intended audience of this SRS includes:
 
 IPAMS v2.0 had three limitations that made incremental repair unfeasible: (1) it degraded badly when more than about ten people used it at once; (2) its AI module was a stateless language-model wrapper with no institutional context, so its answers could not be checked; and (3) it had no structured approval workflow matching CIT-U's governance, and no technical controls for the Data Privacy Act of 2012 (RA 10173).
 
-IRIS is a web-based platform for submitting, reviewing, publishing and searching the research and intellectual-property (IP) outputs of CIT-U's students, faculty and research offices. Its MVP, what is built on `main` at commit `78c45730`, covers:
+IRIS is a web-based platform for submitting, reviewing, publishing and searching the research and intellectual-property (IP) outputs of CIT-U's students, faculty and research offices. Its MVP, what is built on `main` at commit `f48edb0c`, covers:
 
 **Type-differentiated submission and review (the research contribution).** IRIS accepts three default record types, each reviewed differently, and RDCO may add more, which are reviewed as Thesis / Research is (FR-2.10) ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md), [ADR-047](adr/047-rdco-routes-and-decides-at-any-time.md)):
 
 * **Proposal:** an early-stage research idea. Its **Adviser alone** decides it (accept, request changes or reject). It is never routed to an office and never published.
-* **Thesis / Research** and **Project:** completed work. The Adviser reviews it first and, on accepting it, **sends it to RDCO**. RDCO may request parallel reviews from ITSO, IERC and KTTO, and those offices may request each other. **Only RDCO publishes**, and RDCO may decide at any time.
+* **Thesis / Research** and **Project:** completed work. The Adviser reviews it first and, on accepting it, **sends it to the offices it needs** (ITSO, IERC, KTTO, in parallel) **or straight to RDCO**. The offices may request each other, and each clears it or asks for changes. **RDCO reviews last**, once every office has cleared, and **only RDCO publishes** (ADR-078).
 
 When one reviewer asks for changes to the paper itself (*Request changes*), the owner submits a new **Version**. Under **clearance-aware resubmission**, only the clearance of the party that asked is reset; every other office's completed clearance is kept ([ADR-003](adr/003-clearance-aware-resubmission.md)). This is the thesis's primary research contribution. It is measured against a "restart-all" comparison policy ([ADR-004](adr/004-restart-all-comparison-mode.md)).
 
@@ -174,7 +175,7 @@ Table 1: Definitions, Acronyms and Abbreviations
 | :---: | ----- |
 | **IPAMS** | Intellectual Property Asset Management System, the legacy CIT-U platform IRIS replaces. |
 | **IRIS** | Intelligent Research & IP System, the reimplemented platform. |
-| **MVP** | Minimum Viable Product. In this document: what is built on `main` at commit `78c45730` (Section 3.2). Work accepted but not built is in Section 3.4. The commit the deployed server runs is not recorded here: the iris-demo server was last recorded off since 2026-11-15 to save cost (not checked for this version, so AWS was not started), and the screens in this document are local builds. |
+| **MVP** | Minimum Viable Product. In this document: what is built on `main` at commit `f48edb0c` (Section 3.2). Work accepted but not built is in Section 3.4. The deployed server (AWS EC2) runs its own checkout of `main`; which commit it ran for the manual tests is recorded in STD v3 (log L-12), not here. The screens in this document are local builds. |
 | **ADR** | Architecture Decision Record, a short document in `docs/adr/` that records one design decision, its alternatives and its consequences. The ADRs are IRIS's requirements authority. |
 | **Record** | One research or IP output in IRIS (a Proposal, Thesis / Research or Project), with its metadata, owners, Adviser and files. |
 | **Version** | One submitted state of a Record. Every resubmission creates a new Version that keeps its own manuscript, text and documents ([ADR-058](adr/058-each-version-keeps-its-text-and-its-files.md)). |
@@ -268,9 +269,9 @@ Zhang, Y., et al. (2025). Adaptive load balancing in microservices-based institu
 
 Django Software Foundation. (2025). *Django documentation* (Version 5.2). https://docs.djangoproject.com/en/5.2/
 
-IRIS Architecture Decision Records, `docs/adr/001`–`077`, at commit `78c45730`. The ADR cited for a requirement is its authority.
+IRIS Architecture Decision Records, `docs/adr/001`–`078`, at commit `f48edb0c`. The ADR cited for a requirement is its authority.
 
-IRIS Requirements Traceability, `docs/testing/TRACEABILITY.md`, at commit `78c45730`.
+IRIS Requirements Traceability, `docs/testing/TRACEABILITY.md`, at commit `f48edb0c`.
 
 pgvector. (n.d.). *Open-source vector similarity search for Postgres*. https://github.com/pgvector/pgvector
 
@@ -311,11 +312,11 @@ Table 2: User Characteristics
 | User Class | Technical Level | Primary Interaction & System Role |
 | :---: | :---: | ----- |
 | **Students / Researchers** | Low–Medium | Sign up, publish records, answer reviewers' requested changes (a new Version, documents or both), search and read the library, ask Ask IRIS, keep a private reading library. |
-| **Advisers (faculty)** | Medium | Review their advisees' records first: decide Proposals; accept a Thesis / Research or Project and send it to RDCO, or request changes or reject. May also submit their own work, naming a different Adviser. Post Calls & Conferences for RDCO to confirm. |
-| **IERC members** | Medium | Ethics review of records RDCO or another office routes to them; record a clearance or a finding. |
+| **Advisers (faculty)** | Medium | Review their advisees' records first: decide Proposals; accept a Thesis / Research or Project and send it to the offices it needs or straight to RDCO, or request changes or reject. May also submit their own work, naming a different Adviser. Post Calls & Conferences for RDCO to confirm. |
+| **IERC members** | Medium | Ethics review of records the Adviser, RDCO or another office sends to them; clear them or ask for changes. |
 | **ITSO officers** | Medium–High | IP and patent review of routed records; release an IP mark so a paper may reach AI. |
 | **KTTO officers** | Medium | Commercialization review of routed records. |
-| **RDCO** | Low–Medium | Route records to offices, decide and publish them, grant Student and Adviser roles, handle role, download and delete requests, set requirements and templates, and see workflow analytics. |
+| **RDCO** | Low–Medium | Review records last, once the offices have cleared them, ask further offices if needed, decide and publish them, grant Student and Adviser roles, handle role, download and delete requests, set requirements and templates, and see workflow analytics. |
 | **Office coordinators** | Medium | Office members who assign, reassign and extend their office's reviews. |
 | **System Admin** | High | Runs IRIS itself: gives office roles and the coordinator flag, reads the audit log, sets system settings and retention, confirms account deletions. Has no workflow access. |
 
@@ -399,7 +400,7 @@ Respondents came from CCS (18), CEA (7), CMBA (3) and CNAHS (1), and two gave no
 * **Advisers (n = 2):** both answered 5 to finding the submissions waiting for their review and to approving, sending to the offices or asking for changes.
 * **Office Head (n = 1):** answered 5 to "IRIS addresses a real problem for our institution" and to supporting IRIS for actual submissions. Their condition for approving it was third-party publications in the system (Appendix C).
 * **Office staff (n = 1, KTTO / TBI):** answered 5 to three items:
-  - the adviser deciding which offices review a paper matches how it should work. The item's wording differs from the system: the Adviser only suggests offices, and RDCO routes (FR-3.2);
+  - the adviser deciding which offices review a paper matches how it should work. At the MVP the item's wording differed from the system (the Adviser only suggested offices, and RDCO routed); since IR-1413 the Adviser sends to the offices, as the item says (FR-3.1);
   - after a resubmission they could see which offices' approvals were kept;
   - when another office asks for changes, their office usually needs to review the paper again.
 
@@ -409,7 +410,7 @@ Respondents came from CCS (18), CEA (7), CMBA (3) and CNAHS (1), and two gave no
 
 **Oral feedback from the SE2 professor (as RDCO and as an Adviser), 1 December 2026.** At the MVP's presentation, the SE2 professor, who also acts for RDCO and is an Adviser, advised that **Advisers should be able to require their own documents, each with its own template and purpose**, apart from RDCO's list: for example an SRS and SDD from students doing software-engineering research. It is counted as two responses, one per role, and adds no ratings. No written answer has been received.
 
-**What was built after the validation** (6 to 9 December 2026). Each item's source is its traceability note, not this document's reading of the survey.
+**What was built after the validation** (6 to 11 December 2026). Each item's source is its traceability note, not this document's reading of the survey.
 
 | Built | Requirement | Source |
 | --- | --- | --- |
@@ -427,6 +428,15 @@ Respondents came from CCS (18), CEA (7), CMBA (3) and CNAHS (1), and two gave no
 | Research performance for the System Admin | FR-7.5 | Not from the validation (decided 2026-12-08) |
 | IP document status set by ITSO | FR-3.8 | Not from the validation (decided 2026-11-28, before the form closed) |
 | Import records limited to RDCO | FR-2.7 | Not from the validation (Appendix C of the 6 December text) |
+| One *Your next steps* card for the owners, and only review information on a paper in review (IR-1401) | FR-3.4 | The lowest-rated item, "I always knew what to do next" |
+| A calmer Documents tab, each request shown once (IR-1403, IR-1399) | FR-3.5 | Every account found it cluttered, in the team's reading of the open answers |
+| Publish asks and summarizes fields by record type (IR-1405) | FR-2.1 | Not attributed to the validation in its note |
+| "Also published in" added while publishing, going with the submission (IR-1412) | FR-2.1, FR-2.12 | A follow-up of the Office Head's condition |
+| One search bar and one Filters button on Calls & Conferences (IR-1407) | FR-6.4 | A cluttered board, in the open answers |
+| Appearance tiles, and the Review panel in Dark (IR-1404, IR-1409) | FR-7.4 | A follow-up of dark mode |
+| The email domain stated on sign-up, and the data notice scrollable by keyboard (IR-1406) | FR-1.1 | Not from the validation |
+| Profile photos in the sidebar and on comments (IR-1408) | FR-7.3 | Not from the validation |
+| The Adviser sends to the offices or straight to RDCO; RDCO reviews last; offices clear or ask for changes (IR-1413, [ADR-078](adr/078-adviser-routes-to-offices-rdco-reviews-last.md)) | FR-3.1, FR-3.2, FR-3.3 | Decided by Hermoine Zozobrado on 2026-12-10 while preparing the final validation; it also makes the office staff's item on the Adviser choosing offices true of the system |
 
 **The Advisers' standing list was not built.** The ADR-063 amendment of 2026-12-06, which the text of 6 December specified as FR-2.9, is marked "Not built; superseded for FR-2.9 by IR-1381's request templates, Ashlee Sean, 2026-12-10". A reviewer attaching a Template to a request answers the professor's example per paper and per review; an Adviser still cannot set a standing list every advisee sees before submitting. The requests still not built are in Appendix C.
 
@@ -814,7 +824,7 @@ Table 32: External Cloud Services
 
 ## 3.2 Functional Requirements
 
-Table 33 lists every MVP functional requirement. Each subsection then gives its use-case diagram, use cases, activity diagrams and screens, as v1 did. Each entry's **Status** is copied from `docs/testing/TRACEABILITY.md` at commit `78c45730`, using its vocabulary: VERIFIED (tested, evidence recorded), IMPLEMENTED (code exists, no recorded test evidence), PARTIAL (some of the requirement is met). Where a requirement has no `FR-` label in the matrix, its status is the matrix's row for the ticket that built it.
+Table 33 lists every MVP functional requirement. Each subsection then gives its use-case diagram, use cases, activity diagrams and screens, as v1 did. Each entry's **Status** is copied from `docs/testing/TRACEABILITY.md` at commit `f48edb0c`, using its vocabulary: VERIFIED (tested, evidence recorded), IMPLEMENTED (code exists, no recorded test evidence), PARTIAL (some of the requirement is met). Where a requirement has no `FR-` label in the matrix, its status is the matrix's row for the ticket that built it.
 
 **Requirements added in version 3.** The MVP validation (Section 2.6) and the work after it added six requirements, numbered after the last of their module so no existing id moves: FR-2.9 (templates on a document request; in version 3's first text it specified Advisers' own required documents, which were not built), FR-2.10 (record types), FR-2.11 (Areas), FR-2.12 (Also published in), FR-7.4 (dark mode) and FR-7.5 (research performance). None has an `FR-` label in the matrix, so each status is the matrix's row for the tickets that built it. FR-2.1, FR-2.2, FR-2.7, FR-3.1, FR-3.4, FR-3.8, FR-5.4 and FR-7.3 are rewritten for what changed in them.
 
@@ -842,7 +852,7 @@ Table 33: Functional Requirements
 | **FR-2.11** | Areas | **RDCO** shall be able to add, rename, retire and restore the **Areas** that papers, Calls and readers' interests use, in Setup. |
 | **FR-2.12** | Also Published In | A paper's owners shall be able to list where else it was published (journal, proceedings or repository), on every paper but a Proposal; **RDCO** approves or declines each entry before it is public. |
 | **FR-3.1** | Adviser-First Review | Every record shall enter review with its Adviser. |
-| **FR-3.2** | RDCO Routes and Decides at Any Time | From the Adviser's send onward, RDCO holds the record. |
+| **FR-3.2** | RDCO Reviews Last and Decides | RDCO's turn opens once every office has cleared, and only then may RDCO decide. |
 | **FR-3.3** | Parallel Office Clearance | Each routed office shall review in parallel, through its own **reviewer pool**. An office's assignment lands in its Pool; a member **claims** it, or a coordinator **assigns** or reassigns it, as a **Seat**. A reviewer may **add a colleague** from their own office. |
 | **FR-3.4** | Clearance-Aware Resubmission | **This is IRIS's primary research contribution.** When a reviewer requests changes to the paper itself, the owners answer every open revision request with one new Version. |
 | **FR-3.5** | Explicit Document Requests | A reviewer who needs files shall ask for them in a **document request**, distinct from a revision request: drafted in the Documents tab and sent by their *Finish review*. |
@@ -866,7 +876,7 @@ Table 33: Functional Requirements
 | **FR-6.5** | Personal Discovery | Discover shall offer a **For you** ordering built from a **transparent recipe** of account signals: the reader's chosen Areas, plus the Areas of records they saved and may still read. |
 | **FR-7.1** | Audit Log | The system shall write an `AuditEvent` for every security-relevant and workflow event, **inside the act's own database transaction**. A rolled-back act leaves no event; a failed audit write is rolled back alone and logged, and the act stands. |
 | **FR-7.2** | System Admin and RDCO Consoles | * **System Admin** (`/admin/…`, the Administration section): the **audit log** viewer with filters (event type, actor, date range) and export; system settings; retention periods; account deletion requests; office roles and the coordinator flag; moderating comments, shared with RDCO. **RDCO** (`/rdco/…`): users, role requests, sessions, download and delete requests, Setup, Calls & Conferences, workflow analytics, and publishing data notices, which only RDCO may do. |
-| **FR-7.3** | Settings and Help | Each person shall have a **Settings** page for their profile, password, AI answer, data export and account deletion. |
+| **FR-7.3** | Settings and Help | Each person shall have a **Settings** page for their profile, password, AI answer, data export and account deletion. A saved profile photo is shown in the sidebar's account block and beside the person's comments on published papers, with their initials where there is none (IR-1408). |
 | **FR-7.4** | Appearance: Dark Mode | Each signed-in person shall be able to choose **Light**, **Dark** or **System** from the account menu, kept in that browser; Light is the default. |
 | **FR-7.5** | Research Performance | The **System Admin** shall be able to read counts of research per college and department by completion year, with no title or person shown. |
 
@@ -882,7 +892,7 @@ This module covers how a person gets an account, signs in and stays signed in, r
 
 **FR-ID: FR-1.1** · **Status: PARTIAL** · Sources: [ADR-045](adr/045-account-recovery-contract.md), [ADR-051](adr/051-system-admin-account-deletion-and-consent.md), [ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)
 
-The system shall let a person register with an institutional email address as a Student or an Adviser. They must accept the current data notice and answer Yes or No to AI using their papers. The answer is recorded with the notice version and the time. A time-limited link verifies the email address, and the person may ask for it to be sent again. An unverified registration that nothing links to expires after `UNVERIFIED_REGISTRATION_DAYS` (default 30).
+The system shall let a person register with an institutional email address as a Student or an Adviser. They must accept the current data notice and answer Yes or No to AI using their papers. The answer is recorded with the notice version and the time. A time-limited link verifies the email address, and the person may ask for it to be sent again. An unverified registration that nothing links to expires after `UNVERIFIED_REGISTRATION_DAYS` (default 30). **The email domain rule is stated and checked on the form** (IR-1406): `GET /api/v1/auth/registration-policy/` returns the accepted domains (`REGISTRATION_EMAIL_DOMAINS`; empty means any, as in development), the Identity step names them and keeps the person there when the address does not match, and the server still checks the final submission. The data notice opened from sign-up, sign-in or recovery can be scrolled with the keyboard.
 
 **Use Case Diagram**
 
@@ -1202,6 +1212,8 @@ The system shall provide a multi-step **Publish** form for Students and Advisers
 * **AI use.** Publish asks no consent question. A paper takes its Contact person's AI answer when its draft is created (ADR-054).
 * **Co-owners by name** (IR-1386). The owner field is a picker over Discover's people search: typing a name lists active, verified Students with their photo and department, Enter or a click adds them, and the author's own entry cannot be removed. The Adviser is never offered, and someone already an owner shows greyed out. The server still refuses the Adviser, an inactive or unverified account and a duplicate. RDCO's *Add owner* uses the same picker.
 * **What each document is for** (IR-1383). Each document in Publish shows the description RDCO gave it in Setup (FR-2.2), cut to two lines with *More*; its links work.
+* **Fields by record type** (IR-1405). Publish asks and summarizes the fields in the chosen type's words. A Proposal has no completion or publication year and no commercialization hint; a Thesis / Research or Project requires a completion year. The research origin is under *More details*; a previously-published origin asks for the publication year, which a resumed draft keeps. The manuscript reads *Required to submit*, a document RDCO requires *Required for review*, and the rest *Optional*.
+* **Also published in** (IR-1412). Every type but a Proposal may list where else the paper was published in the Details step (FR-2.12).
 
 **Use Case Diagram**
 
@@ -1567,7 +1579,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 The system shall let **RDCO** add record types of its own in Setup, and then give each a description, requirements and Templates as for the defaults (FR-2.2).
 
 * **The defaults are fixed.** Proposal, Thesis / Research and Project cannot be renamed or retired, because the review steps find them by name; their descriptions, requirements and Templates can still change.
-* **Every added type follows the Thesis / Research workflow:** the Adviser sends it to RDCO, offices review it, and RDCO publishes it or keeps it unlisted (FR-3.1, FR-3.2). A Proposal may be continued as any type but a Proposal, and never a retired one.
+* **Every added type follows the Thesis / Research workflow:** the Adviser sends it to the offices it needs or straight to RDCO, the offices clear it, and RDCO publishes it or keeps it unlisted (FR-3.1, FR-3.2). A Proposal may be continued as any type but a Proposal, and never a retired one.
 * **Rename, retire, restore.** RDCO renames a type it added. A retired type is offered by neither Publish nor Import records, Guidelines stops showing it, and a paper cannot be moved to it; papers already filed under it keep it, and Discover still filters by it. RDCO can restore it. A type is never deleted.
 * Names are unique whatever the case. Only RDCO may make these changes, and each is audited (`RECORD_TYPE_ADDED`, `_RENAMED`, `_RETIRED`, `_RESTORED`).
 
@@ -1643,16 +1655,17 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.12 Also Published In
 
-**FR-ID: FR-2.12** · **Status: IMPLEMENTED** (IR-1387; no `FR-` row) · Source: [ADR-076](adr/076-also-published-in-checked-by-rdco.md) (Proposed)
+**FR-ID: FR-2.12** · **Status: IMPLEMENTED** (IR-1387, IR-1412; no `FR-` row) · Source: [ADR-076](adr/076-also-published-in-checked-by-rdco.md), as amended 2026-12-10
 
 A paper's owners shall be able to list where else it was published, and **RDCO** shall check each entry before it is public.
 
 * **An entry** has a kind (journal, conference proceedings, or repository / index), where (up to 300 characters), a year, a DOI or a link (at least one) and an optional level (local, national, international). A paper may have many.
 * **Every paper but a Proposal**, which is never public. A deleted paper's entries cannot change.
 * **Owners add at any time**, also long after IRIS published the paper. A new entry is *Waiting for RDCO*, seen only by the owners and RDCO.
+* **Added while publishing, an entry goes with the submission** (IR-1412). Owners can add entries in Publish's Details step, and Review & submit lists them. An entry added while the paper is a draft skips RDCO's queue: the paper's Adviser, offices and RDCO see it during the review, marked *Public once the paper is published*, and it is public once the paper is published. An owner's change to it before publication keeps it with the submission. An entry added after submitting, or changed after publication, waits for RDCO as above.
 * **RDCO approves or declines.** Approving makes it public. Declining needs a reason, which the owners see on the paper and are told in-app.
 * **A change to an approved entry waits** for RDCO while the approved version stays public; declining the change keeps the approved version. An owner removes an entry at once. RDCO may edit or remove any entry, and its edit stands at once.
-* **Where it shows:** an *Also published in* card in the paper's Record details, with the DOI linked through `https://doi.org/`. RDCO's queue is a **Publication entries** page beside Download and Delete requests. Entries are not audited events; each keeps who decided and when, and owners' personal data export lists them.
+* **Where it shows:** under the abstract on the paper's Overview, read-only, and in an *Also published in* card in the paper's Record details, with the DOI linked through `https://doi.org/`. RDCO's queue is a **Publication entries** page beside Download and Delete requests. Entries are not audited events; each keeps who decided and when, and owners' personal data export lists them.
 
 **Use Case Diagram**
 
@@ -1703,12 +1716,12 @@ This module is the thesis's research contribution. v1's fixed route ("RDCO intak
 
 #### 3.2.3.1 Adviser-First Review
 
-**FR-ID: FR-3.1** · **Status: IMPLEMENTED** (IR-271, IR-270) · Source: [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §1–§3, [ADR-047](adr/047-rdco-routes-and-decides-at-any-time.md) §1
+**FR-ID: FR-3.1** · **Status: IMPLEMENTED** (IR-271, IR-270, IR-1413) · Source: [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §1–§3, [ADR-078](adr/078-adviser-routes-to-offices-rdco-reviews-last.md) §1
 
 Every record shall enter review with its Adviser.
 
 * **Proposal:** the Adviser alone decides: **request changes**, **reject** (`rejected`, shown as *Archived*) or **accept** (`approved`, shown as *Accepted*). A Proposal is never routed to an office and never published.
-* **Thesis / Research, Project and any type RDCO adds (FR-2.10):** the Adviser may **request changes**, **reject**, or **accept & send to RDCO**, with a required reason. Sending is not a Decision. It may nominate RDCO officers and suggest specialist offices, but the suggestion routes nothing. The Adviser's only Decision on these types is reject.
+* **Thesis / Research, Project and any type RDCO adds (FR-2.10):** the Adviser may **request changes**, **reject**, or **accept & send**, with a required reason. *Accept & send* goes either **to the specialist offices** the paper needs (one or more of ITSO, IERC and KTTO, each as its Pool or named officers) or **straight to RDCO** (its Pool or named officers), never both; nothing is chosen for the Adviser ([ADR-078](adr/078-adviser-routes-to-offices-rdco-reviews-last.md) §1). Sending is not a Decision. The Adviser's only Decision on these types is reject.
 * A reject needs a reason, shown to the owners. Neither the Adviser's reject nor the send is allowed while a revision request is open. *Request changes* is the `request_revision` verdict, shown under that name since IR-1322, and always asks for a new Version ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §7 as amended).
 * **Continuing an accepted Proposal** ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §6, amended by IR-1389). An owner continues an accepted Proposal as any type but a Proposal, which starts a new draft at once. While that draft is unsubmitted, the Proposal shows the owner who started it *Resume your … draft*, and the other owners who started it; deleting the draft brings the Continue buttons back. Once the continuation is submitted, the Proposal shows *Continued as …*. A Proposal has at most one continuation that is not deleted.
 
@@ -1726,9 +1739,9 @@ Use Case M3-1.1: Adviser Reviews a Thesis
 | **Actors** | Adviser |
 | **Description** | The Adviser reviews the submission and decides what happens next. |
 | **Preconditions** | The record is `in_review` and the Adviser holds its review. |
-| **Main Flow** | 1. The Adviser opens the record from My Reviews (To review). 2. The Adviser reads the manuscript and may comment in threads (FR-3.6). 3. The Adviser chooses Accept & send to RDCO, gives a reason, and may nominate RDCO officers and tick suggested offices. 4. The system completes the Adviser's assignment, opens RDCO's assignment, notifies RDCO, and records the act. |
-| **Alternative Flow** | **Request changes:** the owners are asked for a new Version (FR-3.4), with any document requests the Adviser drafted (FR-3.5). **Reject:** with a reason, the record becomes `rejected` (*Archived*). |
-| **Postconditions** | RDCO holds the record, or the owners have been asked to revise, or the record is archived. |
+| **Main Flow** | 1. The Adviser opens the record from My Reviews (To review). 2. The Adviser reads the manuscript and may comment in threads (FR-3.6). 3. The Adviser chooses Accept & send and gives a reason, then chooses **To the offices that need to review it** and ticks one or more of ITSO, IERC and KTTO (each as its Pool or named officers). 4. The system completes the Adviser's assignment, opens an assignment for each office, notifies them, and records the act. |
+| **Alternative Flow** | **Straight to RDCO:** at step 3 the Adviser chooses **Straight to RDCO** (its Pool or named RDCO officers); the system opens RDCO's assignment instead. **Offices and RDCO together:** refused, "Send it to the offices that need to review it, or straight to RDCO, not both." **Request changes:** the owners are asked for a new Version (FR-3.4), with any document requests the Adviser drafted (FR-3.5). **Reject:** with a reason, the record becomes `rejected` (*Archived*). |
+| **Postconditions** | The offices, or RDCO, hold the record; or the owners have been asked to revise; or the record is archived. |
 
 **Activity Diagram**
 
@@ -1743,42 +1756,42 @@ Screens of a production build of this repository on a local machine, with `seed_
 *Figure 73: My Reviews (Adviser) (local build)*
 
 ![Figure 74](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
-*Figure 74: Review workspace (Adviser) (local build)*
+*Figure 74: Review workspace (Adviser): Accept & send, to the offices it needs or straight to RDCO (local build)*
 
 ![Figure 75](diagrams/srs-sdd-v3/screens/S-3.1c-request-changes.png)
 *Figure 75: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (Appendix C) (local build)*
 
-#### 3.2.3.2 RDCO Routes and Decides at Any Time
+#### 3.2.3.2 RDCO Reviews Last and Decides
 
-**FR-ID: FR-3.2** · **Status: VERIFIED** (FR-M5-01) · Source: [ADR-047](adr/047-rdco-routes-and-decides-at-any-time.md)
+**FR-ID: FR-3.2** · **Status: VERIFIED** (FR-M5-01, IR-1413) · Sources: [ADR-047](adr/047-rdco-routes-and-decides-at-any-time.md) as superseded in part by [ADR-078](adr/078-adviser-routes-to-offices-rdco-reviews-last.md)
 
-From the Adviser's send onward, RDCO holds the record. The routing graph is:
+RDCO reviews a Thesis / Research or Project **last**. The routing graph is:
 
 | From | May request review from |
 | --- | --- |
-| Adviser (on accept) | RDCO only |
+| Adviser (on accept) | ITSO, IERC, KTTO, or RDCO alone |
 | RDCO | ITSO, IERC, KTTO |
 | ITSO / IERC / KTTO | the other two specialist offices |
 
-Every request carries a required reason and names an office (its Pool) or specific officers in it. One request may name several offices, so reviews start in parallel. A specialist office tells RDCO it is done by finishing, never by routing to it. **Only RDCO** may *accept & publish* (`published`), *keep unlisted* (`completed`, shown as *Unlisted*) or *reject* a Thesis / Research or Project. RDCO may decide **at any time**, even while offices are still reviewing or a revision request is open. RDCO makes a Decision in its *Finish review* dialog (IR-1340), which names each office still reviewing and each finding recorded, as a warning, not a block. A Decision withdraws every open assignment, Seat, document request and revision request, and records the Decision as the reason. Completed rounds keep their clearance. RDCO may later publish an Unlisted paper, and RDCO publishes only a paper whose embargo is released.
+Every request carries a required reason and names an office (its Pool) or specific officers in it. One request may name several offices, so reviews start in parallel. **RDCO's turn opens by itself** once every office the paper went to has cleared it and no revision request is open: IRIS opens RDCO's assignment in its Pool, with the reason "Every office it was sent to has cleared it." (ADR-078 §2). A paper the Adviser sent straight to RDCO is RDCO's from the send. At its turn RDCO may still ask an office, and then waits for that office too. **Only RDCO** may *accept & publish* (`published`), *keep unlisted* (`completed`, shown as *Unlisted*) or *reject* a Thesis / Research or Project, and **only once every office has cleared**: while an office is still reviewing, is unclaimed, or has not cleared, RDCO's Decision (any outcome) is refused with the reason in words, for example "IERC is still reviewing it. RDCO decides once every office has cleared it.", and Readiness shows that office as a blocker (ADR-078 §3). RDCO makes a Decision in its *Finish review* dialog (IR-1340). A Decision closes RDCO's own open work (a colleague's Seat, RDCO's own document or revision request) and records the Decision as the reason. Completed rounds keep their clearance. RDCO may later publish an Unlisted paper, and RDCO publishes only a paper whose embargo is released. A paper RDCO already held before ADR-078 carries on; it too is decided only once every office has cleared (§7).
 
 **Use Case Diagram**
 
 ![Figure 76](diagrams/srs-sdd-v3/png/U-3.2-rdco.png)
-*Figure 76: RDCO Routes and Decides at Any Time Use Case Diagram*
+*Figure 76: RDCO Reviews Last and Decides Use Case Diagram*
 
 **Use Case Description**
 
-Use Case M3-2.1: RDCO Routes to Offices
+Use Case M3-2.1: RDCO's Turn Opens and RDCO Asks an Office
 
-| Use Case | RDCO Routes to Offices |
+| Use Case | RDCO's Turn Opens, and RDCO Asks an Office |
 | :---- | :---- |
-| **Actors** | RDCO officer |
-| **Description** | RDCO requests parallel specialist reviews. |
-| **Preconditions** | RDCO holds the record in review. |
-| **Main Flow** | 1. RDCO opens the record and sees the Adviser's and the author's suggested offices, each labelled with who made it. 2. RDCO picks one or more of ITSO, IERC and KTTO, optionally names officers, and gives a reason. 3. The system opens an assignment for each office (in its Pool or to the named officers), notifies them, and records the routing event. |
-| **Alternative Flow** | **Office already holds the record:** it may be named only with specific officers; naming its Pool again opens nothing. |
-| **Postconditions** | Each named office reviews in parallel. |
+| **Actors** | System; RDCO officer |
+| **Description** | RDCO receives the paper last, and may still request a specialist review. |
+| **Preconditions** | The Adviser sent the paper to the offices, and the last of them has just cleared it; or the Adviser sent it straight to RDCO. |
+| **Main Flow** | 1. The last office clears the paper. 2. With no office active, every office cleared and no revision request open, the system opens RDCO's assignment in its Pool, records the routing event with the reason "Every office it was sent to has cleared it.", and notifies RDCO. 3. An RDCO officer claims it and opens the review. |
+| **Alternative Flow** | **RDCO asks an office:** RDCO picks one or more of ITSO, IERC and KTTO, optionally names officers, and gives a reason; the system opens an assignment for each, and RDCO waits for them. **Office already holds the record:** it may be named only with specific officers; naming its Pool again opens nothing. **An office has not cleared:** RDCO's turn does not open; the paper waits on that office or on the owners' next version. |
+| **Postconditions** | RDCO holds the paper, and every office it went to has cleared it, or RDCO waits for the offices it asked. |
 
 Use Case M3-2.2: RDCO Decides
 
@@ -1786,15 +1799,15 @@ Use Case M3-2.2: RDCO Decides
 | :---- | :---- |
 | **Actors** | RDCO officer holding a Seat |
 | **Description** | RDCO ends the review by publishing, keeping unlisted or rejecting. |
-| **Preconditions** | RDCO holds the record in review. |
-| **Main Flow** | 1. RDCO chooses Publish, Keep unlisted or Reject (a reject needs a reason). 2. The dialog lists offices still reviewing and findings already recorded. 3. RDCO confirms. 4. The system records RDCO's Review, sets the status, withdraws open work with the Decision as the reason, notifies the owners once and each reviewer whose Seat closed, and records the act. 5. A published record appears in Discover. |
-| **Alternative Flow** | **Embargo not released:** Publish is refused until the Adviser or RDCO releases it. **Stale page:** if the record changed since the page loaded, the act is refused with 409 and the page refreshes. |
+| **Preconditions** | RDCO holds the record in review, and every office it went to has cleared it. |
+| **Main Flow** | 1. RDCO chooses Accept & publish, Keep unlisted or Reject in *Finish review* (a reject needs a reason). 2. RDCO confirms. 3. The system records RDCO's Review, sets the status, closes RDCO's own open work with the Decision as the reason, notifies the owners once and each reviewer whose Seat closed, and records the act. 4. A published record appears in Discover. |
+| **Alternative Flow** | **An office has not cleared:** the Decision is refused, naming the office ("IERC is still reviewing it. RDCO decides once every office has cleared it."), and Readiness shows it as a blocker. **Embargo not released:** Publish is refused until the Adviser or RDCO releases it. **Stale page:** if the record changed since the page loaded, the act is refused with 409 and the page refreshes. |
 | **Postconditions** | The record is `published`, `completed` (Unlisted) or `rejected` (Archived). |
 
 **Activity Diagram**
 
 ![Figure 77](diagrams/srs-sdd-v3/png/A-3.2-rdco.png)
-*Figure 77: RDCO routes and decides Activity Diagram*
+*Figure 77: RDCO reviews last and decides Activity Diagram*
 
 **Wireframes**
 
@@ -1804,16 +1817,16 @@ Screens of a production build of this repository on a local machine, with `seed_
 *Figure 78: RDCO's view of a record ready to decide, with its embargo card (local build)*
 
 ![Figure 79](diagrams/srs-sdd-v3/screens/S-3.2b-rdco-offices-reviewing.png)
-*Figure 79: RDCO's view while IERC and KTTO still review (local build)*
+*Figure 79: RDCO's view while an office still reviews: the Decision waits, and Readiness names the office (local build)*
 
 ![Figure 80](diagrams/srs-sdd-v3/screens/S-3.2c-rdco-finish-review.png)
 *Figure 80: RDCO's Finish review: every decision in one dialog; Accept & publish is unavailable while the paper is under embargo (local build)*
 
 #### 3.2.3.3 Parallel Office Clearance
 
-**FR-ID: FR-3.3** · **Status: VERIFIED** (FR-M5-01) · Sources: [ADR-018](adr/018-conditional-parallel-office-routing.md) as superseded by [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §4, [ADR-021](adr/021-reviewer-directed-routing.md)
+**FR-ID: FR-3.3** · **Status: VERIFIED** (FR-M5-01, IR-1413) · Sources: [ADR-018](adr/018-conditional-parallel-office-routing.md) as superseded by [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §4, [ADR-021](adr/021-reviewer-directed-routing.md), [ADR-078](adr/078-adviser-routes-to-offices-rdco-reviews-last.md) §6
 
-Each routed office shall review in parallel, through its own **reviewer pool**. An office's assignment lands in its Pool; a member **claims** it, or a coordinator **assigns** or reassigns it, as a **Seat**. A reviewer may **add a colleague** from their own office (*+ Add a colleague*, under their office in Details → Reviewers). When the office completes, its **clearance** is recorded separately per office (`RecordClearance`, unique per record and office): `cleared`, or `not_cleared` for a recorded negative finding. Specialist offices never reject and never publish. Routing never resets a cleared clearance.
+Each routed office shall review in parallel, through its own **reviewer pool**. An office's assignment lands in its Pool; a member **claims** it, or a coordinator **assigns** or reassigns it, as a **Seat**. A reviewer may **add a colleague** from their own office (*+ Add a colleague*, under their office in Details → Reviewers). **An office finishes only by clearing** (ADR-078 §6): in *Finish review* a reviewer chooses *Comment only*, *Clear for* their office, or *Request changes*. *Request changes* keeps the office's review open: the office waits for the owners' next version and may withdraw its request. Offices no longer record findings; `office-review/` and `finish-review/` refuse one with "Offices no longer record findings. To get something changed, request changes: your review stays open until you clear it." When the office completes, its **clearance** is recorded separately per office (`RecordClearance`, unique per record and office): `cleared`, or `not_cleared` where a reviewer's latest review is a finding recorded before ADR-078. Specialist offices never reject and never publish. Routing never resets a cleared clearance.
 
 **Use Case Diagram**
 
@@ -1827,9 +1840,9 @@ Use Case M3-3.1: Review for an Office
 | Use Case | Review for an Office |
 | :---- | :---- |
 | **Actors** | Office member; office coordinator |
-| **Description** | A specialist office reviews a record RDCO routed to it. |
-| **Preconditions** | RDCO (or another office) has requested this office. |
-| **Main Flow** | 1. The record lands in the office's Pool. 2. A member claims it, or the coordinator assigns a reviewer. 3. The reviewer reads the paper, may add a colleague or request another office. 4. The reviewer clears it, or records a finding. 5. IRIS records the office's clearance, completes its assignment and tells RDCO. |
+| **Description** | A specialist office reviews a record the Adviser, RDCO or another office sent to it. |
+| **Preconditions** | The Adviser, RDCO or another office has requested this office. |
+| **Main Flow** | 1. The record lands in the office's Pool. 2. A member claims it, or the coordinator assigns a reviewer. 3. The reviewer reads the paper, may add a colleague or request another office. 4. The reviewer chooses *Clear for* the office in *Finish review*. 5. IRIS records the office's clearance and completes its assignment; once every office has cleared, RDCO's turn opens (FR-3.2). |
 | **Alternative Flow** | **Needs a document:** the reviewer drafts a request in the Documents tab, and *Finish review* sends it (FR-3.5). **Needs changes to the paper:** the reviewer chooses *Request changes* (FR-3.4). **Coordinator reassigns:** the Seat moves to another member. |
 | **Postconditions** | The office's clearance is recorded on its own row. |
 
@@ -1854,12 +1867,12 @@ Screens of a production build of this repository on a local machine, with `seed_
 1. every held upload is sent, and the Version names it;
 2. every open revision request is resolved as `resubmitted`;
 3. **only the clearances of the parties that asked are reset** to `pending`; every other office's `cleared` clearance is **preserved**;
-4. only the asking parties' reviewers return to `in_review`. An office still reviewing keeps its Seats, and if RDCO or the Adviser asked, only RDCO or the Adviser looks again;
+4. only the asking parties' reviewers return to `in_review`. An office still reviewing keeps its Seats, and if RDCO or the Adviser asked, only RDCO or the Adviser looks again. When an office asked, RDCO's turn opens once that office, and every other office, has cleared (FR-3.2);
 5. nothing is deleted. Every round stays visible as a Version in the timeline.
 
 A new Version is refused if nothing changed since the newest request (a held upload counts as a change), or if a *Must fix* thread from an asking party has no answer (*Addressed* or *Declined*). The sequence is drawn in Figure 85. The comparison policy **restart-all** (ADR-004), which resets every office, is available as a configuration (`WORKFLOW_TABLE`) for the thesis evaluation. The default is clearance-aware.
 
-**What the owners see next** (IR-1382). The paper's *Revision requested* card lists each reviewer who asked, with how many of their *Must fix* and *Suggestion* threads are open and how many the owners have answered, and a link to that reviewer's open threads; Threads can be filtered by reviewer. Three numbered steps link to reading and answering the comments, uploading the changes and submitting the new Version. A reviewer with no open threads shows their reason only.
+**What the owners see next** (IR-1382, IR-1401). While a revision or a document request is open, the owners see one **Your next steps** card at the top of the right column, above Record details; it replaced the Overview's *Revision requested* box and the *Action required* panel. It names who asked, when and why, and lists each reviewer who asked with how many of their *Must fix* and *Suggestion* threads are open and how many the owners have answered, with a link to that reviewer's open threads; Threads can be filtered by reviewer. Its numbered steps are *Answer the comments*, *Upload what was asked* and *Submit new version* (or, for documents alone, *Upload what was asked* and *Submit added documents*), each marked done, current or to come, with one *Continue in Documents*. A reviewer with no open threads shows their reason only. While a paper is in review its page shows only review information: AI Overview, Related works, Save, Cite and Share appear only on a published paper that is not a Proposal.
 
 **Use Case Diagram**
 
@@ -1907,6 +1920,8 @@ Screens of a production build of this repository on a local machine, with `seed_
 A reviewer who needs files shall ask for them in a **document request**, distinct from a revision request ([ADR-022](adr/022-explicit-document-requests.md) Amendment 9). The reviewer picks the documents with *Request documents* in the Documents tab. The request is a **draft**: only that reviewer sees it, nobody is notified, and they can delete it. Their *Finish review* sends every draft, with *Request changes* (a revision and documents) or *Comment only* (documents alone). Every other verdict is refused while drafts wait. Once sent, the record stays in review (`awaiting_document`). No clearance resets, no assignment closes, and no new Version is needed.
 
 Once the record is submitted, the owner gets *Upload* only on what an open request names, while it still needs a file. **An owner's upload is held**: only the owners see it, and it answers nothing and notifies nobody until the owner presses *Submit added documents* (`POST /api/v1/records/<id>/documents/send/`). That send answers each requested item from its slot, fulfils each request with nothing left missing, and tells each requesting party once. It is refused while a revision is open (the files then go with *Submit new version*), when nothing is held, and for anyone but an owner. The owner may delete a held file. **A sent document is *Supplied*** (Amendment 10): there is no Accept or Reject. A reviewer sees **New** on each supplied document until they open that version in the reader (`POST /api/v1/documents/uploads/<id>/seen/`; a download does not count), and each reviewer's mark is their own. If a file is wrong, the reviewer asks for it again with a new request. Rejections recorded before Amendment 10 still read *Replacement needed*, with their reason. The requesting party's turnaround clock pauses while its own request is open (FR-3.7).
+
+**The Documents tab** (IR-1403) groups the paper's documents by what the viewer must do, one line each: **Needs your upload** for an owner (every open request still waiting on a file) or **Requested** for a reviewer (the requests their party may still withdraw, and their drafts), each request shown once with who asked, the date and its message over the documents it asks for; **Submitted** (the manuscript and every other document); and **Attachments** (supplementary files). A reviewer starts a request from the slim *Ask the authors for a document* strip with **+ Request documents** (IR-1399).
 
 **Use Case Diagram**
 
@@ -1977,8 +1992,8 @@ Use Case M3-6.1: Discuss a Passage in a Thread
 
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
-![Figure 97](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
-*Figure 97: Review workspace: the Threads tab beside Documents; the demo data has no threads (local build)*
+![Figure 97](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
+*Figure 97: Review workspace (RDCO): the Threads tab beside Documents; the demo data has no threads (local build)*
 
 #### 3.2.3.7 Turnaround, Reminders and Escalation
 
@@ -2027,7 +2042,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 * **Any ITSO member sets it**, seated on the paper or not, on a submitted paper and for a document a file was sent for. Any of the five can be chosen, so a mistake can be undone. Each change is audited with its before and after (`IP_DOCUMENT_STATUS_SET`). The owners, the Adviser and every office can read the statuses.
 * **The public IP label is derived**, never set by hand: the kinds whose document is Filed or Approved. It is shown on the paper and in Discover's badge, and Discover filters by it.
 * **RDCO is warned, never stopped,** before publishing a paper with an IP document still For Application or Reviewed, because publishing before filing can cost an invention its novelty.
-* **The IP mark is unchanged.** On the publish form the author's IP flag (`is_ip`) suggests ITSO to the router, and the commercialization flag suggests KTTO; neither routes by itself. An IP-marked paper is kept from AI until ITSO releases the mark (FR-5.3).
+* **The IP mark is unchanged.** On the publish form the author's IP flag (`is_ip`) hints at ITSO to whoever routes it (the Adviser, or RDCO), and the commercialization flag at KTTO; neither routes by itself. An IP-marked paper is kept from AI until ITSO releases the mark (FR-5.3).
 
 **Use Case Diagram**
 
@@ -2532,7 +2547,7 @@ Use Case M6-3.1: Keep a Private Note
 
 **FR-ID: FR-6.4** · **Status: IMPLEMENTED** (IR-760 to IR-763) · Source: [ADR-050](adr/050-calls-for-papers-and-rdco-confirmation.md)
 
-The system shall list **calls for papers and conferences**. Each has a type, description, paper deadline, location, Areas, link, and optional event dates and fee. Each reports its papers state (*Accepting papers*, *Submissions closed*) and event state (*Upcoming*, *Happening now*, *Over*), worded in Manila's date. RDCO posts calls directly. **An Adviser's call waits for RDCO to confirm or reject it**, and a lapsed request is removed. RDCO removes calls with a reason and alone features them. Readers can save calls and add them to their calendar. Every change is audited.
+The system shall list **calls for papers and conferences**. Each has a type, description, paper deadline, location, Areas, link, and optional event dates and fee. Each reports its papers state (*Accepting papers*, *Submissions closed*) and event state (*Upcoming*, *Happening now*, *Over*), worded in Manila's date. RDCO posts calls directly. **An Adviser's call waits for RDCO to confirm or reject it**, and a lapsed request is removed. RDCO removes calls with a reason and alone features them. Readers can save calls and add them to their calendar. Every change is audited. **The board** (IR-1407) has one search bar with one **Filters** button at its end, as Discover has; the button's name counts the filters on (*Filters, 2 active*) and opens a panel with Type (with counts), Area and *Saved only*, *Clear filters* and *Show N calls*. Each call is its own spaced card; a call whose deadline has passed keeps its grey card.
 
 **Use Case Diagram**
 
@@ -2562,7 +2577,7 @@ Use Case M6-4.1: Post and Confirm a Call
 Screens of a production build of this repository on a local machine, with `seed_demo` data (local build, not the live site).
 
 ![Figure 143](diagrams/srs-sdd-v3/screens/S-6.4-calls.png)
-*Figure 143: Calls & Conferences: the empty board (local build)*
+*Figure 143: Calls & Conferences: one search bar, Filters, and each call on its own card (local build)*
 
 ![Figure 144](diagrams/srs-sdd-v3/screens/S-6.4b-call-requests.png)
 *Figure 144: Call requests (RDCO) (local build)*
@@ -2731,12 +2746,12 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 **FR-ID: FR-7.4** · **Status: PARTIAL** (IR-1371, IR-1374 and IR-1377 PARTIAL; IR-1375 IMPLEMENTED; no `FR-` row) · Design: the semantic theme tokens of `docs/ui-ux/01-design-system.md` (IR-1371, palette proposed pending approval)
 
-Each signed-in person shall be able to choose the **appearance** of IRIS from the account menu: **Light**, **Dark** or **System**. Six students asked for dark mode in the validation (Section 2.6). The text of 6 December specified it as NOT STARTED, in Settings and kept on the account; it was built differently, as follows.
+Each signed-in person shall be able to choose the **appearance** of IRIS from the account menu: **Light**, **Dark** or **System**, shown since IR-1404 as three tiles, each previewing a miniature IRIS layout in its palette (System's is split Light and Dark); each tile is a radio button. Six students asked for dark mode in the validation (Section 2.6). The text of 6 December specified it as NOT STARTED, in Settings and kept on the account; it was built differently, as follows.
 
 * **Default Light.** Nobody's screen changes until they choose. *System* follows the device's light or dark setting and switches when the device does, without a reload.
 * **Kept in this browser** (its local storage), not on the account: another browser starts in Light until the person chooses there. If the browser refuses storage, the choice still applies to the open page.
 * **From the first paint.** A small script in the page's head applies the theme before the page is drawn, so nothing flashes in the other theme. The sign-in and register screens follow the browser's choice too.
-* **What stays as it is:** a manuscript's pages in the reader, their images and annotation colours; emails, downloaded copies and Templates.
+* **What stays as it is:** a manuscript's pages in the reader, their images and annotation colours; emails, downloaded copies and Templates. The Review panel around them follows the theme, on a wide screen and in the narrow drawer (IR-1409).
 * **Same meaning in both themes.** Status tones keep their meaning, and decorative dividers stay distinct from the outlines of controls.
 * **Contrast** in both themes is NFR-A1's. A palette test computes the WCAG ratios of text, control outlines, focus, statuses, search matches and annotation colours in Light and Dark. A person checking every role's screens in Dark has not been recorded, which is why the status is PARTIAL.
 
@@ -2988,7 +3003,7 @@ The v1 SRS numbered its requirements differently in its table and its contents (
 | NGINX least-connections load balancing, 100 requests/s per IP | Not built. Backend replicas are only proposed (ADR-071). Caddy terminates TLS. |
 | Polling KPI dashboard every 30 s; WebSockets later | Replaced by server-sent hints (ADR-073). |
 | Refresh token stored in the browser ("no cookies") | Replaced by an HttpOnly cookie (ADR-072). |
-| Fixed route "RDCO intake → IERC + KTTO → RDCO final"; per-document "For Application / Reviewed / Filed" status | Superseded by adviser-first review, RDCO-directed routing and per-office clearance (ADR-021, ADR-032, ADR-047). The per-document IP status is planned again, set by ITSO (Section 3.4). |
+| Fixed route "RDCO intake → IERC + KTTO → RDCO final"; per-document "For Application / Reviewed / Filed" status | Superseded by adviser-first review, routing to the offices the Adviser chooses with RDCO last, and per-office clearance (ADR-021, ADR-032, ADR-047, ADR-078). The per-document IP status is built again, set by ITSO (FR-3.8, ADR-077). |
 | "Faculty" role at sign-up | The role is "Adviser". |
 | "Django Admin" / `is_staff` as the administrator model | Replaced by the System Admin role (ADR-051); `is_staff` is not the permission model (ADR-009). |
 | Lockout after 3 tries for 10 minutes | Configurable django-axes values instead (NFR-S6). |
@@ -3001,7 +3016,7 @@ The v1 SRS numbered its requirements differently in its table and its contents (
 
 Contradictions found while writing this version are recorded here, not silently reconciled. Where an ADR and the code disagree, the ADR wins.
 
-1. **Production hosting has no accepted ADR.** AWS EC2 is production, but [ADR-010](adr/010-deployment-topology.md) still describes an interim VPS followed by CIT-U hardware. Its amendment, proposed with v2 on 2026-11-23, still awaits approval at `78c45730`.
+1. **Production hosting has no accepted ADR.** AWS EC2 is production, but [ADR-010](adr/010-deployment-topology.md) still describes an interim VPS followed by CIT-U hardware. Its amendment, proposed with v2 on 2026-11-23, still awaits approval at `f48edb0c`.
 2. **django-axes is off by default** (`AXES_ENABLED=False`, IR-865, "must be on before launch"). NFR-S6 depends on it being switched on in production.
 3. **No backup is configured** (NFR-R4).
 4. **The AWS region** for the data-residency paragraph is not yet confirmed and is shown as [region].
@@ -3014,7 +3029,7 @@ Contradictions found while writing this version are recorded here, not silently 
 9. **Fixed after the 6 December text: the import API admitted any office.** Since IR-1390 only RDCO may import or download the template, as the Import page already showed (FR-2.7).
 10. **Ask IRIS answers two readers with different access worse than the path it replaced.** IR-957 switched Ask IRIS to the AI runtime before IR-955's bar was met; IR-995's agent-only rerun scored 43.8% on F12 against Django's 62.5% ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09). FR-5.4 and FR-5.5 stay PARTIAL.
 11. **The *Finish review* dialog still describes *Request changes* as before Amendment 9.** Its line reads "The authors revise, send documents you name, or both" (`threadModel.ts`), but since [ADR-022](adr/022-explicit-document-requests.md) Amendment 9 *Request changes* always asks for a new version, and documents are asked for in the Documents tab. FR-3.1 and FR-3.5 follow the ADR.
-12. **The core journeys' two failures at `93bf89f4` were out-of-date test scripts** (IR-1369 corrected both; SDD v3 Section 3). On `78c45730` 60 passed, 2 skipped and none failed (run 48368653603, SDD v3 Section 3).
+12. **The core journeys' two failures at `93bf89f4` were out-of-date test scripts** (IR-1369 corrected both; SDD v3 Section 3). On `78c45730` 60 passed, 2 skipped and none failed (run 48368653603, SDD v3 Section 3). They have not yet been run on `f48edb0c`, the ADR-078 review flow included.
 13. **No ADR records that an act may stand without its audit event** (FR-7.1). The behaviour is the code's and `docs/evaluation/AUDIT_EXPORT.md`'s, and IR-1359 confirmed it as intended; an ADR amendment needs the team's acceptance.
 14. **Most of what was built after the validation rests on Proposed ADRs and amendments** (ADR-022 Amendment 11, ADR-050, ADR-051 and ADR-063 amendments of 2026-12-08, ADR-076, ADR-077), each "accepted when its PR merges with a reviewer's approval". The PRs are merged; whether a reviewer's approval is recorded for each is not stated in the ADRs, so this document calls them Proposed.
 15. **Dark mode's palette is proposed, pending approval** (IR-1371), and a person checking every role's screens in Dark has not been recorded (IR-1378).
