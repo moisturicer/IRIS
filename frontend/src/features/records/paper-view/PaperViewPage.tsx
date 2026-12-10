@@ -56,7 +56,9 @@ import { PaperReader } from "./PaperReader";
 import { OverviewSection } from "./OverviewSection";
 import { NewVersionDialog } from "./NewVersionDialog";
 import { ReviewSection } from "./ReviewSection";
+import { NextSteps } from "./NextSteps";
 import { RecordDetailsRail } from "./RecordDetailsRail";
+import { isReaderFacing } from "./readerFacing";
 import { EditorialHeader, LineageLinks, type PrimaryAction } from "./EditorialHeader";
 import { SaveCiteShare, useShareLink } from "./SaveCiteShare";
 import { SidePanel } from "./SidePanel";
@@ -418,10 +420,17 @@ export default function PaperViewPage() {
       View
     </button>
   );
-  const saveCiteShare = (
+  // Save, Cite and Share are a reader's, so only a published paper that is
+  // not a Proposal offers them; in review a paper shows its review (IR-1401).
+  const saveCiteShare = isReaderFacing(record) ? (
     <SaveCiteShare record={record} savePrimary={primary === "save"} canCite={can.has("cite")} onCite={() => setCiteOpen(true)}
       shareState={shareState} onShare={share} />
-  );
+  ) : null;
+  const openReviewerThreads = (party: string | null) => {
+    setThreadParty(party);
+    setViewParam("section", "review");
+  };
+  const openDocuments = () => setViewParams({ section: "review", documents: "open" });
 
   // What left the owners' header for their Review's Details tab (IR-1206):
   // fixing the title or abstract during a revision, and where the paper
@@ -603,12 +612,6 @@ export default function PaperViewPage() {
                 viewerId={user?.id ?? null}
                 viewerName={user ? `${user.first_name} ${user.last_name}`.trim() : null}
                 actions={<>{viewAction}{saveCiteShare}</>}
-                onOpenReviewerThreads={(party) => {
-                  setThreadParty(party);
-                  setViewParam("section", "review");
-                }}
-                onPrepareAllThreads={() => setThreadParty("all")}
-                onOpenDocuments={() => setViewParams({ section: "review", documents: "open" })}
                 onRecordReplaced={replaceRecord}
               />
             )}
@@ -681,6 +684,9 @@ export default function PaperViewPage() {
               onOpenHistory={() => setViewParam("section", "review")}
               onChanged={reloadRecord}
               onWithdrawn={handleRdcoWithdrawn}
+              nextSteps={userIsOwner ? (
+                <NextSteps record={record} onOpenReviewerThreads={openReviewerThreads} onOpenDocuments={openDocuments} />
+              ) : null}
             />
           )}
           </div>

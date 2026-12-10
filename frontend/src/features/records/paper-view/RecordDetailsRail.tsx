@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { cn } from "@/lib/utils";
 import type { RecordDetail } from "@/types/records";
@@ -23,6 +24,8 @@ interface RecordDetailsRailProps {
   onOpenHistory: () => void;
   onChanged: () => Promise<void>;
   onWithdrawn: () => void;
+  /** The owner's *Your next steps* (IR-1401), above Record details; null for anyone else. */
+  nextSteps?: ReactNode;
 }
 
 /**
@@ -40,6 +43,7 @@ export function RecordDetailsRail({
   onOpenHistory,
   onChanged,
   onWithdrawn,
+  nextSteps,
 }: RecordDetailsRailProps) {
   return (
     // Folds away while Ask IRIS is open (rows when it sits under the
@@ -65,6 +69,7 @@ export function RecordDetailsRail({
         // and the scroller clipped every row's right edge (IR-1178).
         className="min-h-0 space-y-4 overflow-hidden overview-wide:w-[clamp(17rem,25cqw,22rem)] overview-wide:min-w-[15rem] overview-wide:max-w-full overview-wide:overflow-visible"
       >
+        {nextSteps}
         <h2 id={headingId} className="font-display text-section font-semibold text-ink">
           Record details
         </h2>
