@@ -351,7 +351,7 @@ Figure D-1 (Section D, `docs/diagrams/section-d/png/D-01-usecase-overview.png`) 
 * **Requirements per record type are kept in IRIS.** RDCO sets each type's required and optional documents and their templates in Setup ([ADR-063](adr/063-rdco-sets-requirements-and-templates.md)). They are no longer a deployment-time assumption.
 * **Legacy records** can be imported from Excel (FR-2.7).
 * **Documentation** is provided to staff before rollout; in-app Help lives in Settings (FR-7.3).
-* **Load testing** is planned with Apache JMeter. No load test has been run yet (NFR-P1).
+* **Load testing** uses Apache JMeter. A 100-user load test of a read-only mix of five requests was run on 11 December 2026: NFR-P1 was met and NFR-P2 was not (NFR-P1, NFR-P2). It did not cover the journeys that write or Ask IRIS.
 
 **Dependencies**
 
@@ -2836,19 +2836,19 @@ The targets are the team's commitments, kept from v1 unless stated; the mechanis
 ### Performance
 
 **NFR-P1 - Concurrent User Support**  
-The ***system shall*** support at least 100 simultaneous authenticated sessions with an average response time not exceeding 2 seconds and zero session failures. *Validation:* Apache JMeter load test of 100 virtual users across the core journeys (planned; no load test has been run). *Status:* NOT STARTED
+The ***system shall*** support at least 100 simultaneous authenticated sessions with an average response time not exceeding 2 seconds and zero session failures. *Validation:* Apache JMeter load test of 100 virtual users across the core journeys. *Result:* run on 11 December 2026 with 100 users for 15 minutes on a read-only mix of five requests (home page, Discover list, search, notifications, saved records): 22,012 requests, none failed, average 0.95 s, so the target was met for that mix. The journeys that write (submit, review, upload) and Ask IRIS were not load tested. *Status:* PARTIAL
 
 **NFR-P2 - Page Load Response Time**  
-The ***system shall*** deliver page responses within 2 seconds for the 95th percentile of requests under 100 or fewer concurrent users. *Validation:* JMeter response-time percentile report. *Context only, not a load test:* on 2026-11-20 the production build showed a screen in about 0.2 s against 2.5–4.5 s on the development server. *Status:* NOT STARTED
+The ***system shall*** deliver page responses within 2 seconds for the 95th percentile of requests under 100 or fewer concurrent users. *Validation:* JMeter response-time percentile report. *Result:* in the same 100-user run the 95th percentile of all requests was 3.26 s, so the target was **not met**. The home page was within it (0.25 s); the Discover list (3.98 s), search (4.10 s), saved records (2.99 s) and notifications (2.94 s) were not. The times are per request, not per page. The cause was not investigated. *Context:* on 2026-11-20 the production build showed a screen in about 0.2 s against 2.5–4.5 s on the development server. *Status:* PARTIAL (NFR-P2…P5 row)
 
 **NFR-P3 - Ask IRIS Responsiveness**  
-***Ask IRIS shall*** show the first streamed text within 5 seconds and a complete answer within 60 seconds for the 95th percentile of questions. v1's "complete answer within 3 seconds" no longer fits: answers stream, and an agent run takes longer by design. *Validation:* Timed runs of a fixed question set against the runtime, recording first-event and final-answer times. *Status:* NOT STARTED
+***Ask IRIS shall*** show the first streamed text within 5 seconds and a complete answer within 60 seconds for the 95th percentile of questions. v1's "complete answer within 3 seconds" no longer fits: answers stream, and an agent run takes longer by design. *Validation:* Timed runs of a fixed question set against the runtime, recording first-event and final-answer times. *Result:* not tested; it needs paid calls to an AI vendor, and the team lead decided on 11 December 2026 not to spend on it. *Status:* NOT STARTED (NFR-P2…P5 row)
 
 **NFR-P4 - Indexing Time**  
-A ***10-page published PDF shall*** be searchable in Ask IRIS within 30 seconds of publication. Extraction is a cloud vendor call, so this includes Unstructured's and Voyage's response times. *Validation:* Timed publication of five representative papers, measuring publication to first retrievable passage. *Status:* NOT STARTED
+A ***10-page published PDF shall*** be searchable in Ask IRIS within 30 seconds of publication. Extraction is a cloud vendor call, so this includes Unstructured's and Voyage's response times. *Validation:* Timed publication of five representative papers, measuring publication to first retrievable passage. *Result:* not tested; it needs paid calls to Unstructured and Voyage, and the team lead decided on 11 December 2026 not to spend on it. *Status:* NOT STARTED (NFR-P2…P5 row)
 
 **NFR-P5 - Maximum Upload Size**  
-The ***system shall*** refuse any PDF larger than 50 MB (`MAX_PDF_SIZE_BYTES`); nginx refuses request bodies over 55 MB with 413. *Validation:* Upload a 51 MB PDF and confirm the refusal. The limit is enforced in code; the matrix has not recorded the test. *Status:* NOT STARTED (NFR-P2…P5 row)
+The ***system shall*** refuse any PDF larger than 50 MB (`MAX_PDF_SIZE_BYTES`); nginx refuses request bodies over 55 MB with 413. *Validation:* Upload a 51 MB PDF and confirm the refusal. *Result:* tested. The server side passes automatically (STD-NFR-P5-01). A real 51 MB PDF through the page was run by hand in L-13 (STD-NFR-P5-02), and on 11 December a 51 MB file was refused in the Publish dialog and a 56 MB file was refused by nginx with 413 (Performance Testing Report). *Status:* tested; recorded in the PARTIAL NFR-P2…P5 row
 
 ### Security
 
