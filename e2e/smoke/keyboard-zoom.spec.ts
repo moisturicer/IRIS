@@ -367,11 +367,11 @@ test("a new submission can be created and sent for review using only the keyboar
   await expectVisibleFocus(continueButton);
   await page.keyboard.press("Enter");
 
-  const title = dialog.getByRole("textbox", { name: /^Title/ });
+  const title = dialog.getByRole("textbox", { name: /title/i });
   await tabTo(page, title);
   await page.keyboard.press("Control+A");
   await page.keyboard.type("Keyboard-driven research submission");
-  const abstract = dialog.getByRole("textbox", { name: /^Abstract/ });
+  const abstract = dialog.getByRole("textbox", { name: /abstract/i });
   await tabTo(page, abstract);
   await page.keyboard.type("A complete research abstract entered using keyboard controls only.");
   const adviser = dialog.getByRole("combobox", { name: /Adviser/ });
@@ -480,7 +480,7 @@ test.describe("400% equivalent reflow at 320 CSS pixels", () => {
     }));
     await page.goto("/?publish=42");
     const dialog = page.getByRole("dialog", { name: "Publish your research" });
-    const title = dialog.getByRole("textbox", { name: /^Title/ });
+    const title = dialog.getByRole("textbox", { name: /title/i });
     await expect(title).toBeVisible();
     await expect400PercentEquivalentReflow(page, title);
     const detailsContinue = dialog.getByRole("button", { name: "Continue" });
