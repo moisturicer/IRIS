@@ -269,7 +269,7 @@ function StepDot({ n, state }: { n: number; state: StepState }) {
   return (
     <span aria-hidden className={cn(
       "relative z-[1] flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-label font-bold",
-      state === "done" && "bg-accent text-white",
+      state === "done" && "bg-action text-action-ink",
       state === "current" && "border-2 border-accent bg-surface text-accent",
       state === "todo" && "border border-divider bg-surface text-ink-quiet",
     )}>
