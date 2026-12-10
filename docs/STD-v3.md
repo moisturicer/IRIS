@@ -27,6 +27,7 @@ COLLEGE OF COMPUTER STUDIES
 | 3.0 | December 11, 2026 | L-14 (IR-95): the JMeter concurrent-write test of NFR-R3, run on the deployed site. It adds two conditions to STD-NFR-R3-01, both Pass: 545 conditions, 542 Pass. The 247 cases and the 3 Not executed are unchanged. |
 | 3.0 | December 11, 2026 | L-15: the one backend test that CI skips for want of Redis, run on a real Redis and passed. No case or condition count changes. |
 | 3.0 | December 11, 2026 | Status labels (IR-1416): 37 requirements move to VERIFIED in the traceability matrix, because every case for them is Pass and a log records it, and for 12 of them because Ashlee Sean's earlier review was recorded. Table 4's status column now shows the matrix status. SRS v3 and SDD v3 are not changed. The cases, counts and results are unchanged. |
+| 3.0 | December 11, 2026 | Screenshots (IR-1416): one for each of 22 passed manual cases, as a subsection after its Test Procedure, numbered as Screenshots 1 to 22 apart from the Figures. They are taken on a local build of the pin (Table 7, Screenshots), not on the deployed site L-13 ran on, and they illustrate the cases; the results are still L-13's. The 7 passed manual cases that need a real mailbox or a paid AI vendor (STD-1.1-05, 5.1-04, 5.4-06, 5.5-03, 5.6-03, 5.8-02, 5.8-04) and the 3 Not executed cases have none. | Pending review |
 
 # Table of Contents
 
@@ -411,6 +412,7 @@ Table 7: Environments
 | **Smoke** | `frontend/dist` served to Chromium. Every `/api` request is answered by the test, so nothing here speaks for the backend. |
 | **Journeys** | The production Compose file with `docker-compose.e2e.yml`: production settings, throwaway secrets, its own database and Mailpit, the lockout on, no AI gateway, and no Caddy (the proxy's header is sent instead of TLS). |
 | **Manual** | The deployed site, not a local build: L-12 on 9 December 2026 at `8761adb9`, and L-13 on 11 December at the pin. The server's checkout was at the pin from 03:39 to 05:34 on 11 December (UTC+8, its `git reflog`), and at `24b8d6eb`, the merge of #1110, after that. No password is in this document or the repository. |
+| **Screenshots** | A local build of the pin's application code, for the screenshots only: the development Compose stack with `seed_demo` data, the production frontend build served by `npm run preview:local`, Chromium at 1440 by 900, and no mail server, AI runtime or vendor key. The backend is Django's development server, except for STD-4.2-04, where live updates need the ASGI server of production (ADR-017), and STD-3.4-23 and STD-NFR-S2-03, run against it started with `RESUBMISSION_POLICY=restart_all` and a 2-minute inactivity limit. The scripts are in `e2e/manual-screens/`. Papers and names are synthetic. |
 
 ![Figure 2](diagrams/std-v3/png/T-2-evidence.png)
 *Figure 2: The commits the evidence comes from, against the pin*
@@ -2136,6 +2138,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 3. As the student, download the copy and open it in a PDF reader at 100 %.
 4. Read the mark, the footer and the text under the mark on the first, a middle and the last page.
 
+**3.46.5 Screenshot**
+
+![Screenshot 1](diagrams/std-v3/screens/M-2.5-04.png)
+*Screenshot 1: The first page of a copy a student downloaded after RDCO approved the request: the tilted mark over legible text, and the footer naming the student and the date. Local build of the pin, not the run L-13 records.*
+
 ### FR-2.6 Delete Requests
 
 #### 3.47 Case 47: STD-2.6-01 Request, approve and decline a deletion
@@ -2683,6 +2690,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 2. In the Documents tab, request a document, attach that template, and send it with Finish review, Comment only.
 3. As the paper's owner, open the request and download its template. Confirm it is the Adviser's file.
 
+**3.61.5 Screenshot**
+
+![Screenshot 2](diagrams/std-v3/screens/M-2.9-03.png)
+*Screenshot 2: The owner's next steps after the Adviser asked for a signed endorsement letter, with the Adviser's Template to download beside the request. Local build of the pin, not the run L-13 records.*
+
 ### FR-2.10 Record Types
 
 #### 3.62 Case 62: STD-2.10-01 Add and keep record types
@@ -3221,6 +3233,11 @@ Pass when every row is exactly as expected; otherwise Fail.
 5. Repeat for the second record with Straight to RDCO.
 6. As ITSO, IERC and RDCO, open My Reviews and each record's Review tab.
 
+**3.74.5 Screenshot**
+
+![Screenshot 3](diagrams/std-v3/screens/M-3.1-05.png)
+*Screenshot 3: The Adviser's Details tab after sending the paper to ITSO and IERC: both offices waiting for a reviewer, KTTO not requested, RDCO awaiting. Local build of the pin, not the run L-13 records.*
+
 #### 3.75 Case 75: STD-3.1-06 Continue an approved Proposal
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -3631,6 +3648,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 3. Give a reason and send.
 4. Read the Review tab's parties and history, and open Finish review.
 
+**3.85.5 Screenshot**
+
+![Screenshot 4](diagrams/std-v3/screens/M-3.2-08.png)
+*Screenshot 4: RDCO's Finish review dialog while ITSO and IERC are still reviewing: the Decision is unavailable and says why. Local build of the pin, not the run L-13 records.*
+
 #### 3.86 Case 86: STD-3.2-13 RDCO waits for the offices, then decides (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -3663,6 +3685,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 4. As IERC, claim it, start the review and Finish review with Clear for IERC.
 5. As RDCO, claim it from the Pool, start the review, read Readiness, and try to publish.
 6. Release the embargo, confirming the warning, and publish.
+
+**3.86.5 Screenshot**
+
+![Screenshot 5](diagrams/std-v3/screens/M-3.2-13.png)
+*Screenshot 5: RDCO's review once ITSO and IERC have both cleared: "Every office has cleared it. Ready for RDCO's Decision.". Local build of the pin, not the run L-13 records.*
 
 #### 3.87 Case 87: STD-3.2-10 RDCO's one Finish review
 
@@ -3956,6 +3983,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 4. As the owner, submit a new version (STD-3.4-19).
 5. As the IERC reviewer, Finish review with Clear for IERC.
 6. Read the three offices on the Review tab.
+
+**3.94.5 Screenshot**
+
+![Screenshot 6](diagrams/std-v3/screens/M-3.3-07.png)
+*Screenshot 6: IERC's Finish review dialog: Comment only, Clear for IERC and Request changes. Local build of the pin, not the run L-13 records.*
 
 #### 3.95 Case 95: STD-3.3-08 Add a colleague, under the viewer's own office
 
@@ -4714,6 +4746,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 5. As the student, Submit new version.
 6. As IERC, ITSO, KTTO and RDCO in turn, read My Reviews and the Review tab.
 
+**3.115.5 Screenshot**
+
+![Screenshot 7](diagrams/std-v3/screens/M-3.4-19.png)
+*Screenshot 7: The owner's Details tab after v2 answered IERC's request: ITSO and KTTO kept, only IERC in review again. Local build of the pin, not the run L-13 records.*
+
 #### 3.116 Case 116: STD-3.4-20 Two offices ask (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -4745,6 +4782,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 3. As the student, change one detail and Submit new version once.
 4. Read the Review tab and the version menu.
 
+**3.116.5 Screenshot**
+
+![Screenshot 8](diagrams/std-v3/screens/M-3.4-20.png)
+*Screenshot 8: The owner's Details tab after one v2 answered two offices' requests: ITSO kept, IERC and KTTO in review again. Local build of the pin, not the run L-13 records.*
+
 #### 3.117 Case 117: STD-3.4-21 RDCO asks (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -4775,6 +4817,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 2. As RDCO, Finish review, Request changes.
 3. As the student, change one detail and Submit new version.
 4. Read the Review tab as RDCO, and My Reviews as each office.
+
+**3.117.5 Screenshot**
+
+![Screenshot 9](diagrams/std-v3/screens/M-3.4-21.png)
+*Screenshot 9: RDCO's Details tab after v2 answered RDCO's own request: every office kept, RDCO in review. Local build of the pin, not the run L-13 records.*
 
 #### 3.118 Case 118: STD-3.4-22 Refused resubmissions (manual)
 
@@ -4808,6 +4855,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 4. Discard the revised manuscript and read the paper.
 5. Upload it again, answer the thread (Addressed), and submit.
 
+**3.118.5 Screenshot**
+
+![Screenshot 10](diagrams/std-v3/screens/M-3.4-22.png)
+*Screenshot 10: The owner's Overview after IERC asked for a revision and nothing has changed since: Submit is refused and says why. Local build of the pin, not the run L-13 records.*
+
 #### 3.119 Case 119: STD-3.4-23 RESTART_ALL (manual)
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -4838,6 +4890,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 2. Repeat the steps of STD-3.4-19 with a fresh Thesis.
 3. Compare the Review tab with STD-3.4-19's.
 4. Put the setting back and restart.
+
+**3.119.5 Screenshot**
+
+![Screenshot 11](diagrams/std-v3/screens/M-3.4-23.png)
+*Screenshot 11: The same steps as Screenshot 7 with the backend started as RESUBMISSION_POLICY=restart_all: ITSO, IERC and KTTO all in review again, nothing kept. Local build of the pin, not the run L-13 records.*
 
 #### 3.120 Case 120: STD-3.4-24 Next steps after changes are requested
 
@@ -5104,6 +5161,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 4. As the student, upload the file; check as the reviewer that it isn't visible; then Submit added documents.
 5. As the reviewer, read the Documents tab: the request reads Supplied and the upload New.
 6. Open it in the reader; read the tab again as that reviewer and as another reviewer of the paper. Read the clearances throughout.
+
+**3.126.5 Screenshot**
+
+![Screenshot 12](diagrams/std-v3/screens/M-3.5-07.png)
+*Screenshot 12: The reviewer's Documents tab after the owner submitted the requested document: the upload marked New, the request Supplied. Local build of the pin, not the run L-13 records.*
 
 #### 3.127 Case 127: STD-3.5-08 A sent document is Supplied, and New to each reviewer
 
@@ -5434,6 +5496,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 3. As the student, upload a manuscript with that sentence changed, answer Addressed, and Submit new version.
 4. As the reviewer, open the thread, read what it says about the passage, and resolve it.
 
+**3.135.5 Screenshot**
+
+![Screenshot 13](diagrams/std-v3/screens/M-3.6-06.png)
+*Screenshot 13: The reviewer's Threads tab after v2: the Must fix thread followed into the new text ("Now in v2"), marked Outdated since v2, with the owner's Addressed answer, still open. Local build of the pin, not the run L-13 records.*
+
 ### FR-3.7 Turnaround, Reminders and Escalation
 
 #### 3.136 Case 136: STD-3.7-01 Due dates and overdue
@@ -5650,6 +5717,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 3. Extend the review: first with no reason, then with one.
 4. Read the date on the row and in the Review tab.
 
+**3.141.5 Screenshot**
+
+![Screenshot 14](diagrams/std-v3/screens/M-3.7-06.png)
+*Screenshot 14: Left: ITSO's coordinator with Overdue only on, one review two working days overdue. Right: after an extension with a reason, the review's Details show the new date and the original. Local build of the pin, not the run L-13 records.*
+
 ### FR-3.8 IP Documents and the IP Label
 
 #### 3.142 Case 142: STD-3.8-01 Mark, tag and release
@@ -5764,6 +5836,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 2. As an ITSO member, open the paper's IP documents and set the Patent Draft to Filed.
 3. As RDCO, then as KTTO, look for the status change and the release act.
 4. As ITSO, release it. As RDCO, publish it. As a reader, read its label and filter Discover by Patent.
+
+**3.144.5 Screenshot**
+
+![Screenshot 15](diagrams/std-v3/screens/M-3.8-03.png)
+*Screenshot 15: An ITSO member's IP filing panel after setting the sent Patent Draft to Filed. Local build of the pin, not the run L-13 records.*
 
 #### 3.145 Case 145: STD-3.8-04 IP document statuses and the public label
 
@@ -6239,6 +6316,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 **3.157.4 Test Procedure**
 
 1. Open RDCO's Download requests in one browser and a published paper as a student in another.
+
+**3.157.5 Screenshot**
+
+![Screenshot 16](diagrams/std-v3/screens/M-4.2-04.png)
+*Screenshot 16: RDCO's Download requests before and after a student asked in another browser: the new request appears without a reload. Local build of the pin, not the run L-13 records.*
 
 #### 3.158 Case 158: STD-4.2-05 Live staff queues, and reading again when the tab is shown
 
@@ -7748,6 +7830,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 2. Open the file in a calendar program.
 3. Compare its date and text with the call.
 
+**3.198.5 Screenshot**
+
+![Screenshot 17](diagrams/std-v3/screens/M-6.4-04.png)
+*Screenshot 17: Add to calendar on a call, beside the .ics file it saved: one all-day event on the call's Manila date, with its title and details. Local build of the pin, not the run L-13 records.*
+
 #### 3.199 Case 199: STD-6.4-05 One search bar and one Filters panel
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -8511,6 +8598,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 3. Open each page again; confirm its tour does not start again.
 4. Open Help's Guided tours; confirm it lists that role's tours only, and start one from there.
 
+**3.218.5 Screenshot**
+
+![Screenshot 18](diagrams/std-v3/screens/M-7.3-07.png)
+*Screenshot 18: Help's Guided tours for an ITSO coordinator: only the tours of that role. Local build of the pin, not the run L-13 records.*
+
 #### 3.219 Case 219: STD-7.3-08 Profile photos in the sidebar and on comments
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -8657,6 +8749,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 2. Open every page that role can reach, including a paper's reader, its review screen and Ask IRIS.
 3. Note any text or control that is hard to read, any status that loses its colour meaning, and any page whose paper is not white.
 4. Choose System with the operating system dark, then light; confirm IRIS follows it.
+
+**3.222.5 Screenshot**
+
+![Screenshot 19](diagrams/std-v3/screens/M-7.4-03.png)
+*Screenshot 19: RDCO's review screen in Dark; the paper's page stays white. Local build of the pin, not the run L-13 records.*
 
 ### FR-7.5 Research Performance
 
@@ -8814,6 +8911,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 2. Upload each on Publish, through nginx.
 3. Upload a 60 MB file and read the answer.
 
+**3.226.5 Screenshot**
+
+![Screenshot 20](diagrams/std-v3/screens/M-NFR-P5-02.png)
+*Screenshot 20: Publish refusing a 51 MB PDF, naming the 50 MB limit (in the browser, before any upload; not through nginx). Local build of the pin, not the run L-13 records.*
+
 ### NFR-S2 Session Expiry
 
 #### 3.227 Case 227: STD-NFR-S2-01 Inactivity boundary
@@ -8915,6 +9017,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 1. Start the stack with a 2-minute inactivity limit.
 2. Sign in and leave the page for 3 minutes.
 3. Reload it.
+
+**3.229.5 Screenshot**
+
+![Screenshot 21](diagrams/std-v3/screens/M-NFR-S2-03.png)
+*Screenshot 21: A page left untouched for three minutes under a two-minute limit, reloaded: the sign-in screen. Local build of the pin, not the run L-13 records.*
 
 ### NFR-S3 Encrypted Transmission
 
@@ -9284,6 +9391,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 1. Start the production-settings stack with data.
 2. Stop one service at a time, use Discover, Publish and Ask IRIS, and start it again.
 3. Write down what each screen said.
+
+**3.239.5 Screenshot**
+
+![Screenshot 22](diagrams/std-v3/screens/M-NFR-R2-02.png)
+*Screenshot 22: With no AI runtime running, Ask IRIS says it couldn't load conversations, while Discover's keyword search still answers. Local build of the pin, not the run L-13 records.*
 
 ### NFR-R3 Integrity Under Concurrency
 
