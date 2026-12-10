@@ -9,8 +9,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { LoadingRegion } from "@/components/ui/LoadingRegion";
 import { SkeletonBlock } from "@/components/ui/Skeleton";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
-import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
+import { FOCUS_RING } from "@/components/ui/interaction";
 import { PILL_PRIMARY } from "@/components/ui/pillStyles";
 import { useSavedCallsStore } from "@/store/savedCalls.store";
 import { cn } from "@/lib/utils";
@@ -22,9 +21,9 @@ import { RdcoNoteDialog } from "@/features/admin/RdcoNoteDialog";
 import { posterOf, useDeleteCall, useFeaturedToggle, useReportCallFailure } from "./callActions";
 import { OpportunityFormDialog } from "./OpportunityFormDialog";
 import { OpportunityRow } from "./OpportunityRow";
+import { CallsFilters } from "./CallsFilters";
 import {
   DEADLINE_GROUPS,
-  OPPORTUNITY_TYPES,
   areaNames,
   byBoardOrder,
   papersClosed,
@@ -32,20 +31,8 @@ import {
   matchesQuery,
 } from "./opportunityUtils";
 import { SearchGlyph } from "@/components/brand/IrisBrand";
-import { SELECTED } from "@/components/ui/highlightRoles";
 import { callsTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
 import { usePageTour } from "@/features/onboarding/usePageTour";
-
-/** A filter chip, as My Reviews draws them: soft maroon when on. */
-function chipClass(on: boolean) {
-  return cn(
-    "inline-flex shrink-0 items-center gap-1.5 min-h-11 lg:min-h-9 px-3 rounded-full border text-small font-medium whitespace-nowrap",
-    COLOUR_TRANSITION,
-    FOCUS_RING,
-    on ? SELECTED : "border-divider bg-surface text-ink-quiet hover:border-field",
-    "disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:border-divider",
-  );
-}
 
 /** Which sheet is open: none, a new call, or an existing one being edited. */
 type FormTarget = null | "new" | Opportunity;
@@ -306,8 +293,8 @@ export function CallsAndConferencesPage() {
           a number IRIS does not know yet. */}
       {hasBoard && (
       <div id={TOUR_TARGETS.calls.filters} className="space-y-3 mb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="basis-full sm:basis-auto flex-1 min-w-0 sm:max-w-md">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 min-w-0">
             <Input
               id={`${ids}-search`}
               type="search"
@@ -318,68 +305,16 @@ export function CallsAndConferencesPage() {
               leading={<SearchGlyph className="h-3 w-3" />}
             />
           </div>
-          {/* One width whatever the Areas are (IR-1313): it grew with the
-              longest Area on the board. 18rem from `sm`, the row below it. That
-              holds every Area IRIS has (the longest needs about 190px); an Area
-              is typed by staff, up to 200 characters, so a longer one is clipped
-              closed and read in full in the open list or on hover. */}
-          <div className="w-full sm:w-auto">
-            <Select
-              id={`${ids}-area`}
-              label="Area"
-              inline
-              size="sm"
-              value={activeArea}
-              onChange={(e) => setActiveArea(e.target.value)}
-              title={activeArea || "All Areas"}
-              className="sm:w-72"
-            >
-              <option value="">All Areas</option>
-              {areas.map((name) => <option key={name} value={name}>{name}</option>)}
-            </Select>
-          </div>
-          <button
+          <CallsFilters
             id={TOUR_TARGETS.calls.saved}
-            type="button"
-            aria-pressed={savedOnly}
-            onClick={() => setSavedOnly((v) => !v)}
-            className={chipClass(savedOnly)}
-          >
-            <i className={cn(savedOnly ? "fas" : "far", "fa-bookmark text-3xs")} aria-hidden="true" />
-            Saved
-            <span className="tabular-nums opacity-80">{savedOnBoard}</span>
-          </button>
-        </div>
-
-        {/* One scrolling row on a phone, cued by the chip cut off at the edge,
-            so five chips do not stack into four rows; wrapped from `sm` up. */}
-        <div
-          role="group"
-          aria-label="Filter by type"
-          className="flex gap-2 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible"
-        >
-          <button
-            type="button"
-            aria-pressed={activeType === null}
-            onClick={() => setActiveType(null)}
-            className={chipClass(activeType === null)}
-          >
-            All
-            <span className="tabular-nums opacity-80">{searched.length}</span>
-          </button>
-          {OPPORTUNITY_TYPES.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              aria-pressed={activeType === t.id}
-              onClick={() => setActiveType(activeType === t.id ? null : t.id)}
-              className={chipClass(activeType === t.id)}
-            >
-              <i className={cn("fas", t.icon, "text-3xs")} aria-hidden="true" />
-              {t.label}
-              <span className="tabular-nums opacity-80">{typeCounts.get(t.id) ?? 0}</span>
-            </button>
-          ))}
+            value={{ type: activeType, area: activeArea, saved: savedOnly }}
+            onChange={(v) => { setActiveType(v.type); setActiveArea(v.area); setSavedOnly(v.saved); }}
+            areas={areas}
+            typeCounts={typeCounts}
+            allCount={searched.length}
+            savedCount={savedOnBoard}
+            resultCount={visible.length}
+          />
         </div>
       </div>
       )}
@@ -439,14 +374,16 @@ export function CallsAndConferencesPage() {
                   {group.items.length} {group.items.length === 1 ? "call" : "calls"}
                 </span>
               </h2>
-              <ol
-                className={cn(
-                  "bg-surface rounded-card border border-divider divide-y divide-divider",
-                  group.id === "closed" && "bg-selected",
-                )}
-              >
+              {/* One card per call, spaced as Discover's papers are (IR-1407). */}
+              <ol className="space-y-3">
                 {group.items.map((o) => (
-                  <li key={o.id}>
+                  <li
+                    key={o.id}
+                    className={cn(
+                      "rounded-card border border-divider bg-surface",
+                      group.id === "closed" && "bg-selected",
+                    )}
+                  >
                     <OpportunityRow
                       opportunity={o}
                       saved={savedSet.has(o.id)}

@@ -180,7 +180,9 @@ for (const width of [360, 1280]) {
       // The filters are drawn once there is a board, so the first width is
       // read the moment the box appears with its list.
       board.release();
-      const area = page.getByRole("combobox", { name: "Area" });
+      // Changed deliberately by IR-1407: the Area select is in the Filters panel.
+      await page.getByRole("button", { name: /^Filters/ }).click();
+      const area = page.getByRole("dialog", { name: "Filters" }).getByRole("combobox", { name: "Area" });
       await expect(area.locator("option")).toHaveCount(AREAS.length + 1);
       report("Calls Area", width, [await widthOf(area), ...await everyOption(area)]);
       await noSidewaysScroll(page, width);

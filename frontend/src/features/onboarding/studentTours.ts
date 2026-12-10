@@ -170,12 +170,12 @@ export function callsTourSteps(): TourStep[] {
       body: "Calls for papers from conferences, journals and other venues, posted by RDCO and advisers, soonest deadline first. Save a call with its bookmark to keep it in My Library.",
     },
     {
-      id: "filters", target: at.filters, title: "Search and filters",
-      body: "Search calls by title, location or Area, choose an Area, or show one type at a time.",
+      id: "filters", target: at.filters, title: "Search",
+      body: "Search calls by title, location or Area.",
     },
     {
-      id: "saved", target: at.saved, title: "Saved",
-      body: "Shows only the calls you saved. My Library keeps them too, under Saved Calls.",
+      id: "saved", target: at.saved, title: "Filters",
+      body: "Show one type of call, one Area, or only the calls you saved. My Library keeps your saved calls too, under Saved Calls.",
     },
   ];
 }
