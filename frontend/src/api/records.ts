@@ -8,7 +8,7 @@ import type {
   DownloadRequest, ReaderDownloadRequest, DeleteRequest, RecordTracker, ReviewComment, MentionedPerson,
   ThreadSeverity, ThreadAnchor, FinishReviewRequest, ReviewCommentKind,
   DocumentRequest, DocumentRequestItemInput,
-  DocumentRequestSlot, DecisionOutcome, OfficeReviewOutcome, Party, RouteOptions, RouteRequest,
+  DocumentRequestSlot, DecisionOutcome, Party, RouteOptions, RouteRequest,
   DiscoverInterests, ForYouPage, MetadataSuggestions, VersionComparisonPayload, ResponseLetter,
   PublicComment, PublicCommentReportReason, PublicCommentsResponse,
 } from "@/types/records";
@@ -211,12 +211,6 @@ export const recordsApi = {
   /** A seat holder routes onward; their own review continues (ADR-032 §4). */
   route: (id: number, body: RouteRequest) =>
     apiClient.post<RecordTracker>(`/records/${id}/route/`, body),
-  /**
-   * An office seat holder clears the record or records a finding (ADR-032
-   * §3-§4, IR-269). A finding needs a comment. Answers with the tracker.
-   */
-  officeReview: (id: number, body: { outcome: OfficeReviewOutcome; comment: string }) =>
-    apiClient.post<RecordTracker>(`/records/${id}/office-review/`, body),
   /**
    * The Adviser or RDCO decides the record (ADR-032 §3, IR-270). A reject
    * needs a comment, its reason. `token` is record detail's `decision.token`;

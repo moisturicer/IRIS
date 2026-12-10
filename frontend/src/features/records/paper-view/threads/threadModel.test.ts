@@ -96,11 +96,11 @@ describe("verdictOptions", () => {
   const offered = (caps: Capability[], f = flags(), drafts: ReviewComment[] = []) =>
     verdictOptions(new Set<Capability>(["finish_review", ...caps]), f, drafts);
 
+  // Changed deliberately by IR-1413: no *Record a finding* (ADR-078 §6).
   it("offers Comment only, then exactly the verdicts the capabilities grant", () => {
     expect(offered(["office_review", "request_revision"]).map((o) => [o.verdict, o.label])).toEqual([
       ["comment_only", "Comment only"],
       ["cleared", "Clear for ITSO"],
-      ["finding", "Record a finding"],
       ["request_revision", "Request changes"],
     ]);
   });
@@ -113,7 +113,8 @@ describe("verdictOptions", () => {
     const f = flags({ office_review: { label: "ITSO", blocked: null, clear_blocked: "ITSO has 1 open Must fix thread." } as RecordDetail["office_review"] });
     const byVerdict = Object.fromEntries(offered(["office_review"], f).map((o) => [o.verdict, o.unavailable]));
     expect(byVerdict.cleared).toBe("ITSO has 1 open Must fix thread.");
-    expect(byVerdict.finding).toBeNull();
+    // Changed deliberately by IR-1413: there is no finding to leave unheld.
+    expect(byVerdict).not.toHaveProperty("finding");
   });
 
   it("holds an approval that would send the viewer's own Must fix draft", () => {
@@ -128,10 +129,11 @@ describe("verdictOptions", () => {
     expect(option?.unavailable).toMatch(/already open/);
   });
 
-  it("requires a reason for a revision, a finding and a rejection, and for any Decision while Must fix is open", () => {
+  // Changed deliberately by IR-1413: "a finding" left this test with the verdict.
+  it("requires a reason for a revision and a rejection, and for any Decision while Must fix is open", () => {
     const need = (caps: Capability[], f?: VerdictFlags) =>
       offered(caps, f).filter((o) => o.reasonRequired).map((o) => o.verdict);
-    expect(need(["request_revision", "office_review", "reject", "accept_publish"])).toEqual(["finding", "request_revision", "reject"]);
+    expect(need(["request_revision", "office_review", "reject", "accept_publish"])).toEqual(["request_revision", "reject"]);
     const open = flags({ decision: { blocked: null, blocked_outcomes: {}, reason_required: true } as unknown as RecordDetail["decision"] });
     expect(need(["accept_publish", "keep_unlisted"], open)).toEqual(["publish", "keep_unlisted"]);
   });

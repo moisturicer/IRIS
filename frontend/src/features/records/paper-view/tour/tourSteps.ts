@@ -227,10 +227,8 @@ export function reviewTourSteps({
   }
   if (actions.clearFor) {
     steps.push({
-      id: "act-clear", target: at.foot, title: "Clear or record a finding",
-      body: actions.finishing
-        ? `Finish review… offers Clear for ${actions.clearFor} once your office's question is settled for this version, or Record a finding for a reasoned concern, which goes to RDCO.`
-        : `Clear once your office's question is settled for this version, or Record finding for a reasoned concern, which goes to RDCO.`,
+      id: "act-clear", target: at.foot, title: "Clear or request changes",
+      body: `Finish review… offers Clear for ${actions.clearFor} once your office's question is settled for this version, or Request changes when something must change first. Your review stays open until you clear it, and RDCO decides only once every office has cleared.`,
     });
   }
   if (actions.publish) {

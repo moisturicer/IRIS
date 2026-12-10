@@ -13,7 +13,7 @@ and that service's own checks and refusals stand:
 |---|---|
 | `request_revision` | `revisions.request_revision` |
 | `send_to_rdco` | `routing.accept_and_route` (`to`, `suggested_offices`) |
-| `cleared`, `finding` | `office_review.record_office_review` |
+| `cleared` | `office_review.record_office_review` (`finding` is refused, ADR-078 §6) |
 | `accept`, `publish`, `keep_unlisted`, `reject` | `decisions.decide` (`token`) |
 
 **Comment only** is a recorded review round with no outcome: it writes a
@@ -166,11 +166,12 @@ def finish_review(record, actor, *, verdict, summary="", to=None, suggested_offi
             "You can't approve while sending a Must fix comment. Change it to Suggestion, "
             "or request a revision."
         )
-    # A finding ends the seat too, so it can't leave a Must fix of its own open (IR-1226).
-    if verdict == ReviewVerdict.FINDING and must_fix:
+    # Offices no longer record findings (ADR-078 §6): refused before any
+    # draft is sent, in the words the office act itself would use.
+    if verdict == ReviewVerdict.FINDING:
         raise FinishError(
-            "You can't record a finding while sending a Must fix comment. Change it to "
-            "Suggestion, or request a revision."
+            "Offices no longer record findings. To get something changed, request "
+            "changes: your review stays open until you clear it."
         )
 
     version = latest_version(record)

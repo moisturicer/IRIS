@@ -5,7 +5,7 @@
  * **Adding an action is adding an entry to `REVIEW_ACTIONS`**, and nothing
  * else: the bar (`ReviewActionBar`) renders one button per entry whose
  * capability the adapter grants, so an entry the viewer was not granted is
- * never shown. Route (IR-261), clear and finding (IR-269), the Decisions
+ * never shown. Route (IR-261), the Decisions
  * (IR-270, IR-271) and revision against a version (IR-272) each
  * add one here, with their own dialog; their held frontend criteria are met
  * in this bar, not on a separate screen.
@@ -13,7 +13,7 @@
  * Two kinds:
  *
  * - **`dialog`** -- the action collects something first (who to route to, a
- *   finding, a revision's reasons, a decision's comment or reason -- the three
+ *   a revision's reasons, a decision's comment or reason -- the three
  *   Decisions are dialogs, not `ConfirmDialog`s, because each takes text and
  *   must survive a stale record, IR-270). Its `Dialog` is mounted when the
  *   button is pressed and reports back through `onDone` with the outcome to
@@ -36,7 +36,6 @@ import { OPEN_SEAT_STATES, type Party, type RecordDetail } from "@/types/records
 
 import { AddReviewerDialog } from "./AddReviewerDialog";
 import { DecisionDialog } from "./DecisionDialog";
-import { OfficeReviewDialog } from "./OfficeReviewDialog";
 import { RequestRevisionDialog } from "./RequestRevisionDialog";
 import { RouteDialog } from "./RouteDialog";
 
@@ -118,15 +117,6 @@ function RouteAction({ record, onClose, onDone }: ReviewActionDialogProps) {
   );
 }
 
-/** An office seat holder clears: their part of the office's review ends (ADR-032 §4, IR-269). */
-function ClearAction({ record, onClose, onDone }: ReviewActionDialogProps) {
-  return <OfficeReviewDialog record={record} outcome="cleared" onClose={onClose} onDone={onDone} />;
-}
-
-/** An office seat holder records a finding, with its reason. Never a rejection (ADR-032 §3). */
-function RecordFindingAction({ record, onClose, onDone }: ReviewActionDialogProps) {
-  return <OfficeReviewDialog record={record} outcome="finding" onClose={onClose} onDone={onDone} />;
-}
 
 /** The parties whose assignment takes an added colleague: the offices, RDCO included. */
 const OFFICE_PARTIES: readonly Party[] = ["itso", "ierc", "ktto", "rdco"];
@@ -196,8 +186,6 @@ async function withdrawRevision(record: RecordDetail): Promise<string> {
   return "Revision request withdrawn. The owner has been told.";
 }
 
-/** Why the office reviewer cannot clear or record a finding yet, from the server. */
-const officeReviewBlocked = (record: RecordDetail) => record.office_review.blocked;
 
 /**
  * The acts *Finish review* takes as verdicts (ADR-032 §7, IR-875). Where
@@ -212,12 +200,13 @@ export const VERDICT_CAPABILITIES: readonly Capability[] = [
  * Order matters: the bar fills its first granted action. A Proposal's Adviser
  * has *Accept* as primary (IR-271). RDCO's primary on a Thesis or Project is
  * *Accept & publish*, then *Keep unlisted*; the Adviser's is *Accept & send*
- * (to the offices or straight to RDCO, ADR-078), since only RDCO publishes. An office reviewer's is *Clear*,
- * with *Record finding* beside it (ui-ux/16's order), then *Request Revision*,
- * *Request documents*, *Add reviewer* and *Request review*. *Reject* is the last of the dialogs. A reviewer whose party has
- * already asked for a revision is offered *Withdraw revision request* instead,
- * last of all. *Clear* and *Record finding* share one capability,
- * `office_review` (ADR-032 §10 Amendment, 2026-10-08).
+ * (to the offices or straight to RDCO, ADR-078), since only RDCO publishes.
+ * An office reviewer clears only from *Finish review* (IR-1413: the separate
+ * *Clear* and *Record finding* dialogs are gone, and offices no longer record
+ * findings, ADR-078 §6); beside it are *Request Revision*, *Request documents*,
+ * *Add reviewer* and *Request review*. *Reject* is the last of the dialogs. A
+ * reviewer whose party has already asked for a revision is offered *Withdraw
+ * revision request* instead, last of all.
  */
 export const REVIEW_ACTIONS: readonly ReviewAction[] = [
   {
@@ -252,22 +241,6 @@ export const REVIEW_ACTIONS: readonly ReviewAction[] = [
     // Accepting is a decision: refused while a revision request is open (IR-272).
     blockedReason: (record) => record.revision.decision_blocked,
     Dialog: SendToRdcoAction,
-  },
-  {
-    kind: "dialog",
-    capability: "office_review",
-    label: "Clear…",
-    icon: "fa-circle-check",
-    blockedReason: officeReviewBlocked,
-    Dialog: ClearAction,
-  },
-  {
-    kind: "dialog",
-    capability: "office_review",
-    label: "Record finding…",
-    icon: "fa-flag",
-    blockedReason: officeReviewBlocked,
-    Dialog: RecordFindingAction,
   },
   {
     kind: "dialog",

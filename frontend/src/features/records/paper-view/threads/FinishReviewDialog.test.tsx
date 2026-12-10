@@ -135,12 +135,12 @@ describe("Finish review", () => {
       office_review: { party: "itso", label: "ITSO", blocked: null, clear_blocked: "ITSO has 1 open Must fix thread.", assignment: 3 },
     } as Partial<RecordDetail>));
     const radios = screen.getAllByRole("radio");
-    expect(radios).toHaveLength(3);
+    // Changed deliberately by IR-1413: no *Record a finding* (ADR-078 §6).
+    expect(radios).toHaveLength(2);
     // Named by the verdict alone; what it does is its description (found by hand on #595).
     expect(radios[0]).toHaveAccessibleName("Comment only");
     expect(radios[1]).toHaveAccessibleName("Clear for ITSO");
-    expect(radios[2]).toHaveAccessibleName("Record a finding");
-    expect(radios[2]).toHaveAccessibleDescription("A reasoned concern. It goes to RDCO, which decides.");
+    expect(screen.queryByRole("radio", { name: /finding/ })).toBeNull();
     const clear = screen.getByRole("radio", { name: /Clear for ITSO/ });
     expect(clear).toBeDisabled();
     expect(clear).toHaveAccessibleDescription("Unavailable: ITSO has 1 open Must fix thread.");
@@ -150,21 +150,8 @@ describe("Finish review", () => {
   it("won't approve while sending the reviewer's own Must fix draft", () => {
     open(["office_review"], [comment({ is_draft: true, severity: "must_fix" })]);
     expect(screen.getByRole("radio", { name: /Clear for ITSO/ })).toHaveAccessibleDescription(/Change it to Suggestion/);
-    // Changed deliberately by IR-1226 (2026-11-19): a finding ends the seat as
-    // Clear does, so it waits on the reviewer's own Must fix too.
-    const finding = screen.getByRole("radio", { name: /Record a finding/ });
-    expect(finding).toBeDisabled();
-    expect(finding).toHaveAccessibleDescription(/can't record a finding while sending a Must fix/);
-  });
-
-  it("holds Record a finding while the office has an open Must fix (IR-1226)", () => {
-    const why = "ITSO has 1 open Must fix thread. Resolve each one, or change it to Suggestion, before recording a finding.";
-    open(["office_review"], [], record({
-      office_review: { party: "itso", label: "ITSO", blocked: null, clear_blocked: why, finding_blocked: why, assignment: 3 },
-    } as Partial<RecordDetail>));
-    const finding = screen.getByRole("radio", { name: /Record a finding/ });
-    expect(finding).toBeDisabled();
-    expect(finding).toHaveAccessibleDescription(`Unavailable: ${why}`);
+    // Changed deliberately by IR-1413: the finding half of this test, and the
+    // IR-1226 test that held *Record a finding*, went with the verdict (ADR-078 §6).
   });
 
   it("asks for a summary or a comment before Comment only", async () => {
@@ -183,7 +170,7 @@ describe("Finish review", () => {
     const { onSendToRdco } = open(["send_to_rdco"]);
     await user.click(screen.getByRole("radio", { name: /Accept & send/ }));
     await user.type(screen.getByRole("textbox", { name: /Summary/ }), "Ready for RDCO.");
-    await user.click(screen.getByRole("button", { name: "Choose offices…" }));
+    await user.click(screen.getByRole("button", { name: "Choose where it goes…" }));
     expect(onSendToRdco).toHaveBeenCalledWith("Ready for RDCO.");
     expect(finishReview).not.toHaveBeenCalled();
   });

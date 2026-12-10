@@ -288,7 +288,7 @@ def build_readiness(*, user, readable: bool, in_review: bool, decision: dict,
     elif office:
         verdict = "blocked" if blocked else "waiting_on_you"
         headline = (f"{office_review['label']} can't finish yet." if blocked
-                    else "Ready to clear, or to send a finding back to the authors.")
+                    else "Ready to clear, or to request changes.")
     elif review_claim:
         verdict = "waiting_on_you"
         headline = f"{review_claim['party_label']} has not claimed this review yet."

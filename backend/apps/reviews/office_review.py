@@ -1,47 +1,43 @@
 """
-An office reviewer clears or records a finding, and what follows when the
-office finishes (ADR-032 §3, §4 and its 2026-10-08 Amendment; IR-269).
+An office reviewer clears, and what follows when the office finishes
+(ADR-032 §3, §4 and its 2026-10-08 Amendment; IR-269; ADR-078).
 
 **The act.** A seat holder for ITSO, IERC or KTTO, on a record on the new
-model, *clears* or *records a finding*. Either writes their own `Review` --
-`approved` or `negative_finding` -- under the office's assignment, then ends
-their seat through `seats.complete_seat()`. A finding needs a reason; a
-clearance may carry one. Offices never reject and never publish, so any other
-outcome is refused.
+model, *clears*. That writes their own `approved` `Review` under the office's
+assignment, then ends their seat through `seats.complete_seat()`. A clearance
+may carry a comment. **Offices no longer record findings** (ADR-078 §6, as
+decided 2026-12-10): an office that needs something changed requests changes
+(`revisions.request_revision`) and keeps the record until it clears. Offices
+never reject and never publish, so any other outcome is refused.
 
 **Before anything is written**, the act refuses:
 
 - a caller holding no open specialist seat here (403, who before what);
 - a record not in review (400);
-- an outcome other than `cleared` or `finding`, or a finding with no reason;
+- an outcome other than `cleared` (a finding is refused, ADR-078 §6);
 - a seat not yet opened: *Open review* stamps the time-on-task start, so
   finishing an unopened seat would leave it empty;
 - an office with its own document request still open. An office never
   finishes while it is still asking the author for something; likewise an
   office with its own revision request open (IR-272);
-- *Clear* or a finding while the office has an open *Must fix* review
-  thread (ADR-032 §7, IR-874; the finding since IR-1226, 2026-11-19), so no
-  reviewer finishes with their own Must fix still open.
+- *Clear* while the office has an open *Must fix* review thread (ADR-032 §7,
+  IR-874), so no reviewer finishes with their own Must fix still open.
 
 **When an office completes** -- every seat it did not withdraw is done, by the
 last verdict or by a coordinator withdrawing the last unfinished seat --
 `office_completed()` runs, from `seats._close_if_complete`:
 
-1. **The clearance takes this review round's outcome.** `not_cleared` if any
-   `Review` written under *this* assignment is a finding, `cleared` otherwise.
-   The latest completed round wins in both directions, so an office routed
-   again replaces its earlier outcome only when its new round completes.
-   `reviewed_by` and `comment` stay empty: each seat's verdict is its own
-   `Review`.
-2. **A finding goes back to the authors** (ADR-078 §6): the office's finding
-   opens a revision request from that office, carrying the finding. The
-   authors resubmit, only that office reviews again (its round reopens,
-   `new_version`), and RDCO gets the record once every office has cleared.
-3. **RDCO is last** (ADR-078 §2): once every office the record went to has
+1. **The clearance takes this review round's outcome:** `cleared`, or
+   `not_cleared` where a reviewer's latest `Review` on the assignment is a
+   finding recorded before ADR-078 §6. The latest completed round wins, so an
+   office routed again replaces its earlier outcome only when its new round
+   completes. `reviewed_by` and `comment` stay empty: each seat's verdict is
+   its own `Review`.
+2. **RDCO is last** (ADR-078 §2): once every office the record went to has
    cleared it, `routing.hand_back` opens RDCO's turn. When RDCO already holds
    the record -- it asked the office at its turn, or the record was sent to
    RDCO before ADR-078 -- RDCO is notified, as before.
-4. **Notifications**, after commit (`notify_office_completed`).
+3. **Notifications**, after commit (`notify_office_completed`).
 """
 
 from __future__ import annotations
@@ -70,15 +66,13 @@ from .threads import approval_blocked_reason
 #: The specialist offices (ADR-032 §3): the only parties that clear.
 SPECIALIST_PARTIES = (str(Party.ITSO), str(Party.IERC), str(Party.KTTO))
 
-#: The two outcomes an office reviewer may record, and the verdict each writes.
-#: Spelled through `ClearanceStatus` for the clearance: the wire word is the
-#: office outcome it leads to when it is the round's only verdict.
+#: The one outcome an office reviewer records, and the verdict it writes.
+#: Spelled through `ClearanceStatus`: the wire word is the office outcome.
 CLEARED = str(ClearanceStatus.CLEARED.value)
+#: The wire word a finding had. Refused since ADR-078 §6; earlier rounds keep
+#: their `negative_finding` Reviews, which still read as `not_cleared`.
 FINDING = "finding"
-OUTCOMES = {
-    CLEARED: ReviewDecision.APPROVED,
-    FINDING: ReviewDecision.NEGATIVE_FINDING,
-}
+OUTCOMES = {CLEARED: ReviewDecision.APPROVED}
 
 _label = seats._label
 
@@ -121,7 +115,7 @@ def _open_document_request(record, party) -> bool:
 
 
 def _blocked_reason(record, user, party):
-    """Why `user` cannot clear or record a finding as `party` yet, or None."""
+    """Why `user` cannot clear as `party` yet, or None."""
     seat = _open_seat(record, user, party)
     if seat is not None and seat.state == SeatState.ASSIGNED:
         return "Open the review first."
@@ -138,13 +132,13 @@ def _blocked_reason(record, user, party):
 def office_review_flags(record, user) -> dict:
     """
     What record detail tells Paper View (IR-269): the office the viewer may
-    clear or record a finding as, why they cannot yet, and whether they may
-    add a colleague. A rendering hint; the endpoints re-check all of it.
+    clear as, why they cannot yet, and whether they may add a colleague. A
+    rendering hint; the endpoints re-check all of it.
     """
     party = _seated_specialist(record, user) if routing.is_in_review(record) else None
     if party is None:
         return {
-            "party": None, "label": None, "blocked": None, "clear_blocked": None, "finding_blocked": None,
+            "party": None, "label": None, "blocked": None, "clear_blocked": None,
             "assignment": None,
         }
     seat = _open_seat(record, user, party)
@@ -152,10 +146,8 @@ def office_review_flags(record, user) -> dict:
         "party": party,
         "label": _label(party),
         "blocked": _blocked_reason(record, user, party),
-        # Clear and a finding, held by the office's own open Must fix
-        # (ADR-032 §7, IR-874; the finding since IR-1226).
+        # Clear, held by the office's own open Must fix (ADR-032 §7, IR-874).
         "clear_blocked": approval_blocked_reason(record, party),
-        "finding_blocked": approval_blocked_reason(record, party, act="recording a finding"),
         "assignment": seat.assignment_id if seat else None,
     }
 
@@ -165,7 +157,7 @@ def office_review_flags(record, user) -> dict:
 @transaction.atomic
 def record_office_review(record, actor, *, outcome, comment="", threads=0):
     """
-    Clear, or record a finding, for the office `actor` is seated for.
+    Clear, for the office `actor` is seated for.
 
     Returns `(party, completed)`: the office, and whether this verdict
     completed its review round.
@@ -174,26 +166,26 @@ def record_office_review(record, actor, *, outcome, comment="", threads=0):
     party = _seated_specialist(record, actor)
     if party is None:
         raise OfficeReviewRefused(
-            "Only a reviewer seated for ITSO, IERC or KTTO on this record may "
-            "clear it or record a finding."
+            "Only a reviewer seated for ITSO, IERC or KTTO on this record may clear it."
         )
     if not routing.is_in_review(record):
         raise OfficeReviewError("This record is not in review.")
+    if outcome == FINDING:
+        raise OfficeReviewError(
+            "Offices no longer record findings. To get something changed, request "
+            "changes: your review stays open until you clear it."
+        )
     if not isinstance(outcome, str) or outcome not in OUTCOMES:
         raise OfficeReviewError(
-            "An office clears a record or records a finding. Offices never "
+            "An office clears a record, or requests changes. Offices never "
             "reject and never publish (ADR-032 §3); RDCO decides."
         )
     comment = (comment or "").strip() if isinstance(comment, str) else ""
-    if outcome == FINDING and not comment:
-        raise OfficeReviewError("Say what the finding is, so RDCO and the author can act on it.")
     if too_long(comment):
         raise OfficeReviewError(too_long_message("An office comment"))
 
     seat = _open_seat(record, actor, party)
-    blocked = _blocked_reason(record, actor, party) or approval_blocked_reason(
-        record, party, act="approving" if outcome == CLEARED else "recording a finding",
-    )
+    blocked = _blocked_reason(record, actor, party) or approval_blocked_reason(record, party)
     if blocked:
         raise OfficeReviewError(blocked)
 
@@ -215,9 +207,10 @@ def record_office_review(record, actor, *, outcome, comment="", threads=0):
 def office_completed(assignment, actor, threads=0) -> None:
     """
     `assignment` has just completed (`seats._close_if_complete`). For a
-    specialist office: settle its clearance and notify RDCO, which already
-    holds the record (ADR-047). Any other party completing changes nothing
-    here -- the Adviser's completion is accept & route's (IR-261).
+    specialist office: settle its clearance, open RDCO's turn once every
+    office has cleared (ADR-078 §2), and notify RDCO. Any other party
+    completing changes nothing here -- the Adviser's completion is accept &
+    route's (IR-261).
     """
     party = str(assignment.party)
     if party not in SPECIALIST_PARTIES:
@@ -234,9 +227,7 @@ def office_completed(assignment, actor, threads=0) -> None:
     clearance.comment = ""
     clearance.save(update_fields=["status", "reviewed_by", "comment", "updated_at"])
 
-    if finding:
-        _send_finding_to_authors(record, assignment, actor, threads=threads)
-    else:
+    if not finding:
         routing.hand_back(record, actor, party)
 
     rdco = RecordAssignment.objects.filter(
@@ -247,9 +238,9 @@ def office_completed(assignment, actor, threads=0) -> None:
 
 def _latest_round_has_finding(assignment) -> bool:
     """
-    Whether any reviewer's latest review on `assignment` is a finding. An office
-    whose finding went back to the authors reopens on the same assignment
-    (ADR-078 §6), so its earlier finding must not outlive the reviewer's new verdict.
+    Whether any reviewer's latest review on `assignment` is a finding, which
+    only a round from before ADR-078 §6 can hold. A reopened round keeps its
+    assignment, so an earlier finding must not outlive the reviewer's new verdict.
     """
     latest: dict = {}
     for reviewer, status in (
@@ -258,34 +249,6 @@ def _latest_round_has_finding(assignment) -> bool:
     ):
         latest[reviewer] = status
     return ReviewDecision.NEGATIVE_FINDING in latest.values()
-
-
-def _send_finding_to_authors(record, assignment, actor, threads=0):
-    """
-    The office's finding, as its revision request to the authors (ADR-078 §6).
-    Asked once: an office with a request already open adds none.
-    """
-    from apps.notifications.services import notify_revision_requested
-
-    from .models import ResubmissionRequest
-
-    party = str(assignment.party)
-    if revisions.open_request_for(record, party) is not None:
-        return
-    findings = list(
-        Review.objects.filter(assignment=assignment, status=ReviewDecision.NEGATIVE_FINDING)
-        .order_by("created_at", "pk")
-    )
-    review = findings[-1]
-    reason = "\n\n".join(f.comment for f in findings if f.comment) or review.comment
-    request = ResubmissionRequest.objects.create(
-        record=record, party=party, assignment=assignment, review=review,
-        requested_by=review.reviewed_by or actor, reason=reason, created_at=review.created_at,
-    )
-    audit.resubmission_requested(request, review.reviewed_by or actor, from_finding=True)
-    transaction.on_commit(lambda: notify_revision_requested(
-        request, party_label=_label(party), threads=threads,
-    ))
 
 
 def _notify(record, actor, party, outcome, rdco, threads=0):

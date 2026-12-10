@@ -2,7 +2,7 @@
  * A decider's unsent comment or reason, kept across a navigation (IR-270,
  * carrying IR-143's criterion: opening a document does not lose it).
  *
- * The same reasoning as `officeReviewDraft.ts`: the dialog is modal, closing
+ * The same reasoning as the retired office review draft (IR-269): the dialog is modal, closing
  * it to read the paper unmounts the form, and `sessionStorage` keeps the text
  * for this tab only. One draft per record and outcome, so a half-written
  * rejection never turns up pre-filled as a publish comment. Every access is

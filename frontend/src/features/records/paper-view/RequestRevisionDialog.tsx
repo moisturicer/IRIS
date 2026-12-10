@@ -25,8 +25,8 @@ interface RequestRevisionDialogProps {
  * until the owner submits one -- the server decides both, so this dialog
  * only says so. A reason is required: the owner acts on it.
  *
- * **The typed reason survives** (IR-143's carried criteria), as in
- * `OfficeReviewDialog`: kept in the tab's session as it is typed, and left in
+ * **The typed reason survives** (IR-143's carried criteria), as the retired
+ * office review dialog's comment did: kept in the tab's session as it is typed, and left in
  * the box beside the server's reason when the request is refused because the
  * record moved while the dialog was open. Nothing is retried.
  */

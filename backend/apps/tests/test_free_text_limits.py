@@ -92,10 +92,12 @@ class RevisionReasonLimitTests(RevisionTestBase):
 
 class OfficeCommentLimitTests(OfficeReviewTestBase):
 
-    def test_a_finding_over_the_limit_is_refused_and_nothing_written(self):
+    # Changed deliberately by IR-1413: a clearance's comment, since offices no
+    # longer record findings (ADR-078 §6).
+    def test_a_clearance_comment_over_the_limit_is_refused_and_nothing_written(self):
         record = self.routed(Party.IERC)
         seat = self.opened_seat(record, Party.IERC, self.ierc)
-        response = self.review(record, self.ierc, "finding", TOO_LONG)
+        response = self.review(record, self.ierc, "cleared", TOO_LONG)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
         self.assertIn(LIMIT_MESSAGE, message_of(response))
         seat.refresh_from_db()

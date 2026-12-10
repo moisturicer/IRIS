@@ -92,8 +92,6 @@ const rows: Row[] = [
   ["routeOptions", () => recordsApi.routeOptions(9), "get", "/records/9/route-options/"],
   ["acceptAndRoute", () => recordsApi.acceptAndRoute(9, routeBody), "post", "/records/9/accept-and-route/", routeBody],
   ["route", () => recordsApi.route(9, routeBody), "post", "/records/9/route/", routeBody],
-  ["officeReview clearing", () => recordsApi.officeReview(9, { outcome: "cleared", comment: "" }),
-    "post", "/records/9/office-review/", { outcome: "cleared", comment: "" }],
   ["decide", () => recordsApi.decide(9, { outcome: "reject", comment: "No", token: "tok" }),
     "post", "/records/9/decide/", { outcome: "reject", comment: "No", token: "tok" }],
   ["requestRevision", () => recordsApi.requestRevision(9, { reason: "Fix section 2" }),
