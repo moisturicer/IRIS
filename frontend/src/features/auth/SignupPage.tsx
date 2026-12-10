@@ -901,7 +901,10 @@ export default function SignupPage() {
           <div className="mt-2 flex flex-col gap-3 sm:flex-row-reverse">
             <div className="sm:flex-1">
               {step < LAST_STEP ? (
-                <Button type="submit" variant="primary" size="full">
+                // Busy while the form's options and the accepted email domains
+                // load: until they have, Continue has nothing to check the email
+                // against and would ignore the press (IR-1417).
+                <Button type="submit" variant="primary" size="full" loading={loadingRef}>
                   {step === 0 ? "Continue to affiliation" : "Continue to security"}
                 </Button>
               ) : (
