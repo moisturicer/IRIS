@@ -217,3 +217,34 @@ test.describe("Paper View · review timeline", () => {
     await expect(retryControl(page)).toHaveCount(0);
   });
 });
+
+test.describe("Paper View · review appearance", () => {
+  for (const width of [820, 1440]) {
+    test(`the Documents pane follows the theme at ${width}px`, async ({ page, api }) => {
+      await page.setViewportSize({ width, height: 900 });
+      // Keep the manuscript open so narrow screens render the Review pane as a drawer.
+      const documentsWithManuscript = screen("paper-view-review-document-open");
+      await openScreen(page, api, { ...documentsWithManuscript, open: undefined });
+
+      const pane = page.getByRole(width === 820 ? "dialog" : "region", { name: "Review pane", exact: true });
+      const heading = pane.getByRole("heading", { name: "Review", exact: true });
+      const selectedTab = pane.getByRole("tab", { name: "Documents", selected: true });
+      await expect(selectedTab).toBeVisible();
+      for (const theme of ["dark", "light"]) {
+        const colors = await page.evaluate((value) => {
+          const root = document.documentElement;
+          root.dataset.theme = value;
+          const styles = getComputedStyle(root);
+          return Object.fromEntries(["surface", "canvas", "ink"].map((role) => [
+            role, `rgb(${styles.getPropertyValue(`--iris-${role}`).trim().replaceAll(" ", ", ")})`,
+          ]));
+        }, theme);
+
+        await expect(pane).toHaveCSS("background-color", colors.surface);
+        await expect(pane.locator(".review-pane-head")).toHaveCSS("background-color", colors.canvas);
+        await expect(heading).toHaveCSS("color", colors.ink);
+        await expect(selectedTab).toHaveCSS("color", colors.ink);
+      }
+    });
+  }
+});
