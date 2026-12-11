@@ -23,4 +23,6 @@ Verified by the cases of Software Test Document v3.0 for FR-1.3, NFR-S6, run aga
 
 Reviewed by Ashlee Sean. The review was made before this version and was not recorded in the matrix at the time; it was recorded on 11 December 2026 by Hermoine Zozobrado. Any open item named earlier in this file is covered by that review.
 
+**CI runs behind the logs:** L-01 in [run 48615687238](https://github.com/moisturicer/IRIS/actions/runs/48615687238); L-09 in [run 48633391709](https://github.com/moisturicer/IRIS/actions/runs/48633391709). Logs without a CI run (L-12, L-13, L-14) are manual or JMeter runs on the deployed site.
+
 **Status:** **VERIFIED** (was PARTIAL)
