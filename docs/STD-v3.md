@@ -9690,7 +9690,7 @@ The runs of `93bf89f4` (version 2.0's evidence, and this version's first text's)
 
 | Field | Value |
 | --- | --- |
-| Build | The deployed site on 11 December 2026. The commit of the running build was not read from the server at the time of the run, so it is not recorded. |
+| Build | The deployed site's checkout was **`24b8d6eb285348e873461f12e62bb4b97bcd5f95`** (the merge of #1110, which holds the IR-1417 fix), read from the server at 08:47 on 11 December 2026, five minutes after the run. It was the checkout since 05:34, so it was the same at the time of the run. The checkout does not record when the running containers were rebuilt. |
 | Date | 11 December 2026, 08:42 to 08:43 (UTC+8) |
 | Environment | The deployed site (not a local build), from the tester's laptop. Apache JMeter 5.6.3, plan `docs/testing/load/iris_concurrent_writes.jmx`, 30 test student accounts created for the run |
 | Tester | Hermoine Zozobrado, project team member |
