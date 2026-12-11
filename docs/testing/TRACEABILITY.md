@@ -386,7 +386,9 @@ Change a row here only when the requirement's status changes. To see every note 
 | **IR-974** | Guidelines: every signed-in person reads each record type's description, its Manuscript and listed requirements with labels and Template downloads, and Advisers' Templates with a search by Adviser; linked from the sidebar, Help and Publish — IR-969, ADR-063 decision 7; no FR- id | [details](traceability/IR-974.md) | **IMPLEMENTED** |
 | **IR-975** | My Templates: an Adviser adds, edits, reorders and removes proposal Templates (title, description, file; scanned), nobody else changes them, and they show to anyone signed in only while the Adviser is an active Adviser; Setup's Templates are now scanned too — IR-969, ADR-063 decision 8; no FR- id | [details](traceability/IR-975.md) | **IMPLEMENTED** |
 | NFR-P1 | 100 concurrent sessions | [details](traceability/NFR-P1.md) | **PARTIAL** |
-| NFR-P2…P5 | Performance and processing | [details](traceability/NFR-P2-P5.md) | **PARTIAL** |
+| NFR-P2 | Page response, 95th percentile | [details](traceability/NFR-P2.md) | **PARTIAL** |
+| NFR-P3, P4 | Ask IRIS responsiveness, indexing time | [details](traceability/NFR-P3-P4.md) | **IMPLEMENTED** |
+| NFR-P5 | Maximum upload size | [details](traceability/NFR-P5.md) | **VERIFIED** |
 | NFR-R1 | Uptime | [details](traceability/NFR-R1.md) | **NOT STARTED** |
 | NFR-R2 | Graceful degradation | [details](traceability/NFR-R2.md) | **IMPLEMENTED** |
 | NFR-R3, R4 | Reliability and recovery | [details](traceability/NFR-R3-R4.md) | **NOT STARTED** |
