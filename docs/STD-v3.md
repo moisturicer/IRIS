@@ -25,6 +25,7 @@ COLLEGE OF COMPUTER STUDIES
 | 3.0 | December 11, 2026 | Re-pinned from `78c45730` to `f48edb0c` (IR-1416), still version 3.0: 247 test cases, with 11 added, 2 retired and 29 changed, for the review flow of ADR-078 (IR-1413) and the work of IR-1398 to IR-1412. Results are from CI run 48615687238 (L-01 to L-06), smoke run 48603116449 on #1106 (L-08), core journeys run 48626313287 (L-07), and the account-lifecycle journeys re-run on the sign-up fix, IR-1417 (L-09), which is not in the pin. L-12 turned out to have run on `8761adb9`, so 30 manual cases are Not executed until a person runs them. | Pending review |
 | 3.0 | December 11, 2026 | L-13 (IR-1416): the manual run on the deployed site at the pin. 27 of the 30 Not executed cases are now Pass; 3 remain Not executed (an Excel workbook import, a real phone and a screen-reader pass). 244 Pass, 0 Fail, 3 Not executed. | Pending review |
 | 3.0 | December 11, 2026 | L-14 (IR-95): the JMeter concurrent-write test of NFR-R3, run on the deployed site. It adds two conditions to STD-NFR-R3-01, both Pass: 545 conditions, 542 Pass. The 247 cases and the 3 Not executed are unchanged. |
+| 3.0 | December 11, 2026 | Status labels (IR-1416): 24 requirements move to VERIFIED in the traceability matrix, because every case for them is Pass and a log records it. Table 4's status column now shows the matrix status. SRS v3 and SDD v3 are not changed. The cases, counts and results are unchanged. |
 
 # Table of Contents
 
@@ -279,36 +280,36 @@ Table 3: Cases new, changed or retired since version 2.0 (rows marked 11 Dec com
 
 Table 4: Features to be tested
 
-| Requirement | Name | SRS v3 status | Cases | Pass | Fail | Not executed |
+| Requirement | Name | Matrix status (11 Dec) | Cases | Pass | Fail | Not executed |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
 | FR-1.1 | Sign-up, Consent and Email Verification | PARTIAL | 6 | 6 | 0 | 0 |
 | FR-1.2 | Sign In, Stay Signed In, Sign Out | PARTIAL | 4 | 4 | 0 | 0 |
 | FR-1.3 | Account Protection | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-1.4 | Account Recovery | VERIFIED | 4 | 4 | 0 | 0 |
 | FR-1.5 | Roles, Role Requests and Office Coordinators | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-1.6 | Account Administration | IMPLEMENTED | 2 | 2 | 0 | 0 |
+| FR-1.6 | Account Administration | VERIFIED | 2 | 2 | 0 | 0 |
 | FR-1.7 | Personal Data Rights: Export and Account Deletion | PARTIAL | 4 | 4 | 0 | 0 |
-| FR-2.1 | Publish a Record | IMPLEMENTED | 6 | 6 | 0 | 0 |
-| FR-2.2 | Required Documents and Templates | IMPLEMENTED | 4 | 4 | 0 | 0 |
-| FR-2.3 | Upload Checks | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-2.4 | Versions | IMPLEMENTED | 3 | 3 | 0 | 0 |
+| FR-2.1 | Publish a Record | VERIFIED | 6 | 6 | 0 | 0 |
+| FR-2.2 | Required Documents and Templates | VERIFIED | 4 | 4 | 0 | 0 |
+| FR-2.3 | Upload Checks | VERIFIED | 3 | 3 | 0 | 0 |
+| FR-2.4 | Versions | VERIFIED | 3 | 3 | 0 | 0 |
 | FR-2.5 | Download Requests and Watermarked Copies | PARTIAL | 4 | 4 | 0 | 0 |
 | FR-2.6 | Delete Requests | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-2.7 | Bulk Import from Excel | IMPLEMENTED | 5 | 4 | 0 | 1 |
 | FR-2.8 | Discover: Browse and Search Published Records | PARTIAL | 4 | 4 | 0 | 0 |
-| FR-2.9 | Templates on Document Requests | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-2.10 | Record Types | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| FR-2.11 | Areas | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-2.12 | Also Published In | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-3.1 | Adviser-First Review | IMPLEMENTED | 7 | 7 | 0 | 0 |
+| FR-2.9 | Templates on Document Requests | VERIFIED | 3 | 3 | 0 | 0 |
+| FR-2.10 | Record Types | VERIFIED | 2 | 2 | 0 | 0 |
+| FR-2.11 | Areas | VERIFIED | 3 | 3 | 0 | 0 |
+| FR-2.12 | Also Published In | VERIFIED | 3 | 3 | 0 | 0 |
+| FR-3.1 | Adviser-First Review | VERIFIED | 7 | 7 | 0 | 0 |
 | FR-3.2 | RDCO Reviews Last and Decides | VERIFIED | 11 | 11 | 0 | 0 |
 | FR-3.3 | Parallel Office Clearance | VERIFIED | 9 | 9 | 0 | 0 |
 | FR-3.4 | Clearance-Aware Resubmission | VERIFIED | 24 | 24 | 0 | 0 |
-| FR-3.5 | Explicit Document Requests | IMPLEMENTED | 9 | 9 | 0 | 0 |
+| FR-3.5 | Explicit Document Requests | VERIFIED | 9 | 9 | 0 | 0 |
 | FR-3.6 | Review Threads and Comments | VERIFIED | 6 | 6 | 0 | 0 |
-| FR-3.7 | Turnaround, Reminders and Escalation | IMPLEMENTED | 6 | 6 | 0 | 0 |
-| FR-3.8 | IP Documents and the IP Label | IMPLEMENTED | 6 | 6 | 0 | 0 |
-| Review workspace | The Review Workspace | IMPLEMENTED (IR-1336, IR-1339, IR-1341; no FR- id) | 3 | 3 | 0 | 0 |
+| FR-3.7 | Turnaround, Reminders and Escalation | VERIFIED | 6 | 6 | 0 | 0 |
+| FR-3.8 | IP Documents and the IP Label | VERIFIED | 6 | 6 | 0 | 0 |
+| Review workspace | The Review Workspace | VERIFIED (IR-1336, IR-1339, IR-1341; no FR- id) | 3 | 3 | 0 | 0 |
 | FR-4.1 | In-App and Email Notifications | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-4.2 | Live Updates | PARTIAL | 5 | 5 | 0 | 0 |
 | FR-5.1 | Extraction | IMPLEMENTED | 4 | 4 | 0 | 0 |
@@ -316,31 +317,33 @@ Table 4: Features to be tested
 | FR-5.3 | Disclosure Gate | VERIFIED | 4 | 4 | 0 | 0 |
 | FR-5.4 | Ask IRIS | PARTIAL | 7 | 7 | 0 | 0 |
 | FR-5.5 | Paper Chat | PARTIAL | 3 | 3 | 0 | 0 |
-| FR-5.6 | AI Overview | IMPLEMENTED | 3 | 3 | 0 | 0 |
+| FR-5.6 | AI Overview | VERIFIED | 3 | 3 | 0 | 0 |
 | FR-5.7 | Degradation When AI Is Unavailable | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| FR-5.8 | Index Administration | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-6.1 | Saved Records and Reading Status | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| FR-6.2 | Folders | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| FR-6.3 | Private Notes and Highlights | IMPLEMENTED | 3 | 3 | 0 | 0 |
-| FR-6.4 | Calls & Conferences | IMPLEMENTED | 5 | 5 | 0 | 0 |
+| FR-5.8 | Index Administration | VERIFIED | 3 | 3 | 0 | 0 |
+| FR-6.1 | Saved Records and Reading Status | VERIFIED | 2 | 2 | 0 | 0 |
+| FR-6.2 | Folders | VERIFIED | 2 | 2 | 0 | 0 |
+| FR-6.3 | Private Notes and Highlights | VERIFIED | 3 | 3 | 0 | 0 |
+| FR-6.4 | Calls & Conferences | VERIFIED | 5 | 5 | 0 | 0 |
 | FR-6.5 | Personal Discovery | VERIFIED | 3 | 3 | 0 | 0 |
 | FR-7.1 | Audit Log | VERIFIED for immutability; PARTIAL for retention | 5 | 5 | 0 | 0 |
 | FR-7.2 | System Admin and RDCO Consoles | PARTIAL | 4 | 4 | 0 | 0 |
 | FR-7.3 | Settings and Help | PARTIAL | 8 | 8 | 0 | 0 |
 | FR-7.4 | Appearance: Dark Mode | PARTIAL | 3 | 3 | 0 | 0 |
-| FR-7.5 | Research Performance | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| NFR-P5 | Maximum Upload Size | NOT STARTED | 2 | 2 | 0 | 0 |
+| FR-7.5 | Research Performance | VERIFIED | 2 | 2 | 0 | 0 |
+| NFR-P5 | Maximum Upload Size | VERIFIED | 2 | 2 | 0 | 0 |
 | NFR-S2 | Session Expiry | VERIFIED | 3 | 3 | 0 | 0 |
 | NFR-S3 | Encrypted Transmission | PARTIAL | 1 | 1 | 0 | 0 |
 | NFR-S4 | Server-Side Authorization | PARTIAL | 3 | 3 | 0 | 0 |
 | NFR-S5 | Audit Immutability and Retention | VERIFIED (immutability); PARTIAL (retention) | 1 | 1 | 0 | 0 |
 | NFR-S6 | Brute-Force Protection | PARTIAL | 1 | 1 | 0 | 0 |
-| NFR-S7 | Malware Scanning | IMPLEMENTED | 2 | 2 | 0 | 0 |
+| NFR-S7 | Malware Scanning | VERIFIED | 2 | 2 | 0 | 0 |
 | NFR-R2 | Recovery and Degradation | IMPLEMENTED | 2 | 2 | 0 | 0 |
-| NFR-R3 | Integrity Under Concurrency | NOT STARTED | 2 | 2 | 0 | 0 |
+| NFR-R3 | Integrity Under Concurrency | VERIFIED | 2 | 2 | 0 | 0 |
 | NFR-U3 | Responsive Layout | PARTIAL | 2 | 1 | 0 | 1 |
 | NFR-A1 | Accessibility | PARTIAL | 4 | 3 | 0 | 1 |
 | | **Total** | | **247** | **244** | **0** | **3** |
+
+**Matrix status.** The column is the status in the traceability matrix (`docs/testing/TRACEABILITY.md`) after this version's results were recorded on 11 December 2026. SRS v3 and SDD v3 describe the system as built at the pin, and still carry the statuses the matrix gave at that commit: IMPLEMENTED for 22 of the rows now VERIFIED, and NOT STARTED for NFR-P5 and NFR-R3. Five rows stay IMPLEMENTED: FR-2.7 (the Excel import case is Not executed), FR-5.1 (the Unstructured cutover is not finished), FR-1.5 (its matrix row FR-M6-03 awaits a reviewer's sign-off of the evidence), and FR-5.7 and NFR-R2 (the fallback has run only against an injected outage, never a real vendor outage).
 
 What SRS v3 marks as not complete, and so is not claimed by any pass here:
 
