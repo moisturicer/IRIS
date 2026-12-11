@@ -3,7 +3,7 @@
 `iris_concurrent_writes.jmx` is the Apache JMeter 5.6.3 plan for NFR-R3, Integrity Under
 Concurrency: records stay intact when people act on them at the same time, and a save made
 from a stale page is refused with 409. It is separate from `iris_load.jmx`, which only reads.
-**It has not been run yet.** Run the short check below first.
+It was run on the deployed site on 11 December 2026 (result below). Run the short check first.
 
 ## What the plan does
 
@@ -51,6 +51,19 @@ A 409 `stale_edit` in the race counts as the expected outcome; any other answer 
 4. Read the result: the console summary must show `Err: 0`, and `r3.log` holds one line
    starting `NFR-R3 race:` with the accepted, refused and other counts and the revision
    before and after. Expected: accepted=1, refused=racers-1, other=0, revision moved by 1.
+
+## Result of 11 December 2026 (08:42, UTC+8)
+
+A short check (3 racers, 2 writers) gave 25 requests and no errors. The full run (20 racers,
+29 writers) gave 258 requests in 28 seconds and no errors.
+
+- **Race:** 1 save accepted, 19 refused with 409 `stale_edit`, 0 failed any other way. The
+  draft's revision moved from 0 to 1.
+- **Writers:** 29 accounts each saved their own draft three times. No save was refused, and
+  every draft ended three revisions on.
+
+NFR-R3 passes for this plan. It is recorded as log L-14 in the STD (STD-NFR-R3-01, conditions
+c and d).
 
 ## Things to know
 
