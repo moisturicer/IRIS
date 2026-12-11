@@ -243,7 +243,7 @@ Table 1: Technology Stack
 | Deployment | Docker Compose on AWS EC2, CloudFormation | n/a | One stack per instance (ADR-005, ADR-010 amendment proposed) |
 | CI | GitHub Actions | n/a | Backend suite on PostgreSQL, frontend suite, lint, Compose checks |
 | Testing | pytest; Vitest + axe-core; Playwright | n/a | Backend, frontend with accessibility checks, end-to-end smoke |
-| Load testing | Apache JMeter 5.6.3 | `docs/testing/load/iris_load.jmx` | Run on 11 December 2026, 100 users, read-only mix of five requests: NFR-P1 met, NFR-P2 not met (95th percentile 3.26 s against 2 s) |
+| Load testing | Apache JMeter (planned) | n/a | Not yet run (NFR-P1) |
 
 Removed from v1's table: LUKS, Qdrant Cloud, LangChain, Cohere Rerank, OpenDataLoader and PyMuPDF, `text-embedding-3-small` and GPT-4.1-mini as fixed choices.
 
