@@ -24,6 +24,7 @@ COLLEGE OF COMPUTER STUDIES
 | 3.0 | December 10, 2026 | Rewritten for SRS v3 as built at `78c45730` (IR-1367): 238 test cases, of which 27 are new and 5 changed since version 2.0. Cases for the six requirements added after the validation (FR-2.9 to FR-2.12, FR-7.4, FR-7.5) and for the rewritten FR-2.1, 2.2, 2.7, 3.1, 3.4, 3.8, 5.4 and 7.3. FR-2.9 is now templates on a document request (IR-1381); Advisers' own required documents were not built. Every automated log is a run of the pin; the 32 manual cases pass by L-12, run by Ashlee on the deployed site on 9 December 2026, build pending confirmation. Still version 3. | Pending review |
 | 3.0 | December 11, 2026 | Re-pinned from `78c45730` to `f48edb0c` (IR-1416), still version 3.0: 247 test cases, with 11 added, 2 retired and 29 changed, for the review flow of ADR-078 (IR-1413) and the work of IR-1398 to IR-1412. Results are from CI run 48615687238 (L-01 to L-06), smoke run 48603116449 on #1106 (L-08), core journeys run 48626313287 (L-07), and the account-lifecycle journeys re-run on the sign-up fix, IR-1417 (L-09), which is not in the pin. L-12 turned out to have run on `8761adb9`, so 30 manual cases are Not executed until a person runs them. | Pending review |
 | 3.0 | December 11, 2026 | L-13 (IR-1416): the manual run on the deployed site at the pin. 27 of the 30 Not executed cases are now Pass; 3 remain Not executed (an Excel workbook import, a real phone and a screen-reader pass). 244 Pass, 0 Fail, 3 Not executed. | Pending review |
+| 3.0 | December 11, 2026 | L-14 (IR-95): the JMeter concurrent-write test of NFR-R3, run on the deployed site. It adds two conditions to STD-NFR-R3-01, both Pass: 545 conditions, 542 Pass. The 247 cases and the 3 Not executed are unchanged. |
 
 # Table of Contents
 
@@ -356,14 +357,13 @@ Table 5: Requirements and activities not tested, and why
 
 | Item | Reason |
 | --- | --- |
-| **NFR-P1** concurrent users, **NFR-P2** page load | No load test has been run ([IR-95](https://citiris.atlassian.net/browse/IR-95)). The targets of SRS v3 (100 simultaneous sessions with an average response within 2 seconds and no session failures; the 95th percentile within 2 seconds) were confirmed by the team lead on 11 December 2026. The load test is planned with Apache JMeter. The Performance Testing Report records a first small measurement, which is not that test. |
-| **NFR-P3** Ask IRIS responsiveness | Needs paid answers ([IR-903](https://citiris.atlassian.net/browse/IR-903)). The team lead decided on 11 December 2026 not to spend on it. |
-| **NFR-P4** indexing time | Needs paid calls to Unstructured and Voyage. The team lead decided on 11 December 2026 not to spend on it. |
+| **NFR-P1** concurrent users, **NFR-P2** page load | A load test with 100 simulated users for 15 minutes was run on 11 December 2026 (Performance Testing Report; [IR-95](https://citiris.atlassian.net/browse/IR-95)). The targets are those of SRS v3, confirmed on 11 December 2026. NFR-P1 was met for a read-only mix of five requests: 22,012 requests, none failed, average 0.95 s. NFR-P2 was not met: the 95th percentile was 3.26 s against 2 s. The test did not cover the journeys that write or Ask IRIS, and no STD case covers these two requirements, so they are outside the case counts. |
+| **NFR-P3** Ask IRIS responsiveness | Needs paid answers ([IR-903](https://citiris.atlassian.net/browse/IR-903)). Not tested. |
+| **NFR-P4** indexing time | Needs paid calls to Unstructured and Voyage. Not tested. |
 | **NFR-S1** encryption at rest | A property of the AWS volume. The server is switched off to save cost, and nothing here inspects it. |
 | **NFR-S3** on a deployed server | Configuration is tested with a local certificate. A public certificate and real TLS are not. |
 | **NFR-S8** threat model | SRS v3 validates it by review against ADR-053, not by test. |
 | **NFR-R1** uptime | The server runs by schedule and is off, so there is nothing to monitor. |
-| **NFR-R3** JMeter concurrent-write test | Planned and not run. Races are tested one at a time (STD-NFR-R3). |
 | **NFR-R4** backup and recovery point | No backup is configured and no restore has been rehearsed ([IR-167](https://citiris.atlassian.net/browse/IR-167)). |
 | **NFR-U1** SUS, **NFR-U2** submission time | Not measured. The MVP Validation Form (A.2) is a Likert form of the team's own, not the System Usability Scale, and it timed no submission. |
 | **NFR-M1, NFR-M2, NFR-M3** | SRS v3 validates them by code and architecture review. |
@@ -9287,11 +9287,11 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
 | --- | --- | --- | :---: | --- | --- | :---: |
-| NFR-R3 | Integration | CC, FI | 5 | Automated | L-01 | **Pass** |
+| NFR-R3 | Integration | CC, FI | 5 | Automated | L-01, L-14 | **Pass** |
 
 **3.240.1 Purpose**
 
-A failure half way through leaves nothing, and a race has one winner. SRS v3 also plans a JMeter concurrent-write test, which is in 2.2.
+A failure half way through leaves nothing, and a race has one winner. SRS v3 also asks for a JMeter concurrent-write test; conditions c and d are that test, run on the deployed site (L-14).
 
 **3.240.2 Inputs**
 
@@ -9299,6 +9299,8 @@ A failure half way through leaves nothing, and a race has one winner. SRS v3 als
 | :---: | --- |
 | a | Publish inside a transaction that rolls back. |
 | b | Sign in with the old password while a password change is being committed. |
+| c | 20 saves of one draft sent at the same instant, each naming the revision the draft had at the start. |
+| d | 29 accounts each create a draft and save it three times, each save naming the revision the last one returned. |
 
 **3.240.3 Expected Outputs & Pass/Fail Criteria**
 
@@ -9306,6 +9308,8 @@ A failure half way through leaves nothing, and a race has one winner. SRS v3 als
 | :---: | --- | :---: |
 | a | No review, no notification, no email, still in review. | Pass |
 | b | 401: the old password gets no session. | Pass |
+| c | One save accepted and 19 refused with 409 `stale_edit`, none failed any other way, and the revision moved by exactly one. | Pass |
+| d | Every save accepted, and each draft ends three revisions on: none lost, none counted twice. | Pass |
 
 Pass when every row is exactly as expected; otherwise Fail.
 
@@ -9317,6 +9321,8 @@ Common procedure, with:
 | :---: | --- |
 | a | `backend/apps/reviews/test_transition_transactions.py::TransitionTransactionTests::test_publish_rolls_back_its_review_and_notification` |
 | b | `backend/apps/accounts/test_session_invalidation.py::ConcurrentPasswordChangeTests::test_an_old_password_login_cannot_create_a_session_after_password_change` |
+| c | `docs/testing/load/iris_concurrent_writes.jmx`, the Race group and the check in its tear-down group |
+| d | `docs/testing/load/iris_concurrent_writes.jmx`, the Writers group |
 
 #### 3.241 Case 241: STD-NFR-R3-02 Integrity (end-to-end journey)
 
@@ -9680,6 +9686,18 @@ The runs of `93bf89f4` (version 2.0's evidence, and this version's first text's)
 | Result | Ashlee reports the 27 cases below as done and okay. Three were not part of the run and stay Not executed: STD-2.7-04 (importing a workbook saved from Excel), STD-NFR-U3-02 (a real phone) and STD-NFR-A1-04 (a screen-reader pass). No screenshots or per-step notes were supplied, and none are claimed. |
 | Cases | STD-1.1-05; STD-2.5-04; STD-2.9-03; STD-3.1-05; STD-3.2-08, 13; STD-3.3-07; STD-3.4-19, 20, 21, 22, 23; STD-3.5-07; STD-3.6-06; STD-3.7-06; STD-3.8-03; STD-4.2-04; STD-5.1-04; STD-5.4-06; STD-5.5-03; STD-5.6-03; STD-6.4-04; STD-7.3-07; STD-7.4-03; STD-NFR-P5-02; STD-NFR-S2-03; STD-NFR-R2-02 |
 
+**L-14 Concurrent-write run (JMeter)**
+
+| Field | Value |
+| --- | --- |
+| Build | The deployed site's checkout was **`24b8d6eb285348e873461f12e62bb4b97bcd5f95`** (the merge of #1110, which holds the IR-1417 fix), read from the server at 08:47 on 11 December 2026, five minutes after the run. It was the checkout since 05:34, so it was the same at the time of the run. The checkout does not record when the running containers were rebuilt. |
+| Date | 11 December 2026, 08:42 to 08:43 (UTC+8) |
+| Environment | The deployed site (not a local build), from the tester's laptop. Apache JMeter 5.6.3, plan `docs/testing/load/iris_concurrent_writes.jmx`, 30 test student accounts created for the run |
+| Tester | Hermoine Zozobrado, project team member |
+| Evidence | The plan and its README in the repository under `docs/testing/load/` (IR-95); JMeter's console summary and log line, as given in Result; `r3.jtl` and `r3.log` on the tester's laptop |
+| Result | 258 requests in 28 seconds, 0 errors. The race: 20 saves of one draft at once, **1 accepted, 19 refused with 409 `stale_edit`, 0 other**, revision 0 to 1. The writers: 29 accounts, each 3 saves, no save refused, and every draft ended three revisions on. A short check of 3 racers and 2 writers ran first (25 requests, 0 errors). The run covers saving one draft, the one concurrent act every student account may do; review acts are covered one at a time by STD-NFR-R3-01. One client and one run. |
+| Cases | STD-NFR-R3-01 (conditions c and d) |
+
 ## A.2 Test Results
 
 ### Results by module
@@ -9697,10 +9715,10 @@ Table 9: Results by module
 | 5 Indexing and AI | 29 | 29 | 0 | 0 | 65 |
 | 6 Reader Library and Discovery | 15 | 15 | 0 | 0 | 37 |
 | 7 Audit and Administration | 22 | 22 | 0 | 0 | 49 |
-| Non-functional requirements | 23 | 21 | 0 | **2** | 40 |
-| **Total** | **247** | **244** | **0** | **3** | **543** |
+| Non-functional requirements | 23 | 21 | 0 | **2** | 42 |
+| **Total** | **247** | **244** | **0** | **3** | **545** |
 
-The 543 conditions: 540 passed, 0 failed, 3 not executed. They name 714 different automated tests, apart from the smoke files and CI steps. The suites hold many more: 8,107 backend and 4,069 frontend tests passed in the same run. The two cases retired in version 2.0 and the two retired on 11 December (STD-3.2-05 and 3.2-09) are not counted.
+The 545 conditions: 542 passed, 0 failed, 3 not executed. They name 714 different automated tests, apart from the smoke files, CI steps and the two JMeter groups of L-14. The suites hold many more: 8,107 backend and 4,069 frontend tests passed in the same run. The two cases retired in version 2.0 and the two retired on 11 December (STD-3.2-05 and 3.2-09) are not counted.
 
 Table 10: Results by how a case is run
 
