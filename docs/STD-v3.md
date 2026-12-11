@@ -27,7 +27,7 @@ COLLEGE OF COMPUTER STUDIES
 | 3.0 | December 11, 2026 | L-14 (IR-95): the JMeter concurrent-write test of NFR-R3, run on the deployed site. It adds two conditions to STD-NFR-R3-01, both Pass: 545 conditions, 542 Pass. The 247 cases and the 3 Not executed are unchanged. |
 | 3.0 | December 11, 2026 | L-15: the one backend test that CI skips for want of Redis, run on a real Redis and passed. No case or condition count changes. |
 | 3.0 | December 11, 2026 | Status labels (IR-1416): 37 requirements move to VERIFIED in the traceability matrix, because every case for them is Pass and a log records it, and for 12 of them because Ashlee Sean's earlier review was recorded. Table 4's status column now shows the matrix status. SRS v3 and SDD v3 are not changed. The cases, counts and results are unchanged. |
-| 3.0 | December 11, 2026 | Screenshots (IR-1416): one for each of 22 passed manual cases, as a subsection after its Test Procedure, numbered as Screenshots 1 to 22 apart from the Figures. They are taken on a local build of the pin (Table 7, Screenshots), not on the deployed site L-13 ran on, and they illustrate the cases; the results are still L-13's. The 7 passed manual cases that need a real mailbox or a paid AI vendor (STD-1.1-05, 5.1-04, 5.4-06, 5.5-03, 5.6-03, 5.8-02, 5.8-04) and the 3 Not executed cases have none. | Pending review |
+| 3.0 | December 11, 2026 | Screenshots (IR-1416): 77, numbered Screenshots 1 to 77 apart from the Figures. Each feature (FR-) starts with its screens from SRS 3.0 (55, under "Screens of FR-x.y"; a screen the SRS shows for more than one feature is shown once and named after that), and each of 22 passed manual cases has one more after its Test Procedure, showing that case's result. All are taken on a local build of the pin (Table 7, Screenshots), not on the deployed site L-13 ran on, and they illustrate the cases; the results are still L-13's. The 7 passed manual cases that need a real mailbox or a paid AI vendor (STD-1.1-05, 5.1-04, 5.4-06, 5.5-03, 5.6-03, 5.8-02, 5.8-04) and the 3 Not executed cases have no case screenshot. | Pending review |
 
 # Table of Contents
 
@@ -412,7 +412,7 @@ Table 7: Environments
 | **Smoke** | `frontend/dist` served to Chromium. Every `/api` request is answered by the test, so nothing here speaks for the backend. |
 | **Journeys** | The production Compose file with `docker-compose.e2e.yml`: production settings, throwaway secrets, its own database and Mailpit, the lockout on, no AI gateway, and no Caddy (the proxy's header is sent instead of TLS). |
 | **Manual** | The deployed site, not a local build: L-12 on 9 December 2026 at `8761adb9`, and L-13 on 11 December at the pin. The server's checkout was at the pin from 03:39 to 05:34 on 11 December (UTC+8, its `git reflog`), and at `24b8d6eb`, the merge of #1110, after that. No password is in this document or the repository. |
-| **Screenshots** | A local build of the pin's application code, for the screenshots only: the development Compose stack with `seed_demo` data, the production frontend build served by `npm run preview:local`, Chromium at 1440 by 900, and no mail server, AI runtime or vendor key. The backend is Django's development server, except for STD-4.2-04, where live updates need the ASGI server of production (ADR-017), and STD-3.4-23 and STD-NFR-S2-03, run against it started with `RESUBMISSION_POLICY=restart_all` and a 2-minute inactivity limit. The scripts are in `e2e/manual-screens/`. Papers and names are synthetic. |
+| **Screenshots** | A local build of the pin's application code, for the screenshots only: the development Compose stack with `seed_demo` data, the production frontend build served by `npm run preview:local`, Chromium at 1440 by 900, and no mail server, AI runtime or vendor key. The backend is Django's development server, except for STD-4.2-04, where live updates need the ASGI server of production (ADR-017), and STD-3.4-23 and STD-NFR-S2-03, run against it started with `RESUBMISSION_POLICY=restart_all` and a 2-minute inactivity limit. The case screenshots' scripts are in `e2e/manual-screens/`; the feature screens are SRS 3.0's own, taken on the same kind of local build by `docs/diagrams/srs-sdd-v3/tools/screenshots.mjs`. Papers and names are synthetic. |
 
 ![Figure 2](diagrams/std-v3/png/T-2-evidence.png)
 *Figure 2: The commits the evidence comes from, against the pin*
@@ -432,6 +432,11 @@ Each case is numbered `3.n` as in the template and identified `STD-<SRS id>-<nn>
 ## Module 1: Accounts and Access
 
 ### FR-1.1 Sign-up, Consent and Email Verification
+
+**Screens of FR-1.1, from SRS 3.0**
+
+![Screenshot 1](diagrams/srs-sdd-v3/screens/S-1.1-sign-up.png)
+*Screenshot 1: Sign-up page (local build)*
 
 #### 3.1 Case 1: STD-1.1-01 Register with the notice and AI answer, then verify
 
@@ -651,6 +656,14 @@ Common procedure, with:
 
 ### FR-1.2 Sign In, Stay Signed In, Sign Out
 
+**Screens of FR-1.2, from SRS 3.0**
+
+![Screenshot 2](diagrams/srs-sdd-v3/screens/S-1.2a-sign-in.png)
+*Screenshot 2: Sign-in page (local build)*
+
+![Screenshot 3](diagrams/srs-sdd-v3/screens/S-1.2b-session-ended.png)
+*Screenshot 3: Session ended after 30 idle minutes (local build)*
+
 #### 3.7 Case 7: STD-1.2-01 Sign in, refresh, sign out
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -796,6 +809,11 @@ Common procedure, with:
 
 ### FR-1.3 Account Protection
 
+**Screens of FR-1.3, from SRS 3.0**
+
+![Screenshot 4](diagrams/srs-sdd-v3/screens/S-1.2c-sign-in-error.png)
+*Screenshot 4: Failed sign-in: the attempts left, in a dialog that closes with an X (local build)*
+
 #### 3.11 Case 11: STD-1.3-01 Lockout and its time boundaries
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -905,6 +923,11 @@ Common procedure, with:
 | a | `e2e/specs/00-account-lifecycle.spec.ts::three wrong passwords lock the account, and the screen says what the server said` |
 
 ### FR-1.4 Account Recovery
+
+**Screens of FR-1.4, from SRS 3.0**
+
+![Screenshot 5](diagrams/srs-sdd-v3/screens/S-1.4-forgot-password.png)
+*Screenshot 5: Forgot password page (local build)*
 
 #### 3.14 Case 14: STD-1.4-01 Reset a forgotten password
 
@@ -1045,6 +1068,11 @@ Common procedure, with:
 
 ### FR-1.5 Roles, Role Requests and Office Coordinators
 
+**Screens of FR-1.5, from SRS 3.0**
+
+![Screenshot 6](diagrams/srs-sdd-v3/screens/S-1.5-role-requests.png)
+*Screenshot 6: Role requests (RDCO) (local build)*
+
 #### 3.18 Case 18: STD-1.5-01 Who may give which role
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -1155,6 +1183,11 @@ Common procedure, with:
 
 ### FR-1.6 Account Administration
 
+**Screens of FR-1.6, from SRS 3.0**
+
+![Screenshot 7](diagrams/srs-sdd-v3/screens/S-1.6-users.png)
+*Screenshot 7: Users page (RDCO) (local build)*
+
 #### 3.21 Case 21: STD-1.6-01 Lock and revoke
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -1232,6 +1265,11 @@ Common procedure, with:
 | c | `backend/apps/accounts/test_system_admin.py::RdcoLeavesSystemAdminAccountsAloneTests::test_it_cannot_revoke_one_s_session` |
 
 ### FR-1.7 Personal Data Rights: Export and Account Deletion
+
+**Screens of FR-1.7, from SRS 3.0**
+
+![Screenshot 8](diagrams/srs-sdd-v3/screens/S-1.7-settings-privacy.png)
+*Screenshot 8: Settings: data privacy and consent (local build)*
 
 #### 3.23 Case 23: STD-1.7-01 Download personal data
 
@@ -1382,6 +1420,14 @@ Common procedure, with:
 ## Module 2: Records and Submission
 
 ### FR-2.1 Publish a Record
+
+**Screens of FR-2.1, from SRS 3.0**
+
+![Screenshot 9](diagrams/srs-sdd-v3/screens/S-2.1-publish.png)
+*Screenshot 9: Publish dialog (local build)*
+
+![Screenshot 10](diagrams/srs-sdd-v3/screens/S-2.1b-publish-leave.png)
+*Screenshot 10: Publish asks before closing: "Discard what you've entered?" (local build)*
 
 #### 3.27 Case 27: STD-2.1-01 Publish a record
 
@@ -1614,6 +1660,17 @@ Common procedure, with:
 
 ### FR-2.2 Required Documents and Templates
 
+**Screens of FR-2.2, from SRS 3.0**
+
+![Screenshot 11](diagrams/srs-sdd-v3/screens/S-2.2a-setup.png)
+*Screenshot 11: Setup: a record type's description, requirements and templates (RDCO) (local build)*
+
+![Screenshot 12](diagrams/srs-sdd-v3/screens/S-2.2c-add-requirement.png)
+*Screenshot 12: Setup: the "Add a requirement" popup (RDCO) (local build)*
+
+![Screenshot 13](diagrams/srs-sdd-v3/screens/S-2.2b-guidelines.png)
+*Screenshot 13: Guidelines, one record type at a time (local build)*
+
 #### 3.33 Case 33: STD-2.2-01 Set requirements and templates
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -1761,6 +1818,10 @@ Common procedure, with:
 
 ### FR-2.3 Upload Checks
 
+**Screens of FR-2.3, from SRS 3.0**
+
+*Same screen as Screenshot 9: Publish dialog.*
+
 #### 3.37 Case 37: STD-2.3-01 Accepted and refused files
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -1873,6 +1934,11 @@ Common procedure, with:
 | a | `backend/apps/records/tests/test_manuscript_duplicates.py::test_hidden_file_never_changes_an_unrelated_authors_upload_outcome` |
 
 ### FR-2.4 Versions
+
+**Screens of FR-2.4, from SRS 3.0**
+
+![Screenshot 14](diagrams/srs-sdd-v3/screens/S-2.4-paper-view.png)
+*Screenshot 14: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally (local build)*
 
 #### 3.40 Case 40: STD-2.4-01 Versions are written and read
 
@@ -1989,6 +2055,14 @@ Common procedure, with:
 | b | `backend/apps/reviews/test_comparison.py::TestNeverForced::test_a_one_character_change_is_changed_never_unchanged` |
 
 ### FR-2.5 Download Requests and Watermarked Copies
+
+**Screens of FR-2.5, from SRS 3.0**
+
+![Screenshot 15](diagrams/srs-sdd-v3/screens/S-2.5a-download-request.png)
+*Screenshot 15: Paper View, Paper tab: "Request download" for a reader who does not own the paper; the manuscript is a placeholder file (local build)*
+
+![Screenshot 16](diagrams/srs-sdd-v3/screens/S-2.5b-download-requests.png)
+*Screenshot 16: Download requests (RDCO) (local build)*
 
 #### 3.43 Case 43: STD-2.5-01 Request, grant and watermarked download
 
@@ -2140,10 +2214,15 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.46.5 Screenshot**
 
-![Screenshot 1](diagrams/std-v3/screens/M-2.5-04.png)
-*Screenshot 1: The first page of a copy a student downloaded after RDCO approved the request: the tilted mark over legible text, and the footer naming the student and the date. Local build of the pin, not the run L-13 records.*
+![Screenshot 17](diagrams/std-v3/screens/M-2.5-04.png)
+*Screenshot 17: The first page of a copy a student downloaded after RDCO approved the request: the tilted mark over legible text, and the footer naming the student and the date. Local build of the pin, not the run L-13 records.*
 
 ### FR-2.6 Delete Requests
+
+**Screens of FR-2.6, from SRS 3.0**
+
+![Screenshot 18](diagrams/srs-sdd-v3/screens/S-2.6-delete-requests.png)
+*Screenshot 18: Delete requests (RDCO) (local build)*
 
 #### 3.47 Case 47: STD-2.6-01 Request, approve and decline a deletion
 
@@ -2260,6 +2339,11 @@ Common procedure, with:
 | b | `backend/apps/notifications/test_delete_notifications.py::WithdrawingARecordInReviewTests::test_an_office_pool_is_not_told` |
 
 ### FR-2.7 Bulk Import from Excel
+
+**Screens of FR-2.7, from SRS 3.0**
+
+![Screenshot 19](diagrams/srs-sdd-v3/screens/S-2.7-import.png)
+*Screenshot 19: Import records (RDCO) (local build)*
 
 #### 3.50 Case 50: STD-2.7-01 Import rows
 
@@ -2431,6 +2515,14 @@ Common procedure, with:
 
 ### FR-2.8 Discover: Browse and Search Published Records
 
+**Screens of FR-2.8, from SRS 3.0**
+
+![Screenshot 20](diagrams/srs-sdd-v3/screens/S-2.8-discover.png)
+*Screenshot 20: Discover (local build)*
+
+![Screenshot 21](diagrams/srs-sdd-v3/screens/S-2.8b-discover-people.png)
+*Screenshot 21: Discover: People, with College, Department and Role filters (local build)*
+
 #### 3.55 Case 55: STD-2.8-01 Search, filter and sort
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -2573,6 +2665,11 @@ Common procedure, with:
 
 ### FR-2.9 Templates on Document Requests
 
+**Screens of FR-2.9, from SRS 3.0**
+
+![Screenshot 22](diagrams/srs-sdd-v3/screens/S-2.9-request-template.png)
+*Screenshot 22: Request documents with a Template attached (Adviser) (local build)*
+
 #### 3.59 Case 59: STD-2.9-01 Attach a template to a document request
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -2692,10 +2789,15 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.61.5 Screenshot**
 
-![Screenshot 2](diagrams/std-v3/screens/M-2.9-03.png)
-*Screenshot 2: The owner's next steps after the Adviser asked for a signed endorsement letter, with the Adviser's Template to download beside the request. Local build of the pin, not the run L-13 records.*
+![Screenshot 23](diagrams/std-v3/screens/M-2.9-03.png)
+*Screenshot 23: The owner's next steps after the Adviser asked for a signed endorsement letter, with the Adviser's Template to download beside the request. Local build of the pin, not the run L-13 records.*
 
 ### FR-2.10 Record Types
+
+**Screens of FR-2.10, from SRS 3.0**
+
+![Screenshot 24](diagrams/srs-sdd-v3/screens/S-2.10-record-types.png)
+*Screenshot 24: Setup: adding a record type, and a type RDCO added (RDCO) (local build)*
 
 #### 3.62 Case 62: STD-2.10-01 Add and keep record types
 
@@ -2785,6 +2887,11 @@ Common procedure, with:
 | a | `frontend/src/features/setup/SetupPage.test.tsx::shows the server's refusal beside the new type's name` |
 
 ### FR-2.11 Areas
+
+**Screens of FR-2.11, from SRS 3.0**
+
+![Screenshot 25](diagrams/srs-sdd-v3/screens/S-2.11-areas.png)
+*Screenshot 25: Setup: Areas, with the papers and Calls that carry each (RDCO) (local build)*
 
 #### 3.64 Case 64: STD-2.11-01 Keep the Areas
 
@@ -2902,6 +3009,14 @@ Common procedure, with:
 | a | `frontend/src/features/setup/AreasSection.test.tsx::shows the server's reason when a name is taken` |
 
 ### FR-2.12 Also Published In
+
+**Screens of FR-2.12, from SRS 3.0**
+
+![Screenshot 26](diagrams/srs-sdd-v3/screens/S-2.12a-also-published-in.png)
+*Screenshot 26: A paper's Also published in card, with an entry waiting for RDCO (owner) (local build)*
+
+![Screenshot 27](diagrams/srs-sdd-v3/screens/S-2.12b-publication-entries.png)
+*Screenshot 27: Publication entries, RDCO's queue (local build)*
 
 #### 3.67 Case 67: STD-2.12-01 List and decide Also published in
 
@@ -3047,6 +3162,17 @@ Common procedure, with:
 
 ![Figure 3](diagrams/srs-sdd-v3/png/V-03-record-states.png)
 *Figure 3: The record states the Module 3 cases move between (SDD v3's figure V-3, drawn at the pin)*
+
+**Screens of FR-3.1, from SRS 3.0**
+
+![Screenshot 28](diagrams/srs-sdd-v3/screens/S-3.1a-my-reviews.png)
+*Screenshot 28: My Reviews (Adviser) (local build)*
+
+![Screenshot 29](diagrams/srs-sdd-v3/screens/S-3.1b-adviser-review.png)
+*Screenshot 29: Review workspace (Adviser): Accept & send, to the offices it needs or straight to RDCO (local build)*
+
+![Screenshot 30](diagrams/srs-sdd-v3/screens/S-3.1c-request-changes.png)
+*Screenshot 30: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (Appendix C) (local build)*
 
 #### 3.70 Case 70: STD-3.1-01 Adviser-first entry and Proposal decision
 
@@ -3235,8 +3361,8 @@ Pass when every row is exactly as expected; otherwise Fail.
 
 **3.74.5 Screenshot**
 
-![Screenshot 3](diagrams/std-v3/screens/M-3.1-05.png)
-*Screenshot 3: The Adviser's Details tab after sending the paper to ITSO and IERC: both offices waiting for a reviewer, KTTO not requested, RDCO awaiting. Local build of the pin, not the run L-13 records.*
+![Screenshot 31](diagrams/std-v3/screens/M-3.1-05.png)
+*Screenshot 31: The Adviser's Details tab after sending the paper to ITSO and IERC: both offices waiting for a reviewer, KTTO not requested, RDCO awaiting. Local build of the pin, not the run L-13 records.*
 
 #### 3.75 Case 75: STD-3.1-06 Continue an approved Proposal
 
@@ -3322,6 +3448,17 @@ Common procedure, with:
 | c | `frontend/src/features/records/paper-view/RouteDialog.test.tsx::sends straight to RDCO's pool, and suggests no office` |
 
 ### FR-3.2 RDCO Reviews Last and Decides
+
+**Screens of FR-3.2, from SRS 3.0**
+
+![Screenshot 32](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
+*Screenshot 32: RDCO's view of a record ready to decide, with its embargo card (local build)*
+
+![Screenshot 33](diagrams/srs-sdd-v3/screens/S-3.2b-rdco-offices-reviewing.png)
+*Screenshot 33: RDCO's view while an office still reviews: the Decision waits, and Readiness names the office (local build)*
+
+![Screenshot 34](diagrams/srs-sdd-v3/screens/S-3.2c-rdco-finish-review.png)
+*Screenshot 34: RDCO's Finish review: every decision in one dialog; Accept & publish is unavailable while the paper is under embargo (local build)*
 
 #### 3.77 Case 77: STD-3.2-01 RDCO routes to offices in parallel
 
@@ -3650,8 +3787,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.85.5 Screenshot**
 
-![Screenshot 4](diagrams/std-v3/screens/M-3.2-08.png)
-*Screenshot 4: RDCO's Finish review dialog while ITSO and IERC are still reviewing: the Decision is unavailable and says why. Local build of the pin, not the run L-13 records.*
+![Screenshot 35](diagrams/std-v3/screens/M-3.2-08.png)
+*Screenshot 35: RDCO's Finish review dialog while ITSO and IERC are still reviewing: the Decision is unavailable and says why. Local build of the pin, not the run L-13 records.*
 
 #### 3.86 Case 86: STD-3.2-13 RDCO waits for the offices, then decides (manual)
 
@@ -3688,8 +3825,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.86.5 Screenshot**
 
-![Screenshot 5](diagrams/std-v3/screens/M-3.2-13.png)
-*Screenshot 5: RDCO's review once ITSO and IERC have both cleared: "Every office has cleared it. Ready for RDCO's Decision.". Local build of the pin, not the run L-13 records.*
+![Screenshot 36](diagrams/std-v3/screens/M-3.2-13.png)
+*Screenshot 36: RDCO's review once ITSO and IERC have both cleared: "Every office has cleared it. Ready for RDCO's Decision.". Local build of the pin, not the run L-13 records.*
 
 #### 3.87 Case 87: STD-3.2-10 RDCO's one Finish review
 
@@ -3726,6 +3863,11 @@ Common procedure, with:
 | a | `frontend/src/features/records/paper-view/ReviewFooterActions.test.tsx::does not offer the release to someone the server does not let release it` |
 
 ### FR-3.3 Parallel Office Clearance
+
+**Screens of FR-3.3, from SRS 3.0**
+
+![Screenshot 37](diagrams/srs-sdd-v3/screens/S-3.3-office-console.png)
+*Screenshot 37: IERC office console: ITSO and KTTO clearances kept from v1 (local build)*
 
 #### 3.88 Case 88: STD-3.3-01 Claim, assign and reassign
 
@@ -3986,8 +4128,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.94.5 Screenshot**
 
-![Screenshot 6](diagrams/std-v3/screens/M-3.3-07.png)
-*Screenshot 6: IERC's Finish review dialog: Comment only, Clear for IERC and Request changes. Local build of the pin, not the run L-13 records.*
+![Screenshot 38](diagrams/std-v3/screens/M-3.3-07.png)
+*Screenshot 38: IERC's Finish review dialog: Comment only, Clear for IERC and Request changes. Local build of the pin, not the run L-13 records.*
 
 #### 3.95 Case 95: STD-3.3-08 Add a colleague, under the viewer's own office
 
@@ -4079,6 +4221,16 @@ Table 8: Who asked, and what one new Version resets
 
 ![Figure 4](diagrams/srs-sdd-v3/png/V-04-clearance-aware-resubmission.png)
 *Figure 4: Clearance-aware resubmission, as tested (SDD v3's figure V-4, drawn at the pin)*
+
+**Screens of FR-3.4, from SRS 3.0**
+
+*Same screen as Screenshot 30: Finish review: "Request changes", which always asks for a new version and sends any draft document requests (Adviser). Its line "send documents you name, or both" predates ADR-022 Amendment 9 (Appendix C).*
+
+![Screenshot 39](diagrams/srs-sdd-v3/screens/S-3.4-owner-revision.png)
+*Screenshot 39: Owner's Documents tab: changes requested by IERC; "Submit new version" waits for a change, and ITSO and KTTO keep their clearances (local build)*
+
+![Screenshot 40](diagrams/srs-sdd-v3/screens/S-3.4b-preserved-clearances.png)
+*Screenshot 40: Review details: ITSO and KTTO kept on v2 while IERC reviews again; the demo record has no manuscript file (local build)*
 
 #### 3.97 Case 97: STD-3.4-01 One office asks
 
@@ -4748,8 +4900,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.115.5 Screenshot**
 
-![Screenshot 7](diagrams/std-v3/screens/M-3.4-19.png)
-*Screenshot 7: The owner's Details tab after v2 answered IERC's request: ITSO and KTTO kept, only IERC in review again. Local build of the pin, not the run L-13 records.*
+![Screenshot 41](diagrams/std-v3/screens/M-3.4-19.png)
+*Screenshot 41: The owner's Details tab after v2 answered IERC's request: ITSO and KTTO kept, only IERC in review again. Local build of the pin, not the run L-13 records.*
 
 #### 3.116 Case 116: STD-3.4-20 Two offices ask (manual)
 
@@ -4784,8 +4936,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.116.5 Screenshot**
 
-![Screenshot 8](diagrams/std-v3/screens/M-3.4-20.png)
-*Screenshot 8: The owner's Details tab after one v2 answered two offices' requests: ITSO kept, IERC and KTTO in review again. Local build of the pin, not the run L-13 records.*
+![Screenshot 42](diagrams/std-v3/screens/M-3.4-20.png)
+*Screenshot 42: The owner's Details tab after one v2 answered two offices' requests: ITSO kept, IERC and KTTO in review again. Local build of the pin, not the run L-13 records.*
 
 #### 3.117 Case 117: STD-3.4-21 RDCO asks (manual)
 
@@ -4820,8 +4972,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.117.5 Screenshot**
 
-![Screenshot 9](diagrams/std-v3/screens/M-3.4-21.png)
-*Screenshot 9: RDCO's Details tab after v2 answered RDCO's own request: every office kept, RDCO in review. Local build of the pin, not the run L-13 records.*
+![Screenshot 43](diagrams/std-v3/screens/M-3.4-21.png)
+*Screenshot 43: RDCO's Details tab after v2 answered RDCO's own request: every office kept, RDCO in review. Local build of the pin, not the run L-13 records.*
 
 #### 3.118 Case 118: STD-3.4-22 Refused resubmissions (manual)
 
@@ -4857,8 +5009,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.118.5 Screenshot**
 
-![Screenshot 10](diagrams/std-v3/screens/M-3.4-22.png)
-*Screenshot 10: The owner's Overview after IERC asked for a revision and nothing has changed since: Submit is refused and says why. Local build of the pin, not the run L-13 records.*
+![Screenshot 44](diagrams/std-v3/screens/M-3.4-22.png)
+*Screenshot 44: The owner's Overview after IERC asked for a revision and nothing has changed since: Submit is refused and says why. Local build of the pin, not the run L-13 records.*
 
 #### 3.119 Case 119: STD-3.4-23 RESTART_ALL (manual)
 
@@ -4893,8 +5045,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.119.5 Screenshot**
 
-![Screenshot 11](diagrams/std-v3/screens/M-3.4-23.png)
-*Screenshot 11: The same steps as Screenshot 7 with the backend started as RESUBMISSION_POLICY=restart_all: ITSO, IERC and KTTO all in review again, nothing kept. Local build of the pin, not the run L-13 records.*
+![Screenshot 45](diagrams/std-v3/screens/M-3.4-23.png)
+*Screenshot 45: The same steps as Screenshot 41 with the backend started as RESUBMISSION_POLICY=restart_all: ITSO, IERC and KTTO all in review again, nothing kept. Local build of the pin, not the run L-13 records.*
 
 #### 3.120 Case 120: STD-3.4-24 Next steps after changes are requested
 
@@ -4944,6 +5096,17 @@ Common procedure, with:
 | c | `frontend/src/features/records/paper-view/NextSteps.test.tsx::says so when the requests cannot be loaded, instead of showing nothing` |
 
 ### FR-3.5 Explicit Document Requests
+
+**Screens of FR-3.5, from SRS 3.0**
+
+![Screenshot 46](diagrams/srs-sdd-v3/screens/S-3.5-document-request.png)
+*Screenshot 46: Owner's Documents tab: an upload held as "Added, not sent yet", and "Submit added documents" (local build)*
+
+![Screenshot 47](diagrams/srs-sdd-v3/screens/S-3.5b-request-documents.png)
+*Screenshot 47: Request documents: added to the reviewer's review as a draft, sent when they finish it (Adviser) (local build)*
+
+![Screenshot 48](diagrams/srs-sdd-v3/screens/S-3.5c-supplied-new.png)
+*Screenshot 48: The Adviser's Documents tab after the owner sent the upload: the request reads "Supplied", and the upload "New" until the Adviser opens it. The demo record has no manuscript, so the reader shows the upload (local build)*
 
 #### 3.121 Case 121: STD-3.5-01 Draft and send a document request
 
@@ -5164,8 +5327,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.126.5 Screenshot**
 
-![Screenshot 12](diagrams/std-v3/screens/M-3.5-07.png)
-*Screenshot 12: The reviewer's Documents tab after the owner submitted the requested document: the upload marked New, the request Supplied. Local build of the pin, not the run L-13 records.*
+![Screenshot 49](diagrams/std-v3/screens/M-3.5-07.png)
+*Screenshot 49: The reviewer's Documents tab after the owner submitted the requested document: the upload marked New, the request Supplied. Local build of the pin, not the run L-13 records.*
 
 #### 3.127 Case 127: STD-3.5-08 A sent document is Supplied, and New to each reviewer
 
@@ -5288,6 +5451,11 @@ Common procedure, with:
 | c | `frontend/src/features/document-requests/ReviewerDocumentRequests.test.tsx::offers Request documents when the API names a party` |
 
 ### FR-3.6 Review Threads and Comments
+
+**Screens of FR-3.6, from SRS 3.0**
+
+![Screenshot 50](diagrams/srs-sdd-v3/screens/S-3.2a-rdco-decide.png)
+*Screenshot 50: Review workspace (RDCO): the Threads tab beside Documents; the demo data has no threads (local build)*
 
 #### 3.130 Case 130: STD-3.6-01 Threads: severity, draft, resolve, reopen
 
@@ -5498,10 +5666,15 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.135.5 Screenshot**
 
-![Screenshot 13](diagrams/std-v3/screens/M-3.6-06.png)
-*Screenshot 13: The reviewer's Threads tab after v2: the Must fix thread followed into the new text ("Now in v2"), marked Outdated since v2, with the owner's Addressed answer, still open. Local build of the pin, not the run L-13 records.*
+![Screenshot 51](diagrams/std-v3/screens/M-3.6-06.png)
+*Screenshot 51: The reviewer's Threads tab after v2: the Must fix thread followed into the new text ("Now in v2"), marked Outdated since v2, with the owner's Addressed answer, still open. Local build of the pin, not the run L-13 records.*
 
 ### FR-3.7 Turnaround, Reminders and Escalation
+
+**Screens of FR-3.7, from SRS 3.0**
+
+![Screenshot 52](diagrams/srs-sdd-v3/screens/S-3.7-analytics.png)
+*Screenshot 52: Workflow analytics (RDCO) (local build)*
 
 #### 3.136 Case 136: STD-3.7-01 Due dates and overdue
 
@@ -5719,10 +5892,17 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.141.5 Screenshot**
 
-![Screenshot 14](diagrams/std-v3/screens/M-3.7-06.png)
-*Screenshot 14: Left: ITSO's coordinator with Overdue only on, one review two working days overdue. Right: after an extension with a reason, the review's Details show the new date and the original. Local build of the pin, not the run L-13 records.*
+![Screenshot 53](diagrams/std-v3/screens/M-3.7-06.png)
+*Screenshot 53: Left: ITSO's coordinator with Overdue only on, one review two working days overdue. Right: after an extension with a reason, the review's Details show the new date and the original. Local build of the pin, not the run L-13 records.*
 
 ### FR-3.8 IP Documents and the IP Label
+
+**Screens of FR-3.8, from SRS 3.0**
+
+![Screenshot 54](diagrams/srs-sdd-v3/screens/S-3.8-itso-ip-documents.png)
+*Screenshot 54: An IP-marked paper as ITSO sees it: each IP document's status, the IP Status it gives (Patent) and "Release IP mark" (local build)*
+
+*Same screen as Screenshot 32: RDCO's view of a record ready to decide, with its embargo card.*
 
 #### 3.142 Case 142: STD-3.8-01 Mark, tag and release
 
@@ -5839,8 +6019,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.144.5 Screenshot**
 
-![Screenshot 15](diagrams/std-v3/screens/M-3.8-03.png)
-*Screenshot 15: An ITSO member's IP filing panel after setting the sent Patent Draft to Filed. Local build of the pin, not the run L-13 records.*
+![Screenshot 55](diagrams/std-v3/screens/M-3.8-03.png)
+*Screenshot 55: An ITSO member's IP filing panel after setting the sent Patent Draft to Filed. Local build of the pin, not the run L-13 records.*
 
 #### 3.145 Case 145: STD-3.8-04 IP document statuses and the public label
 
@@ -6076,6 +6256,11 @@ Common procedure, with:
 ## Module 4: Notifications
 
 ### FR-4.1 In-App and Email Notifications
+
+**Screens of FR-4.1, from SRS 3.0**
+
+![Screenshot 56](diagrams/srs-sdd-v3/screens/S-4.1-notifications.png)
+*Screenshot 56: Notifications, with answered requests marked (local build)*
 
 #### 3.151 Case 151: STD-4.1-01 A task notice opens and resolves
 
@@ -6319,8 +6504,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.157.5 Screenshot**
 
-![Screenshot 16](diagrams/std-v3/screens/M-4.2-04.png)
-*Screenshot 16: RDCO's Download requests before and after a student asked in another browser: the new request appears without a reload. Local build of the pin, not the run L-13 records.*
+![Screenshot 57](diagrams/std-v3/screens/M-4.2-04.png)
+*Screenshot 57: RDCO's Download requests before and after a student asked in another browser: the new request appears without a reload. Local build of the pin, not the run L-13 records.*
 
 #### 3.158 Case 158: STD-4.2-05 Live staff queues, and reading again when the tab is shown
 
@@ -6625,6 +6810,10 @@ Common procedure, with:
 
 ### FR-5.3 Disclosure Gate
 
+**Screens of FR-5.3, from SRS 3.0**
+
+*Same screen as Screenshot 32: RDCO's view of a record ready to decide, with its embargo card.*
+
 #### 3.166 Case 166: STD-5.3-01 The gate's conditions
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -6778,6 +6967,11 @@ Common procedure, with:
 | a | `backend/apps/ai/tests/test_ai_disclosure_reads_db.py::test_the_database_check_agrees_with_the_python_gate` |
 
 ### FR-5.4 Ask IRIS
+
+**Screens of FR-5.4, from SRS 3.0**
+
+![Screenshot 58](diagrams/srs-sdd-v3/screens/S-5.4-ask-iris.png)
+*Screenshot 58: Ask IRIS: the conversation history on the left; it cannot load conversations because the AI runtime is not running locally (local build)*
 
 #### 3.170 Case 170: STD-5.4-01 A cited answer from readable sources
 
@@ -7032,6 +7226,10 @@ Common procedure, with:
 
 ### FR-5.5 Paper Chat
 
+**Screens of FR-5.5, from SRS 3.0**
+
+*Same screen as Screenshot 14: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally.*
+
 #### 3.177 Case 177: STD-5.5-01 Paper Chat stays on its paper
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -7132,6 +7330,10 @@ Pass when the output is exactly as expected; otherwise Fail.
 2. Ask about its method, then about a different paper.
 
 ### FR-5.6 AI Overview
+
+**Screens of FR-5.6, from SRS 3.0**
+
+*Same screen as Screenshot 14: Paper View: a published paper's Overview; its AI Overview is unavailable because no AI vendor is reached locally.*
 
 #### 3.180 Case 180: STD-5.6-01 The Overview is generated, cited and refreshed
 
@@ -7242,6 +7444,10 @@ Pass when the output is exactly as expected; otherwise Fail.
 2. Open the paper once its Overview is ready, and follow two citations.
 
 ### FR-5.7 Degradation When AI Is Unavailable
+
+**Screens of FR-5.7, from SRS 3.0**
+
+*Same screen as Screenshot 15: Paper View, Paper tab: "Request download" for a reader who does not own the paper; the manuscript is a placeholder file.*
 
 #### 3.183 Case 183: STD-5.7-01 Keyword search answers when AI does not
 
@@ -7417,6 +7623,17 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 ### FR-6.1 Saved Records and Reading Status
 
+**Screens of FR-6.1, from SRS 3.0**
+
+![Screenshot 59](diagrams/srs-sdd-v3/screens/S-6.1-my-library.png)
+*Screenshot 59: My Library: the count badge, and Waiting on you in the right column (local build)*
+
+![Screenshot 60](diagrams/srs-sdd-v3/screens/S-6.1b-my-library-empty.png)
+*Screenshot 60: My Library with nothing submitted yet (Adviser) (local build)*
+
+![Screenshot 61](diagrams/srs-sdd-v3/screens/S-6.1c-reading-history.png)
+*Screenshot 61: My Library: the reading history pop-up, cleared by choice (local build)*
+
 #### 3.188 Case 188: STD-6.1-01 Save, change status and follow the account
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -7497,6 +7714,10 @@ Common procedure, with:
 | d | `backend/apps/library/test_history.py::RemoveChosenTests::test_removes_only_the_chosen_papers` |
 
 ### FR-6.2 Folders
+
+**Screens of FR-6.2, from SRS 3.0**
+
+*Same screen as Screenshot 59: My Library: the count badge, and Waiting on you in the right column.*
 
 #### 3.190 Case 190: STD-6.2-01 Folders
 
@@ -7683,6 +7904,14 @@ Common procedure, with:
 
 ### FR-6.4 Calls & Conferences
 
+**Screens of FR-6.4, from SRS 3.0**
+
+![Screenshot 62](diagrams/srs-sdd-v3/screens/S-6.4-calls.png)
+*Screenshot 62: Calls & Conferences: one search bar, Filters, and each call on its own card (local build)*
+
+![Screenshot 63](diagrams/srs-sdd-v3/screens/S-6.4b-call-requests.png)
+*Screenshot 63: Call requests (RDCO) (local build)*
+
 #### 3.195 Case 195: STD-6.4-01 Post and confirm a call
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -7832,8 +8061,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.198.5 Screenshot**
 
-![Screenshot 17](diagrams/std-v3/screens/M-6.4-04.png)
-*Screenshot 17: Add to calendar on a call, beside the .ics file it saved: one all-day event on the call's Manila date, with its title and details. Local build of the pin, not the run L-13 records.*
+![Screenshot 64](diagrams/std-v3/screens/M-6.4-04.png)
+*Screenshot 64: Add to calendar on a call, beside the .ics file it saved: one all-day event on the call's Manila date, with its title and details. Local build of the pin, not the run L-13 records.*
 
 #### 3.199 Case 199: STD-6.4-05 One search bar and one Filters panel
 
@@ -7871,6 +8100,10 @@ Common procedure, with:
 | b | `frontend/src/features/opportunities/CallsAndConferencesPage.test.tsx::offers to clear the filters when nothing matches` |
 
 ### FR-6.5 Personal Discovery
+
+**Screens of FR-6.5, from SRS 3.0**
+
+*Same screen as Screenshot 20: Discover.*
 
 #### 3.200 Case 200: STD-6.5-01 The recipe orders the feed
 
@@ -7981,6 +8214,11 @@ Common procedure, with:
 ## Module 7: Audit and Administration
 
 ### FR-7.1 Audit Log
+
+**Screens of FR-7.1, from SRS 3.0**
+
+![Screenshot 65](diagrams/srs-sdd-v3/screens/S-7.1-audit-log.png)
+*Screenshot 65: Audit Log (System Admin) (local build)*
 
 #### 3.203 Case 203: STD-7.1-01 Events cannot be changed
 
@@ -8158,6 +8396,16 @@ Common procedure, with:
 
 ### FR-7.2 System Admin and RDCO Consoles
 
+**Screens of FR-7.2, from SRS 3.0**
+
+![Screenshot 66](diagrams/srs-sdd-v3/screens/S-7.2a-retention.png)
+*Screenshot 66: Retention (System Admin) (local build)*
+
+![Screenshot 67](diagrams/srs-sdd-v3/screens/S-7.2b-deletion-requests.png)
+*Screenshot 67: Account deletion requests (System Admin) (local build)*
+
+*Same screen as Screenshot 7: Users page (RDCO).*
+
 #### 3.208 Case 208: STD-7.2-01 Retention periods and notices
 
 | Requirement | Level | Technique | Priority | Type | Log | Result |
@@ -8303,6 +8551,14 @@ Common procedure, with:
 | a | `e2e/specs/04-coordination.spec.ts::the System Admin grants and removes a coordinator, and the grant is what permits assigning` |
 
 ### FR-7.3 Settings and Help
+
+**Screens of FR-7.3, from SRS 3.0**
+
+![Screenshot 68](diagrams/srs-sdd-v3/screens/S-7.3-settings-help.png)
+*Screenshot 68: Settings: Help, with the guided tours and "Don't show tours again" (local build)*
+
+![Screenshot 69](diagrams/srs-sdd-v3/screens/S-7.3b-reviewer-tour.png)
+*Screenshot 69: The guided tour on My Reviews, step 1 of 3, with "Don't show tours again" (Adviser) (local build)*
 
 #### 3.212 Case 212: STD-7.3-01 Settings and Help
 
@@ -8600,8 +8856,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.218.5 Screenshot**
 
-![Screenshot 18](diagrams/std-v3/screens/M-7.3-07.png)
-*Screenshot 18: Help's Guided tours for an ITSO coordinator: only the tours of that role. Local build of the pin, not the run L-13 records.*
+![Screenshot 70](diagrams/std-v3/screens/M-7.3-07.png)
+*Screenshot 70: Help's Guided tours for an ITSO coordinator: only the tours of that role. Local build of the pin, not the run L-13 records.*
 
 #### 3.219 Case 219: STD-7.3-08 Profile photos in the sidebar and on comments
 
@@ -8643,6 +8899,14 @@ Common procedure, with:
 | c | `frontend/src/features/records/paper-view/CommentsSection.test.tsx::shows saved photos for visible commenters and the signed-in writer through authenticated reads` |
 
 ### FR-7.4 Appearance: Dark Mode
+
+**Screens of FR-7.4, from SRS 3.0**
+
+![Screenshot 71](diagrams/srs-sdd-v3/screens/S-7.4a-appearance-menu.png)
+*Screenshot 71: The account menu's Appearance choice (local build)*
+
+![Screenshot 72](diagrams/srs-sdd-v3/screens/S-7.4b-discover-dark.png)
+*Screenshot 72: Discover in the Dark theme (local build)*
 
 #### 3.220 Case 220: STD-7.4-01 Choose and keep the appearance
 
@@ -8752,10 +9016,15 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.222.5 Screenshot**
 
-![Screenshot 19](diagrams/std-v3/screens/M-7.4-03.png)
-*Screenshot 19: RDCO's review screen in Dark; the paper's page stays white. Local build of the pin, not the run L-13 records.*
+![Screenshot 73](diagrams/std-v3/screens/M-7.4-03.png)
+*Screenshot 73: RDCO's review screen in Dark; the paper's page stays white. Local build of the pin, not the run L-13 records.*
 
 ### FR-7.5 Research Performance
+
+**Screens of FR-7.5, from SRS 3.0**
+
+![Screenshot 74](diagrams/srs-sdd-v3/screens/S-7.5-research-performance.png)
+*Screenshot 74: Research performance, by college and department (System Admin) (local build)*
 
 #### 3.223 Case 223: STD-7.5-01 Count research performance
 
@@ -8913,8 +9182,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.226.5 Screenshot**
 
-![Screenshot 20](diagrams/std-v3/screens/M-NFR-P5-02.png)
-*Screenshot 20: Publish refusing a 51 MB PDF, naming the 50 MB limit (in the browser, before any upload; not through nginx). Local build of the pin, not the run L-13 records.*
+![Screenshot 75](diagrams/std-v3/screens/M-NFR-P5-02.png)
+*Screenshot 75: Publish refusing a 51 MB PDF, naming the 50 MB limit (in the browser, before any upload; not through nginx). Local build of the pin, not the run L-13 records.*
 
 ### NFR-S2 Session Expiry
 
@@ -9020,8 +9289,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.229.5 Screenshot**
 
-![Screenshot 21](diagrams/std-v3/screens/M-NFR-S2-03.png)
-*Screenshot 21: A page left untouched for three minutes under a two-minute limit, reloaded: the sign-in screen. Local build of the pin, not the run L-13 records.*
+![Screenshot 76](diagrams/std-v3/screens/M-NFR-S2-03.png)
+*Screenshot 76: A page left untouched for three minutes under a two-minute limit, reloaded: the sign-in screen. Local build of the pin, not the run L-13 records.*
 
 ### NFR-S3 Encrypted Transmission
 
@@ -9394,8 +9663,8 @@ Pass when the output is exactly as expected; otherwise Fail.
 
 **3.239.5 Screenshot**
 
-![Screenshot 22](diagrams/std-v3/screens/M-NFR-R2-02.png)
-*Screenshot 22: With no AI runtime running, Ask IRIS says it couldn't load conversations, while Discover's keyword search still answers. Local build of the pin, not the run L-13 records.*
+![Screenshot 77](diagrams/std-v3/screens/M-NFR-R2-02.png)
+*Screenshot 77: With no AI runtime running, Ask IRIS says it couldn't load conversations, while Discover's keyword search still answers. Local build of the pin, not the run L-13 records.*
 
 ### NFR-R3 Integrity Under Concurrency
 
