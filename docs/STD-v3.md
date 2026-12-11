@@ -356,14 +356,14 @@ Table 5: Requirements and activities not tested, and why
 
 | Item | Reason |
 | --- | --- |
-| **NFR-P1** concurrent users, **NFR-P2** page load | A load test with 100 simulated users for 15 minutes was run on 11 December 2026 (Performance Testing Report; [IR-95](https://citiris.atlassian.net/browse/IR-95)). The targets are those of SRS v3, confirmed by the team lead. NFR-P1 was met for a read-only mix of five requests: 22,012 requests, none failed, average 0.95 s. NFR-P2 was not met: the 95th percentile was 3.26 s against 2 s. The test did not cover the journeys that write or Ask IRIS, and no STD case covers these two requirements, so they are outside the case counts. |
-| **NFR-P3** Ask IRIS responsiveness | Needs paid answers ([IR-903](https://citiris.atlassian.net/browse/IR-903)). The team lead decided on 11 December 2026 not to spend on it. |
-| **NFR-P4** indexing time | Needs paid calls to Unstructured and Voyage. The team lead decided on 11 December 2026 not to spend on it. |
+| **NFR-P1** concurrent users, **NFR-P2** page load | A load test with 100 simulated users for 15 minutes was run on 11 December 2026 (Performance Testing Report; [IR-95](https://citiris.atlassian.net/browse/IR-95)). The targets are those of SRS v3, confirmed on 11 December 2026. NFR-P1 was met for a read-only mix of five requests: 22,012 requests, none failed, average 0.95 s. NFR-P2 was not met: the 95th percentile was 3.26 s against 2 s. The test did not cover the journeys that write or Ask IRIS, and no STD case covers these two requirements, so they are outside the case counts. |
+| **NFR-P3** Ask IRIS responsiveness | Needs paid answers ([IR-903](https://citiris.atlassian.net/browse/IR-903)). Not tested. |
+| **NFR-P4** indexing time | Needs paid calls to Unstructured and Voyage. Not tested. |
 | **NFR-S1** encryption at rest | A property of the AWS volume. The server is switched off to save cost, and nothing here inspects it. |
 | **NFR-S3** on a deployed server | Configuration is tested with a local certificate. A public certificate and real TLS are not. |
 | **NFR-S8** threat model | SRS v3 validates it by review against ADR-053, not by test. |
 | **NFR-R1** uptime | The server runs by schedule and is off, so there is nothing to monitor. |
-| **NFR-R3** JMeter concurrent-write test | Planned and not run. Races are tested one at a time (STD-NFR-R3). |
+| **NFR-R3** JMeter concurrent-write test | Planned and not run. The load test of 11 December only read data, so it did not test concurrent writes. Races are tested one at a time (STD-NFR-R3). |
 | **NFR-R4** backup and recovery point | No backup is configured and no restore has been rehearsed ([IR-167](https://citiris.atlassian.net/browse/IR-167)). |
 | **NFR-U1** SUS, **NFR-U2** submission time | Not measured. The MVP Validation Form (A.2) is a Likert form of the team's own, not the System Usability Scale, and it timed no submission. |
 | **NFR-M1, NFR-M2, NFR-M3** | SRS v3 validates them by code and architecture review. |
