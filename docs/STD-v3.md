@@ -25,7 +25,7 @@ COLLEGE OF COMPUTER STUDIES
 | 3.0 | December 11, 2026 | Re-pinned from `78c45730` to `f48edb0c` (IR-1416), still version 3.0: 247 test cases, with 11 added, 2 retired and 29 changed, for the review flow of ADR-078 (IR-1413) and the work of IR-1398 to IR-1412. Results are from CI run 48615687238 (L-01 to L-06), smoke run 48603116449 on #1106 (L-08), core journeys run 48626313287 (L-07), and the account-lifecycle journeys re-run on the sign-up fix, IR-1417 (L-09), which is not in the pin. L-12 turned out to have run on `8761adb9`, so 30 manual cases are Not executed until a person runs them. | Pending review |
 | 3.0 | December 11, 2026 | L-13 (IR-1416): the manual run on the deployed site at the pin. 27 of the 30 Not executed cases are now Pass; 3 remain Not executed (an Excel workbook import, a real phone and a screen-reader pass). 244 Pass, 0 Fail, 3 Not executed. | Pending review |
 | 3.0 | December 11, 2026 | L-14 (IR-95): the JMeter concurrent-write test of NFR-R3, run on the deployed site. It adds two conditions to STD-NFR-R3-01, both Pass: 545 conditions, 542 Pass. The 247 cases and the 3 Not executed are unchanged. |
-| 3.0 | December 11, 2026 | Status labels (IR-1416): 24 requirements move to VERIFIED in the traceability matrix, because every case for them is Pass and a log records it. Table 4's status column now shows the matrix status. SRS v3 and SDD v3 are not changed. The cases, counts and results are unchanged. |
+| 3.0 | December 11, 2026 | Status labels (IR-1416): 25 requirements move to VERIFIED in the traceability matrix, because every case for them is Pass and a log records it. Table 4's status column now shows the matrix status. SRS v3 and SDD v3 are not changed. The cases, counts and results are unchanged. |
 
 # Table of Contents
 
@@ -286,7 +286,7 @@ Table 4: Features to be tested
 | FR-1.2 | Sign In, Stay Signed In, Sign Out | PARTIAL | 4 | 4 | 0 | 0 |
 | FR-1.3 | Account Protection | PARTIAL | 3 | 3 | 0 | 0 |
 | FR-1.4 | Account Recovery | VERIFIED | 4 | 4 | 0 | 0 |
-| FR-1.5 | Roles, Role Requests and Office Coordinators | IMPLEMENTED | 3 | 3 | 0 | 0 |
+| FR-1.5 | Roles, Role Requests and Office Coordinators | VERIFIED | 3 | 3 | 0 | 0 |
 | FR-1.6 | Account Administration | VERIFIED | 2 | 2 | 0 | 0 |
 | FR-1.7 | Personal Data Rights: Export and Account Deletion | PARTIAL | 4 | 4 | 0 | 0 |
 | FR-2.1 | Publish a Record | VERIFIED | 6 | 6 | 0 | 0 |
@@ -343,7 +343,7 @@ Table 4: Features to be tested
 | NFR-A1 | Accessibility | PARTIAL | 4 | 3 | 0 | 1 |
 | | **Total** | | **247** | **244** | **0** | **3** |
 
-**Matrix status.** The column is the status in the traceability matrix (`docs/testing/TRACEABILITY.md`) after this version's results were recorded on 11 December 2026. SRS v3 and SDD v3 describe the system as built at the pin, and still carry the statuses the matrix gave at that commit: IMPLEMENTED for 22 of the rows now VERIFIED, and NOT STARTED for NFR-P5 and NFR-R3. Five rows stay IMPLEMENTED: FR-2.7 (the Excel import case is Not executed), FR-5.1 (the Unstructured cutover is not finished), FR-1.5 (its matrix row FR-M6-03 awaits a reviewer's sign-off of the evidence), and FR-5.7 and NFR-R2 (the fallback has run only against an injected outage, never a real vendor outage).
+**Matrix status.** The column is the status in the traceability matrix (`docs/testing/TRACEABILITY.md`) after this version's results were recorded on 11 December 2026. SRS v3 and SDD v3 describe the system as built at the pin, and still carry the statuses the matrix gave at that commit: IMPLEMENTED for 23 of the rows now VERIFIED, and NOT STARTED for NFR-P5 and NFR-R3. Four rows stay IMPLEMENTED: FR-2.7 (the Excel import case is Not executed), FR-5.1 (the Unstructured cutover is not finished), and FR-5.7 and NFR-R2 (the fallback has run only against an injected outage, never a real vendor outage).
 
 What SRS v3 marks as not complete, and so is not claimed by any pass here:
 

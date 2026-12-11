@@ -205,7 +205,7 @@ Change a row here only when the requirement's status changes. To see every note 
 | FR-M5-05 | IP type on published records | [details](traceability/FR-M5-05.md) | **VERIFIED** |
 | FR-M6-01 | Authentication | [details](traceability/FR-M6-01.md) | **PARTIAL** |
 | FR-M6-02 | DPA consent | [details](traceability/FR-M6-02.md) | **IMPLEMENTED** |
-| FR-M6-03 | Role-based access control | [details](traceability/FR-M6-03.md) | **IMPLEMENTED** |
+| FR-M6-03 | Role-based access control | [details](traceability/FR-M6-03.md) | **VERIFIED** |
 | FR-M6-05 | Session monitoring for administrators | [details](traceability/FR-M6-05.md) | **VERIFIED** |
 | FR-M6-06 | Data privacy consent at signup | [details](traceability/FR-M6-06.md) | **PARTIAL** |
 | FR-M7-01 | KPI dashboard | [details](traceability/FR-M7-01.md) | **DROPPED** |
