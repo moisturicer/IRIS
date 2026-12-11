@@ -25,6 +25,7 @@ COLLEGE OF COMPUTER STUDIES
 | 3.0 | December 11, 2026 | Re-pinned from `78c45730` to `f48edb0c` (IR-1416), still version 3.0: 247 test cases, with 11 added, 2 retired and 29 changed, for the review flow of ADR-078 (IR-1413) and the work of IR-1398 to IR-1412. Results are from CI run 48615687238 (L-01 to L-06), smoke run 48603116449 on #1106 (L-08), core journeys run 48626313287 (L-07), and the account-lifecycle journeys re-run on the sign-up fix, IR-1417 (L-09), which is not in the pin. L-12 turned out to have run on `8761adb9`, so 30 manual cases are Not executed until a person runs them. | Pending review |
 | 3.0 | December 11, 2026 | L-13 (IR-1416): the manual run on the deployed site at the pin. 27 of the 30 Not executed cases are now Pass; 3 remain Not executed (an Excel workbook import, a real phone and a screen-reader pass). 244 Pass, 0 Fail, 3 Not executed. | Pending review |
 | 3.0 | December 11, 2026 | L-14 (IR-95): the JMeter concurrent-write test of NFR-R3, run on the deployed site. It adds two conditions to STD-NFR-R3-01, both Pass: 545 conditions, 542 Pass. The 247 cases and the 3 Not executed are unchanged. |
+| 3.0 | December 11, 2026 | L-15: the one backend test that CI skips for want of Redis, run on a real Redis and passed. No case or condition count changes. |
 | 3.0 | December 11, 2026 | Status labels (IR-1416): 37 requirements move to VERIFIED in the traceability matrix, because every case for them is Pass and a log records it, and for 12 of them because Ashlee Sean's earlier review was recorded. Table 4's status column now shows the matrix status. SRS v3 and SDD v3 are not changed. The cases, counts and results are unchanged. |
 
 # Table of Contents
@@ -9701,6 +9702,18 @@ The runs of `93bf89f4` (version 2.0's evidence, and this version's first text's)
 | Result | 258 requests in 28 seconds, 0 errors. The race: 20 saves of one draft at once, **1 accepted, 19 refused with 409 `stale_edit`, 0 other**, revision 0 to 1. The writers: 29 accounts, each 3 saves, no save refused, and every draft ended three revisions on. A short check of 3 racers and 2 writers ran first (25 requests, 0 errors). The run covers saving one draft, the one concurrent act every student account may do; review acts are covered one at a time by STD-NFR-R3-01. One client and one run. |
 | Cases | STD-NFR-R3-01 (conditions c and d) |
 
+**L-15 Redis-dependent backend test (local run)**
+
+| Field | Value |
+| --- | --- |
+| Build | Branch `docs/IR-1416-status-labels` at `4d933f1a4`. The files under `backend/apps/ai` and `ai` are identical to the pin (`git diff f48edb0c HEAD` over those two folders is empty), so the code this test exercises is the pin's. |
+| Date | 11 December 2026, about 09:25 (UTC+8) |
+| Environment | A local run, not CI: Redis 7.0.15 on `localhost:6379` started for the run and stopped after it, PostgreSQL, Python 3.13. Run by the project's documentation session. |
+| Tester | The project's documentation session (automated test, started by hand) |
+| Evidence | The console output of `python -m pytest apps/ai/tests/test_ai_runtime_dispatch_db.py -n 0 -q -rs`, and of the same test alone with `-k redelivered`. No CI run records it. |
+| Result | The whole file: **11 passed**, 0 skipped. The test that L-01 skipped, `test_redelivered_wakeups_and_restarted_workers_deliver_one_turn`, **passed** when run alone. It checks that Redis wakeups are redelivered, that a restarted worker takes the run over, and that exactly one turn is delivered. |
+| Cases | None. No case cites this test, so no count changes. It answers the Redis row of Table 12. |
+
 ## A.2 Test Results
 
 ### Results by module
@@ -9752,7 +9765,7 @@ Table 12: Every skipped, failed, did-not-run, unexpectedly passing and expected-
 
 | Run | Test | Outcome | Why |
 | --- | --- | --- | --- |
-| L-01 | `test_ai_runtime_dispatch_db.py::test_redelivered_wakeups_and_restarted_workers_deliver_one_turn` | Skipped | No Redis in the backend CI job. What it checks is not evidenced by this run. |
+| L-01 | `test_ai_runtime_dispatch_db.py::test_redelivered_wakeups_and_restarted_workers_deliver_one_turn` | Skipped | No Redis in the backend CI job, so this run does not evidence it. It was run on a real Redis in L-15, a local run, and passed. CI still skips it. |
 | L-01 | `test_record_document_authorization.py::AdviserReadsDocumentsTests::test_office_staff_reach_no_document_of_a_draft` | Skipped | Inherited by a class whose record is submitted. It runs, and passed, in the class whose record is a draft. |
 | L-01 | `test_formula_crops.py::test_off_linux_nothing_is_cropped` | Skipped | Checks the refusal on systems other than Linux. CI is Linux. |
 | L-01 | `test_real_clamav.py` (3 tests) | Skipped | No ClamAV in the backend job. All three ran and passed in L-05. |
