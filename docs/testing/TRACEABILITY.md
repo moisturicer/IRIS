@@ -388,7 +388,8 @@ Change a row here only when the requirement's status changes. To see every note 
 | NFR-P2…P5 | Performance and processing | [details](traceability/NFR-P2-P5.md) | **NOT STARTED** |
 | NFR-R1 | Uptime | [details](traceability/NFR-R1.md) | **NOT STARTED** |
 | NFR-R2 | Graceful degradation | [details](traceability/NFR-R2.md) | **IMPLEMENTED** |
-| NFR-R3, R4 | Reliability and recovery | [details](traceability/NFR-R3-R4.md) | **PARTIAL** |
+| NFR-R3 | Integrity under concurrency | [details](traceability/NFR-R3.md) | **VERIFIED** |
+| NFR-R4 | Backup and recovery point | [details](traceability/NFR-R4.md) | **NOT STARTED** |
 | NFR-U1 | General usability | [details](traceability/NFR-U1.md) | **NOT STARTED** |
 | **NFR-U2** | Submission in under 10 min, 5 of 5 participants | [details](traceability/NFR-U2.md) | **NOT STARTED** |
 | **IR-700** | Another person's Profile at `/people/:id` over the draft IR-696 contract, with Adviser and owner names linking to it, and no middle-initial or ORCID iD field on Edit profile — IR-694; no FR- id; waits on IR-696 and IR-692 | [details](traceability/IR-700.md) | **PARTIAL** |
