@@ -335,12 +335,12 @@ Table 4.3-1: Role and responsibilities
 
 | Team member | Role & responsibilities: SEM 1 (planned, version 1.0) | SEM 2 (as carried out) |
 | --- | --- | --- |
-| Abac, Ashlee Sean B. | Security, QA, and DevOps Engineer; led deployment, logging and monitoring | **QA and security:** QA & Security epic (IR-687), network security and load balancing. **Final documents:** SRS, SDD and SPMP, the requirements inventory and the traceability matrix; the guided tours (IR-1385). **Deployment:** supported Zozobrado, who led it (see below) |
+| Abac, Ashlee Sean B. | Security and QA Engineer | **QA and security:** QA & Security epic (IR-687), network security and load balancing. **Final documents:** SRS, SDD and SPMP, the requirements inventory and the traceability matrix; the guided tours (IR-1385) |
 | Adolfo, Lee Jasmin R. | Frontend Engineer, Scrum Master | **Frontend:** Frontend and UI/UX Redesign epics. Set up the first epics and the Jira and Git convention (September 2026). Scrum Master: see below |
 | Revalde, Jive Tyler I. | AI and RAG Engineer | **AI and RAG:** RAG / AI Pipeline epic, AI runtime owner (ADR-049). **Coordination:** owner of the SWE2 Documentation epic; reported the most Jira issues (Table 4.3-2) |
-| Zozobrado, Hermoine Joyce J. | Backend and Systems Engineer, Product Owner; supported deployment | **Backend and deployment:** Backend epic; the review route of ADR-078 (IR-1413); **final documents:** STD 3.0 and the three test-result reports, and the re-pin of the SRS and SDD to `f48edb0c` (IR-1416). Owner of the Deployment epic and its work (the EC2 template, cost guards, log rotation, deploy script and AI-schema step: IR-1013, IR-1015, IR-1017, IR-1018, IR-1320, all November 2026). Project owner in ADR-074 |
+| Zozobrado, Hermoine Joyce J. | Backend, Systems and DevOps Engineer, Product Owner; led deployment, logging and monitoring | **Backend and DevOps:** Backend epic; the review route of ADR-078 (IR-1413); **final documents:** STD 3.0 and the three test-result reports, and the re-pin of the SRS and SDD to `f48edb0c` (IR-1416). Owner of the Deployment epic and its work (the EC2 template, cost guards, log rotation, deploy script and AI-schema step: IR-1013, IR-1015, IR-1017, IR-1018, IR-1320, all November 2026). Project owner in ADR-074 |
 
-**Deployment lead.** Jira records Zozobrado as owner of the Deployment epic (IR-805, 1 November 2026) and assignee of every deployment task. That Abac supported it is the account of Ashlee Sean Abac, given on 1 December 2026.
+**Deployment lead.** Jira records Zozobrado as owner of the Deployment epic (IR-805, 1 November 2026) and assignee of every deployment task: Zozobrado is the team's DevOps engineer.
 
 **Document owners, 11 December 2026.** By the team's account of that day (Ashlee Sean Abac), Zozobrado writes STD 3.0 and the three test-result reports, and Abac the SRS, SDD and SPMP, the requirements inventory and the traceability matrix. Jira still assigns IR-1358 and IR-1367, the STD tickets, to Abac.
 
