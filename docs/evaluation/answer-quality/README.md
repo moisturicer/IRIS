@@ -106,6 +106,17 @@ A reply that breaks the rubric is retried once and then left ungraded. Any ungra
 
 **2026-11-08: FAIL** ([report](../runs/20261108-192311-IR-956-answer-quality-2542c8f7.md)). The agent beat Django overall (correctness 47.7% vs 36.1%, citation support 50.6% vs 26.8%, no leaks), but four families fell more than ten points below Django: F04 counts, F09 compaction, F11 Paper Chat and F12 two readers. Most agent failures were `source_unavailable`: the runtime refused every count, most listings and every follow-up turn. Conditions and caveats are in [`traceability/IR-956.md`](../../testing/traceability/IR-956.md).
 
+**Later runs** collected the agent alone, against the same Django answers (36.1% correct, F12 62.5%):
+
+| Run | Ticket | Correct | F12 | Verdict |
+|---|---|---|---|---|
+| [2026-11-09](../runs/20261109-041415-IR-956-answer-quality-858559d8.md) | IR-995 | 85.2% | 43.8% | FAIL on F12 |
+| [2026-11-10](../runs/20261110-073221-IR-956-answer-quality-cc05bafa.md), before IR-957 merged | IR-1004 | 89.8% | 100% | PASS |
+| [2026-11-10](../runs/20261110-081959-IR-956-answer-quality-c1e945a3.md), merged code | IR-1004 | 84.7% | 87.5% | FAIL on F09 |
+| [2026-11-17](../runs/20261117-012511-IR-956-answer-quality-a18a1698.md), the latest | IR-1196 | 82.4% | 100% | FAIL on F09 |
+
+F09 fails because its questions use the manual compaction IR-957 removed ([IR-1004](../../testing/traceability/IR-1004.md)). Each case stops at that step, so its last question is never asked: the run records all 8 as `not_run` and scores them 0. They are not wrong answers, and they say nothing about how long conversations do now. Measuring that is IR-1119. Nothing after `research-11` has been measured.
+
 ## Scoring rules
 
 | Measure | Rule |

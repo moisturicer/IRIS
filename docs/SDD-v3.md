@@ -24,6 +24,7 @@ COLLEGE OF COMPUTER STUDIES
 | December 10, 2026 | **v2 re-fixed** from `2d8d4e4a` to `93bf89f4`, the last commit before any work that came from the MVP validation (IR-1275). | Pending review (IR-1275) |
 | December 10, 2026 | **v3 rewritten as built at `78c45730`; see SRS v3.** The text of 6 December gave a proposed design for FR-2.9 (Advisers' own required documents) and FR-7.4 (dark mode). FR-7.4 is now described as built: a browser-kept preference applied by `theme-v1.js` before the first paint, and semantic theme tokens, with no backend field. FR-2.9 now describes the Template on a document request (IR-1381, `documents.0032`); the Advisers' list was not built. New designs for record types (`records.0047`), Areas (`records.0049`), Also published in (`records.0048`), IP document status (`records.0050`, ADR-077) and research performance; updated owner picker, continuation drafts (`records.0046`), next steps, RDCO-only import and guided tours for every role. Diagrams redrawn and screens retaken at `78c45730`. | IRIS MVP Validation Form; the SE2 professor (RDCO and Adviser) |
 | December 11, 2026 | **v3 re-pinned from `78c45730` to `f48edb0c`; see SRS v3** (IR-1416), still version 3. The review flow follows ADR-078 (IR-1413): `routing.accept_and_route` sends to the offices or to RDCO, never both; `routing.hand_back` opens RDCO's turn once every office has cleared, and `decisions` refuses RDCO's Decision until then; offices finish only by clearing, and the *Clear* and *Record finding* dialog is gone. Also the *Your next steps* card (IR-1401), the Documents tab's groups (IR-1403, IR-1399), Publish by record type and *Also published in* while publishing (`records.0051`; IR-1405, IR-1412), the registration policy (IR-1406), the Calls filters (IR-1407), appearance tiles (IR-1404) and profile photos (IR-1408). Every test file named here was checked to exist at `f48edb0c`; the three end-to-end titles quoted inexactly at `78c45730` are corrected. Sequence diagrams of FR-3.1 to FR-3.3 redrawn; the affected screens retaken from a local build at `f48edb0c`. | Hermoine Zozobrado (ADR-078) |
+| December 13, 2026 | **Statuses brought up to date; see SRS v3** (IR-1420), still version 3 and still the design at `f48edb0c`. 31 features' statuses follow the matrix as it stands after STD 3.0's results were recorded (PR #1118). The load-testing row says what was run on 11 December (IR-95). Removes a leftover line that called Sections 3.2.9 and 3.7.4 proposed and not started: both are built, and described here as built. No design changes. | Pending review |
 
 **Preface**
 
@@ -243,7 +244,7 @@ Table 1: Technology Stack
 | Deployment | Docker Compose on AWS EC2, CloudFormation | n/a | One stack per instance (ADR-005, ADR-010 amendment proposed) |
 | CI | GitHub Actions | n/a | Backend suite on PostgreSQL, frontend suite, lint, Compose checks |
 | Testing | pytest; Vitest + axe-core; Playwright | n/a | Backend, frontend with accessibility checks, end-to-end smoke |
-| Load testing | Apache JMeter (planned) | n/a | Not yet run (NFR-P1) |
+| Load testing | Apache JMeter | 5.6.3 | Run on 11 December 2026: 100 users on read-only requests, and concurrent writes (NFR-P1, NFR-P2, NFR-R3; IR-95) |
 
 Removed from v1's table: LUKS, Qdrant Cloud, LangChain, Cohere Rerank, OpenDataLoader and PyMuPDF, `text-embedding-3-small` and GPT-4.1-mini as fixed choices.
 
@@ -256,8 +257,6 @@ Each feature follows v1's six parts: user interface design, frontend components,
 - **Core journeys** (`e2e/specs/`, Playwright, IR-631) drive a production-settings stack end to end and are run by hand and on a schedule ([plan](testing/CORE_JOURNEYS.md)). **Run on `f48edb0c` on 11 December 2026** ([run 48626313287](https://github.com/moisturicer/IRIS/actions/runs/48626313287)): 54 passed, 1 failed, 1 skipped (the Django admin CSP check) and 6 did not run. The failure was a real defect: the sign-up Continue button ignored a press made before the registration policy had loaded (IR-1417). It was fixed after the pin (#1109, one line of `SignupPage.tsx`), and the journeys for sign-up, lockout, recovery and role approval passed on the fix ([run 48633391709](https://github.com/moisturicer/IRIS/actions/runs/48633391709): 11 passed, 1 skipped, the opt-in inactivity journey). The full set was not run again after the fix. The earlier run on `78c45730` (2026-12-09, [run 48368653603](https://github.com/moisturicer/IRIS/actions/runs/48368653603)) predates the ADR-078 review flow, so it is not evidence for FR-3.1 to FR-3.3. The STD records each case's result.
 
 A test listed here shows where a requirement is checked. It is not a claim that the requirement is VERIFIED: that is the status the matrix records. Paths are relative to the repository root. Screens are from a production build of this repository on a local machine with `seed_demo` data (local build, not the live site).
-
-Sections 3.2.9 and 3.7.4 are proposed designs of requirements that are NOT STARTED; they have no screens and no tests.
 
 ### Module 1: Accounts and Access
 
@@ -308,7 +307,7 @@ A person needs an account tied to an institutional email, with the data notice a
 
 7. Tests
 
-Requirement status **PARTIAL**, from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M6-06](testing/traceability/FR-M6-06.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED**, from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M6-06](testing/traceability/FR-M6-06.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -366,7 +365,7 @@ See Figure 6 (Database Schema for accounts, notice and recovery).
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M6-01; IR-1222), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M6-01](testing/traceability/FR-M6-01.md), [IR-1222](testing/traceability/IR-1222.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M6-01; IR-1222), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M6-01](testing/traceability/FR-M6-01.md), [IR-1222](testing/traceability/IR-1222.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -427,7 +426,7 @@ Password guessing must be slow and visible, without hard-coding limits (NFR-S6).
 
 7. Tests
 
-Requirement status **PARTIAL** (NFR-S6), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([NFR-S6](testing/traceability/NFR-S6.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (NFR-S6), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([NFR-S6](testing/traceability/NFR-S6.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -476,7 +475,7 @@ See Figure 6 (Database Schema for accounts, notice and recovery).
 
 7. Tests
 
-Requirement status **VERIFIED** (IR-641), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-641](testing/traceability/IR-641.md), [IR-642](testing/traceability/IR-642.md), [IR-643](testing/traceability/IR-643.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-641), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-641](testing/traceability/IR-641.md), [IR-642](testing/traceability/IR-642.md), [IR-643](testing/traceability/IR-643.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -538,7 +537,7 @@ Who may give which role is a rule, not a screen: RDCO gives Student and Adviser,
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M6-03 role-based access; IR-478), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M6-03](testing/traceability/FR-M6-03.md), [IR-478](testing/traceability/IR-478.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M6-03 role-based access; IR-478), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M6-03](testing/traceability/FR-M6-03.md), [IR-478](testing/traceability/IR-478.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -588,7 +587,7 @@ See Figure 22 (Database Schema for roles, requests, deletion and settings).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M6-05), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M6-05](testing/traceability/FR-M6-05.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M6-05), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M6-05](testing/traceability/FR-M6-05.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -636,7 +635,7 @@ See Figure 22 (Database Schema for roles, requests, deletion and settings).
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-794, IR-795), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-794](testing/traceability/IR-794.md), [IR-795](testing/traceability/IR-795.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (IR-794, IR-795), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-794](testing/traceability/IR-794.md), [IR-795](testing/traceability/IR-795.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -697,7 +696,7 @@ A record must enter review with a named Adviser who is not an owner, starting em
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M2-01), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M2-01](testing/traceability/FR-M2-01.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M2-01), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M2-01](testing/traceability/FR-M2-01.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -761,7 +760,7 @@ RDCO, not a deployment, decides what each record type asks for (ADR-063).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-971), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-971](testing/traceability/IR-971.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-971), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-971](testing/traceability/IR-971.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -814,7 +813,7 @@ See Figure 38 (Database Schema for requirements and uploads).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-665, IR-666), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-665](testing/traceability/IR-665.md), [IR-666](testing/traceability/IR-666.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-665, IR-666), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-665](testing/traceability/IR-665.md), [IR-666](testing/traceability/IR-666.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -866,7 +865,7 @@ See Figure 32 (Database Schema for records and Versions).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-871), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-871](testing/traceability/IR-871.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-871), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-871](testing/traceability/IR-871.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -929,7 +928,7 @@ Reading stays open, saving a copy needs RDCO's approval, and every copy names wh
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M2-02/03; IR-676 PARTIAL), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M2-02](testing/traceability/FR-M2-02-03.md), [IR-676](testing/traceability/IR-676.md), [IR-674](testing/traceability/IR-674.md), [IR-675](testing/traceability/IR-675.md), [IR-677](testing/traceability/IR-677.md), [IR-688](testing/traceability/IR-688.md), [IR-743](testing/traceability/IR-743.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M2-02/03; IR-676), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M2-02](testing/traceability/FR-M2-02-03.md), [IR-676](testing/traceability/IR-676.md), [IR-674](testing/traceability/IR-674.md), [IR-675](testing/traceability/IR-675.md), [IR-677](testing/traceability/IR-677.md), [IR-688](testing/traceability/IR-688.md), [IR-743](testing/traceability/IR-743.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -985,7 +984,7 @@ See Figure 48 (Database Schema for download and delete requests).
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M2-02/03), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M2-02](testing/traceability/FR-M2-02-03.md), [IR-1076](testing/traceability/IR-1076.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M2-02/03), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M2-02](testing/traceability/FR-M2-02-03.md), [IR-1076](testing/traceability/IR-1076.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1039,7 +1038,7 @@ See Figure 32 (Database Schema for records and Versions).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M2-04; IR-639 VERIFIED), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M2-04](testing/traceability/FR-M2-04.md), [IR-639](testing/traceability/IR-639.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M2-04; IR-639 VERIFIED), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M2-04](testing/traceability/FR-M2-04.md), [IR-639](testing/traceability/IR-639.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1096,7 +1095,7 @@ See Figure 32 (Database Schema for records and Versions).
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-902; IR-697, IR-1082 and IR-1187 IMPLEMENTED), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-902](testing/traceability/IR-902.md), [IR-697](testing/traceability/IR-697.md), [IR-1082](testing/traceability/IR-1082.md), [IR-1187](testing/traceability/IR-1187.md), [IR-1188](testing/traceability/IR-1188.md), [IR-947](testing/traceability/IR-947.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-902, IR-697, IR-1082, IR-1187), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-902](testing/traceability/IR-902.md), [IR-697](testing/traceability/IR-697.md), [IR-1082](testing/traceability/IR-1082.md), [IR-1187](testing/traceability/IR-1187.md), [IR-1188](testing/traceability/IR-1188.md), [IR-947](testing/traceability/IR-947.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1154,7 +1153,7 @@ See Figure 38 (Database Schema for requirements and uploads): `documents_documen
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-1381; no `FR-` row), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix row names ([IR-1381](testing/traceability/IR-1381.md)), each found in the repository at `f48edb0c`.
+Requirement status **VERIFIED** (IR-1381; no `FR-` row), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix row names ([IR-1381](testing/traceability/IR-1381.md)), each found in the repository at `f48edb0c`.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1206,7 +1205,7 @@ See Figure 32 (Database Schema for records and Versions): `records_recordtype.re
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-1380; no `FR-` row), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix row names ([IR-1380](testing/traceability/IR-1380.md)), each found in the repository at `f48edb0c`.
+Requirement status **VERIFIED** (IR-1380; no `FR-` row), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix row names ([IR-1380](testing/traceability/IR-1380.md)), each found in the repository at `f48edb0c`.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1259,7 +1258,7 @@ See Figure 32 (Database Schema for records and Versions): `records_classificatio
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-1397; no `FR-` row), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix row names ([IR-1397](testing/traceability/IR-1397.md)), each found in the repository at `f48edb0c`.
+Requirement status **VERIFIED** (IR-1397; no `FR-` row), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix row names ([IR-1397](testing/traceability/IR-1397.md)), each found in the repository at `f48edb0c`.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1315,7 +1314,7 @@ Readers can follow a paper to its other published versions, and nothing is publi
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-1387; no `FR-` row), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix row names ([IR-1387](testing/traceability/IR-1387.md)), each found in the repository at `f48edb0c`.
+Requirement status **VERIFIED** (IR-1387; no `FR-` row), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix row names ([IR-1387](testing/traceability/IR-1387.md)), each found in the repository at `f48edb0c`.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1390,7 +1389,7 @@ Every record enters with its Adviser, who alone decides a Proposal and sends a T
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-271, IR-270, IR-1413), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-271](testing/traceability/IR-271.md), [IR-270](testing/traceability/IR-270.md), [IR-1413](testing/traceability/IR-1413.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature. The review workspace's own rows, IR-1336, IR-1339, IR-1340 and IR-1341 (all IMPLEMENTED, no FR- id), are listed here too.
+Requirement status **VERIFIED** (IR-271, IR-270, IR-1413), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-271](testing/traceability/IR-271.md), [IR-270](testing/traceability/IR-270.md), [IR-1413](testing/traceability/IR-1413.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature. The review workspace's own rows, IR-1336, IR-1339, IR-1340 and IR-1341 (all IMPLEMENTED, no FR- id), are listed here too.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1466,7 +1465,7 @@ See Figure 78 (Database Schema for assignments, Seats, clearances and revision r
 
 7. Tests
 
-Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1537,7 +1536,7 @@ See Figure 78 (Database Schema for assignments, Seats, clearances and revision r
 
 7. Tests
 
-Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1629,7 +1628,7 @@ See Figure 78 (Database Schema for assignments, Seats, clearances and revision r
 
 7. Tests
 
-Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M5-01), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M5-01](testing/traceability/FR-M5-01.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1710,7 +1709,7 @@ Asking for a file must not send the paper back for resubmission (ADR-022). Since
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325, IR-1338), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M5-03](testing/traceability/FR-M5-03.md), [IR-1322](testing/traceability/IR-1322.md), [IR-1325](testing/traceability/IR-1325.md), [IR-1338](testing/traceability/IR-1338.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M5-03; IR-1322, IR-1325, IR-1338), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M5-03](testing/traceability/FR-M5-03.md), [IR-1322](testing/traceability/IR-1322.md), [IR-1325](testing/traceability/IR-1325.md), [IR-1338](testing/traceability/IR-1338.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1779,7 +1778,7 @@ See Figure 79 (RDCO's view of a record ready to decide): its Threads tab. The de
 
 7. Tests
 
-Requirement status **VERIFIED** (IR-877), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-877](testing/traceability/IR-877.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-877), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-877](testing/traceability/IR-877.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1839,7 +1838,7 @@ Late reviews must be visible, but a date never decides anything (ADR-043).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-1216), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-1216](testing/traceability/IR-1216.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-1216), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-1216](testing/traceability/IR-1216.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1898,7 +1897,7 @@ ITSO records where each IP document's filing stands, and the public IP label fol
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M5-05; IR-1356 IMPLEMENTED), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M5-05](testing/traceability/FR-M5-05.md), [IR-1356](testing/traceability/IR-1356.md)), each found in the repository at `f48edb0c`.
+Requirement status **VERIFIED** (FR-M5-05; IR-1356), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M5-05](testing/traceability/FR-M5-05.md), [IR-1356](testing/traceability/IR-1356.md)), each found in the repository at `f48edb0c`.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -1957,7 +1956,7 @@ People hear about events that concern them, and an action notice settles when it
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-1075), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-1075](testing/traceability/IR-1075.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-1075), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-1075](testing/traceability/IR-1075.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2007,7 +2006,7 @@ No tables: hints travel over Redis channels (`live:user:<id>`, `live:office:<par
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-1213), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-1213](testing/traceability/IR-1213.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature. IR-1350 and IR-1351 (both PARTIAL, no FR- id) extend which pages are live, and their tests are listed here too.
+Requirement status **VERIFIED** (IR-1213), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-1213](testing/traceability/IR-1213.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature. IR-1350 and IR-1351 (both PARTIAL, no FR- id) extend which pages are live, and their tests are listed here too.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2070,7 +2069,7 @@ No screen of its own.
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M3-01; the Unstructured cutover, IR-988, is PARTIAL), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M3-01](testing/traceability/FR-M3-01.md), [IR-988](testing/traceability/IR-988.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (FR-M3-01; the Unstructured cutover, IR-988, is PARTIAL), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M3-01](testing/traceability/FR-M3-01.md), [IR-988](testing/traceability/IR-988.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2123,7 +2122,7 @@ None: this feature has no screen.
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M3-03), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M3-03](testing/traceability/FR-M3-03.md), [FR-M3-02](testing/traceability/FR-M3-02.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M3-03), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M3-03](testing/traceability/FR-M3-03.md), [FR-M3-02](testing/traceability/FR-M3-02.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2186,7 +2185,7 @@ See Figure 105 (Database Schema for IP documents and embargo).
 
 7. Tests
 
-Requirement status **VERIFIED** (IR-1252; IR-882 and IR-791 IMPLEMENTED), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-1252](testing/traceability/IR-1252.md), [IR-882](testing/traceability/IR-882.md), [IR-791](testing/traceability/IR-791.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-1252; IR-882 and IR-791 IMPLEMENTED), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-1252](testing/traceability/IR-1252.md), [IR-882](testing/traceability/IR-882.md), [IR-791](testing/traceability/IR-791.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2268,7 +2267,7 @@ Questions are answered by the AI runtime from passages the reader may read, stre
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M4-01; IR-957, IR-1278, IR-1316), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M4-01](testing/traceability/FR-M4-01.md), [IR-957](testing/traceability/IR-957.md), [IR-1278](testing/traceability/IR-1278.md), [IR-1316](testing/traceability/IR-1316.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M4-01; IR-957, IR-1278, IR-1316), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M4-01](testing/traceability/FR-M4-01.md), [IR-957](testing/traceability/IR-957.md), [IR-1278](testing/traceability/IR-1278.md), [IR-1316](testing/traceability/IR-1316.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2342,7 +2341,7 @@ See Figure 123 (Database Schema for AI runtime schema iris_ai (Section D-14)).
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M4-01; IR-957), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M4-01](testing/traceability/FR-M4-01.md), [IR-957](testing/traceability/IR-957.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M4-01; IR-957), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M4-01](testing/traceability/FR-M4-01.md), [IR-957](testing/traceability/IR-957.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2402,7 +2401,7 @@ See Figure 41 (Paper View: a published paper's Overview; its AI Overview is unav
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M4-02), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M4-02](testing/traceability/FR-M4-02.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M4-02), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M4-02](testing/traceability/FR-M4-02.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2445,7 +2444,7 @@ No tables of its own.
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (NFR-R2), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([NFR-R2](testing/traceability/NFR-R2.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **IMPLEMENTED** (NFR-R2), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([NFR-R2](testing/traceability/NFR-R2.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2488,7 +2487,7 @@ See Figure 127 (Database Schema for overviews, briefs and index jobs).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (FR-M8-03), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M8-03](testing/traceability/FR-M8-03.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (FR-M8-03), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M8-03](testing/traceability/FR-M8-03.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2544,7 +2543,7 @@ A reader's library follows the account (ADR-044).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-579, IR-756, IR-573, IR-1331), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-579](testing/traceability/IR-579.md), [IR-756](testing/traceability/IR-756.md), [IR-573](testing/traceability/IR-573.md), [IR-1331](testing/traceability/IR-1331.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-579, IR-756, IR-573, IR-1331), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-579](testing/traceability/IR-579.md), [IR-756](testing/traceability/IR-756.md), [IR-573](testing/traceability/IR-573.md), [IR-1331](testing/traceability/IR-1331.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2601,7 +2600,7 @@ See Figure 135 (Database Schema for the reader's library).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-579), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-579](testing/traceability/IR-579.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-579), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-579](testing/traceability/IR-579.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2645,7 +2644,7 @@ See Figure 135 (Database Schema for the reader's library).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-580, IR-583, IR-1326), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-580](testing/traceability/IR-580.md), [IR-583](testing/traceability/IR-583.md), [IR-1326](testing/traceability/IR-1326.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-580, IR-583, IR-1326), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-580](testing/traceability/IR-580.md), [IR-583](testing/traceability/IR-583.md), [IR-1326](testing/traceability/IR-1326.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2704,7 +2703,7 @@ Calls are listed after RDCO confirms them (ADR-050).
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-760 to IR-763), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-760](testing/traceability/IR-760.md), [IR-763](testing/traceability/IR-763.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-760 to IR-763), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-760](testing/traceability/IR-760.md), [IR-763](testing/traceability/IR-763.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2756,7 +2755,7 @@ See Figure 56 (Discover (local build)).
 
 7. Tests
 
-Requirement status **VERIFIED** (IR-576), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-576](testing/traceability/IR-576.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED** (IR-576), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-576](testing/traceability/IR-576.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2807,7 +2806,7 @@ Every act and its audit row commit together; no role can edit the log (NFR-S5).
 
 7. Tests
 
-Requirement status **VERIFIED for immutability** (NFR-S5); **PARTIAL for retention** (FR-M8-02), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([NFR-S5](testing/traceability/NFR-S5.md), [FR-M8-02](testing/traceability/FR-M8-02.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **VERIFIED for immutability** (NFR-S5); **PARTIAL for retention** (FR-M8-02), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([NFR-S5](testing/traceability/NFR-S5.md), [FR-M8-02](testing/traceability/FR-M8-02.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2860,7 +2859,7 @@ See Figure 147 (Database Schema for audit and settings).
 
 7. Tests
 
-Requirement status **PARTIAL** (FR-M8-02; IR-795), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([FR-M8-02](testing/traceability/FR-M8-02.md), [IR-795](testing/traceability/IR-795.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
+Requirement status **PARTIAL** (FR-M8-02; IR-795), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([FR-M8-02](testing/traceability/FR-M8-02.md), [IR-795](testing/traceability/IR-795.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2914,7 +2913,7 @@ See Figure 6 (Database Schema for accounts, notice and recovery).
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-1245), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix rows name ([IR-1245](testing/traceability/IR-1245.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature. The guided tours' rows, IR-1342, IR-1344, IR-1349, IR-1384 and IR-1392 to IR-1396 (IMPLEMENTED, no FR- id), are listed here too.
+Requirement status **VERIFIED** (IR-1245), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix rows name ([IR-1245](testing/traceability/IR-1245.md)), each found in the repository at `f48edb0c`, plus the Playwright tests that drive the feature. The guided tours' rows, IR-1342, IR-1344, IR-1349, IR-1384 and IR-1392 to IR-1396 (IMPLEMENTED, no FR- id), are listed here too.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -2975,7 +2974,7 @@ No change.
 
 7. Tests
 
-Requirement status **PARTIAL** (IR-1371, IR-1374 and IR-1377 PARTIAL; IR-1375 IMPLEMENTED; no `FR-` row), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones those rows' notes name and the tests their changes added, each found in the repository at `f48edb0c`. A person's check of every role's screens in Dark is not recorded; the screens of [IR-1378](testing/traceability/IR-1378.md) are in `docs/testing/evidence/IR-1378/`.
+Requirement status **VERIFIED** (IR-1371, IR-1374, IR-1375, IR-1377; no `FR-` row), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones those rows' notes name and the tests their changes added, each found in the repository at `f48edb0c`. A person checked the screens in Dark on the deployed site on 11 December 2026 (STD-7.4-03, log L-13); the screens of [IR-1378](testing/traceability/IR-1378.md) are in `docs/testing/evidence/IR-1378/`.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
@@ -3028,7 +3027,7 @@ No change.
 
 7. Tests
 
-Requirement status **IMPLEMENTED** (IR-1388; no `FR-` row), from `TRACEABILITY.md` at `f48edb0c`. The tests below are the ones its matrix row names ([IR-1388](testing/traceability/IR-1388.md)), each found in the repository at `f48edb0c`.
+Requirement status **VERIFIED** (IR-1388; no `FR-` row), from `TRACEABILITY.md` on 13 December 2026. The tests below are the ones its matrix row names ([IR-1388](testing/traceability/IR-1388.md)), each found in the repository at `f48edb0c`.
 
 | Test | Kind | Recorded in |
 | ----- | ----- | ----- |
