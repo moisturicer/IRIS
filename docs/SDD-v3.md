@@ -59,16 +59,16 @@ This Software Design Description (SDD) describes how IRIS is built: its services
       - 3.2.6 Delete Requests (FR-2.6)
       - 3.2.7 Bulk Import from Excel (FR-2.7)
       - 3.2.8 Discover: Browse and Search (FR-2.8)
-      - 3.2.9 Advisers' Required Documents (FR-2.9, proposed)
+      - 3.2.9 Templates on Document Requests (FR-2.9)
     - Module 3: Review Workflow (Thesis Core)
       - 3.3.1 Adviser-First Review (FR-3.1)
-      - 3.3.2 RDCO Routes and Decides at Any Time (FR-3.2)
+      - 3.3.2 RDCO Reviews Last and Decides (FR-3.2)
       - 3.3.3 Parallel Office Clearance (FR-3.3)
       - 3.3.4 Clearance-Aware Resubmission (FR-3.4)
       - 3.3.5 Explicit Document Requests (FR-3.5)
       - 3.3.6 Review Threads and Comments (FR-3.6)
       - 3.3.7 Turnaround, Reminders and Escalation (FR-3.7)
-      - 3.3.8 IP Type on Published Records (FR-3.8)
+      - 3.3.8 IP Documents and the IP Label (FR-3.8)
     - Module 4: Notifications
       - 3.4.1 In-App and Email Notifications (FR-4.1)
       - 3.4.2 Live Updates (FR-4.2)
@@ -91,7 +91,7 @@ This Software Design Description (SDD) describes how IRIS is built: its services
       - 3.7.1 Audit Log (FR-7.1)
       - 3.7.2 System Admin and RDCO Consoles (FR-7.2)
       - 3.7.3 Settings and Help (FR-7.3)
-      - 3.7.4 Appearance: Dark Mode (FR-7.4, proposed)
+      - 3.7.4 Appearance: Dark Mode (FR-7.4)
 - Annex A: Conformance to IEEE Std 1016-2009
 
 ---
