@@ -305,7 +305,7 @@ Both vector reads order the rows of the policy-filtered `research_vectors` / `re
 
 ## Note — 2026-12-13 (IR-1420): what later paid runs measured
 
-**Status: A record of results. No decision above changes, and the earlier text stays as written.** Drafted by an AI agent at Ashlee Sean Abac's request; Jive Tyler I. Revalde, owner of the AI runtime, confirms it by approving the pull request. Three statements above were true on their dates and have since been overtaken.
+**Status: A record of results. No decision above changes, and the earlier text stays as written.** Drafted by an AI agent at Ashlee Sean Abac's request; Jive Tyler I. Revalde, owner of the AI runtime, had not yet confirmed it when it was written. Three statements above were true on their dates and have since been overtaken.
 
 | Statement | Since then |
 |---|---|
