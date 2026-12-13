@@ -9847,7 +9847,7 @@ Table 16: System Usability Scale score
 | --- | :---: | :---: |
 | All | 25 | 78.3 (95 % confidence interval 70.4 to 86.2; median 77.5; standard deviation 19.0) |
 | Students | 21 | 79.6 |
-| First-time Students | 6 | 76.2 |
+| First-time Students | 6 | 76.3 |
 | Faculty Advisers | 3 | 71.7 |
 | Office Head | 1 | below 75 |
 
