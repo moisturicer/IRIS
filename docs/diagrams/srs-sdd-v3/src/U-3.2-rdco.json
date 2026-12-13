@@ -1,8 +1,8 @@
 {
  "kind": "usecase",
  "format": "portrait",
- "title": "U-3.2  Use cases: RDCO routes and decides (FR-3.2)",
- "caption": "SRS v3 §3.2.3.2. From apps/reviews/routing.py, decisions.py, records/unlisted.py, ADR-047 at 78c45730 (IR-1366).",
+ "title": "U-3.2  Use cases: RDCO reviews last and decides (FR-3.2)",
+ "caption": "SRS v3 §3.2.3.2. From apps/reviews/routing.py (hand_back), decisions.py, records/unlisted.py, ADR-047, ADR-078 §2-§3 at f48edb0c (IR-1416).",
  "system": "RDCO",
  "left": [
   {
@@ -14,12 +14,12 @@
  "cases": [
   {
    "id": "UC1",
-   "label": "Route to ITSO, IERC or KTTO, with a reason",
+   "label": "Receive the paper once every office has cleared",
    "wrap": 160
   },
   {
    "id": "UC2",
-   "label": "Name specific officers",
+   "label": "Route to ITSO, IERC or KTTO, with a reason",
    "wrap": 160
   },
   {
@@ -39,7 +39,7 @@
   },
   {
    "id": "UC6",
-   "label": "Withdraw open work with the Decision as the reason",
+   "label": "Close RDCO's own open work with the Decision as the reason",
    "wrap": 160
   },
   {
@@ -52,6 +52,7 @@
   [
    "RDCO",
    "UC1",
+   "UC2",
    "UC3",
    "UC4",
    "UC5",
@@ -59,11 +60,6 @@
   ]
  ],
  "deps": [
-  {
-   "from": "UC1",
-   "to": "UC2",
-   "label": "«extend»"
-  },
   {
    "from": "UC3",
    "to": "UC6",
@@ -83,7 +79,7 @@
  "notes": [
   {
    "on": "UC3",
-   "text": "only after the embargo is released",
+   "text": "only once every office has cleared, and the embargo is released",
    "wrap": 130
   }
  ],

@@ -1,8 +1,8 @@
 {
  "kind": "sequence",
  "format": "portrait",
- "title": "Q-3.1  Sequence: the Adviser accepts and sends to RDCO",
- "caption": "SDD v3 §3.3.1. From apps/reviews/routing.py accept_and_route, decisions.py at 78c45730 (IR-1366).",
+ "title": "Q-3.1  Sequence: the Adviser accepts and sends to the offices",
+ "caption": "SDD v3 §3.3.1. From apps/reviews/routing.py accept_and_route, ADR-078 §1 at f48edb0c (IR-1416).",
  "participants": [
   {
    "id": "adv",
@@ -23,8 +23,8 @@
    "label": "PostgreSQL"
   },
   {
-   "id": "rdco",
-   "label": "RDCO",
+   "id": "off",
+   "label": "Offices or RDCO",
    "tone": "plain"
   }
  ],
@@ -32,7 +32,7 @@
   {
    "from": "adv",
    "to": "dj",
-   "label": "POST /records/<id>/accept-and-route/ (reason, nominees, suggestions)"
+   "label": "POST /records/<id>/accept-and-route/ (reason, to: offices or RDCO)"
   },
   {
    "from": "dj",
@@ -42,7 +42,7 @@
   {
    "from": "rt",
    "to": "db",
-   "label": "lock; refuse if a revision is open"
+   "label": "lock; refuse if a revision is open, or offices and RDCO together"
   },
   {
    "from": "rt",
@@ -52,7 +52,7 @@
   {
    "from": "rt",
    "to": "db",
-   "label": "open RDCO's assignment (Pool or nominated Seats); RoutingEvent"
+   "label": "open each named office's assignment, or RDCO's (Pool or Seats); RoutingEvent"
   },
   {
    "from": "rt",
@@ -61,7 +61,7 @@
   },
   {
    "from": "dj",
-   "to": "rdco",
+   "to": "off",
    "label": "after commit: notification + live hint",
    "dash": true
   }

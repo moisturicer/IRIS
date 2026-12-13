@@ -2,7 +2,7 @@
  "format": "portrait",
  "direction": "DOWN",
  "title": "A-3.1  Activity: the Adviser's review",
- "caption": "SRS v3 §3.2.3.1. From apps/reviews/decisions.py, routing.py, ADR-032, ADR-047 at 78c45730 (IR-1366).",
+ "caption": "SRS v3 §3.2.3.1. From apps/reviews/decisions.py, routing.py, ADR-032, ADR-078 at f48edb0c (IR-1416).",
  "elk": {
   "elk.layered.spacing.nodeNodeBetweenLayers": "16",
   "elk.spacing.nodeNode": "22",
@@ -40,7 +40,7 @@
    "id": "a4",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Set approved (Accepted); notify the owners",
+   "label": "Set approved; notify the owners",
    "plain": true,
    "tone": "core",
    "wrap": 150
@@ -49,7 +49,7 @@
    "id": "a5",
    "shape": "box",
    "tag": "Adviser",
-   "label": "Request changes or reject (with a reason)",
+   "label": "Request changes or reject",
    "plain": true,
    "tone": "plain",
    "wrap": 150
@@ -64,25 +64,49 @@
    "id": "a7",
    "shape": "box",
    "tag": "Adviser",
-   "label": "Give a reason; maybe nominate RDCO officers and suggest offices",
+   "label": "Accept & send, with a reason",
    "plain": true,
    "tone": "plain",
    "wrap": 150
   },
   {
-   "id": "a8",
+   "id": "q8",
+   "shape": "diamond",
+   "wrap": 150,
+   "label": "Where to?"
+  },
+  {
+   "id": "a9",
    "shape": "box",
    "tag": "IRIS",
-   "label": "Complete the Adviser's assignment; open RDCO's; notify RDCO",
+   "label": "Open each ticked office's assignment",
    "plain": true,
    "tone": "core",
    "wrap": 150
   },
   {
-   "id": "a9",
+   "id": "a10",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Open RDCO's assignment",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "a11",
+   "shape": "box",
+   "tag": "IRIS",
+   "label": "Complete the Adviser's turn; notify",
+   "plain": true,
+   "tone": "core",
+   "wrap": 150
+  },
+  {
+   "id": "a12",
    "shape": "box",
    "tag": "Adviser",
-   "label": "Request changes or reject (with a reason)",
+   "label": "Request changes or reject",
    "plain": true,
    "tone": "plain",
    "wrap": 150
@@ -128,11 +152,29 @@
   },
   {
    "from": "a7",
-   "to": "a8"
+   "to": "q8"
+  },
+  {
+   "from": "q8",
+   "to": "a9",
+   "label": "offices"
+  },
+  {
+   "from": "q8",
+   "to": "a10",
+   "label": "RDCO"
+  },
+  {
+   "from": "a9",
+   "to": "a11"
+  },
+  {
+   "from": "a10",
+   "to": "a11"
   },
   {
    "from": "q6",
-   "to": "a9",
+   "to": "a12",
    "label": "no"
   },
   {
@@ -144,11 +186,11 @@
    "to": "stop"
   },
   {
-   "from": "a8",
+   "from": "a11",
    "to": "stop"
   },
   {
-   "from": "a9",
+   "from": "a12",
    "to": "stop"
   }
  ],

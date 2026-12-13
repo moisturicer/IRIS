@@ -88,12 +88,15 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         setOpen(false);
         triggerRef.current?.focus();
       }}
+      // Close only when focus moves to another element outside the menu (Tab
+      // out). Pressing a part of the menu that takes no focus, such as an
+      // appearance tile, sends focus to nowhere (relatedTarget is null); closing
+      // then would unmount the tile before the click lands (IR-1419). A click
+      // outside is handled by the mousedown listener above.
       onBlur={(e) => {
         if (!open) return;
-        const container = e.currentTarget;
-        window.setTimeout(() => {
-          if (!container.contains(document.activeElement)) setOpen(false);
-        }, 0);
+        const next = e.relatedTarget as Node | null;
+        if (next && !e.currentTarget.contains(next)) setOpen(false);
       }}
     >
       {/* The rail's tooltip (IR-1086), on hover and focus; not while the menu is

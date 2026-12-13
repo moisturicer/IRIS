@@ -763,6 +763,44 @@ describe("the account menu", () => {
     expect(trigger.querySelector("img")).toBeNull();
   });
 
+  it("applies an appearance chosen with a press held like a person's, not only an instant click (IR-1419)", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("irisTheme", { preference: "light", setPreference: vi.fn() });
+    useUIStore.setState({ themePreference: "light" });
+    signIn(ROLES.STUDENT);
+    renderAt("/records/mine");
+
+    await user.click(await screen.findByRole("button", { name: /account menu/ }));
+    const tile = screen.getByRole("radio", { name: "Dark" }).closest("label")!;
+    // Pressing a tile, which is not focusable, moves focus to the body. A
+    // person's press lasts long enough for the menu's blur check to run
+    // before the button comes back up.
+    await user.pointer({ keys: "[MouseLeft>]", target: tile });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    await user.pointer({ keys: "[/MouseLeft]", target: tile });
+
+    expect(useUIStore.getState().themePreference).toBe("dark");
+    expect(screen.getByRole("radio", { name: "Dark" })).toBeChecked();
+  });
+
+  it("still closes when focus tabs out of it or a click lands outside it (IR-1419)", async () => {
+    const user = userEvent.setup();
+    signIn(ROLES.STUDENT);
+    renderAt("/records/mine");
+
+    const trigger = await screen.findByRole("button", { name: /account menu/ });
+    await user.click(trigger);
+    const signOut = screen.getByRole("button", { name: "Sign out" });
+    signOut.focus();
+    await user.tab();
+    expect(screen.queryByRole("group", { name: "Appearance" })).toBeNull();
+
+    await user.click(trigger);
+    expect(screen.getByRole("group", { name: "Appearance" })).toBeInTheDocument();
+    await user.click(document.body);
+    expect(screen.queryByRole("group", { name: "Appearance" })).toBeNull();
+  });
+
   it("shows the saved appearance and changes it by keyboard without leaving the page", async () => {
     const user = userEvent.setup();
     const setPreference = vi.fn();

@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-3.1  Use cases: adviser-first review (FR-3.1)",
- "caption": "SRS v3 §3.2.3.1. From apps/reviews/decisions.py, routing.py (accept_and_route), ADR-032 §2-§3, ADR-047 §1 at 78c45730 (IR-1366).",
+ "caption": "SRS v3 §3.2.3.1. From apps/reviews/decisions.py, routing.py (accept_and_route), ADR-032 §2-§3, ADR-078 §1 at f48edb0c (IR-1416).",
  "system": "Adviser review",
  "left": [
   {
@@ -29,12 +29,17 @@
   },
   {
    "id": "UC4",
-   "label": "Accept & send a Thesis or Project to RDCO",
+   "label": "Accept & send a Thesis or Project",
    "wrap": 160
   },
   {
    "id": "UC5",
-   "label": "Nominate RDCO officers; suggest offices",
+   "label": "Send to the offices it needs (ITSO, IERC, KTTO)",
+   "wrap": 160
+  },
+  {
+   "id": "UC6",
+   "label": "Send straight to RDCO",
    "wrap": 160
   }
  ],
@@ -52,12 +57,17 @@
    "from": "UC4",
    "to": "UC5",
    "label": "«extend»"
+  },
+  {
+   "from": "UC4",
+   "to": "UC6",
+   "label": "«extend»"
   }
  ],
  "notes": [
   {
    "on": "UC4",
-   "text": "not a Decision; refused while a revision is open",
+   "text": "one path, never both; not a Decision; refused while a revision is open",
    "wrap": 130
   }
  ],

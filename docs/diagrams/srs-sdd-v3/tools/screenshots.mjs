@@ -77,7 +77,7 @@ const SHOTS = [
     await p.getByRole('button', { name: 'Add where it was published' }).filter({ visible: true }).first().click();
     await p.waitForTimeout(800);
     const d = p.getByRole('dialog');
-    await d.getByLabel('Where it was published').fill('Philippine Journal of Science');
+    await d.getByLabel('Where it was published', { exact: true }).fill('Philippine Journal of Science');
     await d.getByLabel('Year').fill('2025');
     await d.getByLabel('DOI').fill('10.56899/example.2025.001');
     await d.getByRole('button', { name: /Add|Save|Send/ }).last().click();
@@ -108,7 +108,19 @@ const SHOTS = [
   // then finds it seen; every other shot skips a tour that starts (TOUR_SHOTS below).
   ['S-7.3b-reviewer-tour', 'adviser', '/review'],
   ['S-3.1a-my-reviews', 'adviser', '/review'],
-  ['S-3.1b-adviser-review', 'adviser', '/records/15?section=review'],
+  // Accept & send (ADR-078): the Adviser sends to the offices OR straight to RDCO. Opened, never sent.
+  ['S-3.1b-adviser-review', 'adviser', '/records/15?section=review', async (p) => {
+    const open = p.getByRole('button', { name: 'Start review' }).filter({ visible: true });
+    if (await open.count()) { await open.first().click(); await p.waitForTimeout(2000); }
+    await p.getByRole('button', { name: /^Finish review/ }).filter({ visible: true }).first().click();
+    await p.waitForTimeout(1000);
+    await p.getByRole('radio', { name: /^Accept & send/ }).first().check();
+    await p.getByRole('dialog').getByRole('textbox').first().fill('Ready for IP and ethics review.');
+    await p.getByRole('button', { name: /^Choose where it goes/ }).click();
+    await p.waitForTimeout(1200);
+    await p.getByRole('dialog', { name: 'Accept & send' }).getByRole('radio', { name: /^To the offices/ }).check();
+    await p.waitForTimeout(1000);
+  }],
   ['S-3.1c-request-changes', 'adviser', '/records/15?section=review', async (p) => {
     // Starting the review first is what a reviewer does (IR-1336: Start review on the cover);
     // it changes only this throwaway database.
@@ -169,7 +181,10 @@ const SHOTS = [
     }
   }],
   ['S-3.2a-rdco-decide', 'rdco', '/records/17?section=review'],
-  ['S-3.2b-rdco-offices-reviewing', 'rdco', '/records/19?section=review'],
+  // RDCO's turn is open, but ITSO, which RDCO asked, has not cleared (ADR-078 §3). seed_demo has no
+  // such paper since IR-1413, so record 21 is made by hand on the throwaway database: the Adviser
+  // sends a Thesis straight to rdco@, RDCO starts its review and requests itso@, and itso@ starts.
+  ['S-3.2b-rdco-offices-reviewing', 'rdco', '/records/21?section=review'],
   // RDCO's one Finish review, its decisions in one dialog (IR-1341). Opened, never sent.
   ['S-3.2c-rdco-finish-review', 'rdco', '/records/17?section=review', async (p) => {
     const start = p.getByRole('button', { name: 'Start review' }).filter({ visible: true });

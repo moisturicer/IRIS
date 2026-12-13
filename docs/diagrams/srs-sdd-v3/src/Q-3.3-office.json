@@ -1,8 +1,8 @@
 {
  "kind": "sequence",
  "format": "portrait",
- "title": "Q-3.3  Sequence: an office claims and clears",
- "caption": "SDD v3 §3.3.3. From apps/reviews/seats.py, office_review.py, finish_review.py at 78c45730 (IR-1366).",
+ "title": "Q-3.3  Sequence: an office claims and clears, or requests changes",
+ "caption": "SDD v3 §3.3.3. From apps/reviews/seats.py, office_review.py, finish_review.py, ADR-078 §6 at f48edb0c (IR-1416).",
  "participants": [
   {
    "id": "m",
@@ -19,8 +19,8 @@
    "label": "PostgreSQL"
   },
   {
-   "id": "rdco",
-   "label": "RDCO",
+   "id": "o",
+   "label": "Owners / RDCO",
    "tone": "plain"
   }
  ],
@@ -43,27 +43,28 @@
   {
    "from": "m",
    "to": "dj",
-   "label": "POST /records/<id>/office-review/ (cleared or finding)"
+   "label": "POST /records/<id>/finish-review/ (cleared)"
   },
   {
    "from": "dj",
    "to": "db",
-   "label": "Review; RecordClearance(record, office) = cleared / not_cleared"
+   "label": "Review; RecordClearance(record, office) = cleared; complete; audit"
+  },
+  {
+   "from": "dj",
+   "to": "o",
+   "label": "RDCO's turn opens once every office has cleared",
+   "dash": true
   },
   {
    "from": "m",
    "to": "dj",
-   "label": "POST /records/<id>/finish-review/"
+   "label": "or: finish-review/ (request_revision): office keeps the paper"
   },
   {
    "from": "dj",
-   "to": "db",
-   "label": "complete the assignment; audit"
-  },
-  {
-   "from": "dj",
-   "to": "rdco",
-   "label": "the office is done",
+   "to": "o",
+   "label": "owners: revision requested (a finding is refused)",
    "dash": true
   }
  ],

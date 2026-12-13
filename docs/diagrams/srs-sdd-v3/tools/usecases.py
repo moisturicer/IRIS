@@ -8,9 +8,9 @@ Each entry: title, caption, system boundary, actors (left), external systems
 C = "at 78c45730 (IR-1366)."
 
 
-def fig(fr, sec, name, src, **kw):
+def fig(fr, sec, name, src, at=None, **kw):
     return {"title": f"U-{fr}  Use cases: {name} (FR-{fr})",
-            "caption": f"SRS v3 §{sec}. From {src} {C}", **kw}
+            "caption": f"SRS v3 §{sec}. From {src} {at or C}", **kw}
 
 
 FIGURES = {
@@ -200,34 +200,39 @@ FIGURES = {
         notes=[("UC2", "an approved entry's change waits for RDCO")]),
     # ---------------------------------------------------------------- Module 3
     "U-3.1-adviser-first": fig("3.1", "3.2.3.1", "adviser-first review",
-        "apps/reviews/decisions.py, routing.py (accept_and_route), ADR-032 §2-§3, ADR-047 §1",
+        "apps/reviews/decisions.py, routing.py (accept_and_route), ADR-032 §2-§3, ADR-078 §1",
+        at="at f48edb0c (IR-1416).",
         system="Adviser review",
         left=[("Adviser", "Adviser")],
         cases=[("UC1", "Accept a Proposal"), ("UC2", "Request changes (a new version)"), ("UC3", "Reject, with a reason"),
-               ("UC4", "Accept & send a Thesis or Project to RDCO"),
-               ("UC5", "Nominate RDCO officers; suggest offices")],
+               ("UC4", "Accept & send a Thesis or Project"),
+               ("UC5", "Send to the offices it needs (ITSO, IERC, KTTO)"), ("UC6", "Send straight to RDCO")],
         links={"Adviser": ["UC1", "UC2", "UC3", "UC4"]},
-        deps=[("UC4", "UC5", "extend")],
-        notes=[("UC4", "not a Decision; refused while a revision is open")]),
-    "U-3.2-rdco": fig("3.2", "3.2.3.2", "RDCO routes and decides",
-        "apps/reviews/routing.py, decisions.py, records/unlisted.py, ADR-047",
+        deps=[("UC4", "UC5", "extend"), ("UC4", "UC6", "extend")],
+        notes=[("UC4", "one path, never both; not a Decision; refused while a revision is open")]),
+    "U-3.2-rdco": fig("3.2", "3.2.3.2", "RDCO reviews last and decides",
+        "apps/reviews/routing.py (hand_back), decisions.py, records/unlisted.py, ADR-047, ADR-078 §2-§3",
+        at="at f48edb0c (IR-1416).",
         system="RDCO",
         left=[("RDCO", "RDCO")],
-        cases=[("UC1", "Route to ITSO, IERC or KTTO, with a reason"), ("UC2", "Name specific officers"),
+        cases=[("UC1", "Receive the paper once every office has cleared"), ("UC2", "Route to ITSO, IERC or KTTO, with a reason"),
                ("UC3", "Publish"), ("UC4", "Keep unlisted"), ("UC5", "Reject"),
-               ("UC6", "Withdraw open work with the Decision as the reason"), ("UC7", "Publish an Unlisted paper later")],
-        links={"RDCO": ["UC1", "UC3", "UC4", "UC5", "UC7"]},
-        deps=[("UC1", "UC2", "extend"), ("UC3", "UC6", "include"), ("UC4", "UC6", "include"), ("UC5", "UC6", "include")],
-        notes=[("UC3", "only after the embargo is released")]),
+               ("UC6", "Close RDCO's own open work with the Decision as the reason"), ("UC7", "Publish an Unlisted paper later")],
+        links={"RDCO": ["UC1", "UC2", "UC3", "UC4", "UC5", "UC7"]},
+        deps=[("UC3", "UC6", "include"), ("UC4", "UC6", "include"), ("UC5", "UC6", "include")],
+        notes=[("UC3", "only once every office has cleared, and the embargo is released")]),
     "U-3.3-clearance": fig("3.3", "3.2.3.3", "parallel office clearance",
-        "apps/reviews/seats.py, office_review.py, finish_review.py, ADR-032 §4",
+        "apps/reviews/seats.py, office_review.py, finish_review.py, ADR-032 §4, ADR-078 §6",
+        at="at f48edb0c (IR-1416).",
         system="Office review",
         left=[("Officer", "Office member\n(ITSO, IERC, KTTO)"), ("Coord", "Office coordinator")],
         cases=[("UC1", "Claim a record from the office Pool"), ("UC2", "Assign or reassign a reviewer"),
-               ("UC3", "Add a colleague from the office"), ("UC4", "Clear, or record a finding"),
-               ("UC5", "Request another office"), ("UC6", "Record the clearance per office")],
-        links={"Officer": ["UC1", "UC3", "UC4", "UC5"], "Coord": ["UC2"]},
-        deps=[("UC4", "UC6", "include")]),
+               ("UC3", "Add a colleague from the office"), ("UC4", "Clear for the office"),
+               ("UC5", "Request changes; keep the review open"), ("UC6", "Request another office"),
+               ("UC7", "Record the clearance per office")],
+        links={"Officer": ["UC1", "UC3", "UC4", "UC5", "UC6"], "Coord": ["UC2"]},
+        deps=[("UC4", "UC7", "include")],
+        notes=[("UC4", "no findings since ADR-078")]),
     "U-3.4-resubmission": fig("3.4", "3.2.3.4", "clearance-aware resubmission",
         "apps/reviews/finish_review.py, revisions.py, new_version.py, ADR-003, ADR-004, ADR-022 Amendments 8-9",
         system="Resubmission",

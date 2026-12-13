@@ -2,7 +2,7 @@
  "kind": "usecase",
  "format": "portrait",
  "title": "U-3.3  Use cases: parallel office clearance (FR-3.3)",
- "caption": "SRS v3 §3.2.3.3. From apps/reviews/seats.py, office_review.py, finish_review.py, ADR-032 §4 at 78c45730 (IR-1366).",
+ "caption": "SRS v3 §3.2.3.3. From apps/reviews/seats.py, office_review.py, finish_review.py, ADR-032 §4, ADR-078 §6 at f48edb0c (IR-1416).",
  "system": "Office review",
  "left": [
   {
@@ -33,16 +33,21 @@
   },
   {
    "id": "UC4",
-   "label": "Clear, or record a finding",
+   "label": "Clear for the office",
    "wrap": 160
   },
   {
    "id": "UC5",
-   "label": "Request another office",
+   "label": "Request changes; keep the review open",
    "wrap": 160
   },
   {
    "id": "UC6",
+   "label": "Request another office",
+   "wrap": 160
+  },
+  {
+   "id": "UC7",
    "label": "Record the clearance per office",
    "wrap": 160
   }
@@ -53,7 +58,8 @@
    "UC1",
    "UC3",
    "UC4",
-   "UC5"
+   "UC5",
+   "UC6"
   ],
   [
    "Coord",
@@ -63,11 +69,17 @@
  "deps": [
   {
    "from": "UC4",
-   "to": "UC6",
+   "to": "UC7",
    "label": "«include»"
   }
  ],
- "notes": [],
+ "notes": [
+  {
+   "on": "UC4",
+   "text": "no findings since ADR-078",
+   "wrap": 130
+  }
+ ],
  "legend": [
   {
    "line": "solid",
