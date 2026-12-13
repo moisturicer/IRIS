@@ -27,6 +27,7 @@ COLLEGE OF COMPUTER STUDIES
 | 3.0 | December 11, 2026 | L-14 (IR-95): the JMeter concurrent-write test of NFR-R3, run on the deployed site. It adds two conditions to STD-NFR-R3-01, both Pass: 545 conditions, 542 Pass. The 247 cases and the 3 Not executed are unchanged. |
 | 3.0 | December 11, 2026 | L-15: the one backend test that CI skips for want of Redis, run on a real Redis and passed. No case or condition count changes. |
 | 3.0 | December 11, 2026 | Status labels (IR-1416): 37 requirements move to VERIFIED in the traceability matrix, because every case for them is Pass and a log records it, and for 12 of them because Ashlee Sean's earlier review was recorded. Table 4's status column now shows the matrix status. SRS v3 and SDD v3 are not changed. The cases, counts and results are unchanged. |
+| 3.0 | December 14, 2026 | Corrected to the latest recorded results (IR-1421): statuses now match SRS v3 and SDD v3, FR-4.2 and FR-7.4 no longer stay PARTIAL, FR-5.4 and FR-5.5 cite IR-1196's run, NFR-U1 and NFR-U2 cite the final user evaluation, and A.2 reports it. The 247 cases and their results are unchanged. | Pending review |
 
 # Table of Contents
 
@@ -344,16 +345,14 @@ Table 4: Features to be tested
 | NFR-A1 | Accessibility | PARTIAL | 4 | 3 | 0 | 1 |
 | | **Total** | | **247** | **244** | **0** | **3** |
 
-**Matrix status.** The column is the status in the traceability matrix (`docs/testing/TRACEABILITY.md`) after this version's results were recorded on 11 December 2026. SRS v3 and SDD v3 describe the system as built at the pin, and still carry the statuses the matrix gave at that commit: IMPLEMENTED for 23 of the rows now VERIFIED, PARTIAL for the 12 rows named next, and NOT STARTED for NFR-P5 and NFR-R3. Those 12 (FR-1.1, FR-1.2, FR-1.3, FR-2.5, FR-2.6, FR-2.8, FR-4.1, FR-4.2, FR-7.3, FR-7.4, NFR-S3 and NFR-S6) were reviewed by Ashlee Sean before this version, and the matrix had not been updated; the review was recorded on 11 December 2026. Four rows stay IMPLEMENTED: FR-2.7 (the Excel import case is Not executed), FR-5.1 (the Unstructured cutover is not finished), and FR-5.7 and NFR-R2 (the fallback has run only against an injected outage, never a real vendor outage).
+**Matrix status.** The column is the status in the traceability matrix (`docs/testing/TRACEABILITY.md`) after this version's results were recorded on 11 December 2026. SRS v3 and SDD v3 carry the same statuses: IR-1420 compared them with this column by script and found no difference for the 47 functional requirements. Four rows stay IMPLEMENTED: FR-2.7 (the Excel import case is Not executed), FR-5.1 (the Unstructured cutover is not finished), and FR-5.7 and NFR-R2 (the fallback has run only against an injected outage, never a real vendor outage).
 
 What SRS v3 marks as not complete, and so is not claimed by any pass here:
 
 * **FR-1.3, NFR-S6:** the lockout is off by default (`AXES_ENABLED=False`, IR-865). Its cases run with it switched on.
-* **FR-4.2:** the live staff queues and reading again when a tab is shown (IR-1350, IR-1351) stay PARTIAL until their browser hand test is recorded. STD-4.2-05 tests them in jsdom; STD-4.2-04 is the hand test.
-* **FR-5.4, FR-5.5:** answer quality. Ask IRIS moved to the AI runtime before IR-955's bar was met; in IR-995's rerun, questions from two readers with different access scored 43.8 % against 62.5 % on the earlier path. The cases here test access, citation binding and run handling with recorded model replies. They do not measure whether answers are good.
+* **FR-5.4, FR-5.5:** answer quality. Ask IRIS moved to the AI runtime before IR-955's bar was met; the latest answer-quality run (IR-1196, 17 November) scored 82.4 % correct against 36.1 % for the earlier path, and F12, the family of questions from two readers with different access that failed in IR-995's rerun, scored 100 %. The run still fails the bar on F09: those eight questions use the manual compaction that IR-957 removed, so they are recorded as not run and scored 0, not as wrong answers. The cases here test access, citation binding and run handling with recorded model replies. They do not measure whether answers are good.
 * **FR-7.1, NFR-S5:** immutability is tested. Keeping events for at least 12 months is not.
 * **NFR-S2:** 29 and 31 minutes are tested. The exact 30-minute instant is not.
-* **FR-7.4:** dark mode's palette, preference and theme roles are tested in jsdom, which cannot render contrast. It stays PARTIAL until a person reads every screen in Dark (STD-7.4-03).
 
 ## 2.2 Features not to be Tested
 
@@ -369,7 +368,7 @@ Table 5: Requirements and activities not tested, and why
 | **NFR-S8** threat model | SRS v3 validates it by review against ADR-053, not by test. |
 | **NFR-R1** uptime | The server runs by schedule and is off, so there is nothing to monitor. |
 | **NFR-R4** backup and recovery point | No backup is configured and no restore has been rehearsed ([IR-167](https://citiris.atlassian.net/browse/IR-167)). |
-| **NFR-U1** SUS, **NFR-U2** submission time | Not measured. The MVP Validation Form (A.2) is a Likert form of the team's own, not the System Usability Scale, and it timed no submission. |
+| **NFR-U1** SUS, **NFR-U2** submission time | Measured outside the cases, by the final user evaluation of 11 December 2026 (A.2): 25 responses, mean SUS 78.3. NFR-U1 holds overall and for Students (79.6), but not for Advisers (71.7, three responses) or the Office Head (below 75, one response), so not across three role groups. NFR-U2: 6 of 6 first-time Students published within 10 minutes, on self-reported times; the timed test has not been run. No case covers either. The MVP Validation Form (A.2) is a Likert form of the team's own, not the System Usability Scale, and it timed no submission. |
 | **NFR-M1, NFR-M2, NFR-M3** | SRS v3 validates them by code and architecture review. |
 | Answer quality and retrieval recall | An evaluation, in `docs/evaluation/`. Its corpus is 40 proxy papers, and it says nothing about CIT-U research. |
 | Browsers other than Chromium | CI runs Chromium only. |
@@ -8635,7 +8634,7 @@ Common procedure, with:
 
 **3.222.1 Purpose**
 
-A person reads every screen in Dark by eye. FR-7.4 stays PARTIAL until this is recorded; jsdom cannot check rendered contrast.
+A person reads every screen in Dark by eye; jsdom cannot check rendered contrast. Recorded as Pass in L-13.
 
 **3.222.2 Inputs**
 
@@ -9823,7 +9822,46 @@ No answer was below 3.
 
 **Free text, in aggregate.** What confused people: the comment workflow; an earlier Ask IRIS conversation being recalled as if it were the answer; the Publish documents section; finding the adviser's feedback; the name "Research-to-IP" while the IP process is not automated; and one adviser's "panel sequence". Four said nothing confused them. SRS v3 Section 2.6 lists what was built after the validation and where each came from: dark mode (FR-7.4), guided tours for every role (FR-7.3), short descriptions in Publish's document section (FR-2.1), co-owners chosen by name (FR-2.1, the team's answer to "co-authors as editors") and a template on a document request (FR-2.9, the SE2 professor's advice) are tested here. Requests still not built are in SRS v3 Appendix C. None is a test failure.
 
-**What it does and does not show.** It shows how 31 people who used the MVP rated it: every item all 31 answered had a mean between 4.39 and 4.74. It does not measure NFR-U1 or NFR-U2, which stay NOT STARTED; the office and adviser groups are too small to generalize from; and the Ask IRIS ratings are impressions, not the answer-quality measurement of FR-5.4.
+**What it does and does not show.** It shows how 31 people who used the MVP rated it: every item all 31 answered had a mean between 4.39 and 4.74. It does not measure NFR-U1 or NFR-U2, which the final user evaluation below measures in part; the office and adviser groups are too small to generalize from; and the Ask IRIS ratings are impressions, not the answer-quality measurement of FR-5.4.
+
+### User acceptance: the final user evaluation
+
+This is acceptance evidence, not a test result: it decides no case and is not counted in the tables above. It reports the final user evaluation of 11 December 2026, in aggregate and by role, with counts and means only. The responses carry names and are held outside this repository.
+
+**What was used.** An online form with the ten System Usability Scale (SUS) items, 1-to-5 agreement items on IRIS and on Ask IRIS, task questions and free text, filled in after a walkthrough of IRIS. The first 25 responses are counted. The form went to people who agreed to a second evaluation. It is the only evidence for NFR-U1 and NFR-U2, and it is a form, not an observed test.
+
+Table 15: Respondents to the final user evaluation
+
+| Role | Responses |
+| --- | :---: |
+| Student | 21 (6 first-time users, who had not taken part in the MVP validation) |
+| Faculty Adviser | 3 |
+| Office Head or Administrator | 1 |
+| Office staff (ITSO, IERC, KTTO) | 0 |
+| RDCO | 0 |
+| **Total** | **25** |
+
+Table 16: System Usability Scale score
+
+| Group | Responses | Mean SUS |
+| --- | :---: | :---: |
+| All | 25 | 78.3 (95 % confidence interval 70.4 to 86.2; median 77.5; standard deviation 19.0) |
+| Students | 21 | 79.6 |
+| First-time Students | 6 | 76.2 |
+| Faculty Advisers | 3 | 71.7 |
+| Office Head | 1 | below 75 |
+
+15 of the 25 individual scores are 75 or above. One respondent answered Strongly Agree to all ten items, the reversed ones included; without that response the mean is 79.5 (24 responses).
+
+**Tasks.**
+
+* **Students (n = 21):** 19 published a paper in 10 minutes or less (12 in under 5, 7 in 5 to 10); 1 took 10 to 15 and 1 more than 15. All 6 first-time Students published within 10 minutes, and each added "Also published in" without help. Adding a co-owner worked for 20 of 21. "Also published in": 13 did it on their own, 5 needed help and 3 had no other publication; 5 of 18 needed help, which meets the rule for a step to be reported (three or more people failing or needing help).
+* **Advisers (n = 3):** finding a paper, commenting and requesting a document with a Template, 3 of 3 each; accepting and sending, 2 of 3.
+* **Ratings (1 to 5):** the four Student task items, 4.62 to 4.76; the five items on IRIS, 4.48 to 4.76; the four items on Ask IRIS, 4.68 to 4.72. Would recommend (1 to 10): mean 9.5, lowest 8.
+
+**What confused people.** Adding a member (two Students). One Adviser asked for a written manual, one Student for better mobile support and one for a larger database.
+
+**What it does and does not show.** NFR-U1 is PARTIAL: the overall and the Student means are above 75, but the Advisers' and the Office Head's are not, so the target does not hold across three role groups; groups of three and one give no usable interval. NFR-U2 is PARTIAL: 6 of 6 first-time Students against the target of 5 of 5, on self-reported times; the timed test the requirement asks for has not been run. No office staff and no RDCO answered, so those steps are covered by the cases above and not by people. The Ask IRIS ratings are impressions, not the answer-quality measurement of FR-5.4.
 
 ## A.3 Incident Report
 
@@ -9831,9 +9869,9 @@ No answer was below 3.
 
 ### Incidents found at this pin
 
-**One, found by the journeys and fixed.** Table 15 gives it. Ashlee reports that the manual cases that rest on L-12 and L-13 passed (L-12, L-13). The Jira bugs that bear on the pin are in Table 16.
+**One, found by the journeys and fixed.** Table 17 gives it. Ashlee reports that the manual cases that rest on L-12 and L-13 passed (L-12, L-13). The Jira bugs that bear on the pin are in Table 16.
 
-Table 15: Incidents found at this pin
+Table 17: Incidents found at this pin
 
 | Incident | Severity | Jira | Found by | Cause | Status |
 | --- | :---: | --- | --- | --- | --- |
@@ -9847,7 +9885,7 @@ None is open at this pin. Version 2.0's journeys run of `93bf89f4` stopped at tw
 
 Queried on 10 December 2026 and checked again on 11 December: bugs not Done that bear on the pin. IR-1285, IR-1362, IR-1369 and IR-1417 moved to Done on 11 December, their fixes being merged; IR-1417 was raised that day, and its fix is not in the pin. **At the pin** was established from the code and history, not from the ticket's status.
 
-Table 16: Jira bugs and the pin
+Table 18: Jira bugs and the pin
 
 | Issue | Summary | Severity | Jira priority | Jira status | At the pin? | Case that covers it |
 | --- | --- | :---: | --- | --- | --- | --- |
@@ -9873,7 +9911,7 @@ Not failures, and worth a reader's attention:
 * **The Finish review dialog's line for Request changes predates ADR-022 Amendment 9.** It reads "The authors revise, send documents you name, or both"; since that amendment, Request changes always asks for a new version, and documents are asked for in the Documents tab. SRS v3 Appendix C records it. No case tests the wording.
 * **Templates reach further than SRS v3 suggests.** SRS v3 says an Adviser shares proposal templates. The pin shows an active Adviser's templates to anyone signed in (`test_anyone_signed_in_sees_and_downloads_an_active_advisers_template`).
 * **FR-5.8's main flow has no automated test of its result.** Only its permissions are tested. Two manual cases cover it (L-12).
-* **The admin Sessions page cannot be opened** (IR-1395, Table 16). FR-1.6's sessions are tested through the API.
+* **The admin Sessions page cannot be opened** (IR-1395, Table 18). FR-1.6's sessions are tested through the API.
 
 ---
 
