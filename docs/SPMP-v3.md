@@ -13,7 +13,7 @@ COLLEGE OF COMPUTER STUDIES
 | Software Project Management Plan | I.R.I.S. – Intelligent Research & IP System |
 | :--- | :--- |
 | **Document Version** | 3.0 (final: the plan as carried out) |
-| **Published Date** | 11 December 2026 |
+| **Published Date** | 13 December 2026 |
 | **Issued by** | Group 7, team code 2526-sem2-cs342-07, College of Computer Studies, Cebu Institute of Technology – University |
 
 > **Version 3.0 is the final plan: how the project was actually run, from March to December 2026, the results of its validation, and everything the team did after it, up to commit `f48edb0c` (11 December 2026), the commit SRS v3, SDD v3 and STD 3.0 describe. It is numbered 3 to match them. Version 2.1 (`docs/SPMP-v2.md`) stops at `78c45730` (9 December 2026) and is kept unchanged; version 1.0 (`docs/SPMP.md`) keeps the original plan of March-May 2026.**
@@ -43,6 +43,7 @@ Project: I.R.I.S. – Intelligent Research & IP System
 | 2.0 | 7 December 2026 | All (new document) | The plan as carried out: process, roles, schedule, tools and controls as they really were, the results of the MVP validation, and the status of every item version 1.0 left undefined (IR-1368). File `docs/SPMP-v2.md` | 1.0, 1 December 2026 |
 | 2.1 | 10 December 2026 | Preface; 1.1.1, 1.1.3, 1.1.4, 1.2; 2; 3; 4.2; 5.2.2 (Figure 5.2-2); 5.3.6, 5.3.8; 6.4; 7.1, 7.2, 7.3, 7.5; 8; Annex A; Index | The work done after the validation, 6 to 9 December 2026, as carried out: each item, its Jira issue, pull request and who did it, and which came from the validation (Table 7.2-5). Replaces version 2.0's plan of two changes, of which one was built as planned and one in another form. Cites SRS v2 and SDD v2 as re-fixed at `93bf89f4`, SRS v3 and SDD v3 as built at `78c45730`, STD 2.0 as re-fixed and STD 3.0 (IR-1368). Corrects version 2.0's statement that every pull request was reviewed by another member. Budget unchanged. Same file | 2.0, 7 December 2026 |
 | 3.0 | 11 December 2026 | Preface; 1.1.1, 1.1.3, 1.1.4, 1.2; 4.2, 4.3; 5.2.2; 5.3.7, 5.3.8; 2 (R2 to R4, R8, R9); 6.4; 7.2 (Tables 7.2-1, 7.2-6), 7.3, 7.5; Annex A | The final version, to commit `f48edb0c` (11 December 2026): the work of 10 and 11 December, among it the review flow of ADR-078 (IR-1413), in which the Adviser sends a Thesis or Project to the offices or straight to RDCO and RDCO reviews last (Table 7.2-6). Cites SRS v3, SDD v3 and STD 3.0 as re-pinned to `f48edb0c` (IR-1416). Records the team's decision of 11 December 2026 that version 3 is the final set, and who wrote which document. Budget unchanged. New file `docs/SPMP-v3.md`; version 2.1 stays as it was (IR-1368) | 2.1, 10 December 2026 |
+| 3.0 | 13 December 2026 | Preface; 1.1.1; 2 (R8, R14); 5.2.2; 5.3.6, 5.3.7, 5.3.8; 6.2; 6.4; 7.2 (Tables 7.2-1, 7.2-2, new 7.2-7); Index | Results recorded after the text of 11 December, still version 3.0 and still the system at `f48edb0c`: STD 3.0's manual run on the pin (244 of 247 cases pass), the load tests of 11 December (IR-95), the final user evaluation of 11 December with its SUS score, and Ask IRIS's latest answer-quality run in place of an earlier one (IR-1420). Budget unchanged (IR-1368) | 3.0, 11 December 2026 |
 
 ---
 
@@ -52,7 +53,7 @@ Project: I.R.I.S. – Intelligent Research & IP System
 
 **Why the two differ.** In the second semester the team changed how it worked: it moved from Scrum sprints to a pull-based Kanban board in Jira, made Architecture Decision Records (ADRs) the authority for requirements and design, and replaced most of the planned technologies. Clause 1.2 lists every change with its date and source.
 
-**Cut-off.** Version 2.0's facts are as of **5 December 2026**: Jira and Git as read that day, and the validation form as read that day, its last response being from 4 December 2026. The counts of issues, commits and pull requests (Tables 4.3-2 and 5.3-1, clause 5.1.1) and the spending (clause 5.2.4) stay as of that day. **Version 2.1** added the work done after the validation, up to commit `78c45730` (9 December 2026). **Version 3.0** extends it to commit `f48edb0c` (11 December 2026), the pin of SRS v3, SDD v3 and STD 3.0, and reports the companion documents and the Jira issues named in clause 7.2 as read on **11 December 2026**.
+**Cut-off.** Version 2.0's facts are as of **5 December 2026**: Jira and Git as read that day, and the validation form as read that day, its last response being from 4 December 2026. The counts of issues, commits and pull requests (Tables 4.3-2 and 5.3-1, clause 5.1.1) and the spending (clause 5.2.4) stay as of that day. **Version 2.1** added the work done after the validation, up to commit `78c45730` (9 December 2026). **Version 3.0** extends it to commit `f48edb0c` (11 December 2026), the pin of SRS v3, SDD v3 and STD 3.0, and reports the companion documents and the Jira issues named in clause 7.2 as read on **11 December 2026**, except the test results, load tests, final user evaluation and answer-quality run in clause 7.2, and IR-1416's status, which are as of **13 December 2026**.
 
 **Sources.** Every statement comes from a dated record: an ADR, a merged pull request, a commit, a Jira issue, the validation form, or the team's own account where no record exists. Where a fact comes only from a team member's account, the text says whose and when. Where nothing records something the template asks for, the clause says **"Not recorded"** and why.
 
@@ -157,6 +158,7 @@ Project: I.R.I.S. – Intelligent Research & IP System
 - Table 7.2-4: Validation form, role-specific items
 - Table 7.2-5: Work done after the validation, 6 to 9 December 2026
 - Table 7.2-6: Work done on 10 and 11 December 2026
+- Table 7.2-7: Final user evaluation
 - Table 7.3-1: Documents produced
 
 ---
@@ -185,10 +187,10 @@ Table 1.1-1: Objectives and what happened
 
 | # | Objective (proposal) | What happened |
 | :---: | --- | --- |
-| 1 | Support at least 100 concurrent users | Not measured. The JMeter test of NFR-P1 is NOT STARTED in the traceability matrix |
+| 1 | Support at least 100 concurrent users | Met in part. On 11 December 2026 Apache JMeter ran 100 users for 15 minutes on the deployed site: 22,012 requests, none failed, 0.95 s on average. They only read pages; submitting, reviewing, uploading and Ask IRIS were not load tested (clause 7.2) |
 | 2 | A retrieval-based AI module | Built. It runs on cloud services, not locally (clause 1.2). Retrieval quality is measured on a proxy corpus, never on CIT-U research (clause 7.2) |
 | 3 | Role-based access and security in line with RA 10173 | Built. Data residency changed: everything is stored on one cloud server (clause 1.2) |
-| 4 | Evaluate performance and user acceptance | 33 responses: 31 to a validation form and 2 oral, from the SE2 professor as RDCO and as an Adviser (clause 7.2). Neither the System Usability Scale nor the Technology Acceptance Model was administered. The team then built what the validation asked for in part, from 6 to 11 December 2026 (Tables 7.2-5, 7.2-6) |
+| 4 | Evaluate performance and user acceptance | 33 responses: 31 to a validation form and 2 oral, from the SE2 professor as RDCO and as an Adviser (clause 7.2). A final user evaluation on 11 December 2026 (25 responses) gave a mean System Usability Scale score of 78.3 (Table 7.2-7). The Technology Acceptance Model was not administered. After the validation form, the team built what the validation asked for in part, from 6 to 11 December 2026 (Tables 7.2-5, 7.2-6) |
 
 **Statement of requirements.** SRS v2 for the system as validated; SRS v3 (IR-1366) for the system as built after the validation. For engineering, the ADRs.
 
@@ -267,12 +269,13 @@ Table 1.2-1: How the plan changed
 | R5 | *SDLC — How work moves from intent to production* | First committed 1 September 2026 | `docs/engineering/SDLC.md` |
 | R6 | *Definition of Done* | First committed 6 September 2026 | `docs/engineering/DEFINITION_OF_DONE.md` |
 | R7 | Requirements traceability matrix | Current | `docs/testing/TRACEABILITY.md` |
-| R8 | Jira project IR | Read 5 December 2026; the issues of Table 7.2-5 read 10 December 2026, those of Table 7.2-6 and clause 7.2 read 11 December 2026 | `citiris.atlassian.net` |
+| R8 | Jira project IR | Read 5 December 2026; the issues of Table 7.2-5 read 10 December 2026, those of Table 7.2-6 and clause 7.2 read 11 December 2026; IR-1416 read 13 December 2026 | `citiris.atlassian.net` |
 | R9 | Git history and pull requests of `moisturicer/IRIS` | Read 5 December 2026; 6 to 9 December read 10 December 2026, 10 and 11 December read 11 December 2026 | GitHub |
 | R10 | *IRIS MVP Validation Form* (responses) | 23 November to 4 December 2026; read 5 December 2026 | Team's Google Drive; not published |
 | R11 | Oral feedback of the SE2 professor (RDCO) at the presentation | 1 December 2026 | Team's notes |
 | R12 | IEEE Std 1058-1998, *IEEE Standard for Software Project Management Plans* | 1998; superseded | <https://standards.ieee.org/ieee/1058/1542> |
 | R13 | ISO/IEC/IEEE 16326:2019, *Systems and software engineering – Life cycle processes – Project management* | 2019; active | <https://standards.ieee.org/ieee/16326/6769/> |
+| R14 | *Final User Evaluation* form (first 25 responses) | 11 December 2026 | Team's Google Drive; not published |
 
 Version 1.0's references R1 to R16 still apply to the original plan.
 
@@ -446,7 +449,7 @@ Table 5.2-2: Dated events
 | 8 December 2026 | Sixteen pull requests of work after the validation merged: tours for every role, record types, Areas, request templates, "Also published in" and others | PRs #1067 to #1083, except #1072 (Table 7.2-5) |
 | 9 December 2026 | Ask IRIS opens at the latest answer (PR #1072); IP document status merged, commit `78c45730`: the fix point of SRS/SDD v3 and STD 3.0; STD 3.0's manual cases run on the deployed site (log L-12) | PR #1084; STD 3.0 |
 | 10 December 2026 | SRS/SDD v2 and STD 2.0 re-fixed at `93bf89f4`; version 2.1 of this plan; requirements inventory and traceability matrix (IR-1402); 14 pull requests of further work (IR-1398 to IR-1412); ADR-078 proposed by Zozobrado | PRs #1085 to #1104 |
-| 11 December 2026 | ADR-078's review route merged (IR-1413, PRs #1105 and #1106, 01:38) and accepted; README updated, commit `f48edb0c`: the final pin of SRS v3, SDD v3 and STD 3.0. The team decides that version 3 is the final document set. STD 3.0 re-pinned (PR #1110); a sign-up fix after the pin (IR-1417, PR #1109) | PRs #1105 to #1110 |
+| 11 December 2026 | ADR-078's review route merged (IR-1413, PRs #1105 and #1106, 01:38) and accepted; README updated, commit `f48edb0c`: the final pin of SRS v3, SDD v3 and STD 3.0. The team decides that version 3 is the final document set. STD 3.0 re-pinned (PR #1110); a sign-up fix after the pin (IR-1417, PR #1109). STD 3.0's manual cases run on the pin (log L-13); load tests with 100 users and of concurrent writes (IR-95); final user evaluation, 25 responses counted | PRs #1105 to #1120; R14 |
 
 **Commits by month** (merges excluded): May 32, June 12, August 3, September 318, October 498, November 1,465, December (to 5th) 15. From `93bf89f4` to `78c45730` (1 to 9 December 2026), 84 commits, merges excluded, in 33 merged pull requests: 7 for documents (5 and 6 December) and 26 for the work after the validation (7 to 9 December). From `78c45730` to `f48edb0c` (10 and 11 December 2026), 48 commits, merges excluded, in 18 merged pull requests (#1090 to #1107): 13 by Zozobrado, 16 by Adolfo and 19 by Abac.
 
@@ -569,8 +572,9 @@ Table 5.3-4: Metrics, as collected
 | Test results | Yes, every CI run | GitHub Actions; STD 2.0, STD 3.0 |
 | Retrieval quality (recall@10) | Yes, on a proxy corpus of 40 arXiv papers | `docs/evaluation/runs/` |
 | Issues by state | Yes | Jira |
-| Concurrent users (NFR-P1) | No: not started | Traceability matrix |
-| Usability (SUS, NFR-U1) | No: not started | Traceability matrix |
+| Concurrent users (NFR-P1) | Yes, once: 100 users on read-only requests, 11 December 2026 | `docs/testing/load/`; IR-95 |
+| Usability (SUS, NFR-U1) | Yes, in the final user evaluation of 11 December 2026 | Clause 7.2, Table 7.2-7 |
+| Answer quality of Ask IRIS | Yes, nine paid runs to 17 November 2026, on the same proxy corpus | `docs/evaluation/runs/` |
 | User perception | Yes, by the validation form | Clause 7.2 |
 | Effort | No | – |
 
@@ -580,24 +584,24 @@ Risks were managed through ADRs, which record each decision's consequences and r
 
 | Risk (version 1.0) | Outcome |
 | --- | --- |
-| Model hallucination | Ask IRIS cites pages, and answers without support are a distinct state (ADR-034, proposed). A comparison run still fails one family of questions (CLAUDE.md, F12) |
-| Performance degradation | Not measured under load (NFR-P1 not started) |
+| Model hallucination | Ask IRIS cites pages, and answers without support are a distinct state (ADR-034, proposed). The latest paid comparison (IR-1196, 17 November 2026) answered 82.4% of 108 questions correctly against 36.1% on the earlier path. It still fails its bar on one of twelve families, F09 (long conversations), whose questions use a step since removed. The current model has not been measured |
+| Performance degradation | Measured under load on 11 December 2026. No request failed, but the slowest 5% took 3.26 s or more, over NFR-P2's 2 s. The cause is not known (IR-95) |
 | Low user adoption | Validation form: 24 of its 31 respondents would use IRIS for real submissions (clause 7.2) |
 | Legacy code vulnerabilities | Avoided: IRIS is a new codebase |
 | Document access leakage | One visibility rule applies everywhere, including AI retrieval (CLAUDE.md, IR-153) |
 | Specification changes | Handled by ADRs |
 | Small team | Documentation, traceability and review by another member |
-| Late change to the thesis-critical route (new in 3.0) | ADR-078 changed the review route on 10 and 11 December 2026, the day before the final pin, with no review recorded on GitHub. Its tests ran in CI; its manual cases are Not executed in STD 3.0 until a person runs them |
+| Late change to the thesis-critical route (new in 3.0) | ADR-078 changed the review route on 10 and 11 December 2026, the day before the final pin, with no review recorded on GitHub. Its tests ran in CI, and its manual cases passed on the pin on 11 December 2026 (STD 3.0, log L-13) |
 | Documents behind the code (new in 3.0) | The v3 documents written at `78c45730` were stale within a day; they were re-pinned to `f48edb0c` (IR-1416). Anything merged after the pin, such as IR-1417, is outside them |
 
 **Risk register.** The security risk register of May 2026 was removed from the repository on 31 August 2026; ADR-053's threat model took its place. Its entries are not reproduced in this public document.
 
 ### 5.3.8 Project Closeout Plan
 
-Version 1.0 made closing the project depend on the acceptance criteria of clause 6.4 and on a TAM and SUS evaluation before handover. Neither was met: no acceptance was signed (clause 6.4), and TAM and SUS were not administered (clause 7.2). How the project closes instead:
+Version 1.0 made closing the project depend on the acceptance criteria of clause 6.4 and on a TAM and SUS evaluation before handover. Neither was met in full: no acceptance was signed (clause 6.4), and TAM was not administered. SUS was, in the final user evaluation of 11 December 2026 (clause 7.2). How the project closes instead:
 
 - **Final deliverables.** SRS v2, SDD v2 and STD 2.0 (the system as validated, at `93bf89f4`), SRS v3, SDD v3 and STD 3.0 (the system as built after the validation, at `f48edb0c`), the requirements inventory and traceability matrix, the test-result reports, and this SPMP, delivered by merge to `main`. The MVP was presented on 1 December 2026 and validated (clause 7.2).
-- **Work after the validation.** Built from 7 to 11 December 2026 (Tables 7.2-5, 7.2-6). Still open on 11 December 2026: IR-1395, the System Admin's Sessions page, which has no route (To Do), and IR-1378, the dark-mode accessibility check, merged and In Review. 26 of the form's respondents agreed to a short final evaluation later in the semester.
+- **Work after the validation.** Built from 7 to 11 December 2026 (Tables 7.2-5, 7.2-6). Still open on 11 December 2026: IR-1395, the System Admin's Sessions page, which has no route (To Do), and IR-1378, the dark-mode accessibility check, merged and In Review. 26 of the form's respondents agreed to a short final evaluation; it was held on 11 December 2026 (Table 7.2-7).
 - **Demonstration server.** Stopped since 15 November 2026 and started when needed (clause 5.3.3). No backup exists (clause 6.3).
 - **Archiving.** The repository, the Jira project and the documents remain the project's archive.
 - **Staff reassignment, a post-mortem and a final report with lessons learned: Not recorded.** The Research Paper is not tracked in this repository.
@@ -634,7 +638,7 @@ Table 6.2-1: Technologies, planned and used
 | Deployment | Docker Compose on a CIT-U server | Docker Compose on AWS EC2 |
 | Tracking | GitHub Issues | Jira |
 | Tests | pytest-django, Playwright (planned), Vitest | pytest, Vitest with axe-core, Playwright |
-| Load test | Apache JMeter | Not run |
+| Load test | Apache JMeter | Apache JMeter 5.6.3, run on 11 December 2026 (IR-95) |
 
 **AI assistance.** The team used AI coding assistants. Their output went through the same pull requests, CI and human review as any other change, and an AI review never counts as approval (R6 §3).
 
@@ -656,7 +660,7 @@ Table 6.4-1: Version 1.0's acceptance criteria and what happened
 
 | Criterion in version 1.0 | What happened |
 | --- | --- |
-| All P0 requirements *Verified* in the traceability matrix | Not met as written: the matrix still marks many requirements IMPLEMENTED or PARTIAL. In testing, STD 2.0 passes 182 of 211 test cases at `93bf89f4` and leaves 29 manual cases not executed; STD 3.0 passes 217 of 247 at `f48edb0c` and leaves 30 manual cases not executed, because the tester's run of 9 December 2026 was on an earlier build (Table 7.2-1) |
+| All P0 requirements *Verified* in the traceability matrix | Not met as written: of the 59 requirements with test cases in STD 3.0, the matrix marks 45 VERIFIED; the other 14 are IMPLEMENTED or PARTIAL, in whole or in part. In testing, STD 2.0 passes 182 of 211 test cases at `93bf89f4` and leaves 29 manual cases not executed; STD 3.0 passes 244 of 247 at `f48edb0c`, fails none and leaves 3 manual cases not executed (Table 7.2-1) |
 | NFR-S2, S3, S4 and S5 addressed | Not reported separately here; see STD 3.0 |
 | No open Critical or High item in the security risk register | The register was replaced by ADR-053's threat model on 31 August 2026 (clause 5.3.7) |
 | Role boundary tests pass | Not reported separately here; see STD 3.0 |
@@ -688,15 +692,15 @@ Table 7.2-1: Test results, STD 2.0 and STD 3.0
 | Tests | SRS v2 at `93bf89f4` | SRS v3 at `f48edb0c` |
 | Functional requirements with test cases | 41 of 41 | 47 of 47 |
 | Test cases | 211 | 247 |
-| Pass | 182 | 217 |
+| Pass | 182 | 244 |
 | Fail | 0 | 0 |
-| Not executed | 29 (all manual) | 30 (all manual) |
-| Manual cases | 29, not executed | 32: 2 Pass by log L-12, 30 Not executed |
-| Test conditions | 452 (423 Pass, 0 Fail, 29 Not executed) | 543 (512 Pass, 0 Fail, 31 Not executed) |
+| Not executed | 29 (all manual) | 3 (all manual) |
+| Manual cases | 29, not executed | 32: 27 Pass by log L-13, 2 Pass by log L-12, 3 Not executed |
+| Test conditions | 452 (423 Pass, 0 Fail, 29 Not executed) | 545 (542 Pass, 0 Fail, 3 Not executed) |
 
 **STD 2.0** was first written on 30 November 2026 for SRS v2 at `2d8d4e4a`: 201 cases, 168 Pass, 4 Fail, 29 Not executed, 431 conditions. Re-fixed at `93bf89f4` on 10 December 2026, it kept 199 of those cases, added 12 and retired 2, and the four that had failed pass. **STD 3.0** was written for `78c45730` on 10 December 2026 (238 cases) and re-pinned to `f48edb0c` on 11 December 2026: 11 cases added, 2 retired and 29 changed, for ADR-078's review route and the work of IR-1398 to IR-1412. Its automated cases rest on runs of the pin. Requirements that need a deployment, a load or participants are listed as not tested, with the reason, in each STD's §2.2.
 
-**STD 3.0's manual cases.** Log L-12 ran them on the deployed site on 9 December 2026, which turned out to be running `8761adb9` (1 December), long before the pin. 30 of the 32 test code that changed after that build and are **Not executed** until a person runs them again; the other 2 rest on L-12. A scripted rerun of four routing cases on a local build (IR-1414) is not part of STD 3.0.
+**STD 3.0's manual cases.** Log L-12 ran them on the deployed site on 9 December 2026, which turned out to be running `8761adb9` (1 December), long before the pin. 30 of the 32 test code that changed after that build, so they were run again: log L-13, on the deployed site at the pin on 11 December 2026, passed 27 of them. Three remain Not executed: importing a workbook saved from Excel, a real phone, and a screen-reader pass. The other 2 rest on L-12. A scripted rerun of four routing cases on a local build (IR-1414) is not part of STD 3.0.
 
 **Validation planned and done.**
 
@@ -704,13 +708,18 @@ Table 7.2-2: Validation planned and done
 
 | Planned in the proposal | Done? |
 | --- | --- |
-| Apache JMeter, 100 concurrent users | No. NFR-P1 is NOT STARTED |
+| Apache JMeter, 100 concurrent users | Yes, on 11 December 2026, for read-only requests. NFR-P1 is PARTIAL: its target was met for that mix. NFR-P2 is PARTIAL: its target was not met |
 | Retrieval accuracy against ground truth | Yes, on a proxy corpus of 40 arXiv papers, never on CIT-U research (ADR-023) |
-| System Usability Scale (SUS) | No. NFR-U1 is NOT STARTED |
+| System Usability Scale (SUS) | Yes, on 11 December 2026: mean 78.3 against a target of 75. NFR-U1 is PARTIAL, because two of the three role groups are below 75 (Table 7.2-7) |
 | Technology Acceptance Model (TAM) | No |
 | — | **Added:** the IRIS MVP Validation Form, 23 November to 4 December 2026 |
+| — | **Added:** paid comparisons of Ask IRIS's answers with the path it replaced, nine runs to 17 November 2026 |
 
-**The validation form is neither SUS nor TAM.** It asks its own statements, rated 1 to 5, some for everyone and some for one role, plus open questions. Its results show what these respondents thought; they are not a SUS score and cannot be compared with one.
+**Load tests, 11 December 2026 (IR-95).** 100 simulated users signed in and repeated five read-only requests for 15 minutes on the deployed site, from one laptop. Of 22,012 requests none failed; the mean was 0.95 s, the median 0.51 s and the 95th percentile 3.26 s. NFR-P1 asks for an average within 2 s and no failures, and was met for this mix. NFR-P2 asks for a 95th percentile within 2 s, and was not met; Discover's list and search were the slowest. A second test sent 20 saves of one draft at once: 1 was accepted and 19 were refused as stale, so no save overwrote another (NFR-R3). Why the slow requests are slow was not investigated.
+
+**Ask IRIS's answers.** The same 108 questions were put to the path Ask IRIS used before November and to the AI runtime that replaced it. In the latest run (IR-1196, 17 November 2026) the runtime answered 82.4% correctly against 36.1%, and no answer used a paper its reader may not open. The team's bar also requires that none of the twelve question families drop by more than ten points. One does: F09, long conversations, whose questions condense the conversation by a step that was later removed. The papers are a proxy corpus, not CIT-U research. The model and its instructions changed after that run and have not been measured.
+
+**The validation form is neither SUS nor TAM.** It asks its own statements, rated 1 to 5, some for everyone and some for one role, plus open questions. Its results show what these respondents thought; they are not a SUS score and cannot be compared with one. SUS was asked later, in the final user evaluation (Table 7.2-7).
 
 **Responses.** 33 responses from 32 people:
 
@@ -824,12 +833,29 @@ Table 7.2-6: Work done on 10 and 11 December 2026 (to `f48edb0c`)
 
 - **IR-1395**, the System Admin's Sessions page has no route, so no one can open it: To Do (Abac).
 - **In Review**, merged but without a recorded approval: IR-1378, the dark-mode accessibility check (Adolfo).
-- **The v3 documents:** IR-1366 (SRS, SDD), IR-1367 (STD), IR-1368 (this plan) and IR-1402 (inventory and matrix) are In Review; IR-1416, the re-pin, is To Do (Zozobrado); IR-1414, the scripted rerun of STD 3.0's manual cases, is In Progress (Abac).
+- **The v3 documents:** IR-1366 (SRS, SDD), IR-1367 (STD), IR-1368 (this plan) and IR-1402 (inventory and matrix) are In Review; IR-1416, the re-pin, is Done (Zozobrado; read 13 December 2026); IR-1414, the scripted rerun of STD 3.0's manual cases, is In Progress (Abac).
 - The requests still not built are in SRS v3, Appendix C: among them the Advisers' standing list, other institutions' publications, a history of one's own comments and notes, more references behind Ask IRIS answers, and submitting on a poor connection.
 
-None of the 44 pull requests of 7 to 11 December has a recorded review (clause 4.2), and none of these items has been put before the validation's respondents again.
+None of the 44 pull requests of 7 to 11 December has a recorded review (clause 4.2), and none was put before the validation's respondents on its own. The final user evaluation below asked 25 people, 18 of them from the validation, about several: the *Your next steps* card, "Also published in", co-owners, Templates on a request, and the review order.
 
-**Next step.** 26 of the 31 form respondents agreed to a short final evaluation later in the semester.
+**Final user evaluation, 11 December 2026.** Respondents were walked through the tasks of their role and filled in a second form, which includes the ten SUS items. The first 25 responses are counted: 21 Students, 3 Faculty Advisers and 1 office head; 18 of them had also taken part in the MVP validation. **No office staff and no RDCO staff answered.**
+
+Table 7.2-7: Final user evaluation (n = 25)
+
+| Measure | Result |
+| --- | --- |
+| System Usability Scale, 0 to 100 (NFR-U1, target 75) | Mean 78.3 (95% confidence interval 70.4 to 86.2), median 77.5. Students 79.6; Advisers 71.7; the one office head below 75 |
+| First-time Students publishing a paper (NFR-U2, 5 of 5 within 10 minutes) | 6 of 6 within 10 minutes, as they reported it; nobody timed them |
+| All Students publishing a paper | 21 of 21; 19 within 10 minutes |
+| Students finding what to fix after a revision request | 21 of 21 |
+| Students adding a co-owner | 20 of 21 |
+| Students adding "Also published in" (18 had a paper to add) | 13 on their own, 5 with help |
+| Advisers finding a submission, commenting, and requesting a document with a Template | 3 of 3 for each |
+| Advisers accepting a paper and sending it on | 2 of 3 |
+| "I would use IRIS for real submissions", 1 to 5 | Mean 4.76 |
+| Ask IRIS: answers relevant / citations support them / trusted to find research / a follow-up's answer clear, 1 to 5 | Means 4.72 / 4.68 / 4.72 / 4.68 |
+
+**What it does not show.** The groups of 3 and 1 are too small to generalize from, the lower end of the SUS interval is below the target, and most respondents are Students. How office and RDCO staff would find IRIS is not known. The Ask IRIS ratings are impressions, not a measure of whether the answers were right.
 
 **Independence.** The validation was designed and run by the team. **An independent evaluator: Not recorded.**
 
