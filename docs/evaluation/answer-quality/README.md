@@ -115,7 +115,7 @@ A reply that breaks the rubric is retried once and then left ungraded. Any ungra
 | [2026-11-10](../runs/20261110-081959-IR-956-answer-quality-c1e945a3.md), merged code | IR-1004 | 84.7% | 87.5% | FAIL on F09 |
 | [2026-11-17](../runs/20261117-012511-IR-956-answer-quality-a18a1698.md), the latest | IR-1196 | 82.4% | 100% | FAIL on F09 |
 
-F09 fails because its questions use the manual compaction IR-957 removed ([IR-1004](../../testing/traceability/IR-1004.md)). Nothing after `research-11` has been measured.
+F09 fails because its questions use the manual compaction IR-957 removed ([IR-1004](../../testing/traceability/IR-1004.md)). Each case stops at that step, so its last question is never asked: the run records all 8 as `not_run` and scores them 0. They are not wrong answers, and they say nothing about how long conversations do now. Measuring that is IR-1119. Nothing after `research-11` has been measured.
 
 ## Scoring rules
 
