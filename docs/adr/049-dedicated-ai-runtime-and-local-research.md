@@ -302,3 +302,25 @@ Both vector reads order the rows of the policy-filtered `research_vectors` / `re
    - **Considered:** letting the model choose (no fixed meaning, and it has no clock), and ranking newer papers higher in search (pushes weak matches above strong ones, and cannot be explained to a reader).
 5. **What may be stated.** A date a call returned, and the ends of a range it used, may be stated without a passage handle, as a whole date: its day or month never supports another number. A question starting with `[IRIS today]` is marked as the reader's on every pin.
 6. **New AGENT runs are pinned to `agent-research-15`/`research-14`.** `test_ai_runtime_prompts_contract.py` records its digest beside the others, all unchanged. Not measured: the added paragraph is in every new run's instructions, and no paid evaluation has been run on this pin.
+
+## Note — 2026-12-13 (IR-1420): what later paid runs measured
+
+**Status: A record of results. No decision above changes, and the earlier text stays as written.** Drafted by an AI agent at Ashlee Sean Abac's request; Jive Tyler I. Revalde, owner of the AI runtime, confirms it by approving the pull request. Three statements above were true on their dates and have since been overtaken.
+
+| Statement | Since then |
+|---|---|
+| The switch (IR-957, 2026-11-09), items 1 and 7: two readers with different access (F12) are answered worse than Django did, 43.8% against 62.5% | IR-1004 (`research-8`) scored 87.5% on F12 on the merged code on 2026-11-10. The latest run scored 100% |
+| `research-9` (IR-1166) and `research-10` (IR-1168): not measured, no paid run made | Measured together with `research-11` by IR-1196's run on 2026-11-17. The run can't separate the three |
+
+**Latest run** (`20261117-012511-IR-956-answer-quality-a18a1698`, `research-11`, 108 questions, proxy corpus):
+
+| | Django | Runtime |
+|---|---|---|
+| Correct | 36.1% | 82.4% |
+| Citation support | 26.8% | 71.6% |
+| F12, correct | 62.5% | 100% |
+| F09, correct | 43.8% | 0% |
+| Leaks | 0 | 0 |
+
+- **IR-955's bar is still not met, on F09 alone.** All 8 of its questions fail because the set condenses a conversation by the manual action IR-957 removed. It needs a new set version that reaches automatic compaction. One earlier rerun passed every condition (`20261110-073221-…-cc05bafa`), but on code from before IR-957 merged.
+- **The current pin is not measured.** `research-12` and later, and Claude Haiku 5.5 as the answering model (IR-1300), have had no paid run.

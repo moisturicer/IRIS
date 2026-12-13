@@ -12,7 +12,7 @@ COLLEGE OF COMPUTER STUDIES
 
 **Version 3.0 (as built)**
 
-> **How to read this version.** This document is derived from the Architecture Decision Records in `docs/adr/` and from the code at commit `f48edb0c` on `main`. **Where they differ from this document, they win.** It is a thesis deliverable that describes the Minimum Viable Product (MVP) as built. It is not an engineering authority: the ADRs are. Requirement status lines are copied from `docs/testing/TRACEABILITY.md` at the same commit, and nothing here is called VERIFIED unless that file says so.
+> **How to read this version.** This document is derived from the Architecture Decision Records in `docs/adr/` and from the code at commit `f48edb0c` on `main`. **Where they differ from this document, they win.** It is a thesis deliverable that describes the Minimum Viable Product (MVP) as built. It is not an engineering authority: the ADRs are. Requirement status lines are copied from `docs/testing/TRACEABILITY.md` as it stands on 13 December 2026, after the results of STD 3.0, the load test and the final user evaluation were recorded (IR-1420), and nothing here is called VERIFIED unless that file says so.
 
 **Change History**
 
@@ -28,6 +28,7 @@ COLLEGE OF COMPUTER STUDIES
 | December 10, 2026 | **v2 re-fixed** from `2d8d4e4a` to `93bf89f4`, the last commit before any work that came from the MVP validation, so that version 2 is this semester up to the validation and version 3 is the validation (the team's version rule, decided on 2026-12-10). Recorded in SRS v2 (IR-1275). | Pending review (IR-1275) |
 | December 10, 2026 | **v3 rewritten as built at `78c45730`** (9 December 2026). The text of 6 December specified two changes as planned and NOT STARTED: FR-2.9, Advisers' own required documents, and FR-7.4, dark mode. **FR-7.4 is now built** as described here. **FR-2.9 now specifies what was built instead:** a Template attached to one document request (IR-1381, ADR-022 Amendment 11); the Advisers' standing list of the ADR-063 amendment of 2026-12-06 was not built. Adds what was built after the validation: FR-2.10 record types, FR-2.11 Areas, FR-2.12 Also published in, FR-7.5 research performance; rewrites FR-3.8 for IP document status (ADR-077); and updates FR-2.1 (co-owners by name, document descriptions), FR-2.2, FR-2.7 (RDCO only), FR-3.1 (resuming a continuation), FR-3.4 (next steps for the owners), FR-5.4 and FR-7.3 (guided tours for every role). Section 2.6 says which of them the validation asked for; Appendix C lists only the requests still not built. Diagrams redrawn and screens retaken from a local build at `78c45730`. | IRIS MVP Validation Form; the SE2 professor (RDCO and Adviser) |
 | December 11, 2026 | **v3 re-pinned from `78c45730` to `f48edb0c`** (11 December 2026, IR-1416), still version 3: the work after the MVP validation. **The review flow follows ADR-078** (IR-1413): the Adviser sends a Thesis / Research or Project to the offices it needs or straight to RDCO (FR-3.1); RDCO reviews last, its turn opening once every office has cleared, and decides only then (FR-3.2, retitled *RDCO Reviews Last and Decides*); an office finishes by clearing or asking for changes, and no longer records findings (FR-3.3). Adds what else was built since: the owners' *Your next steps* card (FR-3.4, IR-1401), the calmer Documents tab (FR-3.5, IR-1403, IR-1399), Publish by record type and *Also published in* while publishing (FR-2.1, FR-2.12, IR-1405, IR-1412), the email domain on sign-up (FR-1.1, IR-1406), the Calls & Conferences filters (FR-6.4, IR-1407), appearance tiles and the Review panel in Dark (FR-7.4, IR-1404, IR-1409), and profile photos (FR-7.3, IR-1408). Diagrams of FR-3.1 to FR-3.3 and V-4 redrawn; the affected screens retaken from a local build at `f48edb0c` (Ashlee Sean Abac). | Hermoine Zozobrado (ADR-078) |
+| December 13, 2026 | **Results and statuses brought up to date** (IR-1420), still version 3 and still the system at `f48edb0c`. Statuses follow the matrix as it stands after STD 3.0's results were recorded (PR #1118): 31 functional requirements change, all to VERIFIED. The load test of 11 December (IR-95) is reported under NFR-P1 and NFR-P2, and the final user evaluation of 11 December under Section 2.6, NFR-U1 and NFR-U2. The Ask IRIS quality caveat (FR-5.4, Appendix C item 10) cites the latest run, IR-1196, in place of IR-995's. No requirement is added, removed or reworded. | Pending review |
 
 **Table of Contents**
 
@@ -351,7 +352,7 @@ Figure D-1 (Section D, `docs/diagrams/section-d/png/D-01-usecase-overview.png`) 
 * **Requirements per record type are kept in IRIS.** RDCO sets each type's required and optional documents and their templates in Setup ([ADR-063](adr/063-rdco-sets-requirements-and-templates.md)). They are no longer a deployment-time assumption.
 * **Legacy records** can be imported from Excel (FR-2.7).
 * **Documentation** is provided to staff before rollout; in-app Help lives in Settings (FR-7.3).
-* **Load testing** is planned with Apache JMeter. No load test has been run yet (NFR-P1).
+* **Load testing** uses Apache JMeter. One load test has been run, on 11 December 2026: 100 users for 15 minutes on read-only requests (NFR-P1, NFR-P2).
 
 **Dependencies**
 
@@ -440,7 +441,15 @@ Respondents came from CCS (18), CEA (7), CMBA (3) and CNAHS (1), and two gave no
 
 **The Advisers' standing list was not built.** The ADR-063 amendment of 2026-12-06, which the text of 6 December specified as FR-2.9, is marked "Not built; superseded for FR-2.9 by IR-1381's request templates, Ashlee Sean, 2026-12-10". A reviewer attaching a Template to a request answers the professor's example per paper and per review; an Adviser still cannot set a standing list every advisee sees before submitting. The requests still not built are in Appendix C.
 
-**What the validation does and does not show.** It shows how the 31 form respondents who used the MVP rated it: every item all 31 answered had a mean between 4.39 and 4.74. It does not measure NFR-U1 (SUS) or NFR-U2 (timed submission), which stay NOT STARTED, and the office and adviser groups are too small (n = 1 or 2) for percentages. The Ask IRIS ratings are respondents' impressions, not the answer-quality measurement of FR-5.4.
+**What the validation does and does not show.** It shows how the 31 form respondents who used the MVP rated it: every item all 31 answered had a mean between 4.39 and 4.74. It does not measure NFR-U1 (SUS) or NFR-U2 (submission time), which the final user evaluation below does, and the office and adviser groups are too small (n = 1 or 2) for percentages. The Ask IRIS ratings are respondents' impressions, not the answer-quality measurement of FR-5.4.
+
+**Final user evaluation (11 December 2026).** A second form, filled in after a walkthrough of IRIS, includes the System Usability Scale. The first 25 responses are counted: 21 Students, 3 Faculty Advisers and 1 office head. 18 of the 25 had taken part in the validation above. No office staff and no RDCO staff answered.
+
+* **Usability (NFR-U1):** the mean SUS is 78.3 (95% confidence interval 70.4 to 86.2; median 77.5) against a target of 75. Students averaged 79.6. The Advisers' mean, 71.7, and the one office head's score are below 75.
+* **Submission time (NFR-U2):** all 6 first-time Students (those who had not taken part in the validation above) reported publishing a paper within 10 minutes. Of all 21 Students, 19 did. These times are as the respondents reported them; nobody timed them.
+* **Ask IRIS ratings (1 to 5):** answers relevant 4.72, cited pages supported the answers 4.68, trust to find related research 4.72, and a follow-up's answer clearly its own 4.68. These are impressions, not the answer-quality measurement of FR-5.4.
+
+The groups of 3 and 1 are too small to generalize from, and the evaluation says nothing about how office and RDCO staff would find IRIS.
 
 ---
 
@@ -824,7 +833,7 @@ Table 32: External Cloud Services
 
 ## 3.2 Functional Requirements
 
-Table 33 lists every MVP functional requirement. Each subsection then gives its use-case diagram, use cases, activity diagrams and screens, as v1 did. Each entry's **Status** is copied from `docs/testing/TRACEABILITY.md` at commit `f48edb0c`, using its vocabulary: VERIFIED (tested, evidence recorded), IMPLEMENTED (code exists, no recorded test evidence), PARTIAL (some of the requirement is met). Where a requirement has no `FR-` label in the matrix, its status is the matrix's row for the ticket that built it.
+Table 33 lists every MVP functional requirement. Each subsection then gives its use-case diagram, use cases, activity diagrams and screens, as v1 did. Each entry's **Status** is copied from `docs/testing/TRACEABILITY.md` as it stands on 13 December 2026 (IR-1420), using its vocabulary: VERIFIED (tested, evidence recorded), IMPLEMENTED (code exists, no recorded test evidence), PARTIAL (some of the requirement is met). Where a requirement has no `FR-` label in the matrix, its status is the matrix's row for the ticket that built it.
 
 **Requirements added in version 3.** The MVP validation (Section 2.6) and the work after it added six requirements, numbered after the last of their module so no existing id moves: FR-2.9 (templates on a document request; in version 3's first text it specified Advisers' own required documents, which were not built), FR-2.10 (record types), FR-2.11 (Areas), FR-2.12 (Also published in), FR-7.4 (dark mode) and FR-7.5 (research performance). None has an `FR-` label in the matrix, so each status is the matrix's row for the tickets that built it. FR-2.1, FR-2.2, FR-2.7, FR-3.1, FR-3.4, FR-3.8, FR-5.4 and FR-7.3 are rewritten for what changed in them.
 
@@ -880,7 +889,7 @@ Table 33: Functional Requirements
 | **FR-7.4** | Appearance: Dark Mode | Each signed-in person shall be able to choose **Light**, **Dark** or **System** from the account menu, kept in that browser; Light is the default. |
 | **FR-7.5** | Research Performance | The **System Admin** shall be able to read counts of research per college and department by completion year, with no title or person shown. |
 
-> **Note on FR-3.2 and FR-3.3.** The matrix tracks the whole workflow as one row, FR-M5-01, which is VERIFIED. Its evidence covers routing, parallel clearance and clearance-aware resubmission together. FR-3.1 is listed by its own ticket rows, which are IMPLEMENTED.
+> **Note on FR-3.2 and FR-3.3.** The matrix tracks the whole workflow as one row, FR-M5-01, which is VERIFIED. Its evidence covers routing, parallel clearance and clearance-aware resubmission together. FR-3.1 is listed by its own ticket rows, which are VERIFIED.
 
 ---
 
@@ -890,7 +899,7 @@ This module covers how a person gets an account, signs in and stays signed in, r
 
 #### 3.2.1.1 Sign-up, Consent and Email Verification
 
-**FR-ID: FR-1.1** · **Status: PARTIAL** · Sources: [ADR-045](adr/045-account-recovery-contract.md), [ADR-051](adr/051-system-admin-account-deletion-and-consent.md), [ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)
+**FR-ID: FR-1.1** · **Status: VERIFIED** · Sources: [ADR-045](adr/045-account-recovery-contract.md), [ADR-051](adr/051-system-admin-account-deletion-and-consent.md), [ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)
 
 The system shall let a person register with an institutional email address as a Student or an Adviser. They must accept the current data notice and answer Yes or No to AI using their papers. The answer is recorded with the notice version and the time. A time-limited link verifies the email address, and the person may ask for it to be sent again. An unverified registration that nothing links to expires after `UNVERIFIED_REGISTRATION_DAYS` (default 30). **The email domain rule is stated and checked on the form** (IR-1406): `GET /api/v1/auth/registration-policy/` returns the accepted domains (`REGISTRATION_EMAIL_DOMAINS`; empty means any, as in development), the Identity step names them and keeps the person there when the address does not match, and the server still checks the final submission. The data notice opened from sign-up, sign-in or recovery can be scrolled with the keyboard.
 
@@ -940,7 +949,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.1.2 Sign In, Stay Signed In, Sign Out
 
-**FR-ID: FR-1.2** · **Status: PARTIAL** (FR-M6-01; IR-1222) · Source: [ADR-072](adr/072-stay-signed-in-with-a-secure-cookie.md)
+**FR-ID: FR-1.2** · **Status: VERIFIED** (FR-M6-01; IR-1222) · Source: [ADR-072](adr/072-stay-signed-in-with-a-secure-cookie.md)
 
 The system shall authenticate a verified person by email and password. It issues a 30-minute access token, kept in memory, and a refresh token in a secure HttpOnly cookie. The page refreshes the access token silently. Refresh rotates the token and blacklists the old one. A session ends after **30 minutes of inactivity**, enforced on the server (`SESSION_IDLE_TIMEOUT_MINUTES`, NFR-S2). A "Keep me signed in" box, off by default, keeps a session for 30 days from sign-in (`REMEMBERED_SESSION_DAYS`), outside the inactivity rule. Signing out revokes the session.
 
@@ -1015,7 +1024,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.1.3 Account Protection
 
-**FR-ID: FR-1.3** · **Status: PARTIAL** (NFR-S6)
+**FR-ID: FR-1.3** · **Status: VERIFIED** (NFR-S6)
 
 The system shall limit password guessing. django-axes locks an account and address pair after `AXES_FAILURE_LIMIT` consecutive failures for `AXES_COOLOFF_TIME_MINUTES` (both configurable; the defaults are in `config/settings/base.py`). A lockout answers 429 with the time of the next allowed attempt. DRF throttles limit sign-in attempts per address (`API_THROTTLE_LOGIN`, `API_THROTTLE_LOGIN_BURST`) and all requests per user and per anonymous address (`API_THROTTLE_USER`, `API_THROTTLE_ANON`). Exceeding a limit answers 429. Every limit is a setting, so it can change without a code change.
 
@@ -1092,7 +1101,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.1.5 Roles, Role Requests and Office Coordinators
 
-**FR-ID: FR-1.5** · **Status: IMPLEMENTED** (FR-M6-03 role-based access; IR-478) · Sources: [ADR-009](adr/009-authorization-model.md), [ADR-051](adr/051-system-admin-account-deletion-and-consent.md) decision 4 as amended
+**FR-ID: FR-1.5** · **Status: VERIFIED** (FR-M6-03 role-based access; IR-478) · Sources: [ADR-009](adr/009-authorization-model.md), [ADR-051](adr/051-system-admin-account-deletion-and-consent.md) decision 4 as amended
 
 The system shall support **seven roles**: Student, Adviser, RDCO, KTTO, ITSO, IERC and System Admin (`core/enums.py` `RoleName`). Role checks are made on the server for every endpoint, whatever the frontend shows. Django's `is_staff` flag is not the permission model. RDCO gives the Student and Adviser roles, and only to people outside the offices. The System Admin alone gives the office roles (RDCO, KTTO, ITSO, IERC) and the **office coordinator** flag. Nobody can request or be granted the System Admin role through IRIS; the first such account is created with a server command.
 
@@ -1128,7 +1137,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.1.6 Account Administration
 
-**FR-ID: FR-1.6** · **Status: IMPLEMENTED** (FR-M6-05) · Source: [ADR-051](adr/051-system-admin-account-deletion-and-consent.md)
+**FR-ID: FR-1.6** · **Status: VERIFIED** (FR-M6-05) · Source: [ADR-051](adr/051-system-admin-account-deletion-and-consent.md)
 
 The system shall let **RDCO** lock and unlock accounts and view and revoke active sessions. **RDCO and the System Admin** use the Users page and change roles within their own limits (FR-1.5). A locked person cannot sign in and is told the account is locked. Revoking a session blacklists its refresh token, so that person must sign in again. RDCO cannot lock the System Admin or revoke its sessions. Every act is recorded in the audit log.
 
@@ -1204,7 +1213,7 @@ This module covers creating and submitting records, their documents and Versions
 
 #### 3.2.2.1 Publish a Record
 
-**FR-ID: FR-2.1** · **Status: IMPLEMENTED** (FR-M2-01) · Sources: [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md), [ADR-046](adr/046-declared-research-origin-and-publication-metadata.md), [ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md) as amended by IR-882, [ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)
+**FR-ID: FR-2.1** · **Status: VERIFIED** (FR-M2-01) · Sources: [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md), [ADR-046](adr/046-declared-research-origin-and-publication-metadata.md), [ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md) as amended by IR-882, [ADR-054](adr/054-each-person-answers-whether-ai-may-use-their-papers.md)
 
 The system shall provide a multi-step **Publish** form for Students and Advisers to create a record of one of its record types: **Proposal**, **Thesis / Research**, **Project**, or a type RDCO added (FR-2.10). It collects the title, abstract, year, authors, co-owners (verified Students, chosen by name), a named **Adviser** (who **must not be an owner**: nobody reviews their own submission), the declared research origin and publication metadata, PSCED and classification, keywords, the manuscript PDF and the type's documents. A record starts as a `draft`, visible to its creator alone. On submission it becomes `in_review` with its Adviser.
 
@@ -1250,7 +1259,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.2 Required Documents and Templates
 
-**FR-ID: FR-2.2** · **Status: IMPLEMENTED** (IR-971) · Source: [ADR-063](adr/063-rdco-sets-requirements-and-templates.md)
+**FR-ID: FR-2.2** · **Status: VERIFIED** (IR-971) · Source: [ADR-063](adr/063-rdco-sets-requirements-and-templates.md)
 
 The system shall let **RDCO** add, edit, reorder and remove each record type's **requirements** (upload slots), labelled Required or Optional, each with a description and at most one current **Template**, in Setup. The Manuscript is always the first requirement and cannot be removed. Removing a requirement that holds uploads hides it but keeps the files. **Advisers** may share proposal templates with their advisees, and any reviewer may attach a Template to one document request (FR-2.9). RDCO may mark a requirement as an **IP document** of a kind (Patent, Utility Model, Industrial Design, Trademark or Copyright), whose status ITSO then tracks (FR-3.8). The **Guidelines** page shows every type's requirements and templates to authors, and Publish shows each description under its document (IR-1383).
 
@@ -1292,7 +1301,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.3 Upload Checks
 
-**FR-ID: FR-2.3** · **Status: IMPLEMENTED** (IR-665, IR-666) · Source: [ADR-074](adr/074-uploads-scanned-for-malware.md)
+**FR-ID: FR-2.3** · **Status: VERIFIED** (IR-665, IR-666) · Source: [ADR-074](adr/074-uploads-scanned-for-malware.md)
 
 Every uploaded file shall be checked before it is stored:
 
@@ -1333,7 +1342,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.4 Versions
 
-**FR-ID: FR-2.4** · **Status: IMPLEMENTED** (IR-871) · Sources: [ADR-058](adr/058-each-version-keeps-its-text-and-its-files.md), [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §5–§6
+**FR-ID: FR-2.4** · **Status: VERIFIED** (IR-871) · Sources: [ADR-058](adr/058-each-version-keeps-its-text-and-its-files.md), [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §5–§6
 
 Every submission and resubmission shall create a new **Version** of the same record. A Version keeps its own manuscript, its own documents and its own **review text**: a local read of the PDF with pdfplumber and no AI, made whatever the embargo or consent. Reviewers can compare two Versions section by section (IR-873, VERIFIED). A metadata-only Version names the previous Version's manuscript. An accepted Proposal can be **continued as** a Thesis / Research or Project, a new record linked to it (lineage). An owner's upload to a submitted record joins a Version only when it is sent; until then it is held and seen only by the owners, and may be deleted by them (ADR-058 as amended for IR-1322).
 
@@ -1369,7 +1378,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.5 Download Requests and Watermarked Copies
 
-**FR-ID: FR-2.5** · **Status: PARTIAL** (FR-M2-02/03; IR-676 PARTIAL) · Source: [ADR-048](adr/048-download-requests-and-watermarked-copies.md)
+**FR-ID: FR-2.5** · **Status: VERIFIED** (FR-M2-02/03; IR-676) · Source: [ADR-048](adr/048-download-requests-and-watermarked-copies.md)
 
 Reading a paper in the browser shall stay open to everyone the visibility rule admits. **Saving a copy of the manuscript needs an approved download request.** Owners, the Adviser, the four offices and assigned reviewers are exempt. RDCO alone approves, declines (with a note) or revokes. An approval is a time-limited grant (`DOWNLOAD_GRANT_DAYS`, default 30) to download while signed in; no link or token is emailed. **Every downloaded copy is watermarked** with who downloaded it and when (`records/watermark.py`), and the in-browser reader draws a faint mark with the reader's name on each page. Every download, cancellation and revocation is audited. The reader tracks their requests in My Library.
 
@@ -1408,7 +1417,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.6 Delete Requests
 
-**FR-ID: FR-2.6** · **Status: PARTIAL** (FR-M2-02/03)
+**FR-ID: FR-2.6** · **Status: VERIFIED** (FR-M2-02/03)
 
 The system shall let a record's owner delete it. What happens depends on its status ([ADR-021](adr/021-reviewer-directed-routing.md); `DELETE_REVIEW_STATUSES`):
 
@@ -1490,7 +1499,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.8 Discover: Browse and Search Published Records
 
-**FR-ID: FR-2.8** · **Status: PARTIAL** (IR-902; IR-697, IR-1082 and IR-1187 IMPLEMENTED)
+**FR-ID: FR-2.8** · **Status: VERIFIED** (IR-902, IR-697, IR-1082, IR-1187)
 
 The system shall let any signed-in person browse published records and search them by keyword. Search uses a weighted PostgreSQL full-text index (title weight A, abstract weight B, GIN index) and ranks by relevance. Filters cover year, record type, classification, PSCED and IP type. A Sort control offers Best, Newest, Most viewed and Trending. A record opens on its **Paper View** page, with the in-browser reader. Paper View lists no documents for readers; attachments are sent only to those who may download them (IR-1244). A refusal or a missing record both answer **404**, so the API never confirms that someone else's unpublished record exists (NFR-S4).
 
@@ -1532,7 +1541,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.9 Templates on Document Requests
 
-**FR-ID: FR-2.9** · **Status: IMPLEMENTED** (IR-1381; no `FR-` row) · Source: [ADR-022](adr/022-explicit-document-requests.md) Amendment 11 (Proposed)
+**FR-ID: FR-2.9** · **Status: VERIFIED** (IR-1381; no `FR-` row) · Source: [ADR-022](adr/022-explicit-document-requests.md) Amendment 11 (Proposed)
 
 Whoever requests documents from a paper shall be able to attach a **Template** to each requested item. The text of 6 December 2026 gave this id to an Adviser's standing list of required documents ([ADR-063](adr/063-rdco-sets-requirements-and-templates.md) amendment of 2026-12-06), which was not built; FR-2.9 now specifies what was built instead (Section 2.6).
 
@@ -1574,7 +1583,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.10 Record Types
 
-**FR-ID: FR-2.10** · **Status: IMPLEMENTED** (IR-1380; no `FR-` row) · Source: [ADR-063](adr/063-rdco-sets-requirements-and-templates.md) amendment of 2026-12-08 (Proposed)
+**FR-ID: FR-2.10** · **Status: VERIFIED** (IR-1380; no `FR-` row) · Source: [ADR-063](adr/063-rdco-sets-requirements-and-templates.md) amendment of 2026-12-08 (Proposed)
 
 The system shall let **RDCO** add record types of its own in Setup, and then give each a description, requirements and Templates as for the defaults (FR-2.2).
 
@@ -1615,7 +1624,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.11 Areas
 
-**FR-ID: FR-2.11** · **Status: IMPLEMENTED** (IR-1397; no `FR-` row) · Source: [ADR-050](adr/050-calls-for-papers-and-rdco-confirmation.md) amendment of 2026-12-08 (Proposed)
+**FR-ID: FR-2.11** · **Status: VERIFIED** (IR-1397; no `FR-` row) · Source: [ADR-050](adr/050-calls-for-papers-and-rdco-confirmation.md) amendment of 2026-12-08 (Proposed)
 
 The system shall let **RDCO** keep the list of **Areas** in Setup. Papers, Calls & Conferences, readers' interests, Discover and Ask IRIS all use this one list; before, it came only from seed data.
 
@@ -1655,7 +1664,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.2.12 Also Published In
 
-**FR-ID: FR-2.12** · **Status: IMPLEMENTED** (IR-1387, IR-1412; no `FR-` row) · Source: [ADR-076](adr/076-also-published-in-checked-by-rdco.md), as amended 2026-12-10
+**FR-ID: FR-2.12** · **Status: VERIFIED** (IR-1387, IR-1412; no `FR-` row) · Source: [ADR-076](adr/076-also-published-in-checked-by-rdco.md), as amended 2026-12-10
 
 A paper's owners shall be able to list where else it was published, and **RDCO** shall check each entry before it is public.
 
@@ -1707,7 +1716,7 @@ This module is the thesis's research contribution. v1's fixed route ("RDCO intak
 ![Figure 70](diagrams/srs-sdd-v3/png/V-03-record-states.png)
 *Figure 70: Record lifecycle and review states*
 
-**The review workspace** ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §10, as amended 2026-11-25 to 2026-11-27). These are rules for the screen; what the server allows is unchanged. Each is IMPLEMENTED in the matrix, under its ticket and no FR- id.
+**The review workspace** ([ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §10, as amended 2026-11-25 to 2026-11-27). These are rules for the screen; what the server allows is unchanged. Each is in the matrix under its ticket and no FR- id: IR-1336, IR-1339 and IR-1341 are VERIFIED, and IR-1340 is IMPLEMENTED.
 
 * **Start review** (IR-1336). A review not yet started is covered by a grey layer over the Review tab's pane, with *Start review* in its middle. It replaces *Open review* and records when the reviewer started (`opened_at`). Nothing under the cover can be reached until then, but the paper beside it can be read. A failed start keeps the cover and says so. An office review nobody holds is claimed first.
 * **Comment waits for the start** (IR-1341). Until the viewer's own review is started, the reader's *Comment* is greyed out with "Start your review to comment", and the C shortcut and *Comment on this document* do nothing.
@@ -1716,7 +1725,7 @@ This module is the thesis's research contribution. v1's fixed route ("RDCO intak
 
 #### 3.2.3.1 Adviser-First Review
 
-**FR-ID: FR-3.1** · **Status: IMPLEMENTED** (IR-271, IR-270, IR-1413) · Source: [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §1–§3, [ADR-078](adr/078-adviser-routes-to-offices-rdco-reviews-last.md) §1
+**FR-ID: FR-3.1** · **Status: VERIFIED** (IR-271, IR-270, IR-1413) · Source: [ADR-032](adr/032-adviser-first-review-and-office-reviewer-pools.md) §1–§3, [ADR-078](adr/078-adviser-routes-to-offices-rdco-reviews-last.md) §1
 
 Every record shall enter review with its Adviser.
 
@@ -1915,7 +1924,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.3.5 Explicit Document Requests
 
-**FR-ID: FR-3.5** · **Status: IMPLEMENTED** (FR-M5-03; IR-1322, IR-1325, IR-1338) · Source: [ADR-022](adr/022-explicit-document-requests.md), including Amendments 8, 9 and 10
+**FR-ID: FR-3.5** · **Status: VERIFIED** (FR-M5-03; IR-1322, IR-1325, IR-1338) · Source: [ADR-022](adr/022-explicit-document-requests.md), including Amendments 8, 9 and 10
 
 A reviewer who needs files shall ask for them in a **document request**, distinct from a revision request ([ADR-022](adr/022-explicit-document-requests.md) Amendment 9). The reviewer picks the documents with *Request documents* in the Documents tab. The request is a **draft**: only that reviewer sees it, nobody is notified, and they can delete it. Their *Finish review* sends every draft, with *Request changes* (a revision and documents) or *Comment only* (documents alone). Every other verdict is refused while drafts wait. Once sent, the record stays in review (`awaiting_document`). No clearance resets, no assignment closes, and no new Version is needed.
 
@@ -1997,7 +2006,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.3.7 Turnaround, Reminders and Escalation
 
-**FR-ID: FR-3.7** · **Status: IMPLEMENTED** (IR-1216) · Source: [ADR-043](adr/043-review-turnaround-reminders-and-escalation.md)
+**FR-ID: FR-3.7** · **Status: VERIFIED** (IR-1216) · Source: [ADR-043](adr/043-review-turnaround-reminders-and-escalation.md)
 
 Each party's assignment shall carry a **due date** computed from that party's turnaround in **working days**, minus an administrator-kept holiday table, in Manila time. Turnaround is off until set. The clock pauses while the party's own document request is open. A coordinator may extend a due date later, with a reason, and each extension is audited. In-app reminders go out 2 working days before and on the due date. On the first overdue working day the office's coordinators get an **escalation**, repeated every 5 working days. An Adviser gets reminders but no escalation, and the owner's status shows "Waiting on your Adviser · N days overdue". **A due date never decides, clears, rejects or routes anything.** My Reviews has To review, In review and Done tabs, sorting, and an "Overdue only" filter. Workflow analytics are RDCO's, at `/rdco/analytics`.
 
@@ -2033,7 +2042,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.3.8 IP Documents and the IP Label
 
-**FR-ID: FR-3.8** · **Status: IMPLEMENTED** (FR-M5-05; IR-1356) · Source: [ADR-077](adr/077-ip-document-status-set-by-itso.md) (Proposed), which builds what [ADR-066](adr/066-ip-applications-beside-publishing.md)'s note of 2026-11-28 left open; [ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md) decisions 11–12 as amended by IR-1355
+**FR-ID: FR-3.8** · **Status: VERIFIED** (FR-M5-05; IR-1356) · Source: [ADR-077](adr/077-ip-document-status-set-by-itso.md) (Proposed), which builds what [ADR-066](adr/066-ip-applications-beside-publishing.md)'s note of 2026-11-28 left open; [ADR-052](adr/052-each-paper-states-its-embargo-and-a-person-ends-it.md) decisions 11–12 as amended by IR-1355
 
 **ITSO** shall set the status of each of a paper's **IP documents**, and a paper's public **IP label** shall come from those statuses. The hand-set IP type of the text of 6 December, and its Trade Secret value, are gone.
 
@@ -2081,7 +2090,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.4.1 In-App and Email Notifications
 
-**FR-ID: FR-4.1** · **Status: PARTIAL** (IR-1075) · Source: [ADR-069](adr/069-notifications-know-when-their-task-closed.md)
+**FR-ID: FR-4.1** · **Status: VERIFIED** (IR-1075) · Source: [ADR-069](adr/069-notifications-know-when-their-task-closed.md)
 
 The system shall notify the relevant people in-app at each workflow event, for example a review request or assignment, a revision or document request, a new Version, a Decision, a deadline reminder, a download, delete or role request and its outcome, and a mention. Some events are also emailed, such as a download decision and account recovery. A notification that asks the recipient to act is **resolved** when that task ends, whoever ended it. The server sends `resolved_at` and `resolved_label`, for example "Cleared by ITSO · no action needed". A resolved notification leaves the unread count. Every recipient of a notification naming a record is checked against the visibility rule.
 
@@ -2117,7 +2126,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.4.2 Live Updates
 
-**FR-ID: FR-4.2** · **Status: PARTIAL** (IR-1213) · Source: [ADR-073](adr/073-live-updates-by-server-sent-hints.md)
+**FR-ID: FR-4.2** · **Status: VERIFIED** (IR-1213) · Source: [ADR-073](adr/073-live-updates-by-server-sent-hints.md)
 
 Pages shall update themselves. Each tab holds one stream, `GET /api/v1/live/`. The server publishes **hints** that name what changed, never data, on channels it chooses from the account: the person's own channel, their offices' channels and their role's channel. A hint is published only after the change commits. On a hint, a reconnect or a return to the tab, the page refetches through the normal API. If Redis is down, the change still succeeds and pages refresh on the next manual load. This replaces v1's 30-second polling. There are no WebSockets.
 
@@ -2263,7 +2272,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 The system shall let a signed-in person ask questions about the library in a conversation (`/ai`). Each answer cites the passages it rests on, and opens the paper at the cited page. **Citations only ever point at passages the reader may read**: retrieval applies the same visibility rule as the rest of IRIS. The question is answered by the **AI runtime**. Django issues a reader grant, and the run is queued in PostgreSQL (`iris_ai` schema) and claimed by `ai-runs-worker`. A bounded agent loop uses read-only research tools: search that combines keyword, paper-level and passage-level vector search; opening a passage; reading a manuscript in order; resolving a named paper; exact record counts and lists; a paper's recorded details (`paper_details`: authors, the Adviser by name, the three years, type, Area, PSCED, keywords and abstract; IR-1278, ADR-049 amendment of 2026-11-23, proposed); and filtering and sorting by completion, publication and added dates, with "recent" given a fixed range from today's date (IR-1316, ADR-049 amendment of 2026-11-24, proposed). Answers **stream**. A reconnecting page resumes from a cursor, and a stopped, expired or failed run can be retried. Conversations are kept per account and can be pinned, renamed and deleted (one ⋯ menu, IR-1253). Django's earlier answer path answers 410 Gone; earlier Django conversations stay readable, read-only. While a run works, the reader sees its progress, never the unchecked draft, and a new or reopened answer opens at its first line (IR-1379, IR-1391).
 
-**Quality caveat (why PARTIAL).** Ask IRIS was switched to the AI runtime (IR-957) before IR-955's quality bar was met. In IR-995's agent-only rerun, questions from two readers with different access (family F12) were answered correctly 43.8% of the time, against 62.5% on Django's earlier path; every other family passed ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09). See Appendix C.
+**Quality caveat (why PARTIAL).** Ask IRIS was switched to the AI runtime (IR-957) before IR-955's quality bar was met, and the bar is still not met. In the latest paid run (IR-1196, 17 November 2026), the runtime answered 82.4% of 108 questions correctly, against 36.1% on Django's earlier path, and no answer used a paper its reader may not open. The questions from two readers with different access (family F12), the one family that failed in IR-995's run of 9 November (43.8% against 62.5%), scored 100% after IR-1004. One family fails the bar: F09, where a long conversation is condensed and an exact detail is then asked for. All 8 of its questions fail, because they condense by a manual step that IRIS no longer has, so the question set must change before this can be measured. The papers are a proxy corpus, not CIT-U research, and the answering model and instructions changed after that run (IR-581, IR-1278, IR-1300, IR-1316) and have not been measured. See [IR-1004](testing/traceability/IR-1004.md), [IR-1196](testing/traceability/IR-1196.md) and Appendix C.
 
 **Use Case Diagram**
 
@@ -2333,7 +2342,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.5.6 AI Overview
 
-**FR-ID: FR-5.6** · **Status: IMPLEMENTED** (FR-M4-02) · Source: [ADR-020](adr/020-per-record-assessment-brief.md)
+**FR-ID: FR-5.6** · **Status: VERIFIED** (FR-M4-02) · Source: [ADR-020](adr/020-per-record-assessment-brief.md)
 
 Each published paper the gate admits shall have a **stored, cited summary** (`RecordOverview`), generated once on the `embedding` queue after its passages are embedded, and regenerated when the manuscript changes. v1 said summaries were generated on demand and never stored. A paper outside the gate shows why no Overview is available, without naming an embargo to a reader who may not see it. Reviewers also get a per-record **paper brief** for decision support at intake.
 
@@ -2405,7 +2414,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.5.8 Index Administration
 
-**FR-ID: FR-5.8** · **Status: IMPLEMENTED** (FR-M8-03)
+**FR-ID: FR-5.8** · **Status: VERIFIED** (FR-M8-03)
 
 Office staff shall be able to see the index's status, re-embed one record, queue an embedding job for every record that has no record vector (`POST /api/v1/ai/embed/all/`), and read the 50 newest embedding jobs (`GET /api/v1/ai/embed/jobs/`, unfiltered). A status filter and a re-embed of every record are not requirements (IR-1359); the whole corpus is re-embedded with `backfill_embeddings`. AI configuration is held in environment variables. v1's `RAGConfiguration` singleton was never built and is not a requirement.
 
@@ -2438,7 +2447,7 @@ These features are built and on screen, so they are part of the MVP.
 
 #### 3.2.6.1 Saved Records and Reading Status
 
-**FR-ID: FR-6.1** · **Status: IMPLEMENTED** (IR-579, IR-756, IR-573, IR-1331) · Source: [ADR-044](adr/044-account-backed-research-library.md)
+**FR-ID: FR-6.1** · **Status: VERIFIED** (IR-579, IR-756, IR-573, IR-1331) · Source: [ADR-044](adr/044-account-backed-research-library.md)
 
 A reader shall be able to save records to **My Library** with a reading status (*Want to read*, *Reading*, *Completed*). Saves, reading history and the reading position belong to the account, so they follow the reader to any device. Reading history is private; it opens as a pop-up from My Library, where the reader ticks papers, or selects all, and confirms to clear them. There is no control to pause it (ADR-044 amendment, IR-1331). A paper reopens where the reader left off, on the same manuscript bytes they read.
 
@@ -2480,7 +2489,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.6.2 Folders
 
-**FR-ID: FR-6.2** · **Status: IMPLEMENTED** (IR-579) · Source: [ADR-070](adr/070-reader-folders-follow-the-account.md)
+**FR-ID: FR-6.2** · **Status: VERIFIED** (IR-579) · Source: [ADR-070](adr/070-reader-folders-follow-the-account.md)
 
 A reader shall be able to group saved records into their own **folders**. Folders are visible only to their owner, hold saves only, and are never a discovery signal.
 
@@ -2516,7 +2525,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.6.3 Private Notes and Highlights
 
-**FR-ID: FR-6.3** · **Status: IMPLEMENTED** (IR-580, IR-583, IR-1326) · Sources: [ADR-064](adr/064-private-reading-notes.md), [ADR-065](adr/065-highlights-are-bound-to-the-manuscript-bytes.md), **both proposed: design awaiting acceptance**
+**FR-ID: FR-6.3** · **Status: VERIFIED** (IR-580, IR-583, IR-1326) · Sources: [ADR-064](adr/064-private-reading-notes.md), [ADR-065](adr/065-highlights-are-bound-to-the-manuscript-bytes.md), **both proposed: design awaiting acceptance**
 
 A reader shall be able to keep **private notes** on a record, which autosave. A conflicting save keeps both texts rather than overwriting. A reader may also make **highlights**, bound to the exact manuscript bytes they were made on. A highlight becomes stale after the manuscript is replaced, and is withheld if the reader loses access. Notes and highlights are visible only to their owner, and are kept **only on published papers**: a draft or a paper in review answers like a missing record, and Review offers no highlighting, so that selecting text there is for a review comment (ADR-064 and ADR-065 amendments, IR-1326).
 
@@ -2545,7 +2554,7 @@ Use Case M6-3.1: Keep a Private Note
 
 #### 3.2.6.4 Calls & Conferences
 
-**FR-ID: FR-6.4** · **Status: IMPLEMENTED** (IR-760 to IR-763) · Source: [ADR-050](adr/050-calls-for-papers-and-rdco-confirmation.md)
+**FR-ID: FR-6.4** · **Status: VERIFIED** (IR-760 to IR-763) · Source: [ADR-050](adr/050-calls-for-papers-and-rdco-confirmation.md)
 
 The system shall list **calls for papers and conferences**. Each has a type, description, paper deadline, location, Areas, link, and optional event dates and fee. Each reports its papers state (*Accepting papers*, *Submissions closed*) and event state (*Upcoming*, *Happening now*, *Over*), worded in Manila's date. RDCO posts calls directly. **An Adviser's call waits for RDCO to confirm or reject it**, and a lapsed request is removed. RDCO removes calls with a reason and alone features them. Readers can save calls and add them to their calendar. Every change is audited. **The board** (IR-1407) has one search bar with one **Filters** button at its end, as Discover has; the button's name counts the filters on (*Filters, 2 active*) and opens a panel with Type (with counts), Area and *Saved only*, *Clear filters* and *Show N calls*. Each call is its own spaced card; a call whose deadline has passed keeps its grey card.
 
@@ -2703,7 +2712,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.7.3 Settings and Help
 
-**FR-ID: FR-7.3** · **Status: PARTIAL** (IR-1245)
+**FR-ID: FR-7.3** · **Status: VERIFIED** (IR-1245)
 
 Each person shall have a **Settings** page for their profile, password, AI answer, data export and account deletion. **Help lives inside Settings** (`/settings?tab=help`); opening it never leaves Settings, and `/help` redirects there, keeping its section.
 
@@ -2744,7 +2753,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.7.4 Appearance: Dark Mode
 
-**FR-ID: FR-7.4** · **Status: PARTIAL** (IR-1371, IR-1374 and IR-1377 PARTIAL; IR-1375 IMPLEMENTED; no `FR-` row) · Design: the semantic theme tokens of `docs/ui-ux/01-design-system.md` (IR-1371, palette proposed pending approval)
+**FR-ID: FR-7.4** · **Status: VERIFIED** (IR-1371, IR-1374, IR-1375, IR-1377; no `FR-` row) · Design: the semantic theme tokens of `docs/ui-ux/01-design-system.md` (IR-1371, palette proposed pending approval)
 
 Each signed-in person shall be able to choose the **appearance** of IRIS from the account menu: **Light**, **Dark** or **System**, shown since IR-1404 as three tiles, each previewing a miniature IRIS layout in its palette (System's is split Light and Dark); each tile is a radio button. Six students asked for dark mode in the validation (Section 2.6). The text of 6 December specified it as NOT STARTED, in Settings and kept on the account; it was built differently, as follows.
 
@@ -2753,7 +2762,7 @@ Each signed-in person shall be able to choose the **appearance** of IRIS from th
 * **From the first paint.** A small script in the page's head applies the theme before the page is drawn, so nothing flashes in the other theme. The sign-in and register screens follow the browser's choice too.
 * **What stays as it is:** a manuscript's pages in the reader, their images and annotation colours; emails, downloaded copies and Templates. The Review panel around them follows the theme, on a wide screen and in the narrow drawer (IR-1409).
 * **Same meaning in both themes.** Status tones keep their meaning, and decorative dividers stay distinct from the outlines of controls.
-* **Contrast** in both themes is NFR-A1's. A palette test computes the WCAG ratios of text, control outlines, focus, statuses, search matches and annotation colours in Light and Dark. A person checking every role's screens in Dark has not been recorded, which is why the status is PARTIAL.
+* **Contrast** in both themes is NFR-A1's. A palette test computes the WCAG ratios of text, control outlines, focus, statuses, search matches and annotation colours in Light and Dark. A person checked the screens in Dark on the deployed site on 11 December 2026 (STD-7.4-03, log L-13).
 
 **Use Case Diagram**
 
@@ -2790,7 +2799,7 @@ Screens of a production build of this repository on a local machine, with `seed_
 
 #### 3.2.7.5 Research Performance
 
-**FR-ID: FR-7.5** · **Status: IMPLEMENTED** (IR-1388; no `FR-` row) · Source: [ADR-051](adr/051-system-admin-account-deletion-and-consent.md) amendment of 2026-12-08 (Proposed)
+**FR-ID: FR-7.5** · **Status: VERIFIED** (IR-1388; no `FR-` row) · Source: [ADR-051](adr/051-system-admin-account-deletion-and-consent.md) amendment of 2026-12-08 (Proposed)
 
 The **System Admin** shall be able to read counts of the institution's research on a *Research performance* page (`/admin/research-performance`, `GET /api/v1/records/performance/`). Every other role gets 403; RDCO keeps its Workflow analytics (FR-3.7).
 
@@ -2836,19 +2845,19 @@ The targets are the team's commitments, kept from v1 unless stated; the mechanis
 ### Performance
 
 **NFR-P1 - Concurrent User Support**  
-The ***system shall*** support at least 100 simultaneous authenticated sessions with an average response time not exceeding 2 seconds and zero session failures. *Validation:* Apache JMeter load test of 100 virtual users across the core journeys (planned; no load test has been run). *Status:* NOT STARTED
+The ***system shall*** support at least 100 simultaneous authenticated sessions with an average response time not exceeding 2 seconds and zero session failures. *Validation:* Apache JMeter load test of 100 virtual users across the core journeys (`docs/testing/load/`). *Result:* on 11 December 2026, 100 virtual users for 15 minutes on the deployed site made 22,012 requests; none failed, and the average was 0.95 s. Met for that mix of five read-only requests; submitting, reviewing, uploading and Ask IRIS were not load tested (IR-95). *Status:* PARTIAL
 
 **NFR-P2 - Page Load Response Time**  
-The ***system shall*** deliver page responses within 2 seconds for the 95th percentile of requests under 100 or fewer concurrent users. *Validation:* JMeter response-time percentile report. *Context only, not a load test:* on 2026-11-20 the production build showed a screen in about 0.2 s against 2.5–4.5 s on the development server. *Status:* NOT STARTED
+The ***system shall*** deliver page responses within 2 seconds for the 95th percentile of requests under 100 or fewer concurrent users. *Validation:* JMeter response-time percentile report. *Context only, not a load test:* on 2026-11-20 the production build showed a screen in about 0.2 s against 2.5–4.5 s on the development server. *Result:* not met in the load test of 11 December 2026: the 95th percentile was 3.26 s against 2 s, measured per request; Discover's list and search were slowest, at about 4 s (IR-95). *Status:* PARTIAL
 
 **NFR-P3 - Ask IRIS Responsiveness**  
-***Ask IRIS shall*** show the first streamed text within 5 seconds and a complete answer within 60 seconds for the 95th percentile of questions. v1's "complete answer within 3 seconds" no longer fits: answers stream, and an agent run takes longer by design. *Validation:* Timed runs of a fixed question set against the runtime, recording first-event and final-answer times. *Status:* NOT STARTED
+***Ask IRIS shall*** show the first streamed text within 5 seconds and a complete answer within 60 seconds for the 95th percentile of questions. v1's "complete answer within 3 seconds" no longer fits: answers stream, and an agent run takes longer by design. *Validation:* Timed runs of a fixed question set against the runtime, recording first-event and final-answer times. Not tested: it needs paid calls. *Status:* IMPLEMENTED
 
 **NFR-P4 - Indexing Time**  
-A ***10-page published PDF shall*** be searchable in Ask IRIS within 30 seconds of publication. Extraction is a cloud vendor call, so this includes Unstructured's and Voyage's response times. *Validation:* Timed publication of five representative papers, measuring publication to first retrievable passage. *Status:* NOT STARTED
+A ***10-page published PDF shall*** be searchable in Ask IRIS within 30 seconds of publication. Extraction is a cloud vendor call, so this includes Unstructured's and Voyage's response times. *Validation:* Timed publication of five representative papers, measuring publication to first retrievable passage. Not tested: it needs paid calls. *Status:* IMPLEMENTED
 
 **NFR-P5 - Maximum Upload Size**  
-The ***system shall*** refuse any PDF larger than 50 MB (`MAX_PDF_SIZE_BYTES`); nginx refuses request bodies over 55 MB with 413. *Validation:* Upload a 51 MB PDF and confirm the refusal. The limit is enforced in code; the matrix has not recorded the test. *Status:* NOT STARTED (NFR-P2…P5 row)
+The ***system shall*** refuse any PDF larger than 50 MB (`MAX_PDF_SIZE_BYTES`); nginx refuses request bodies over 55 MB with 413. *Validation:* Upload a 51 MB PDF and confirm the refusal. Passed (STD-NFR-P5-01 and 02). *Status:* VERIFIED
 
 ### Security
 
@@ -2859,7 +2868,7 @@ The ***system shall*** refuse any PDF larger than 50 MB (`MAX_PDF_SIZE_BYTES`); 
 ***IRIS sessions shall*** end after 30 consecutive minutes of inactivity, enforced on the server; a remembered session lasts 30 days from sign-in. *Validation:* Automated idle-timeout tests (recorded in the matrix). *Status:* VERIFIED
 
 **NFR-S3 - Encrypted Transmission**  
-***All traffic shall*** use HTTPS with TLS 1.2 or 1.3, with automatic Let's Encrypt certificates, HTTP redirected to HTTPS and HSTS, all by Caddy (ADR-057). *Validation:* Request the site over HTTP and confirm the redirect; inspect the certificate and headers. *Status:* PARTIAL
+***All traffic shall*** use HTTPS with TLS 1.2 or 1.3, with automatic Let's Encrypt certificates, HTTP redirected to HTTPS and HSTS, all by Caddy (ADR-057). *Validation:* Request the site over HTTP and confirm the redirect; inspect the certificate and headers. *Status:* VERIFIED
 
 **NFR-S4 - Server-Side Authorization**  
 The ***system shall*** check roles and object permissions on the server for every endpoint, with one visibility rule (`Record.objects.visible_to`) used everywhere, AI retrieval included. A refusal is a 404 identical to a missing record (IR-153), not v1's 403. *Validation:* Access tests per role against another person's draft and records. *Status:* PARTIAL
@@ -2868,10 +2877,10 @@ The ***system shall*** check roles and object permissions on the server for ever
 ***Audit events shall*** be immutable to every role and kept at least 12 months. *Validation:* No route edits or deletes an event (tested); retention per the System Admin's setting. *Status:* VERIFIED (immutability); PARTIAL (retention, FR-M8-02)
 
 **NFR-S6 - Brute-Force Protection**  
-***The system shall use django-axes*** to lock an account-and-address pair after a configurable number of failures for a configurable time. v1's hard-coded "3 tries, 10 minutes" is dropped. Axes is off by default until launch (Appendix C). *Validation:* Repeated failed sign-ins answer 429 with the next allowed time. *Status:* PARTIAL
+***The system shall use django-axes*** to lock an account-and-address pair after a configurable number of failures for a configurable time. v1's hard-coded "3 tries, 10 minutes" is dropped. Axes is off by default until launch (Appendix C). *Validation:* Repeated failed sign-ins answer 429 with the next allowed time. *Status:* VERIFIED
 
 **NFR-S7 - Malware Scanning (new)**  
-***Every upload shall*** be scanned by ClamAV before it is stored, and uploads shall be refused while the scanner is down (ADR-074). *Validation:* Upload the EICAR test file and confirm the refusal and audit row; stop clamd and confirm uploads are refused. *Status:* IMPLEMENTED (IR-666)
+***Every upload shall*** be scanned by ClamAV before it is stored, and uploads shall be refused while the scanner is down (ADR-074). *Validation:* Upload the EICAR test file and confirm the refusal and audit row; stop clamd and confirm uploads are refused. *Status:* VERIFIED (IR-666)
 
 **NFR-S8 - Threat Model (new)**  
 ***IRIS shall*** be defended against the threats named in ADR-053, which is cited here rather than restated. *Validation:* Review against ADR-053. *Status:* —
@@ -2885,7 +2894,7 @@ The ***system shall*** be available 99.5% of the time as an always-on deployment
 The ***system shall*** recover by itself (Compose restart policies, the one-shot `migrate` service, AWS automatic recovery) and degrade to keyword search when AI fails (FR-5.7). *Validation:* Stop a service and an AI vendor; confirm recovery and degradation. *Status:* IMPLEMENTED
 
 **NFR-R3 - Integrity Under Concurrency**  
-The ***system shall*** keep records intact under concurrent acts; workflow acts lock the record and refuse a stale page with 409. *Validation:* JMeter concurrent-write test (planned). *Status:* NOT STARTED
+The ***system shall*** keep records intact under concurrent acts; workflow acts lock the record and refuse a stale page with 409. *Validation:* JMeter concurrent-write test, run on 11 December 2026: of 20 simultaneous saves of one draft, 1 was accepted and 19 were refused with 409 (STD 3.0, log L-14). *Status:* VERIFIED
 
 **NFR-R4 - Backup and Recovery Point**  
 The ***database and uploaded files shall*** be backed up daily, by EBS snapshots and/or `pg_dump` to S3, for a recovery point of 24 hours. Nothing in `deploy/` configures a backup yet; a follow-up for daily EBS snapshots through AWS Data Lifecycle Manager is recommended. *Validation:* Restore from the latest backup into a test stack. *Status:* NOT STARTED
@@ -2893,10 +2902,10 @@ The ***database and uploaded files shall*** be backed up daily, by EBS snapshots
 ### Usability
 
 **NFR-U1 - SUS Score Target**  
-The ***system shall*** reach a mean SUS score of at least 75 across at least three role groups. *Validation:* SUS survey after the pilot. *Status:* NOT STARTED
+The ***system shall*** reach a mean SUS score of at least 75 across at least three role groups. *Validation:* SUS survey. *Result:* in the final user evaluation of 11 December 2026 (25 responses, Section 2.6) the mean was 78.3. It is above 75 for Students (79.6, n = 21) and below it for Advisers (71.7, n = 3) and the one office head; no office or RDCO staff answered. *Status:* PARTIAL
 
 **NFR-U2 - Submission Time**  
-A ***first-time user shall*** complete a submission in under 10 minutes; five of five participants. *Validation:* Timed usability test. *Status:* NOT STARTED
+A ***first-time user shall*** complete a submission in under 10 minutes; five of five participants. *Validation:* Timed usability test. *Result:* all 6 first-time Students in the final user evaluation reported publishing within 10 minutes (3 in under 5, 3 in 5 to 10). The times are self-reported, not measured. *Status:* PARTIAL
 
 **NFR-U3 - Responsive Layout**  
 ***Every screen shall*** work at 360 px wide and above with no horizontal scroll. *Validation:* The viewport matrix in the smoke tier (360, 768, 1280, 1745 px). *Status:* PARTIAL
@@ -2980,7 +2989,7 @@ The v1 SRS numbered its requirements differently in its table and its contents (
 | FR-M7-02 | Report export | **§3.4** | FR-M7-02 (BLOCKED) |
 | FR-M8-01 | Admin portal and users | FR-1.6, FR-7.2 | FR-M8-01 (BLOCKED: not defined outside the frozen SRS) |
 | FR-M8-02 | Audit log management | FR-7.1, FR-7.2 | FR-M8-02 (PARTIAL) |
-| FR-M8-03 | RAG and index administration | FR-5.8 | FR-M8-03 (IMPLEMENTED) |
+| FR-M8-03 | RAG and index administration | FR-5.8 | FR-M8-03 (VERIFIED) |
 | — | (new) Library, folders, notes, Calls, discovery | FR-6.1 to FR-6.5 | IR-579, IR-580, IR-583, IR-760–763, IR-576 |
 | — | (new) Settings and Help | FR-7.3 | IR-1245 |
 | NFR-S1 | Encryption at rest (LUKS) | NFR-S1 (EBS encryption) | NFR-S1 ("Transport security") |
@@ -3027,7 +3036,7 @@ Contradictions found while writing this version are recorded here, not silently 
 7. **Section D diagrams predated ADR-067 and ADR-074.** D-1, D-3, D-16 and D-17 named LlamaParse and D-16 had no ClamAV container. Corrected in v2 (IR-1275).
 8. **`backend/apps/storage` no longer exists.** The v2 handoff expected an empty leftover app; it has already been removed.
 9. **Fixed after the 6 December text: the import API admitted any office.** Since IR-1390 only RDCO may import or download the template, as the Import page already showed (FR-2.7).
-10. **Ask IRIS answers two readers with different access worse than the path it replaced.** IR-957 switched Ask IRIS to the AI runtime before IR-955's bar was met; IR-995's agent-only rerun scored 43.8% on F12 against Django's 62.5% ([ADR-049](adr/049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-11-09). FR-5.4 and FR-5.5 stay PARTIAL.
+10. **Ask IRIS has not met its answer-quality bar, and its current model has not been measured.** IR-957 switched Ask IRIS to the AI runtime before IR-955's bar was met. The gap recorded then, two readers with different access (F12, 43.8% against 62.5% in IR-995's run), was closed by IR-1004: 100% in the latest run (IR-1196, 17 November 2026), with 82.4% correct overall against 36.1%. That run fails the bar on F09 alone, whose questions use a manual condensing step since removed. No paid run has been made since the model and instructions changed (IR-1300, IR-1316). FR-5.4 and FR-5.5 stay PARTIAL.
 11. **The *Finish review* dialog still describes *Request changes* as before Amendment 9.** Its line reads "The authors revise, send documents you name, or both" (`threadModel.ts`), but since [ADR-022](adr/022-explicit-document-requests.md) Amendment 9 *Request changes* always asks for a new version, and documents are asked for in the Documents tab. FR-3.1 and FR-3.5 follow the ADR.
 12. **The core journeys' two failures at `93bf89f4` were out-of-date test scripts** (IR-1369 corrected both; SDD v3 Section 3). On `78c45730` 60 passed, 2 skipped and none failed (run 48368653603, SDD v3 Section 3). On `f48edb0c`, the ADR-078 review flow included, 54 passed, 1 failed, 1 skipped and 6 did not run (run 48626313287). The failure was a real defect, the sign-up Continue button ignoring a press made before the registration policy had loaded (IR-1417), fixed after the pin; the four journeys it affected passed on the fix (run 48633391709). The full set was not run again after the fix (STD v3, SDD v3 Section 3).
 13. **No ADR records that an act may stand without its audit event** (FR-7.1). The behaviour is the code's and `docs/evaluation/AUDIT_EXPORT.md`'s, and IR-1359 confirmed it as intended; an ADR amendment needs the team's acceptance.
