@@ -169,8 +169,33 @@ Every upload is scanned by the `clamav` service before it is stored. While ClamA
 
   It matches the laptop's 1,496 MiB. The container's `memory.events` showed `max 1579` over its two weeks up, so every update reaches the limit and swap absorbs it. An update during large scans, the laptop's worst case, was not reproduced on the live server.
 
-- **Why the limit stays 1536M:** Compose lets a container use as much swap as its limit, and `bootstrap_server.sh` gives the host 4 GB of it, which absorbed the overshoot. The limits already add up to 10.25 GB on the 8 GB host: `backend` 2, `ai-gateway` 1, five `ai-runs-worker` 5, `frontend` 0.5, `caddy` 0.25, `clamav` 1.5. PostgreSQL, Redis and Celery have none. Raising this one would let ClamAV take memory they need. **The cost:** an update while people upload can be slow, and if swap is off or full clamd can be killed and stays dead (IR-1363). So don't turn swap off.
+- **Why the limit stays 1536M:** Compose lets a container use as much swap as its limit, and `bootstrap_server.sh` gives the host 4 GB of it, which absorbed the overshoot. The limits already add up to 10.25 GB on the 8 GB host: `backend` 2, `ai-gateway` 1, five `ai-runs-worker` 5, `frontend` 0.5, `caddy` 0.25, `clamav` 1.5. PostgreSQL, Redis and Celery have none. Raising this one would let ClamAV take memory they need. **The cost:** an update while people upload can be slow, and if swap is off or full clamd can be killed. It now restarts by itself (below), but uploads are refused until it is back. So don't turn swap off.
 - **Is it up?** `docker compose -f docker-compose.prod.yml ps clamav` shows `healthy`.
+
+#### When clamd dies or stops answering (ADR-074 decisions 7-9, IR-1363)
+
+The image's own start script outlives clamd, so before IR-1363 a dead clamd stayed dead: the container read `running`, `unhealthy`, and uploads were refused until someone restarted it. Now [`clamav/watch.sh`](clamav/watch.sh) starts the image's `/init` unchanged, watches clamd, and **ends the container**, which `restart: unless-stopped` then starts again:
+
+| What happens to clamd | What the script does | Measured (laptop, 2026-12-03) |
+|---|---|---|
+| Dies after it has answered | Ends the container at its next check (every 10 s) | Killed with `kill -9`: answering again 20 to 25 s later |
+| Stops answering PING | Ends the container after **300 s** without an answer | Frozen with `kill -STOP`: restarted at 311 s, answering at 327 s |
+| Fails before it ever answers (bad option, too little memory) | Waits **60 s**, then ends the container | One restart about every 81 s, for as long as it keeps failing |
+| Starts but never answers | Ends the container **600 s** after clamd started | Not run |
+
+A reload of the signatures leaves PING unanswered for a while (16 s idle, 53 s during ten 49 MB scans, measured 2026-12-01), which is why the limit is 300 s and not the health check's 90.
+
+**freshclam** (the updater) dying doesn't end the container: scanning carries on with the signatures it has, and the log says so at once and every hour after. An unreachable mirror doesn't kill freshclam; it retries. Restart the container to start it again.
+
+**What you see:**
+- `docker compose -f docker-compose.prod.yml ps clamav`: `RESTARTS` (or `docker inspect --format '{{.RestartCount}}' iris-clamav-1`) counts each recovery.
+- `docker compose -f docker-compose.prod.yml logs clamav | grep "IRIS scanner watch"` says why each one happened: `clamd has stopped`, `hasn't answered PING for 310s`, `exited while starting (its log is above)`, or `freshclam has stopped`.
+- **A count that keeps rising every minute or so** means clamd can't start at all. The lines just above `exited while starting` give clamd's reason. Uploads stay refused until it is fixed; `scripts/deploy.sh` reports the service as not ready and prints its logs.
+- Each restart runs freshclam again (it downloads only what's newer) and starts the health check's 300 s start period again. Each also appends the `CLAMD_CONF_*` settings to `clamd.conf` once more: the image's `/init` does that on every start of the same container. They are the same values, so clamd reads them the same; `up -d --force-recreate clamav` starts a clean file.
+
+**Changing `watch.sh` on a running server:** Compose doesn't recreate a container when a mounted file changes, so after a deploy that changes only that file run `docker compose -f docker-compose.prod.yml up -d --force-recreate clamav`. Uploads are refused for the ~20 s it takes.
+
+**Nothing is alerted.** A recovery shows only in the log and the restart count.
 
 Files stored before scanning started are not re-scanned: `scan_stored_uploads` was removed on 2026-11-19 (ADR-074 amendment, IR-975). A server that ran an earlier release keeps an unused `quarantine` volume, which `docker volume ls` lists; `docker volume rm` removes it once you have checked it is empty.
 

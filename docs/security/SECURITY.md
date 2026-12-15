@@ -78,7 +78,7 @@ Files are served only through Django views that authorize the reader and write a
 
 If download throughput ever matters, the answer is `X-Accel-Redirect`, where nginx serves the bytes and Django still authorizes. It is never a public alias.
 
-- **Uploads:** a file is accepted only if it opens as a PDF with at least one page ([IR-665](https://citiris.atlassian.net/browse/IR-665)). Every upload is scanned for known malware by ClamAV before it is stored, and refused if flagged or if the scanner is down ([ADR-074](../adr/074-uploads-scanned-for-malware.md), [IR-666](https://citiris.atlassian.net/browse/IR-666)). ClamAV finds known malware only.
+- **Uploads:** a file is accepted only if it opens as a PDF with at least one page ([IR-665](https://citiris.atlassian.net/browse/IR-665)). Every upload is scanned for known malware by ClamAV before it is stored, and refused if flagged or if the scanner is down ([ADR-074](../adr/074-uploads-scanned-for-malware.md), [IR-666](https://citiris.atlassian.net/browse/IR-666)). The scanner restarts itself when clamd dies or hasn't answered for 5 minutes, and refuses uploads until it is back ([IR-1363](https://citiris.atlassian.net/browse/IR-1363)). ClamAV finds known malware only.
 - **Manuscript downloads:** an approved request becomes a time-limited grant, 30 days by default, used while signed in. No link is emailed ([IR-675](https://citiris.atlassian.net/browse/IR-675)).
 - **Downloaded copies:** each carries a footer naming the downloader, a diagonal "CIT-U" background and matching PDF metadata ([IR-676](https://citiris.atlassian.net/browse/IR-676)).
 
