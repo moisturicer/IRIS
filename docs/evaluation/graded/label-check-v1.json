@@ -1,7 +1,7 @@
 {
  "set_id": "graded-v1",
  "version": 1,
- "set_sha256": "c84aba369ea8aa82454e69043fd8b2f5a59f20a50a2299d301cf474be422ad2e",
+ "set_sha256": "2dbbe51230ba192839f40097ee2e59821a70bb31420a520258dca1502270e8a2",
  "prompt_version": 1,
  "prompt_sha256": "1c565323c228491fe1d61b9f89f48d35d89b83e15d0ca287b09b4a9607480dc3",
  "checkers": [
@@ -10,12 +10,9 @@
  ],
  "answer_model": "openai/gpt-6-luna:floor",
  "estimate_ids": [
-  "67bb45a4f73c5974",
-  "50c90ede6145362c",
-  "afa1acb14d073eef",
-  "8ac2973fa2293b08"
+  "d71ef9736b0d8e99"
  ],
- "calls": 1271,
+ "calls": 38,
  "labels": [
   {
    "question_id": "g001",
@@ -1516,13 +1513,461 @@
   {
    "question_id": "g149",
    "n": 1,
+   "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
+   "page": 2,
+   "quote": "we propose to use surrogate models based on gaussian processes as proxies of the function",
+   "grade": 2
+  },
+  {
+   "question_id": "g149",
+   "n": 2,
+   "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
+   "page": 1,
+   "quote": "gaussian processes (gps) are widely used as surrogates for black-box functions",
+   "grade": 2
+  },
+  {
+   "question_id": "g150",
+   "n": 1,
+   "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
+   "page": 1,
+   "quote": "first billion years from ultra-deep, rest-uv-to-optical jwst spectroscopy",
+   "grade": 2
+  },
+  {
+   "question_id": "g150",
+   "n": 2,
+   "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+   "page": 1,
+   "quote": "using jwst/nircam f470n imaging, we identify a prominent projected overdensity",
+   "grade": 2
+  },
+  {
+   "question_id": "g151",
+   "n": 1,
+   "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+   "page": 1,
+   "quote": "alignment-path distillation from non-streaming asr-llms for streaming speech recognition",
+   "grade": 2
+  },
+  {
+   "question_id": "g151",
+   "n": 2,
+   "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
+   "page": 1,
+   "quote": "we propose an llm-based asr framework with multimodal conversational context",
+   "grade": 2
+  },
+  {
+   "question_id": "g152",
+   "n": 1,
+   "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+   "page": 1,
+   "quote": "modern graphics processing units (gpus) with thousands of cores are well suited to such embarrassingly parallel workloads",
+   "grade": 2
+  },
+  {
+   "question_id": "g152",
+   "n": 2,
+   "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
+   "page": 1,
+   "quote": "distributing this state across more gpus relieves capacity pressure but adds communication and coordination overhead",
+   "grade": 2
+  },
+  {
+   "question_id": "g153",
+   "n": 1,
+   "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
+   "page": 1,
+   "quote": "expected to reside within complex environments, such as dark matter (dm) halos and baryonic distributions",
+   "grade": 2
+  },
+  {
+   "question_id": "g153",
+   "n": 2,
+   "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
+   "page": 1,
+   "quote": "can depend sensitively on the high-velocity tail of the galactic dark matter (dm) distribution",
+   "grade": 2
+  },
+  {
+   "question_id": "g154",
+   "n": 1,
+   "record": "Gauge Backreaction in Standard Model Warm Inflation",
+   "page": 1,
+   "quote": "standard-model warm inflation (smwi) makes qcd the microscopic origin of inflationary dissipation",
+   "grade": 2
+  },
+  {
+   "question_id": "g154",
+   "n": 2,
+   "record": "The separate universe approach with non minimal coupling to gravity",
+   "page": 1,
+   "quote": "to models of inflation with multiple fields that are non minimally coupled to gravity",
+   "grade": 2
+  },
+  {
+   "question_id": "g155",
+   "n": 1,
+   "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+   "page": 1,
+   "quote": "one including black hole growth and agn feedback (agnfid)",
+   "grade": 2
+  },
+  {
+   "question_id": "g155",
+   "n": 2,
+   "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
+   "page": 1,
+   "quote": "astrophysical black holes (bhs) are not isolated vacuum objects",
+   "grade": 2
+  },
+  {
+   "question_id": "g156",
+   "n": 1,
+   "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+   "page": 1,
+   "quote": "the visibility of lyα emission during the epoch of reionization depends on both galaxy properties",
+   "grade": 2
+  },
+  {
+   "question_id": "g156",
+   "n": 2,
+   "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
+   "page": 1,
+   "quote": "we demonstrate this explicitly with simulations of the lyman-α forest",
+   "grade": 2
+  },
+  {
+   "question_id": "g157",
+   "n": 1,
+   "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+   "page": 1,
+   "quote": "two protoclusters show marginally (1.4-2σ) higher average metallicities than the field",
+   "grade": 2
+  },
+  {
+   "question_id": "g157",
+   "n": 2,
+   "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
+   "page": 10,
+   "quote": "we measure a range of direct-method metallicities spanning 12 + log(o/h) = 7.14-8.18",
+   "grade": 2
+  },
+  {
+   "question_id": "g158",
+   "n": 1,
+   "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+   "page": 1,
+   "quote": "we develop a forward-modelling framework exploring various dust models, dust-to-metal ratios",
+   "grade": 2
+  },
+  {
+   "question_id": "g158",
+   "n": 2,
+   "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
+   "page": 1,
+   "quote": "we test dust-scattered far-ultraviolet (fuv) and near-ultraviolet (nuv) diffuse emission",
+   "grade": 2
+  },
+  {
+   "question_id": "g158",
+   "n": 3,
+   "record": "The abundance and emission of PAHs from the local to early Universe",
+   "page": 1,
+   "quote": "the simulation is built on a semi-analytic model (sam) that includes a treatment of dust size distribution",
+   "grade": 2
+  },
+  {
+   "question_id": "g159",
+   "n": 1,
+   "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+   "page": 1,
+   "quote": "spectroscopic follow-up observations with subaru/moircs of four protocluster candidate regions",
+   "grade": 2
+  },
+  {
+   "question_id": "g159",
+   "n": 2,
+   "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
+   "page": 1,
+   "quote": "using meerkat observations of the virgo cluster as part of the victoria project",
+   "grade": 2
+  },
+  {
+   "question_id": "g160",
+   "n": 1,
+   "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
+   "page": 1,
+   "quote": "require increasing memory capacity to accommodate growing model weights and kv caches",
+   "grade": 2
+  },
+  {
+   "question_id": "g160",
+   "n": 2,
+   "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
+   "page": 1,
+   "quote": "we present meshkv, a kv cache fabric that moves blocks as packetized flows over a lightweight noc",
+   "grade": 2
+  },
+  {
+   "question_id": "g161",
+   "n": 1,
+   "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
+   "page": 6,
+   "quote": "the energy gain η = ecmos/epfal, also called the energy saving factor",
+   "grade": 2
+  },
+  {
+   "question_id": "g161",
+   "n": 2,
+   "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
+   "page": 1,
+   "quote": "the optimized single-gate pfal cells achieve up to 3.83× lower energy than equivalent static cmos gates",
+   "grade": 2
+  },
+  {
+   "question_id": "g162",
+   "n": 1,
+   "record": "Reading Emotions in the Token Space Discriminative Adaptation of SpeechLLMs for Emotion Recognition",
+   "page": 1,
+   "quote": "speechllms have shown strong potential for emotion recognition",
+   "grade": 2
+  },
+  {
+   "question_id": "g162",
+   "n": 2,
+   "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+   "page": 1,
+   "quote": "text-to-music (ttm) systems are increasingly used to generate musical audio",
+   "grade": 2
+  },
+  {
+   "question_id": "g163",
+   "n": 1,
+   "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
+   "page": 3,
+   "quote": "we train our model with grpo (shao et al., 2024) sampling batches of n prompts",
+   "grade": 2
+  },
+  {
+   "question_id": "g163",
+   "n": 2,
+   "record": "Towards Active Cross-View Object Geo-Localization",
+   "page": 2,
+   "quote": "we optimize the policy through group relative policy optimization (grpo) with a gain-cost reward",
+   "grade": 2
+  },
+  {
+   "question_id": "g164",
+   "n": 1,
+   "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
+   "page": 1,
+   "quote": "the problem of multiobjective optimization under uncertainties is often approached by taking the expectation",
+   "grade": 2
+  },
+  {
+   "question_id": "g164",
+   "n": 2,
+   "record": "Noise-adjusted turnover in estimated networks",
+   "page": 6,
+   "quote": "calibration uncertainty primarily affects dispersion rather than the center of the estimator",
+   "grade": 2
+  },
+  {
+   "question_id": "g165",
+   "n": 1,
+   "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+   "page": 3,
+   "quote": "we use llama 3.1 8b [34] to generate 10 prompt variants",
+   "grade": 2
+  },
+  {
+   "question_id": "g165",
+   "n": 2,
+   "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+   "page": 1,
+   "quote": "we use the teacher's own text-audio attention to construct streaming training sequences",
+   "grade": 2
+  },
+  {
+   "question_id": "g166",
+   "n": 1,
+   "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+   "page": 2,
+   "quote": "we use long-baseline ztf g, r, and i light curves together with wise/neowise w1 and w2",
+   "grade": 2
+  },
+  {
+   "question_id": "g166",
+   "n": 2,
+   "record": "MATISSE in the era of GRAVITY+",
+   "page": 13,
+   "quote": "on the night of 8 november 2025 we obtained acquisition images with both iris and matisse",
+   "grade": 2
+  },
+  {
+   "question_id": "g167",
+   "n": 1,
+   "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+   "page": 2,
+   "quote": "wing cosmological parameters estimated by the planck mission results (planck collaboration et al. 2020)",
+   "grade": 2
+  },
+  {
+   "question_id": "g167",
+   "n": 2,
+   "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+   "page": 3,
+   "quote": "a flat λcdm cosmology is assumed with the following parameters (planck collaboration et al. 2016)",
+   "grade": 2
+  },
+  {
+   "question_id": "g167",
+   "n": 3,
+   "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
+   "page": 2,
+   "quote": "we adopt the flat λcdm cosmology of planck collaboration et al. (2020)",
+   "grade": 2
+  },
+  {
+   "question_id": "g168",
+   "n": 1,
+   "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
+   "page": 4,
+   "quote": "these objects were selected from the sloan digital sky survey data release 3",
+   "grade": 2
+  },
+  {
+   "question_id": "g168",
+   "n": 2,
+   "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
+   "page": 4,
+   "quote": "utilising quasars from the sloan digital sky survey as standard candles",
+   "grade": 2
+  },
+  {
+   "question_id": "g168",
+   "n": 3,
+   "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+   "page": 1,
+   "quote": "ztf optical light curves, wise/neowise monitoring, and archival sdss spectroscopy",
+   "grade": 2
+  },
+  {
+   "question_id": "g169",
+   "n": 1,
+   "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+   "page": 2,
+   "quote": "pcfnet is optimised for hsc-ssp, one of the widest optical (grizy-band) surveys",
+   "grade": 2
+  },
+  {
+   "question_id": "g169",
+   "n": 2,
+   "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+   "page": 6,
+   "quote": "the hsc-i and z images retrieved from the latest data release of the hyper suprimecam legacy archive",
+   "grade": 2
+  },
+  {
+   "question_id": "g170",
+   "n": 1,
+   "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
+   "page": 1,
+   "quote": "reinforcement learning (rl) is a standard method for post-training large language models",
+   "grade": 2
+  },
+  {
+   "question_id": "g170",
+   "n": 2,
+   "record": "Towards Active Cross-View Object Geo-Localization",
+   "page": 5,
+   "quote": "ensuring the subsequent reinforcement learning (rl) explores within a meaningful policy space",
+   "grade": 2
+  },
+  {
+   "question_id": "g171",
+   "n": 1,
+   "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+   "page": 4,
+   "quote": "statistical lag uncertainties were obtained from bootstrap realisations",
+   "grade": 2
+  },
+  {
+   "question_id": "g171",
+   "n": 2,
+   "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+   "page": 3,
+   "quote": "paired reference-level bootstrap resampling with 10000 iterations",
+   "grade": 2
+  },
+  {
+   "question_id": "g171",
+   "n": 3,
+   "record": "The abundance and emission of PAHs from the local to early Universe",
+   "page": 14,
+   "quote": "all uncertainties are 1σ errors obtained by bootstrap resampling of the galaxy sample",
+   "grade": 2
+  },
+  {
+   "question_id": "g172",
+   "n": 1,
+   "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
+   "page": 2,
+   "quote": "tps is a markov chain monte carlo method that operates in the space of equilibrium transition paths",
+   "grade": 2
+  },
+  {
+   "question_id": "g172",
+   "n": 2,
+   "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
+   "page": 2,
+   "quote": "tocentric distance r0 and local circular speed v0, using markov-chain monte carlo sampling",
+   "grade": 2
+  },
+  {
+   "question_id": "g173",
+   "n": 1,
+   "record": "Stable Policy Learning",
+   "page": 15,
+   "quote": "classical random forests are computational bagging procedures with randomized tree learners",
+   "grade": 2
+  },
+  {
+   "question_id": "g173",
+   "n": 2,
+   "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
+   "page": 10,
+   "quote": "xtreme gradient boosting (xgb), artificial neural networks (ann), and random forests (rf)",
+   "grade": 2
+  },
+  {
+   "question_id": "g174",
+   "n": 1,
+   "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+   "page": 3,
+   "quote": "a temporally downsampling projector, and qwen2-1.5b",
+   "grade": 2
+  },
+  {
+   "question_id": "g174",
+   "n": 2,
+   "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
+   "page": 1,
+   "quote": "experiments with qwen3-omni and step-audio-2-mini reveal limitations",
+   "grade": 2
+  },
+  {
+   "question_id": "g175",
+   "n": 1,
    "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
    "page": 2,
    "quote": "In the AIMMD framework, the committor is represented as",
    "grade": 2
   },
   {
-   "question_id": "g150",
+   "question_id": "g176",
    "n": 1,
    "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
    "page": 3,
@@ -1530,7 +1975,7 @@
    "grade": 2
   },
   {
-   "question_id": "g151",
+   "question_id": "g177",
    "n": 1,
    "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
    "page": 5,
@@ -1538,7 +1983,7 @@
    "grade": 2
   },
   {
-   "question_id": "g152",
+   "question_id": "g178",
    "n": 1,
    "record": "Towards Active Cross-View Object Geo-Localization",
    "page": 5,
@@ -1546,7 +1991,7 @@
    "grade": 2
   },
   {
-   "question_id": "g153",
+   "question_id": "g179",
    "n": 1,
    "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
    "page": 4,
@@ -1554,7 +1999,7 @@
    "grade": 2
   },
   {
-   "question_id": "g154",
+   "question_id": "g180",
    "n": 1,
    "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
    "page": 3,
@@ -1562,7 +2007,7 @@
    "grade": 2
   },
   {
-   "question_id": "g155",
+   "question_id": "g181",
    "n": 1,
    "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
    "page": 3,
@@ -1570,7 +2015,7 @@
    "grade": 2
   },
   {
-   "question_id": "g156",
+   "question_id": "g182",
    "n": 1,
    "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
    "page": 5,
@@ -1578,7 +2023,7 @@
    "grade": 2
   },
   {
-   "question_id": "g157",
+   "question_id": "g183",
    "n": 1,
    "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
    "page": 4,
@@ -1586,7 +2031,7 @@
    "grade": 2
   },
   {
-   "question_id": "g158",
+   "question_id": "g184",
    "n": 1,
    "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
    "page": 4,
@@ -1594,7 +2039,7 @@
    "grade": 2
   },
   {
-   "question_id": "g159",
+   "question_id": "g185",
    "n": 1,
    "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
    "page": 3,
@@ -1602,7 +2047,7 @@
    "grade": 2
   },
   {
-   "question_id": "g160",
+   "question_id": "g186",
    "n": 1,
    "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
    "page": 4,
@@ -1610,7 +2055,7 @@
    "grade": 2
   },
   {
-   "question_id": "g161",
+   "question_id": "g187",
    "n": 1,
    "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
    "page": 4,
@@ -1618,7 +2063,7 @@
    "grade": 2
   },
   {
-   "question_id": "g162",
+   "question_id": "g188",
    "n": 1,
    "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
    "page": 10,
@@ -1626,7 +2071,7 @@
    "grade": 2
   },
   {
-   "question_id": "g163",
+   "question_id": "g189",
    "n": 1,
    "record": "Can Fingers of God be Resummed",
    "page": 4,
@@ -1634,7 +2079,7 @@
    "grade": 2
   },
   {
-   "question_id": "g164",
+   "question_id": "g190",
    "n": 1,
    "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
    "page": 6,
@@ -1642,7 +2087,7 @@
    "grade": 2
   },
   {
-   "question_id": "g165",
+   "question_id": "g191",
    "n": 1,
    "record": "Gauge Backreaction in Standard Model Warm Inflation",
    "page": 4,
@@ -1650,7 +2095,7 @@
    "grade": 2
   },
   {
-   "question_id": "g166",
+   "question_id": "g192",
    "n": 1,
    "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
    "page": 2,
@@ -1658,7 +2103,7 @@
    "grade": 2
   },
   {
-   "question_id": "g167",
+   "question_id": "g193",
    "n": 1,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 5,
@@ -1666,7 +2111,7 @@
    "grade": 2
   },
   {
-   "question_id": "g168",
+   "question_id": "g194",
    "n": 1,
    "record": "The separate universe approach with non minimal coupling to gravity",
    "page": 4,
@@ -1674,7 +2119,7 @@
    "grade": 2
   },
   {
-   "question_id": "g169",
+   "question_id": "g195",
    "n": 1,
    "record": "The separate universe approach with non minimal coupling to gravity",
    "page": 5,
@@ -1682,7 +2127,7 @@
    "grade": 2
   },
   {
-   "question_id": "g170",
+   "question_id": "g196",
    "n": 1,
    "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
    "page": 2,
@@ -1690,7 +2135,7 @@
    "grade": 2
   },
   {
-   "question_id": "g171",
+   "question_id": "g197",
    "n": 1,
    "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
    "page": 2,
@@ -1698,7 +2143,7 @@
    "grade": 2
   },
   {
-   "question_id": "g172",
+   "question_id": "g198",
    "n": 1,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 5,
@@ -1706,7 +2151,7 @@
    "grade": 2
   },
   {
-   "question_id": "g173",
+   "question_id": "g199",
    "n": 1,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 5,
@@ -1714,7 +2159,7 @@
    "grade": 2
   },
   {
-   "question_id": "g174",
+   "question_id": "g200",
    "n": 1,
    "record": "Cosine metric as a structural economic similarity measure",
    "page": 5,
@@ -1722,7 +2167,7 @@
    "grade": 2
   },
   {
-   "question_id": "g175",
+   "question_id": "g201",
    "n": 1,
    "record": "Noise-adjusted turnover in estimated networks",
    "page": 2,
@@ -1730,7 +2175,7 @@
    "grade": 2
   },
   {
-   "question_id": "g176",
+   "question_id": "g202",
    "n": 1,
    "record": "Stable Policy Learning",
    "page": 9,
@@ -1738,7 +2183,7 @@
    "grade": 2
   },
   {
-   "question_id": "g177",
+   "question_id": "g203",
    "n": 1,
    "record": "Stable Policy Learning",
    "page": 9,
@@ -1746,7 +2191,7 @@
    "grade": 2
   },
   {
-   "question_id": "g178",
+   "question_id": "g204",
    "n": 1,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 3,
@@ -1754,7 +2199,7 @@
    "grade": 2
   },
   {
-   "question_id": "g179",
+   "question_id": "g205",
    "n": 1,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 3,
@@ -1762,7 +2207,7 @@
    "grade": 2
   },
   {
-   "question_id": "g180",
+   "question_id": "g206",
    "n": 1,
    "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
    "page": 2,
@@ -1770,7 +2215,7 @@
    "grade": 2
   },
   {
-   "question_id": "g181",
+   "question_id": "g207",
    "n": 1,
    "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
    "page": 6,
@@ -1778,7 +2223,7 @@
    "grade": 2
   },
   {
-   "question_id": "g182",
+   "question_id": "g208",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 6,
@@ -1786,7 +2231,7 @@
    "grade": 2
   },
   {
-   "question_id": "g183",
+   "question_id": "g209",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 2,
@@ -1794,7 +2239,7 @@
    "grade": 2
   },
   {
-   "question_id": "g184",
+   "question_id": "g210",
    "n": 1,
    "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
    "page": 2,
@@ -1802,7 +2247,7 @@
    "grade": 2
   },
   {
-   "question_id": "g185",
+   "question_id": "g211",
    "n": 1,
    "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
    "page": 2,
@@ -1810,7 +2255,7 @@
    "grade": 2
   },
   {
-   "question_id": "g186",
+   "question_id": "g212",
    "n": 1,
    "record": "State-Space-Based FIR Filtering on a Quantum Computer",
    "page": 2,
@@ -1818,7 +2263,7 @@
    "grade": 2
   },
   {
-   "question_id": "g187",
+   "question_id": "g213",
    "n": 1,
    "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
    "page": 3,
@@ -1826,7 +2271,7 @@
    "grade": 2
   },
   {
-   "question_id": "g188",
+   "question_id": "g214",
    "n": 1,
    "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
    "page": 2,
@@ -1834,7 +2279,7 @@
    "grade": 2
   },
   {
-   "question_id": "g189",
+   "question_id": "g215",
    "n": 1,
    "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
    "page": 3,
@@ -1842,7 +2287,7 @@
    "grade": 2
   },
   {
-   "question_id": "g190",
+   "question_id": "g216",
    "n": 1,
    "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
    "page": 3,
@@ -1850,7 +2295,7 @@
    "grade": 2
   },
   {
-   "question_id": "g191",
+   "question_id": "g217",
    "n": 1,
    "record": "MATISSE in the era of GRAVITY+",
    "page": 4,
@@ -1858,7 +2303,7 @@
    "grade": 2
   },
   {
-   "question_id": "g192",
+   "question_id": "g218",
    "n": 1,
    "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
    "page": 3,
@@ -1866,7 +2311,7 @@
    "grade": 2
   },
   {
-   "question_id": "g193",
+   "question_id": "g219",
    "n": 1,
    "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
    "page": 3,
@@ -1874,7 +2319,7 @@
    "grade": 2
   },
   {
-   "question_id": "g194",
+   "question_id": "g220",
    "n": 1,
    "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
    "page": 1,
@@ -1882,7 +2327,7 @@
    "grade": 2
   },
   {
-   "question_id": "g195",
+   "question_id": "g221",
    "n": 1,
    "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
    "page": 1,
@@ -1890,7 +2335,7 @@
    "grade": 2
   },
   {
-   "question_id": "g196",
+   "question_id": "g222",
    "n": 1,
    "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
    "page": 1,
@@ -1898,7 +2343,7 @@
    "grade": 2
   },
   {
-   "question_id": "g197",
+   "question_id": "g223",
    "n": 1,
    "record": "Cosine metric as a structural economic similarity measure",
    "page": 13,
@@ -1906,7 +2351,7 @@
    "grade": 2
   },
   {
-   "question_id": "g198",
+   "question_id": "g224",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 1,
@@ -1914,7 +2359,7 @@
    "grade": 2
   },
   {
-   "question_id": "g199",
+   "question_id": "g225",
    "n": 1,
    "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
    "page": 1,
@@ -1922,7 +2367,7 @@
    "grade": 2
   },
   {
-   "question_id": "g200",
+   "question_id": "g226",
    "n": 1,
    "record": "Can Fingers of God be Resummed",
    "page": 1,
@@ -1930,7 +2375,7 @@
    "grade": 2
   },
   {
-   "question_id": "g201",
+   "question_id": "g227",
    "n": 1,
    "record": "Stable Policy Learning",
    "page": 53,
@@ -1938,7 +2383,7 @@
    "grade": 2
   },
   {
-   "question_id": "g202",
+   "question_id": "g228",
    "n": 1,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 6,
@@ -1946,7 +2391,7 @@
    "grade": 2
   },
   {
-   "question_id": "g203",
+   "question_id": "g229",
    "n": 1,
    "record": "Nested Parallel von Neumann Architecture and Nested BSP",
    "page": 4,
@@ -1954,7 +2399,7 @@
    "grade": 2
   },
   {
-   "question_id": "g204",
+   "question_id": "g230",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 9,
@@ -1962,7 +2407,7 @@
    "grade": 2
   },
   {
-   "question_id": "g205",
+   "question_id": "g231",
    "n": 1,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 1,
@@ -1970,7 +2415,7 @@
    "grade": 2
   },
   {
-   "question_id": "g206",
+   "question_id": "g232",
    "n": 1,
    "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
    "page": 1,
@@ -1978,7 +2423,7 @@
    "grade": 2
   },
   {
-   "question_id": "g207",
+   "question_id": "g233",
    "n": 1,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 1,
@@ -1986,7 +2431,7 @@
    "grade": 2
   },
   {
-   "question_id": "g288",
+   "question_id": "g314",
    "n": 1,
    "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
    "page": 16,
@@ -1994,7 +2439,7 @@
    "grade": 2
   },
   {
-   "question_id": "g289",
+   "question_id": "g315",
    "n": 1,
    "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
    "page": 17,
@@ -2002,7 +2447,7 @@
    "grade": 2
   },
   {
-   "question_id": "g290",
+   "question_id": "g316",
    "n": 1,
    "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
    "page": 19,
@@ -2010,7 +2455,7 @@
    "grade": 2
   },
   {
-   "question_id": "g291",
+   "question_id": "g317",
    "n": 1,
    "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
    "page": 15,
@@ -2018,7 +2463,7 @@
    "grade": 2
   },
   {
-   "question_id": "g292",
+   "question_id": "g318",
    "n": 1,
    "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
    "page": 15,
@@ -2026,7 +2471,7 @@
    "grade": 2
   },
   {
-   "question_id": "g293",
+   "question_id": "g319",
    "n": 1,
    "record": "Towards Active Cross-View Object Geo-Localization",
    "page": 8,
@@ -2034,7 +2479,7 @@
    "grade": 2
   },
   {
-   "question_id": "g294",
+   "question_id": "g320",
    "n": 1,
    "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
    "page": 4,
@@ -2042,7 +2487,7 @@
    "grade": 2
   },
   {
-   "question_id": "g295",
+   "question_id": "g321",
    "n": 1,
    "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
    "page": 4,
@@ -2050,7 +2495,7 @@
    "grade": 2
   },
   {
-   "question_id": "g296",
+   "question_id": "g322",
    "n": 1,
    "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
    "page": 10,
@@ -2058,7 +2503,7 @@
    "grade": 2
   },
   {
-   "question_id": "g297",
+   "question_id": "g323",
    "n": 1,
    "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
    "page": 6,
@@ -2066,7 +2511,7 @@
    "grade": 2
   },
   {
-   "question_id": "g298",
+   "question_id": "g324",
    "n": 1,
    "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
    "page": 8,
@@ -2074,7 +2519,7 @@
    "grade": 2
   },
   {
-   "question_id": "g299",
+   "question_id": "g325",
    "n": 1,
    "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
    "page": 5,
@@ -2082,7 +2527,7 @@
    "grade": 2
   },
   {
-   "question_id": "g300",
+   "question_id": "g326",
    "n": 1,
    "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
    "page": 3,
@@ -2090,7 +2535,7 @@
    "grade": 2
   },
   {
-   "question_id": "g300",
+   "question_id": "g326",
    "n": 2,
    "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
    "page": 6,
@@ -2098,7 +2543,7 @@
    "grade": 2
   },
   {
-   "question_id": "g301",
+   "question_id": "g327",
    "n": 1,
    "record": "MATISSE in the era of GRAVITY+",
    "page": 7,
@@ -2106,7 +2551,7 @@
    "grade": 2
   },
   {
-   "question_id": "g302",
+   "question_id": "g328",
    "n": 1,
    "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
    "page": 4,
@@ -2114,7 +2559,7 @@
    "grade": 2
   },
   {
-   "question_id": "g303",
+   "question_id": "g329",
    "n": 1,
    "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
    "page": 6,
@@ -2122,7 +2567,7 @@
    "grade": 2
   },
   {
-   "question_id": "g304",
+   "question_id": "g330",
    "n": 1,
    "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
    "page": 9,
@@ -2130,7 +2575,7 @@
    "grade": 2
   },
   {
-   "question_id": "g305",
+   "question_id": "g331",
    "n": 1,
    "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
    "page": 4,
@@ -2138,7 +2583,7 @@
    "grade": 2
   },
   {
-   "question_id": "g306",
+   "question_id": "g332",
    "n": 1,
    "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
    "page": 18,
@@ -2146,7 +2591,7 @@
    "grade": 2
   },
   {
-   "question_id": "g307",
+   "question_id": "g333",
    "n": 1,
    "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
    "page": 4,
@@ -2154,7 +2599,7 @@
    "grade": 2
   },
   {
-   "question_id": "g308",
+   "question_id": "g334",
    "n": 1,
    "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
    "page": 7,
@@ -2162,7 +2607,7 @@
    "grade": 2
   },
   {
-   "question_id": "g309",
+   "question_id": "g335",
    "n": 1,
    "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
    "page": 8,
@@ -2170,7 +2615,7 @@
    "grade": 2
   },
   {
-   "question_id": "g310",
+   "question_id": "g336",
    "n": 1,
    "record": "Reading Emotions in the Token Space Discriminative Adaptation of SpeechLLMs for Emotion Recognition",
    "page": 5,
@@ -2178,7 +2623,7 @@
    "grade": 2
   },
   {
-   "question_id": "g311",
+   "question_id": "g337",
    "n": 1,
    "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
    "page": 4,
@@ -2186,7 +2631,7 @@
    "grade": 2
   },
   {
-   "question_id": "g312",
+   "question_id": "g338",
    "n": 1,
    "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
    "page": 4,
@@ -2194,7 +2639,7 @@
    "grade": 2
   },
   {
-   "question_id": "g313",
+   "question_id": "g339",
    "n": 1,
    "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
    "page": 4,
@@ -2202,7 +2647,7 @@
    "grade": 2
   },
   {
-   "question_id": "g314",
+   "question_id": "g340",
    "n": 1,
    "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
    "page": 15,
@@ -2210,7 +2655,7 @@
    "grade": 2
   },
   {
-   "question_id": "g315",
+   "question_id": "g341",
    "n": 1,
    "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
    "page": 15,
@@ -2218,7 +2663,7 @@
    "grade": 2
   },
   {
-   "question_id": "g316",
+   "question_id": "g342",
    "n": 1,
    "record": "Can Fingers of God be Resummed",
    "page": 12,
@@ -2226,7 +2671,7 @@
    "grade": 2
   },
   {
-   "question_id": "g317",
+   "question_id": "g343",
    "n": 1,
    "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
    "page": 7,
@@ -2234,7 +2679,7 @@
    "grade": 2
   },
   {
-   "question_id": "g318",
+   "question_id": "g344",
    "n": 1,
    "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
    "page": 7,
@@ -2242,7 +2687,7 @@
    "grade": 2
   },
   {
-   "question_id": "g319",
+   "question_id": "g345",
    "n": 1,
    "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
    "page": 5,
@@ -2250,7 +2695,7 @@
    "grade": 2
   },
   {
-   "question_id": "g320",
+   "question_id": "g346",
    "n": 1,
    "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
    "page": 3,
@@ -2258,7 +2703,7 @@
    "grade": 2
   },
   {
-   "question_id": "g321",
+   "question_id": "g347",
    "n": 1,
    "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
    "page": 3,
@@ -2266,7 +2711,7 @@
    "grade": 2
   },
   {
-   "question_id": "g322",
+   "question_id": "g348",
    "n": 1,
    "record": "Gauge Backreaction in Standard Model Warm Inflation",
    "page": 22,
@@ -2274,7 +2719,7 @@
    "grade": 2
   },
   {
-   "question_id": "g323",
+   "question_id": "g349",
    "n": 1,
    "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
    "page": 9,
@@ -2282,7 +2727,7 @@
    "grade": 2
   },
   {
-   "question_id": "g324",
+   "question_id": "g350",
    "n": 1,
    "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
    "page": 7,
@@ -2290,7 +2735,7 @@
    "grade": 2
   },
   {
-   "question_id": "g325",
+   "question_id": "g351",
    "n": 1,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 14,
@@ -2298,7 +2743,7 @@
    "grade": 2
   },
   {
-   "question_id": "g326",
+   "question_id": "g352",
    "n": 1,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 11,
@@ -2306,7 +2751,7 @@
    "grade": 2
   },
   {
-   "question_id": "g327",
+   "question_id": "g353",
    "n": 1,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 15,
@@ -2314,7 +2759,7 @@
    "grade": 2
   },
   {
-   "question_id": "g328",
+   "question_id": "g354",
    "n": 1,
    "record": "Cosine metric as a structural economic similarity measure",
    "page": 13,
@@ -2322,7 +2767,7 @@
    "grade": 2
   },
   {
-   "question_id": "g329",
+   "question_id": "g355",
    "n": 1,
    "record": "Cosine metric as a structural economic similarity measure",
    "page": 19,
@@ -2330,7 +2775,7 @@
    "grade": 2
   },
   {
-   "question_id": "g330",
+   "question_id": "g356",
    "n": 1,
    "record": "Noise-adjusted turnover in estimated networks",
    "page": 5,
@@ -2338,7 +2783,7 @@
    "grade": 2
   },
   {
-   "question_id": "g331",
+   "question_id": "g357",
    "n": 1,
    "record": "Noise-adjusted turnover in estimated networks",
    "page": 6,
@@ -2346,7 +2791,7 @@
    "grade": 2
   },
   {
-   "question_id": "g332",
+   "question_id": "g358",
    "n": 1,
    "record": "Stable Policy Learning",
    "page": 63,
@@ -2354,7 +2799,7 @@
    "grade": 2
   },
   {
-   "question_id": "g333",
+   "question_id": "g359",
    "n": 1,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 10,
@@ -2362,7 +2807,7 @@
    "grade": 2
   },
   {
-   "question_id": "g334",
+   "question_id": "g360",
    "n": 1,
    "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
    "page": 9,
@@ -2370,7 +2815,7 @@
    "grade": 2
   },
   {
-   "question_id": "g335",
+   "question_id": "g361",
    "n": 1,
    "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
    "page": 7,
@@ -2378,7 +2823,7 @@
    "grade": 2
   },
   {
-   "question_id": "g336",
+   "question_id": "g362",
    "n": 1,
    "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
    "page": 5,
@@ -2386,7 +2831,7 @@
    "grade": 2
   },
   {
-   "question_id": "g337",
+   "question_id": "g363",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 10,
@@ -2394,7 +2839,7 @@
    "grade": 2
   },
   {
-   "question_id": "g338",
+   "question_id": "g364",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 10,
@@ -2402,7 +2847,7 @@
    "grade": 2
   },
   {
-   "question_id": "g339",
+   "question_id": "g365",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 9,
@@ -2410,7 +2855,7 @@
    "grade": 2
   },
   {
-   "question_id": "g340",
+   "question_id": "g366",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 4,
@@ -2418,7 +2863,7 @@
    "grade": 2
   },
   {
-   "question_id": "g341",
+   "question_id": "g367",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 3,
@@ -2426,7 +2871,7 @@
    "grade": 2
   },
   {
-   "question_id": "g342",
+   "question_id": "g368",
    "n": 1,
    "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
    "page": 6,
@@ -2434,7 +2879,7 @@
    "grade": 2
   },
   {
-   "question_id": "g343",
+   "question_id": "g369",
    "n": 1,
    "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
    "page": 4,
@@ -2442,7 +2887,7 @@
    "grade": 2
   },
   {
-   "question_id": "g344",
+   "question_id": "g370",
    "n": 1,
    "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
    "page": 1,
@@ -2450,7 +2895,7 @@
    "grade": 2
   },
   {
-   "question_id": "g345",
+   "question_id": "g371",
    "n": 1,
    "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
    "page": 3,
@@ -2458,7 +2903,7 @@
    "grade": 2
   },
   {
-   "question_id": "g346",
+   "question_id": "g372",
    "n": 1,
    "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
    "page": 13,
@@ -2466,7 +2911,7 @@
    "grade": 2
   },
   {
-   "question_id": "g347",
+   "question_id": "g373",
    "n": 1,
    "record": "Towards Active Cross-View Object Geo-Localization",
    "page": 5,
@@ -2474,7 +2919,7 @@
    "grade": 2
   },
   {
-   "question_id": "g348",
+   "question_id": "g374",
    "n": 1,
    "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
    "page": 8,
@@ -2482,7 +2927,7 @@
    "grade": 2
   },
   {
-   "question_id": "g349",
+   "question_id": "g375",
    "n": 1,
    "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
    "page": 8,
@@ -2490,7 +2935,7 @@
    "grade": 2
   },
   {
-   "question_id": "g350",
+   "question_id": "g376",
    "n": 1,
    "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
    "page": 5,
@@ -2498,7 +2943,7 @@
    "grade": 2
   },
   {
-   "question_id": "g351",
+   "question_id": "g377",
    "n": 1,
    "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
    "page": 2,
@@ -2506,7 +2951,7 @@
    "grade": 2
   },
   {
-   "question_id": "g352",
+   "question_id": "g378",
    "n": 1,
    "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
    "page": 2,
@@ -2514,7 +2959,7 @@
    "grade": 2
   },
   {
-   "question_id": "g353",
+   "question_id": "g379",
    "n": 1,
    "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
    "page": 9,
@@ -2522,7 +2967,7 @@
    "grade": 2
   },
   {
-   "question_id": "g354",
+   "question_id": "g380",
    "n": 1,
    "record": "MATISSE in the era of GRAVITY+",
    "page": 13,
@@ -2530,7 +2975,7 @@
    "grade": 2
   },
   {
-   "question_id": "g355",
+   "question_id": "g381",
    "n": 1,
    "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
    "page": 7,
@@ -2538,7 +2983,7 @@
    "grade": 2
   },
   {
-   "question_id": "g356",
+   "question_id": "g382",
    "n": 1,
    "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
    "page": 7,
@@ -2546,7 +2991,7 @@
    "grade": 2
   },
   {
-   "question_id": "g357",
+   "question_id": "g383",
    "n": 1,
    "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
    "page": 6,
@@ -2554,7 +2999,7 @@
    "grade": 2
   },
   {
-   "question_id": "g358",
+   "question_id": "g384",
    "n": 1,
    "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
    "page": 4,
@@ -2562,7 +3007,7 @@
    "grade": 2
   },
   {
-   "question_id": "g359",
+   "question_id": "g385",
    "n": 1,
    "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
    "page": 4,
@@ -2570,7 +3015,7 @@
    "grade": 2
   },
   {
-   "question_id": "g360",
+   "question_id": "g386",
    "n": 1,
    "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
    "page": 1,
@@ -2578,7 +3023,7 @@
    "grade": 2
   },
   {
-   "question_id": "g361",
+   "question_id": "g387",
    "n": 1,
    "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
    "page": 5,
@@ -2586,7 +3031,7 @@
    "grade": 2
   },
   {
-   "question_id": "g362",
+   "question_id": "g388",
    "n": 1,
    "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
    "page": 2,
@@ -2594,7 +3039,7 @@
    "grade": 2
   },
   {
-   "question_id": "g363",
+   "question_id": "g389",
    "n": 1,
    "record": "Reading Emotions in the Token Space Discriminative Adaptation of SpeechLLMs for Emotion Recognition",
    "page": 6,
@@ -2602,7 +3047,7 @@
    "grade": 2
   },
   {
-   "question_id": "g364",
+   "question_id": "g390",
    "n": 1,
    "record": "State-Space-Based FIR Filtering on a Quantum Computer",
    "page": 2,
@@ -2610,7 +3055,7 @@
    "grade": 2
   },
   {
-   "question_id": "g365",
+   "question_id": "g391",
    "n": 1,
    "record": "State-Space-Based FIR Filtering on a Quantum Computer",
    "page": 2,
@@ -2618,7 +3063,7 @@
    "grade": 2
   },
   {
-   "question_id": "g366",
+   "question_id": "g392",
    "n": 1,
    "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
    "page": 2,
@@ -2626,7 +3071,7 @@
    "grade": 2
   },
   {
-   "question_id": "g367",
+   "question_id": "g393",
    "n": 1,
    "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
    "page": 5,
@@ -2634,7 +3079,7 @@
    "grade": 2
   },
   {
-   "question_id": "g368",
+   "question_id": "g394",
    "n": 1,
    "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
    "page": 6,
@@ -2642,7 +3087,7 @@
    "grade": 2
   },
   {
-   "question_id": "g369",
+   "question_id": "g395",
    "n": 1,
    "record": "Can Fingers of God be Resummed",
    "page": 18,
@@ -2650,7 +3095,7 @@
    "grade": 2
   },
   {
-   "question_id": "g370",
+   "question_id": "g396",
    "n": 1,
    "record": "Can Fingers of God be Resummed",
    "page": 20,
@@ -2658,7 +3103,7 @@
    "grade": 2
   },
   {
-   "question_id": "g371",
+   "question_id": "g397",
    "n": 1,
    "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
    "page": 3,
@@ -2666,7 +3111,7 @@
    "grade": 2
   },
   {
-   "question_id": "g372",
+   "question_id": "g398",
    "n": 1,
    "record": "Freeze-in of anapole and charge-radius inelastic dark matter X-ray probes of a decoupled vector portal",
    "page": 4,
@@ -2674,7 +3119,7 @@
    "grade": 2
   },
   {
-   "question_id": "g373",
+   "question_id": "g399",
    "n": 1,
    "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
    "page": 2,
@@ -2682,7 +3127,7 @@
    "grade": 2
   },
   {
-   "question_id": "g374",
+   "question_id": "g400",
    "n": 1,
    "record": "Gauge Backreaction in Standard Model Warm Inflation",
    "page": 19,
@@ -2690,7 +3135,7 @@
    "grade": 2
   },
   {
-   "question_id": "g375",
+   "question_id": "g401",
    "n": 1,
    "record": "Gauge Backreaction in Standard Model Warm Inflation",
    "page": 17,
@@ -2698,7 +3143,7 @@
    "grade": 2
   },
   {
-   "question_id": "g376",
+   "question_id": "g402",
    "n": 1,
    "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
    "page": 3,
@@ -2706,7 +3151,7 @@
    "grade": 2
   },
   {
-   "question_id": "g377",
+   "question_id": "g403",
    "n": 1,
    "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
    "page": 4,
@@ -2714,7 +3159,7 @@
    "grade": 2
   },
   {
-   "question_id": "g378",
+   "question_id": "g404",
    "n": 1,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 7,
@@ -2722,7 +3167,7 @@
    "grade": 2
   },
   {
-   "question_id": "g379",
+   "question_id": "g405",
    "n": 1,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 6,
@@ -2730,7 +3175,7 @@
    "grade": 2
   },
   {
-   "question_id": "g380",
+   "question_id": "g406",
    "n": 1,
    "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
    "page": 3,
@@ -2738,7 +3183,7 @@
    "grade": 2
   },
   {
-   "question_id": "g381",
+   "question_id": "g407",
    "n": 1,
    "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
    "page": 3,
@@ -2746,7 +3191,7 @@
    "grade": 2
   },
   {
-   "question_id": "g382",
+   "question_id": "g408",
    "n": 1,
    "record": "Cosine metric as a structural economic similarity measure",
    "page": 6,
@@ -2754,7 +3199,7 @@
    "grade": 2
   },
   {
-   "question_id": "g383",
+   "question_id": "g409",
    "n": 1,
    "record": "Noise-adjusted turnover in estimated networks",
    "page": 6,
@@ -2762,7 +3207,7 @@
    "grade": 2
   },
   {
-   "question_id": "g384",
+   "question_id": "g410",
    "n": 1,
    "record": "Stable Policy Learning",
    "page": 11,
@@ -2770,7 +3215,7 @@
    "grade": 2
   },
   {
-   "question_id": "g385",
+   "question_id": "g411",
    "n": 1,
    "record": "Stable Policy Learning",
    "page": 21,
@@ -2778,7 +3223,7 @@
    "grade": 2
   },
   {
-   "question_id": "g386",
+   "question_id": "g412",
    "n": 1,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 7,
@@ -2786,7 +3231,7 @@
    "grade": 2
   },
   {
-   "question_id": "g387",
+   "question_id": "g413",
    "n": 1,
    "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
    "page": 7,
@@ -2794,7 +3239,7 @@
    "grade": 2
   },
   {
-   "question_id": "g388",
+   "question_id": "g414",
    "n": 1,
    "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
    "page": 5,
@@ -2802,7 +3247,7 @@
    "grade": 2
   },
   {
-   "question_id": "g389",
+   "question_id": "g415",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 3,
@@ -2810,7 +3255,7 @@
    "grade": 2
   },
   {
-   "question_id": "g390",
+   "question_id": "g416",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 1,
@@ -2818,7 +3263,7 @@
    "grade": 2
   },
   {
-   "question_id": "g391",
+   "question_id": "g417",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 3,
@@ -2826,7 +3271,7 @@
    "grade": 2
   },
   {
-   "question_id": "g392",
+   "question_id": "g418",
    "n": 1,
    "record": "Nested Parallel von Neumann Architecture and Nested BSP",
    "page": 2,
@@ -2834,7 +3279,7 @@
    "grade": 2
   },
   {
-   "question_id": "g393",
+   "question_id": "g419",
    "n": 1,
    "record": "Nested Parallel von Neumann Architecture and Nested BSP",
    "page": 2,
@@ -2842,7 +3287,7 @@
    "grade": 2
   },
   {
-   "question_id": "g394",
+   "question_id": "g420",
    "n": 1,
    "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
    "page": 1,
@@ -2850,7 +3295,7 @@
    "grade": 2
   },
   {
-   "question_id": "g394",
+   "question_id": "g420",
    "n": 2,
    "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
    "page": 17,
@@ -2858,7 +3303,7 @@
    "grade": 2
   },
   {
-   "question_id": "g395",
+   "question_id": "g421",
    "n": 1,
    "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
    "page": 1,
@@ -2866,7 +3311,7 @@
    "grade": 2
   },
   {
-   "question_id": "g395",
+   "question_id": "g421",
    "n": 2,
    "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
    "page": 5,
@@ -2874,7 +3319,7 @@
    "grade": 2
   },
   {
-   "question_id": "g396",
+   "question_id": "g422",
    "n": 1,
    "record": "MATISSE in the era of GRAVITY+",
    "page": 1,
@@ -2882,7 +3327,7 @@
    "grade": 2
   },
   {
-   "question_id": "g396",
+   "question_id": "g422",
    "n": 2,
    "record": "MATISSE in the era of GRAVITY+",
    "page": 9,
@@ -2890,7 +3335,7 @@
    "grade": 2
   },
   {
-   "question_id": "g397",
+   "question_id": "g423",
    "n": 1,
    "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
    "page": 3,
@@ -2898,7 +3343,7 @@
    "grade": 2
   },
   {
-   "question_id": "g397",
+   "question_id": "g423",
    "n": 2,
    "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
    "page": 2,
@@ -2906,7 +3351,7 @@
    "grade": 2
   },
   {
-   "question_id": "g398",
+   "question_id": "g424",
    "n": 1,
    "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
    "page": 3,
@@ -2914,7 +3359,7 @@
    "grade": 2
   },
   {
-   "question_id": "g398",
+   "question_id": "g424",
    "n": 2,
    "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
    "page": 3,
@@ -2922,7 +3367,7 @@
    "grade": 2
   },
   {
-   "question_id": "g399",
+   "question_id": "g425",
    "n": 1,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 1,
@@ -2930,7 +3375,7 @@
    "grade": 2
   },
   {
-   "question_id": "g399",
+   "question_id": "g425",
    "n": 2,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 5,
@@ -2938,7 +3383,7 @@
    "grade": 2
   },
   {
-   "question_id": "g400",
+   "question_id": "g426",
    "n": 1,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 12,
@@ -2946,7 +3391,7 @@
    "grade": 2
   },
   {
-   "question_id": "g400",
+   "question_id": "g426",
    "n": 2,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 11,
@@ -2954,7 +3399,7 @@
    "grade": 2
   },
   {
-   "question_id": "g401",
+   "question_id": "g427",
    "n": 1,
    "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
    "page": 8,
@@ -2962,7 +3407,7 @@
    "grade": 2
   },
   {
-   "question_id": "g401",
+   "question_id": "g427",
    "n": 2,
    "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
    "page": 9,
@@ -2970,7 +3415,7 @@
    "grade": 2
   },
   {
-   "question_id": "g402",
+   "question_id": "g428",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 5,
@@ -2978,7 +3423,7 @@
    "grade": 2
   },
   {
-   "question_id": "g402",
+   "question_id": "g428",
    "n": 2,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 6,
@@ -2986,7 +3431,7 @@
    "grade": 2
   },
   {
-   "question_id": "g403",
+   "question_id": "g429",
    "n": 1,
    "record": "Can Fingers of God be Resummed",
    "page": 2,
@@ -2994,7 +3439,7 @@
    "grade": 2
   },
   {
-   "question_id": "g403",
+   "question_id": "g429",
    "n": 2,
    "record": "Can Fingers of God be Resummed",
    "page": 20,
@@ -3002,7 +3447,7 @@
    "grade": 2
   },
   {
-   "question_id": "g404",
+   "question_id": "g430",
    "n": 1,
    "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
    "page": 7,
@@ -3010,7 +3455,7 @@
    "grade": 2
   },
   {
-   "question_id": "g404",
+   "question_id": "g430",
    "n": 2,
    "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
    "page": 5,
@@ -3018,7 +3463,7 @@
    "grade": 2
   },
   {
-   "question_id": "g405",
+   "question_id": "g431",
    "n": 1,
    "record": "Freeze-in of anapole and charge-radius inelastic dark matter X-ray probes of a decoupled vector portal",
    "page": 7,
@@ -3026,7 +3471,7 @@
    "grade": 2
   },
   {
-   "question_id": "g405",
+   "question_id": "g431",
    "n": 2,
    "record": "Freeze-in of anapole and charge-radius inelastic dark matter X-ray probes of a decoupled vector portal",
    "page": 11,
@@ -3034,7 +3479,7 @@
    "grade": 2
   },
   {
-   "question_id": "g406",
+   "question_id": "g432",
    "n": 1,
    "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
    "page": 3,
@@ -3042,7 +3487,7 @@
    "grade": 2
   },
   {
-   "question_id": "g406",
+   "question_id": "g432",
    "n": 2,
    "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
    "page": 1,
@@ -3050,7 +3495,7 @@
    "grade": 2
   },
   {
-   "question_id": "g407",
+   "question_id": "g433",
    "n": 1,
    "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
    "page": 7,
@@ -3058,7 +3503,7 @@
    "grade": 2
   },
   {
-   "question_id": "g407",
+   "question_id": "g433",
    "n": 2,
    "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
    "page": 9,
@@ -3066,7 +3511,7 @@
    "grade": 2
   },
   {
-   "question_id": "g408",
+   "question_id": "g434",
    "n": 1,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 8,
@@ -3074,7 +3519,7 @@
    "grade": 2
   },
   {
-   "question_id": "g408",
+   "question_id": "g434",
    "n": 2,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 5,
@@ -3082,7 +3527,7 @@
    "grade": 2
   },
   {
-   "question_id": "g409",
+   "question_id": "g435",
    "n": 1,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 9,
@@ -3090,7 +3535,7 @@
    "grade": 2
   },
   {
-   "question_id": "g409",
+   "question_id": "g435",
    "n": 2,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 18,
@@ -3098,7 +3543,7 @@
    "grade": 2
   },
   {
-   "question_id": "g410",
+   "question_id": "g436",
    "n": 1,
    "record": "Cosine metric as a structural economic similarity measure",
    "page": 6,
@@ -3106,7 +3551,7 @@
    "grade": 2
   },
   {
-   "question_id": "g410",
+   "question_id": "g436",
    "n": 2,
    "record": "Cosine metric as a structural economic similarity measure",
    "page": 19,
@@ -3114,7 +3559,7 @@
    "grade": 2
   },
   {
-   "question_id": "g411",
+   "question_id": "g437",
    "n": 1,
    "record": "Noise-adjusted turnover in estimated networks",
    "page": 5,
@@ -3122,7 +3567,7 @@
    "grade": 2
   },
   {
-   "question_id": "g411",
+   "question_id": "g437",
    "n": 2,
    "record": "Noise-adjusted turnover in estimated networks",
    "page": 3,
@@ -3130,7 +3575,7 @@
    "grade": 2
   },
   {
-   "question_id": "g412",
+   "question_id": "g438",
    "n": 1,
    "record": "Stable Policy Learning",
    "page": 13,
@@ -3138,7 +3583,7 @@
    "grade": 2
   },
   {
-   "question_id": "g412",
+   "question_id": "g438",
    "n": 2,
    "record": "Stable Policy Learning",
    "page": 21,
@@ -3146,7 +3591,7 @@
    "grade": 2
   },
   {
-   "question_id": "g413",
+   "question_id": "g439",
    "n": 1,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 14,
@@ -3154,7 +3599,7 @@
    "grade": 2
   },
   {
-   "question_id": "g413",
+   "question_id": "g439",
    "n": 2,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 17,
@@ -3162,7 +3607,7 @@
    "grade": 2
   },
   {
-   "question_id": "g414",
+   "question_id": "g440",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 1,
@@ -3170,7 +3615,7 @@
    "grade": 2
   },
   {
-   "question_id": "g414",
+   "question_id": "g440",
    "n": 2,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 4,
@@ -3178,7 +3623,7 @@
    "grade": 2
   },
   {
-   "question_id": "g415",
+   "question_id": "g441",
    "n": 1,
    "record": "Nested Parallel von Neumann Architecture and Nested BSP",
    "page": 4,
@@ -3186,7 +3631,7 @@
    "grade": 2
   },
   {
-   "question_id": "g415",
+   "question_id": "g441",
    "n": 2,
    "record": "Nested Parallel von Neumann Architecture and Nested BSP",
    "page": 4,
@@ -3194,7 +3639,7 @@
    "grade": 2
   },
   {
-   "question_id": "g416",
+   "question_id": "g442",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 4,
@@ -3202,7 +3647,7 @@
    "grade": 2
   },
   {
-   "question_id": "g416",
+   "question_id": "g442",
    "n": 2,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 10,
@@ -3210,7 +3655,7 @@
    "grade": 2
   },
   {
-   "question_id": "g417",
+   "question_id": "g443",
    "n": 1,
    "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
    "page": 3,
@@ -3218,7 +3663,7 @@
    "grade": 2
   },
   {
-   "question_id": "g417",
+   "question_id": "g443",
    "n": 2,
    "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
    "page": 6,
@@ -3226,7 +3671,7 @@
    "grade": 2
   },
   {
-   "question_id": "g418",
+   "question_id": "g444",
    "n": 1,
    "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
    "page": 5,
@@ -3234,7 +3679,7 @@
    "grade": 2
   },
   {
-   "question_id": "g418",
+   "question_id": "g444",
    "n": 2,
    "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
    "page": 7,
@@ -3242,7 +3687,391 @@
    "grade": 2
   },
   {
-   "question_id": "g419",
+   "question_id": "g445",
+   "n": 1,
+   "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
+   "page": 6,
+   "quote": "summing up to a total of 300 initial samples",
+   "grade": 2
+  },
+  {
+   "question_id": "g445",
+   "n": 2,
+   "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
+   "page": 6,
+   "quote": "resulting in a total of 11 degrees of freedom",
+   "grade": 2
+  },
+  {
+   "question_id": "g446",
+   "n": 1,
+   "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
+   "page": 3,
+   "quote": "we train on the cleaned and verified subset, gsm8k platinum",
+   "grade": 2
+  },
+  {
+   "question_id": "g446",
+   "n": 2,
+   "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
+   "page": 3,
+   "quote": "we train with grpo across four settings k ∈ {4, 8, 16, 32}",
+   "grade": 2
+  },
+  {
+   "question_id": "g447",
+   "n": 1,
+   "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
+   "page": 4,
+   "quote": "we use adahedge [4], a parameter-free variant of hedge [5]",
+   "grade": 2
+  },
+  {
+   "question_id": "g447",
+   "n": 2,
+   "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
+   "page": 10,
+   "quote": "empirically, we find that α = 0.5 provides a good tradeoff",
+   "grade": 2
+  },
+  {
+   "question_id": "g448",
+   "n": 1,
+   "record": "Towards Active Cross-View Object Geo-Localization",
+   "page": 4,
+   "quote": "activemopt consists of a multi-view localizer and an action policy",
+   "grade": 2
+  },
+  {
+   "question_id": "g448",
+   "n": 2,
+   "record": "Towards Active Cross-View Object Geo-Localization",
+   "page": 13,
+   "quote": "we train this stage for 24 epochs with 2-4 uav observations per trajectory",
+   "grade": 2
+  },
+  {
+   "question_id": "g449",
+   "n": 1,
+   "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
+   "page": 1,
+   "quote": "we find that 26+3.0 -2.8% of post-starbursts in the parent sample host agn",
+   "grade": 2
+  },
+  {
+   "question_id": "g449",
+   "n": 2,
+   "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
+   "page": 3,
+   "quote": "we use the published mgii fluxes and redshifts from the fuji value added catalog",
+   "grade": 2
+  },
+  {
+   "question_id": "g450",
+   "n": 1,
+   "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
+   "page": 1,
+   "quote": "recovering tight relations (ρ = 0.993 for fuv, 0.976 for nuv)",
+   "grade": 2
+  },
+  {
+   "question_id": "g450",
+   "n": 2,
+   "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
+   "page": 2,
+   "quote": "we used the uncertainty maps of both galex bands, together with the planck uncertainty map",
+   "grade": 2
+  },
+  {
+   "question_id": "g451",
+   "n": 1,
+   "record": "MATISSE in the era of GRAVITY+",
+   "page": 2,
+   "quote": "we obtained usable data down to 200mjy in low resolution in standalone mode",
+   "grade": 2
+  },
+  {
+   "question_id": "g451",
+   "n": 2,
+   "record": "MATISSE in the era of GRAVITY+",
+   "page": 13,
+   "quote": "on the night of 8 november 2025 we obtained acquisition images with both iris and matisse",
+   "grade": 2
+  },
+  {
+   "question_id": "g452",
+   "n": 1,
+   "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+   "page": 2,
+   "quote": "we use the w1 and w2 bands, centred at 3.4 and 4.6 μm, respectively",
+   "grade": 2
+  },
+  {
+   "question_id": "g452",
+   "n": 2,
+   "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+   "page": 3,
+   "quote": "the observation consists of four 900-s integrations, giving a total exposure time of 3600 s",
+   "grade": 2
+  },
+  {
+   "question_id": "g453",
+   "n": 1,
+   "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
+   "page": 1,
+   "quote": "we use l-band meerkat data in full polarisation",
+   "grade": 2
+  },
+  {
+   "question_id": "g453",
+   "n": 2,
+   "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
+   "page": 2,
+   "quote": "we adopt a flat λcdm cosmology with ωm = 0.3 and h0 = 70 km/s/mpc",
+   "grade": 2
+  },
+  {
+   "question_id": "g454",
+   "n": 1,
+   "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+   "page": 1,
+   "quote": "we use the teacher's own text-audio attention to construct streaming training sequences",
+   "grade": 2
+  },
+  {
+   "question_id": "g454",
+   "n": 2,
+   "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+   "page": 3,
+   "quote": "we train all models for five epochs on 32 gpus",
+   "grade": 2
+  },
+  {
+   "question_id": "g455",
+   "n": 1,
+   "record": "State-Space-Based FIR Filtering on a Quantum Computer",
+   "page": 2,
+   "quote": "we use an additional qubit to distinguish between the signal buffer and the ssv",
+   "grade": 2
+  },
+  {
+   "question_id": "g455",
+   "n": 2,
+   "record": "State-Space-Based FIR Filtering on a Quantum Computer",
+   "page": 3,
+   "quote": "consists of lossless rotation and delay sections",
+   "grade": 2
+  },
+  {
+   "question_id": "g456",
+   "n": 1,
+   "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+   "page": 3,
+   "quote": "we use llama 3.1 8b [34] to generate 10 prompt variants",
+   "grade": 2
+  },
+  {
+   "question_id": "g456",
+   "n": 2,
+   "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+   "page": 3,
+   "quote": "we use an nvidia rtx pro 6000 blackwell server edition (96 gb)",
+   "grade": 2
+  },
+  {
+   "question_id": "g457",
+   "n": 1,
+   "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+   "page": 6,
+   "quote": "we use forward-mode differentiation within modax",
+   "grade": 2
+  },
+  {
+   "question_id": "g457",
+   "n": 2,
+   "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+   "page": 10,
+   "quote": "we use the non-stiff lattice (μ = 1) to benchmark tsit5",
+   "grade": 2
+  },
+  {
+   "question_id": "g458",
+   "n": 1,
+   "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
+   "page": 10,
+   "quote": "in bayesian optimization, we use the properties of gaussian processes in order to select the next point to add",
+   "grade": 2
+  },
+  {
+   "question_id": "g458",
+   "n": 2,
+   "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
+   "page": 16,
+   "quote": "we used the uhv in order to nudge the dominated points toward the pareto front",
+   "grade": 2
+  },
+  {
+   "question_id": "g459",
+   "n": 1,
+   "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+   "page": 4,
+   "quote": "evaluated using 30,000 parametric monte carlo realisations generated from linear-trend plus damped-random-walk",
+   "grade": 2
+  },
+  {
+   "question_id": "g459",
+   "n": 2,
+   "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+   "page": 5,
+   "quote": "statistical uncertainty in fagn,5100 was estimated from 150 pixel-noise monte carlo realisations of the spectrum",
+   "grade": 2
+  },
+  {
+   "question_id": "g460",
+   "n": 1,
+   "record": "Cosine metric as a structural economic similarity measure",
+   "page": 6,
+   "quote": "each design is evaluated using nmc = 10,000 monte carlo replications",
+   "grade": 2
+  },
+  {
+   "question_id": "g460",
+   "n": 2,
+   "record": "Cosine metric as a structural economic similarity measure",
+   "page": 8,
+   "quote": "the 1992 increase in new jersey's minimum wage, from $4.25 to $5.05 per hour",
+   "grade": 2
+  },
+  {
+   "question_id": "g461",
+   "n": 1,
+   "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+   "page": 4,
+   "quote": "we adopt a baseline dust-to-metal ratio of fd = 0.3 (calibrated to the milky way)",
+   "grade": 2
+  },
+  {
+   "question_id": "g461",
+   "n": 2,
+   "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+   "page": 5,
+   "quote": "the minimum grain size is set to amin = 0.001 μm for silicate and carbonaceous grains",
+   "grade": 2
+  },
+  {
+   "question_id": "g462",
+   "n": 1,
+   "record": "Gauge Backreaction in Standard Model Warm Inflation",
+   "page": 4,
+   "quote": "we use g∗ = 106.75 corresponding to the relativistic sm degrees of freedom",
+   "grade": 2
+  },
+  {
+   "question_id": "g462",
+   "n": 2,
+   "record": "Gauge Backreaction in Standard Model Warm Inflation",
+   "page": 5,
+   "quote": "we use the six-flavor running throughout the numerical calculation",
+   "grade": 2
+  },
+  {
+   "question_id": "g463",
+   "n": 1,
+   "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
+   "page": 3,
+   "quote": "we use qwen3.7-max to generate a current user query containing the correct entity",
+   "grade": 2
+  },
+  {
+   "question_id": "g463",
+   "n": 2,
+   "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
+   "page": 4,
+   "quote": "we use the immediately preceding turn in this study because it provides the most local",
+   "grade": 2
+  },
+  {
+   "question_id": "g464",
+   "n": 1,
+   "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+   "page": 9,
+   "quote": "uses the same architecture as an l4-class datacentre gpu",
+   "grade": 2
+  },
+  {
+   "question_id": "g464",
+   "n": 2,
+   "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+   "page": 11,
+   "quote": "modax scales approximately linearly with d",
+   "grade": 2
+  },
+  {
+   "question_id": "g465",
+   "n": 1,
+   "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+   "page": 2,
+   "quote": "resulting in the identification of 121 protocluster candidates over an area of approximately 17 deg 2",
+   "grade": 2
+  },
+  {
+   "question_id": "g465",
+   "n": 2,
+   "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+   "page": 5,
+   "quote": "the uncertainties are estimated from 500 monte carlo resampling of the stellar mass",
+   "grade": 2
+  },
+  {
+   "question_id": "g466",
+   "n": 1,
+   "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
+   "page": 1,
+   "quote": "we find a galactic merger rate of r < 4.3 myr-1 (at 95% confidence)",
+   "grade": 2
+  },
+  {
+   "question_id": "g466",
+   "n": 2,
+   "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
+   "page": 1,
+   "quote": "finding the local nsbh merger rate (redshift z = 0) to be in the range 9.1-84 gpc-3 yr-1",
+   "grade": 2
+  },
+  {
+   "question_id": "g467",
+   "n": 1,
+   "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+   "page": 1,
+   "quote": "projected overdensity of hα emitters (haes) at z ≃ 6.2 in ceers field",
+   "grade": 2
+  },
+  {
+   "question_id": "g467",
+   "n": 2,
+   "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+   "page": 4,
+   "quote": "the uncertainty in xlae is estimated using 50,000 monte carlo realizations",
+   "grade": 2
+  },
+  {
+   "question_id": "g468",
+   "n": 1,
+   "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
+   "page": 2,
+   "quote": "throughout the paper we use geometrical units (g = c = 1)",
+   "grade": 2
+  },
+  {
+   "question_id": "g468",
+   "n": 2,
+   "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
+   "page": 4,
+   "quote": "we adopt a power-law-type scaling (cusp) behavior in the inner region",
+   "grade": 2
+  },
+  {
+   "question_id": "g469",
    "n": 1,
    "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
    "page": 6,
@@ -3250,7 +4079,7 @@
    "grade": 2
   },
   {
-   "question_id": "g420",
+   "question_id": "g470",
    "n": 1,
    "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
    "page": 6,
@@ -3258,7 +4087,7 @@
    "grade": 2
   },
   {
-   "question_id": "g421",
+   "question_id": "g471",
    "n": 1,
    "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
    "page": 8,
@@ -3266,7 +4095,7 @@
    "grade": 2
   },
   {
-   "question_id": "g422",
+   "question_id": "g472",
    "n": 1,
    "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
    "page": 1,
@@ -3274,7 +4103,7 @@
    "grade": 2
   },
   {
-   "question_id": "g423",
+   "question_id": "g473",
    "n": 1,
    "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
    "page": 1,
@@ -3282,7 +4111,7 @@
    "grade": 2
   },
   {
-   "question_id": "g424",
+   "question_id": "g474",
    "n": 1,
    "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
    "page": 8,
@@ -3290,7 +4119,7 @@
    "grade": 2
   },
   {
-   "question_id": "g425",
+   "question_id": "g475",
    "n": 1,
    "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
    "page": 13,
@@ -3298,7 +4127,7 @@
    "grade": 2
   },
   {
-   "question_id": "g425",
+   "question_id": "g475",
    "n": 2,
    "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
    "page": 13,
@@ -3306,7 +4135,7 @@
    "grade": 2
   },
   {
-   "question_id": "g426",
+   "question_id": "g476",
    "n": 1,
    "record": "State-Space-Based FIR Filtering on a Quantum Computer",
    "page": 2,
@@ -3314,7 +4143,7 @@
    "grade": 2
   },
   {
-   "question_id": "g427",
+   "question_id": "g477",
    "n": 1,
    "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
    "page": 6,
@@ -3322,7 +4151,7 @@
    "grade": 2
   },
   {
-   "question_id": "g428",
+   "question_id": "g478",
    "n": 1,
    "record": "The separate universe approach with non minimal coupling to gravity",
    "page": 2,
@@ -3330,7 +4159,7 @@
    "grade": 2
   },
   {
-   "question_id": "g429",
+   "question_id": "g479",
    "n": 1,
    "record": "Noise-adjusted turnover in estimated networks",
    "page": 1,
@@ -3338,7 +4167,7 @@
    "grade": 2
   },
   {
-   "question_id": "g430",
+   "question_id": "g480",
    "n": 1,
    "record": "Stable Policy Learning",
    "page": 13,
@@ -3346,7 +4175,7 @@
    "grade": 2
   },
   {
-   "question_id": "g431",
+   "question_id": "g481",
    "n": 1,
    "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
    "page": 15,
@@ -3354,7 +4183,7 @@
    "grade": 2
   },
   {
-   "question_id": "g432",
+   "question_id": "g482",
    "n": 1,
    "record": "Nested Parallel von Neumann Architecture and Nested BSP",
    "page": 4,
@@ -3362,7 +4191,7 @@
    "grade": 2
   },
   {
-   "question_id": "g433",
+   "question_id": "g483",
    "n": 1,
    "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
    "page": 1,
@@ -3370,7 +4199,7 @@
    "grade": 2
   },
   {
-   "question_id": "g434",
+   "question_id": "g484",
    "n": 1,
    "record": "Cosine metric as a structural economic similarity measure",
    "page": 7,
@@ -3378,7 +4207,7 @@
    "grade": 2
   },
   {
-   "question_id": "g435",
+   "question_id": "g485",
    "n": 1,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 21,
@@ -3386,7 +4215,7 @@
    "grade": 2
   },
   {
-   "question_id": "g436",
+   "question_id": "g486",
    "n": 1,
    "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
    "page": 7,
@@ -3394,7 +4223,7 @@
    "grade": 2
   },
   {
-   "question_id": "g437",
+   "question_id": "g487",
    "n": 1,
    "record": "Evaluation of Power-Clock Waveforms for Positive Feedback Adiabatic Logic in 16 nm FinFET Technology",
    "page": 12,
@@ -3402,7 +4231,7 @@
    "grade": 2
   },
   {
-   "question_id": "g438",
+   "question_id": "g488",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 5,
@@ -3410,7 +4239,7 @@
    "grade": 2
   },
   {
-   "question_id": "g439",
+   "question_id": "g489",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 1,
@@ -3418,7 +4247,7 @@
    "grade": 2
   },
   {
-   "question_id": "g440",
+   "question_id": "g490",
    "n": 1,
    "record": "Nested Parallel von Neumann Architecture and Nested BSP",
    "page": 5,
@@ -3426,7 +4255,7 @@
    "grade": 2
   },
   {
-   "question_id": "g441",
+   "question_id": "g491",
    "n": 1,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 7,
@@ -3434,7 +4263,7 @@
    "grade": 2
   },
   {
-   "question_id": "g442",
+   "question_id": "g492",
    "n": 1,
    "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
    "page": 6,
@@ -3442,7 +4271,7 @@
    "grade": 2
   },
   {
-   "question_id": "g443",
+   "question_id": "g493",
    "n": 1,
    "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
    "page": 1,
@@ -3450,7 +4279,7 @@
    "grade": 2
   },
   {
-   "question_id": "g444",
+   "question_id": "g494",
    "n": 1,
    "record": "Towards Active Cross-View Object Geo-Localization",
    "page": 1,
@@ -3458,7 +4287,7 @@
    "grade": 2
   },
   {
-   "question_id": "g445",
+   "question_id": "g495",
    "n": 1,
    "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
    "page": 10,
@@ -3466,7 +4295,7 @@
    "grade": 2
   },
   {
-   "question_id": "g446",
+   "question_id": "g496",
    "n": 1,
    "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
    "page": 9,
@@ -3474,7 +4303,7 @@
    "grade": 2
   },
   {
-   "question_id": "g447",
+   "question_id": "g497",
    "n": 1,
    "record": "MATISSE in the era of GRAVITY+",
    "page": 14,
@@ -3482,7 +4311,7 @@
    "grade": 2
   },
   {
-   "question_id": "g448",
+   "question_id": "g498",
    "n": 1,
    "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
    "page": 3,
@@ -3490,7 +4319,7 @@
    "grade": 2
   },
   {
-   "question_id": "g449",
+   "question_id": "g499",
    "n": 1,
    "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
    "page": 14,
@@ -3498,7 +4327,7 @@
    "grade": 2
   },
   {
-   "question_id": "g450",
+   "question_id": "g500",
    "n": 1,
    "record": "Reading Emotions in the Token Space Discriminative Adaptation of SpeechLLMs for Emotion Recognition",
    "page": 5,
@@ -3506,7 +4335,7 @@
    "grade": 2
   },
   {
-   "question_id": "g451",
+   "question_id": "g501",
    "n": 1,
    "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
    "page": 13,
@@ -3514,7 +4343,7 @@
    "grade": 2
   },
   {
-   "question_id": "g452",
+   "question_id": "g502",
    "n": 1,
    "record": "Can Fingers of God be Resummed",
    "page": 23,
@@ -3522,7 +4351,7 @@
    "grade": 2
   },
   {
-   "question_id": "g453",
+   "question_id": "g503",
    "n": 1,
    "record": "Freeze-in of anapole and charge-radius inelastic dark matter X-ray probes of a decoupled vector portal",
    "page": 11,
@@ -3530,7 +4359,7 @@
    "grade": 2
   },
   {
-   "question_id": "g454",
+   "question_id": "g504",
    "n": 1,
    "record": "The abundance and emission of PAHs from the local to early Universe",
    "page": 11,
@@ -3538,7 +4367,7 @@
    "grade": 2
   },
   {
-   "question_id": "g455",
+   "question_id": "g505",
    "n": 1,
    "record": "Cosine metric as a structural economic similarity measure",
    "page": 1,
@@ -3546,7 +4375,7 @@
    "grade": 2
   },
   {
-   "question_id": "g456",
+   "question_id": "g506",
    "n": 1,
    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
    "page": 6,
@@ -3554,7 +4383,7 @@
    "grade": 2
   },
   {
-   "question_id": "g457",
+   "question_id": "g507",
    "n": 1,
    "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
    "page": 6,
@@ -3562,7 +4391,7 @@
    "grade": 2
   },
   {
-   "question_id": "g458",
+   "question_id": "g508",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 4,
@@ -3570,7 +4399,7 @@
    "grade": 2
   },
   {
-   "question_id": "g459",
+   "question_id": "g509",
    "n": 1,
    "record": "Nested Parallel von Neumann Architecture and Nested BSP",
    "page": 4,
@@ -3578,7 +4407,7 @@
    "grade": 2
   },
   {
-   "question_id": "g460",
+   "question_id": "g510",
    "n": 1,
    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
    "page": 5,
@@ -3586,7 +4415,7 @@
    "grade": 2
   },
   {
-   "question_id": "g461",
+   "question_id": "g511",
    "n": 1,
    "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
    "page": 1,
@@ -3594,7 +4423,7 @@
    "grade": 2
   },
   {
-   "question_id": "g462",
+   "question_id": "g512",
    "n": 1,
    "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
    "page": 6,
@@ -3602,7 +4431,7 @@
    "grade": 2
   },
   {
-   "question_id": "g463",
+   "question_id": "g513",
    "n": 1,
    "record": "Can Fingers of God be Resummed",
    "page": 1,
@@ -3610,7 +4439,7 @@
    "grade": 2
   },
   {
-   "question_id": "g464",
+   "question_id": "g514",
    "n": 1,
    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
    "page": 2,
@@ -5476,11 +6305,13 @@
   "g149": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2
+     2,
+     1
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5488,11 +6319,13 @@
   "g150": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5500,11 +6333,13 @@
   "g151": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5512,11 +6347,13 @@
   "g152": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2
+     1,
+     1
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     0,
      2
     ]
    }
@@ -5524,11 +6361,13 @@
   "g153": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2
+     2,
+     1
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5536,11 +6375,13 @@
   "g154": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5548,11 +6389,13 @@
   "g155": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     1,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     1,
      2
     ]
    }
@@ -5560,11 +6403,13 @@
   "g156": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5572,11 +6417,13 @@
   "g157": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5584,11 +6431,15 @@
   "g158": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     1,
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     0,
+     2,
      2
     ]
    }
@@ -5596,11 +6447,13 @@
   "g159": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5608,11 +6461,13 @@
   "g160": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2
+     2,
+     1
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5620,11 +6475,13 @@
   "g161": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     1,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     1,
      2
     ]
    }
@@ -5632,11 +6489,13 @@
   "g162": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5644,23 +6503,27 @@
   "g163": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     2,
+     1
     ]
    }
   },
   "g164": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5668,11 +6531,13 @@
   "g165": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -5680,108 +6545,14 @@
   "g166": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2
+     2,
+     1
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
-    ]
-   }
-  },
-  "g167": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
-   }
-  },
-  "g168": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
-   }
-  },
-  "g169": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
-   }
-  },
-  "g170": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
-   }
-  },
-  "g171": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
-   }
-  },
-  "g172": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
-   }
-  },
-  "g173": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
-   }
-  },
-  "g174": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
+     2,
+     0
     ]
    }
   },
@@ -6181,19 +6952,7 @@
     ]
    }
   },
-  "g288": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     1
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     0
-    ]
-   }
-  },
-  "g289": {
+  "g208": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6205,7 +6964,7 @@
     ]
    }
   },
-  "g290": {
+  "g209": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6217,17 +6976,7 @@
     ]
    }
   },
-  "g291": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "error": "LLMUnavailable"
-   }
-  },
-  "g292": {
+  "g210": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6239,7 +6988,7 @@
     ]
    }
   },
-  "g293": {
+  "g211": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6251,7 +7000,7 @@
     ]
    }
   },
-  "g294": {
+  "g212": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6263,7 +7012,7 @@
     ]
    }
   },
-  "g295": {
+  "g213": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6275,7 +7024,7 @@
     ]
    }
   },
-  "g296": {
+  "g214": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6287,7 +7036,7 @@
     ]
    }
   },
-  "g297": {
+  "g215": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6299,7 +7048,7 @@
     ]
    }
   },
-  "g298": {
+  "g216": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6311,7 +7060,7 @@
     ]
    }
   },
-  "g299": {
+  "g217": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6323,21 +7072,7 @@
     ]
    }
   },
-  "g300": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2,
-     2
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2,
-     1
-    ]
-   }
-  },
-  "g301": {
+  "g218": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6349,7 +7084,7 @@
     ]
    }
   },
-  "g302": {
+  "g219": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6361,7 +7096,7 @@
     ]
    }
   },
-  "g303": {
+  "g220": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6373,7 +7108,7 @@
     ]
    }
   },
-  "g304": {
+  "g221": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6385,7 +7120,7 @@
     ]
    }
   },
-  "g305": {
+  "g222": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6397,7 +7132,7 @@
     ]
    }
   },
-  "g306": {
+  "g223": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6409,7 +7144,7 @@
     ]
    }
   },
-  "g307": {
+  "g224": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6421,7 +7156,7 @@
     ]
    }
   },
-  "g308": {
+  "g225": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6433,7 +7168,7 @@
     ]
    }
   },
-  "g309": {
+  "g226": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6445,7 +7180,7 @@
     ]
    }
   },
-  "g310": {
+  "g227": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6457,7 +7192,7 @@
     ]
    }
   },
-  "g311": {
+  "g228": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6469,7 +7204,7 @@
     ]
    }
   },
-  "g312": {
+  "g229": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6481,7 +7216,43 @@
     ]
    }
   },
-  "g313": {
+  "g230": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g231": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g232": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g233": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
      2
@@ -6496,12 +7267,12 @@
   "g314": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2
+     1
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     0
     ]
    }
   },
@@ -6536,9 +7307,7 @@
     ]
    },
    "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
+    "error": "LLMUnavailable"
    }
   },
   "g318": {
@@ -6640,11 +7409,15 @@
   "g326": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
-    "error": "LLMUnavailable"
+    "grades": [
+     2,
+     1
+    ]
    }
   },
   "g327": {
@@ -6954,9 +7727,7 @@
     ]
    },
    "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
+    "error": "LLMUnavailable"
    }
   },
   "g353": {
@@ -7447,20 +8218,18 @@
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1
+     2
     ]
    }
   },
   "g394": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1,
      2
     ]
    }
@@ -7468,41 +8237,35 @@
   "g395": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
-     1
+     2
     ]
    }
   },
   "g396": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
-     1
+     2
     ]
    }
   },
   "g397": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7510,13 +8273,11 @@
   "g398": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7524,13 +8285,11 @@
   "g399": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7538,27 +8297,23 @@
   "g400": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1,
-     1
+     2
     ]
    }
   },
   "g401": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7566,13 +8321,11 @@
   "g402": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7580,13 +8333,11 @@
   "g403": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     1,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7594,27 +8345,23 @@
   "g404": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1,
-     1
+     2
     ]
    }
   },
   "g405": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7622,13 +8369,11 @@
   "g406": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7636,13 +8381,11 @@
   "g407": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7650,27 +8393,23 @@
   "g408": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
-     1
+     2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1,
-     1
+     2
     ]
    }
   },
   "g409": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1,
      2
     ]
    }
@@ -7678,13 +8417,11 @@
   "g410": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7692,13 +8429,11 @@
   "g411": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7706,38 +8441,35 @@
   "g412": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1,
-     1
+     2
     ]
    }
   },
   "g413": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
-     1
-    ]
-   },
-   "deepseek/deepseek-v4-pro": {
-    "error": "LLMUnavailable"
-   }
-  },
-  "g414": {
-   "anthropic/claude-haiku-5.5": {
-    "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1,
+     2
+    ]
+   }
+  },
+  "g414": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
      2
     ]
    }
@@ -7745,13 +8477,11 @@
   "g415": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7759,13 +8489,11 @@
   "g416": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     0,
      2
     ]
    }
@@ -7773,27 +8501,23 @@
   "g417": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1,
-     1
+     2
     ]
    }
   },
   "g418": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2,
      2
     ]
    }
@@ -7806,18 +8530,20 @@
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     1
     ]
    }
   },
   "g420": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     1,
      2
     ]
    }
@@ -7825,35 +8551,41 @@
   "g421": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     2,
+     1
     ]
    }
   },
   "g422": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     2,
+     1
     ]
    }
   },
   "g423": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -7861,11 +8593,13 @@
   "g424": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -7879,31 +8613,35 @@
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     1,
-     1
+     2,
+     2
     ]
    }
   },
   "g426": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     1,
+     1
     ]
    }
   },
   "g427": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -7911,11 +8649,13 @@
   "g428": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -7923,11 +8663,13 @@
   "g429": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     1,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -7935,23 +8677,27 @@
   "g430": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     1,
+     1
     ]
    }
   },
   "g431": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -7959,11 +8705,13 @@
   "g432": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -7971,11 +8719,13 @@
   "g433": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -7983,23 +8733,27 @@
   "g434": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2
+     2,
+     1
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     1,
+     1
     ]
    }
   },
   "g435": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     1,
      2
     ]
    }
@@ -8007,11 +8761,13 @@
   "g436": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8019,11 +8775,13 @@
   "g437": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8031,23 +8789,27 @@
   "g438": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     1,
+     1
     ]
    }
   },
   "g439": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
-     2
+     2,
+     1
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8055,11 +8817,13 @@
   "g440": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     1,
      2
     ]
    }
@@ -8067,11 +8831,13 @@
   "g441": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8079,11 +8845,13 @@
   "g442": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     0,
      2
     ]
    }
@@ -8091,23 +8859,27 @@
   "g443": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     1,
+     1
     ]
    }
   },
   "g444": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8115,11 +8887,13 @@
   "g445": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     0,
      2
     ]
    }
@@ -8127,23 +8901,27 @@
   "g446": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     2,
+     1
     ]
    }
   },
   "g447": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8151,11 +8929,13 @@
   "g448": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8163,11 +8943,13 @@
   "g449": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8175,11 +8957,13 @@
   "g450": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     1,
      2
     ]
    }
@@ -8187,11 +8971,13 @@
   "g451": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8199,35 +8985,41 @@
   "g452": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     1,
+     1
     ]
    }
   },
   "g453": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     1,
+     1
     ]
    }
   },
   "g454": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     1,
      2
     ]
    }
@@ -8235,23 +9027,27 @@
   "g455": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     1,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     1,
+     1
     ]
    }
   },
   "g456": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8259,11 +9055,13 @@
   "g457": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8271,11 +9069,685 @@
   "g458": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
+     1
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     1,
+     2
+    ]
+   }
+  },
+  "g469": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2
+    ]
+   }
+  },
+  "g470": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g471": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g472": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g473": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g474": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g475": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     1,
+     1
+    ]
+   }
+  },
+  "g476": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g477": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g478": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g479": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g480": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g481": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g482": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g483": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g484": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g485": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g486": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g487": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g488": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g489": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g490": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g491": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g492": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g493": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g494": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g495": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g496": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g497": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g498": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g499": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g500": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g501": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g502": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g503": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g504": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g505": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g506": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g507": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g508": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g509": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g510": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g511": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g512": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g513": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g514": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2
+    ]
+   }
+  },
+  "g167": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  "g168": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  "g169": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
+     2
+    ]
+   }
+  },
+  "g170": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
+     2
+    ]
+   }
+  },
+  "g171": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
+     1,
+     2
+    ]
+   }
+  },
+  "g172": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
+     2
+    ]
+   }
+  },
+  "g173": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
+     2
+    ]
+   }
+  },
+  "g174": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
      2
     ]
    }
@@ -8283,11 +9755,13 @@
   "g459": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8295,11 +9769,13 @@
   "g460": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8307,35 +9783,38 @@
   "g461": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
-    "grades": [
-     2
-    ]
+    "error": "LLMUnavailable"
    }
   },
   "g462": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
-     2
+     2,
+     1
     ]
    }
   },
   "g463": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
      2
     ]
    }
@@ -8343,20 +9822,497 @@
   "g464": {
    "anthropic/claude-haiku-5.5": {
     "grades": [
+     2,
      2
     ]
    },
    "deepseek/deepseek-v4-pro": {
     "grades": [
+     2,
+     2
+    ]
+   }
+  },
+  "g465": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
+     2
+    ]
+   }
+  },
+  "g466": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
+     2
+    ]
+   }
+  },
+  "g467": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "error": "LLMUnavailable"
+   }
+  },
+  "g468": {
+   "anthropic/claude-haiku-5.5": {
+    "grades": [
+     2,
+     2
+    ]
+   },
+   "deepseek/deepseek-v4-pro": {
+    "grades": [
+     2,
      2
     ]
    }
   }
  },
  "note": "AI-checked, not human-checked",
+ "carried_from": {
+  "record_sha256": "161772e3fc38b59d5c842c02fd5d7c28f38b724c8530f23e893af832dbc98796",
+  "set_sha256": "61b1f4e69567973758ed898d76fab56a7853149a5b9eb9855d35f985b224bae5",
+  "questions": [
+   "g001",
+   "g002",
+   "g003",
+   "g004",
+   "g005",
+   "g006",
+   "g007",
+   "g008",
+   "g009",
+   "g010",
+   "g011",
+   "g012",
+   "g013",
+   "g014",
+   "g015",
+   "g016",
+   "g017",
+   "g018",
+   "g019",
+   "g020",
+   "g021",
+   "g022",
+   "g023",
+   "g024",
+   "g025",
+   "g026",
+   "g027",
+   "g028",
+   "g029",
+   "g030",
+   "g031",
+   "g032",
+   "g033",
+   "g034",
+   "g035",
+   "g036",
+   "g037",
+   "g038",
+   "g039",
+   "g040",
+   "g041",
+   "g042",
+   "g043",
+   "g044",
+   "g045",
+   "g046",
+   "g047",
+   "g048",
+   "g049",
+   "g050",
+   "g051",
+   "g052",
+   "g053",
+   "g054",
+   "g055",
+   "g056",
+   "g057",
+   "g058",
+   "g059",
+   "g060",
+   "g061",
+   "g062",
+   "g063",
+   "g064",
+   "g065",
+   "g066",
+   "g067",
+   "g068",
+   "g069",
+   "g070",
+   "g071",
+   "g072",
+   "g073",
+   "g074",
+   "g075",
+   "g076",
+   "g077",
+   "g078",
+   "g079",
+   "g080",
+   "g081",
+   "g082",
+   "g083",
+   "g084",
+   "g085",
+   "g086",
+   "g087",
+   "g088",
+   "g089",
+   "g090",
+   "g091",
+   "g092",
+   "g093",
+   "g094",
+   "g095",
+   "g096",
+   "g097",
+   "g098",
+   "g099",
+   "g100",
+   "g101",
+   "g102",
+   "g103",
+   "g104",
+   "g105",
+   "g106",
+   "g107",
+   "g108",
+   "g109",
+   "g110",
+   "g111",
+   "g112",
+   "g113",
+   "g114",
+   "g115",
+   "g116",
+   "g117",
+   "g118",
+   "g119",
+   "g120",
+   "g121",
+   "g122",
+   "g123",
+   "g124",
+   "g125",
+   "g126",
+   "g127",
+   "g128",
+   "g129",
+   "g130",
+   "g131",
+   "g132",
+   "g133",
+   "g134",
+   "g135",
+   "g136",
+   "g137",
+   "g138",
+   "g139",
+   "g140",
+   "g141",
+   "g142",
+   "g143",
+   "g144",
+   "g145",
+   "g146",
+   "g147",
+   "g148",
+   "g149",
+   "g150",
+   "g151",
+   "g152",
+   "g153",
+   "g154",
+   "g155",
+   "g156",
+   "g157",
+   "g158",
+   "g159",
+   "g160",
+   "g161",
+   "g162",
+   "g163",
+   "g164",
+   "g165",
+   "g166",
+   "g175",
+   "g176",
+   "g177",
+   "g178",
+   "g179",
+   "g180",
+   "g181",
+   "g182",
+   "g183",
+   "g184",
+   "g185",
+   "g186",
+   "g187",
+   "g188",
+   "g189",
+   "g190",
+   "g191",
+   "g192",
+   "g193",
+   "g194",
+   "g195",
+   "g196",
+   "g197",
+   "g198",
+   "g199",
+   "g200",
+   "g201",
+   "g202",
+   "g203",
+   "g204",
+   "g205",
+   "g206",
+   "g207",
+   "g208",
+   "g209",
+   "g210",
+   "g211",
+   "g212",
+   "g213",
+   "g214",
+   "g215",
+   "g216",
+   "g217",
+   "g218",
+   "g219",
+   "g220",
+   "g221",
+   "g222",
+   "g223",
+   "g224",
+   "g225",
+   "g226",
+   "g227",
+   "g228",
+   "g229",
+   "g230",
+   "g231",
+   "g232",
+   "g233",
+   "g314",
+   "g315",
+   "g316",
+   "g317",
+   "g318",
+   "g319",
+   "g320",
+   "g321",
+   "g322",
+   "g323",
+   "g324",
+   "g325",
+   "g326",
+   "g327",
+   "g328",
+   "g329",
+   "g330",
+   "g331",
+   "g332",
+   "g333",
+   "g334",
+   "g335",
+   "g336",
+   "g337",
+   "g338",
+   "g339",
+   "g340",
+   "g341",
+   "g342",
+   "g343",
+   "g344",
+   "g345",
+   "g346",
+   "g347",
+   "g348",
+   "g349",
+   "g350",
+   "g351",
+   "g352",
+   "g353",
+   "g354",
+   "g355",
+   "g356",
+   "g357",
+   "g358",
+   "g359",
+   "g360",
+   "g361",
+   "g362",
+   "g363",
+   "g364",
+   "g365",
+   "g366",
+   "g367",
+   "g368",
+   "g369",
+   "g370",
+   "g371",
+   "g372",
+   "g373",
+   "g374",
+   "g375",
+   "g376",
+   "g377",
+   "g378",
+   "g379",
+   "g380",
+   "g381",
+   "g382",
+   "g383",
+   "g384",
+   "g385",
+   "g386",
+   "g387",
+   "g388",
+   "g389",
+   "g390",
+   "g391",
+   "g392",
+   "g393",
+   "g394",
+   "g395",
+   "g396",
+   "g397",
+   "g398",
+   "g399",
+   "g400",
+   "g401",
+   "g402",
+   "g403",
+   "g404",
+   "g405",
+   "g406",
+   "g407",
+   "g408",
+   "g409",
+   "g410",
+   "g411",
+   "g412",
+   "g413",
+   "g414",
+   "g415",
+   "g416",
+   "g417",
+   "g418",
+   "g419",
+   "g420",
+   "g421",
+   "g422",
+   "g423",
+   "g424",
+   "g425",
+   "g426",
+   "g427",
+   "g428",
+   "g429",
+   "g430",
+   "g431",
+   "g432",
+   "g433",
+   "g434",
+   "g435",
+   "g436",
+   "g437",
+   "g438",
+   "g439",
+   "g440",
+   "g441",
+   "g442",
+   "g443",
+   "g444",
+   "g445",
+   "g446",
+   "g447",
+   "g448",
+   "g449",
+   "g450",
+   "g451",
+   "g452",
+   "g453",
+   "g454",
+   "g455",
+   "g456",
+   "g457",
+   "g458",
+   "g469",
+   "g470",
+   "g471",
+   "g472",
+   "g473",
+   "g474",
+   "g475",
+   "g476",
+   "g477",
+   "g478",
+   "g479",
+   "g480",
+   "g481",
+   "g482",
+   "g483",
+   "g484",
+   "g485",
+   "g486",
+   "g487",
+   "g488",
+   "g489",
+   "g490",
+   "g491",
+   "g492",
+   "g493",
+   "g494",
+   "g495",
+   "g496",
+   "g497",
+   "g498",
+   "g499",
+   "g500",
+   "g501",
+   "g502",
+   "g503",
+   "g504",
+   "g505",
+   "g506",
+   "g507",
+   "g508",
+   "g509",
+   "g510",
+   "g511",
+   "g512",
+   "g513",
+   "g514"
+  ]
+ },
  "agreement": {
-  "labels": 450,
-  "kept": 397,
+  "labels": 554,
+  "kept": 474,
   "disagreements": [
    {
     "question_id": "g037",
@@ -8656,7 +10612,128 @@
     }
    },
    {
-    "question_id": "g288",
+    "question_id": "g149",
+    "n": 2,
+    "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
+    "quote": "gaussian processes (gps) are widely used as surrogates for black-box functions",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 2
+    }
+   },
+   {
+    "question_id": "g152",
+    "n": 1,
+    "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+    "quote": "modern graphics processing units (gpus) with thousands of cores are well suited to such embarrassingly parallel workloads",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 0
+    }
+   },
+   {
+    "question_id": "g152",
+    "n": 2,
+    "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
+    "quote": "distributing this state across more gpus relieves capacity pressure but adds communication and coordination overhead",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 2
+    }
+   },
+   {
+    "question_id": "g153",
+    "n": 2,
+    "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
+    "quote": "can depend sensitively on the high-velocity tail of the galactic dark matter (dm) distribution",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 2
+    }
+   },
+   {
+    "question_id": "g155",
+    "n": 1,
+    "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+    "quote": "one including black hole growth and agn feedback (agnfid)",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g158",
+    "n": 1,
+    "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+    "quote": "we develop a forward-modelling framework exploring various dust models, dust-to-metal ratios",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 0
+    }
+   },
+   {
+    "question_id": "g160",
+    "n": 2,
+    "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
+    "quote": "we present meshkv, a kv cache fabric that moves blocks as packetized flows over a lightweight noc",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 2
+    }
+   },
+   {
+    "question_id": "g161",
+    "n": 1,
+    "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
+    "quote": "the energy gain η = ecmos/epfal, also called the energy saving factor",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g163",
+    "n": 2,
+    "record": "Towards Active Cross-View Object Geo-Localization",
+    "quote": "we optimize the policy through group relative policy optimization (grpo) with a gain-cost reward",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g166",
+    "n": 2,
+    "record": "MATISSE in the era of GRAVITY+",
+    "quote": "on the night of 8 november 2025 we obtained acquisition images with both iris and matisse",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 0
+    }
+   },
+   {
+    "question_id": "g171",
+    "n": 2,
+    "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+    "quote": "paired reference-level bootstrap resampling with 10000 iterations",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g314",
     "n": 1,
     "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
     "quote": "Cycles Diffusion coefficient | 40 1.0",
@@ -8667,7 +10744,7 @@
     }
    },
    {
-    "question_id": "g300",
+    "question_id": "g326",
     "n": 2,
     "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
     "quote": "nhi/e(b - v) (binning) | (4.01 ± 0.16) × 10 21 atoms cm -2 mag -1 | 0.988",
@@ -8678,7 +10755,7 @@
     }
    },
    {
-    "question_id": "g393",
+    "question_id": "g419",
     "n": 1,
     "record": "Nested Parallel von Neumann Architecture and Nested BSP",
     "quote": "one autonomous zone holds many data halls",
@@ -8689,7 +10766,7 @@
     }
    },
    {
-    "question_id": "g394",
+    "question_id": "g420",
     "n": 1,
     "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
     "quote": "Bayesian optimization (BO), level set estimation (LSE), and Bayesian active learning (BAL)",
@@ -8700,7 +10777,7 @@
     }
    },
    {
-    "question_id": "g395",
+    "question_id": "g421",
     "n": 2,
     "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
     "quote": "we select post-starburst quasars by requiring lmgii > 3 × 1041 erg s-1 and snr(mgii)> 5",
@@ -8711,7 +10788,7 @@
     }
    },
    {
-    "question_id": "g396",
+    "question_id": "g422",
     "n": 2,
     "record": "MATISSE in the era of GRAVITY+",
     "quote": "the laser guide stars were commissioned at the end of 2025",
@@ -8722,7 +10799,7 @@
     }
    },
    {
-    "question_id": "g400",
+    "question_id": "g426",
     "n": 1,
     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
     "quote": "for black arrestees in the ate solution, we estimate the contamination bias at -0.368",
@@ -8733,7 +10810,7 @@
     }
    },
    {
-    "question_id": "g400",
+    "question_id": "g426",
     "n": 2,
     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
     "quote": "| number of controls | 256 | 310 | | sample size | 7,488 | 7,488 |",
@@ -8744,7 +10821,7 @@
     }
    },
    {
-    "question_id": "g403",
+    "question_id": "g429",
     "n": 1,
     "record": "Can Fingers of God be Resummed",
     "quote": "perturbative predictions can remain useful up to wavenumbers of order knl ∼ 0.3hmpc-1",
@@ -8755,7 +10832,7 @@
     }
    },
    {
-    "question_id": "g404",
+    "question_id": "g430",
     "n": 1,
     "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
     "quote": "| future surveys | | dsa | 18 | 16 | | fast | 12 | 9 |",
@@ -8766,7 +10843,7 @@
     }
    },
    {
-    "question_id": "g404",
+    "question_id": "g430",
     "n": 2,
     "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
     "quote": "| integration time | s | 2100 | 340 | 540 | 268 | 120 | 900 | 300 | 600 |",
@@ -8777,7 +10854,7 @@
     }
    },
    {
-    "question_id": "g408",
+    "question_id": "g434",
     "n": 1,
     "record": "The abundance and emission of PAHs from the local to early Universe",
     "quote": "stars inject large grains, which are fragmented by grain-grain collisions in the diffuse ism",
@@ -8788,7 +10865,7 @@
     }
    },
    {
-    "question_id": "g408",
+    "question_id": "g434",
     "n": 2,
     "record": "The abundance and emission of PAHs from the local to early Universe",
     "quote": "parametrized as a function of pah size alone",
@@ -8799,7 +10876,7 @@
     }
    },
    {
-    "question_id": "g409",
+    "question_id": "g435",
     "n": 1,
     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
     "quote": "econometrica, the journal of political economy, the quarterly journal of economics, and the review of economic studies",
@@ -8810,7 +10887,7 @@
     }
    },
    {
-    "question_id": "g412",
+    "question_id": "g438",
     "n": 1,
     "record": "Stable Policy Learning",
     "quote": "the theorem translates algorithmic stability into two policy learning guarantees",
@@ -8821,7 +10898,7 @@
     }
    },
    {
-    "question_id": "g412",
+    "question_id": "g438",
     "n": 2,
     "record": "Stable Policy Learning",
     "quote": "if estimation accuracy improves slowly due to a nonparametric cate",
@@ -8832,7 +10909,18 @@
     }
    },
    {
-    "question_id": "g414",
+    "question_id": "g439",
+    "n": 2,
+    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
+    "quote": "rarely chosen alternatives are the first to lose predictive power",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 2
+    }
+   },
+   {
+    "question_id": "g440",
     "n": 1,
     "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
     "quote": "cent expends 41% of bandwidth on back-pressure",
@@ -8843,7 +10931,7 @@
     }
    },
    {
-    "question_id": "g416",
+    "question_id": "g442",
     "n": 1,
     "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
     "quote": "six stacks, 16 dies per stack, and 32 planes per die, totaling 3,072 planes",
@@ -8854,7 +10942,7 @@
     }
    },
    {
-    "question_id": "g417",
+    "question_id": "g443",
     "n": 1,
     "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
     "quote": "the mock lyman-α power spectrum measurements at z = 2",
@@ -8865,7 +10953,7 @@
     }
    },
    {
-    "question_id": "g417",
+    "question_id": "g443",
     "n": 2,
     "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
     "quote": "whose shape in the observed direction (taken to be the x-axis) is below the median size",
@@ -8876,7 +10964,150 @@
     }
    },
    {
-    "question_id": "g425",
+    "question_id": "g445",
+    "n": 1,
+    "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
+    "quote": "summing up to a total of 300 initial samples",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 0
+    }
+   },
+   {
+    "question_id": "g446",
+    "n": 2,
+    "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
+    "quote": "we train with grpo across four settings k ∈ {4, 8, 16, 32}",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g450",
+    "n": 1,
+    "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
+    "quote": "recovering tight relations (ρ = 0.993 for fuv, 0.976 for nuv)",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g452",
+    "n": 1,
+    "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+    "quote": "we use the w1 and w2 bands, centred at 3.4 and 4.6 μm, respectively",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g452",
+    "n": 2,
+    "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+    "quote": "the observation consists of four 900-s integrations, giving a total exposure time of 3600 s",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g453",
+    "n": 1,
+    "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
+    "quote": "we use l-band meerkat data in full polarisation",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g453",
+    "n": 2,
+    "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
+    "quote": "we adopt a flat λcdm cosmology with ωm = 0.3 and h0 = 70 km/s/mpc",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g454",
+    "n": 1,
+    "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+    "quote": "we use the teacher's own text-audio attention to construct streaming training sequences",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g455",
+    "n": 1,
+    "record": "State-Space-Based FIR Filtering on a Quantum Computer",
+    "quote": "we use an additional qubit to distinguish between the signal buffer and the ssv",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g455",
+    "n": 2,
+    "record": "State-Space-Based FIR Filtering on a Quantum Computer",
+    "quote": "consists of lossless rotation and delay sections",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g458",
+    "n": 1,
+    "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
+    "quote": "in bayesian optimization, we use the properties of gaussian processes in order to select the next point to add",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g458",
+    "n": 2,
+    "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
+    "quote": "we used the uhv in order to nudge the dominated points toward the pareto front",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 1,
+     "deepseek/deepseek-v4-pro": 2
+    }
+   },
+   {
+    "question_id": "g462",
+    "n": 2,
+    "record": "Gauge Backreaction in Standard Model Warm Inflation",
+    "quote": "we use the six-flavor running throughout the numerical calculation",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": 1
+    }
+   },
+   {
+    "question_id": "g475",
     "n": 1,
     "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
     "quote": "for the calibrators we use aoflagger to remove data affected by rfi",
@@ -8887,7 +11118,7 @@
     }
    },
    {
-    "question_id": "g425",
+    "question_id": "g475",
     "n": 2,
     "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
     "quote": "instead of aoflagger we use tricolour with a meerkat-specific flagging strategy for target fields",
@@ -8900,7 +11131,7 @@
   ],
   "unchecked": [
    {
-    "question_id": "g291",
+    "question_id": "g317",
     "n": 1,
     "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
     "quote": "| Total Wins | 0 | 1 | 0 | 1 | 1 | 1 | 0 | 0 | 4 |",
@@ -8911,7 +11142,7 @@
     }
    },
    {
-    "question_id": "g326",
+    "question_id": "g352",
     "n": 1,
     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
     "quote": "| black | 0.172 (0.274) | 0.342 (0.396) | 0.540 (0.952) |",
@@ -8922,10 +11153,10 @@
     }
    },
    {
-    "question_id": "g413",
+    "question_id": "g461",
     "n": 1,
-    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
-    "quote": "the original dataset contained 10,728 observations",
+    "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+    "quote": "we adopt a baseline dust-to-metal ratio of fd = 0.3 (calibrated to the milky way)",
     "label": 2,
     "grades": {
      "anthropic/claude-haiku-5.5": 2,
@@ -8933,13 +11164,35 @@
     }
    },
    {
-    "question_id": "g413",
+    "question_id": "g461",
     "n": 2,
-    "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
-    "quote": "rarely chosen alternatives are the first to lose predictive power",
+    "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+    "quote": "the minimum grain size is set to amin = 0.001 μm for silicate and carbonaceous grains",
     "label": 2,
     "grades": {
-     "anthropic/claude-haiku-5.5": 1,
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": null
+    }
+   },
+   {
+    "question_id": "g467",
+    "n": 1,
+    "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+    "quote": "projected overdensity of hα emitters (haes) at z ≃ 6.2 in ceers field",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
+     "deepseek/deepseek-v4-pro": null
+    }
+   },
+   {
+    "question_id": "g467",
+    "n": 2,
+    "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+    "quote": "the uncertainty in xlae is estimated using 50,000 monte carlo realizations",
+    "label": 2,
+    "grades": {
+     "anthropic/claude-haiku-5.5": 2,
      "deepseek/deepseek-v4-pro": null
     }
    }

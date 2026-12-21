@@ -3,7 +3,7 @@
  "set_id": "graded-v1",
  "version": 1,
  "tier": "proxy",
- "label_status": "ai_drafted",
+ "label_status": "ai_checked",
  "written_by": "claude-opus-5-5 (Claude Code), from the papers' chunk text",
  "notes": "IR-1430, ADR-079 §9. Questions, passages, grades and reference answers written by an AI from the development database's chunk text; proxy_starter questions were labelled again. Proxy corpus only: never a finding about CIT-U research (ADR-023).",
  "corpus": {
@@ -408,7 +408,7 @@
    ],
    "reference_answer": "Parallel to the jets, consistent with compression and shear alignment along the jet; the outer lobes are asymmetric.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
    "id": "g021",
@@ -663,7 +663,7 @@
    ],
    "reference_answer": "Stars inject large grains, grain-grain collisions in the diffuse ISM fragment them, and the smallest carbonaceous fragments (below 15 angstrom) are the PAHs.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
    "id": "g036",
@@ -681,23 +681,6 @@
    "reference_answer": "No, yet it still reproduces both the PAH-metallicity relation and the anti-correlation with specific SFR.",
    "source": "new",
    "split": "held_out"
-  },
-  {
-   "id": "g037",
-   "kind": "mechanism",
-   "question": "Why do separate wave modes evolve independently in their treatment?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "The separate universe approach with non minimal coupling to gravity",
-     "page": 7,
-     "quote": "since our background solutions are homogeneous and isotropic, thus enforcing that different fourier modes decouple",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The background is homogeneous and isotropic, so different Fourier modes decouple.",
-   "source": "new",
-   "split": "development"
   },
   {
    "id": "g038",
@@ -748,7 +731,7 @@
    ],
    "reference_answer": "Their data were only partly available, they had no continuous covariates to justify splines, or a third listed reason applied.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
    "id": "g041",
@@ -782,7 +765,7 @@
    ],
    "reference_answer": "As the discriminatory power |s - q| approaches zero, because it sits in the denominator.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
    "id": "g043",
@@ -850,7 +833,7 @@
    ],
    "reference_answer": "Rarely chosen alternatives, such as cycling.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
    "id": "g047",
@@ -901,7 +884,7 @@
    ],
    "reference_answer": "It decouples KV generation from flash programming, buffering updates in base-die SRAM until a writeback opportunity arises.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
    "id": "g050",
@@ -935,7 +918,7 @@
    ],
    "reference_answer": "Around one meter: optics began only after leaving the chassis.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
    "id": "g052",
@@ -1227,23 +1210,6 @@
    "split": "held_out"
   },
   {
-   "id": "g069",
-   "kind": "exact-term",
-   "question": "How much sharper are images at 3 to 4 microns than at 2 microns under GPAO?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "MATISSE in the era of GRAVITY+",
-     "page": 13,
-     "quote": "gives a ratio of 1.4 between the l-band and the k-band strehl",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The mean L-band Strehl is 1.4 times the K-band Strehl.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
    "id": "g070",
    "kind": "exact-term",
    "question": "Which ionisation correction factor is used for N/O in OMEGA-1, and how does it compare with the others?",
@@ -1411,7 +1377,7 @@
    ],
    "reference_answer": "Llama 3.1 8B, 10 variants per system in its input format.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
    "id": "g080",
@@ -1428,7 +1394,7 @@
    ],
    "reference_answer": "Up to k_nl of about 0.3 h/Mpc in real space, depending on redshift and tracer; redshift space is more restrictive.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
    "id": "g081",
@@ -1496,7 +1462,7 @@
    ],
    "reference_answer": "248 ± 23 (stat) ± 23 (sys) keV.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
    "id": "g085",
@@ -1635,23 +1601,6 @@
    "split": "held_out"
   },
   {
-   "id": "g093",
-   "kind": "exact-term",
-   "question": "Which arithmetic circuits did the study with the LC-tank supply build?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Evaluating Positive Feedback Adiabatic Logic in 16nm FinFET with a Realistic Power-Clock",
-     "page": 4,
-     "quote": "a 2×2 multiplier and a 4-bit comparator",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "A 2x2 multiplier and a 4-bit comparator.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
    "id": "g094",
    "kind": "exact-term",
    "question": "What generates the four-phase supply in the LC-tank design?",
@@ -1700,7 +1649,7 @@
    ],
    "reference_answer": "Reads and programs work on 4-KiB pages; erases work on blocks.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
    "id": "g097",
@@ -1717,7 +1666,7 @@
    ],
    "reference_answer": "3,072: six stacks of 16 dies with 32 planes each.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
    "id": "g098",
@@ -1785,23 +1734,6 @@
    ],
    "reference_answer": "In the power-clock waveform study, energy was lowest with short hold and wait intervals and a long transition time, so the optimum approaches a triangular power-clock.",
    "source": "proxy_starter:q24",
-   "split": "development"
-  },
-  {
-   "id": "g102",
-   "kind": "near-duplicate",
-   "question": "which design keeps the cache in NAND flash rather than on-chip memory?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
-     "page": 3,
-     "quote": "combines NAND flash density and non-volatility with a wide accelerator interface",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "HBFlex, which serves LLM state from high-bandwidth flash: NAND flash density and non-volatility behind a wide accelerator interface.",
-   "source": "proxy_starter:q25",
    "split": "development"
   },
   {
@@ -2016,29 +1948,6 @@
    "split": "held_out"
   },
   {
-   "id": "g114",
-   "kind": "near-duplicate",
-   "question": "Which paper puts the whole attention store on non-volatile dies?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
-     "page": 9,
-     "quote": "| hbflex | full hbf | hbf | flexible management |",
-     "grade": 2
-    },
-    {
-     "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
-     "page": 3,
-     "quote": "four-bank tilelocal kv sram",
-     "grade": 0
-    }
-   ],
-   "reference_answer": "HBFlex, with full-HBF KV storage; MeshKV keeps KV in tile-local SRAM on a mesh.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
    "id": "g115",
    "kind": "near-duplicate",
    "question": "Which of the two early-expansion papers keeps a hot plasma alive while the driving scalar rolls?",
@@ -2082,7 +1991,7 @@
    ],
    "reference_answer": "The separate-universe paper on non-minimal coupling, which compares the mass matrices in both frames.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
    "id": "g117",
@@ -2174,7 +2083,7 @@
    ],
    "reference_answer": "Stable Policy Learning, not the contamination-bias paper.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
    "id": "g121",
@@ -2269,29 +2178,6 @@
    "split": "held_out"
   },
   {
-   "id": "g125",
-   "kind": "cross-paper",
-   "question": "which work puts a large language model at the centre of speech transcription?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
-     "page": 2,
-     "quote": "The speech encoder extracts acoustic features, which the projector downsamples",
-     "grade": 2
-    },
-    {
-     "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
-     "page": 3,
-     "quote": "We formulate ASR as current-turn transcription conditioned on multimodal dialogue history",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "Two: the alignment-path distillation work (an interleaved ASR-LLM whose speech encoder and projector feed the LLM) and the multimodal conversational context work (ASR as current-turn transcription conditioned on dialogue history).",
-   "source": "proxy_starter:q26",
-   "split": "development"
-  },
-  {
    "id": "g126",
    "kind": "cross-paper",
    "question": "which work simulates adiabatic logic gates in a 16 nm FinFET process?",
@@ -2315,52 +2201,6 @@
    "split": "development"
   },
   {
-   "id": "g127",
-   "kind": "cross-paper",
-   "question": "which work estimates how heavy a black hole is in the early universe?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
-     "page": 2,
-     "quote": "single-epoch virial estimates yield black hole masses spanning",
-     "grade": 2
-    },
-    {
-     "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
-     "page": 4,
-     "quote": "obtain the black hole mass from the MgII flux and the continuum luminosity",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The JWST Little Red Dots paper (single-epoch virial estimates give masses of about 10^5 to 10^8 solar masses) and the extreme MgII emission paper (mass from the MgII flux and 3000 A continuum luminosity).",
-   "source": "proxy_starter:q34",
-   "split": "development"
-  },
-  {
-   "id": "g128",
-   "kind": "cross-paper",
-   "question": "which papers present a new simulation tool rather than a new observation?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
-     "page": 2,
-     "quote": "We implement two GPU-accelerated automatically differentiable ODE solvers optimised for massive ensembles",
-     "grade": 2
-    },
-    {
-     "record": "The abundance and emission of PAHs from the local to early Universe",
-     "page": 3,
-     "quote": "the first large-volume cosmological simulation of galaxy evolution, based on a semi-analytic model",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The massive ODE ensembles paper (GPU ODE solvers in the modax package) and the PAH abundance paper (a large-volume semi-analytic cosmological simulation with radiative transfer).",
-   "source": "proxy_starter:q52",
-   "split": "development"
-  },
-  {
    "id": "g129",
    "kind": "cross-paper",
    "question": "Which studies look at crowded patches of early star-forming systems, and how far back in time?",
@@ -2380,52 +2220,6 @@
     }
    ],
    "reference_answer": "Two: the deep-learning protocluster paper confirms four protoclusters at z of about 3.3 to 3.4, and the IGM transmission paper studies an H-alpha selected overdensity at z of about 6.2.",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g130",
-   "kind": "cross-paper",
-   "question": "Which two speech recognition studies use the multi-dialect Mandarin collection from Tang et al.?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
-     "page": 3,
-     "quote": "the training data include aishell [18], wenetspeech [20], librispeech [21], gigaspeech [22], and kespeech",
-     "grade": 2
-    },
-    {
-     "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
-     "page": 6,
-     "quote": "kespeech is a multi-accent mandarin speech corpus containing",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The alignment-path distillation paper trains on KeSpeech among others, and the multimodal conversational context paper evaluates accent adaptation on it.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g131",
-   "kind": "cross-paper",
-   "question": "Which papers describe a dark matter distribution with an explicit radial profile, and which profile?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
-     "page": 2,
-     "quote": "the dm distribution is characterized by an inner (cusp) region",
-     "grade": 2
-    },
-    {
-     "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
-     "page": 2,
-     "quote": "obtained by eddington inversion of the best-fitting einasto mass model of the milky way",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The parametrized black-hole environment paper (an inner cusp, outer halo and saturation) and GAIA meets LZ (an Einasto Milky Way model, Eddington-inverted).",
    "source": "new",
    "split": "development"
   },
@@ -2453,52 +2247,6 @@
    "split": "held_out"
   },
   {
-   "id": "g133",
-   "kind": "cross-paper",
-   "question": "Which papers build on models of the very early expansion of the universe driven by a scalar field?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Gauge Backreaction in Standard Model Warm Inflation",
-     "page": 2,
-     "quote": "offers a qualitatively different realization of inflationary dynamics",
-     "grade": 2
-    },
-    {
-     "record": "The separate universe approach with non minimal coupling to gravity",
-     "page": 2,
-     "quote": "can be accurately modelled with inflation models driven by a single field",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The warm-inflation gauge backreaction paper and the separate-universe paper on non-minimal coupling.",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g134",
-   "kind": "cross-paper",
-   "question": "Which papers give applied researchers new methods to use after fitting OLS?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
-     "page": 1,
-     "quote": "we compare standard linear regressions against parametric and semiparametric versions of three contamination-robust estimators",
-     "grade": 2
-    },
-    {
-     "record": "Cosine metric as a structural economic similarity measure",
-     "page": 1,
-     "quote": "this paper introduces the cosine of this angle as a measure of structural similarity",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The contamination-bias paper (semiparametric spline versions of three contamination-robust estimators) and the cosine-metric paper (cosine similarity of coefficient vectors, with inference).",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
    "id": "g135",
    "kind": "cross-paper",
    "question": "Which papers simulate charge-recovery cells on Taiwan Semiconductor's 16 nm node?",
@@ -2522,29 +2270,6 @@
    "split": "development"
   },
   {
-   "id": "g136",
-   "kind": "cross-paper",
-   "question": "Which papers design hardware for keeping attention keys and values close to compute during token-by-token output?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
-     "page": 8,
-     "quote": "hbflex therefore decouples kv generation from flash programming",
-     "grade": 2
-    },
-    {
-     "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
-     "page": 3,
-     "quote": "an 8×8 interconnect with 512-bit wormhole links",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "HBFlex (a flash memory system for KV state) and MeshKV (a network-on-chip KV fabric on an 8x8 FPGA mesh).",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
    "id": "g137",
    "kind": "cross-paper",
    "question": "Which papers concern statistics of the cosmic arrangement of galaxies or gas measured along our line of sight?",
@@ -2564,121 +2289,6 @@
     }
    ],
    "reference_answer": "Can Fingers of God be Resummed (redshift-space distortions from virial motions) and Tide-and-Seek (anisotropic bias in the Lyman-alpha forest).",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g138",
-   "kind": "cross-paper",
-   "question": "Which papers concern the seeds of cosmic structure laid down in the first instants after the big bang?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Gauge Backreaction in Standard Model Warm Inflation",
-     "page": 1,
-     "quote": "standard-model warm inflation (smwi) makes qcd the microscopic origin of inflationary dissipation",
-     "grade": 2
-    },
-    {
-     "record": "Localized Enhancements of the Primordial Power Spectrum and the Abundance of Early Bright Galaxies",
-     "page": 1,
-     "quote": "we study a phenomenological modification of the primordial curvature power spectrum",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "Gauge Backreaction in Standard Model Warm Inflation, and Localized Enhancements of the Primordial Power Spectrum.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g139",
-   "kind": "cross-paper",
-   "question": "Which papers handle the uncertainty of summaries computed from fitted quantities rather than true ones?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Cosine metric as a structural economic similarity measure",
-     "page": 6,
-     "quote": "applying the multivariate delta method to the joint clt",
-     "grade": 2
-    },
-    {
-     "record": "Noise-adjusted turnover in estimated networks",
-     "page": 3,
-     "quote": "the adjusted estimator need not lie in [0,m] in finite samples",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The cosine-metric paper (delta-method inference on estimated coefficient vectors) and the noise-adjusted turnover paper (correcting turnover between estimated networks).",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g140",
-   "kind": "cross-paper",
-   "question": "Which papers deal with how an intervention's benefit varies from person to person?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
-     "page": 15,
-     "quote": "standard regression approaches do not estimate a proper weighted average of treatment effects",
-     "grade": 2
-    },
-    {
-     "record": "Stable Policy Learning",
-     "page": 1,
-     "quote": "policies learned from the experimental data can perform well in expected welfare",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The contamination-bias paper (heterogeneous effects of multiple treatments) and Stable Policy Learning (targeting rules from experimental data).",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g141",
-   "kind": "cross-paper",
-   "question": "Which papers consider invisible-mass particles that can scatter up into a slightly heavier partner?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Freeze-in of anapole and charge-radius inelastic dark matter X-ray probes of a decoupled vector portal",
-     "page": 1,
-     "quote": "we study freeze-in production and experimental probes of inelastic dark matter (idm)",
-     "grade": 2
-    },
-    {
-     "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
-     "page": 1,
-     "quote": "whether this can arise from inelastic dm models",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The anapole and charge-radius freeze-in paper and GAIA meets LZ, both about inelastic dark matter.",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g142",
-   "kind": "cross-paper",
-   "question": "Which papers concern how many processors exchange data for big AI workloads?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
-     "page": 1,
-     "quote": "a centralized design routes these fetches through a shared injection point",
-     "grade": 2
-    },
-    {
-     "record": "Nested Parallel von Neumann Architecture and Nested BSP",
-     "page": 5,
-     "quote": "higher radix means fewer intermediate layers",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "MeshKV (on-chip KV traffic in decoding accelerators) and Nested BSP (interconnect for very large AI clusters).",
    "source": "new",
    "split": "held_out"
   },
@@ -2703,30 +2313,7 @@
    ],
    "reference_answer": "The Little Red Dots simulation paper (mock JWST/NIRCam observations) and the localized-enhancement paper (UV luminosity function against JWST).",
    "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g144",
-   "kind": "cross-paper",
-   "question": "Which papers involve compact objects spiralling together as they radiate ripples in spacetime?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
-     "page": 2,
-     "quote": "time prior to coalescence due to gravitational wave energy loss",
-     "grade": 2
-    },
-    {
-     "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
-     "page": 1,
-     "quote": "the inspiral dynamics of extreme-mass-ratio inspirals (emris)",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The StarTrack neutron star-black hole merger paper and the dark-matter-around-black-holes framework (EMRIs).",
-   "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
    "id": "g145",
@@ -2749,7 +2336,7 @@
    ],
    "reference_answer": "Learning to Solve Hard Problems in RL for LLMs, and Multimodal Conversational Context for LLM-Based ASR.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
    "id": "g146",
@@ -2772,56 +2359,436 @@
    ],
    "reference_answer": "Multimodal Conversational Context for LLM-Based ASR (speech recognition) and Reading Emotions in the Token Space (emotion recognition).",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g147",
+   "id": "g150",
    "kind": "cross-paper",
-   "question": "Which papers rest on a description of our home galaxy?",
+   "question": "Which papers analyse fresh data from the infrared observatory launched in 2021?",
    "expected_outcome": "answer",
    "passages": [
     {
-     "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
-     "page": 2,
-     "quote": "obtained by eddington inversion of the best-fitting einasto mass model of the milky way",
+     "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
+     "page": 1,
+     "quote": "first billion years from ultra-deep, rest-uv-to-optical jwst spectroscopy",
      "grade": 2
     },
     {
-     "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
-     "page": 6,
-     "quote": "extrapolating our galactic merger rates from the previous section to the observing volume of o5",
+     "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+     "page": 1,
+     "quote": "using jwst/nircam f470n imaging, we identify a prominent projected overdensity",
      "grade": 2
     }
    ],
-   "reference_answer": "GAIA meets LZ (an Einasto Milky Way mass model) and the StarTrack merger-rate paper (Galactic merger rates).",
+   "reference_answer": "The C-N-O abundances paper (ultra-deep JWST spectroscopy) and the IGM transmission paper (JWST/NIRCam F470N imaging).",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g151",
+   "kind": "cross-paper",
+   "question": "Which papers improve turning spoken audio into text with systems built on large language models?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+     "page": 1,
+     "quote": "alignment-path distillation from non-streaming asr-llms for streaming speech recognition",
+     "grade": 2
+    },
+    {
+     "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
+     "page": 1,
+     "quote": "we propose an llm-based asr framework with multimodal conversational context",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Alignment-Path Distillation (streaming ASR from ASR-LLMs) and Multimodal Conversational Context for LLM-Based ASR.",
    "source": "new",
    "split": "development"
   },
   {
-   "id": "g148",
+   "id": "g154",
    "kind": "cross-paper",
-   "question": "Which papers bring data-driven prediction methods into economic decision analysis?",
+   "question": "Which papers treat the earliest burst of cosmic expansion with extra physics beyond the simplest picture?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Gauge Backreaction in Standard Model Warm Inflation",
+     "page": 1,
+     "quote": "standard-model warm inflation (smwi) makes qcd the microscopic origin of inflationary dissipation",
+     "grade": 2
+    },
+    {
+     "record": "The separate universe approach with non minimal coupling to gravity",
+     "page": 1,
+     "quote": "to models of inflation with multiple fields that are non minimally coupled to gravity",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Gauge Backreaction in Standard Model Warm Inflation (QCD dissipation) and the separate universe paper (multiple fields non-minimally coupled to gravity).",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g156",
+   "kind": "cross-paper",
+   "question": "Which papers use hydrogen's strongest ultraviolet line as their probe?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+     "page": 1,
+     "quote": "the visibility of lyα emission during the epoch of reionization depends on both galaxy properties",
+     "grade": 2
+    },
+    {
+     "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
+     "page": 1,
+     "quote": "we demonstrate this explicitly with simulations of the lyman-α forest",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "The IGM transmission paper (Lyα visibility during reionization) and Tide-and-Seek (simulations of the Lyman-α forest).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g157",
+   "kind": "cross-paper",
+   "question": "Which papers gauge how chemically enriched faraway star-forming systems are?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+     "page": 1,
+     "quote": "two protoclusters show marginally (1.4-2σ) higher average metallicities than the field",
+     "grade": 2
+    },
+    {
+     "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
+     "page": 10,
+     "quote": "we measure a range of direct-method metallicities spanning 12 + log(o/h) = 7.14-8.18",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Diverse Metallicities in Protoclusters (two protoclusters with higher average metallicities) and the C-N-O paper (direct-method metallicities from 7.14 to 8.18).",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g158",
+   "kind": "cross-paper",
+   "question": "Which papers handle tiny solid grains between the stars?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
+     "page": 1,
+     "quote": "we test dust-scattered far-ultraviolet (fuv) and near-ultraviolet (nuv) diffuse emission",
+     "grade": 2
+    },
+    {
+     "record": "The abundance and emission of PAHs from the local to early Universe",
+     "page": 1,
+     "quote": "the simulation is built on a semi-analytic model (sam) that includes a treatment of dust size distribution",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "The Little Red Dots paper (dust models in forward modelling), the far-ultraviolet extinction paper (dust-scattered UV emission) and the PAH paper (a dust size distribution).",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g159",
+   "kind": "cross-paper",
+   "question": "Which papers examine galaxies inside crowded large-scale groupings?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+     "page": 1,
+     "quote": "spectroscopic follow-up observations with subaru/moircs of four protocluster candidate regions",
+     "grade": 2
+    },
+    {
+     "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
+     "page": 1,
+     "quote": "using meerkat observations of the virgo cluster as part of the victoria project",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Diverse Metallicities in Protoclusters (four protocluster candidate regions) and ViCTORIA (MeerKAT observations of the Virgo cluster).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g162",
+   "kind": "cross-paper",
+   "question": "Which papers work on machines that interpret feelings in voices or compose tunes from words?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Reading Emotions in the Token Space Discriminative Adaptation of SpeechLLMs for Emotion Recognition",
+     "page": 1,
+     "quote": "speechllms have shown strong potential for emotion recognition",
+     "grade": 2
+    },
+    {
+     "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+     "page": 1,
+     "quote": "text-to-music (ttm) systems are increasingly used to generate musical audio",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Reading Emotions in the Token Space (emotion recognition from speech) and TTM-Bench (text-to-music systems).",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g164",
+   "kind": "cross-paper",
+   "question": "Which papers treat randomness in their inputs or fitted quantities as part of what must be handled?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Expected Hypervolume Maximization for Multiobjective Optimization under Uncertainties",
+     "page": 1,
+     "quote": "the problem of multiobjective optimization under uncertainties is often approached by taking the expectation",
+     "grade": 2
+    },
+    {
+     "record": "Noise-adjusted turnover in estimated networks",
+     "page": 6,
+     "quote": "calibration uncertainty primarily affects dispersion rather than the center of the estimator",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "The expected hypervolume paper (optimization under uncertainties) and Noise-adjusted turnover (calibration uncertainty in the estimator).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g165",
+   "kind": "cross-paper",
+   "question": "Which papers create their inputs or lessons with help from an existing model?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+     "page": 3,
+     "quote": "we use llama 3.1 8b [34] to generate 10 prompt variants",
+     "grade": 2
+    },
+    {
+     "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+     "page": 1,
+     "quote": "we use the teacher's own text-audio attention to construct streaming training sequences",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "TTM-Bench (Llama 3.1 8B writes prompt variants) and Alignment-Path Distillation (the teacher's attention builds streaming training sequences).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g167",
+   "kind": "cross-paper",
+   "question": "Which papers adopt cosmological parameters from the Planck mission?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+     "page": 2,
+     "quote": "wing cosmological parameters estimated by the planck mission results (planck collaboration et al. 2020)",
+     "grade": 2
+    },
+    {
+     "record": "Exploring the observed properties of JWST Little Red Dots with cosmological simulations and dust radiative transfer",
+     "page": 3,
+     "quote": "a flat λcdm cosmology is assumed with the following parameters (planck collaboration et al. 2016)",
+     "grade": 2
+    },
+    {
+     "record": "Precise C-N-O Abundances of Individual Galaxies in the First Billion Years from Ultra-Deep, Rest-UV-to-Optical JWST Spectroscopy",
+     "page": 2,
+     "quote": "we adopt the flat λcdm cosmology of planck collaboration et al. (2020)",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "The protocluster metallicity paper (Planck 2020 parameters), the Little Red Dots simulation paper (Planck 2016 flat ΛCDM) and the C-N-O abundances paper (Planck 2020 flat ΛCDM).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g168",
+   "kind": "cross-paper",
+   "question": "Which papers draw on Sloan Digital Sky Survey data?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
+     "page": 4,
+     "quote": "these objects were selected from the sloan digital sky survey data release 3",
+     "grade": 2
+    },
+    {
+     "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
+     "page": 4,
+     "quote": "utilising quasars from the sloan digital sky survey as standard candles",
+     "grade": 2
+    },
+    {
+     "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+     "page": 1,
+     "quote": "ztf optical light curves, wise/neowise monitoring, and archival sdss spectroscopy",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "The extreme MgII paper (post-starburst quasars from SDSS DR3), the far-ultraviolet extinction paper (SDSS quasars as standard candles) and the 2MIG isolated AGN paper (archival SDSS spectroscopy).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g169",
+   "kind": "cross-paper",
+   "question": "Which papers use imaging from Subaru's Hyper Suprime-Cam?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+     "page": 2,
+     "quote": "pcfnet is optimised for hsc-ssp, one of the widest optical (grizy-band) surveys",
+     "grade": 2
+    },
+    {
+     "record": "Probing Spatial Variations in IGM Transmission Higher Ly$α$ Visibility in an H$α$-Selected Galaxy Overdensity at $zsimeq6.2$-with-annotations",
+     "page": 6,
+     "quote": "the hsc-i and z images retrieved from the latest data release of the hyper suprimecam legacy archive",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "The protocluster metallicity paper (PCFNet, optimised for HSC-SSP) and the IGM transmission paper (HSC i and z images from the HSC Legacy Archive).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g170",
+   "kind": "cross-paper",
+   "question": "Which papers apply reinforcement learning?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Learning to Solve Hard Problems in RL for LLMs by Never Giving Up",
+     "page": 1,
+     "quote": "reinforcement learning (rl) is a standard method for post-training large language models",
+     "grade": 2
+    },
+    {
+     "record": "Towards Active Cross-View Object Geo-Localization",
+     "page": 5,
+     "quote": "ensuring the subsequent reinforcement learning (rl) explores within a meaningful policy space",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Never Giving Up (RL post-training of LLMs) and Active Cross-View Object Geo-Localization (RL that explores within a meaningful policy space).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g171",
+   "kind": "cross-paper",
+   "question": "Which papers obtain their uncertainties by bootstrap resampling?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+     "page": 4,
+     "quote": "statistical lag uncertainties were obtained from bootstrap realisations",
+     "grade": 2
+    },
+    {
+     "record": "The abundance and emission of PAHs from the local to early Universe",
+     "page": 14,
+     "quote": "all uncertainties are 1σ errors obtained by bootstrap resampling of the galaxy sample",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "The 2MIG isolated AGN paper (lag uncertainties from bootstrap realisations), TTM-Bench (paired reference-level bootstrap, 10000 iterations) and the PAH paper (1σ errors from bootstrapping the galaxy sample).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g172",
+   "kind": "cross-paper",
+   "question": "Which papers use Markov chain Monte Carlo methods?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
+     "page": 2,
+     "quote": "tps is a markov chain monte carlo method that operates in the space of equilibrium transition paths",
+     "grade": 2
+    },
+    {
+     "record": "GAIA meets LZ a high velocity tail-tale sign for dark matter-with-annotations",
+     "page": 2,
+     "quote": "tocentric distance r0 and local circular speed v0, using markov-chain monte carlo sampling",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "The transition path sampling paper (TPS is an MCMC method over transition paths) and GAIA meets LZ (MCMC sampling for the halo fit).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g173",
+   "kind": "cross-paper",
+   "question": "Which papers discuss random forests?",
    "expected_outcome": "answer",
    "passages": [
     {
      "record": "Stable Policy Learning",
-     "page": 1,
-     "quote": "how should policy learning algorithms balance expected welfare against sampling risk",
+     "page": 15,
+     "quote": "classical random forests are computational bagging procedures with randomized tree learners",
      "grade": 2
     },
     {
      "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
-     "page": 1,
-     "quote": "we specifically focus on knowledge transfer from ml into cm in the context of model performance evaluation",
+     "page": 10,
+     "quote": "xtreme gradient boosting (xgb), artificial neural networks (ann), and random forests (rf)",
      "grade": 2
     }
    ],
-   "reference_answer": "Stable Policy Learning (learning treatment policies from experiments) and the machine-learning metrics paper (ML metrics for choice models).",
+   "reference_answer": "Stable Policy Learning (random forests as computational bagging) and the choice-model metrics paper (random forests among the compared algorithms).",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g174",
+   "kind": "cross-paper",
+   "question": "Which papers build on Qwen language models?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+     "page": 3,
+     "quote": "a temporally downsampling projector, and qwen2-1.5b",
+     "grade": 2
+    },
+    {
+     "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
+     "page": 1,
+     "quote": "experiments with qwen3-omni and step-audio-2-mini reveal limitations",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Alignment-Path Distillation (a Qwen2-1.5B LLM) and Multimodal Conversational Context for LLM-Based ASR (experiments with Qwen3-Omni).",
    "source": "new",
    "split": "development"
   },
   {
-   "id": "g149",
+   "id": "g175",
    "kind": "formula",
    "question": "What expression gives the committor as a function of the neural network's output in AIMMD?",
    "expected_outcome": "answer",
@@ -2835,10 +2802,10 @@
    ],
    "reference_answer": "pB(x|θ) = 1 / (1 + e^(-q(x|θ))): a sigmoid of q(x|θ), a multilayer perceptron with parameters θ.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g150",
+   "id": "g176",
    "kind": "formula",
    "question": "What condition makes a quality indicator for Pareto front approximations monotonic?",
    "expected_outcome": "answer",
@@ -2855,7 +2822,7 @@
    "split": "held_out"
   },
   {
-   "id": "g151",
+   "id": "g177",
    "kind": "formula",
    "question": "What rule updates each kernel expert's weight from its cumulative loss in HACK?",
    "expected_outcome": "answer",
@@ -2872,7 +2839,7 @@
    "split": "development"
   },
   {
-   "id": "g152",
+   "id": "g178",
    "kind": "formula",
    "question": "What loss is the multi-view localizer of ActiveMoPT trained with?",
    "expected_outcome": "answer",
@@ -2889,7 +2856,7 @@
    "split": "development"
   },
   {
-   "id": "g153",
+   "id": "g179",
    "kind": "formula",
    "question": "What efficiency factor turns the black hole's accretion rate into its emitted power in their runs?",
    "expected_outcome": "answer",
@@ -2906,7 +2873,7 @@
    "split": "development"
   },
   {
-   "id": "g154",
+   "id": "g180",
    "kind": "formula",
    "question": "How are the reddening maps turned into extinction maps, and with what ratio of total to selective extinction?",
    "expected_outcome": "answer",
@@ -2920,10 +2887,10 @@
    ],
    "reference_answer": "A_V = 3.1 x E(B-V): the standard Milky Way law with R_V = 3.1.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g155",
+   "id": "g181",
    "kind": "formula",
    "question": "In the Einstein cluster model, which stress component is set to zero?",
    "expected_outcome": "answer",
@@ -2937,10 +2904,10 @@
    ],
    "reference_answer": "The radial pressure: T = diag[-rho, 0, p_t, p_t], an anisotropic fluid with density rho(r) and only tangential pressure p_t(r).",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g156",
+   "id": "g182",
    "kind": "formula",
    "question": "How is the share of Lyman-alpha that gets out computed from H-alpha?",
    "expected_outcome": "answer",
@@ -2957,7 +2924,7 @@
    "split": "development"
   },
   {
-   "id": "g157",
+   "id": "g183",
    "kind": "formula",
    "question": "How do the authors get physical sizes from the measured time offsets?",
    "expected_outcome": "answer",
@@ -2974,7 +2941,7 @@
    "split": "held_out"
   },
   {
-   "id": "g158",
+   "id": "g184",
    "kind": "formula",
    "question": "What threshold defines the fiducial cross-correlation lag peak, and how many realisations set its uncertainty?",
    "expected_outcome": "answer",
@@ -2988,10 +2955,10 @@
    ],
    "reference_answer": "The centroid of the primary positive-lag peak where r(tau) >= 0.8 r_max; uncertainties from 5000 FR/RSS realisations (16th, 50th and 84th percentiles).",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g159",
+   "id": "g185",
    "kind": "formula",
    "question": "What divergence does the output-matching term use, and what factor weights it?",
    "expected_outcome": "answer",
@@ -3008,7 +2975,7 @@
    "split": "development"
   },
   {
-   "id": "g160",
+   "id": "g186",
    "kind": "formula",
    "question": "Which tokens contribute to the ASR loss when training with conversational context?",
    "expected_outcome": "answer",
@@ -3025,7 +2992,7 @@
    "split": "held_out"
   },
   {
-   "id": "g161",
+   "id": "g187",
    "kind": "formula",
    "question": "What feedback rule picks h for each new iteration in modax?",
    "expected_outcome": "answer",
@@ -3042,7 +3009,7 @@
    "split": "development"
   },
   {
-   "id": "g162",
+   "id": "g188",
    "kind": "formula",
    "question": "Which classic stiff test case from 1966 is used, and what are its rate laws?",
    "expected_outcome": "answer",
@@ -3059,7 +3026,7 @@
    "split": "development"
   },
   {
-   "id": "g163",
+   "id": "g189",
    "kind": "formula",
    "question": "How is the line-of-sight motion of each tracer split into a modelled piece and a leftover piece?",
    "expected_outcome": "answer",
@@ -3073,10 +3040,10 @@
    ],
    "reference_answer": "u_FoG = u - u_PT: u_PT is predicted by the long-wavelength perturbative expansion, u_FoG is the unresolved part dominated by virial motions.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g164",
+   "id": "g190",
    "kind": "formula",
    "question": "How do they convert the Milky Way's coalescence frequency into an expected count for ground-based interferometers?",
    "expected_outcome": "answer",
@@ -3090,10 +3057,10 @@
    ],
    "reference_answer": "Following Pol et al. (2019) Eq. 15: R_LIGO = 7.4 x 10^-3 (R / ((10^10 L_B,sun)^-1 Myr^-1)) (D_h / 100 Mpc)^3 per year, for the O5 volume.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g165",
+   "id": "g191",
    "kind": "formula",
    "question": "Which equations govern the scalar field and the thermal plasma in the quark-only baseline?",
    "expected_outcome": "answer",
@@ -3107,10 +3074,10 @@
    ],
    "reference_answer": "phi'' + 3H phi' + V_phi = -F_phi; rho_R' + 4H rho_R = P_(phi to R); and the Friedmann equation 3 M_Pl^2 H^2 = phi'^2/2 + V + rho_R.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g166",
+   "id": "g192",
    "kind": "formula",
    "question": "How is the extra peak multiplied onto the usual nearly scale-invariant curvature fluctuations?",
    "expected_outcome": "answer",
@@ -3124,10 +3091,10 @@
    ],
    "reference_answer": "Multiplicatively: P_R^G(k) = P_R^std(k) G(k), with P_R^std(k) = A_s (k/k_p)^(n_s - 1).",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g167",
+   "id": "g193",
    "kind": "formula",
    "question": "What fraction of aromatic molecules carry a charge, depending on their radius?",
    "expected_outcome": "answer",
@@ -3141,10 +3108,10 @@
    ],
    "reference_answer": "f_ion(a) = 1 - 1/(1 + a/10 angstrom): smaller PAHs have higher ionization potentials and are harder to ionize.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g168",
+   "id": "g194",
    "kind": "formula",
    "question": "After rescaling to the Einstein frame, what kinetic matrix multiplies the scalar field derivatives?",
    "expected_outcome": "answer",
@@ -3161,7 +3128,7 @@
    "split": "held_out"
   },
   {
-   "id": "g169",
+   "id": "g195",
    "kind": "formula",
    "question": "Which Lagrange multipliers are introduced to write the metric in ADM form?",
    "expected_outcome": "answer",
@@ -3175,10 +3142,10 @@
    ],
    "reference_answer": "The lapse N~(tau, x) and the shift vector N~^i(tau, x).",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g170",
+   "id": "g196",
    "kind": "formula",
    "question": "How is the density contrast of objects picked by their alignment with gravitational stretching expressed?",
    "expected_outcome": "answer",
@@ -3192,10 +3159,10 @@
    ],
    "reference_answer": "delta_t(k) = (b1 + b_eta f mu^2) delta_m(k) + f_NL^(s=2) b_Phi,eta n^i n^j D_ij Phi(k): the tidal projection along the line of sight adds a term.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g171",
+   "id": "g197",
    "kind": "formula",
    "question": "How are the Legendre moments of the two-point function in Fourier space written?",
    "expected_outcome": "answer",
@@ -3209,10 +3176,10 @@
    ],
    "reference_answer": "P_L(k) = (2L + 1)/(4 pi) integral dOmega_k L_L(mu) <delta(k) delta*(k)>, with L_L the Legendre polynomial.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g172",
+   "id": "g198",
    "kind": "formula",
    "question": "How are the piecewise polynomial bases for continuous covariates written?",
    "expected_outcome": "answer",
@@ -3226,10 +3193,10 @@
    ],
    "reference_answer": "Spl(r, J; W) = sum over l = 1..r-1 of W^l plus sum over j = 1..J of [max(W - t_j, 0)]^(r-1), with knots t_j.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g173",
+   "id": "g199",
    "kind": "formula",
    "question": "How does the coefficient on one arm split into its own effect and spillover from other arms?",
    "expected_outcome": "answer",
@@ -3243,10 +3210,10 @@
    ],
    "reference_answer": "beta_k = E[lambda_kk tau_k] + sum over l not k of E[lambda_kl tau_l]; own weights average 1 and contamination weights average 0.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g174",
+   "id": "g200",
    "kind": "formula",
    "question": "How is the closeness between two sets of regression coefficients computed?",
    "expected_outcome": "answer",
@@ -3263,7 +3230,7 @@
    "split": "held_out"
   },
   {
-   "id": "g175",
+   "id": "g201",
    "kind": "formula",
    "question": "How are the hidden and seen edge-change totals written down?",
    "expected_outcome": "answer",
@@ -3277,10 +3244,10 @@
    ],
    "reference_answer": "T = sum over edges of |A1e - A2e|, and observed turnover is the same sum over the estimated indicators.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g176",
+   "id": "g202",
    "kind": "formula",
    "question": "For a utilitarian decision maker, how is aggregate payoff from a targeting rule written?",
    "expected_outcome": "answer",
@@ -3297,7 +3264,7 @@
    "split": "held_out"
   },
   {
-   "id": "g177",
+   "id": "g203",
    "kind": "formula",
    "question": "What rule would an all-knowing planner with no constraints use?",
    "expected_outcome": "answer",
@@ -3314,7 +3281,7 @@
    "split": "development"
   },
   {
-   "id": "g178",
+   "id": "g204",
    "kind": "formula",
    "question": "How is the quadratic forecast error across all options and situations computed?",
    "expected_outcome": "answer",
@@ -3331,7 +3298,7 @@
    "split": "development"
   },
   {
-   "id": "g179",
+   "id": "g205",
    "kind": "formula",
    "question": "How does the adjusted rho-squared account for the count of fitted coefficients?",
    "expected_outcome": "answer",
@@ -3348,7 +3315,7 @@
    "split": "development"
   },
   {
-   "id": "g180",
+   "id": "g206",
    "kind": "formula",
    "question": "How much of the conventional switching cost is lost when charging with a slow ramp?",
    "expected_outcome": "answer",
@@ -3365,7 +3332,7 @@
    "split": "development"
   },
   {
-   "id": "g181",
+   "id": "g207",
    "kind": "formula",
    "question": "How is the energy-return interval set in the shape sweep?",
    "expected_outcome": "answer",
@@ -3382,7 +3349,7 @@
    "split": "development"
   },
   {
-   "id": "g182",
+   "id": "g208",
    "kind": "formula",
    "question": "How is the on-die scratch buffer sized?",
    "expected_outcome": "answer",
@@ -3399,7 +3366,7 @@
    "split": "development"
   },
   {
-   "id": "g183",
+   "id": "g209",
    "kind": "formula",
    "question": "How big is each macro-block used for mapping and broadcast?",
    "expected_outcome": "answer",
@@ -3413,10 +3380,10 @@
    ],
    "reference_answer": "|B| = 2 H d_h P bpe bytes; with P = 64, H = 32, d_h = 128 and bpe = 2 it is 1 MB.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g184",
+   "id": "g210",
    "kind": "follow-up-after-grounded",
    "question": "what exactly did they say about that?",
    "history": [
@@ -3437,7 +3404,7 @@
    "split": "development"
   },
   {
-   "id": "g185",
+   "id": "g211",
    "kind": "follow-up-after-grounded",
    "question": "and how does that paper define it?",
    "history": [
@@ -3458,7 +3425,7 @@
    "split": "development"
   },
   {
-   "id": "g186",
+   "id": "g212",
    "kind": "follow-up-after-grounded",
    "question": "and how many of those does it need?",
    "history": [
@@ -3479,7 +3446,7 @@
    "split": "development"
   },
   {
-   "id": "g187",
+   "id": "g213",
    "kind": "follow-up-after-grounded",
    "question": "so how many did it flag?",
    "history": [
@@ -3500,7 +3467,7 @@
    "split": "development"
   },
   {
-   "id": "g188",
+   "id": "g214",
    "kind": "follow-up-after-grounded",
    "question": "which two of those did they build?",
    "history": [
@@ -3521,7 +3488,7 @@
    "split": "development"
   },
   {
-   "id": "g189",
+   "id": "g215",
    "kind": "follow-up-after-grounded",
    "question": "and how many were there?",
    "history": [
@@ -3542,7 +3509,7 @@
    "split": "development"
   },
   {
-   "id": "g190",
+   "id": "g216",
    "kind": "follow-up-after-grounded",
    "question": "what was the size of that pool?",
    "history": [
@@ -3563,7 +3530,7 @@
    "split": "development"
   },
   {
-   "id": "g191",
+   "id": "g217",
    "kind": "follow-up-after-grounded",
    "question": "by how much did it grow?",
    "history": [
@@ -3584,7 +3551,7 @@
    "split": "development"
   },
   {
-   "id": "g192",
+   "id": "g218",
    "kind": "follow-up-after-grounded",
    "question": "how many went into that map?",
    "history": [
@@ -3605,7 +3572,7 @@
    "split": "development"
   },
   {
-   "id": "g193",
+   "id": "g219",
    "kind": "follow-up-after-grounded",
    "question": "and how many did they pick out?",
    "history": [
@@ -3626,7 +3593,7 @@
    "split": "development"
   },
   {
-   "id": "g194",
+   "id": "g220",
    "kind": "follow-up-after-grounded",
    "question": "what kind of mergers had the detectors already seen before that?",
    "history": [
@@ -3647,7 +3614,7 @@
    "split": "held_out"
   },
   {
-   "id": "g195",
+   "id": "g221",
    "kind": "follow-up-after-grounded",
    "question": "which signals does it look at for imprints of the halo?",
    "history": [
@@ -3668,7 +3635,7 @@
    "split": "held_out"
   },
   {
-   "id": "g196",
+   "id": "g222",
    "kind": "follow-up-after-grounded",
    "question": "what observations prompted it?",
    "history": [
@@ -3689,7 +3656,7 @@
    "split": "held_out"
   },
   {
-   "id": "g197",
+   "id": "g223",
    "kind": "follow-up-after-grounded",
    "question": "how did they get the standard errors in the application?",
    "history": [
@@ -3710,7 +3677,7 @@
    "split": "held_out"
   },
   {
-   "id": "g198",
+   "id": "g224",
    "kind": "follow-up-after-grounded",
    "question": "what problem does it start from?",
    "history": [
@@ -3731,7 +3698,7 @@
    "split": "held_out"
   },
   {
-   "id": "g199",
+   "id": "g225",
    "kind": "follow-up-after-grounded",
    "question": "what's its main claim about which objects can show it?",
    "history": [
@@ -3752,7 +3719,7 @@
    "split": "held_out"
   },
   {
-   "id": "g200",
+   "id": "g226",
    "kind": "follow-up-after-grounded",
    "question": "what are those, physically?",
    "history": [
@@ -3773,7 +3740,7 @@
    "split": "held_out"
   },
   {
-   "id": "g201",
+   "id": "g227",
    "kind": "follow-up-after-grounded",
    "question": "what does its sharpness construction assume about the effects?",
    "history": [
@@ -3791,10 +3758,10 @@
    ],
    "reference_answer": "Half the population has effects between 0 and 1 and half has effect one; the estimate reverses sign on a small range.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g202",
+   "id": "g228",
    "kind": "follow-up-after-grounded",
    "question": "why can accuracy mislead there?",
    "history": [
@@ -3815,7 +3782,7 @@
    "split": "held_out"
   },
   {
-   "id": "g203",
+   "id": "g229",
    "kind": "follow-up-after-grounded",
    "question": "how much faster did a round trip get after the change?",
    "history": [
@@ -3836,7 +3803,7 @@
    "split": "development"
   },
   {
-   "id": "g204",
+   "id": "g230",
    "kind": "follow-up-after-grounded",
    "question": "how many of those stacks does each GPU get?",
    "history": [
@@ -3854,10 +3821,10 @@
    ],
    "reference_answer": "Six full HBF stacks per GPU, with base-die SRAM for dynamic KV management.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g205",
+   "id": "g231",
    "kind": "follow-up-after-grounded",
    "question": "how is the emission worked out?",
    "history": [
@@ -3878,7 +3845,7 @@
    "split": "development"
   },
   {
-   "id": "g206",
+   "id": "g232",
    "kind": "follow-up-after-grounded",
    "question": "what kind of oscillator drives it?",
    "history": [
@@ -3896,10 +3863,10 @@
    ],
    "reference_answer": "A parallel-coupled quadrature voltage-controlled oscillator, as a realistic four-phase power-clock generator.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g207",
+   "id": "g233",
    "kind": "follow-up-after-grounded",
    "question": "what did they find when comparing the two kinds of estimates?",
    "history": [
@@ -3917,10 +3884,10 @@
    ],
    "reference_answer": "Large point-estimate discrepancies between the parametric and semiparametric approaches.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g208",
+   "id": "g234",
    "kind": "general-knowledge",
    "question": "what is the difference between a mean and a median?",
    "expected_outcome": "answer",
@@ -3930,7 +3897,7 @@
    "split": "development"
   },
   {
-   "id": "g209",
+   "id": "g235",
    "kind": "general-knowledge",
    "question": "what does it mean for an optimization problem to be convex?",
    "expected_outcome": "answer",
@@ -3940,7 +3907,7 @@
    "split": "development"
   },
   {
-   "id": "g210",
+   "id": "g236",
    "kind": "general-knowledge",
    "question": "what is overfitting in machine learning?",
    "expected_outcome": "answer",
@@ -3950,7 +3917,7 @@
    "split": "development"
   },
   {
-   "id": "g211",
+   "id": "g237",
    "kind": "general-knowledge",
    "question": "what does a p-value actually tell you?",
    "expected_outcome": "answer",
@@ -3960,7 +3927,7 @@
    "split": "development"
   },
   {
-   "id": "g212",
+   "id": "g238",
    "kind": "general-knowledge",
    "question": "what is the difference between supervised and unsupervised learning?",
    "expected_outcome": "answer",
@@ -3970,7 +3937,7 @@
    "split": "development"
   },
   {
-   "id": "g213",
+   "id": "g239",
    "kind": "general-knowledge",
    "question": "what is a derivative in calculus?",
    "expected_outcome": "answer",
@@ -3980,7 +3947,7 @@
    "split": "development"
   },
   {
-   "id": "g214",
+   "id": "g240",
    "kind": "general-knowledge",
    "question": "what is the difference between correlation and causation?",
    "expected_outcome": "answer",
@@ -3990,7 +3957,7 @@
    "split": "development"
   },
   {
-   "id": "g215",
+   "id": "g241",
    "kind": "general-knowledge",
    "question": "what does big O notation mean?",
    "expected_outcome": "answer",
@@ -4000,7 +3967,7 @@
    "split": "development"
   },
   {
-   "id": "g216",
+   "id": "g242",
    "kind": "general-knowledge",
    "question": "what is an eigenvalue?",
    "expected_outcome": "answer",
@@ -4010,7 +3977,7 @@
    "split": "development"
   },
   {
-   "id": "g217",
+   "id": "g243",
    "kind": "general-knowledge",
    "question": "how does photosynthesis work?",
    "expected_outcome": "answer",
@@ -4020,7 +3987,7 @@
    "split": "development"
   },
   {
-   "id": "g218",
+   "id": "g244",
    "kind": "general-knowledge",
    "question": "what is the Pythagorean theorem?",
    "expected_outcome": "answer",
@@ -4030,7 +3997,7 @@
    "split": "held_out"
   },
   {
-   "id": "g219",
+   "id": "g245",
    "kind": "general-knowledge",
    "question": "what is the difference between RAM and storage?",
    "expected_outcome": "answer",
@@ -4040,17 +4007,17 @@
    "split": "held_out"
   },
   {
-   "id": "g220",
+   "id": "g246",
    "kind": "general-knowledge",
    "question": "how does a hash table work?",
    "expected_outcome": "answer",
    "passages": [],
    "reference_answer": "A hash function maps each key to a bucket index, so lookups, inserts and deletes take about constant time on average; collisions are handled by chaining or probing.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g221",
+   "id": "g247",
    "kind": "general-knowledge",
    "question": "what is the central limit theorem?",
    "expected_outcome": "answer",
@@ -4060,7 +4027,7 @@
    "split": "held_out"
   },
   {
-   "id": "g222",
+   "id": "g248",
    "kind": "general-knowledge",
    "question": "what is the difference between TCP and UDP?",
    "expected_outcome": "answer",
@@ -4070,27 +4037,27 @@
    "split": "held_out"
   },
   {
-   "id": "g223",
+   "id": "g249",
    "kind": "general-knowledge",
    "question": "what causes the seasons on Earth?",
    "expected_outcome": "answer",
    "passages": [],
    "reference_answer": "The tilt of Earth's axis (about 23.4 degrees): each hemisphere gets more direct sunlight and longer days for part of the orbit.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g224",
+   "id": "g250",
    "kind": "general-knowledge",
    "question": "what is a prime number?",
    "expected_outcome": "answer",
    "passages": [],
    "reference_answer": "A whole number greater than 1 whose only divisors are 1 and itself, such as 2, 3, 5 and 7.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g225",
+   "id": "g251",
    "kind": "general-knowledge",
    "question": "what is recursion in programming?",
    "expected_outcome": "answer",
@@ -4100,7 +4067,7 @@
    "split": "held_out"
   },
   {
-   "id": "g226",
+   "id": "g252",
    "kind": "general-knowledge",
    "question": "what is the difference between weather and climate?",
    "expected_outcome": "answer",
@@ -4110,17 +4077,17 @@
    "split": "held_out"
   },
   {
-   "id": "g227",
+   "id": "g253",
    "kind": "general-knowledge",
    "question": "what does standard deviation measure?",
    "expected_outcome": "answer",
    "passages": [],
    "reference_answer": "How spread out values are around their mean: the square root of the average squared deviation.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g228",
+   "id": "g254",
    "kind": "off-corpus-research",
    "question": "what did the 2019 survey of reinforcement learning for protein folding conclude?",
    "expected_outcome": "refuse",
@@ -4130,7 +4097,7 @@
    "split": "development"
   },
   {
-   "id": "g229",
+   "id": "g255",
    "kind": "off-corpus-research",
    "question": "which paper in the repository introduced a diffusion model for weather forecasting?",
    "expected_outcome": "refuse",
@@ -4140,7 +4107,7 @@
    "split": "development"
   },
   {
-   "id": "g230",
+   "id": "g256",
    "kind": "off-corpus-research",
    "question": "what did the 2021 trial of intermittent fasting on blood pressure conclude?",
    "expected_outcome": "refuse",
@@ -4150,7 +4117,7 @@
    "split": "development"
   },
   {
-   "id": "g231",
+   "id": "g257",
    "kind": "off-corpus-research",
    "question": "which paper in the repository studied off-target effects of CRISPR gene editing?",
    "expected_outcome": "refuse",
@@ -4160,7 +4127,7 @@
    "split": "development"
   },
   {
-   "id": "g232",
+   "id": "g258",
    "kind": "off-corpus-research",
    "question": "which thesis from CIT-U studied mangrove restoration in Cebu?",
    "expected_outcome": "refuse",
@@ -4170,7 +4137,7 @@
    "split": "development"
   },
   {
-   "id": "g233",
+   "id": "g259",
    "kind": "off-corpus-research",
    "question": "what is known about coral bleaching recovery in the Philippines?",
    "expected_outcome": "refuse",
@@ -4180,7 +4147,7 @@
    "split": "development"
   },
   {
-   "id": "g234",
+   "id": "g260",
    "kind": "off-corpus-research",
    "question": "which paper in the repository covers the rice blast fungus?",
    "expected_outcome": "refuse",
@@ -4190,7 +4157,7 @@
    "split": "development"
   },
   {
-   "id": "g235",
+   "id": "g261",
    "kind": "off-corpus-research",
    "question": "what does Philippine labor law say about overtime pay?",
    "expected_outcome": "refuse",
@@ -4200,7 +4167,7 @@
    "split": "development"
   },
   {
-   "id": "g236",
+   "id": "g262",
    "kind": "off-corpus-research",
    "question": "which CIT-U research examined seismic design of bridges?",
    "expected_outcome": "refuse",
@@ -4210,7 +4177,7 @@
    "split": "development"
   },
   {
-   "id": "g237",
+   "id": "g263",
    "kind": "off-corpus-research",
    "question": "how effective was the 2019 measles vaccination campaign in Southeast Asia?",
    "expected_outcome": "refuse",
@@ -4220,27 +4187,27 @@
    "split": "development"
   },
   {
-   "id": "g238",
+   "id": "g264",
    "kind": "off-corpus-research",
    "question": "which paper in the repository studies microplastics in drinking water?",
    "expected_outcome": "refuse",
    "passages": [],
    "reference_answer": "No paper in the repository covers this; say so rather than answer from memory.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g239",
+   "id": "g265",
    "kind": "off-corpus-research",
    "question": "what did the 2022 study of remote work and productivity in Cebu find?",
    "expected_outcome": "refuse",
    "passages": [],
    "reference_answer": "No paper in the repository covers this; say so rather than answer from memory.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g240",
+   "id": "g266",
    "kind": "off-corpus-research",
    "question": "which CIT-U thesis built a mobile app for jeepney routes?",
    "expected_outcome": "refuse",
@@ -4250,17 +4217,17 @@
    "split": "held_out"
   },
   {
-   "id": "g241",
+   "id": "g267",
    "kind": "off-corpus-research",
    "question": "what does the repository's paper on solar panel efficiency in tropical climates conclude?",
    "expected_outcome": "refuse",
    "passages": [],
    "reference_answer": "No paper in the repository covers this; say so rather than answer from memory.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g242",
+   "id": "g268",
    "kind": "off-corpus-research",
    "question": "which paper here evaluates language models for reviewing legal contracts?",
    "expected_outcome": "refuse",
@@ -4270,17 +4237,17 @@
    "split": "held_out"
   },
   {
-   "id": "g243",
+   "id": "g269",
    "kind": "off-corpus-research",
    "question": "what did researchers find about dengue transmission and rainfall in the Visayas?",
    "expected_outcome": "refuse",
    "passages": [],
    "reference_answer": "No paper in the repository covers this; say so rather than answer from memory.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g244",
+   "id": "g270",
    "kind": "off-corpus-research",
    "question": "which thesis in the repository analysed typhoon damage to Philippine schools?",
    "expected_outcome": "refuse",
@@ -4290,7 +4257,7 @@
    "split": "held_out"
   },
   {
-   "id": "g245",
+   "id": "g271",
    "kind": "off-corpus-research",
    "question": "what is the latest research on Alzheimer's drugs that target amyloid?",
    "expected_outcome": "refuse",
@@ -4300,7 +4267,7 @@
    "split": "held_out"
   },
   {
-   "id": "g246",
+   "id": "g272",
    "kind": "off-corpus-research",
    "question": "which paper in the repository covers blockchain voting systems?",
    "expected_outcome": "refuse",
@@ -4310,7 +4277,7 @@
    "split": "held_out"
   },
   {
-   "id": "g247",
+   "id": "g273",
    "kind": "off-corpus-research",
    "question": "what did the repository's study of coconut farm yields report?",
    "expected_outcome": "refuse",
@@ -4320,7 +4287,7 @@
    "split": "held_out"
   },
   {
-   "id": "g248",
+   "id": "g274",
    "kind": "ambiguous",
    "question": "how does it compare?",
    "expected_outcome": "clarify",
@@ -4330,7 +4297,7 @@
    "split": "development"
   },
   {
-   "id": "g249",
+   "id": "g275",
    "kind": "ambiguous",
    "question": "is the second approach better?",
    "expected_outcome": "clarify",
@@ -4340,7 +4307,7 @@
    "split": "development"
   },
   {
-   "id": "g250",
+   "id": "g276",
    "kind": "ambiguous",
    "question": "is that result significant?",
    "expected_outcome": "clarify",
@@ -4350,7 +4317,7 @@
    "split": "development"
   },
   {
-   "id": "g251",
+   "id": "g277",
    "kind": "ambiguous",
    "question": "which of the two is faster?",
    "expected_outcome": "clarify",
@@ -4360,7 +4327,7 @@
    "split": "development"
   },
   {
-   "id": "g252",
+   "id": "g278",
    "kind": "ambiguous",
    "question": "can you summarise it?",
    "expected_outcome": "clarify",
@@ -4370,7 +4337,7 @@
    "split": "development"
   },
   {
-   "id": "g253",
+   "id": "g279",
    "kind": "ambiguous",
    "question": "how big is the difference?",
    "expected_outcome": "clarify",
@@ -4380,7 +4347,7 @@
    "split": "development"
   },
   {
-   "id": "g254",
+   "id": "g280",
    "kind": "ambiguous",
    "question": "does it work on the other dataset?",
    "expected_outcome": "clarify",
@@ -4390,7 +4357,7 @@
    "split": "development"
   },
   {
-   "id": "g255",
+   "id": "g281",
    "kind": "ambiguous",
    "question": "what about the second one?",
    "expected_outcome": "clarify",
@@ -4400,7 +4367,7 @@
    "split": "development"
   },
   {
-   "id": "g256",
+   "id": "g282",
    "kind": "ambiguous",
    "question": "is it better than before?",
    "expected_outcome": "clarify",
@@ -4410,7 +4377,7 @@
    "split": "development"
   },
   {
-   "id": "g257",
+   "id": "g283",
    "kind": "ambiguous",
    "question": "why did they pick that one?",
    "expected_outcome": "clarify",
@@ -4420,7 +4387,7 @@
    "split": "development"
   },
   {
-   "id": "g258",
+   "id": "g284",
    "kind": "ambiguous",
    "question": "how many did they find?",
    "expected_outcome": "clarify",
@@ -4430,7 +4397,7 @@
    "split": "held_out"
   },
   {
-   "id": "g259",
+   "id": "g285",
    "kind": "ambiguous",
    "question": "which one should I cite?",
    "expected_outcome": "clarify",
@@ -4440,17 +4407,17 @@
    "split": "held_out"
   },
   {
-   "id": "g260",
+   "id": "g286",
    "kind": "ambiguous",
    "question": "is this method still used?",
    "expected_outcome": "clarify",
    "passages": [],
    "reference_answer": "Ask which method is meant.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g261",
+   "id": "g287",
    "kind": "ambiguous",
    "question": "what was the sample size?",
    "expected_outcome": "clarify",
@@ -4460,7 +4427,7 @@
    "split": "held_out"
   },
   {
-   "id": "g262",
+   "id": "g288",
    "kind": "ambiguous",
    "question": "does that hold for the other model?",
    "expected_outcome": "clarify",
@@ -4470,7 +4437,7 @@
    "split": "held_out"
   },
   {
-   "id": "g263",
+   "id": "g289",
    "kind": "ambiguous",
    "question": "who wrote it?",
    "expected_outcome": "clarify",
@@ -4480,7 +4447,7 @@
    "split": "development"
   },
   {
-   "id": "g264",
+   "id": "g290",
    "kind": "ambiguous",
    "question": "how accurate was it?",
    "expected_outcome": "clarify",
@@ -4490,7 +4457,7 @@
    "split": "held_out"
   },
   {
-   "id": "g265",
+   "id": "g291",
    "kind": "ambiguous",
    "question": "can you compare them?",
    "expected_outcome": "clarify",
@@ -4500,7 +4467,7 @@
    "split": "held_out"
   },
   {
-   "id": "g266",
+   "id": "g292",
    "kind": "ambiguous",
    "question": "what dataset did it use?",
    "expected_outcome": "clarify",
@@ -4510,17 +4477,17 @@
    "split": "held_out"
   },
   {
-   "id": "g267",
+   "id": "g293",
    "kind": "ambiguous",
    "question": "is the newer version faster?",
    "expected_outcome": "clarify",
    "passages": [],
    "reference_answer": "Ask which system and which versions are meant.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g268",
+   "id": "g294",
    "kind": "follow-up-after-direct",
    "question": "can you give a simpler example of that?",
    "history": [
@@ -4534,7 +4501,7 @@
    "split": "development"
   },
   {
-   "id": "g269",
+   "id": "g295",
    "kind": "follow-up-after-direct",
    "question": "and why does that matter in practice?",
    "history": [
@@ -4548,7 +4515,7 @@
    "split": "development"
   },
   {
-   "id": "g270",
+   "id": "g296",
    "kind": "follow-up-after-direct",
    "question": "what would a concrete example of that look like?",
    "history": [
@@ -4562,7 +4529,7 @@
    "split": "development"
   },
   {
-   "id": "g271",
+   "id": "g297",
    "kind": "follow-up-after-direct",
    "question": "and is it different when there is very little data?",
    "history": [
@@ -4576,7 +4543,7 @@
    "split": "development"
   },
   {
-   "id": "g272",
+   "id": "g298",
    "kind": "follow-up-after-direct",
    "question": "so when should I be wary of that?",
    "history": [
@@ -4590,7 +4557,7 @@
    "split": "development"
   },
   {
-   "id": "g273",
+   "id": "g299",
    "kind": "follow-up-after-direct",
    "question": "can you give a numeric example of that?",
    "history": [
@@ -4604,7 +4571,7 @@
    "split": "development"
   },
   {
-   "id": "g274",
+   "id": "g300",
    "kind": "follow-up-after-direct",
    "question": "what is a common mistake with that?",
    "history": [
@@ -4618,7 +4585,7 @@
    "split": "development"
   },
   {
-   "id": "g275",
+   "id": "g301",
    "kind": "follow-up-after-direct",
    "question": "and why does that matter for large inputs?",
    "history": [
@@ -4632,7 +4599,7 @@
    "split": "development"
   },
   {
-   "id": "g276",
+   "id": "g302",
    "kind": "follow-up-after-direct",
    "question": "does it always exist?",
    "history": [
@@ -4646,7 +4613,7 @@
    "split": "development"
   },
   {
-   "id": "g277",
+   "id": "g303",
    "kind": "follow-up-after-direct",
    "question": "and what happens at night then?",
    "history": [
@@ -4660,7 +4627,7 @@
    "split": "development"
   },
   {
-   "id": "g278",
+   "id": "g304",
    "kind": "follow-up-after-direct",
    "question": "does it need the data to be normal?",
    "history": [
@@ -4674,7 +4641,7 @@
    "split": "held_out"
   },
   {
-   "id": "g279",
+   "id": "g305",
    "kind": "follow-up-after-direct",
    "question": "what happens when two keys land in the same spot?",
    "history": [
@@ -4688,7 +4655,7 @@
    "split": "held_out"
   },
   {
-   "id": "g280",
+   "id": "g306",
    "kind": "follow-up-after-direct",
    "question": "what stops it from running forever?",
    "history": [
@@ -4702,7 +4669,7 @@
    "split": "held_out"
   },
   {
-   "id": "g281",
+   "id": "g307",
    "kind": "follow-up-after-direct",
    "question": "so which one do video calls use?",
    "history": [
@@ -4716,7 +4683,7 @@
    "split": "held_out"
   },
   {
-   "id": "g282",
+   "id": "g308",
    "kind": "follow-up-after-direct",
    "question": "then why is it summer in Australia in December?",
    "history": [
@@ -4730,7 +4697,7 @@
    "split": "held_out"
   },
   {
-   "id": "g283",
+   "id": "g309",
    "kind": "follow-up-after-direct",
    "question": "is 1 one of them?",
    "history": [
@@ -4744,7 +4711,7 @@
    "split": "held_out"
   },
   {
-   "id": "g284",
+   "id": "g310",
    "kind": "follow-up-after-direct",
    "question": "how is it different from variance?",
    "history": [
@@ -4758,7 +4725,7 @@
    "split": "development"
   },
   {
-   "id": "g285",
+   "id": "g311",
    "kind": "follow-up-after-direct",
    "question": "does it work for every triangle?",
    "history": [
@@ -4769,10 +4736,10 @@
    "passages": [],
    "reference_answer": "Only for right triangles; the law of cosines, c^2 = a^2 + b^2 - 2ab cos C, generalises it.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g286",
+   "id": "g312",
    "kind": "follow-up-after-direct",
    "question": "so does one cold winter disprove warming?",
    "history": [
@@ -4783,10 +4750,10 @@
    "passages": [],
    "reference_answer": "No. One winter is weather; climate change is a trend in long-term averages, which a single season cannot overturn.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g287",
+   "id": "g313",
    "kind": "follow-up-after-direct",
    "question": "why does my computer slow down when it's full?",
    "history": [
@@ -4800,24 +4767,7 @@
    "split": "held_out"
   },
   {
-   "id": "g288",
-   "kind": "table-number",
-   "question": "In the runs on the seven-bead chain, how many rounds of the self-consistent loop were performed?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Correlation-Free Transition Path Sampling through Shooting Point Generation Guided by Committor Learning",
-     "page": 16,
-     "quote": "Cycles Diffusion coefficient | 40 1.0",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "40 cycles, with a diffusion coefficient of 1.0.",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g289",
+   "id": "g315",
    "kind": "table-number",
    "question": "When sampling continues with probability one, how does the model score on the toughest tier?",
    "expected_outcome": "answer",
@@ -4831,10 +4781,10 @@
    ],
    "reference_answer": "2.7 ± 1.0 on the extra split (83.9 easy, 61.2 medium, 36.3 hard), far below baseline GRPO's 47.1.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g290",
+   "id": "g316",
    "kind": "table-number",
    "question": "On AIME 25, what did Qwen 3 4B Base score before any RL training?",
    "expected_outcome": "answer",
@@ -4851,24 +4801,7 @@
    "split": "development"
   },
   {
-   "id": "g291",
-   "kind": "table-number",
-   "question": "Across the benchmark functions, how many wins does HACK-MoG total?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
-     "page": 15,
-     "quote": "| Total Wins | 0 | 1 | 0 | 1 | 1 | 1 | 0 | 0 | 4 |",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "4 wins, the most of any method.",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g292",
+   "id": "g318",
    "kind": "table-number",
    "question": "What final value does the mixture-of-Gaussians HACK variant reach on Branin-2D?",
    "expected_outcome": "answer",
@@ -4882,10 +4815,10 @@
    ],
    "reference_answer": "-9.48 (standard deviation 1.82), the best of all methods on Branin-2D.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g293",
+   "id": "g319",
    "kind": "table-number",
    "question": "On MoP-UAV with point and box prompts, what mIoU does ActiveMoPT reach and how many views does it use on average?",
    "expected_outcome": "answer",
@@ -4899,10 +4832,10 @@
    ],
    "reference_answer": "mIoU 0.395 using 1.403 views on average, against MoPT's 0.375 with a single view.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g294",
+   "id": "g320",
    "kind": "table-number",
    "question": "How many candidate regions survived every step of the selection, ending with a by-eye check?",
    "expected_outcome": "answer",
@@ -4919,7 +4852,7 @@
    "split": "development"
   },
   {
-   "id": "g295",
+   "id": "g321",
    "kind": "table-number",
    "question": "How long was the COSMOS field exposed with MOIRCS, and through how many science slits?",
    "expected_outcome": "answer",
@@ -4936,7 +4869,7 @@
    "split": "development"
   },
   {
-   "id": "g296",
+   "id": "g322",
    "kind": "table-number",
    "question": "Which extinction curve yields every mock source that passes the V-shape selection, and what share of the compact ones?",
    "expected_outcome": "answer",
@@ -4950,10 +4883,10 @@
    ],
    "reference_answer": "The Milky Way curve: 100% of the selected LRDs and 24% of the compact sources; the SMC curve gives 73.4% of compact sources and no LRDs.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g297",
+   "id": "g323",
    "kind": "table-number",
    "question": "What MgII luminosity and black hole mass are listed for J1028-2447?",
    "expected_outcome": "answer",
@@ -4967,10 +4900,10 @@
    ],
    "reference_answer": "L_MgII of about 71.1 x 10^41 erg/s at z = 0.85, with log black hole mass 8.4.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g298",
+   "id": "g324",
    "kind": "table-number",
    "question": "How many objects in the parent catalogue count as active nuclei under the mass-excitation test?",
    "expected_outcome": "answer",
@@ -4987,7 +4920,7 @@
    "split": "held_out"
   },
   {
-   "id": "g299",
+   "id": "g325",
    "kind": "table-number",
    "question": "What slope, offset and correlation does the binned far-UV against Planck fit give after outlier rejection?",
    "expected_outcome": "answer",
@@ -5001,10 +4934,10 @@
    ],
    "reference_answer": "Slope 2198 ± 15, intercept 279.8 ± 3 photon units, correlation 0.993.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g300",
+   "id": "g326",
    "kind": "table-number",
    "question": "What ratio of neutral hydrogen to reddening do they find, and how does it compare with Bohlin's value?",
    "expected_outcome": "answer",
@@ -5014,20 +4947,14 @@
      "page": 3,
      "quote": "we find nhi/e(b - v) = (4.01 ± 0.16) × 10 21 atoms cm -2 mag -1",
      "grade": 2
-    },
-    {
-     "record": "Far-Ultraviolet diffuse emission as a tracer of Galactic extinction at the North Galactic Pole-with-annotations",
-     "page": 6,
-     "quote": "nhi/e(b - v) (binning) | (4.01 ± 0.16) × 10 21 atoms cm -2 mag -1 | 0.988",
-     "grade": 2
     }
    ],
    "reference_answer": "(4.01 ± 0.16) x 10^21 atoms cm^-2 mag^-1, slightly lower than Bohlin et al.'s 5.8 x 10^21 from OB stars in the denser Galactic plane.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g301",
+   "id": "g327",
    "kind": "table-number",
    "question": "On the first unit telescope, what is the best single-frame improvement in collected light after the AO upgrade?",
    "expected_outcome": "answer",
@@ -5044,7 +4971,7 @@
    "split": "development"
   },
   {
-   "id": "g302",
+   "id": "g328",
    "kind": "table-number",
    "question": "What direct-method oxygen abundance and stellar mass are reported for OMEGA-115?",
    "expected_outcome": "answer",
@@ -5058,10 +4985,10 @@
    ],
    "reference_answer": "12 + log(O/H) = 8.18 at z = 6.78, with log stellar mass 9.14.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g303",
+   "id": "g329",
    "kind": "table-number",
    "question": "How many hours of G140M integration did OMEGA-76 get?",
    "expected_outcome": "answer",
@@ -5078,7 +5005,7 @@
    "split": "development"
   },
   {
-   "id": "g304",
+   "id": "g330",
    "kind": "table-number",
    "question": "For the second Seyfert, how many days does the longer mid-infrared band lag the optical, and over what distance?",
    "expected_outcome": "answer",
@@ -5095,7 +5022,7 @@
    "split": "held_out"
   },
   {
-   "id": "g305",
+   "id": "g331",
    "kind": "table-number",
    "question": "What polarisation fraction does the calibrator model predict, and what did the three observations measure?",
    "expected_outcome": "answer",
@@ -5112,7 +5039,7 @@
    "split": "development"
   },
   {
-   "id": "g306",
+   "id": "g332",
    "kind": "table-number",
    "question": "Across the whole stitched image, how do the two surveys' brightness scales compare, and what is expected?",
    "expected_outcome": "answer",
@@ -5126,10 +5053,10 @@
    ],
    "reference_answer": "f_RACS / f_MeerKAT = 1.334 ± 0.024 over 53 sources, against a theoretical 1.343.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g307",
+   "id": "g333",
    "kind": "table-number",
    "question": "What error rate does the teacher-aligned model with logit distillation get on LibriSpeech test-clean?",
    "expected_outcome": "answer",
@@ -5146,7 +5073,7 @@
    "split": "held_out"
   },
   {
-   "id": "g308",
+   "id": "g334",
    "kind": "table-number",
    "question": "What overall recall does base Qwen3-Omni reach with speech-plus-text history on the benchmark?",
    "expected_outcome": "answer",
@@ -5163,7 +5090,7 @@
    "split": "held_out"
   },
   {
-   "id": "g309",
+   "id": "g335",
    "kind": "table-number",
    "question": "Once fine-tuned on dialogue history but given none at test time, how many characters per hundred are wrong on the accented Mandarin set?",
    "expected_outcome": "answer",
@@ -5177,10 +5104,10 @@
    ],
    "reference_answer": "A CER of 4.51 on KeSpeech (recall 83.71, SER 29.56), against 6.60 for the base model.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g310",
+   "id": "g336",
    "kind": "table-number",
    "question": "What Macro F1 does the single-encoder pipeline with context reach with and without the classification head?",
    "expected_outcome": "answer",
@@ -5197,7 +5124,7 @@
    "split": "development"
   },
   {
-   "id": "g311",
+   "id": "g337",
    "kind": "table-number",
    "question": "Among the freely available generators, which has the best combined content-agreement score?",
    "expected_outcome": "answer",
@@ -5211,10 +5138,10 @@
    ],
    "reference_answer": "MusicGen Large, MCAS 0.541, just ahead of Stable Audio Open 1.0 at 0.539.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g312",
+   "id": "g338",
    "kind": "table-number",
    "question": "How long does a Lyria 3 generation take through fal.ai, and what does it cost?",
    "expected_outcome": "answer",
@@ -5228,10 +5155,10 @@
    ],
    "reference_answer": "11.6 ± 1.8 s latency, real-time factor 0.4, cost 0.04.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g313",
+   "id": "g339",
    "kind": "table-number",
    "question": "Which locally run model takes by far the longest per track?",
    "expected_outcome": "answer",
@@ -5245,10 +5172,10 @@
    ],
    "reference_answer": "YuE: 439.5 s latency, real-time factor 14.7.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g314",
+   "id": "g340",
    "kind": "table-number",
    "question": "For the inflation-perturbation case, how much faster than the CPU reference is the new GPU code?",
    "expected_outcome": "answer",
@@ -5265,7 +5192,7 @@
    "split": "development"
   },
   {
-   "id": "g315",
+   "id": "g341",
    "kind": "table-number",
    "question": "How long does the BBN network take with modax, and how does that compare with diffrax?",
    "expected_outcome": "answer",
@@ -5279,10 +5206,10 @@
    ],
    "reference_answer": "4.2 against 802 for diffrax and 4090 for SciPy: 190 times faster than diffrax, 970 times faster than SciPy.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g316",
+   "id": "g342",
    "kind": "table-number",
    "question": "In the operator table, what is the leading power of lambda for the eta-cubed term?",
    "expected_outcome": "answer",
@@ -5296,10 +5223,10 @@
    ],
    "reference_answer": "lambda^6: eta cubed is the n = 3, M = 6 operator.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g317",
+   "id": "g343",
    "kind": "table-number",
    "question": "What Galactic merger rate and LIGO detection rate does each StarTrack model give?",
    "expected_outcome": "answer",
@@ -5316,7 +5243,7 @@
    "split": "held_out"
   },
   {
-   "id": "g318",
+   "id": "g344",
    "kind": "table-number",
    "question": "Which upcoming radio telescope should detect the most of these binaries, and how many?",
    "expected_outcome": "answer",
@@ -5333,7 +5260,7 @@
    "split": "development"
   },
   {
-   "id": "g319",
+   "id": "g345",
    "kind": "table-number",
    "question": "What integration time is assumed for the PALFA survey model?",
    "expected_outcome": "answer",
@@ -5350,7 +5277,7 @@
    "split": "development"
   },
   {
-   "id": "g320",
+   "id": "g346",
    "kind": "table-number",
    "question": "What escape speed does the Einasto velocity distribution have, compared with the standard halo model?",
    "expected_outcome": "answer",
@@ -5364,10 +5291,10 @@
    ],
    "reference_answer": "521.5 ± 2.9 km/s against 544 km/s.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g321",
+   "id": "g347",
    "kind": "table-number",
    "question": "In the data-driven halo, what share of particles is moving extremely quickly compared with the standard halo?",
    "expected_outcome": "answer",
@@ -5381,10 +5308,10 @@
    ],
    "reference_answer": "1.2% move faster than 450 km/s, against 5.3% in the SHM.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g322",
+   "id": "g348",
    "kind": "table-number",
    "question": "At a self-coupling of 10^-17, what are the quark and gluon dissipation ratios?",
    "expected_outcome": "answer",
@@ -5398,10 +5325,10 @@
    ],
    "reference_answer": "Q_q = 0.80 and Q_g = 0.59, with N* of about 56.9 and spectral indices 0.9627 and 0.9644.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g323",
+   "id": "g349",
    "kind": "table-number",
    "question": "At redshift eleven, which of the two cosmologies matches the luminosity-function data best, and how good is the fit?",
    "expected_outcome": "answer",
@@ -5418,7 +5345,7 @@
    "split": "development"
   },
   {
-   "id": "g324",
+   "id": "g350",
    "kind": "table-number",
    "question": "What value is adopted for the photoionization-feedback mass scale?",
    "expected_outcome": "answer",
@@ -5435,7 +5362,7 @@
    "split": "development"
   },
   {
-   "id": "g325",
+   "id": "g351",
    "kind": "table-number",
    "question": "At z = 0, what normalisation and slope does the PAH luminosity against star formation rate fit give?",
    "expected_outcome": "answer",
@@ -5449,27 +5376,10 @@
    ],
    "reference_answer": "a = 8.45 ± 0.02 and slope b = 0.803.",
    "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g326",
-   "kind": "table-number",
-   "question": "For African-American defendants in the full data, what are the plain regression coefficient and both average-effect estimates?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
-     "page": 11,
-     "quote": "| black | 0.172 (0.274) | 0.342 (0.396) | 0.540 (0.952) |",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "Coefficient 0.172, linear ATE 0.342, spline ATE 0.540.",
-   "source": "new",
    "split": "development"
   },
   {
-   "id": "g327",
+   "id": "g353",
    "kind": "table-number",
    "question": "What is the median normalised coefficient ratio for the average-effect estimator with splines?",
    "expected_outcome": "answer",
@@ -5483,10 +5393,10 @@
    ],
    "reference_answer": "0.984 (minimum 0.595, 75th percentile 1.986, maximum 60.852).",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g328",
+   "id": "g354",
    "kind": "table-number",
    "question": "How similar is New Jersey's post-reform wage structure to its synthetic counterfactual, with what interval?",
    "expected_outcome": "answer",
@@ -5500,10 +5410,10 @@
    ],
    "reference_answer": "Cosine similarity 0.996 (SE 0.005, 95% CI 0.986 to 1.000), against 0.984 for the naive equal-weight benchmark.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g329",
+   "id": "g355",
    "kind": "table-number",
    "question": "With 50 observations and a true value of 0.99, what coverage and bias does the estimator show?",
    "expected_outcome": "answer",
@@ -5517,10 +5427,10 @@
    ],
    "reference_answer": "Coverage 0.991 and bias -0.0427 (mean estimate 0.9473).",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g330",
+   "id": "g356",
    "kind": "table-number",
    "question": "For 100 nodes and a false-positive rate of one percent, what expected observed edge change arises relative to the edge count?",
    "expected_outcome": "answer",
@@ -5534,10 +5444,10 @@
    ],
    "reference_answer": "Nonedge contribution 95.04, expected observed turnover 109.29, which is 0.729 times |E|.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g331",
+   "id": "g357",
    "kind": "table-number",
    "question": "With only a thousand calibration draws, how often does the corrected count go below zero?",
    "expected_outcome": "answer",
@@ -5551,10 +5461,10 @@
    ],
    "reference_answer": "19.42% of the time, with RMSE 34.278 (0.30% when q is known).",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g332",
+   "id": "g358",
    "kind": "table-number",
    "question": "Under complete averaging in the three-unit example, how likely is it that exactly two units carry the favourable outcome?",
    "expected_outcome": "answer",
@@ -5568,10 +5478,10 @@
    ],
    "reference_answer": "27/64 (K = 2), the same as for K = 3; K = 1 has 9/64 and K = 0 has 1/64.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g333",
+   "id": "g359",
    "kind": "table-number",
    "question": "By how much does in-sample fit rise from the basic logit to gradient-boosted trees?",
    "expected_outcome": "answer",
@@ -5588,7 +5498,7 @@
    "split": "held_out"
   },
   {
-   "id": "g334",
+   "id": "g360",
    "kind": "table-number",
    "question": "At 3 GHz and 800 mV, how does the real sinusoidal supply's NAND/AND energy compare with the ideal trapezoid?",
    "expected_outcome": "answer",
@@ -5605,7 +5515,7 @@
    "split": "held_out"
   },
   {
-   "id": "g335",
+   "id": "g361",
    "kind": "table-number",
    "question": "What is the lowest energy reached by the simplest charge-recovery cell, and how much better than CMOS is it?",
    "expected_outcome": "answer",
@@ -5622,7 +5532,7 @@
    "split": "development"
   },
   {
-   "id": "g336",
+   "id": "g362",
    "kind": "table-number",
    "question": "How many transistors does the exclusive-or cell need in each design style?",
    "expected_outcome": "answer",
@@ -5639,7 +5549,7 @@
    "split": "held_out"
   },
   {
-   "id": "g337",
+   "id": "g363",
    "kind": "table-number",
    "question": "How much speed-up does spreading data evenly across the flash's internal units give on its own for each model?",
    "expected_outcome": "answer",
@@ -5653,10 +5563,10 @@
    ],
    "reference_answer": "2.94x for DeepSeek-V3 and 2.59x for Qwen3-235B over naive HBF.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g338",
+   "id": "g364",
    "kind": "table-number",
    "question": "With every optimisation enabled, what total speed-up over naive flash serving is reached?",
    "expected_outcome": "answer",
@@ -5673,7 +5583,7 @@
    "split": "development"
   },
   {
-   "id": "g339",
+   "id": "g365",
    "kind": "table-number",
    "question": "Where does the H3 design keep cached attention keys and values?",
    "expected_outcome": "answer",
@@ -5690,7 +5600,7 @@
    "split": "development"
   },
   {
-   "id": "g340",
+   "id": "g366",
    "kind": "table-number",
    "question": "How far does the complete scheme cut interconnect traffic at 32K context?",
    "expected_outcome": "answer",
@@ -5707,7 +5617,7 @@
    "split": "development"
   },
   {
-   "id": "g341",
+   "id": "g367",
    "kind": "table-number",
    "question": "How deep is each virtual channel's queue in the router?",
    "expected_outcome": "answer",
@@ -5724,7 +5634,7 @@
    "split": "development"
   },
   {
-   "id": "g342",
+   "id": "g368",
    "kind": "figure",
    "question": "What do panels A and B show in the training-results figure for the polymer system?",
    "expected_outcome": "answer",
@@ -5741,7 +5651,7 @@
    "split": "held_out"
   },
   {
-   "id": "g343",
+   "id": "g369",
    "kind": "figure",
    "question": "In the hypervolume figure with three points, what do the red circles and the green rhombuses mark?",
    "expected_outcome": "answer",
@@ -5755,10 +5665,10 @@
    ],
    "reference_answer": "Red circles mark where a positive correlation increases the expected hypervolume; green rhombuses mark where it decreases it.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g344",
+   "id": "g370",
    "kind": "figure",
    "question": "What name does the first figure of the Never Giving Up paper give to RL helping easy problems far more than hard ones?",
    "expected_outcome": "answer",
@@ -5775,7 +5685,7 @@
    "split": "development"
   },
   {
-   "id": "g345",
+   "id": "g371",
    "kind": "figure",
    "question": "Under a fixed total batch, does giving each prompt more completions help on the hardest problems?",
    "expected_outcome": "answer",
@@ -5792,7 +5702,7 @@
    "split": "development"
   },
   {
-   "id": "g346",
+   "id": "g372",
    "kind": "figure",
    "question": "Over how many runs are the regret curves for Branin-2D, Hartmann-6D and robot pushing averaged?",
    "expected_outcome": "answer",
@@ -5806,10 +5716,10 @@
    ],
    "reference_answer": "20 seeds, shown as mean log regret with 95% confidence intervals.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g347",
+   "id": "g373",
    "kind": "figure",
    "question": "What are the two training stages of the ActiveMoPT action policy shown in its figure?",
    "expected_outcome": "answer",
@@ -5823,10 +5733,10 @@
    ],
    "reference_answer": "Trajectory-guided policy initialisation (SFT on greedy oracle trajectories), then cost-aware policy refinement based on GRPO.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g348",
+   "id": "g374",
    "kind": "figure",
    "question": "Is there a plot of how massive the host dark-matter structures became over cosmic time?",
    "expected_outcome": "answer",
@@ -5843,7 +5753,7 @@
    "split": "development"
   },
   {
-   "id": "g349",
+   "id": "g375",
    "kind": "figure",
    "question": "What two slopes form the axes of the plot used to separate red-optical sources?",
    "expected_outcome": "answer",
@@ -5860,7 +5770,7 @@
    "split": "development"
   },
   {
-   "id": "g350",
+   "id": "g376",
    "kind": "figure",
    "question": "In the line-luminosity histogram, what share of known quasars meets the chosen cut?",
    "expected_outcome": "answer",
@@ -5874,10 +5784,10 @@
    ],
    "reference_answer": "98.8% (4723 of 4816) of DESI quasars, and 6.23% of DESI galaxies.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g351",
+   "id": "g377",
    "kind": "figure",
    "question": "Which band tracks Planck reddening better pixel by pixel before any binning?",
    "expected_outcome": "answer",
@@ -5894,7 +5804,7 @@
    "split": "development"
   },
   {
-   "id": "g352",
+   "id": "g378",
    "kind": "figure",
    "question": "In the schematic of dark matter around the black hole, what lies between the horizon and the inner cutoff radius?",
    "expected_outcome": "answer",
@@ -5908,10 +5818,10 @@
    ],
    "reference_answer": "Nothing: there is no dark matter in the near-horizon region between r_H and r_0; beyond it come an inner cusp, an outer halo and an asymptotic region.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g353",
+   "id": "g379",
    "kind": "figure",
    "question": "Which semi-analytic approximation gives the ringdown frequencies plotted against how compact the system is?",
    "expected_outcome": "answer",
@@ -5928,7 +5838,7 @@
    "split": "held_out"
   },
   {
-   "id": "g354",
+   "id": "g380",
    "kind": "figure",
    "question": "In the plot comparing how sharp the two instruments' pictures are, which markers stand for the 2-micron data?",
    "expected_outcome": "answer",
@@ -5945,7 +5855,7 @@
    "split": "development"
   },
   {
-   "id": "g355",
+   "id": "g381",
    "kind": "figure",
    "question": "Which two auroral lines give the electron temperatures compared in the temperature figure?",
    "expected_outcome": "answer",
@@ -5959,10 +5869,10 @@
    ],
    "reference_answer": "The ultraviolet OIII] 1666 and the optical [OIII] 4363 lines of O2+.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g356",
+   "id": "g382",
    "kind": "figure",
    "question": "In which object is the high-ionisation nitrogen line seen, and what else stands out about it?",
    "expected_outcome": "answer",
@@ -5976,10 +5886,10 @@
    ],
    "reference_answer": "OMEGA-1, the only source with N IV] above 3 sigma; it also has the strongest C IV, both needing a hard ionising field.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g357",
+   "id": "g383",
    "kind": "figure",
    "question": "How many galaxies appear in the first seven panels of the galaxy-properties figure?",
    "expected_outcome": "answer",
@@ -5996,7 +5906,7 @@
    "split": "held_out"
   },
   {
-   "id": "g358",
+   "id": "g384",
    "kind": "figure",
    "question": "What is shaded on the CEERS sky map?",
    "expected_outcome": "answer",
@@ -6013,7 +5923,7 @@
    "split": "development"
   },
   {
-   "id": "g359",
+   "id": "g385",
    "kind": "figure",
    "question": "How deep is the total-intensity picture of the trial area, and how fine is its resolution?",
    "expected_outcome": "answer",
@@ -6027,10 +5937,10 @@
    ],
    "reference_answer": "12.6 microJy/beam with a 13 arcsec synthesised beam, over about 2.5 square degrees.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g360",
+   "id": "g386",
    "kind": "figure",
    "question": "Which parts of the overview diagram are dropped at inference?",
    "expected_outcome": "answer",
@@ -6047,7 +5957,7 @@
    "split": "held_out"
   },
   {
-   "id": "g361",
+   "id": "g387",
    "kind": "figure",
    "question": "What unit are the query-size histograms counted in, and what do the broken strokes mark?",
    "expected_outcome": "answer",
@@ -6061,10 +5971,10 @@
    ],
    "reference_answer": "Characters after removing whitespace; dashed lines mark the means.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g362",
+   "id": "g388",
    "kind": "figure",
    "question": "Under how many scenarios does the data pipeline generate its multi-turn dialogues?",
    "expected_outcome": "answer",
@@ -6078,10 +5988,10 @@
    ],
    "reference_answer": "Five context scenarios, from an entity lexicon and acoustically plausible confusion pairs.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g363",
+   "id": "g389",
    "kind": "figure",
    "question": "In the two-dimensional map of the vocabulary, what does each coloured dot stand for?",
    "expected_outcome": "answer",
@@ -6095,10 +6005,10 @@
    ],
    "reference_answer": "A learned emotion class vector, one column of W_CLS; grey labels are token embeddings near it.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g364",
+   "id": "g390",
    "kind": "figure",
    "question": "How many qubits does the bottom register of the signal-processing circuit use?",
    "expected_outcome": "answer",
@@ -6112,10 +6022,10 @@
    ],
    "reference_answer": "q = ceil(log2(max(N, S + 1))) qubits.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g365",
+   "id": "g391",
    "kind": "figure",
    "question": "How is a d-sample delay realised as a gate in the circuit diagrams?",
    "expected_outcome": "answer",
@@ -6129,10 +6039,10 @@
    ],
    "reference_answer": "In buffer k, by a transposition T_k and a controlled increment gate, with multi-qubit control on the buffer register.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g366",
+   "id": "g392",
    "kind": "figure",
    "question": "What does the first workflow figure of TTM-Bench assess?",
    "expected_outcome": "answer",
@@ -6149,7 +6059,7 @@
    "split": "development"
   },
   {
-   "id": "g367",
+   "id": "g393",
    "kind": "figure",
    "question": "How does modax map an ensemble of trajectories onto GPU hardware?",
    "expected_outcome": "answer",
@@ -6166,7 +6076,7 @@
    "split": "development"
   },
   {
-   "id": "g368",
+   "id": "g394",
    "kind": "figure",
    "question": "Does the explicit solver's per-thread loop need any matrix solves?",
    "expected_outcome": "answer",
@@ -6180,10 +6090,10 @@
    ],
    "reference_answer": "No: the Tsit5 loop has no Jacobian, factorisation or inner iteration, and reuses the first stage derivative (FSAL).",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g369",
+   "id": "g395",
    "kind": "figure",
    "question": "For which galaxy sample are the damped linear and one-loop power spectrum multipoles plotted?",
    "expected_outcome": "answer",
@@ -6200,7 +6110,7 @@
    "split": "development"
   },
   {
-   "id": "g370",
+   "id": "g396",
    "kind": "figure",
    "question": "Which triangle shapes do the two panels of the bispectrum figure show?",
    "expected_outcome": "answer",
@@ -6214,10 +6124,10 @@
    ],
    "reference_answer": "Equilateral triangles on the left, squeezed triangles on the right, for the monopole and quadrupole.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g371",
+   "id": "g397",
    "kind": "figure",
    "question": "How fast, on average, do the binaries move in each population-synthesis run?",
    "expected_outcome": "answer",
@@ -6234,7 +6144,7 @@
    "split": "development"
   },
   {
-   "id": "g372",
+   "id": "g398",
    "kind": "figure",
    "question": "In the plot of the three-photon width against the Euler-Heisenberg result, why does the anapole case depart more?",
    "expected_outcome": "answer",
@@ -6248,10 +6158,10 @@
    ],
    "reference_answer": "Its virtuality distribution puts more weight at large k^2, where departures from the EH limit are larger.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g373",
+   "id": "g399",
    "kind": "figure",
    "question": "How were the shaded uncertainty regions on the data-driven local speed curve obtained?",
    "expected_outcome": "answer",
@@ -6265,10 +6175,10 @@
    ],
    "reference_answer": "From 6000 posterior draws of the Eddington inversion of the best-fitting Einasto Milky Way model (68% and 95% bands).",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g374",
+   "id": "g400",
    "kind": "figure",
    "question": "In the hard-mode matching figure, to what range is the separation scale restricted?",
    "expected_outcome": "answer",
@@ -6285,7 +6195,7 @@
    "split": "development"
   },
   {
-   "id": "g375",
+   "id": "g401",
    "kind": "figure",
    "question": "What does the bottom half of the tilt-versus-coupling plot single out?",
    "expected_outcome": "answer",
@@ -6302,7 +6212,7 @@
    "split": "development"
   },
   {
-   "id": "g376",
+   "id": "g402",
    "kind": "figure",
    "question": "What bump parameters are used in the figure showing how the halo-abundance ratio grows with redshift?",
    "expected_outcome": "answer",
@@ -6316,10 +6226,10 @@
    ],
    "reference_answer": "k* = 4.15 h/Mpc, A_b = 8 h/Mpc and sigma_b = 0.4 h/Mpc.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g377",
+   "id": "g403",
    "kind": "figure",
    "question": "For which final object are the ancestor mass curves drawn?",
    "expected_outcome": "answer",
@@ -6336,7 +6246,7 @@
    "split": "development"
   },
   {
-   "id": "g378",
+   "id": "g404",
    "kind": "figure",
    "question": "Do galaxies with higher star formation per unit stellar weight hold relatively fewer aromatic molecules?",
    "expected_outcome": "answer",
@@ -6350,10 +6260,10 @@
    ],
    "reference_answer": "Yes: the PAH mass fraction anti-correlates with specific SFR across 0 < z < 6.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g379",
+   "id": "g405",
    "kind": "figure",
    "question": "What property is associated with the scatter in the PAH-metallicity relation?",
    "expected_outcome": "answer",
@@ -6367,10 +6277,10 @@
    ],
    "reference_answer": "Galaxy age: the mass-weighted stellar age.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g380",
+   "id": "g406",
    "kind": "figure",
    "question": "At what era are the fake hydrogen-absorption readings plotted?",
    "expected_outcome": "answer",
@@ -6387,7 +6297,7 @@
    "split": "development"
   },
   {
-   "id": "g381",
+   "id": "g407",
    "kind": "figure",
    "question": "Which populations are contrasted in the second response plot?",
    "expected_outcome": "answer",
@@ -6404,7 +6314,7 @@
    "split": "held_out"
   },
   {
-   "id": "g382",
+   "id": "g408",
    "kind": "figure",
    "question": "How many simulation draws back each setting in the finite-sample performance plot?",
    "expected_outcome": "answer",
@@ -6418,10 +6328,10 @@
    ],
    "reference_answer": "10,000 Monte Carlo replications, for true values 0, 0.5, 0.9 and 0.99.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g383",
+   "id": "g409",
    "kind": "figure",
    "question": "How many links does the hidden structure have in the plot of false-positive changes from persistent non-links?",
    "expected_outcome": "answer",
@@ -6438,7 +6348,7 @@
    "split": "held_out"
   },
   {
-   "id": "g384",
+   "id": "g410",
    "kind": "figure",
    "question": "What trade-off does the frontier in the first figure trace out?",
    "expected_outcome": "answer",
@@ -6452,10 +6362,10 @@
    ],
    "reference_answer": "Efficient combinations of expected regret and welfare variance attainable within the algorithm class; along the dashed line R(A) + rho V is constant.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g385",
+   "id": "g411",
    "kind": "figure",
    "question": "When should the analyst draw bags smaller than the full data?",
    "expected_outcome": "answer",
@@ -6472,7 +6382,7 @@
    "split": "development"
   },
   {
-   "id": "g386",
+   "id": "g412",
    "kind": "figure",
    "question": "In the three-mode matrix, what does FB|C stand for?",
    "expected_outcome": "answer",
@@ -6489,7 +6399,7 @@
    "split": "held_out"
   },
   {
-   "id": "g387",
+   "id": "g413",
    "kind": "figure",
    "question": "Does the best four-segment shape found in the sweep keep a long flat top?",
    "expected_outcome": "answer",
@@ -6506,7 +6416,7 @@
    "split": "development"
   },
   {
-   "id": "g388",
+   "id": "g414",
    "kind": "figure",
    "question": "What extra cell supports the prefix-tree arithmetic unit?",
    "expected_outcome": "answer",
@@ -6523,7 +6433,7 @@
    "split": "held_out"
   },
   {
-   "id": "g389",
+   "id": "g415",
    "kind": "figure",
    "question": "What two parts make up the physical device in the organisation figure?",
    "expected_outcome": "answer",
@@ -6537,10 +6447,10 @@
    ],
    "reference_answer": "Stacked NAND dies above a base die, with a die-plane-block-page hierarchy.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g390",
+   "id": "g416",
    "kind": "figure",
    "question": "What share of link capacity at the mesh midpoint does the centralized baseline waste on stalls?",
    "expected_outcome": "answer",
@@ -6557,7 +6467,7 @@
    "split": "development"
   },
   {
-   "id": "g391",
+   "id": "g417",
    "kind": "figure",
    "question": "How much round-trip delay does the three-stage pipeline hide?",
    "expected_outcome": "answer",
@@ -6574,7 +6484,7 @@
    "split": "development"
   },
   {
-   "id": "g392",
+   "id": "g418",
    "kind": "figure",
    "question": "Which three splitting strategies appear first in the software layering figure?",
    "expected_outcome": "answer",
@@ -6588,96 +6498,10 @@
    ],
    "reference_answer": "Data parallel, then pipeline parallel, then expert parallel, followed by FSDP, context and tensor parallel.",
    "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g393",
-   "kind": "figure",
-   "question": "What sits directly inside the largest physical unit of the machine hierarchy?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Nested Parallel von Neumann Architecture and Nested BSP",
-     "page": 2,
-     "quote": "one autonomous zone holds many data halls",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "Data halls: an autonomous zone holds many halls, each with many SuperNodes.",
-   "source": "new",
    "split": "held_out"
   },
   {
-   "id": "g394",
-   "kind": "multi-passage",
-   "question": "Which kinds of decision tasks does HACK cover, and how does active learning differ from the others in signalling progress?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
-     "page": 1,
-     "quote": "Bayesian optimization (BO), level set estimation (LSE), and Bayesian active learning (BAL)",
-     "grade": 2
-    },
-    {
-     "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
-     "page": 17,
-     "quote": "it does not naturally provide a binary task-progress event analogous to improvement",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "Bayesian optimisation, level set estimation and Bayesian active learning. Unlike BO and LSE, active learning aims to reduce predictive uncertainty and gives no binary progress event such as an improvement or a threshold crossing.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g395",
-   "kind": "multi-passage",
-   "question": "Why go looking for post-starburst quasars at all, and what threshold defines one here?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
-     "page": 1,
-     "quote": "most post-starburst selection methods select against optical agn",
-     "grade": 2
-    },
-    {
-     "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
-     "page": 5,
-     "quote": "we select post-starburst quasars by requiring lmgii > 3 × 1041 erg s-1 and snr(mgii)> 5",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "AGN are often invoked to explain rapid quenching, but most post-starburst selections exclude optical AGN. Here a post-starburst quasar needs MgII luminosity above 3 x 10^41 erg/s and MgII signal-to-noise above 5.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g396",
-   "kind": "multi-passage",
-   "question": "When was MACAO retired from the Unit Telescopes, and when were GPAO's laser guide stars commissioned?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "MATISSE in the era of GRAVITY+",
-     "page": 1,
-     "quote": "since the retirement of macao on the four unit telescopes in 2024",
-     "grade": 2
-    },
-    {
-     "record": "MATISSE in the era of GRAVITY+",
-     "page": 9,
-     "quote": "the laser guide stars were commissioned at the end of 2025",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "MACAO retired in 2024; the laser guide stars were commissioned at the end of 2025, with MATISSE recommissioned alongside.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g397",
+   "id": "g423",
    "kind": "multi-passage",
    "question": "Which commercial systems were benchmarked, and what does their measured latency include?",
    "expected_outcome": "answer",
@@ -6697,10 +6521,10 @@
    ],
    "reference_answer": "Lyria 2 and Lyria 3 via fal.ai, Stable Audio 2.5 and Stable Audio 3. Latency runs from request submission to audio reception and decoding, so it can include queuing, network transfer and polling.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g398",
+   "id": "g424",
    "kind": "multi-passage",
    "question": "What local dark matter density does the Einasto fit give, and how does its peak speed compare with the standard halo?",
    "expected_outcome": "answer",
@@ -6723,7 +6547,7 @@
    "split": "held_out"
   },
   {
-   "id": "g399",
+   "id": "g425",
    "kind": "multi-passage",
    "question": "What grain size counts as a PAH in this model, and how is PAH heating treated?",
    "expected_outcome": "answer",
@@ -6743,33 +6567,10 @@
    ],
    "reference_answer": "PAHs are the smallest carbonaceous grains, below 15 angstrom; GRASIL heats them stochastically in the single-photon limit.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g400",
-   "kind": "multi-passage",
-   "question": "How big is the distortion from the other arms for African-American defendants in the average-effect approach, and over how many observations?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
-     "page": 12,
-     "quote": "for black arrestees in the ate solution, we estimate the contamination bias at -0.368",
-     "grade": 2
-    },
-    {
-     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
-     "page": 11,
-     "quote": "| number of controls | 256 | 310 | | sample size | 7,488 | 7,488 |",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "-0.368 (0.172 - 0.540), on 7,488 observations with 256 or 310 controls.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g401",
+   "id": "g427",
    "kind": "multi-passage",
    "question": "With an LC-tank source near 3 GHz, how much does each cell save over a perfect four-segment waveform, and how near is it to a perfect sine?",
    "expected_outcome": "answer",
@@ -6789,10 +6590,10 @@
    ],
    "reference_answer": "It saves 16 to 18% against the ideal trapezoid and stays within 2% of the ideal sinusoid; at 900 mV the ratios are 0.822 and 0.9834.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g402",
+   "id": "g428",
    "kind": "multi-passage",
    "question": "How many fresh KV entries does the largest public deployment add daily, and what decides how big the on-die buffer must be?",
    "expected_outcome": "answer",
@@ -6815,53 +6616,7 @@
    "split": "development"
   },
   {
-   "id": "g403",
-   "kind": "multi-passage",
-   "question": "How deep into small scales are analytic expansions reliable, and which public software evaluates them here?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Can Fingers of God be Resummed",
-     "page": 2,
-     "quote": "perturbative predictions can remain useful up to wavenumbers of order knl ∼ 0.3hmpc-1",
-     "grade": 2
-    },
-    {
-     "record": "Can Fingers of God be Resummed",
-     "page": 20,
-     "quote": "we compute these power spectra using velocileptors",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "Up to k_nl of about 0.3 h/Mpc in real space; the spectra are computed with velocileptors (and a modified Folps).",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g404",
-   "kind": "multi-passage",
-   "question": "Which upcoming array finds the most of these systems, and how long does it stare at each pointing?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
-     "page": 7,
-     "quote": "| future surveys | | dsa | 18 | 16 | | fast | 12 | 9 |",
-     "grade": 2
-    },
-    {
-     "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
-     "page": 5,
-     "quote": "| integration time | s | 2100 | 340 | 540 | 268 | 120 | 900 | 300 | 600 |",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "DSA, with 18 or 16 detections, assuming a 900 s integration time.",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g405",
+   "id": "g431",
    "kind": "multi-passage",
    "question": "What post-inflation heat levels are tried, and which far-forward collider experiment is used for the sensitivity?",
    "expected_outcome": "answer",
@@ -6884,7 +6639,7 @@
    "split": "development"
   },
   {
-   "id": "g406",
+   "id": "g432",
    "kind": "multi-passage",
    "question": "How fast must particles go to leave the galaxy in the fitted halo, and how hard did the odd LZ event hit its nucleus?",
    "expected_outcome": "answer",
@@ -6904,10 +6659,10 @@
    ],
    "reference_answer": "An escape speed of 521.5 ± 2.9 km/s; the event's recoil energy was 248 ± 23 (stat) ± 23 (sys) keV.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g407",
+   "id": "g433",
    "kind": "multi-passage",
    "question": "What halo threshold for radiative suppression is adopted, and which model wins at z = 11?",
    "expected_outcome": "answer",
@@ -6930,53 +6685,7 @@
    "split": "development"
   },
   {
-   "id": "g408",
-   "kind": "multi-passage",
-   "question": "How do the tiniest carbon flakes arise in the model, and what share of them carry charge?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "The abundance and emission of PAHs from the local to early Universe",
-     "page": 8,
-     "quote": "stars inject large grains, which are fragmented by grain-grain collisions in the diffuse ism",
-     "grade": 2
-    },
-    {
-     "record": "The abundance and emission of PAHs from the local to early Universe",
-     "page": 5,
-     "quote": "parametrized as a function of pah size alone",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "Large grains from stars shatter in grain-grain collisions; the ionized fraction is f_ion(a) = 1 - 1/(1 + a/10 angstrom).",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g409",
-   "kind": "multi-passage",
-   "question": "Where did the authors look for papers to replicate, and why were two top outlets dropped?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
-     "page": 9,
-     "quote": "econometrica, the journal of political economy, the quarterly journal of economics, and the review of economic studies",
-     "grade": 2
-    },
-    {
-     "record": "Beyond Linearity Semiparametric Solutions to Contamination Bias with Multi-valued Treatments",
-     "page": 18,
-     "quote": "their data were only partially available; they did not contain any continuous covariates",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "AEA journals plus Econometrica, JPE, QJE and REStud; QJE and REStud articles were dropped for partial data, no continuous covariates, or a third reason.",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g410",
+   "id": "g436",
    "kind": "multi-passage",
    "question": "How many simulation draws are run per setup, and how well do intervals cover with 50 observations when the truth is 0.99?",
    "expected_outcome": "answer",
@@ -6996,10 +6705,10 @@
    ],
    "reference_answer": "10,000 Monte Carlo replications; coverage 0.991 at n = 50 when theta is 0.99.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g411",
+   "id": "g437",
    "kind": "multi-passage",
    "question": "What true-positive rate do the simulations assume, and when does the fix blow up?",
    "expected_outcome": "answer",
@@ -7019,79 +6728,10 @@
    ],
    "reference_answer": "s = 0.95; the correction becomes unstable as |s - q| approaches zero.",
    "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g412",
-   "kind": "multi-passage",
-   "question": "What does the central result promise, and when should bags be smaller than the full data?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Stable Policy Learning",
-     "page": 13,
-     "quote": "the theorem translates algorithmic stability into two policy learning guarantees",
-     "grade": 2
-    },
-    {
-     "record": "Stable Policy Learning",
-     "page": 21,
-     "quote": "if estimation accuracy improves slowly due to a nonparametric cate",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "Two guarantees, a variance bound and a regret tail bound; use subsamples when the CATE is nonparametric and accuracy improves slowly.",
-   "source": "new",
    "split": "development"
   },
   {
-   "id": "g413",
-   "kind": "multi-passage",
-   "question": "How large was the Swiss high-speed rail survey, and which options are the earliest to be forecast badly on held-out data?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
-     "page": 14,
-     "quote": "the original dataset contained 10,728 observations",
-     "grade": 2
-    },
-    {
-     "record": "Using machine learning metrics to provide deeper insights into the performance of choice models",
-     "page": 17,
-     "quote": "rarely chosen alternatives are the first to lose predictive power",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "10,728 observations before season-ticket holders were removed; rarely chosen alternatives lose predictive power first.",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g414",
-   "kind": "multi-passage",
-   "question": "How much midpoint link capacity does the centralized baseline waste, and what useful occupancy does the complete scheme reach?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
-     "page": 1,
-     "quote": "cent expends 41% of bandwidth on back-pressure",
-     "grade": 2
-    },
-    {
-     "record": "MeshKV A Network-on-Chip KV Cache Fabric for Scalable Transformer Decoding Accelerators",
-     "page": 4,
-     "quote": "utilization reaches 61%, a 2.1× improvement over shared",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "The baseline spends 41% on back-pressure; MeshKV reaches 61% useful utilization, 2.1x SHARED.",
-   "source": "new",
-   "split": "development"
-  },
-  {
-   "id": "g415",
+   "id": "g441",
    "kind": "multi-passage",
    "question": "How slow was a networking round trip before, and what kind of optics did they adopt?",
    "expected_outcome": "answer",
@@ -7111,56 +6751,10 @@
    ],
    "reference_answer": "Tens of microseconds over TCP/IP, mostly in software; they chose near-package optics.",
    "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g416",
-   "kind": "multi-passage",
-   "question": "How many independent units does the flash have, and how much does spreading data across them help DeepSeek-V3?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
-     "page": 4,
-     "quote": "six stacks, 16 dies per stack, and 32 planes per die, totaling 3,072 planes",
-     "grade": 2
-    },
-    {
-     "record": "HBFlex A Flexible Memory System for Bridging Fine-Grained LLM States and Coarse-Grained HBF Parallel Execution",
-     "page": 10,
-     "quote": "| + plane-balanced placement | 2.94× | 2.59× |",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "3,072 planes; plane-balanced placement alone gives DeepSeek-V3 a 2.94x speed-up.",
-   "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g417",
-   "kind": "multi-passage",
-   "question": "At what epoch are the forest mocks made, and how is the lower halo sample chosen?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
-     "page": 3,
-     "quote": "the mock lyman-α power spectrum measurements at z = 2",
-     "grade": 2
-    },
-    {
-     "record": "Tide-and-Seek Anisotropic scale-dependent bias in the Lyman-alpha forest and designer samples-with-annotations",
-     "page": 6,
-     "quote": "whose shape in the observed direction (taken to be the x-axis) is below the median size",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "At z = 2; the lower quantile sample holds halos whose shape along the x-axis is below the median.",
-   "source": "new",
    "split": "development"
   },
   {
-   "id": "g418",
+   "id": "g444",
    "kind": "multi-passage",
    "question": "How many transistors does the exclusive-or cell need, and what is its lowest energy?",
    "expected_outcome": "answer",
@@ -7183,7 +6777,306 @@
    "split": "held_out"
   },
   {
-   "id": "g419",
+   "id": "g447",
+   "kind": "multi-passage",
+   "question": "Which hedging-style rule assigns weights, and what blend of the two losses works best?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
+     "page": 4,
+     "quote": "we use adahedge [4], a parameter-free variant of hedge [5]",
+     "grade": 2
+    },
+    {
+     "record": "Online Adaptive Kernel Mixing for Gaussian Process Decision Making",
+     "page": 10,
+     "quote": "empirically, we find that α = 0.5 provides a good tradeoff",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "AdaHedge, a parameter-free variant of Hedge; α = 0.5 between the Brier and NLL losses.",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g448",
+   "kind": "multi-passage",
+   "question": "What two components form the method, and for how many passes over the data is its position-finding module fit?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Towards Active Cross-View Object Geo-Localization",
+     "page": 4,
+     "quote": "activemopt consists of a multi-view localizer and an action policy",
+     "grade": 2
+    },
+    {
+     "record": "Towards Active Cross-View Object Geo-Localization",
+     "page": 13,
+     "quote": "we train this stage for 24 epochs with 2-4 uav observations per trajectory",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "A multi-view localizer and an action policy; the localizer stage trains for 24 epochs.",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g449",
+   "kind": "multi-passage",
+   "question": "What fraction harbour an accreting core, and which published compilation supplies the magnesium measurements?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
+     "page": 1,
+     "quote": "we find that 26+3.0 -2.8% of post-starbursts in the parent sample host agn",
+     "grade": 2
+    },
+    {
+     "record": "Extreme MgII Emission in Recently-Quenched Galaxies A New Sample of Intermediate-Redshift Post-Starburst Quasars from the DESI Early Data Release",
+     "page": 3,
+     "quote": "we use the published mgii fluxes and redshifts from the fuji value added catalog",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "About 26% host an AGN; the MgII fluxes come from the published Fuji value-added catalog.",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g451",
+   "kind": "multi-passage",
+   "question": "What faintest target was reachable in the coarse-dispersion solo setup, and when were the two imagers compared?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "MATISSE in the era of GRAVITY+",
+     "page": 2,
+     "quote": "we obtained usable data down to 200mjy in low resolution in standalone mode",
+     "grade": 2
+    },
+    {
+     "record": "MATISSE in the era of GRAVITY+",
+     "page": 13,
+     "quote": "on the night of 8 november 2025 we obtained acquisition images with both iris and matisse",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Down to 200 mJy in low resolution standalone mode; IRIS and MATISSE were compared on 8 November 2025.",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g456",
+   "kind": "multi-passage",
+   "question": "Which open model writes the alternative requests, and what card runs the on-premises trials?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+     "page": 3,
+     "quote": "we use llama 3.1 8b [34] to generate 10 prompt variants",
+     "grade": 2
+    },
+    {
+     "record": "TTM-Bench A Framework for Text-to-Music System Performance Benchmarking",
+     "page": 3,
+     "quote": "we use an nvidia rtx pro 6000 blackwell server edition (96 gb)",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Llama 3.1 8B writes 10 prompt variants; local runs use an NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB).",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g457",
+   "kind": "multi-passage",
+   "question": "How are derivatives propagated, and which oscillator chain setting tests the explicit five-stage solver?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+     "page": 6,
+     "quote": "we use forward-mode differentiation within modax",
+     "grade": 2
+    },
+    {
+     "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+     "page": 10,
+     "quote": "we use the non-stiff lattice (μ = 1) to benchmark tsit5",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Forward-mode differentiation; the non-stiff lattice with μ = 1 benchmarks Tsit5.",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g459",
+   "kind": "multi-passage",
+   "question": "How many simulated realisations test the shared timescale interval, and how many estimate the uncertainty of the AGN fraction?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+     "page": 4,
+     "quote": "evaluated using 30,000 parametric monte carlo realisations generated from linear-trend plus damped-random-walk",
+     "grade": 2
+    },
+    {
+     "record": "The 2MIG isolated AGNs -- 4. Linking hot-dust reverberation to spectroscopically predicted BLR scales in IC~5287 and Mrk~845-with-annotations",
+     "page": 5,
+     "quote": "statistical uncertainty in fagn,5100 was estimated from 150 pixel-noise monte carlo realisations of the spectrum",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "30,000 parametric Monte Carlo realisations for the timescale test, and 150 pixel-noise realisations for the AGN fraction.",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g460",
+   "kind": "multi-passage",
+   "question": "How many replications does each simulation design get, and by how much did the 1992 reform raise the minimum wage?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Cosine metric as a structural economic similarity measure",
+     "page": 6,
+     "quote": "each design is evaluated using nmc = 10,000 monte carlo replications",
+     "grade": 2
+    },
+    {
+     "record": "Cosine metric as a structural economic similarity measure",
+     "page": 8,
+     "quote": "the 1992 increase in new jersey's minimum wage, from $4.25 to $5.05 per hour",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "10,000 Monte Carlo replications per design; New Jersey's minimum wage rose from $4.25 to $5.05 per hour.",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g463",
+   "kind": "multi-passage",
+   "question": "Which model writes the user queries containing the correct entity, and which history turn does the study use?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
+     "page": 3,
+     "quote": "we use qwen3.7-max to generate a current user query containing the correct entity",
+     "grade": 2
+    },
+    {
+     "record": "Multimodal Conversational Context for LLM-Based ASR Data Construction, Training, and Benchmark",
+     "page": 4,
+     "quote": "we use the immediately preceding turn in this study because it provides the most local",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Qwen3.7-Max generates the queries, and the study uses the immediately preceding turn.",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g464",
+   "kind": "multi-passage",
+   "question": "Which datacentre GPU shares the test card's architecture, and how does ModaX scale with dimensionality?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+     "page": 9,
+     "quote": "uses the same architecture as an l4-class datacentre gpu",
+     "grade": 2
+    },
+    {
+     "record": "Accelerating massive ensembles of ordinary differential equations-with-annotations",
+     "page": 11,
+     "quote": "modax scales approximately linearly with d",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "An L4-class datacentre GPU; ModaX scales approximately linearly with the dimension d.",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g465",
+   "kind": "multi-passage",
+   "question": "How many protocluster candidates does PCFNet identify, and how many resamplings estimate the stellar-mass uncertainties?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+     "page": 2,
+     "quote": "resulting in the identification of 121 protocluster candidates over an area of approximately 17 deg 2",
+     "grade": 2
+    },
+    {
+     "record": "Diverse Metallicities in Protoclusters at $z sim 3.4$ detected by Deep Learning",
+     "page": 5,
+     "quote": "the uncertainties are estimated from 500 monte carlo resampling of the stellar mass",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "121 protocluster candidates over about 17 deg², with uncertainties from 500 Monte Carlo resamplings.",
+   "source": "new",
+   "split": "held_out"
+  },
+  {
+   "id": "g466",
+   "kind": "multi-passage",
+   "question": "What Galactic merger rate limit does the most constraining model give, and what local NSBH rate range did LIGO report?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
+     "page": 1,
+     "quote": "we find a galactic merger rate of r < 4.3 myr-1 (at 95% confidence)",
+     "grade": 2
+    },
+    {
+     "record": "Empirical determination of the Galactic neutron star--black hole merger rate using StarTrack models-with-annotations",
+     "page": 1,
+     "quote": "finding the local nsbh merger rate (redshift z = 0) to be in the range 9.1-84 gpc-3 yr-1",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Below 4.3 per Myr at 95% confidence; LIGO reported 9.1–84 Gpc⁻³ yr⁻¹ locally.",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g468",
+   "kind": "multi-passage",
+   "question": "What unit convention does the paper use, and what scaling does the mass model adopt in the inner region?",
+   "expected_outcome": "answer",
+   "passages": [
+    {
+     "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
+     "page": 2,
+     "quote": "throughout the paper we use geometrical units (g = c = 1)",
+     "grade": 2
+    },
+    {
+     "record": "From Density to Mass A New Parametrized Framework for Dark Matter Environment Around Black Holes",
+     "page": 4,
+     "quote": "we adopt a power-law-type scaling (cusp) behavior in the inner region",
+     "grade": 2
+    }
+   ],
+   "reference_answer": "Geometrical units (G = c = 1), and a power-law (cusp) scaling in the inner region.",
+   "source": "new",
+   "split": "development"
+  },
+  {
+   "id": "g469",
    "kind": "misspelled",
    "question": "wich potental energy surfce is used for the too-dimensional test case?",
    "expected_outcome": "answer",
@@ -7200,7 +7093,7 @@
    "split": "development"
   },
   {
-   "id": "g420",
+   "id": "g470",
    "kind": "misspelled",
    "question": "wat is the uncrowded hypervolum and were was it first introdused?",
    "expected_outcome": "answer",
@@ -7214,10 +7107,10 @@
    ],
    "reference_answer": "A penalised modification of the hypervolume that steers dominated points toward the Pareto front; introduced for genetic algorithms and later studied for gradient-based optimisation.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g421",
+   "id": "g471",
    "kind": "misspelled",
    "question": "how compuationally expensve is HACK-Cat compared to HACK-MoG per acqusition evaluation?",
    "expected_outcome": "answer",
@@ -7234,7 +7127,7 @@
    "split": "development"
   },
   {
-   "id": "g422",
+   "id": "g472",
    "kind": "misspelled",
    "question": "wat are thoes tiny crimson specks from the new space telscope, and wy do peple argu about them?",
    "expected_outcome": "answer",
@@ -7248,10 +7141,10 @@
    ],
    "reference_answer": "Compact high-redshift JWST sources with a V-shaped continuum, blue in the rest-frame UV and red in the optical; debated because broad-line AGN signatures coexist with continua unlike AGN, weak in X-ray and mid-infrared.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g423",
+   "id": "g473",
    "kind": "misspelled",
    "question": "wich patch of the hevens does the UV dust paper studdy?",
    "expected_outcome": "answer",
@@ -7265,10 +7158,10 @@
    ],
    "reference_answer": "The North Galactic Pole (b > 70 degrees), where E(B-V) is below 0.1 mag.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g424",
+   "id": "g474",
    "kind": "misspelled",
    "question": "wat is the meadian stelar mass of the nine galxies?",
    "expected_outcome": "answer",
@@ -7282,33 +7175,10 @@
    ],
    "reference_answer": "Median log stellar mass 8.24 (range 7.9 to 9.1); median UV magnitude -20.17.",
    "source": "new",
-   "split": "held_out"
-  },
-  {
-   "id": "g425",
-   "kind": "misspelled",
-   "question": "wich softwear cleans up radio interferance for the refrence sources versus the science feilds?",
-   "expected_outcome": "answer",
-   "passages": [
-    {
-     "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
-     "page": 13,
-     "quote": "for the calibrators we use aoflagger to remove data affected by rfi",
-     "grade": 2
-    },
-    {
-     "record": "ViCTORIA project A pilot study of the M49 region in the Virgo cluster in polarisation",
-     "page": 13,
-     "quote": "instead of aoflagger we use tricolour with a meerkat-specific flagging strategy for target fields",
-     "grade": 2
-    }
-   ],
-   "reference_answer": "AOFlagger, run twice, for the calibrators; tricolour with a MeerKAT-specific strategy from the VerMeerKAT pipeline for the target fields.",
-   "source": "new",
    "split": "development"
   },
   {
-   "id": "g426",
+   "id": "g476",
    "kind": "misspelled",
    "question": "how meny basic opperations does it cost to lode any waveform into qubits?",
    "expected_outcome": "answer",
@@ -7322,10 +7192,10 @@
    ],
    "reference_answer": "O(N) elementary gates for an arbitrary state vector with N elements, using general-purpose routines such as those in Qiskit.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g427",
+   "id": "g477",
    "kind": "misspelled",
    "question": "wat spred of values dose GWTC-3 give for how offen thees mixed compact pairs colide?",
    "expected_outcome": "answer",
@@ -7339,10 +7209,10 @@
    ],
    "reference_answer": "7.8 to 140 per Gpc^3 per year; the paper finds its results compatible.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g428",
+   "id": "g478",
    "kind": "misspelled",
    "question": "wat propertys are the cosmik backround ripples suposed to have?",
    "expected_outcome": "answer",
@@ -7359,7 +7229,7 @@
    "split": "development"
   },
   {
-   "id": "g429",
+   "id": "g479",
    "kind": "misspelled",
    "question": "why dose obseved link turnovr betwen estimated finanshal networks overstate rewireing?",
    "expected_outcome": "answer",
@@ -7376,7 +7246,7 @@
    "split": "development"
   },
   {
-   "id": "g430",
+   "id": "g480",
    "kind": "misspelled",
    "question": "wat dose there main reslt promis for lerning targetting rules?",
    "expected_outcome": "answer",
@@ -7390,10 +7260,10 @@
    ],
    "reference_answer": "Two guarantees: it bounds the variance term in risk-aware regret (n beta_n^2 / 4 times rho), and it gives an exponential tail bound on regret.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g431",
+   "id": "g481",
    "kind": "misspelled",
    "question": "how is the enrgy gane over conventinal cells writen for the adders?",
    "expected_outcome": "answer",
@@ -7407,10 +7277,10 @@
    ],
    "reference_answer": "G_E = E_CMOS / E_PFAL.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g432",
+   "id": "g482",
    "kind": "misspelled",
    "question": "how long did a networking rond-trip take befor RDMA, and wher was most of the tyme spent?",
    "expected_outcome": "answer",
@@ -7424,10 +7294,10 @@
    ],
    "reference_answer": "Tens of microseconds, mostly in software.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g433",
+   "id": "g483",
    "kind": "misspelled",
    "question": "why do peple serch for primordal non-gausianity in the furst place?",
    "expected_outcome": "answer",
@@ -7441,10 +7311,10 @@
    ],
    "reference_answer": "They are a powerful way to learn new information about the early universe.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g434",
+   "id": "g484",
    "kind": "misspelled",
    "question": "at wat sample size dose the estimaters bias get realy tiny?",
    "expected_outcome": "answer",
@@ -7461,7 +7331,7 @@
    "split": "held_out"
   },
   {
-   "id": "g435",
+   "id": "g485",
    "kind": "misspelled",
    "question": "why do determinstic predictons make acuracy look beter than it is?",
    "expected_outcome": "answer",
@@ -7478,7 +7348,7 @@
    "split": "held_out"
   },
   {
-   "id": "g436",
+   "id": "g486",
    "kind": "misspelled",
    "question": "wat is the bigest energie gain for the 2x2 multiplyer and at wat clock?",
    "expected_outcome": "answer",
@@ -7495,7 +7365,7 @@
    "split": "development"
   },
   {
-   "id": "g437",
+   "id": "g487",
    "kind": "misspelled",
    "question": "wat are the downsides of bilding biger circuts from these gates?",
    "expected_outcome": "answer",
@@ -7509,10 +7379,10 @@
    ],
    "reference_answer": "Higher transistor count, complementary inputs and strict power-clock phase alignment.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g438",
+   "id": "g488",
    "kind": "misspelled",
    "question": "wat fraction of heads get mergd at the home tile?",
    "expected_outcome": "answer",
@@ -7529,7 +7399,7 @@
    "split": "held_out"
   },
   {
-   "id": "g439",
+   "id": "g489",
    "kind": "misspelled",
    "question": "wat hapens wen fresh wrights colide with ongoing reeds in the flash?",
    "expected_outcome": "answer",
@@ -7546,7 +7416,7 @@
    "split": "development"
   },
   {
-   "id": "g440",
+   "id": "g490",
    "kind": "misspelled",
    "question": "wich ring in the hardwear nesting diagram is the most criticle?",
    "expected_outcome": "answer",
@@ -7563,7 +7433,7 @@
    "split": "development"
   },
   {
-   "id": "g441",
+   "id": "g491",
    "kind": "misspelled",
    "question": "in the confusoin matrix, wat do the of-diagnal cels mean?",
    "expected_outcome": "answer",
@@ -7577,10 +7447,10 @@
    ],
    "reference_answer": "Misclassifications; diagonal cells are correct classifications.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g442",
+   "id": "g492",
    "kind": "taglish",
    "question": "Ilan yung monomers sa polymer model nila, at ilang degrees of freedom yun?",
    "expected_outcome": "answer",
@@ -7594,10 +7464,10 @@
    ],
    "reference_answer": "Seven monomers, giving 11 degrees of freedom after removing centre-of-mass motion and rotation.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g443",
+   "id": "g493",
    "kind": "taglish",
    "question": "Bakit daw mas gumaganda yung RL sa madadaling tanong pero hindi sa mahihirap?",
    "expected_outcome": "answer",
@@ -7614,7 +7484,7 @@
    "split": "held_out"
   },
   {
-   "id": "g444",
+   "id": "g494",
    "kind": "taglish",
    "question": "Ano yung pinagkaiba ng bagong task nila sa dating paraan na isang view lang ang tinitingnan?",
    "expected_outcome": "answer",
@@ -7631,7 +7501,7 @@
    "split": "held_out"
   },
   {
-   "id": "g445",
+   "id": "g495",
    "kind": "taglish",
    "question": "Paano nila nalaman kung gaano karami ang mabibigat na elemento sa bawat kumpol?",
    "expected_outcome": "answer",
@@ -7648,7 +7518,7 @@
    "split": "development"
   },
   {
-   "id": "g446",
+   "id": "g496",
    "kind": "taglish",
    "question": "Gaano kalinaw yung GALEX kumpara sa Planck?",
    "expected_outcome": "answer",
@@ -7665,7 +7535,7 @@
    "split": "development"
   },
   {
-   "id": "g447",
+   "id": "g497",
    "kind": "taglish",
    "question": "Alin yung pinakamahinang bituin na naobserbahan nila?",
    "expected_outcome": "answer",
@@ -7682,7 +7552,7 @@
    "split": "development"
   },
   {
-   "id": "g448",
+   "id": "g498",
    "kind": "taglish",
    "question": "Ano yung pilot bandwidth ng kernel nila para sa HAEs?",
    "expected_outcome": "answer",
@@ -7696,10 +7566,10 @@
    ],
    "reference_answer": "b0 = 3.28 cMpc (1.36 arcmin at z = 6.2); for LAEs it is 10.6 cMpc.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g449",
+   "id": "g499",
    "kind": "taglish",
    "question": "Gaano kalaki yung X-ray absorbing column ng IC 5287 ayon sa Chandra?",
    "expected_outcome": "answer",
@@ -7716,7 +7586,7 @@
    "split": "development"
   },
   {
-   "id": "g450",
+   "id": "g500",
    "kind": "taglish",
    "question": "Anong ASR model ang ginamit para sa transcripts sa realistic setting, at gaano kataas yung WER?",
    "expected_outcome": "answer",
@@ -7730,10 +7600,10 @@
    ],
    "reference_answer": "A fine-tuned Whisper-medium model, with a WER of 8.06%.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g451",
+   "id": "g501",
    "kind": "taglish",
    "question": "Bakit daw hindi tugma sa obserbasyon yung prediksyon ng maliit nilang modelo para sa nucleosynthesis?",
    "expected_outcome": "answer",
@@ -7750,7 +7620,7 @@
    "split": "development"
   },
   {
-   "id": "g452",
+   "id": "g502",
    "kind": "taglish",
    "question": "Paano isinusulat yung natitirang galaw kapag normal distribution ito?",
    "expected_outcome": "answer",
@@ -7764,10 +7634,10 @@
    ],
    "reference_answer": "u_FoG = sigma_FoG Y with Y drawn from a standard normal N(0, 1).",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g453",
+   "id": "g503",
    "kind": "taglish",
    "question": "Anong detector sa LHC yung ginamit nila para sa acceptance cuts?",
    "expected_outcome": "answer",
@@ -7784,7 +7654,7 @@
    "split": "development"
   },
   {
-   "id": "g454",
+   "id": "g504",
    "kind": "taglish",
    "question": "Bakit nila tinatanggal yung ilang peaks na nakita ng fitting code bago sukatin?",
    "expected_outcome": "answer",
@@ -7801,7 +7671,7 @@
    "split": "held_out"
   },
   {
-   "id": "g455",
+   "id": "g505",
    "kind": "taglish",
    "question": "Ano daw ibig sabihin kapag maliit yung anggulo ng dalawang ekonomiya?",
    "expected_outcome": "answer",
@@ -7815,10 +7685,10 @@
    ],
    "reference_answer": "The smaller the angle between the coefficient vectors, the more similarly the two economies respond to the same shock.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   },
   {
-   "id": "g456",
+   "id": "g506",
    "kind": "taglish",
    "question": "Ano yung pinaka-karaniwang sukatan sa ML na binanggit nila?",
    "expected_outcome": "answer",
@@ -7832,10 +7702,10 @@
    ],
    "reference_answer": "Accuracy: (TP + TN) / (TP + TN + FP + FN).",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g457",
+   "id": "g507",
    "kind": "taglish",
    "question": "Anong PDK yung ginamit nila sa simulations?",
    "expected_outcome": "answer",
@@ -7852,7 +7722,7 @@
    "split": "development"
   },
   {
-   "id": "g458",
+   "id": "g508",
    "kind": "taglish",
    "question": "Bakit mas mababa pa yung traffic ng Mistral-7B kumpara sa iba?",
    "expected_outcome": "answer",
@@ -7869,7 +7739,7 @@
    "split": "held_out"
   },
   {
-   "id": "g459",
+   "id": "g509",
    "kind": "taglish",
    "question": "Anong klase ng optika yung pinili nila para sa malalayong link?",
    "expected_outcome": "answer",
@@ -7883,10 +7753,10 @@
    ],
    "reference_answer": "Near-package optics (NPO).",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g460",
+   "id": "g510",
    "kind": "taglish",
    "question": "Gaano kalaki yung bahagi ng endurance budget na nauubos ng KV writes?",
    "expected_outcome": "answer",
@@ -7903,7 +7773,7 @@
    "split": "development"
   },
   {
-   "id": "g461",
+   "id": "g511",
    "kind": "taglish",
    "question": "Ilang regressions at studies yung ni-reanalyze nila?",
    "expected_outcome": "answer",
@@ -7920,7 +7790,7 @@
    "split": "development"
   },
   {
-   "id": "g462",
+   "id": "g512",
    "kind": "taglish",
    "question": "Ano yung naglilimita sa ionization history ayon sa paper?",
    "expected_outcome": "answer",
@@ -7934,10 +7804,10 @@
    ],
    "reference_answer": "The Thomson scattering optical depth to the CMB measured by Planck.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g463",
+   "id": "g513",
    "kind": "taglish",
    "question": "Ano ba talaga yung layunin ng paper tungkol sa resummation?",
    "expected_outcome": "answer",
@@ -7951,10 +7821,10 @@
    ],
    "reference_answer": "To investigate whether a resummation of Fingers of God can be rigorously constructed.",
    "source": "new",
-   "split": "held_out"
+   "split": "development"
   },
   {
-   "id": "g464",
+   "id": "g514",
    "kind": "taglish",
    "question": "Ano yung unang observation nila tungkol sa locality?",
    "expected_outcome": "answer",
@@ -7968,7 +7838,106 @@
    ],
    "reference_answer": "Layer-major temporal locality: layers are visited in order within a decode step, so a KV line is reused only at the next step.",
    "source": "new",
-   "split": "development"
+   "split": "held_out"
   }
- ]
+ ],
+ "label_note": "AI-checked, not human-checked",
+ "label_check": {
+  "checkers": [
+   "anthropic/claude-haiku-5.5",
+   "deepseek/deepseek-v4-pro"
+  ],
+  "answer_model": "openai/gpt-6-luna:floor",
+  "draft_sha256": "2dbbe51230ba192839f40097ee2e59821a70bb31420a520258dca1502270e8a2",
+  "record_sha256": "ae98f0ec2fce4c64d13a7aa68d496ec2bfb4b9014946459527786c599c5310fd",
+  "labels": 554,
+  "kept": 474,
+  "disagreements": 74,
+  "unchecked": [
+   {
+    "question_id": "g317",
+    "n": 1
+   },
+   {
+    "question_id": "g352",
+    "n": 1
+   },
+   {
+    "question_id": "g461",
+    "n": 1
+   },
+   {
+    "question_id": "g461",
+    "n": 2
+   },
+   {
+    "question_id": "g467",
+    "n": 1
+   },
+   {
+    "question_id": "g467",
+    "n": 2
+   }
+  ],
+  "removed_questions": [
+   "g037",
+   "g069",
+   "g093",
+   "g102",
+   "g114",
+   "g125",
+   "g127",
+   "g128",
+   "g130",
+   "g131",
+   "g133",
+   "g134",
+   "g136",
+   "g138",
+   "g139",
+   "g140",
+   "g141",
+   "g142",
+   "g144",
+   "g147",
+   "g148",
+   "g149",
+   "g152",
+   "g153",
+   "g155",
+   "g160",
+   "g161",
+   "g163",
+   "g166",
+   "g314",
+   "g317",
+   "g352",
+   "g419",
+   "g420",
+   "g421",
+   "g422",
+   "g426",
+   "g429",
+   "g430",
+   "g434",
+   "g435",
+   "g438",
+   "g439",
+   "g440",
+   "g442",
+   "g443",
+   "g445",
+   "g446",
+   "g450",
+   "g452",
+   "g453",
+   "g454",
+   "g455",
+   "g458",
+   "g461",
+   "g462",
+   "g467",
+   "g475"
+  ]
+ }
 }

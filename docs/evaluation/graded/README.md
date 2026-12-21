@@ -14,17 +14,18 @@ works. It is never a finding about CIT-U research (ADR-023).
 
 | Step | State |
 |---|---|
-| Questions, passages, grades and reference answers | Written by an AI (`label_status: ai_drafted`) |
+| Questions, passages, grades and reference answers | Written by an AI |
 | `--validate` against the dev database | **Passes**: every label resolves |
-| Two-model label check (§6) | **Run 2026-12-21** (below): 397 of 450 labels kept. `label-check-v1.json` is the record |
-| Applying it and the lock | **Blocked.** Applying the check leaves `cross-paper` at 8 and `multi-passage` at 12, under the minimum of 20, so the set stays `ai_drafted` and has no lock yet |
+| Two-model label check (§6) | **Run 2026-12-21/22** (below): 474 of 554 labels kept. `label-check-v1.json` is the record |
+| Applying it | **Done** (`label_status: ai_checked`): 58 questions dropped, every kind still at 20 or more |
+| The lock | **Written**: `graded-v1.lock.json`, bound to the label-check record |
 
-The set records "AI-checked, not human-checked" once the check is applied.
-No person has reviewed these labels.
+The set records "AI-checked, not human-checked". No person has reviewed these
+labels.
 
 ## What is in it
 
-464 questions, 384 of them with labelled passages. Every question has:
+456 questions, 376 of them with labelled passages. Every question has:
 
 - its kind;
 - an expected outcome;
@@ -33,28 +34,28 @@ No person has reviewed these labels.
 
 | Kind | What it probes | Expected outcome | Questions | Share no content word |
 |---|---|---|---|---|
-| `mechanism` | How something works, paraphrased | answer | 52 | 29 |
-| `exact-term` | A specific term, name or number | answer | 47 | 23 |
-| `near-duplicate` | Telling two similar papers apart; the other paper's passage is graded 0 | answer | 25 | 10 |
-| `cross-paper` | An answer that needs grade-2 passages from two or more papers | answer | 24 | 13 |
+| `mechanism` | How something works, paraphrased | answer | 51 | 29 |
+| `exact-term` | A specific term, name or number | answer | 45 | 21 |
+| `near-duplicate` | Telling two similar papers apart; the other paper's passage is graded 0 | answer | 23 | 9 |
+| `cross-paper` | An answer that needs grade-2 passages from two or more papers | answer | 26 | 15 |
 | `formula` | An equation, labelled by the prose around it | answer | 35 | 27 |
 | `follow-up-after-grounded` | A follow-up to a cited answer; carries `history` and `resolved_question` | answer | 24 | 13 |
 | `general-knowledge` | Answerable without the corpus | answer | 20 | — |
 | `off-corpus-research` | Research the corpus does not hold | refuse | 20 | — |
 | `ambiguous` | Too vague to answer | clarify | 20 | — |
 | `follow-up-after-direct` | A follow-up to an answer that used no retrieval | answer | 20 | — |
-| `table-number` | A value read from a table row | answer | 54 | 29 |
-| `figure` | What a figure or its caption shows | answer | 52 | 29 |
-| `multi-passage` | Needs two grade-2 passages from different chunks of one paper | answer | 25 | 14 |
-| `misspelled` | A question with typos | answer | 23 | 12 |
+| `table-number` | A value read from a table row | answer | 51 | 27 |
+| `figure` | What a figure or its caption shows | answer | 51 | 28 |
+| `multi-passage` | Needs two grade-2 passages from different chunks of one paper | answer | 25 | 10 |
+| `misspelled` | A question with typos | answer | 22 | 11 |
 | `taglish` | Taglish or Filipino | answer | 23 | 12 |
 
 The first ten kinds are `proxy_starter`'s; the last five are the ones ADR-079
-§9 adds. Passage kinds have a few questions over 20, so a handful of labels
-the checkers reject cannot push a kind under the minimum.
+§9 adds. Counts are after the label check dropped the questions it left
+unanswerable.
 
-**Split.** All 464 questions split 277 development / 187 held out; the 384 with
-passages split 229 / 155. Validation holds every kind at 40% held out, within
+**Split.** All 456 questions split 275 development / 181 held out; the 376 with
+passages split 227 / 149. Validation holds every kind at 40% held out, within
 rounding, so a per-kind score on the held-out part rests on more than a few
 questions.
 
@@ -154,16 +155,21 @@ estimate id.
   - two `--resume` runs followed, the second at `--max-output-tokens 4000`
     because DeepSeek's reasoning used up the 400-token cap and left empty replies;
   - a last six-call retry.
-- **Spend:** $0.59 in total.
-- **Result:** 397 labels kept, 49 disagreements, and 4 labels DeepSeek never
-  graded (3 questions). `--apply-check --drop-unchecked` drops those 4 like
-  disagreements and lists them in the set's `label_check`.
+- **First result:** applying it left `cross-paper` at 8 and `multi-passage` at
+  12, under 20. So two more batches were written (`sources/23-*.json`,
+  `sources/24-*.json`: plainer cross-paper and two-fact questions), and only
+  their labels were checked, with `--carry-over` reusing the earlier grades for
+  every unchanged question. Two such runs, at `--max-output-tokens 4000` and
+  then 8000 for seven empty replies.
+- **Spend:** about $0.98 in total, from the account's usage.
+- **Result:** 474 of 554 labels kept, 74 disagreements, and 6 labels DeepSeek
+  never graded (4 questions). `--apply-check --drop-unchecked` drops those 6
+  like disagreements and lists them in the set's `label_check`.
 - **Where the checkers disagreed:** mostly on `multi-passage` (19) and
   `cross-paper` (22). There, one checker usually grades a passage holding one
   of several needed facts as 1 ("part of an answer") where the label says 2.
 
-**Paid, and only after the owner approves the estimate.** These steps have run
-only against fakes in the tests, never against a vendor:
+**Paid, and only after the owner approves the estimate.** The steps as run:
 
 ```bash
 # Its own capped key, never the app's:
@@ -171,9 +177,14 @@ export EVAL_LABEL_CHECK_API_KEY=...
 python manage.py eval_graded_set --set ... --check-labels <same flags> \
   --approve 4bb648d76183419e --record ../docs/evaluation/graded/label-check-v1.json
 
+# After editing the set, check only what changed: reuse RECORD's grades for
+# every question unchanged since SET, the set RECORD checked:
+python manage.py eval_graded_set --set ... --check-labels <same flags> \
+  --carry-over RECORD --carry-set SET --approve <id> --record <new record>
+
 # Keep only the labels both checkers agree with, drop questions left with no
 # grade-2 passage, re-split, mark the set ai_checked:
-python manage.py eval_graded_set --set ... --apply-check ../docs/evaluation/graded/label-check-v1.json
+python manage.py eval_graded_set --set ... --apply-check ../docs/evaluation/graded/label-check-v1.json --drop-unchecked
 
 # Lock both parts, bound to that label-check record:
 python manage.py eval_graded_set --set ... --write-lock ../docs/evaluation/graded/graded-v1.lock.json \
