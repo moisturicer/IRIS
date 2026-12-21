@@ -16,8 +16,8 @@ works. It is never a finding about CIT-U research (ADR-023).
 |---|---|
 | Questions, passages, grades and reference answers | Written by an AI (`label_status: ai_drafted`) |
 | `--validate` against the dev database | **Passes**: every label resolves |
-| Two-model label check (§6) | **Not run.** The dry run is free and is done (below). The paid run waits for the owner to approve the estimate and to supply its own capped key |
-| Lock file and label-check record | **Not written yet.** Both need the label check: `--write-lock` refuses a set that is not `ai_checked` |
+| Two-model label check (§6) | **Run 2026-12-21** (below): 397 of 450 labels kept. `label-check-v1.json` is the record |
+| Applying it and the lock | **Blocked.** Applying the check leaves `cross-paper` at 8 and `multi-passage` at 12, under the minimum of 20, so the set stays `ai_drafted` and has no lock yet |
 
 The set records "AI-checked, not human-checked" once the check is applied.
 No person has reviewed these labels.
@@ -141,6 +141,26 @@ the answering model's family. `--answer-model` is typed by whoever runs the
 check; here it is `LLM_ANSWER_MODEL`, an OpenAI model. The two checkers above
 are a proposal. The owner may choose others, and any change makes a new
 estimate id.
+
+**The label check as run, 2026-12-21.** The owner approved each estimate.
+
+- **Checkers:** `anthropic/claude-haiku-5.5` and `deepseek/deepseek-v4-pro`.
+  Gemini 3.8 Flash was the first choice, but the OpenRouter workspace's
+  zero-data-retention guardrail refuses it.
+- **Key:** the app's OpenRouter key, on the owner's instruction, not a key of
+  its own as ADR-079 §5 asks. It is capped at $30.
+- **Runs:**
+  - the first stopped when the account ran out of credit;
+  - two `--resume` runs followed, the second at `--max-output-tokens 4000`
+    because DeepSeek's reasoning used up the 400-token cap and left empty replies;
+  - a last six-call retry.
+- **Spend:** $0.59 in total.
+- **Result:** 397 labels kept, 49 disagreements, and 4 labels DeepSeek never
+  graded (3 questions). `--apply-check --drop-unchecked` drops those 4 like
+  disagreements and lists them in the set's `label_check`.
+- **Where the checkers disagreed:** mostly on `multi-passage` (19) and
+  `cross-paper` (22). There, one checker usually grades a passage holding one
+  of several needed facts as 1 ("part of an answer") where the label says 2.
 
 **Paid, and only after the owner approves the estimate.** These steps have run
 only against fakes in the tests, never against a vendor:

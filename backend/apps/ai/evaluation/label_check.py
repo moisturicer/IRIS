@@ -231,15 +231,17 @@ def _still_answerable(q: Mapping) -> bool:
     return bool(direct)
 
 
-def apply_check(data: Mapping, record: Mapping) -> tuple[dict, dict]:
-    """The set with disagreed labels removed, re-split, and marked ai_checked."""
+def apply_check(data: Mapping, record: Mapping, *, drop_unchecked: bool = False) -> tuple[dict, dict]:
+    """The set with disagreed (and, if asked, unchecked) labels removed, re-split, ai_checked."""
     if record.get("set_sha256") != gs.set_digest(data):
         raise LabelCheckError("the label check is for another version of the set")
     summary = agreement(record)
-    if summary["unchecked"]:
+    if summary["unchecked"] and not drop_unchecked:
         raise LabelCheckError(f"{len(summary['unchecked'])} labels are unchecked; "
                               "resume the check before applying it")
-    drop = {(d["question_id"], d["n"]) for d in summary["disagreements"]}
+    unchecked = [{"question_id": u["question_id"], "n": u["n"]} for u in summary["unchecked"]]
+    drop = ({(d["question_id"], d["n"]) for d in summary["disagreements"]}
+            | {(u["question_id"], u["n"]) for u in unchecked})
     kept, removed = [], []
     for q in copy.deepcopy(list(data["questions"])):
         if q.get("passages"):
@@ -251,7 +253,8 @@ def apply_check(data: Mapping, record: Mapping) -> tuple[dict, dict]:
         q.pop("split", None)
         kept.append(q)
     report = {"labels": summary["labels"], "kept": summary["kept"],
-              "disagreements": len(summary["disagreements"]), "removed_questions": removed}
+              "disagreements": len(summary["disagreements"]), "unchecked": unchecked,
+              "removed_questions": removed}
     checked = {**copy.deepcopy(dict(data)), "questions": gs.assign_splits(kept),
                "label_status": "ai_checked", "label_note": gs.AI_CHECKED_NOTE,
                "label_check": {"checkers": list(record["checkers"]),

@@ -186,3 +186,16 @@ def test_applying_refuses_an_unchecked_label_or_a_record_for_another_version():
     data["questions"][0]["question"] = "edited?"
     with pytest.raises(lc.LabelCheckError, match="another version"):
         lc.apply_check(data, done)
+
+
+def test_drop_unchecked_drops_and_lists_labels_a_checker_never_graded():
+    data = _set([_q("q1", grades=(2, 2)), _q("q2")])
+    record = _record(data, {"q1": {CHECKERS[0]: {"grades": [2, 2]},
+                                   CHECKERS[1]: {"grades": [2, 2]}},
+                            "q2": {CHECKERS[0]: {"grades": [2]},
+                                   CHECKERS[1]: {"error": "LLMUnavailable"}}})
+    checked, report = lc.apply_check(data, record, drop_unchecked=True)
+    assert {q["id"] for q in checked["questions"]} == {"q1"}
+    assert report["removed_questions"] == ["q2"]
+    assert report["unchecked"] == [{"question_id": "q2", "n": 1}]
+    assert checked["label_check"]["unchecked"] == [{"question_id": "q2", "n": 1}]

@@ -99,6 +99,8 @@ class Command(BaseCommand):
         parser.add_argument("--approve", metavar="ESTIMATE_ID")
         parser.add_argument("--record", metavar="PATH")
         parser.add_argument("--apply-check", metavar="RECORD")
+        parser.add_argument("--drop-unchecked", action="store_true",
+                            help="with --apply-check: drop labels a checker never graded")
         parser.add_argument("--write-lock", metavar="PATH")
         parser.add_argument("--label-check", metavar="RECORD")
         parser.add_argument("--lock", metavar="PATH")
@@ -111,7 +113,8 @@ class Command(BaseCommand):
         if options["check_labels"]:
             self._check_labels(data, path, options)
         if options["apply_check"]:
-            self._apply(data, path, load_json(options["apply_check"]))
+            self._apply(data, path, load_json(options["apply_check"]),
+                        drop_unchecked=options["drop_unchecked"])
         if options["write_lock"]:
             self._write_lock(data, options)
         if options["lock"]:
@@ -202,15 +205,16 @@ class Command(BaseCommand):
                           f"labels kept, {len(summary['disagreements'])} disagreements, "
                           f"{len(summary['unchecked'])} unchecked -> {out}")
 
-    def _apply(self, data, path, record):
+    def _apply(self, data, path, record, *, drop_unchecked=False):
         record = {k: v for k, v in record.items() if k != "agreement"}
         try:
-            checked, report = lc.apply_check(data, record)
+            checked, report = lc.apply_check(data, record, drop_unchecked=drop_unchecked)
         except lc.LabelCheckError as exc:
             raise CommandError(str(exc)) from None
         write_json(path, checked)
         self.stdout.write(f"applied: {report['kept']} of {report['labels']} labels kept, "
-                          f"{report['disagreements']} dropped, "
+                          f"{report['disagreements']} disagreed and "
+                          f"{len(report['unchecked'])} unchecked dropped, "
                           f"{len(report['removed_questions'])} questions removed; validate "
                           "again before locking")
 
