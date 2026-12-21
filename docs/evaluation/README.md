@@ -595,6 +595,12 @@ Run files from before this have `"disclosure_bypass": true` in their provenance:
 they measured the same papers with the gate stepped around, through IR-317's
 bypass, now deleted. Later files don't have the key.
 
+## The graded question set (IR-1430)
+
+ADR-079's single question set, with graded passages, reference answers and a
+held-out part, is described in [`graded/README.md`](graded/README.md).
+`proxy_starter.json` and `answer-quality-v2` are unchanged by it.
+
 ## Ragas, the second answer grader: sizing (IR-1427)
 
 ADR-079 §3 makes Ragas a second grader that must also pass an answer. Before

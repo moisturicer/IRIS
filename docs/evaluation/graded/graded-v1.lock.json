@@ -1,0 +1,19 @@
+{
+ "set_id": "graded-v1",
+ "version": 1,
+ "development": "c8b2fa3abdace83aedf9e37f898a7df18076b19e3bd9795ec24211141efb02ea",
+ "held_out": "55eb907e950cf972129a7be8e1bc1fa30c3f5fa2130f0c279f02f28a9cd8afce",
+ "corpus": "6c3dae02a58ca5493d89fca184333f53f91ec1fce9bc30b49c3cbdaffafa7c2a",
+ "questions": {
+  "development": 275,
+  "held_out": 181
+ },
+ "label_check_sha256": "ae98f0ec2fce4c64d13a7aa68d496ec2bfb4b9014946459527786c599c5310fd",
+ "checkers": [
+  "anthropic/claude-haiku-5.5",
+  "deepseek/deepseek-v4-pro"
+ ],
+ "answer_model": "openai/gpt-6-luna:floor",
+ "note": "AI-checked, not human-checked",
+ "lock_sha256": "8dabac9b4829ad794170e4ea1310f1ebfdbd5b970043931a2d2d03e767e01fce"
+}
