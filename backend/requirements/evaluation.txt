@@ -6,3 +6,7 @@
 # records this version, and its prompts and call counts change between releases
 # (IR-1427 measured 0.4.4). Tests that need it skip when it is absent.
 ragas==0.4.4
+
+# ranx: the paired randomization test and the rank-measure oracle (ADR-079 §13,
+# IR-1425). IRIS computes its own measures; ranx checks them and runs the test.
+ranx==0.3.21
