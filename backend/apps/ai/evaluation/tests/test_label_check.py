@@ -199,3 +199,17 @@ def test_drop_unchecked_drops_and_lists_labels_a_checker_never_graded():
     assert report["removed_questions"] == ["q2"]
     assert report["unchecked"] == [{"question_id": "q2", "n": 1}]
     assert checked["label_check"]["unchecked"] == [{"question_id": "q2", "n": 1}]
+
+
+def test_carry_over_reuses_grades_only_for_unchanged_questions():
+    old = _set([_q("q1"), _q("q2")])
+    old_record = _record(old, {"q1": {CHECKERS[0]: {"grades": [2]}, CHECKERS[1]: {"grades": [2]}},
+                               "q2": {CHECKERS[0]: {"grades": [2]}, CHECKERS[1]: {"grades": [1]}}})
+    new = _set([_q("q9"), _q("q2"), _q("q3")])
+    new["questions"][0].update(question=old["questions"][0]["question"],
+                               passages=old["questions"][0]["passages"])
+    new["questions"][1]["question"] = "an edited question?"
+    carried = lc.carry_over(lc.plan(old, _text), old_record, lc.plan(new, _text))
+    assert carried == {"q9": old_record["results"]["q1"]}
+    todo = lc.pairs(lc.plan(new, _text), CHECKERS, done={"results": carried})
+    assert {item.question_id for item, _ in todo} == {"q2", "q3"}

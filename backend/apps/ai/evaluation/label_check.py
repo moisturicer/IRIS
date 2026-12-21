@@ -102,6 +102,14 @@ def record_digest(record: Mapping) -> str:
     return gs._digest(record)
 
 
+def carry_over(old_items: Sequence[Item], old_record: Mapping, items: Sequence[Item]) -> dict:
+    """Earlier grades for questions whose request is unchanged, keyed by their new ids."""
+    earlier = {_digest(request(i)): old_record["results"][i.question_id]
+               for i in old_items if i.question_id in old_record.get("results", {})}
+    return {i.question_id: copy.deepcopy(earlier[_digest(request(i))])
+            for i in items if _digest(request(i)) in earlier}
+
+
 def pairs(items: Sequence[Item], checkers: Sequence[str], *, done: Optional[Mapping] = None
           ) -> list[tuple[Item, str]]:
     """Every (question, checker) call still to make; ``done`` skips graded ones."""

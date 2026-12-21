@@ -96,6 +96,9 @@ class Command(BaseCommand):
         parser.add_argument("--prices", help='JSON: {"model": {"input": USD/Mtok, "output": ...}}')
         parser.add_argument("--max-output-tokens", type=int, default=lc.DEFAULT_MAX_OUTPUT_TOKENS)
         parser.add_argument("--resume", metavar="RECORD")
+        parser.add_argument("--carry-over", metavar="RECORD",
+                            help="reuse its grades for questions unchanged since --carry-set")
+        parser.add_argument("--carry-set", metavar="SET", help="the set that RECORD checked")
         parser.add_argument("--approve", metavar="ESTIMATE_ID")
         parser.add_argument("--record", metavar="PATH")
         parser.add_argument("--apply-check", metavar="RECORD")
@@ -167,8 +170,20 @@ class Command(BaseCommand):
             done.pop("agreement", None)
         if done and done.get("set_sha256") != gs.set_digest(data):
             raise CommandError("the record to resume is for another version of the set")
+        carried = {}
+        if options["carry_over"]:
+            if done or not options["carry_set"]:
+                raise CommandError("--carry-over needs --carry-set and cannot join --resume")
+            old_set, old_record = load_json(options["carry_set"]), load_json(options["carry_over"])
+            old_record.pop("agreement", None)
+            if old_record.get("set_sha256") != gs.set_digest(old_set):
+                raise CommandError("the --carry-over record is not for --carry-set")
         try:
             items = lc.plan(data, passage_lookup(reader))
+            if options["carry_over"]:
+                carried = lc.carry_over(lc.plan(old_set, passage_lookup(reader)), old_record,
+                                        items)
+                done = {"results": carried}
             est = lc.estimate(items, checkers=checkers, prices=load_json(options["prices"]),
                               max_output_tokens=options["max_output_tokens"],
                               set_sha256=gs.set_digest(data), answer_model=answer_model,
@@ -194,9 +209,15 @@ class Command(BaseCommand):
                 for m in checkers}
         todo = lc.pairs(items, checkers, done=done)
         run = lc.run_check(todo, llms, max_calls=est["calls"])
-        record = (lc.merge(done, run, estimate_id=est["estimate_id"]) if done else
+        if carried:
+            run = lc.merge({"calls": 0, "results": carried}, run)
+        record = (lc.merge(done, run, estimate_id=est["estimate_id"]) if done and not carried else
                   lc.make_record(data, items, run, checkers=checkers,
                                  answer_model=answer_model, estimate_id=est["estimate_id"]))
+        if carried:
+            record["carried_from"] = {"record_sha256": lc.record_digest(old_record),
+                                      "set_sha256": old_record["set_sha256"],
+                                      "questions": sorted(carried)}
         out = Path(options["record"] or path.with_name(f"{data['set_id']}.label-check.json"))
         record["agreement"] = lc.agreement(record)
         write_json(out, record)

@@ -128,3 +128,26 @@ def test_a_lock_needs_the_label_check_the_set_came_from(files):
         _call(path, "--write-lock", str(path.parent / "lock.json"))
     with pytest.raises(CommandError, match="not produced by applying"):
         _call(path, "--write-lock", str(path.parent / "lock.json"), "--label-check", str(record))
+
+
+def test_carry_over_sends_only_the_new_questions(files, monkeypatch):
+    path, prices = files
+    built = {}
+    monkeypatch.setattr(cmd, "build_checker",
+                        lambda model, **k: built.setdefault(model, Agreeing()))
+    _check(path, prices, "--approve", _estimate_id(_check(path, prices)))
+    old_set, old_record = path.parent / "old-set.json", path.parent / "old-record.json"
+    old_set.write_text(path.read_text("utf-8"), encoding="utf-8")
+    (path.parent / "graded-test.label-check.json").rename(old_record)
+
+    data = json.loads(path.read_text("utf-8"))
+    data["questions"].append(_q("q3"))
+    path.write_text(json.dumps(data), encoding="utf-8")
+    carry = ("--carry-over", str(old_record), "--carry-set", str(old_set))
+    out = _check(path, prices, *carry)
+    assert "1 questions, 1 labels, 2 calls" in out
+    out = _check(path, prices, *carry, "--approve", _estimate_id(out))
+    assert "2 calls sent; 3 of 3 labels kept" in out
+    record = json.loads((path.parent / "graded-test.label-check.json").read_text("utf-8"))
+    assert record["carried_from"]["questions"] == ["q1", "q2"]
+    assert record["set_sha256"] == gs.set_digest(data)
