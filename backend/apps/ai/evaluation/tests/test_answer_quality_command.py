@@ -235,3 +235,109 @@ def test_a_token_minted_late_in_a_session_is_not_already_expired():
     headers = _bearer(SimpleNamespace(id=7, pk=7), start=start)
     token = AccessToken(headers()["Authorization"].removeprefix("Bearer "))
     assert token["exp"] > datetime_to_epoch(aware_utcnow())
+
+
+# -- IR-1432: the two-grader verdict ----------------------------------------------
+
+RUNS = Path(__file__).resolve().parents[5] / "docs/evaluation/runs"
+STORED = sorted(RUNS.glob("*IR-956-answer-quality-*.json"))
+LOCK_FILE = SET.with_name("answer-quality-v2.lock.json")
+
+
+def _ragas_file(tmp_path, run, engine, *, grader="deepseek/deepseek-v4.1-flash", fail=()):
+    from apps.ai.evaluation import ragas_eval
+
+    lock = ragas_eval.make_lock(
+        ragas_version="0.4.4", grader_model=grader, prompt_sha256="p" * 64,
+        structured_output="json_schema",
+        pass_marks={"faithfulness": 0.8, "factual_correctness": 0.5})
+    data = json.loads(SET.read_text(encoding="utf-8"))
+    cases = [{"id": c["id"], "passes": {"faithfulness": c["id"] not in fail,
+                                        "factual_correctness": c["id"] not in fail}}
+             for c in data["cases"] if c["expect"]["outcome"] == "answer"
+             and c["family"] != "F05"]
+    body = {"schema": "ragas-run-1", "source_run": run["run_id"], "engine": engine,
+            "set_id": run["set_id"], "version": run["version"], "lock": lock,
+            "models": {"answer": run["models"]["answer"], "iris_grader": run["grader_model"],
+                       "ragas_grader": grader},
+            "cases": cases, "skipped": [], "not_scored": []}
+    path = tmp_path / f"ragas-{engine}.json"
+    path.write_text(json.dumps(body), encoding="utf-8")
+    return path
+
+
+def _two(tmp_path, run_path, *extra, lock=LOCK_FILE):
+    return _call("--two-grader", str(run_path), "--lock", str(lock), "--out", str(tmp_path),
+                 *extra)
+
+
+def test_a_stored_run_scores_as_it_did_and_nothing_regrades_it():
+    data = json.loads(SET.read_text(encoding="utf-8"))
+    checked = 0
+    for path in STORED:
+        run = json.loads(path.read_text(encoding="utf-8"))
+        if run["set_sha256"] != aq.set_digest(data):
+            continue
+        report = aq.build_report(data, run["rows"], aq.Access.from_dict(run["access"]),
+                                 run["grades"], not_run=run["not_run"],
+                                 conditions=run["conditions"])
+        assert report["summaries"] == run["summaries"]
+        assert report["verdict"] == run["verdict"]
+        markdown = aq.render_markdown({**report, "set_id": data["set_id"],
+                                       "version": data["version"],
+                                       "grading_problems": run.get("grading_problems", [])})
+        assert markdown == path.with_suffix(".md").read_text(encoding="utf-8")
+        checked += 1
+    assert checked == len(STORED) > 0
+
+
+@pytest.fixture
+def stored_run(tmp_path):
+    path = STORED[-1]
+    return path, json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_two_graders_judge_a_stored_run_offline_and_write_a_report(tmp_path, stored_run):
+    path, run = stored_run
+    out = _two(tmp_path, path, "--ragas", f"agent={_ragas_file(tmp_path, run, 'agent')}",
+               "--ragas", f"django={_ragas_file(tmp_path, run, 'django')}")
+    # The v2 set has no held-out part, so nothing is decided and nothing was sent.
+    assert out.startswith("NO_VERDICT")
+    report = next(tmp_path.glob("*-two-grader-*.md")).read_text(encoding="utf-8")
+    assert "held-out part" in report and "labels" in report.lower()
+    stored = json.loads(next(tmp_path.glob("*-two-grader-*.json")).read_text(encoding="utf-8"))
+    assert stored["source_run"] == run["run_id"] and stored["ticket"] == "IR-1432"
+
+
+def test_a_ragas_grader_from_the_answering_models_family_is_refused(tmp_path, stored_run):
+    path, run = stored_run
+    clash = {e: _ragas_file(tmp_path, run, e, grader="openai/gpt-6-mini") for e in aq.ARMS}
+    with pytest.raises(CommandError, match="share the openai family"):
+        _two(tmp_path, path, "--ragas", f"agent={clash['agent']}",
+             "--ragas", f"django={clash['django']}")
+    assert not list(tmp_path.glob("*-two-grader-*"))
+
+
+def test_a_ragas_grader_from_ious_grader_family_is_refused(tmp_path, stored_run):
+    path, run = stored_run
+    clash = {e: _ragas_file(tmp_path, run, e, grader="anthropic/claude-sonnet-5.5")
+             for e in aq.ARMS}
+    with pytest.raises(CommandError, match="share the anthropic family"):
+        _two(tmp_path, path, "--ragas", f"agent={clash['agent']}",
+             "--ragas", f"django={clash['django']}")
+
+
+def test_a_missing_engine_or_a_ragas_file_from_another_run_is_refused(tmp_path, stored_run):
+    path, run = stored_run
+    agent = _ragas_file(tmp_path, run, "agent")
+    with pytest.raises(CommandError, match="missing django"):
+        _two(tmp_path, path, "--ragas", f"agent={agent}")
+    other = _ragas_file(tmp_path, {**run, "run_id": "other-run"}, "django")
+    with pytest.raises(CommandError, match="other-run"):
+        _two(tmp_path, path, "--ragas", f"agent={agent}", "--ragas", f"django={other}")
+
+
+def test_a_malformed_ragas_argument_is_refused(tmp_path, stored_run):
+    path, _ = stored_run
+    with pytest.raises(CommandError, match="ENGINE=FILE"):
+        _two(tmp_path, path, "--ragas", "agent")
