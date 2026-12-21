@@ -28,7 +28,7 @@ class PoolingError(ValueError):
 
 @dataclass(frozen=True)
 class Chunk:
-    """A passage as the labels match against it, with the text beside it that overlaps."""
+    """A passage as labels match it, with its paper's other chunks (a quote must not match them)."""
 
     chunk_id: int
     record_id: int
@@ -51,7 +51,7 @@ class Candidate:
 @dataclass(frozen=True)
 class Plan:
     candidates: tuple[Candidate, ...]
-    #: Passages left out, by reason: ``labelled``, ``unreadable``, ``no_quote``,
+    #: Passages left out, by reason: ``labelled``, ``unreadable``, ``no_page``, ``no_quote``,
     #: ``not_pooled`` (a kind with no passages) and ``unknown_question``.
     skipped: dict
     k: int
@@ -95,13 +95,13 @@ def merge_runs(files: Iterable[tuple[str, Mapping]], *, k: int = DEFAULT_K
     return merged
 
 
-def final_ids(outcome: Mapping, ranked_rows: Optional[Sequence[Mapping]] = None) -> tuple[list[int], int]:
+def final_ids(outcome: Mapping) -> tuple[list[int], int]:
     """The chunk ids a run gave the model for one question, and how many it cannot name.
 
     A final row names its chunk itself or by its rank in the ranked list; a passage
     added from a section (no rank) cannot be named.
     """
-    by_rank = {r["rank"]: r.get("chunk_id") for r in ranked_rows or outcome.get("ranked") or ()}
+    by_rank = {r["rank"]: r.get("chunk_id") for r in outcome.get("ranked") or ()}
     ids, unnamed = [], 0
     for row in outcome.get("final") or ():
         chunk_id = row.get("chunk_id")
@@ -145,7 +145,7 @@ def quote_for(chunk: Chunk) -> Optional[str]:
 def plan(data: Mapping, ranked: Mapping[str, Mapping[str, Sequence[int]]],
          resolve: Callable[[Iterable[int]], Mapping[int, Chunk]], *, k: int = DEFAULT_K) -> Plan:
     """Every unlabelled passage in any configuration's top ``k``, once, with who ranked it."""
-    skipped = {"labelled": 0, "unreadable": 0, "no_quote": 0, "not_pooled": 0,
+    skipped = {"labelled": 0, "unreadable": 0, "no_page": 0, "no_quote": 0, "not_pooled": 0,
                "unknown_question": 0}
     questions = {str(q["id"]): q for q in data.get("questions") or ()}
     skipped["unknown_question"] = len({qid for per in ranked.values() for qid in per
@@ -172,12 +172,14 @@ def plan(data: Mapping, ranked: Mapping[str, Mapping[str, Sequence[int]]],
                 skipped["unreadable"] += 1
             elif grade_of(question, chunk) is not None:
                 skipped["labelled"] += 1
+            elif not chunk.source_page:
+                skipped["no_page"] += 1
             elif (quote := quote_for(chunk)) is None:
                 skipped["no_quote"] += 1
             else:
                 n += 1
                 candidates.append(Candidate(qid, n, chunk, quote,
-                                            tuple(label for label in ranked if any(l == label for _, l in by_chunk[chunk_id]))))
+                                            tuple(label for label in ranked if label in {l for _, l in by_chunk[chunk_id]})))
     return Plan(tuple(candidates), skipped, k, tuple(ranked))
 
 
@@ -197,7 +199,8 @@ def items(data: Mapping, pool: Plan) -> list[lc.Item]:
 def pool_digest(data: Mapping, pool: Plan) -> str:
     """What a paid estimate covers: the set, the cut-off and every passage to grade."""
     return gs._digest({"set": gs.set_digest(data), "k": pool.k,
-                       "candidates": [[c.question_id, c.chunk.chunk_id, c.quote]
+                       "candidates": [[c.question_id, c.chunk.chunk_id, c.quote,
+                                       gs._digest(c.chunk.content)]
                                       for c in pool.candidates]})
 
 
@@ -243,10 +246,6 @@ def agreement(record: Mapping) -> dict:
 # -- the new set version ----------------------------------------------------------
 
 
-def _passage_keys(record: str, quote: str) -> tuple:
-    return ("passage", str(record), normalize(quote))
-
-
 def apply_pool(data: Mapping, record: Mapping, *, drop_unchecked: bool = False) -> tuple[dict, dict]:
     """The set with the agreed grades added as a new version. No question changes its part."""
     if record.get("set_sha256") != gs.set_digest(data):
@@ -260,21 +259,20 @@ def apply_pool(data: Mapping, record: Mapping, *, drop_unchecked: bool = False) 
     by_id = {str(q["id"]): q for q in new["questions"]}
     held: dict[str, set] = {s: set() for s in gs.SPLITS}
     for q in new["questions"]:
-        for key in gs._leak_keys(q):
-            held[q.get("split")].add(key)
+        held[q.get("split")] |= gs._leak_keys(q)
     added = {g: 0 for g in gs.GRADES}
     withheld = []
     for row in summary["agreed"]:
         q = by_id[row["question_id"]]
-        key = _passage_keys(row["record"], row["quote"])
+        passage = {"record": row["record"], "page": row["page"], "quote": row["quote"],
+                   "grade": row["grade"], "pooled": True}
         other = next(s for s in gs.SPLITS if s != q["split"])
-        if row["grade"] in (1, 2) and key in held[other]:
+        keys = gs._leak_keys({**q, "passages": [*q["passages"], passage]})
+        if (keys - gs._leak_keys(q)) & held[other]:
             withheld.append(row)
             continue
-        q["passages"].append({"record": row["record"], "page": row["page"],
-                              "quote": row["quote"], "grade": row["grade"], "pooled": True})
-        if row["grade"] in (1, 2):
-            held[q["split"]].add(key)
+        q["passages"].append(passage)
+        held[q["split"]] |= keys
         added[row["grade"]] += 1
     if {qid: q.get("split") for qid, q in by_id.items()} != parts:
         raise PoolingError("pooling must not move a question between parts")

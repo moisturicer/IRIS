@@ -129,6 +129,25 @@ def test_the_quote_names_the_chunk_and_not_the_text_overlapping_it():
     assert pl.quote_for(_chunk(41, text="too short")) is None
 
 
+def test_a_chunk_with_no_page_is_not_pooled_because_a_label_needs_one():
+    CHUNKS[50] = pl.Chunk(50, 1, PAPER, None, "a chunk with no recorded page number at all here")
+    pool = _pool(_set(_q("q1")), _run("alpha", {"q1": [1, 50, 2]}))
+    assert [c.chunk.chunk_id for c in pool.candidates] == [2]
+    assert pool.skipped["no_page"] == 1
+
+
+def test_the_estimate_covers_the_passage_text_not_only_its_id():
+    data = _set(_q("q1"))
+    run = _run("alpha", {"q1": [1, 2]})
+    before = pl.pool_digest(data, _pool(data, run))
+    original = CHUNKS[2]
+    CHUNKS[2] = pl.Chunk(2, 1, PAPER, 1, original.content + " and a long new paragraph " * 50)
+    try:
+        assert pl.pool_digest(data, _pool(data, run)) != before
+    finally:
+        CHUNKS[2] = original
+
+
 # -- grading -----------------------------------------------------------------
 
 
@@ -232,6 +251,20 @@ def test_a_passage_that_would_sit_in_both_parts_is_withheld_not_moved():
     assert report["withheld_to_avoid_a_leak"] == 1 and report["added"][2] == 0
     assert new["questions"][1]["split"] == "held_out"
     assert len(new["questions"][1]["passages"]) == 1
+
+
+def test_a_grade_zero_that_would_collide_across_parts_is_withheld_and_does_not_block_the_rest():
+    data = _set(_q("q1", split="development"), _q("q2", split="held_out", labelled=(5,)))
+    data["questions"][0]["question"] = data["questions"][1]["question"] = "the same words?"
+    data["questions"][0]["passages"][0]["record"] = OTHER
+    pool = _pool(data, _run("alpha", {"q2": [5, 7]}))
+    pool = pl.Plan((pl.Candidate("q2", 1, _chunk(7, title=OTHER), "words for the other paper "
+                                  "that nobody has quoted", ("alpha",)),
+                    pl.Candidate("q2", 2, CHUNKS[8], pl.quote_for(CHUNKS[8]), ("alpha",))),
+                   pool.skipped, 10, pool.configs)
+    record, _ = _graded_record(data, pool, [_grades(0, 0)], [_grades(0, 0)])
+    new, report = pl.apply_pool(data, record)
+    assert report["withheld_to_avoid_a_leak"] == 1 and report["added"][0] == 1
 
 
 def test_resuming_grades_only_the_calls_not_yet_made():

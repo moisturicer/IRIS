@@ -34,13 +34,13 @@ def chunk_resolver(reader):
         rows = list(DocumentChunk.objects.filter(
             pk__in=ids, record__in=research_records(reader), chunk_set__is_active=True,
             deleted_at__isnull=True).select_related("record"))
-        near = DocumentChunk.objects.filter(
-            chunk_set_id__in={r.chunk_set_id for r in rows}, deleted_at__isnull=True,
-            sequence__in={r.sequence + d for r in rows for d in (-1, 1)})
-        text = {(c.chunk_set_id, c.sequence): c.content or "" for c in near}
+        siblings: dict[int, list] = {}
+        for c in DocumentChunk.objects.filter(
+                chunk_set_id__in={r.chunk_set_id for r in rows}, deleted_at__isnull=True):
+            siblings.setdefault(c.chunk_set_id, []).append(c)
         return {r.pk: pl.Chunk(
             r.pk, r.record_id, r.record.title, r.source_page, r.content or "",
-            tuple(t for t in (text.get((r.chunk_set_id, r.sequence + d)) for d in (-1, 1)) if t))
+            tuple(c.content for c in siblings[r.chunk_set_id] if c.pk != r.pk and c.content))
             for r in rows}
 
     return resolve
@@ -53,7 +53,8 @@ class Command(BaseCommand):
         parser.add_argument("--set", required=True)
         parser.add_argument("--run", action="append", default=[],
                             help="a comparison run file; repeat for every compared configuration")
-        parser.add_argument("--k", type=int, default=pl.DEFAULT_K)
+        parser.add_argument("--k", type=int, default=pl.DEFAULT_K,
+                            help="how many top passages of each configuration to pool")
         parser.add_argument("--reader", help="the account whose readable papers are sent")
         parser.add_argument("--checker", action="append", default=[])
         parser.add_argument("--answer-model")
@@ -142,6 +143,9 @@ class Command(BaseCommand):
         record["agreement"] = pl.agreement(record)
         write_json(out, record)
         summary = record["agreement"]
+        for d in summary["disagreements"]:
+            self.stdout.write(f"  disagreement {d['question_id']} chunk {d['chunk_id']}: "
+                              f"{d['grades']} ({d['quote'][:50]!r})")
         self.stdout.write(f"{run['calls']} calls sent; {len(summary['agreed'])} of "
                           f"{summary['passages']} passages agreed, "
                           f"{len(summary['disagreements'])} disagreements (left unlabelled), "
