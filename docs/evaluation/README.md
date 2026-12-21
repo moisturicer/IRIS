@@ -622,6 +622,66 @@ ADR-079's single question set, with graded passages, reference answers and a
 held-out part, is described in [`graded/README.md`](graded/README.md).
 `proxy_starter.json` and `answer-quality-v2` are unchanged by it.
 
+## Pooling and the distractor share (IR-1431)
+
+A configuration that finds a correct passage nobody labelled is marked down for
+it. Pooling fixes that after a comparison (ADR-079 §7, Proposed):
+
+1. Run every configuration on the graded set. A Django run now records its top-k
+   and final passages by chunk id (`ranked` and `final` on each question), as the
+   runtime harness already did. A run file written before this has none, and
+   pooling refuses it.
+2. `eval_pooling` collects every passage in any compared configuration's top 10
+   that no label of its question covers. A label of any grade covers a passage,
+   so a passage graded 0 is not asked again. Questions that carry no passages
+   (general knowledge, off-corpus, ambiguous, follow-up after a direct answer)
+   are not pooled.
+3. Two models of different families grade each passage 0, 1 or 2 (§6, the same
+   rule as the label check). **Agreed grades** join the set as a **new version**;
+   a **disagreement** keeps the passage unlabelled and is listed. A grade of 0 is
+   kept, since it is what makes a distractor known.
+4. A pooled passage gets a quote cut from its chunk that names it and none of the
+   text overlapping the neighbouring chunks, and carries `"pooled": true`. A
+   chunk with no such quote is left out and counted.
+5. **No question changes part.** The new version keeps every question's
+   `development` or `held_out` as it was. A pooled passage that would sit in both
+   parts is withheld, so held-out membership never depends on what pooling found.
+
+```bash
+# Free dry run: passages to grade, calls and worst-case cost. Sends nothing.
+python manage.py eval_pooling --set ../docs/evaluation/graded/graded-v1.json \
+  --run RUN_A.json --run RUN_B.json --reader student@cit.edu \
+  --checker google/gemini-3.8-flash --checker qwen/qwen4-max \
+  --answer-model openai/gpt-6-luna:floor \
+  --prices ../docs/evaluation/graded/label-check-prices.json
+# Paid: the owner approves the estimate id first; needs EVAL_LABEL_CHECK_API_KEY,
+# a key with its own vendor-side limit. It stops at the approved call count.
+python manage.py eval_pooling ...same... --approve ESTIMATE_ID --record POOL.json
+# Free: write the new set version, then validate it and write its lock.
+python manage.py eval_pooling --set graded-v1.json --apply-pool POOL.json --out graded-v1.2.json
+```
+
+`--resume POOL.json` grades only the calls not yet made. Only passages of papers
+`--reader` can read are sent.
+
+### The distractor share
+
+The **distractor share** is the grade-0 part of the final set: irrelevant passages
+among those given to the model. It is a diagnostic beside final-set recall (§2).
+
+```bash
+python manage.py eval_pooling --set graded-v1.2.json --run RUN_A.json --reader student@cit.edu --distractor
+```
+
+It prints one line per configuration. The share is grade-0 passages over graded
+passages given, counted over all passages (micro); a passage no label covers or
+that a run cannot name (a section's added passage has no rank) is counted apart and
+left out of the denominator. Labels are AI-checked, not human-checked, and every
+line says so. `eval_retrieval` itself does not load graded sets yet, so the share
+is reported by this command, not inside a run file.
+
+**Not run on a vendor.** Tests use scripted graders; no pooling has been paid for.
+
 ## Ragas, the second answer grader: sizing (IR-1427)
 
 ADR-079 §3 makes Ragas a second grader that must also pass an answer. Before
