@@ -638,7 +638,8 @@ stored IR-956 run. Findings: [spikes/ir1427-ragas-findings.md](spikes/ir1427-rag
   holds only a title and a quoted fragment per question.
 
 Ragas installs only from `backend/requirements/evaluation.txt` (ADR-079 §13),
-never in an image. Its tests skip without it:
+never in an image. Its tests skip without it, so the CI job `Ragas tests
+(evaluation.txt)` installs it and fails if any of them is skipped (IR-1435):
 
 ```
 pip install -r requirements/evaluation.txt
