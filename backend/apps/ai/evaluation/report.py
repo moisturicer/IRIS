@@ -103,6 +103,12 @@ class RunConfig:
             "label": self.label,
         }
 
+    def techniques_line(self) -> str:
+        if self.changed_techniques:
+            return (", ".join(self.changed_techniques)
+                    + " — everything else at this deployment's own setting")
+        return "none moved (ADR-033 §5 defaults)"
+
 
 @dataclass(frozen=True)
 class QuestionOutcome:
@@ -131,6 +137,10 @@ class QuestionOutcome:
     #: nothing is ranked: an unanswerable question.
     ranks: Optional[tuple[Optional[int], ...]] = None
     k: Optional[int] = None
+    #: The runtime harness's ranked list, final set and search signals (IR-1433).
+    ranked: Optional[tuple[dict, ...]] = None
+    final: Optional[tuple[dict, ...]] = None
+    signals: Optional[dict] = None
 
     @property
     def hit(self) -> Optional[float]:
@@ -173,8 +183,9 @@ class QuestionOutcome:
     def as_dict(self) -> dict[str, Any]:
         data = asdict(self)
         del data["k"]  # the run's config records it once
-        if self.ranks is None:
-            del data["ranks"]
+        for name in ("ranks", "ranked", "final", "signals"):
+            if data[name] is None:
+                del data[name]
         if self.expects_refusal:
             return {**data, "refused": self.given_nothing}
         if self.ranks:
@@ -354,13 +365,7 @@ class EvalReport:
             f"Configuration: {self.config.label} "
             f"(reranking={'on' if self.config.reranking else 'off'}, "
             f"k={self.k}, max_sources={self.config.max_sources})",
-            "Techniques: "
-            + (
-                ", ".join(self.config.changed_techniques)
-                + " — everything else at this deployment's own setting"
-                if self.config.changed_techniques
-                else "none moved (ADR-033 §5 defaults)"
-            ),
+            "Techniques: " + self.config.techniques_line(),
             "",
             f"  recall@{self.k}          {self.retrieval_recall:.3f}"
             f"   (micro {self.micro_retrieval_recall:.3f})",
