@@ -63,6 +63,22 @@ def test_a_file_with_several_runs_must_name_one(tmp_path):
                      "--out", str(tmp_path))
 
 
+def test_refuses_the_same_run_named_twice(tmp_path):
+    a = write(tmp_path / "a.json", run("no-reranking", BASELINE))
+    with pytest.raises(CommandError, match="same run"):
+        call_command("eval_compare", "--baseline", str(a), "--candidate", str(a),
+                     "--out", str(tmp_path))
+
+
+def test_writes_beside_the_committed_runs_whatever_the_working_directory():
+    from pathlib import Path
+
+    from apps.ai.management.commands.eval_compare import DEFAULT_OUT
+
+    repo = Path(__file__).resolve().parents[5]
+    assert DEFAULT_OUT == repo / "docs" / "evaluation" / "runs"
+
+
 def test_refuses_an_unknown_measure(tmp_path):
     with pytest.raises(CommandError, match="precision@10"):
         call_command("eval_compare", *_pair(tmp_path), "--measures", "precision@10",
@@ -93,6 +109,7 @@ def test_reports_wins_losses_ties_ci_and_p_per_measure(tmp_path):
     low, high = recall["ci95"]
     assert low <= recall["difference"] <= high
     assert 0 < recall["p_value"] <= 1
+    assert 0 <= recall["p_value_se"] < 0.02
 
     mrr = data["measures"]["mrr@10"]
     assert (mrr["wins"], mrr["losses"], mrr["ties"]) == (
@@ -112,11 +129,16 @@ def test_a_run_against_an_identical_run_moves_nothing(tmp_path):
     assert (ndcg["wins"], ndcg["losses"]) == ([], [])
 
 
-def test_exports_both_runs_as_trec_on_request(tmp_path):
+def test_exports_both_runs_as_trec_even_under_one_label(tmp_path):
     pytest.importorskip("ranx")
-    _, written = _compare(tmp_path, *_pair(tmp_path), "--export-trec")
-    suffixes = sorted(p.name.rsplit(".", 1)[-1] for p in written)
-    assert suffixes == ["json", "md", "qrels", "qrels", "run", "run"]
+    args = _pair(tmp_path, run("with-reranking", BASELINE), run("with-reranking", CANDIDATE))
+    _, written = _compare(tmp_path, *args, "--export-trec")
+    trec_files = sorted(p.name.split("-", 2)[2] for p in written
+                        if p.suffix in (".qrels", ".run"))
+    assert trec_files == [
+        "baseline-with-reranking.qrels", "baseline-with-reranking.run",
+        "candidate-with-reranking.qrels", "candidate-with-reranking.run",
+    ]
 
 
 def test_without_ranx_the_command_says_how_to_install_it(tmp_path, monkeypatch):

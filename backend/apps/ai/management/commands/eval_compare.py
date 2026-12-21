@@ -15,11 +15,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from apps.ai.evaluation import comparison, trec
-from apps.ai.management.commands.eval_retrieval import DEFAULT_OUT, _git_commit
+from apps.ai.evaluation.runfile import git_commit, load_json
+
+DEFAULT_OUT = Path(settings.BASE_DIR).parent / "docs" / "evaluation" / "runs"
 
 
 def _safe(text: str) -> str:
@@ -46,13 +49,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         try:
-            a = comparison.select(self._load(options["baseline"]),
+            a = comparison.select(load_json(options["baseline"]),
                                   options["baseline_run"], options["baseline"])
-            b = comparison.select(self._load(options["candidate"]),
+            b = comparison.select(load_json(options["candidate"]),
                                   options["candidate_run"], options["candidate"])
-            if a is b:
+            same_file = Path(options["baseline"]).resolve() == Path(options["candidate"]).resolve()
+            if same_file and a["config"]["label"] == b["config"]["label"]:
                 raise comparison.ComparisonError("baseline and candidate are the same run")
-            result = comparison.compare(
+            result = comparison.compare_runs(
                 a, b, options["measures"], permutations=options["permutations"],
                 resamples=options["resamples"], seed=options["seed"],
             )
@@ -61,7 +65,7 @@ class Command(BaseCommand):
 
         label_a, label_b = a["config"]["label"], b["config"]["label"]
         result = {
-            "commit": _git_commit(),
+            "commit": git_commit(),
             "baseline": {"file": options["baseline"], "run": label_a},
             "candidate": {"file": options["candidate"], "run": label_b},
             **result,
@@ -75,13 +79,7 @@ class Command(BaseCommand):
         markdown = comparison.render(result)
         stem.with_suffix(".md").write_text(markdown, encoding="utf-8")
         if options["export_trec"]:
-            trec.write(a, stem.with_name(f"{stamp}-{_safe(label_a)}"))
-            trec.write(b, stem.with_name(f"{stamp}-{_safe(label_b)}"))
+            trec.write(a, stem.with_name(f"{stamp}-baseline-{_safe(label_a)}"))
+            trec.write(b, stem.with_name(f"{stamp}-candidate-{_safe(label_b)}"))
         self.stdout.write(markdown)
         self.stdout.write(self.style.SUCCESS(f"Comparison written to {json_path}"))
-
-    def _load(self, path):
-        try:
-            return json.loads(Path(path).read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
-            raise CommandError(f"cannot read {path}: {exc}") from None

@@ -66,14 +66,19 @@ For each measure (recall@10, final-set recall, hit@10, MRR@10, nDCG@10, or
 test** (ranx `fisher`, Smucker et al. 2007), a **bootstrap 95% interval of the
 mean difference**, and the question ids that got better, worse or stayed the
 same. A difference counts as real when p < 0.05 and the interval excludes zero
-(ADR-079 §10). Both use seed 42 and 10,000 draws by default, recorded in the file.
+(ADR-079 §10). Both use seed 42 and 10,000 draws by default, recorded in the
+file. The interval reproduces exactly; the p-value does not, because ranx draws
+its permutations on numba's own random state, so each p carries its Monte Carlo
+standard error (about ±0.004 at p ≈ 0.15) and reruns vary within about two.
 
-It writes `<stamp>-compare-<a>-vs-<b>.json` and `.md` beside the runs. It calls
+It writes `<stamp>-compare-<a>-vs-<b>.json` and `.md` in the repository's
+`docs/evaluation/runs/`, wherever it is run from. It calls
 no vendor and reads no database. It refuses:
 
 - a file written before ranks (no `schema: retrieval-run-2`), saying so;
 - runs over different question sets (by SHA-256), users, k or question ids;
-- a file holding several runs, until `--baseline-run` / `--candidate-run` names one.
+- a file holding several runs, until `--baseline-run` / `--candidate-run` names one;
+- the same run named as both baseline and candidate.
 
 The per-question values are IRIS's own; ranx only runs the test. A test checks
 that IRIS's hit, MRR and nDCG equal ranx's to four decimals.
