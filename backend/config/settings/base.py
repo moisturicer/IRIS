@@ -551,6 +551,12 @@ LLM_MODEL     = config("LLM_MODEL", default="openai/gpt-oss-120b")
 # Grounded answering is extraction from supplied sources, not composition. A
 # higher temperature buys variety nobody asked for and invites invention.
 LLM_TEMPERATURE = config("LLM_TEMPERATURE", default=0.1, cast=float)
+
+# Ragas, the second answer grader (IR-1428, ADR-079 §5). Offline evaluation
+# only: its own key, with a vendor-side spending limit, never LLM_API_KEY.
+RAGAS_BASE_URL = config("RAGAS_BASE_URL", default="https://openrouter.ai/api/v1")
+RAGAS_API_KEY = config("RAGAS_API_KEY", default="")
+RAGAS_MODEL = config("RAGAS_MODEL", default="")
 # Seconds before one model call is abandoned when no run deadline is shorter
 # (IR-511). A timeout is a transient failure: retry and the breaker apply.
 LLM_TIMEOUT_SECONDS = config("LLM_TIMEOUT_SECONDS", default=120.0, cast=float)

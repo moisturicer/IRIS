@@ -4,6 +4,7 @@ Ragas itself is imported only when a grader is built (``requirements/evaluation.
 """
 
 import asyncio
+import hashlib
 import json
 import os
 import threading
@@ -19,8 +20,11 @@ MODES = ("json", "json_schema", "tools", "md_json")
 EXPECTED_WIRE = {"json": "response_format:json_object", "json_schema": "response_format:json_schema",
                  "tools": "tools", "md_json": "plain"}
 #: Model calls one case costs per metric when nothing is retried (Ragas 0.4.4 source).
-CALLS_PER_CASE = {"faithfulness": 2, "factual_correctness": 4}
-PROXY_POLICY = "proxy-corpus"
+CALLS_PER_CASE = {"faithfulness": 2, "factual_correctness": 4, "context_recall": 1}
+#: The two metrics ADR-079 §3 pairs with IRIS's grader.
+PAIRED = ("faithfulness", "factual_correctness")
+#: Run data policies that hold only proxy-corpus text (ADR-079 §5).
+PROXY_POLICIES = ("proxy-corpus", "proxy-corpus-vendor-no-training")
 LISTING_FAMILIES = ("F05",)
 
 
@@ -188,7 +192,7 @@ def case_inputs(answer_set: Mapping, run: Mapping, engine: str) -> tuple[list[Ra
     :func:`answer_quality.grader_payload`, so no unreadable passage is ever sent.
     """
     policy = str(run.get("data_policy") or "")
-    if not policy.startswith(PROXY_POLICY):
+    if policy not in PROXY_POLICIES:
         raise ValueError(f"refusing a run whose data policy is {policy!r}, not proxy-corpus")
     access = aq.Access.from_dict(run["access"])
     rows = run["rows"][engine]
@@ -212,37 +216,67 @@ def case_inputs(answer_set: Mapping, run: Mapping, engine: str) -> tuple[list[Ra
     return cases, skipped
 
 
-def _metrics():
-    from ragas.metrics.collections import FactualCorrectness, Faithfulness
-
-    return {
-        "faithfulness": (Faithfulness, lambda c: {"user_input": c.user_input, "response": c.response,
-                                                   "retrieved_contexts": c.retrieved_contexts}),
-        "factual_correctness": (FactualCorrectness,
-                                lambda c: {"response": c.response, "reference": c.reference}),
-    }
+_INPUTS = {
+    "faithfulness": lambda c: {"user_input": c.user_input, "response": c.response,
+                               "retrieved_contexts": c.retrieved_contexts},
+    "factual_correctness": lambda c: {"response": c.response, "reference": c.reference},
+    "context_recall": lambda c: {"user_input": c.user_input, "reference": c.reference,
+                                 "retrieved_contexts": c.retrieved_contexts},
+}
 
 
-def score_cases(cases: Sequence[RagasCase], llm, meter: CallMeter,
-                metrics: Sequence[str] = tuple(CALLS_PER_CASE)) -> list[dict]:
-    """Score each case in turn, with calls and tokens per metric; stops at the meter's stop."""
-    known = _metrics()
-    built = {name: (known[name][0](llm=llm), known[name][1]) for name in metrics}
-    results = []
+def build_metrics(llm, metrics: Mapping[str, Mapping] | Sequence[str] = PAIRED):
+    """Each named Ragas metric on ``llm``, with its settings (``factual_correctness``'s mode)."""
+    from ragas.metrics.collections import ContextRecall, FactualCorrectness, Faithfulness
+
+    classes = {"faithfulness": Faithfulness, "factual_correctness": FactualCorrectness,
+               "context_recall": ContextRecall}
+    settings = metrics if isinstance(metrics, Mapping) else {name: {} for name in metrics}
+    return {name: (classes[name](llm=llm, **dict(kwargs)), _INPUTS[name])
+            for name, kwargs in settings.items()}
+
+
+def prompt_digest(built: Mapping) -> str:
+    """SHA-256 of every prompt the metrics send: instruction, examples and output schema."""
+    from ragas.prompt.metrics.base_prompt import BasePrompt
+
+    described = {}
+    for name, (metric, _) in sorted(built.items()):
+        prompts = {attr: {"class": type(p).__qualname__, "instruction": p.instruction,
+                          "language": p.language,
+                          "examples": [[i.model_dump(), o.model_dump()] for i, o in p.examples],
+                          "schema": p.output_model.model_json_schema()}
+                   for attr, p in sorted(vars(metric).items()) if isinstance(p, BasePrompt)}
+        params = {k: getattr(metric, k) for k in ("mode", "beta", "atomicity", "coverage")
+                  if hasattr(metric, k)}
+        described[name] = {"prompts": prompts, "params": params}
+    return hashlib.sha256(json.dumps(described, sort_keys=True, ensure_ascii=False, default=str)
+                          .encode("utf-8")).hexdigest()
+
+
+def iter_scores(cases: Sequence[RagasCase], built: Mapping, meter: CallMeter):
+    """Yield each case's scores, calls and tokens per metric, in turn.
+
+    A metric that fails is recorded in ``errors``; the meter's stop ends the run.
+    """
     for case in cases:
-        result = {"id": case.id, "family": case.family, "scores": {}, "calls": {},
+        result = {"id": case.id, "family": case.family, "scores": {}, "errors": {}, "calls": {},
                   "prompt_tokens": {}, "completion_tokens": {}, "statuses": {}}
         for name, (metric, inputs) in built.items():
             meter.label = f"{case.id}:{name}"
             try:
-                value = asyncio.run(metric.ascore(**inputs(case))).value
+                result["scores"][name] = asyncio.run(metric.ascore(**inputs(case))).value
             except Exception as err:
                 stop = meter.stopped()
                 if stop is not None:
                     raise stop from err
-                raise
-            result["scores"][name] = value
+                result["errors"][name] = f"{type(err).__name__}: {str(err)[:200]}"
             for key, amount in meter.usage(meter.label).items():
                 result[key][name] = amount
-        results.append(result)
-    return results
+        yield result
+
+
+def score_cases(cases: Sequence[RagasCase], llm, meter: CallMeter,
+                metrics: Sequence[str] = PAIRED) -> list[dict]:
+    """Score each case in turn; stops at the meter's stop."""
+    return list(iter_scores(cases, build_metrics(llm, metrics), meter))
