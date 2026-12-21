@@ -617,6 +617,54 @@ never in an image. Its tests skip without it:
 pip install -r requirements/evaluation.txt
 ```
 
+## Ragas scoring: `eval_ragas` (IR-1428)
+
+`manage.py eval_ragas` scores a stored answer-quality run with Ragas. It
+collects no answers and reads no database. ADR-079 §3 makes Ragas a second
+required grader; this command reports Ragas's half, and IR-1432 combines the two.
+
+1. **Freeze a lock** (ADR-079 §4). The pass marks are chosen on the
+   development part and frozen with the Ragas version, metric settings, grader
+   model (`RAGAS_MODEL`) and a digest of Ragas's prompts:
+
+   ```
+   python manage.py eval_ragas --write-lock L.json --pass-mark faithfulness=0.8 --pass-mark factual_correctness=0.5
+   ```
+
+   `--diagnostic context_recall` adds a diagnostic that decides nothing.
+   Rewriting an existing lock with other values is refused.
+2. **Dry run.** Prints the cases, each skip and its reason, expected calls and
+   tokens (from IR-1427's measurements) and the worst-case cost. Sends nothing:
+
+   ```
+   python manage.py eval_ragas --from-run RUN.json --set S.json --lock L.json --dry-run --usd-per-m-in 0.13 --usd-per-m-out 0.59
+   ```
+3. **Paid run**, only once the owner approves the estimate (ADR-079 §5):
+   add `--call-cap N` instead of `--dry-run`. The cap counts every vendor
+   request, retries included, and the run stops there.
+
+What it checks before sending anything:
+
+- the run's `data_policy` is proxy-corpus;
+- `--set` is the set the run was collected on (by digest);
+- the lock matches the installed Ragas, `RAGAS_MODEL` and Ragas's prompts;
+- the Ragas grader shares a vendor family with neither the answering model nor
+  IRIS's grader (§8);
+- `RAGAS_API_KEY` is set and is not `LLM_API_KEY`'s value.
+
+It scores faithfulness and factual correctness (f1) on the last question of each
+answered case. Contexts are only the cited passages the case's reader could read.
+Refusals, counts, listings, failed rows and cases with no readable citation are
+skipped and named. A case passes Ragas when every metric meets its frozen mark; a
+metric that fails or returns no score is not a pass. It writes
+`runs/<stamp>-ragas-<run id>.json` and `.md`, per family and overall.
+
+On `answer-quality-v2`, factual correctness compares answers with a title and a
+quoted fragment, not a reference answer, so it measures little there (IR-1427).
+Verified 2026-12-22: the dry run on the IR-956 run `a18a1698` reports 70 cases,
+38 skipped, 420 calls expected and $1.51 worst case at DeepSeek's listed price.
+No paid run has been made.
+
 ## What blocks a real number today
 
 - **The corpus has no Voyage vectors.** Every vector observed so far came from

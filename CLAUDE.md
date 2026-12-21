@@ -403,6 +403,15 @@ python manage.py eval_review_packets --run <run.json> --reviewer EMAIL --reviewe
                                    # --out F writes the packet again for an account
                                    # Test-only so far (test_review_packets.py, test Postgres);
                                    # not yet run against the dev database
+python manage.py eval_ragas --from-run <run.json> --set <set.json> --lock <ragas-lock.json> --dry-run
+                                   # IR-1428: Ragas (faithfulness, factual correctness) on a
+                                   # stored proxy-corpus answer-quality run, under a lock that
+                                   # freezes version, metrics, grader (RAGAS_MODEL), prompt digest
+                                   # and pass marks (--write-lock). Dry run sends nothing; a paid
+                                   # run needs --call-cap and its own RAGAS_API_KEY, outside
+                                   # admission (ADR-079 §5). Needs requirements/evaluation.txt.
+                                   # Verified 2026-12-22 (dry run, IR-956 run a18a1698): 70 cases,
+                                   # 38 skipped, 420 calls. No paid run yet
 python manage.py eval_retrieval --questions <set.json> --dry-run   # recall@10 (IR-133/IR-394)
                                    # The retrieval eval harness. --dry-run costs nothing and calls no
                                    # vendor: it checks that every label resolves against this database,

@@ -18,7 +18,8 @@ BASE_URL = "https://grader.invalid/api/v1"
 STATEMENTS = "StatementGeneratorOutput"
 CLAIMS = "ClaimDecompositionOutput"
 VERDICTS = "NLIStatementOutput"
-_TITLES = (VERDICTS, CLAIMS, STATEMENTS)
+ATTRIBUTION = "ContextRecallOutput"
+_TITLES = (VERDICTS, CLAIMS, STATEMENTS, ATTRIBUTION)
 _INPUT = re.compile(r"Now perform the same with the following input\s*input:\s*(\{.*\})\s*Output:",
                     re.S)
 _REASON = ("The context states this directly in the cited passage, using the same quantity "
@@ -38,6 +39,9 @@ def _reply_for(title: str, given: dict) -> dict:
         return {"statements": sentences(given.get("answer", ""))}
     if title == CLAIMS:
         return {"claims": sentences(given.get("response", ""))}
+    if title == ATTRIBUTION:
+        return {"classifications": [{"statement": s, "reason": _REASON, "attributed": 1}
+                                    for s in sentences(given.get("answer", ""))]}
     return {"statements": [{"statement": s, "reason": _REASON, "verdict": 1}
                            for s in given.get("statements", [])]}
 
