@@ -153,7 +153,7 @@ Names the one Record a question is asked inside, the way Paper Chat asks it, by 
 
 ### Runs before and after IR-1426 are not paired
 
-IR-1426 (2026-12-21) renamed the paper in q40, q41, q44, q45, q48 and q51 to the Record's full title. Before it, those six labels matched no Record and scored 0 whatever retrieval did. **Do not compare a `proxy_starter.json` run made before this change with one made after it:** recall rises by about 0.08 from the labels alone. Each run file records the set's SHA-256; the current one is in [`proxy_audit.json`](fixed-workflow-pilot/proxy_audit.json).
+IR-1426 (2026-12-21) renamed the paper in q40, q41, q44, q45, q48 and q51 to the Record's full title. The September and early October runs matched the short titles. Once the Records carried full titles, those six labels matched no Record and scored 0 whatever retrieval did (IR-1052 report §4). **Do not compare a `proxy_starter.json` run made before this change with one made after it:** on a full-title corpus, recall can rise by up to 0.067 (6 of 89 scored questions) from the labels alone. A run file that records the set's SHA-256 shows which version it measured; the current one is in [`proxy_audit.json`](fixed-workflow-pilot/proxy_audit.json).
 
 ## How to label — the procedure
 

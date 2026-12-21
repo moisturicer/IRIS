@@ -49,6 +49,6 @@ def test_every_label_names_a_paper_by_its_full_record_title():
     unknown = [
         record
         for record in labelled_records(load_question_set(PROXY))
-        if normalize(record) not in titles
+        if normalize(str(record)) not in titles
     ]
     assert not unknown
