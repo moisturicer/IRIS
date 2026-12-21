@@ -8,11 +8,8 @@
     python manage.py eval_graded_set --set S.json --write-lock L.json --label-check RECORD.json
     python manage.py eval_graded_set --set S.json --lock L.json
 
-A label check without ``--approve`` is a dry run: it prints the calls, the
-worst-case cost and an estimate id, and sends nothing. The paid run needs that
-id, its own vendor key in ``EVAL_LABEL_CHECK_API_KEY`` and stops at the estimated
-call count (ADR-079 §5). It runs outside provider admission (ADR-079 amends
-ADR-041) because it sends proxy-corpus text only.
+Without ``--approve`` a label check is a free dry run. The paid run needs the
+estimate id and ``EVAL_LABEL_CHECK_API_KEY`` (ADR-079 §5).
 """
 
 from __future__ import annotations

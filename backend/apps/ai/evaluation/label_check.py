@@ -1,9 +1,6 @@
 """Two models of different families check every graded label (ADR-079 §6, IR-1430). Pure.
 
-Each checker reads a question and its passages, never the label's grade, and grades
-each passage 0/1/2. A label is kept only when both checkers give its grade; every
-other label is listed as a disagreement. Paid calls go through an LLM the caller
-builds on its own capped vendor key (ADR-079 §5), and stop at the approved count.
+A label is kept only when both checkers give its grade; the rest are disagreements.
 """
 
 from __future__ import annotations

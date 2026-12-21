@@ -1,9 +1,4 @@
-"""The ADR-079 §9 graded question set (IR-1430): schema, minimums, split, lock. Pure.
-
-One set serves search and answer scoring alike. Every question carries its kind,
-its expected outcome, its passages (Record, page, quote) each graded 0/1/2, and a
-reference answer. 60% is development, 40% held out, each part pinned by SHA-256.
-"""
+"""The ADR-079 §9 graded question set (IR-1430): schema, minimums, split, lock. Pure."""
 
 from __future__ import annotations
 
@@ -57,6 +52,10 @@ HELD_OUT_SHARE = 0.4
 MIN_UNSHARED_SHARE = 1 / 3
 #: A question from these sets was seen while tuning, so it never goes in held out.
 TUNED_SOURCES = ("proxy_starter", "answer-quality-v2")
+
+
+def is_tuned(question: Mapping) -> bool:
+    return str(question.get("source") or "").split(":")[0] in TUNED_SOURCES
 QUESTION_FIELDS = ("id", "kind", "split", "question", "expected_outcome", "passages",
                    "reference_answer", "source")
 
@@ -94,7 +93,10 @@ def _stem(word: str) -> str:
 
 def content_words(text: str) -> set[str]:
     folded = unicodedata.normalize("NFKC", str(text or "")).casefold()
-    return {_stem(w) for w in _TOKEN.findall(folded) if len(w) >= 3 and w not in STOPWORDS}
+    # A short token with a digit ("16", "h3") is still something keyword search matches.
+    return {_stem(w) for w in _TOKEN.findall(folded)
+            if (len(w) >= 3 or (len(w) == 2 and any(c.isdigit() for c in w)))
+            and w not in STOPWORDS}
 
 
 def shares_content_word(question: Mapping) -> bool:
@@ -180,9 +182,8 @@ def _check_question(q: Mapping, titles: set[str], errors: list[str]) -> None:
     elif q.get("history"):
         errors.append(f"{qid}: only follow-up kinds carry history")
 
-    source = str(q.get("source") or "")
-    if source.split(":")[0] in TUNED_SOURCES and q.get("split") != "development":
-        errors.append(f"{qid}: {source} was used for tuning, so it stays in development")
+    if is_tuned(q) and q.get("split") != "development":
+        errors.append(f"{qid}: {q['source']} was used for tuning, so it stays in development")
 
 
 def _leak_keys(q: Mapping) -> set[tuple]:
@@ -247,7 +248,7 @@ def validate_set(data: Mapping, *, min_labelled: int = MIN_LABELLED,
             row = unshared.setdefault(kind, {"unshared": 0, "of": 0})
             row["of"] += 1
             row["unshared"] += not shares_content_word(q)
-        if str(q.get("source") or "").split(":")[0] in TUNED_SOURCES:
+        if is_tuned(q):
             tuned[kind] += 1
 
     for kind in kinds:
@@ -291,9 +292,7 @@ def assign_splits(questions: Sequence[dict], *, held_out_share: float = HELD_OUT
                   ) -> list[dict]:
     """Give every question a split, deterministically, with no pair in both parts.
 
-    Questions that share a paper and question pair move together. A group holding a
-    tuned question goes to development. The rest fill each kind's held-out quota in
-    the order of a digest of their ids, so nobody picks which questions are held out.
+    Linked questions move together; tuned ones stay in development.
     """
     parent = list(range(len(questions)))
 
@@ -321,8 +320,7 @@ def assign_splits(questions: Sequence[dict], *, held_out_share: float = HELD_OUT
     ordered = sorted(groups.values(), key=lambda g: _order(questions[i]["id"] for i in g))
     for members in ordered:
         kinds = Counter(questions[i]["kind"] for i in members)
-        tuned = any(str(questions[i].get("source") or "").split(":")[0] in TUNED_SOURCES
-                    for i in members)
+        tuned = any(is_tuned(questions[i]) for i in members)
         fits = all(held[k] + n <= quota[k] for k, n in kinds.items())
         part = "held_out" if fits and not tuned else "development"
         if part == "held_out":
@@ -380,8 +378,9 @@ def check_lock(data: Mapping, lock: Mapping) -> list[str]:
     digests = split_digests(data)
     current = {"set_id": data.get("set_id"), "version": data.get("version"),
                "development": digests["development"], "held_out": digests["held_out"],
-               "corpus": _digest(data.get("corpus"))}
-    problems = [key for key in LOCK_KEYS if key in current and current[key] != lock.get(key)]
+               "corpus": _digest(data.get("corpus")),
+               "label_check_sha256": (data.get("label_check") or {}).get("record_sha256")}
+    problems = [key for key in LOCK_KEYS if current[key] != lock.get(key)]
     body = {k: v for k, v in lock.items() if k != "lock_sha256"}
     if lock.get("lock_sha256") != _digest(body):
         problems.append("lock_sha256")

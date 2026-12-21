@@ -1,0 +1,5 @@
+{
+ "_source": "OpenRouter public model list (https://openrouter.ai/api/v1/models), read 2026-12-21; USD per million tokens",
+ "google/gemini-3.8-flash": {"input": 0.825, "output": 4.125},
+ "qwen/qwen4-max": {"input": 1.425, "output": 4.275}
+}

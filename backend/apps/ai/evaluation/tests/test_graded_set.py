@@ -167,6 +167,10 @@ def test_content_words_ignore_question_words_and_fold_simple_endings():
     assert gs.content_words("Ano yung sample size ng study nila?") == {"sampl", "size", "study"}
 
 
+def test_short_tokens_with_a_digit_are_content_words():
+    assert gs.content_words("is the H3 node 16 nm?") == {"h3", "node", "16"}
+
+
 def test_a_question_shares_a_content_word_with_its_quotes_or_its_paper_title():
     shared = _question("a", question="how massive are the clusters?")
     titled = _question("b", question="what does the galaxy work conclude?")
@@ -227,7 +231,8 @@ def test_a_lock_needs_an_ai_checked_set_and_detects_any_later_edit():
     record = {"set_sha256": "abc", "checkers": ["a/x", "b/y"], "answer_model": "c/z"}
     with pytest.raises(gs.GradedSetError, match="ai_checked"):
         gs.make_lock(data, label_check=record)
-    data.update(label_status="ai_checked", label_note=gs.AI_CHECKED_NOTE)
+    data.update(label_status="ai_checked", label_note=gs.AI_CHECKED_NOTE,
+                label_check={"record_sha256": gs._digest(record)})
     lock = gs.make_lock(data, label_check=record)
     assert gs.check_lock(data, lock) == []
     assert lock["note"] == gs.AI_CHECKED_NOTE
@@ -235,6 +240,16 @@ def test_a_lock_needs_an_ai_checked_set_and_detects_any_later_edit():
     assert gs.check_lock(data, lock) == ["development"]
     lock["held_out"] = "0" * 64
     assert "lock_sha256" in gs.check_lock(data, lock)
+
+
+def test_a_lock_detects_a_set_applied_from_another_label_check():
+    data = _set(_five())
+    record = {"set_sha256": "abc", "checkers": ["a/x", "b/y"], "answer_model": "c/z"}
+    data.update(label_status="ai_checked", label_note=gs.AI_CHECKED_NOTE,
+                label_check={"record_sha256": gs._digest(record)})
+    lock = gs.make_lock(data, label_check=record)
+    data["label_check"]["record_sha256"] = "0" * 64
+    assert gs.check_lock(data, lock) == ["label_check_sha256"]
 
 
 def test_an_ai_checked_set_must_say_so_in_those_words():
