@@ -1,6 +1,7 @@
 """IR-956: the committed set and the command's free steps. No database, no vendor."""
 
 import json
+import math
 from io import StringIO
 from pathlib import Path
 
@@ -271,6 +272,15 @@ def _two(tmp_path, run_path, *extra, lock=LOCK_FILE):
                  *extra)
 
 
+def _same(a, b) -> bool:
+    """Equal, floats to a part in a billion: Python's float sum differs by a last digit."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
+    if isinstance(a, float) and isinstance(b, float):
+        return math.isclose(a, b, rel_tol=1e-9)
+    return a == b
+
+
 def test_a_stored_run_scores_as_it_did_and_nothing_regrades_it():
     data = json.loads(SET.read_text(encoding="utf-8"))
     checked = 0
@@ -281,7 +291,7 @@ def test_a_stored_run_scores_as_it_did_and_nothing_regrades_it():
         report = aq.build_report(data, run["rows"], aq.Access.from_dict(run["access"]),
                                  run["grades"], not_run=run["not_run"],
                                  conditions=run["conditions"])
-        assert report["summaries"] == run["summaries"]
+        assert _same(report["summaries"], run["summaries"])
         assert report["verdict"] == run["verdict"]
         markdown = aq.render_markdown({**report, "set_id": data["set_id"],
                                        "version": data["version"],
