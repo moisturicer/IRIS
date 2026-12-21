@@ -252,7 +252,7 @@ def _ragas_file(tmp_path, run, engine, *, grader="deepseek/deepseek-v4.1-flash",
         structured_output="json_schema",
         pass_marks={"faithfulness": 0.8, "factual_correctness": 0.5})
     data = json.loads(SET.read_text(encoding="utf-8"))
-    cases = [{"id": c["id"], "passes": {"faithfulness": c["id"] not in fail,
+    cases = [{"id": c["id"], "scores": {"faithfulness": 0.1 if c["id"] in fail else 0.9, "factual_correctness": 0.1 if c["id"] in fail else 0.9}, "passes": {"faithfulness": c["id"] not in fail,
                                         "factual_correctness": c["id"] not in fail}}
              for c in data["cases"] if c["expect"]["outcome"] == "answer"
              and c["family"] != "F05"]

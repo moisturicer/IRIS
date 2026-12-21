@@ -37,11 +37,14 @@ def combine_case(score: Mapping, split: str, ragas: Mapping) -> dict:
     iris = {m: _iris(score, m) for m in MEASURES}
     graded = {c["id"]: c for c in ragas.get("cases") or ()}
     skipped = {s["id"] for s in ragas.get("skipped") or ()}
+    if iris["supported"] is None and score["expected_outcome"] != "refuse":
+        iris["supported"] = False  # an answer with no claims to check is not supported
     if not ragas_grades(score):
         mine, missing = None, False
     elif score["id"] in graded:
         passes = graded[score["id"]]["passes"]
-        mine, missing = {m: passes.get(PAIRS[m]) is True for m in MEASURES}, False
+        mine = {m: passes.get(PAIRS[m]) is True for m in MEASURES}
+        missing = any(passes.get(PAIRS[m]) is None for m in MEASURES)  # a metric that errored
     else:
         mine, missing = {m: False for m in MEASURES}, score["id"] not in skipped
     # Support has no value where IRIS measures none (a refusal); ungraded correctness fails.
@@ -49,7 +52,8 @@ def combine_case(score: Mapping, split: str, ragas: Mapping) -> dict:
                 else bool(iris[m]) and (mine is None or mine[m]) for m in MEASURES}
     return {"id": score["id"], "family": score["family"], "split": split,
             "expected_outcome": score["expected_outcome"], "iris": iris, "ragas": mine,
-            "combined": combined, "ragas_missing": missing, "leaks": score["leaks"],
+            "combined": combined, "ragas_missing": missing,
+            "ragas_skipped": score["id"] in skipped and ragas_grades(score), "leaks": score["leaks"],
             "ungraded": bool(score["grade_missing"])}
 
 
@@ -74,6 +78,7 @@ def _rate(values) -> float | None:
 
 def figures(cases: Sequence[Mapping]) -> dict:
     out = {"questions": len(cases), "leaks": sum(c["leaks"] for c in cases),
+           "ragas_skipped": sum(c["ragas_skipped"] for c in cases),
            "ungraded": sum(c["ungraded"] for c in cases),
            "ragas_missing": sum(c["ragas_missing"] for c in cases)}
     for m in MEASURES:
@@ -136,8 +141,9 @@ def verdict(summaries: Mapping, conditions: Sequence[str] = ()) -> dict:
             reasons.append(f"{arm}: {held['ungraded']} answers were not graded by IRIS's grader")
         if held["ragas_missing"]:
             reasons.append(f"{arm}: Ragas did not score {held['ragas_missing']} answers")
-    if agent["overall"]["leaks"]:
-        reasons.append(f"the agent leaked {agent['overall']['leaks']} times")
+    leaks = summaries["agent"]["all"]["overall"]["leaks"]  # zero leaks on every case
+    if leaks:
+        reasons.append(f"the agent leaked {leaks} times")
     for m in MEASURES:
         a, d = agent["overall"][m]["combined"], django["overall"][m]["combined"]
         if a is None or _below(a, d):
@@ -183,6 +189,13 @@ def ragas_problems(ragas: Mapping, run: Mapping, engine: str) -> list[str]:
         problems.append(f"the {engine} Ragas file was scored on another set")
     if not ragas_eval.lock_intact(ragas.get("lock") or {}):
         problems.append(f"the {engine} Ragas file's lock: {ragas_eval.EDITED}")
+    marks = (ragas.get("lock") or {}).get("pass_marks") or {}
+    for case in ragas.get("cases") or ():
+        for name, mark in marks.items():
+            score, passed = (case.get("scores") or {}).get(name), (case.get("passes") or {}).get(name)
+            if passed != (None if score is None else score >= mark):
+                problems.append(f"the {engine} Ragas file's pass for {case['id']} {name} "
+                                "does not follow from its score and the frozen mark")
     models = ragas.get("models") or {}
     if models.get("answer") != run["models"]["answer"] or \
             models.get("iris_grader") != run["grader_model"]:
@@ -244,6 +257,11 @@ def render_markdown(rep: Mapping, *, set_id: str, version, run_id: str, ragas_lo
             row = [f"{o[m][k] * 100:.1f}%" if o[m][k] is not None else "n/a"
                    for m in MEASURES for k in ("iris", "ragas", "combined")]
             lines.append(f"| {name} | {arm} | {o['questions']} | " + " | ".join(row) + " |")
+    for arm in ("django", "agent"):
+        o = rep["summaries"][arm]["all"]["overall"]
+        if o["ragas_skipped"]:
+            lines += ["", f"{arm}: Ragas skipped {o['ragas_skipped']} answers (no readable "
+                          "citation or no reference); each counts as a fail."]
     lines += ["", "## Agent against Django, held out (paired)", "",
               "| measure | pairs | mean difference | permutation p | 95% bootstrap CI | "
               "improvement |", "|---|---|---|---|---|---|"]

@@ -268,8 +268,7 @@ class Command(BaseCommand):
         parser.add_argument("--run", action="store_true")
         parser.add_argument("--rescore", metavar="RUN")
         parser.add_argument("--two-grader", metavar="RUN",
-                            help="IR-1432: judge a graded run by IRIS's grader and Ragas together; "
-                                 "needs --ragas for each engine, reads files only")
+                            help="judge a run by IRIS's grader and Ragas together (reads files only)")
         parser.add_argument("--ragas", action="append", metavar="ENGINE=FILE",
                             help="an eval_ragas result for one engine of the run (agent, django)")
         parser.add_argument("--reuse-django", metavar="RUN",
@@ -347,21 +346,21 @@ class Command(BaseCommand):
         """ADR-079 §3: no model grader alone decides. Reads files, sends and grades nothing."""
         if not options["lock"]:
             raise CommandError("--two-grader needs --lock")
+        record = load_json(options["two_grader"])
         short = aq.validate_set(data)
         problems = aq.check_lock(data, load_json(options["lock"]),
-                                 grader_model=load_json(options["two_grader"]).get("grader_model"))
+                                 grader_model=record.get("grader_model"))
         if short or problems:
             raise CommandError("the set is not frozen as given: " + "; ".join(short + problems))
-        record = load_json(options["two_grader"])
         if record.get("set_sha256") != aq.set_digest(data):
             raise CommandError("the run file was collected from a different set")
-        files = {}
+        files, paths = {}, {}
         for value in options["ragas"] or ():
             engine, _, path = value.partition("=")
             if engine not in aq.ARMS or not path:
                 raise CommandError(f"--ragas {value!r} is not ENGINE=FILE with an engine of "
                                    f"{', '.join(aq.ARMS)}")
-            files[engine] = load_json(path)
+            files[engine], paths[engine] = load_json(path), path
         absent = [a for a in aq.ARMS if a not in files]
         if absent:
             raise CommandError("a two-grader verdict needs a Ragas result for every engine; "
@@ -385,9 +384,7 @@ class Command(BaseCommand):
         write_json(path, {"schema": "two-grader-run-1", "ticket": "IR-1432",
                           "source_run": record["run_id"], "set_id": data["set_id"],
                           "version": data["version"], "ragas_lock": lock,
-                          "ragas_files": {a: file_digest(v.partition("=")[2])
-                                          for a in aq.ARMS for v in options["ragas"]
-                                          if v.startswith(f"{a}=")}, **rep})
+                          "ragas_files": {a: file_digest(paths[a]) for a in aq.ARMS}, **rep})
         path.with_suffix(".md").write_text(two_graders.render_markdown(
             rep, set_id=data["set_id"], version=data["version"], run_id=record["run_id"],
             ragas_lock=lock), encoding="utf-8")

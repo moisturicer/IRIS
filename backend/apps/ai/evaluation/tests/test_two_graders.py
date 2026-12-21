@@ -30,7 +30,9 @@ def _ragas(*judged, skipped=(), not_scored=(), engine="agent"):
             "version": 1, "lock": LOCK,
             "models": {"answer": "openai/gpt-6-luna", "iris_grader": "anthropic/claude-haiku-5.5",
                        "ragas_grader": "deepseek/deepseek-v4.1-flash"},
-            "cases": [{"id": cid, "passes": {"factual_correctness": fc, "faithfulness": ff}}
+            "cases": [{"id": cid, "passes": {"factual_correctness": fc, "faithfulness": ff},
+                       "scores": {"factual_correctness": None if fc is None else (0.9 if fc else 0.1),
+                                  "faithfulness": None if ff is None else (0.9 if ff else 0.1)}}
                       for cid, fc, ff in judged],
             "skipped": [{"id": cid, "reason": "no readable citation"} for cid in skipped],
             "not_scored": list(not_scored)}
@@ -61,7 +63,7 @@ class CombinedPassTests:
 
     def test_a_ragas_metric_that_returned_no_score_is_not_a_pass(self):
         case = _one(_score("q1"), _ragas(("q1", None, True)))
-        assert case["combined"]["correct"] is False and not case["ragas_missing"]
+        assert case["combined"]["correct"] is False and case["ragas_missing"]
 
     @pytest.mark.parametrize("score", [
         _score("q1", outcome="refuse", support=None),
@@ -83,6 +85,15 @@ class CombinedPassTests:
     def test_a_case_ragas_never_scored_fails_and_is_reported_missing(self, ragas):
         case = _one(_score("q1"), ragas)
         assert case["combined"]["correct"] is False and case["ragas_missing"]
+
+    def test_an_answerable_case_with_no_claims_is_unsupported_not_dropped(self):
+        case = _one(_score("q1", support=None), _ragas(("q1", True, False)))
+        assert case["combined"]["supported"] is False and case["iris"]["supported"] is False
+
+    def test_a_case_ragas_skipped_is_counted_in_the_figures(self):
+        data = _data(("q1", "F01", "held_out"))
+        cases = tg.combine(data, {"agent": [_score("q1")]}, {"agent": _ragas(skipped=["q1"])})
+        assert tg.figures(cases["agent"])["ragas_skipped"] == 1
 
     def test_disagreements_name_the_case_the_measure_and_each_graders_call(self):
         data = _data(("q1", "F01", "held_out"), ("q2", "F01", "held_out"))
@@ -156,6 +167,16 @@ class VerdictTests:
         assert report["disagreements"]["agent"] == [
             {"id": "q0", "measure": "correct", "iris": True, "ragas": False}]
 
+    def test_a_leak_on_a_development_case_still_fails_the_bar(self):
+        data, scores, ragas = _run(_even(), _even())
+        dev = _run({"d0": 1.0}, {"d0": 1.0}, split="development")
+        data["cases"] += dev[0]["cases"]
+        for arm in scores:
+            scores[arm] += dev[1][arm]
+            ragas[arm]["cases"] += dev[2][arm]["cases"]
+        scores["agent"][-1]["leaks"] = 2
+        assert any("leaked 2" in r for r in tg.report(data, scores, ragas)["verdict"]["reasons"])
+
     def test_a_leak_fails_the_bar(self):
         data, scores, ragas = _run(_even(), _even())
         scores["agent"][3]["leaks"] = 1
@@ -170,7 +191,8 @@ class VerdictTests:
             scores["django"].append(_score(cid, "F02", correctness=1.0))
             for arm in ragas:
                 ragas[arm]["cases"].append({"id": cid, "passes": {
-                    "factual_correctness": True, "faithfulness": True}})
+                    "factual_correctness": True, "faithfulness": True},
+                    "scores": {"factual_correctness": 0.9, "faithfulness": 0.9}})
         # Overall is also lower here; the family reason must be named on its own.
         reasons = tg.report(data, scores, ragas)["verdict"]["reasons"]
         assert any(r.startswith("F02") and "ten points" in r for r in reasons)
@@ -220,6 +242,13 @@ class FileTests:
         edit(ragas)
         problems = tg.ragas_problems(ragas, RUN, "agent")
         assert problems and any(named in p for p in problems)
+
+    def test_a_hand_edited_pass_is_refused(self):
+        ragas = copy.deepcopy(_ragas())
+        ragas["cases"] = [{"id": "q1", "scores": {"factual_correctness": 0.2, "faithfulness": 0.9},
+                           "passes": {"factual_correctness": True, "faithfulness": True}}]
+        problems = tg.ragas_problems(ragas, RUN, "agent")
+        assert any("q1" in p and "factual_correctness" in p for p in problems)
 
     def test_three_families_from_the_locks_pass(self):
         assert tg.family_problems(RUN, LOCK) == []
