@@ -83,7 +83,7 @@ Full detail is in [`proxy_audit.json`](proxy_audit.json). In summary:
   - five "which paper in the repository…?" decline questions, for the no-assessed-match wording.
   
   Each needs Record-level relevance labels before it can score a workflow.
-- **Split:** all 129 are **development**, and **held-out is empty**. Every question has already been read while tuning (IR-133, IR-394, IR-463–467, IR-481–486), so none of them can serve as held-out evidence.
+- **Split:** all 129 are **development**, and **held-out is empty**. Every question has already been read while tuning (IR-133, IR-394, IR-463–467, IR-481–486, IR-1102), so none of them can serve as held-out evidence.
 - **The 60-question design** (six per family, a 30/30 development/held-out split) **stays an exploratory proposal**. Six examples per family cannot show category reliability. The evidence-decision runs found the same thing at two per category (`eval_evidence`, 2026-10-06: "every category inconclusive"). Writing those questions is not part of this ticket.
 
 ## 4. Deterministic baseline (AC 4)
