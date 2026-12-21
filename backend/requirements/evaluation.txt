@@ -1,0 +1,8 @@
+# Offline evaluation only (ADR-079 §13): never base.txt, production.txt or an image.
+# Install beside development.txt:  pip install -r requirements/evaluation.txt
+-r development.txt
+
+# Ragas: the second answer grader (ADR-079 §3). Exactly pinned: the Ragas lock
+# records this version, and its prompts and call counts change between releases
+# (IR-1427 measured 0.4.4). Tests that need it skip when it is absent.
+ragas==0.4.4
