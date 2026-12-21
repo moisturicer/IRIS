@@ -19,6 +19,7 @@ SECRET = "secret passage from a private draft"
 GRADER = "deepseek/deepseek-v4.1-flash"
 RAGAS = {"RAGAS_MODEL": GRADER, "RAGAS_API_KEY": "ragas-test-key", "RAGAS_BASE_URL": BASE_URL,
          "LLM_API_KEY": "iris-key"}
+PRICES = ("--usd-per-m-in", "0.13", "--usd-per-m-out", "0.59")
 
 
 def _files(tmp_path, *, policy="proxy-corpus-vendor-no-training", answer_model="openai/gpt-6-luna"):
@@ -63,12 +64,13 @@ def _write_lock(paths, *extra):
                      "--structured-output", "json", *extra)
 
 
-def _score(paths, *extra, vendor=None, settings=None):
+def _score(paths, *extra, vendor=None, settings=None, prices=PRICES):
     vendor = vendor or RecordedVendor()
     with override_settings(**{**RAGAS, **(settings or {})}):
         eval_ragas.vendor_transport = vendor.transport
         call_command("eval_ragas", "--from-run", str(paths["run"]), "--set", str(paths["set"]),
-                     "--lock", str(paths["lock"]), "--out", str(paths["out"]), *extra)
+                     "--lock", str(paths["lock"]), "--out", str(paths["out"]), *prices,
+                     *extra)
     return vendor
 
 
@@ -95,6 +97,7 @@ class ScoringTests:
         assert report["cases"][0]["ragas_pass"] is True
         assert report["summary"]["overall"]["ragas_pass"] == 1
         assert report["calls"]["sent"] == 6
+        assert report["estimate"]["expected_calls"] == 6 and report["call_cap"] == 20
         assert markdown.exists() and "F01" in markdown.read_text(encoding="utf-8")
 
     def test_every_skip_is_named_with_its_reason(self, tmp_path):
@@ -151,11 +154,24 @@ class CallCapTests:
         assert vendor.requests == []
 
 
+    def test_a_cap_above_what_the_estimate_allows_is_refused(self, tmp_path):
+        paths = _files(tmp_path)
+        _write_lock(paths)
+        with pytest.raises(CommandError, match="above the 36"):
+            _score(paths, "--call-cap", "37")
+
+    def test_a_paid_run_needs_the_prices_its_estimate_used(self, tmp_path):
+        paths = _files(tmp_path)
+        _write_lock(paths)
+        with pytest.raises(CommandError, match="--usd-per-m-in"):
+            _score(paths, "--call-cap", "20", prices=())
+
+
 class DryRunTests:
     def test_a_dry_run_prints_the_estimate_and_sends_nothing(self, tmp_path, capsys):
         paths = _files(tmp_path)
         _write_lock(paths)
-        vendor = _score(paths, "--dry-run", "--usd-per-m-in", "0.13", "--usd-per-m-out", "0.59")
+        vendor = _score(paths, "--dry-run")
         out = capsys.readouterr().out
         assert vendor.requests == []
         assert "1 case" in out and "6 calls" in out and "worst case" in out
@@ -183,6 +199,15 @@ class RefusalTests:
         _write_lock(paths)
         lock = json.loads(paths["lock"].read_text(encoding="utf-8"))
         lock["pass_marks"]["faithfulness"] = 0.1
+        paths["lock"].write_text(json.dumps(lock), encoding="utf-8")
+        with pytest.raises(CommandError, match="edited"):
+            _score(paths, "--dry-run")
+
+    def test_a_lock_naming_an_unknown_metric_is_refused_as_edited(self, tmp_path):
+        paths = _files(tmp_path)
+        _write_lock(paths)
+        lock = json.loads(paths["lock"].read_text(encoding="utf-8"))
+        lock["metrics"]["answer_relevancy"] = {}
         paths["lock"].write_text(json.dumps(lock), encoding="utf-8")
         with pytest.raises(CommandError, match="edited"):
             _score(paths, "--dry-run")

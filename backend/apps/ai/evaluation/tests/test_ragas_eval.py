@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from apps.ai.evaluation import ragas_eval as re_
+from apps.ai.evaluation import ragas_eval
 
 MARKS = {"faithfulness": 0.8, "factual_correctness": 0.5}
 
@@ -12,13 +12,13 @@ MARKS = {"faithfulness": 0.8, "factual_correctness": 0.5}
 def _lock(**overrides):
     args = {"ragas_version": "0.4.4", "grader_model": "deepseek/deepseek-v4.1-flash",
             "prompt_sha256": "p" * 64, "pass_marks": MARKS, "structured_output": "json_schema"}
-    return re_.make_lock(**{**args, **overrides})
+    return ragas_eval.make_lock(**{**args, **overrides})
 
 
 def _check(lock, **overrides):
     args = {"ragas_version": "0.4.4", "grader_model": "deepseek/deepseek-v4.1-flash",
             "prompt_sha256": "p" * 64}
-    return re_.check_lock(lock, **{**args, **overrides})
+    return ragas_eval.check_lock(lock, **{**args, **overrides})
 
 
 class LockTests:
@@ -60,7 +60,7 @@ class LockTests:
 
     def test_context_recall_is_a_diagnostic_with_no_pass_mark(self):
         lock = _lock(diagnostics=("context_recall",))
-        assert re_.metric_names(lock) == ("faithfulness", "factual_correctness", "context_recall")
+        assert ragas_eval.metric_names(lock) == ("faithfulness", "factual_correctness", "context_recall")
         assert "context_recall" not in lock["pass_marks"]
 
 
@@ -75,7 +75,7 @@ def _measurements():
 
 class EstimateTests:
     def test_calls_and_tokens_scale_with_cases(self):
-        est = re_.estimate(10, _lock(), _measurements())
+        est = ragas_eval.estimate(10, _lock(), _measurements())
         assert est["calls_per_case"] == 6
         assert est["expected_calls"] == 60
         # recommended settings: one reask, two vendor retries -> 2 x 3 requests per call
@@ -84,24 +84,25 @@ class EstimateTests:
         assert est["expected_output_tokens"] == 6_000
 
     def test_cost_needs_prices_and_is_unpriced_without(self):
-        assert re_.estimate(1, _lock(), _measurements())["worst_case_usd"] is None
+        assert ragas_eval.estimate(1, _lock(), _measurements())["worst_case_usd"] is None
 
     def test_worst_case_bills_every_attempt_at_full_output(self):
-        lock = _lock(max_tokens=1000, reasks=0)
-        est = re_.estimate(1, lock, _measurements(), usd_per_m_in=1.0, usd_per_m_out=1.0)
-        # six calls, each (2000 + 1000) in + 1000 out at $1/M, one attempt, failed HTTP unbilled
-        assert est["worst_case_usd"] == pytest.approx(6 * 4000 / 1e6)
+        lock = _lock(max_tokens=1000)
+        est = ragas_eval.estimate(1, lock, _measurements(), usd_per_m_in=1.0, usd_per_m_out=1.0)
+        # six calls at $1/M, two attempts (one reask), failed HTTP unbilled:
+        # attempt 1: 3000 in + 1000 out; attempt 2 resends the refused reply: 4000 in + 1000 out
+        assert est["worst_case_usd"] == pytest.approx(6 * 9000 / 1e6)
         assert est["expected_usd"] == pytest.approx(6 * 1100 / 1e6)
 
     def test_context_recall_is_counted_and_priced_like_the_faithfulness_check(self):
         lock = _lock(diagnostics=("context_recall",))
-        est = re_.estimate(1, lock, _measurements(), usd_per_m_in=1.0, usd_per_m_out=1.0)
+        est = ragas_eval.estimate(1, lock, _measurements(), usd_per_m_in=1.0, usd_per_m_out=1.0)
         assert est["calls_per_case"] == 7
         assert any("context_recall" in note for note in est["notes"])
 
     def test_a_mode_the_spike_did_not_measure_is_refused(self):
         with pytest.raises(ValueError, match="json"):
-            re_.estimate(1, _lock(structured_output="json"), _measurements())
+            ragas_eval.estimate(1, _lock(structured_output="json"), _measurements())
 
 
 def _result(cid, family, faith, fact, error=None):
@@ -116,14 +117,14 @@ def _result(cid, family, faith, fact, error=None):
 
 class VerdictTests:
     def test_a_case_passes_only_when_every_graded_metric_meets_its_mark(self):
-        judged = re_.judge([_result("F01-01", "F01", 0.9, 0.5),
+        judged = ragas_eval.judge([_result("F01-01", "F01", 0.9, 0.5),
                             _result("F01-02", "F01", 0.9, 0.4),
                             _result("F02-01", "F02", 0.7, 0.9)], _lock())
         assert [c["ragas_pass"] for c in judged] == [True, False, False]
         assert judged[1]["passes"] == {"faithfulness": True, "factual_correctness": False}
 
     def test_a_metric_that_failed_or_scored_nan_is_not_a_pass(self):
-        judged = re_.judge([_result("F01-01", "F01", 0.9, None),
+        judged = ragas_eval.judge([_result("F01-01", "F01", 0.9, None),
                             _result("F01-02", "F01", math.nan, 0.9)], _lock())
         assert [c["ragas_pass"] for c in judged] == [False, False]
         assert judged[0]["passes"]["factual_correctness"] is None
@@ -132,10 +133,10 @@ class VerdictTests:
 
 class SummaryTests:
     def _summary(self):
-        judged = re_.judge([_result("F01-01", "F01", 1.0, 0.5),
+        judged = ragas_eval.judge([_result("F01-01", "F01", 1.0, 0.5),
                             _result("F01-02", "F01", 0.5, 0.5),
                             _result("F02-01", "F02", 1.0, None)], _lock())
-        return re_.summarize(judged, _lock())
+        return ragas_eval.summarize(judged, _lock())
 
     def test_overall_and_each_family_carry_means_and_pass_rates(self):
         s = self._summary()
@@ -158,7 +159,7 @@ class SummaryTests:
                   "skipped": [{"id": "F05-01", "reason": "a listing"}],
                   "not_scored": ["F09-01"], "stopped": "call cap 3 reached",
                   "calls": {"sent": 3}}
-        md = re_.render_markdown(report)
+        md = ragas_eval.render_markdown(report)
         assert "F05-01" in md and "a listing" in md
         assert "call cap 3 reached" in md and "F09-01" in md
         assert "\n| F01 " in md and "\n| overall | 3 |" in md

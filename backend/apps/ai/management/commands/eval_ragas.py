@@ -24,7 +24,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from apps.ai.evaluation import answer_quality as aq
 from apps.ai.evaluation import ragas_calls as rc
-from apps.ai.evaluation import ragas_eval as re_
+from apps.ai.evaluation import ragas_eval
 from apps.ai.evaluation.runfile import file_digest, git_commit, load_json, write_json
 
 DEFAULT_OUT = "../docs/evaluation/runs"
@@ -102,7 +102,7 @@ class Command(BaseCommand):
         parser.add_argument("--write-lock", metavar="PATH")
         parser.add_argument("--pass-mark", action="append", metavar="METRIC=SCORE")
         parser.add_argument("--structured-output", choices=rc.MODES, default="json_schema")
-        parser.add_argument("--diagnostic", action="append", choices=re_.DIAGNOSTICS)
+        parser.add_argument("--diagnostic", action="append", choices=ragas_eval.DIAGNOSTICS)
         parser.add_argument("--max-tokens", type=int, default=2048)
 
     def handle(self, *args, **options):
@@ -119,11 +119,11 @@ class Command(BaseCommand):
 
     def _write_lock(self, options):
         model = _model()
+        names = (*ragas_eval.GRADED, *(options["diagnostic"] or ()))
         try:
-            lock = re_.make_lock(
+            lock = ragas_eval.make_lock(
                 ragas_version=_ragas_version(), grader_model=model,
-                prompt_sha256=_prompt_sha(model, {n: re_.METRIC_SETTINGS[n] for n in
-                                                  (*re_.GRADED, *(options["diagnostic"] or ()))}),
+                prompt_sha256=_prompt_sha(model, {n: ragas_eval.METRIC_SETTINGS[n] for n in names}),
                 pass_marks=_marks(options["pass_mark"]),
                 structured_output=options["structured_output"],
                 diagnostics=options["diagnostic"] or (), max_tokens=options["max_tokens"])
@@ -145,22 +145,26 @@ class Command(BaseCommand):
             cases, skipped = rc.case_inputs(data, run, engine)
         except ValueError as err:
             raise CommandError(str(err)) from None
-        problems = re_.check_lock(lock, ragas_version=_ragas_version(), grader_model=model,
-                                  prompt_sha256=_prompt_sha(model, lock.get("metrics") or {})
-                                  if "metrics" in lock else "")
-        problems += rc.family_problems(answer=(run.get("models") or {}).get("answer", ""),
-                                       iris_grader=run.get("grader_model", ""), ragas_grader=model)
+        if not ragas_eval.lock_intact(lock):
+            raise CommandError(f"refusing to score: {ragas_eval.EDITED}")
+        problems = ragas_eval.check_lock(lock, ragas_version=_ragas_version(), grader_model=model,
+                                         prompt_sha256=_prompt_sha(model, lock["metrics"]))
+        problems += rc.family_problems(answer=run["models"]["answer"],
+                                       iris_grader=run["grader_model"], ragas_grader=model)
         if problems:
             raise CommandError("refusing to score: " + "; ".join(problems))
         return cases, skipped
 
-    def _dry_run(self, cases, skipped, lock, options):
+    def _estimate(self, cases, lock, options):
         try:
-            est = re_.estimate(len(cases), lock, load_json(options["measurements"]),
-                               usd_per_m_in=options["usd_per_m_in"],
-                               usd_per_m_out=options["usd_per_m_out"])
+            return ragas_eval.estimate(len(cases), lock, load_json(options["measurements"]),
+                                       usd_per_m_in=options["usd_per_m_in"],
+                                       usd_per_m_out=options["usd_per_m_out"])
         except ValueError as err:
             raise CommandError(str(err)) from None
+
+    def _dry_run(self, cases, skipped, lock, options):
+        est = self._estimate(cases, lock, options)
         plural = "case" if len(cases) == 1 else "cases"
         lines = [f"{len(cases)} {plural} to score, {len(skipped)} skipped:",
                  *[f"  {s['id']}: {s['reason']}" for s in skipped],
@@ -179,10 +183,16 @@ class Command(BaseCommand):
         if cap is None:
             raise CommandError("a paid run needs --call-cap, from the approved estimate "
                                "(see --dry-run)")
-        needed = len(cases) * sum(rc.CALLS_PER_CASE[n] for n in re_.metric_names(lock))
-        if cap < needed:
-            raise CommandError(f"--call-cap {cap} is below the {needed} calls these cases need "
-                               "with no retry")
+        if options["usd_per_m_in"] is None or options["usd_per_m_out"] is None:
+            raise CommandError("a paid run needs --usd-per-m-in and --usd-per-m-out, the prices "
+                               "its approved estimate used")
+        est = self._estimate(cases, lock, options)
+        if cap < est["expected_calls"]:
+            raise CommandError(f"--call-cap {cap} is below the {est['expected_calls']} calls "
+                               "these cases need with no retry")
+        if cap > est["worst_case_requests"]:
+            raise CommandError(f"--call-cap {cap} is above the {est['worst_case_requests']} "
+                               "requests the estimate allows with every retry")
         key = (settings.RAGAS_API_KEY or "").strip()
         if not key:
             raise CommandError("RAGAS_API_KEY must hold the Ragas grader's key")
@@ -200,7 +210,7 @@ class Command(BaseCommand):
         except (rc.CallCapReached, rc.KeyLimitReached) as stop:
             stopped = str(stop)
         scored = {r["id"] for r in results}
-        judged = re_.judge(results, lock)
+        judged = ragas_eval.judge(results, lock)
         report = {
             "schema": "ragas-run-1", "ticket": "IR-1428", "commit": git_commit(),
             "source_run": run["run_id"], "source_run_file_sha256": file_digest(options["from_run"]),
@@ -208,19 +218,19 @@ class Command(BaseCommand):
             "data_policy": run["data_policy"], "lock": lock,
             "models": {"answer": run["models"]["answer"], "iris_grader": run["grader_model"],
                        "ragas_grader": model},
-            "call_cap": cap, "stopped": stopped,
+            "call_cap": cap, "estimate": est, "stopped": stopped,
             "calls": {"sent": meter.sent, "refused": meter.refused, "statuses": meter.statuses(),
                       "prompt_tokens": sum(e.prompt_tokens for e in meter.exchanges),
                       "completion_tokens": sum(e.completion_tokens for e in meter.exchanges)},
             "skipped": skipped, "not_scored": [c.id for c in cases if c.id not in scored],
-            "cases": judged, "summary": re_.summarize(judged, lock),
+            "cases": judged, "summary": ragas_eval.summarize(judged, lock),
         }
         out = Path(options["out"])
         out.mkdir(parents=True, exist_ok=True)
         path = out / f"{time.strftime('%Y%m%d-%H%M%S')}-ragas-{run['run_id'][:8]}.json"
         write_json(path, report)
         path.with_suffix(".md").write_text(
-            re_.render_markdown({**report, "source_run": run["run_id"][:8]}), encoding="utf-8")
+            ragas_eval.render_markdown({**report, "source_run": run["run_id"][:8]}), encoding="utf-8")
         overall = report["summary"]["overall"]
         self.stdout.write(f"Ragas -> {path}: {overall['ragas_pass']} of {overall['cases']} pass"
                           + (f"; stopped early: {stopped}" if stopped else ""))

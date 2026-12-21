@@ -640,12 +640,14 @@ required grader; this command reports Ragas's half, and IR-1432 combines the two
    python manage.py eval_ragas --from-run RUN.json --set S.json --lock L.json --dry-run --usd-per-m-in 0.13 --usd-per-m-out 0.59
    ```
 3. **Paid run**, only once the owner approves the estimate (ADR-079 §5):
-   add `--call-cap N` instead of `--dry-run`. The cap counts every vendor
-   request, retries included, and the run stops there.
+   replace `--dry-run` with `--call-cap N`, keeping the same prices. The cap must
+   lie between the estimate's expected calls and its worst-case requests. It
+   counts every vendor request, retries included, and the run stops there. The
+   report records the cap and the estimate.
 
 What it checks before sending anything:
 
-- the run's `data_policy` is proxy-corpus;
+- the run's `data_policy` is `proxy-corpus` or `proxy-corpus-vendor-no-training`, exactly;
 - `--set` is the set the run was collected on (by digest);
 - the lock matches the installed Ragas, `RAGAS_MODEL` and Ragas's prompts;
 - the Ragas grader shares a vendor family with neither the answering model nor
@@ -656,7 +658,8 @@ It scores faithfulness and factual correctness (f1) on the last question of each
 answered case. Contexts are only the cited passages the case's reader could read.
 Refusals, counts, listings, failed rows and cases with no readable citation are
 skipped and named. A case passes Ragas when every metric meets its frozen mark; a
-metric that fails or returns no score is not a pass. It writes
+metric that fails or returns no score is not a pass, and those cases stay in
+every pass rate's denominator; the report lists them. It writes
 `runs/<stamp>-ragas-<run id>.json` and `.md`, per family and overall.
 
 On `answer-quality-v2`, factual correctness compares answers with a title and a

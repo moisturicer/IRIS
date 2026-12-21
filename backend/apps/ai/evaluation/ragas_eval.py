@@ -13,11 +13,12 @@ from typing import Mapping, Sequence
 
 from apps.ai.evaluation import answer_quality as aq
 from apps.ai.evaluation.conversation_scoring import wilson
-from apps.ai.evaluation.ragas_calls import MODES, worst_case_call_usd
+from apps.ai.evaluation.ragas_calls import MODES, PAIRED, worst_case_call_usd
 
 LOCK_SCHEMA = "ragas-lock-1"
+EDITED = "the Ragas lock was edited, or is not a Ragas lock"
 #: Metrics that decide a pass (ADR-079 §3); each needs a pass mark.
-GRADED = ("faithfulness", "factual_correctness")
+GRADED = PAIRED
 DIAGNOSTICS = ("context_recall",)
 METRIC_SETTINGS = {"faithfulness": {},
                    "factual_correctness": {"mode": "f1", "atomicity": "low", "coverage": "low"},
@@ -45,9 +46,11 @@ def _mark_problem(name, mark) -> str | None:
 
 def make_lock(*, ragas_version: str, grader_model: str, prompt_sha256: str,
               pass_marks: Mapping[str, float], structured_output: str,
-              diagnostics: Sequence[str] = (), max_tokens: int = 2048, reasks: int = 1,
-              sdk_retries: int = 2) -> dict:
-    """Freeze what a Ragas score depends on, pass marks included (ADR-079 §4)."""
+              diagnostics: Sequence[str] = (), max_tokens: int = 2048) -> dict:
+    """Freeze what a Ragas score depends on, pass marks included (ADR-079 §4).
+
+    One reask and two vendor retries: IR-1427's recommended settings.
+    """
     problems = [p for name in GRADED if (p := _mark_problem(name, pass_marks.get(name)))]
     problems += [f"{name} has no pass mark to freeze" for name in pass_marks if name not in GRADED]
     problems += [f"{name} is not a Ragas diagnostic" for name in diagnostics
@@ -62,7 +65,7 @@ def make_lock(*, ragas_version: str, grader_model: str, prompt_sha256: str,
             "diagnostics": [d for d in names if d in DIAGNOSTICS],
             "pass_marks": {name: float(pass_marks[name]) for name in GRADED},
             "structured_output": structured_output, "max_tokens": max_tokens,
-            "reasks": reasks, "sdk_retries": sdk_retries, "prompt_sha256": prompt_sha256}
+            "reasks": 1, "sdk_retries": 2, "prompt_sha256": prompt_sha256}
     lock["lock_sha256"] = _digest(lock)
     return lock
 
@@ -71,12 +74,16 @@ def metric_names(lock: Mapping) -> tuple[str, ...]:
     return tuple(lock["metrics"])
 
 
+def lock_intact(lock: Mapping) -> bool:
+    body = {k: v for k, v in lock.items() if k != "lock_sha256"}
+    return lock.get("schema") == LOCK_SCHEMA and lock.get("lock_sha256") == _digest(body)
+
+
 def check_lock(lock: Mapping, *, ragas_version: str, grader_model: str,
                prompt_sha256: str) -> list[str]:
     """Why scoring now would differ from what ``lock`` froze; empty when it would not."""
-    body = {k: v for k, v in lock.items() if k != "lock_sha256"}
-    if lock.get("schema") != LOCK_SCHEMA or lock.get("lock_sha256") != _digest(body):
-        return ["the Ragas lock was edited, or is not a Ragas lock"]
+    if not lock_intact(lock):
+        return [EDITED]
     problems = []
     if lock["ragas_version"] != ragas_version:
         problems.append(f"Ragas {ragas_version} is installed, not the frozen "
@@ -192,6 +199,12 @@ def render_markdown(report: Mapping) -> str:
     low, high = summary["overall"]["ragas_pass_wilson"]
     if low is not None:
         lines += ["", f"Overall Ragas pass rate 95% Wilson interval: {_pct(low)}–{_pct(high)}."]
+    lines += ["", "A metric that failed or returned no score is not a pass, so cases whose "
+              "grading failed stay in every pass rate's denominator."]
+    failed = [c for c in report.get("cases") or () if c.get("errors")]
+    if failed:
+        lines += ["", "Grading failed:", *[f"- {c['id']}: " + "; ".join(
+            f"{name}: {err}" for name, err in c["errors"].items()) for c in failed]]
     if report.get("skipped"):
         lines += ["", "Skipped:", *[f"- {s['id']}: {s['reason']}" for s in report["skipped"]]]
     lines += ["", f"Vendor requests sent: {report['calls']['sent']}.", "",

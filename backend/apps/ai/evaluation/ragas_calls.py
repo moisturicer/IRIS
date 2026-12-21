@@ -23,7 +23,8 @@ EXPECTED_WIRE = {"json": "response_format:json_object", "json_schema": "response
 CALLS_PER_CASE = {"faithfulness": 2, "factual_correctness": 4, "context_recall": 1}
 #: The two metrics ADR-079 §3 pairs with IRIS's grader.
 PAIRED = ("faithfulness", "factual_correctness")
-PROXY_POLICY = "proxy-corpus"
+#: Run data policies that hold only proxy-corpus text (ADR-079 §5).
+PROXY_POLICIES = ("proxy-corpus", "proxy-corpus-vendor-no-training")
 LISTING_FAMILIES = ("F05",)
 
 
@@ -191,7 +192,7 @@ def case_inputs(answer_set: Mapping, run: Mapping, engine: str) -> tuple[list[Ra
     :func:`answer_quality.grader_payload`, so no unreadable passage is ever sent.
     """
     policy = str(run.get("data_policy") or "")
-    if not policy.startswith(PROXY_POLICY):
+    if policy not in PROXY_POLICIES:
         raise ValueError(f"refusing a run whose data policy is {policy!r}, not proxy-corpus")
     access = aq.Access.from_dict(run["access"])
     rows = run["rows"][engine]
