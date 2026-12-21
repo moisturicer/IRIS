@@ -50,7 +50,7 @@ def _run(cases, *, faults=(), cap=10**6, **kwargs):
     return results, meter, error
 
 
-def _steps(meter, n_cases):
+def _steps(meter):
     """Prompt and completion tokens for each of the six calls, in Ragas's order."""
     by_case = {}
     for e in meter.exchanges:
@@ -90,22 +90,24 @@ def _retry_probe(case, label, **kwargs):
 
 def _reask_tokens(case):
     """Extra prompt tokens a reask carries beyond the refused reply."""
-    _, meter, _ = _run([case], faults=[MALFORMED], reasks=1)
+    _, meter, _ = _run([case], faults=[MALFORMED], reasks=1, sdk_retries=0)
     first, second = meter.exchanges[0], meter.exchanges[1]
     return second.prompt_tokens - first.prompt_tokens - first.completion_tokens
 
 
 def main(run_path, set_path, out_path):
-    run = json.load(open(run_path, encoding="utf-8"))
-    answer_set = json.load(open(set_path, encoding="utf-8"))
+    with open(run_path, encoding="utf-8") as f:
+        run = json.load(f)
+    with open(set_path, encoding="utf-8") as f:
+        answer_set = json.load(f)
     inputs = {engine: rc.case_inputs(answer_set, run, engine) for engine in run["rows"]}
     cases, skipped = inputs["agent"]
 
     modes = {}
     for mode in rc.MODES:
-        results, meter, error = _run(cases, mode=mode)
+        results, meter, error = _run(cases, mode=mode, sdk_retries=0)
         assert error is None, error
-        modes[mode] = {"summary": _summary(results), "steps": _steps(meter, len(cases)),
+        modes[mode] = {"summary": _summary(results), "steps": _steps(meter),
                        "statuses": meter.statuses()}
 
     probe = cases[0]
@@ -113,7 +115,7 @@ def main(run_path, set_path, out_path):
         _retry_probe(probe, "schema refused every time, library defaults",
                      faults=[MALFORMED] * 50, reasks=None, sdk_retries=None),
         _retry_probe(probe, "schema refused every time, reasks=1 sdk_retries=0",
-                     faults=[MALFORMED] * 50),
+                     faults=[MALFORMED] * 50, sdk_retries=0),
         _retry_probe(probe, "HTTP 500 twice then served, reasks=1 sdk_retries=2",
                      faults=[500, 500], sdk_retries=2),
         _retry_probe(probe, "HTTP 500 every time, library defaults",

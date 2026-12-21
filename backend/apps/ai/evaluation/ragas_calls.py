@@ -1,11 +1,6 @@
 """Ragas's vendor calls, counted at the HTTP layer, capped and priced (IR-1427, ADR-079 §5).
 
-Ragas runs outside provider admission. Its spend is bounded by its own vendor
-key's limit and by :class:`CallMeter`, which sees every attempt the SDK and
-``instructor`` make, retries included, and refuses the one past the cap.
-
-Ragas, ``instructor`` and the SDK's ``httpx2`` are imported only when a grader
-is built: they come from ``requirements/evaluation.txt``, never production.
+Ragas itself is imported only when a grader is built (``requirements/evaluation.txt``).
 """
 
 import asyncio
@@ -26,6 +21,7 @@ EXPECTED_WIRE = {"json": "response_format:json_object", "json_schema": "response
 #: Model calls one case costs per metric when nothing is retried (Ragas 0.4.4 source).
 CALLS_PER_CASE = {"faithfulness": 2, "factual_correctness": 4}
 PROXY_POLICY = "proxy-corpus"
+LISTING_FAMILIES = ("F05",)
 
 
 class CallCapReached(Exception):
@@ -44,37 +40,57 @@ class Exchange:
     completion_tokens: int
 
 
+#: Status recorded for a request that got no HTTP response.
+NO_RESPONSE = 0
+
+
+def _usage(response) -> dict:
+    try:
+        body = json.loads(response.content)
+    except ValueError:
+        return {}
+    return (body.get("usage") or {}) if isinstance(body, dict) else {}
+
+
 class CallMeter:
-    """An ``httpx2`` transport that counts, caps and records every request it forwards."""
+    """An ``httpx2`` transport that counts, caps and records every request it forwards.
+
+    Scoring is sequential: ``label`` names the metric call in flight.
+    """
 
     def __init__(self, inner, *, cap: int):
         self.inner, self.cap = inner, cap
         self.sent, self.refused = 0, 0
         self.label = ""
         self.exchanges: list[Exchange] = []
-        self.stop: Exception | None = None
+        self.stop: tuple[type, str] | None = None
         self._lock = threading.Lock()
+
+    def stopped(self) -> Exception | None:
+        return self.stop[0](self.stop[1]) if self.stop else None
 
     def handle_request(self, request):
         with self._lock:
             if self.stop is None and self.sent >= self.cap:
-                self.stop = CallCapReached(f"call cap {self.cap} reached")
+                self.stop = (CallCapReached, f"call cap {self.cap} reached")
             if self.stop is not None:
                 self.refused += 1
-                raise self.stop
+                raise self.stopped()
             self.sent += 1
-        response = self.inner.handle_request(request)
-        response.read()
-        usage = {}
-        if response.status_code == 200:
-            usage = (json.loads(response.content) or {}).get("usage") or {}
-        with self._lock:
-            self.exchanges.append(Exchange(self.label, response.status_code,
-                                           int(usage.get("prompt_tokens") or 0),
-                                           int(usage.get("completion_tokens") or 0)))
-            if response.status_code == 402:
-                self.stop = KeyLimitReached("the vendor reports the key out of credit")
-        return response
+            label = self.label
+        status, usage = NO_RESPONSE, {}
+        try:
+            response = self.inner.handle_request(request)
+            response.read()
+            status = response.status_code
+            usage = _usage(response) if status == 200 else {}
+            return response
+        finally:
+            with self._lock:
+                self.exchanges.append(Exchange(label, status, int(usage.get("prompt_tokens") or 0),
+                                               int(usage.get("completion_tokens") or 0)))
+                if status == 402:
+                    self.stop = (KeyLimitReached, "the vendor reports the key out of credit")
 
     def close(self):
         self.inner.close()
@@ -82,23 +98,29 @@ class CallMeter:
     def statuses(self) -> dict:
         return dict(Counter(e.status for e in self.exchanges))
 
+    def usage(self, label: str) -> dict:
+        mine = [e for e in self.exchanges if e.label == label]
+        return {"calls": len(mine), "prompt_tokens": sum(e.prompt_tokens for e in mine),
+                "completion_tokens": sum(e.completion_tokens for e in mine),
+                "statuses": dict(Counter(e.status for e in mine))}
+
 
 def _no_telemetry():
-    """Ragas posts a usage event per call unless told not to; it is told not to."""
+    """Ragas posts a usage event per call unless told not to."""
     os.environ["RAGAS_DO_NOT_TRACK"] = "true"
     from ragas import _analytics
 
     _analytics.do_not_track.cache_clear()
-    assert _analytics.do_not_track()
+    if not _analytics.do_not_track():
+        raise RuntimeError("Ragas telemetry could not be switched off")
 
 
 def grader(*, model: str, api_key: str, base_url: str, meter: CallMeter, mode: str = "json",
-           reasks: int | None = 1, sdk_retries: int | None = 0, max_tokens: int = 1024):
+           reasks: int | None = 1, sdk_retries: int | None = 2, max_tokens: int = 1024):
     """A Ragas LLM on its own key, whose every request goes through ``meter``.
 
-    ``reasks`` is how often instructor asks again after a reply that breaks the
-    schema; ``sdk_retries`` is the SDK's own retry on 408/409/429/5xx.
-    ``None`` leaves either at its library default, which the spike measured.
+    ``reasks``: instructor's re-asks after a schema-breaking reply. ``sdk_retries``:
+    the SDK's retries on 408/409/429/5xx. ``None`` keeps the library default.
     """
     _no_telemetry()
     import httpx2
@@ -116,10 +138,9 @@ def grader(*, model: str, api_key: str, base_url: str, meter: CallMeter, mode: s
 
 def worst_case_call_usd(prompt_tokens: int, *, max_tokens: int, attempts: int, sdk_retries: int,
                         reask_tokens: int, usd_per_m_in: float, usd_per_m_out: float) -> float:
-    """One Ragas call at its worst: every attempt fills ``max_tokens`` and is refused.
+    """An upper bound on one Ragas call: every attempt billed at ``max_tokens`` out.
 
-    A reask resends the prompt plus the refused reply and instructor's error
-    message (``reask_tokens``); each attempt may be sent ``1 + sdk_retries`` times.
+    Each reask resends the prompt, the refused reply and ``reask_tokens`` of error.
     """
     micros = sum((prompt_tokens + k * (max_tokens + reask_tokens)) * usd_per_m_in
                  + max_tokens * usd_per_m_out for k in range(attempts))
@@ -176,6 +197,7 @@ def case_inputs(answer_set: Mapping, run: Mapping, engine: str) -> tuple[list[Ra
         outcome = case["expect"]["outcome"]
         payload = aq.grader_payload(case, rows.get(case["id"]), access)
         reason = (f"expected outcome is {outcome}" if outcome != "answer"
+                  else "a listing" if case["family"] in LISTING_FAMILIES
                   else "no answer to grade" if payload is None
                   else "no readable citation" if not payload["citations"]
                   else "no reference" if not payload["reference"] else None)
@@ -190,40 +212,37 @@ def case_inputs(answer_set: Mapping, run: Mapping, engine: str) -> tuple[list[Ra
     return cases, skipped
 
 
-def _metric(name: str, llm):
+def _metrics():
     from ragas.metrics.collections import FactualCorrectness, Faithfulness
 
-    return Faithfulness(llm=llm) if name == "faithfulness" else FactualCorrectness(llm=llm)
-
-
-def _score(metric, name: str, case: RagasCase):
-    if name == "faithfulness":
-        return metric.ascore(user_input=case.user_input, response=case.response,
-                             retrieved_contexts=case.retrieved_contexts)
-    return metric.ascore(response=case.response, reference=case.reference)
+    return {
+        "faithfulness": (Faithfulness, lambda c: {"user_input": c.user_input, "response": c.response,
+                                                   "retrieved_contexts": c.retrieved_contexts}),
+        "factual_correctness": (FactualCorrectness,
+                                lambda c: {"response": c.response, "reference": c.reference}),
+    }
 
 
 def score_cases(cases: Sequence[RagasCase], llm, meter: CallMeter,
                 metrics: Sequence[str] = tuple(CALLS_PER_CASE)) -> list[dict]:
     """Score each case in turn, with calls and tokens per metric; stops at the meter's stop."""
-    built = {name: _metric(name, llm) for name in metrics}
+    known = _metrics()
+    built = {name: (known[name][0](llm=llm), known[name][1]) for name in metrics}
     results = []
     for case in cases:
         result = {"id": case.id, "family": case.family, "scores": {}, "calls": {},
                   "prompt_tokens": {}, "completion_tokens": {}, "statuses": {}}
-        for name, metric in built.items():
+        for name, (metric, inputs) in built.items():
             meter.label = f"{case.id}:{name}"
             try:
-                value = asyncio.run(_score(metric, name, case)).value
+                value = asyncio.run(metric.ascore(**inputs(case))).value
             except Exception as err:
-                if meter.stop is not None:
-                    raise meter.stop from err
+                stop = meter.stopped()
+                if stop is not None:
+                    raise stop from err
                 raise
-            mine = [e for e in meter.exchanges if e.label == meter.label]
             result["scores"][name] = value
-            result["calls"][name] = len(mine)
-            result["prompt_tokens"][name] = sum(e.prompt_tokens for e in mine)
-            result["completion_tokens"][name] = sum(e.completion_tokens for e in mine)
-            result["statuses"][name] = dict(Counter(e.status for e in mine))
+            for key, amount in meter.usage(meter.label).items():
+                result[key][name] = amount
         results.append(result)
     return results

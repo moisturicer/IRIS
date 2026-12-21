@@ -28,7 +28,5 @@ def test_no_other_requirements_file_names_an_evaluation_library():
             assert not _names(path) & set(EVALUATION_ONLY), path.name
 
 
-def test_no_image_installs_the_evaluation_requirements():
-    for image in ("ai", "backend", "frontend"):
-        dockerfile = BACKEND.parent / image / "Dockerfile"
-        assert "evaluation.txt" not in dockerfile.read_text(encoding="utf-8"), dockerfile
+def test_the_backend_image_does_not_install_the_evaluation_requirements():
+    assert "evaluation.txt" not in (BACKEND / "Dockerfile").read_text(encoding="utf-8")

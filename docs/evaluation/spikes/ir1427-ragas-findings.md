@@ -25,25 +25,25 @@ python ../scripts/spikes/ir1427_ragas_spike.py ../docs/evaluation/runs/20261117-
 | Faithfulness | 2 | split the answer into statements; check each against the cited passages |
 | Factual correctness (f1) | 4 | split the answer into claims; check them against the reference; split the reference; check those against the answer |
 
-This held in all four structured-output modes and for all 71 cases.
+This held in all four structured-output modes and for all 70 cases.
 
 **Tokens per case** (mean, JSON mode, vendored Qwen2 tokenizer, so an estimate of the grader's own count):
 
 | Metric | Input | Output |
 |---|---|---|
-| Faithfulness | 2,540 | 277 |
-| Factual correctness | 3,342 | 404 |
-| **Both** | **5,882** | **681** |
+| Faithfulness | 2,540 | 276 |
+| Factual correctness | 3,340 | 403 |
+| **Both** | **5,880** | **679** |
 
 The largest single prompt was 4,037 tokens: the faithfulness check, which carries the full cited passages.
 
-**Which cases are scored.** 71 of the agent's 108 cases. The 37 skipped:
+**Which cases are scored.** 70 of the agent's 108 cases. The 38 skipped:
 
-- 13 expect a refusal and 8 expect a count (IR-1428 skips both);
-- 9 have no answer to grade;
-- 7 cite nothing the reader could read.
+- 13 expect a refusal, 8 expect a count and 8 are listings (F05); IR-1428 skips all three;
+- 8 have no answer to grade;
+- 1 cites nothing the reader could read.
 
-11 of the 71 are multi-turn. Ragas sees only the last question.
+10 of the 70 are multi-turn. Ragas sees only the last question.
 
 ## Cost per 100 cases
 
@@ -58,11 +58,11 @@ Prices are OpenRouter's public listing, read 2026-12-21, in USD per million toke
 | `google/gemini-4-hydrogen` | 1.50 / 7.50 | $1.39 | $14.65 | $99.59 |
 
 - **Expected** uses the measured mean tokens of each of the six calls.
-- **Worst case** assumes every call is the case set's largest prompt for that step plus 1,024 tokens, every reply fills Ragas's 1,024-token output limit, and every attempt is refused until the last.
-- **Recommended settings**: one reask and two vendor retries, with failed HTTP responses (429, 5xx) not billed.
+- **Worst case** is an upper bound, not a scenario. It bills every call at the case set's largest prompt for that step plus 1,024 tokens, bills every reply at Ragas's full 1,024-token output limit, and assumes every attempt is refused until the last. That cannot all happen at once: instructor does not re-ask a reply cut off at the limit, it fails the call. So the bound is safe but loose.
+- **Recommended settings**: one reask and two vendor retries, with failed HTTP responses (429, 5xx) not billed. These are `rc.grader()`'s defaults.
 - **Library defaults**: three reasks and two vendor retries, every send billed.
 
-The worst case is ten times the expected cost because it assumes every reply hits the output limit. The vendor key's own limit and the call cap stop a run long before that.
+The worst case is ten times the expected cost because it bills every reply at the output limit. The vendor key's own limit and the call cap stop a run long before that.
 
 ## Retries
 
@@ -75,11 +75,11 @@ Measured by scripting the offline vendor's failures (`retries` in the JSON):
 | HTTP 402, key out of credit | nobody | 1, then the meter refuses every further call |
 | Call cap reached | nobody | exactly the cap |
 
-The two retry layers multiply. One logical call can send up to `(reasks + 1) × (sdk_retries + 1)` requests: 12 with the library defaults, 6 with the recommended settings. Ragas's newer metrics add no retry of their own.
+The two retry layers multiply. The SDK retries inside each instructor attempt. Measured: with two 500s scripted, one case scored both metrics in 8 requests, the 2 failures plus its 6 normal calls. From the code, one logical call can send up to `(reasks + 1) × (sdk_retries + 1)` requests: 12 with the library defaults, 6 with the recommended settings. Those two figures are derived, not measured. Ragas's newer metrics add no retry of their own.
 
 **The call cap counts requests, not logical calls.** `CallMeter` sits under the SDK, so it sees every retry and reask. `test_the_cap_stops_a_run_and_nothing_past_it_is_sent` proves the cap; `test_a_vendor_retry_counts_against_the_cap` and `test_a_reply_that_breaks_the_schema_is_asked_again_and_counted` prove retries count.
 
-**Sizing the cap.** 100 cases need 600 requests when nothing is retried, and up to 3,600 at the recommended settings. A cap a little above 600 stops a run that starts retrying heavily, rather than paying for the worst case. The owner picks the number with the approved estimate (ADR-079 §5).
+**Sizing the cap.** 100 cases need 600 requests when nothing is retried, and up to 3,600 (derived) at the recommended settings. A cap a little above 600 stops a run that starts retrying heavily, rather than paying for the worst case. The owner picks the number with the approved estimate (ADR-079 §5).
 
 ## Structured output
 
@@ -87,10 +87,10 @@ instructor round-trips all four modes over the chat-completions wire (`Structure
 
 | Mode | On the wire | Input tokens per case |
 |---|---|---|
-| `json` (Ragas's default) | `response_format: json_object` | 5,882 |
-| `json_schema` | `response_format: json_schema` | 5,513 |
-| `tools` | a tool and `tool_choice` | 5,377 |
-| `md_json` | nothing; JSON in a code block | 5,942 |
+| `json` (Ragas's default) | `response_format: json_object` | 5,880 |
+| `json_schema` | `response_format: json_schema` | 5,511 |
+| `tools` | a tool and `tool_choice` | 5,375 |
+| `md_json` | nothing; JSON in a code block | 5,940 |
 
 All five candidates list `response_format`, `structured_outputs`, `tools` and `temperature` on OpenRouter.
 
@@ -110,12 +110,18 @@ Ragas 0.4.4 posts a usage event to `t.explodinggradients.com` on every model cal
 
 ## Caveats
 
-- **Simulated replies.** The offline vendor splits text at sentence ends and gives every statement a one-sentence reason. A real grader may split more finely, which adds output tokens. The 1,024-token limit bounds each reply either way.
+- **Simulated replies.** The offline vendor splits text at sentence ends and gives every statement a one-sentence reason. A real grader may split more finely, which adds output tokens.
+- **Truncation fails a case.** The verdict replies already reach 513 tokens with this coarse splitting. A real grader that splits more finely could hit the 1,024-token limit. instructor does not re-ask a cut-off reply, so that case fails outright. IR-1428 should raise `max_tokens` (2,048 is a reasonable start) and re-price the worst case, which roughly doubles.
 - **Tokenizer.** Tokens were counted with IRIS's vendored Qwen2 BPE, not the grader's tokenizer. Expect differences of a few tens of percent between vendors.
 - **Proxy corpus only.** These figures size a run. They say nothing about answer quality or CIT-U research (ADR-023).
+
+## Test evidence
+
+The Ragas tests skip in CI, because CI does not install `requirements/evaluation.txt`. They were run locally, in a virtual environment holding `development.txt` plus Ragas 0.4.4: 24 passed. That includes the call-cap test. Running them in CI needs a job that installs `evaluation.txt`.
 
 ## Decisions for the owner
 
 1. **Which grader model?** Any row of the cost table passes §8. The two cheapest cost about $0.12 per 100 cases expected, $1.20 worst case.
 2. **Call cap and key limit** for the first IR-1428 run, from the table above.
 3. **Factual correctness on v2:** skip it until IR-1430's references exist, or run it as a diagnostic only.
+4. **CI:** add a job that installs `evaluation.txt`, so the Ragas tests run on every PR.

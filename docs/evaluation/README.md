@@ -581,7 +581,7 @@ ADR-079 §3 makes Ragas a second grader that must also pass an answer. Before
 stored IR-956 run. Findings: [spikes/ir1427-ragas-findings.md](spikes/ir1427-ragas-findings.md).
 
 - **6 model calls per case**: 2 for faithfulness, 4 for factual correctness.
-  About 5,900 input and 700 output tokens per case.
+  About 5,900 input and 680 output tokens per case.
 - **Expected cost**: $0.12 to $1.39 per 100 cases, depending on the grader model.
 - **The call cap counts requests, not logical calls**, so SDK retries and
   instructor's reasks count too. `apps/ai/evaluation/ragas_calls.py` holds the

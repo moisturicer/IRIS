@@ -57,6 +57,35 @@ class CallCapTests:
         assert results[0]["calls"] == {"faithfulness": 3}
         assert results[0]["scores"] == {"faithfulness": 1.0}
 
+    def test_a_request_that_fails_in_transit_still_counts(self):
+        vendor = RecordedVendor()
+
+        class Dropped:
+            def __init__(self):
+                self.first = True
+
+            def handle_request(self, request):
+                if self.first:
+                    self.first = False
+                    raise ConnectionResetError("dropped")
+                return vendor.transport().handle_request(request)
+
+            def close(self):
+                pass
+
+        meter = rc.CallMeter(Dropped(), cap=100)
+        llm = rc.grader(model="google/gemini-test", api_key="test-key", base_url=BASE_URL,
+                        meter=meter, sdk_retries=1)
+        results = rc.score_cases([_case(1)], llm, meter, metrics=("faithfulness",))
+        assert results[0]["calls"] == {"faithfulness": 3}
+        assert meter.sent == 3
+
+    def test_the_default_grader_retries_a_vendor_error(self):
+        vendor = RecordedVendor(faults=[500])
+        llm, meter = _grader(vendor, cap=100)
+        results = rc.score_cases([_case(1)], llm, meter, metrics=("faithfulness",))
+        assert results[0]["scores"] == {"faithfulness": 1.0}
+
     def test_a_spent_key_stops_the_run_without_retrying(self):
         vendor = RecordedVendor(faults=[402] * 10)
         llm, meter = _grader(vendor, cap=100, reasks=3, sdk_retries=2)
@@ -105,13 +134,16 @@ def _stored(policy="proxy-corpus-vendor-no-training"):
          "expect": {"outcome": "refuse", "reference": ""}},
         {"id": "F01-03", "family": "F01", "reader": "a", "turns": [{"user": "q4"}],
          "expect": {"outcome": "answer", "reference": "ref four"}},
+        {"id": "F05-01", "family": "F05", "reader": "a", "turns": [{"user": "q5"}],
+         "expect": {"outcome": "answer", "reference": "ref five"}},
     ]}
     run = {"data_policy": policy,
            "access": {"title_to_id": {READABLE: 1, PRIVATE: 2}, "visible": {"a": [1]}},
            "rows": {"agent": {"F01-01": row("F01-01", [readable, private]),
                               "F01-02": row("F01-02", [private]),
                               "F06-01": row("F06-01", []),
-                              "F01-03": row("F01-03", [], outcome="failure")}}}
+                              "F01-03": row("F01-03", [], outcome="failure"),
+                              "F05-01": row("F05-01", [readable])}}}
     return answer_set, run
 
 
@@ -126,7 +158,8 @@ class CaseInputTests:
         _, skipped = rc.case_inputs(*_stored(), "agent")
         assert skipped == [{"id": "F01-02", "reason": "no readable citation"},
                            {"id": "F06-01", "reason": "expected outcome is refuse"},
-                           {"id": "F01-03", "reason": "no answer to grade"}]
+                           {"id": "F01-03", "reason": "no answer to grade"},
+                           {"id": "F05-01", "reason": "a listing"}]
 
     def test_a_run_not_on_the_proxy_corpus_is_refused(self):
         answer_set, run = _stored(policy="cit-u-research")
