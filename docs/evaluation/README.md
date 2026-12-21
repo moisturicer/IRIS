@@ -341,7 +341,7 @@ Recall runs once per question and every arm reranks those same candidates; a rer
 
 ADR-079 §12 makes the AI runtime's search the target, because `eval_retrieval` drives the Django stack, which no reader uses since IR-957. `eval_runtime_retrieval` measures the search the agent's `search` tool runs: `ResearchTools.hybrid_search`, with the agent's default limit (10) and no filters. The owner chose this entry point on 2026-12-22, over a scripted full agent run.
 
-Each question is one AI-runtime run. It is admitted under a reader grant for `--user`, and the worker's own code claims and executes it, so the search reads under the runtime login and that reader's grant exactly as it does for a reader. A `scope_record` question gets a Paper Chat grant for that paper. Once it has searched, the run ends `unavailable`, so no Turn is written, and its Conversation is deleted.
+Each question is one AI-runtime run. It is admitted under a reader grant for `--user`, and the worker's own code claims and executes it, so the search reads under the runtime login and that reader's grant exactly as it does for a reader. A `scope_record` question gets a Paper Chat grant for that paper. Once it has searched, the run ends `unavailable`, so no Turn is written, and its Conversation is deleted the way a reader deletes one. The run row stays, ended and with its question cleared, and the run counts against that reader's caps while it runs, so use an evaluation account and not a real reader's.
 
 ```bash
 # Labels and the query-embedding cost. Builds no runtime, calls no vendor:
@@ -355,6 +355,7 @@ python manage.py eval_runtime_retrieval --questions ... --user iris-student@cit.
 - **Runtime settings** sit in `config.runtime`: entry point, limits, the selection policy, the query-vector cache, the embedding and rerank models, and the runtime protocol and schema. Django's ADR-033 techniques are left out because they do not apply.
 - **A paid run needs `--approved-by`.** When a Voyage key and the AGENT profile configure embedding or reranking, the command refuses until it is given a name, which goes into the run file. A keyword-only runtime needs none.
 - **Region labels are refused:** runtime passages carry no regions.
+- **What it does not measure:** the harness searches with the question as written, but the agent searches with a query the model writes. Its final set is what the tool returns: the agent may still leave out a result that does not fit its context (IR-732), and section mates can take the final set past 10. A keyword-only runtime reports `semantic: provider_gated`, which is a configuration, not `degraded`. Check `retrieval_modes` before reading the numbers as hybrid search.
 - Verified 2026-12-22 with `--dry-run` on the dev database: `proxy_record_scoped`, 37/37 labels resolve, 414 query tokens. No real run yet.
 
 ## Measuring a chunking variant (IR-1051)

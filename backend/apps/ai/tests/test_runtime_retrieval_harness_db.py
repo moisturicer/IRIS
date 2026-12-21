@@ -37,7 +37,12 @@ SECRET = "lysimeter readings from the restricted orchard trial were never publis
 
 
 def built(runtime_dsn, probe=None, **providers):
-    return harness.service_for(runs_db.service(runtime_dsn), probe, **providers)
+    """The test runtime's store and limits, answering with `probe`."""
+    from ai.runs.dispatch import PollingNotifier
+    from ai.runs.service import RunService
+
+    base = runs_db.service(runtime_dsn)
+    return RunService(base.store, base.cfg, probe or harness.SearchProbe(), PollingNotifier(), **providers)
 
 
 @pytest.fixture
@@ -98,7 +103,7 @@ def test_a_passage_the_reader_may_not_read_never_appears_in_a_run_file(research,
     owner = make_user("harness-owner@cit.edu")
     reader = make_user("harness-outsider@cit.edu")
     paper(FLOOD_TITLE, {4: [("Methods", FLOOD_TEXT)]})
-    hidden = paper("Restricted orchard trial", {2: [("Results", SECRET)]},
+    hidden = paper("Zygomorphic confidential orchard", {2: [("Results", SECRET)]},
                    status=PipelineStatus.DRAFT, owner=owner)
     hidden_chunk = DocumentChunk.objects.get(record=hidden).pk
     question_set = parse_question_set({"name": "visibility", "questions": [
@@ -115,7 +120,9 @@ def test_a_passage_the_reader_may_not_read_never_appears_in_a_run_file(research,
     shown = [p for q in report.as_dict()["questions"] for p in (*q["ranked"], *q["final"])]
     assert shown and all(p["record_id"] != hidden.pk for p in shown)
     assert all(p.get("chunk_id") != hidden_chunk for p in shown)
-    assert SECRET not in text
+    assert SECRET not in text and "Zygomorphic" not in text
+    secret = report.as_dict()["questions"][0]
+    assert secret["retrieved_count"] == 0 and secret["final_count"] == 0
 
 
 def test_paper_chat_questions_search_inside_their_one_paper(synthetic, runtime):

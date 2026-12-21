@@ -5,7 +5,7 @@ grant and executed on the worker's own path (`RunService.execute`), so the
 search reads under the runtime login and the reader's grant exactly as it does
 for a reader. The run's executor is `SearchProbe`: one `hybrid_search` with the
 agent's default limit and no filters, then the run ends `unavailable`, so no
-Turn is written, and its Conversation is deleted.
+Turn is written, and its Conversation is deleted as a reader deletes one.
 
 Scoring is the Django harness's own `_outcome`, so the measures and the run
 file are `eval_retrieval`'s. The ranked list is the readable rows before
@@ -30,8 +30,6 @@ from .report import RUN_SCHEMA, EvalReport, RunConfig
 
 REPO = Path(__file__).resolve().parents[4]
 ENTRY_POINT = "ResearchTools.hybrid_search"
-#: The agent's `search` tool default (ai/agent/tools.py).
-DEFAULT_LIMIT = 10
 #: Signal states that are a configuration, not a failure.
 _HEALTHY = ("ok", "off", "provider_gated")
 
@@ -71,7 +69,10 @@ class SearchProbe:
     version = "1"
     reserved_units = 0
 
-    def __init__(self, limit: int = DEFAULT_LIMIT):
+    def __init__(self, limit: int | None = None):
+        if limit is None:
+            _runtime()
+            from ai.agent.tools import SEARCH_DEFAULT_LIMIT as limit
         self.limit = limit
         self.seen: dict[str, tuple[list, Any]] = {}
 
@@ -86,17 +87,6 @@ class SearchProbe:
 
 def _row(row) -> Seen:
     return Seen(row["record_id"], row["title"], row["content"], row["source_page"], row["id"])
-
-
-def service_for(base, probe: Optional[SearchProbe] = None, **providers):
-    """`base`'s store, limits and search providers, answering with `probe`."""
-    _runtime()
-    from ai.runs.dispatch import PollingNotifier
-    from ai.runs.service import RunService
-
-    kept = {"embedding_provider": base.embedding_provider, "embedding_ledger": base.embedding_ledger,
-            "reranker": base.reranker, **providers}
-    return RunService(base.store, base.cfg, probe or SearchProbe(), PollingNotifier(), **kept)
 
 
 def runtime_service(probe: SearchProbe):
@@ -180,7 +170,8 @@ async def _search(service, grant: str, question: str):
     finally:
         await service.store.delete_conversation(grant, status["conversation_id"])
     if run_id not in seen:
-        raise HarnessError(f"run {run_id} ended without searching")
+        raise HarnessError(f"run {run_id} was not searched: a per-reader running cap or deep-run "
+                           "limit kept it queued, or it failed before the search")
     return seen.pop(run_id)
 
 
