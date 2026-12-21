@@ -28,7 +28,14 @@ from .labels import (
     normalize,
     parse_question_set,
 )
-from .report import EvalReport, QuestionOutcome, RunConfig, compare
+from .report import (
+    RUN_SCHEMA,
+    EvalReport,
+    QuestionOutcome,
+    RunConfig,
+    compare,
+    load_run_file,
+)
 from .techniques import (
     TECHNIQUES,
     ResolvedTechniques,
@@ -45,6 +52,7 @@ __all__ = [
     "EvidenceReport",
     "Judgement",
     "TECHNIQUES",
+    "RUN_SCHEMA",
     "ResolvedTechniques",
     "Technique",
     "TechniqueError",
@@ -58,6 +66,7 @@ __all__ = [
     "check_question_set",
     "compare",
     "load_question_set",
+    "load_run_file",
     "normalize",
     "parse_question_set",
     "parse_override",

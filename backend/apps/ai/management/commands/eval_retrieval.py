@@ -51,6 +51,7 @@ from apps.ai.trials import (
     trial_variants,
 )
 from apps.ai.evaluation import (
+    RUN_SCHEMA,
     QuestionSetError,
     RunConfig,
     TechniqueError,
@@ -462,6 +463,7 @@ class Command(BaseCommand):
         path.write_text(
             json.dumps(
                 {
+                    "schema": RUN_SCHEMA,
                     "runs": [report.as_dict() for report in reports],
                     "baseline": reports[0].config.label,
                 },

@@ -17,6 +17,7 @@ from django.core.management import CommandError, call_command
 
 from apps.ai.composition import CompositionRoot
 from apps.ai.evaluation import (
+    RUN_SCHEMA,
     TECHNIQUES,
     RunConfig,
     load_question_set,
@@ -89,6 +90,11 @@ def test_the_committed_synthetic_set_scores_full_recall(corpus, reader, embedder
     assert report.retrieval_recall == 1.0
     assert report.final_set_recall == 1.0
     assert report.micro_retrieval_recall == 1.0
+    measures = report.as_dict()["measures"]
+    assert measures["hit@10"] == 1.0
+    assert 0.0 < measures["mrr@10"] <= 1.0
+    assert 0.0 < measures["ndcg@10"] <= 1.0
+    assert all(o.ranks and all(o.ranks) for o in report.outcomes)
 
 
 def test_every_label_in_the_committed_set_resolves_against_the_corpus(corpus):
@@ -292,6 +298,27 @@ def test_provenance_records_enough_to_repeat_the_run(corpus, reader, embedder):
 # -- the command --------------------------------------------------------------
 
 
+def test_no_write_prints_the_rank_measures(
+    corpus, reader, embedder, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(
+        "apps.ai.management.commands.eval_retrieval.composition_root",
+        lambda: _root(embedder),
+    )
+    call_command(
+        "eval_retrieval",
+        questions=str(SYNTHETIC_SET),
+        user=reader.email,
+        no_write=True,
+        out=str(tmp_path),
+    )
+
+    out = capsys.readouterr().out
+    assert "recall@10" in out
+    assert "hit@10" in out and "mrr@10" in out and "ndcg@10" in out
+    assert not list(tmp_path.glob("*.json"))
+
+
 def test_dry_run_passes_when_every_label_resolves(corpus, capsys):
     call_command("eval_retrieval", questions=str(SYNTHETIC_SET), dry_run=True)
     assert "Every label resolves" in capsys.readouterr().out
@@ -404,6 +431,7 @@ def test_the_results_file_pins_the_question_set_by_content_not_only_by_path(
     )
 
     written = json.loads(next(tmp_path.glob("*.json")).read_text(encoding="utf-8"))
+    assert written["schema"] == RUN_SCHEMA
     digest = written["runs"][0]["provenance"]["question_set_sha256"]
     assert len(digest) == 64
     assert digest != "0" * 64

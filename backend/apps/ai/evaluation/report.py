@@ -29,18 +29,37 @@ question id, not just a count.
 "Given nothing" is read off the final set, the passages the model receives:
 that empty set is what ADR-034's no-sources path branches on.
 
+**Rank measures are diagnostics, never headlines (IR-1424, ADR-079 §2, Proposed).**
+hit@k, MRR@k and nDCG@k are read off each label's recorded rank, macro-averaged
+like recall. Where no rank was recorded they are None, never 0.
+
 A report is a value that serializes. The management command prints it and
-writes it; nothing here does I/O.
+writes it; the only I/O here is `load_run_file` reading one back.
 """
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass, field
+from math import log2
+from pathlib import Path
 from typing import Any, Optional, Sequence
 
 from .labels import QuestionSet
 from .techniques import ResolvedTechniques
 from .techniques import resolve as _resolve
+
+
+#: The run file's shape. Files without a ``schema`` predate ranks (IR-1424).
+RUN_SCHEMA = "retrieval-run-2"
+
+
+def _rank_names(k: int) -> tuple[str, str, str]:
+    return f"hit@{k}", f"mrr@{k}", f"ndcg@{k}"
+
+
+def _gain(rank: int) -> float:
+    return 1 / log2(rank + 1)
 
 
 @dataclass(frozen=True)
@@ -107,6 +126,36 @@ class QuestionOutcome:
     expects_refusal: bool = False
     #: The Record retrieval was narrowed to, as Paper Chat narrows (IR-1052).
     scope_record: Optional[str | int] = None
+    #: Per expected label, the 1-based rank of the first passage in the top
+    #: ``k`` that matches it, or None for a miss. The whole tuple is None where
+    #: nothing is ranked: an unanswerable question.
+    ranks: Optional[tuple[Optional[int], ...]] = None
+    k: Optional[int] = None
+
+    @property
+    def hit(self) -> Optional[float]:
+        if not self.ranks:
+            return None
+        return 1.0 if any(self.ranks) else 0.0
+
+    @property
+    def reciprocal_rank(self) -> Optional[float]:
+        if not self.ranks:
+            return None
+        found = [rank for rank in self.ranks if rank]
+        return 1 / min(found) if found else 0.0
+
+    @property
+    def ndcg(self) -> Optional[float]:
+        """Binary gain per label, against every label at the top.
+
+        Capped at 1: one passage matching two labels gains twice at one rank,
+        which the ideal of one label per rank does not allow for.
+        """
+        if not self.ranks:
+            return None
+        ideal = sum(_gain(i) for i in range(1, min(len(self.ranks), self.k) + 1))
+        return min(1.0, sum(_gain(rank) for rank in self.ranks if rank) / ideal)
 
     @property
     def given_nothing(self) -> bool:
@@ -122,10 +171,20 @@ class QuestionOutcome:
         return self.final_hits / self.expected if self.expected else 0.0
 
     def as_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        del data["k"]  # the run's config records it once
+        if self.ranks is None:
+            del data["ranks"]
         if self.expects_refusal:
-            return {**asdict(self), "refused": self.given_nothing}
+            return {**data, "refused": self.given_nothing}
+        if self.ranks:
+            data.update(
+                hit=self.hit,
+                reciprocal_rank=round(self.reciprocal_rank, 4),
+                ndcg=round(self.ndcg, 4),
+            )
         return {
-            **asdict(self),
+            **data,
             "retrieval_recall": round(self.retrieval_recall, 4),
             "final_set_recall": round(self.final_set_recall, 4),
         }
@@ -133,6 +192,26 @@ class QuestionOutcome:
 
 def _mean(values: Sequence[float]) -> float:
     return sum(values) / len(values) if values else 0.0
+
+
+def _rank_means(
+    outcomes: Sequence[QuestionOutcome], k: int
+) -> dict[str, Optional[float]]:
+    """Macro hit@k, MRR@k and nDCG@k, unrounded. None where no rank exists."""
+    ranked = [o for o in outcomes if o.ranks]
+    values = (
+        [o.hit for o in ranked],
+        [o.reciprocal_rank for o in ranked],
+        [o.ndcg for o in ranked],
+    )
+    return {
+        name: _mean(column) if ranked else None
+        for name, column in zip(_rank_names(k), values)
+    }
+
+
+def _rounded(measures: dict[str, Optional[float]]) -> dict[str, Optional[float]]:
+    return {n: None if v is None else round(v, 4) for n, v in measures.items()}
 
 
 def _slice(outcomes: Sequence[QuestionOutcome], k: int) -> Optional[dict[str, Any]]:
@@ -148,6 +227,7 @@ def _slice(outcomes: Sequence[QuestionOutcome], k: int) -> Optional[dict[str, An
             sum(o.retrieved_hits for o in outcomes) / expected, 4
         ),
         "false_refusals": [o.question_id for o in outcomes if o.given_nothing],
+        **_rounded(_rank_means(outcomes, k)),
     }
 
 
@@ -246,6 +326,7 @@ class EvalReport:
                 "unanswerable_questions": len(self.refusals),
                 "false_refusals": list(self.false_refusals),
                 "degraded_questions": self.degraded_questions,
+                **_rounded(_rank_means(self.outcomes, self.k)),
             },
             "slices": self.slices,
             "provenance": self.provenance,
@@ -283,6 +364,7 @@ class EvalReport:
             "",
             f"  recall@{self.k}          {self.retrieval_recall:.3f}"
             f"   (micro {self.micro_retrieval_recall:.3f})",
+            *self._rank_lines(),
             f"  final-set recall   {self.final_set_recall:.3f}"
             f"   (micro {self.micro_final_set_recall:.3f})",
             self._refusal_line(),
@@ -329,6 +411,12 @@ class EvalReport:
             lines.append("")
         return "\n".join(lines)
 
+    def _rank_lines(self) -> list[str]:
+        return [
+            f"  {name:<19}{'n/a' if value is None else format(value, '.3f')}"
+            for name, value in _rank_means(self.outcomes, self.k).items()
+        ]
+
     def _slice_lines(self) -> list[str]:
         scoped = self.slices["record_scoped"]
         if scoped is None:
@@ -360,6 +448,23 @@ class EvalReport:
             f"   ({refused} of {len(self.refusals)} unanswerable questions "
             f"given no passage; reported apart from recall)"
         )
+
+
+def load_run_file(path) -> dict[str, Any]:
+    """A results file of either schema, for code that compares runs.
+
+    A file written before ranks were recorded gets its rank measures as None:
+    absent, never 0.
+    """
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    for run in data["runs"]:
+        names = _rank_names(run["config"]["retrieval_limit"])
+        parts = [run["measures"], *run.get("slices", {}).values()]
+        for part in parts:
+            if part is not None:
+                for name in names:
+                    part.setdefault(name, None)
+    return data
 
 
 def compare(reports: Sequence[EvalReport]) -> str:

@@ -391,7 +391,7 @@ def compare(
                 passages = list(result.passages)
                 run.outcomes.setdefault((name, arm), []).append(_outcome(
                     question, passages[:retrieval_limit], selection.apply(passages),
-                    degraded=result.degraded, mode=result.mode,
+                    k=retrieval_limit, degraded=result.degraded, mode=result.mode,
                 ))
                 run.paid_calls[(name, arm)] = run.paid_calls.get((name, arm), 0) + metered.calls - calls
                 run.tokens[(name, arm)] = run.tokens.get((name, arm), 0) + metered.tokens - tokens
