@@ -4,6 +4,8 @@ import pytest
 
 pytest.importorskip("ragas")
 
+import httpx2  # noqa: E402
+
 from apps.ai.evaluation import ragas_calls as rc  # noqa: E402
 from apps.ai.evaluation.tests.ragas_vendor import BASE_URL, MALFORMED, RecordedVendor  # noqa: E402
 
@@ -67,7 +69,8 @@ class CallCapTests:
             def handle_request(self, request):
                 if self.first:
                     self.first = False
-                    raise ConnectionResetError("dropped")
+                    # What a real transport raises; openai >= 3.74 retries only httpx2 errors.
+                    raise httpx2.ReadError("dropped", request=request)
                 return vendor.transport().handle_request(request)
 
             def close(self):
