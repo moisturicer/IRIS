@@ -14,7 +14,9 @@
     "previous_sha256": "742a8e5a0da085a1172f374d576cd6f8bec9443ac53c82f693e6ba5c185be417",
     "change": "q40, q41, q44, q45, q48 and q51 now name their paper by the full Record title in answer-quality/corpus.json (exported 2026-11-07). Questions, quotes, pages, kinds and splits are unchanged.",
     "prepared_by": "AI agent",
-    "confirmed_by": null,
+    "confirmed_by": "Jive Tyler I. Revalde",
+    "confirmed_on": "2026-12-21",
+    "confirmation_note": "Entered by an AI agent on the named person's instruction in chat; not an independent signature or a code review.",
     "dry_run": {
       "date": "2026-12-21",
       "renamed_labels_resolve": true,
