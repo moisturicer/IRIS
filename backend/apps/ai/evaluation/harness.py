@@ -37,12 +37,17 @@ def _outcome(
     retrieved: Sequence,
     final: Sequence,
     *,
+    k: int,
     degraded: bool,
     mode: Optional[str],
     expects_refusal: bool = False,
     scope_record: Optional[str | int] = None,
 ) -> QuestionOutcome:
-    retrieved_hits = hits(question.expected, retrieved)
+    ranks = tuple(
+        next((rank for rank, p in enumerate(retrieved, 1) if label.matches(p)), None)
+        for label in question.expected
+    )
+    retrieved_hits = [label for label, rank in zip(question.expected, ranks) if rank]
     final_hits = hits(question.expected, final)
     found = set(retrieved_hits)
 
@@ -79,6 +84,8 @@ def _outcome(
         page_mismatches=tuple(page_mismatches),
         expects_refusal=expects_refusal,
         scope_record=scope_record,
+        ranks=None if expects_refusal else ranks,
+        k=k,
     )
 
 
@@ -139,6 +146,7 @@ def run(
                 question,
                 passages[: config.retrieval_limit],
                 final,
+                k=config.retrieval_limit,
                 degraded=result.degraded,
                 mode=result.mode,
                 expects_refusal=question.unanswerable,

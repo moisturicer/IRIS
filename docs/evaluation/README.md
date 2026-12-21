@@ -27,6 +27,27 @@ Recall, not precision: retrieval's job is to not miss the right passage, and
 reranking's job is to sort out the noise afterwards. A miss is fatal; a junk
 passage at rank 7 is cheap.
 
+### Where the passage sat (IR-1424)
+
+Each run also records, for every label, the **1-based rank of the first of the k
+passages that matches it**, or `null` (`ranks` on each question). A passage
+matching two labels counts for both. From the ranks come three diagnostics, each
+averaged over questions like recall, for the whole set and for both slices:
+
+| Measure | Per question |
+|---|---|
+| **hit@10** | 1 when any label is in the top 10, else 0 |
+| **MRR@10** | 1 ÷ the rank of the best-ranked label, or 0 |
+| **nDCG@10** | Each found label gains 1 ÷ log₂(rank + 1), divided by the gain of min(labels, 10) labels at the top. Capped at 1, which only one passage holding two labels can reach past |
+
+They are diagnostics beside the headline, never instead of it (ADR-079 §2, Proposed). The
+model reads every passage it is given at once, so position matters less to it
+than to a person.
+
+A results file names its shape in `schema` (`retrieval-run-2`). A file without
+it was written before ranks: `load_run_file` gives its rank measures as `null`,
+never 0.
+
 ## The label format
 
 Each expected result is **a record, a page and a short quote**:
