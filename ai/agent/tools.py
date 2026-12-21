@@ -32,6 +32,8 @@ log = logging.getLogger(__name__)
 PLAN_STEPS = 12
 FOCUS_PAPERS = 20
 CLARIFICATION_CHARS = 500
+#: Passages a search returns when the model names no limit.
+SEARCH_DEFAULT_LIMIT = 10
 STEP_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 STEP_STATUS = ("pending", "in_progress", "done", "blocked")
 #: A run cannot continue past these; anything else is the model's to handle.
@@ -490,12 +492,12 @@ class Investigation:
             self.searched = True
             if self.today:
                 self._ranged(filters.items())
-            return await self.research.hybrid_search(args["query"], args.get("limit", 10), filters)
+            return await self.research.hybrid_search(args["query"], args.get("limit", SEARCH_DEFAULT_LIMIT), filters)
         if spec is SEARCH:
             if not _str(args["query"]) or ("limit" in args and not _int(args["limit"])):
                 raise InvalidArguments
             self.searched = True
-            return await self.research.search(args["query"], args.get("limit", 10))
+            return await self.research.search(args["query"], args.get("limit", SEARCH_DEFAULT_LIMIT))
         if spec is RESOLVE_PAPERS:
             references, record_ids = args.get("references", []), args.get("record_ids", [])
             if not (isinstance(references, list) and isinstance(record_ids, list)

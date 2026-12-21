@@ -317,6 +317,50 @@ jobs:
           python -m pytest -n 0 -p no:cacheprovider -rA apps/documents/tests/test_real_clamav.py | tee clamav.log
           ! grep -q SKIPPED clamav.log
 
+  # ADR-079 §13 (IR-1435): Ragas installs only here, never in base.txt,
+  # production.txt or an image. The backend shards skip these tests.
+  # The offline vendor in ragas_vendor.py answers: no database, no network.
+  ragas:
+    name: Ragas tests (evaluation.txt)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements/*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements/evaluation.txt
+
+      - name: Ragas tests run, none skipped
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.development
+          SECRET_KEY: ci-only-not-a-real-secret
+          RECOVERY_COUNTER_HMAC_KEY: ci-only-not-a-real-counter-key
+          RECOVERY_MAIL_ENCRYPTION_KEY: ZmRmZGZkZmRmZGZkZmRmZGZkZmRmZGZkZmRmZGZkZmQ=
+          DB_NAME: iris
+          DB_USER: iris
+          DB_PASSWORD: iris
+          DB_HOST: localhost
+          DB_PORT: '5432'
+        # pipefail keeps pytest's exit code through tee; a skip means Ragas did not import.
+        shell: bash
+        run: |
+          set -o pipefail
+          python -c "import ragas; assert ragas.__version__ == '0.4.4', ragas.__version__"
+          python -m pytest -p no:cacheprovider -rA \
+            apps/ai/evaluation/tests/test_ragas_calls.py \
+            apps/ai/evaluation/tests/test_eval_ragas_command.py | tee ragas.log
+          ! grep -q SKIPPED ragas.log
+
   # The gateway has its own requirements and pytest.ini, so the backend job's
   # collection never reaches ai/tests (IR-844). That left the gateway's service
   # authentication test (ADR-014 precondition 1) out of CI. pytest exits 5 when

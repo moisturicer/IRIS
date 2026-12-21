@@ -1385,13 +1385,15 @@ class ResearchTools:
                 dependencies=frozenset(p.source for p in passages))
         return await self._call("semantic_search", body)
 
-    async def hybrid_search(self, query: str, limit: int = 10, filters: dict | None = None) -> ToolResult:
+    async def hybrid_search(self, query: str, limit: int = 10, filters: dict | None = None, *,
+                            on_ranked=None) -> ToolResult:
         """Readable Passages by keyword and by meaning, narrowed by metadata (IR-886, ADR-049).
 
         Keyword, paper-first vector and flat vector candidates are fused by rank
         and, when configured and permitted, reranked. Every read is under the
         run's grant and the same row policy; a missing provider leaves keyword
         search answering and says so. Results are a sample, never a list of all.
+        `on_ranked` receives the readable ranked rows before selection (IR-1433's harness).
         """
         filters = {} if filters is None else filters
         if (not isinstance(query, str) or not query.strip() or not _is_int(limit)
@@ -1427,6 +1429,8 @@ class ResearchTools:
                       AND ($2::bigint IS NULL OR c.record_id = $2)""",
                 [r["id"] for r in ordered], self.scope))
             rows = [r for r in ordered if r["id"] in still]
+            if on_ranked is not None:
+                on_ranked(rows)
             undated = await self._undated(conn, params)
             if not rows:
                 return ToolResult(NO_MATCH, coverage=Coverage(0, None, truncated, found["inspected"]),

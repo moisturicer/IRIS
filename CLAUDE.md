@@ -459,6 +459,16 @@ python manage.py eval_retrieval --questions <set.json> --dry-run   # recall@10 (
                                    # them and says which are built. Two are, both off by default
                                    # (IR-395's fusion pair); asking for an unbuilt one is refused
 
+python manage.py eval_runtime_retrieval --questions <set.json> --dry-run
+                                   # recall@10 on the AI runtime's own search (IR-1433, ADR-079 §12):
+                                   # each question is one runtime run, searched with hybrid_search as
+                                   # --user under the runtime login and that reader's grant, scored and
+                                   # written like eval_retrieval. --dry-run resolves labels and prints the
+                                   # query-embedding cost. A real run needs RUNS_* and the `ai` package
+                                   # importable, and --approved-by NAME when Voyage is configured.
+                                   # Verified 2026-12-22 with --dry-run on proxy_record_scoped (37/37
+                                   # labels). No real run yet
+
 # Docker  (repo root)
 python scripts/setup_env.py         # REQUIRED first (IR-154): creates the repo-root .env Compose
                                    # interpolates DB_NAME/DB_USER/DB_PASSWORD from, deriving it from

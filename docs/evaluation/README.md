@@ -337,6 +337,27 @@ A Figure printed with no caption has no quote to match, so a label can name it b
 
 Recall runs once per question and every arm reranks those same candidates; a rerank whose inputs repeat one already sent for that question is served from memory, so an arm identical to today costs nothing. The dry run checks labels and prints the token estimate. A paid run needs `--labels-reviewed-by NAME` and `--cost-per-million`, and refuses past `--max-cost-usd` (default 2). The decision rule is written into every run file. It has not been run against a database yet.
 
+## Measuring the runtime's search (IR-1433)
+
+ADR-079 §12 makes the AI runtime's search the target, because `eval_retrieval` drives the Django stack, which no reader uses since IR-957. `eval_runtime_retrieval` measures the search the agent's `search` tool runs: `ResearchTools.hybrid_search`, with the agent's default limit (10) and no filters. The owner chose this entry point on 2026-12-22, over a scripted full agent run.
+
+Each question is one AI-runtime run. It is admitted under a reader grant for `--user`, and the worker's own code claims and executes it, so the search reads under the runtime login and that reader's grant exactly as it does for a reader. A `scope_record` question gets a Paper Chat grant for that paper. Once it has searched, the run ends `unavailable`, so no Turn is written, and its Conversation is deleted the way a reader deletes one. The run row stays, ended and with its question cleared, and the run counts against that reader's caps while it runs, so use an evaluation account and not a real reader's.
+
+```bash
+# Labels and the query-embedding cost. Builds no runtime, calls no vendor:
+python manage.py eval_runtime_retrieval --questions ../docs/evaluation/proxy_record_scoped.json --dry-run
+# A real run. Needs the runtime's RUNS_* settings, and the `ai` package importable from this checkout:
+python manage.py eval_runtime_retrieval --questions ... --user iris-student@cit.edu --approved-by "A. Name"
+```
+
+- **Same measures, same file.** Scoring is `eval_retrieval`'s, and so are the run file (`schema: retrieval-run-2`, `*-runtime-<set>.json`) and `load_run_file`. The distractor share is not reported yet: it does not exist in `eval_retrieval` until IR-1431.
+- **Per question:** `ranked` (the readable rows before selection, with rank, chunk id, record and page), `final` (what the tool hands the agent, each passage's rank, and whether it is a section mate), `ranks` and `signals` (keyword, semantic and rerank, each `ok`, `off`, `provider_gated` or the failure). A question whose signal failed is counted as `degraded`.
+- **Runtime settings** sit in `config.runtime`: entry point, limits, the selection policy, the query-vector cache, the embedding and rerank models, and the runtime protocol and schema. Django's ADR-033 techniques are left out because they do not apply.
+- **A paid run needs `--approved-by`.** When a Voyage key and the AGENT profile configure embedding or reranking, the command refuses until it is given a name, which goes into the run file. A keyword-only runtime needs none.
+- **Region labels are refused:** runtime passages carry no regions.
+- **What it does not measure:** the harness searches with the question as written, but the agent searches with a query the model writes. Its final set is what the tool returns: the agent may still leave out a result that does not fit its context (IR-732), and section mates can take the final set past 10. A keyword-only runtime reports `semantic: provider_gated`, which is a configuration, not `degraded`. Check `retrieval_modes` before reading the numbers as hybrid search.
+- Verified 2026-12-22 with `--dry-run` on the dev database: `proxy_record_scoped`, 37/37 labels resolve, 414 query tokens. No real run yet.
+
 ## Measuring a chunking variant (IR-1051)
 
 `--variant` measures a different chunker setup without touching the live
@@ -617,7 +638,8 @@ stored IR-956 run. Findings: [spikes/ir1427-ragas-findings.md](spikes/ir1427-rag
   holds only a title and a quoted fragment per question.
 
 Ragas installs only from `backend/requirements/evaluation.txt` (ADR-079 §13),
-never in an image. Its tests skip without it:
+never in an image. Its tests skip without it, so the CI job `Ragas tests
+(evaluation.txt)` installs it and fails if any of them is skipped (IR-1435):
 
 ```
 pip install -r requirements/evaluation.txt
