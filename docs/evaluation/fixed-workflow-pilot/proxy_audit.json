@@ -3,10 +3,19 @@
   "ticket": "IR-542",
   "source": {
     "path": "docs/evaluation/proxy_starter.json",
-    "sha256": "742a8e5a0da085a1172f374d576cd6f8bec9443ac53c82f693e6ba5c185be417",
-    "last_changed_by_commit": "IR-1102",
+    "sha256": "7255404a6559b6f10bc3f45bf280283f7535acb0a51ca02b3a28daf5f8be015b",
+    "last_changed_by_commit": "IR-1426",
     "corpus": "docs/corpus (openly-licensed arXiv papers, 6 categories)",
     "tier": "proxy"
+  },
+  "reaudit": {
+    "ticket": "IR-1426",
+    "date": "2026-12-21",
+    "previous_sha256": "742a8e5a0da085a1172f374d576cd6f8bec9443ac53c82f693e6ba5c185be417",
+    "change": "q40, q41, q44, q45, q48 and q51 now name their paper by the full Record title in answer-quality/corpus.json (exported 2026-11-07). Questions, quotes, pages, kinds and splits are unchanged.",
+    "prepared_by": "AI agent",
+    "confirmed_by": null,
+    "labels_resolved_against_database": false
   },
   "question_count": 129,
   "labelled_with_passages": 89,

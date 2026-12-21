@@ -11,7 +11,7 @@
 | File | What it holds |
 |---|---|
 | this README | The contract, the approval table, the gates and the campaign budget |
-| [`proxy_audit.json`](proxy_audit.json) | Audit of the 113 public proxy questions: pinned SHA-256, development/held-out membership, pilot-family coverage |
+| [`proxy_audit.json`](proxy_audit.json) | Audit of the 129 public proxy questions: pinned SHA-256, development/held-out membership, pilot-family coverage |
 | [`backend/apps/ai/evaluation/fixtures/fixed_workflow_baseline.json`](../../../backend/apps/ai/evaluation/fixtures/fixed_workflow_baseline.json) | Synthetic snapshot S0: six Records, two populations, relevance labels, seven cases. Each case has a target `contract` and today's `baseline` |
 | `backend/apps/ai/tests/test_fixed_workflow_baseline_http.py` | Runs each baseline case through authenticated `POST /ai/ask/`, the `/ai/ask/stream/` `done` event and the reopened conversation. Vendors come from the composition override, and any outbound HTTP fails the test |
 | `backend/apps/ai/evaluation/tests/test_fixed_workflow_fixture.py` | Checks that the fixture and the audit agree with themselves and with the pinned proxy file. Needs no database |
@@ -75,15 +75,15 @@ There are two populations. They are kept separate on purpose: a metadata count m
 
 Full detail is in [`proxy_audit.json`](proxy_audit.json). In summary:
 
-- **Pinned source:** `docs/evaluation/proxy_starter.json`, SHA-256 `222a3871…862b`, last changed by `4418b1a` (IR-467), on the 40-paper arXiv proxy corpus. A test fails if the file changes without a re-audit.
-- **113 questions, 73 with passage labels,** in nine kinds (mechanism 33; ten each of the other eight).
+- **Pinned source:** `docs/evaluation/proxy_starter.json`, SHA-256 `7255404a…015b`, last changed by IR-1426 (six labels renamed to full Record titles; `reaudit` in the audit file says who has confirmed it), on the 40-paper arXiv proxy corpus. A test fails if the file changes without a re-audit.
+- **129 questions, 89 with passage labels,** in ten kinds (mechanism 33; formula 16, added by IR-1102; ten each of the other eight).
 - **Pilot-family coverage: zero.** No question carries a metadata count, a topic-match count, per-Record relevance labels, a Paper Chat scope or a named two-Record comparison.
 - **15 questions can be adapted:**
   - ten "which work…?" cross-paper questions, for presence and listing;
   - five "which paper in the repository…?" decline questions, for the no-assessed-match wording.
   
   Each needs Record-level relevance labels before it can score a workflow.
-- **Split:** all 113 are **development**, and **held-out is empty**. Every question has already been read while tuning (IR-133, IR-394, IR-463–467, IR-481–486), so none of them can serve as held-out evidence.
+- **Split:** all 129 are **development**, and **held-out is empty**. Every question has already been read while tuning (IR-133, IR-394, IR-463–467, IR-481–486), so none of them can serve as held-out evidence.
 - **The 60-question design** (six per family, a 30/30 development/held-out split) **stays an exploratory proposal**. Six examples per family cannot show category reliability. The evidence-decision runs found the same thing at two per category (`eval_evidence`, 2026-10-06: "every category inconclusive"). Writing those questions is not part of this ticket.
 
 ## 4. Deterministic baseline (AC 4)
