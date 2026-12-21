@@ -15,7 +15,12 @@
     "change": "q40, q41, q44, q45, q48 and q51 now name their paper by the full Record title in answer-quality/corpus.json (exported 2026-11-07). Questions, quotes, pages, kinds and splits are unchanged.",
     "prepared_by": "AI agent",
     "confirmed_by": null,
-    "labels_resolved_against_database": false
+    "dry_run": {
+      "date": "2026-12-21",
+      "renamed_labels_resolve": true,
+      "dev_database": "76 of 94 labels resolve (70 before this change); unresolved: q15, q36 (page), f01-f16 (no formula text in that extraction)",
+      "formula_corpus_clone": "89 of 94 labels resolve on a migrated clone of iris_ir1102; unresolved: q15, q29, q36, q42, q77"
+    }
   },
   "question_count": 129,
   "labelled_with_passages": 89,
