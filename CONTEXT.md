@@ -68,6 +68,30 @@ _Avoid_: Review text (what reviewers read, a different thing), OCR, local extrac
 A chunk set built only for an evaluation run, with a named strategy and options, and never made active. It is how two chunking strategies or sizes are compared on the same papers without touching what readers see. Proposed (ADR-067), not built (IR-1051).
 _Avoid_: Test chunks, candidate index, shadow chunk set.
 
+**Question set**:
+A frozen, versioned collection of evaluation questions over one corpus. Each question carries its expected outcome (answer or refuse), the Passages that answer it with a Relevance grade each, and a reference answer. Split into a development part and a Held-out part. A changed set is a new version, and two versions' scores are never compared head to head.
+_Avoid_: Test set used alone, benchmark, dataset, golden set.
+
+**Relevance grade**:
+How well a Passage answers a question in a Question set: 2 directly answers, 1 partly helps, 0 not relevant. The graded Passages of every question together form the answer key.
+_Avoid_: Label used alone (a label is the whole Record, page and quote entry; the grade is one part of it), score, rating.
+
+**Held-out part**:
+The share of a Question set run only to decide something, never while tuning, so a result cannot be inflated by tuning to the questions it is judged on.
+_Avoid_: Test split, validation set, hidden set.
+
+**Final-set recall**:
+Of the Passages a question needs, the share among those actually given to the model to answer from. The retrieval headline: what search found but the model never saw does not count.
+_Avoid_: Recall used alone (ambiguous with recall@10, which counts what search returned), context recall (a model-graded measure of a different thing).
+
+**Pooling**:
+Grading every Passage that any compared configuration ranked in its top ten but that the answer key does not cover yet, so a configuration is not marked down for finding an answer nobody had labelled.
+_Avoid_: Relabelling, backfilling labels.
+
+**Distractor**:
+A Passage given to the model whose Relevance grade is 0. Reported as a share of the Passages given, because irrelevant Passages can pull an answer off course.
+_Avoid_: Noise, false positive, irrelevant chunk.
+
 **Target size**:
 The chunk length, in `voyage-context-4` tokens, the chunker aims for. Chosen by measurement; chunks may come out shorter or longer. Proposed (ADR-067), not built: today the chunker has one 700-token ceiling (IR-1050).
 _Avoid_: Max tokens, chunk limit, ceiling (that is the Safety ceiling).

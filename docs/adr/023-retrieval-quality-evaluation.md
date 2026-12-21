@@ -4,6 +4,8 @@
 
 **Accepted** — 2026-09-17 · **amended 2026-09-28 (IR-391)**.
 
+**Proposed change — 2026-12-21:** [ADR-079](079-evaluation-headlines-two-graders-and-question-set.md) (Proposed, IR-1423) would supersede in part the recall@10 headline (final-set recall leads instead) and the yes/no label (labels carry a relevance grade). The two tiers and the label shape are unchanged.
+
 **Amended — 2026-09-28 (IR-391): how a run is labelled, what it measures, and
 how it is conducted.** See §Amendment — IR-391 below. The two-tier split, the
 proxy-versus-thesis rule and the standing of each tier are unchanged; the
