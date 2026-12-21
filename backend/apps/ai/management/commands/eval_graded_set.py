@@ -48,11 +48,11 @@ def resolve_labels(data) -> list[str]:
 
 def passage_lookup(reader):
     """The chunk text holding a quote, from Records ``reader`` can read only."""
+    from apps.ai.grants.reads import research_records
     from apps.ai.models.chunk import DocumentChunk
-    from apps.records.models import Record
 
     def text(record, page, quote):
-        found = Record.objects.visible_to(reader).filter(title__iexact=" ".join(record.split()))
+        found = research_records(reader).filter(title__iexact=" ".join(record.split()))
         rows = list(DocumentChunk.objects.filter(
             record__in=found, chunk_set__is_active=True, deleted_at__isnull=True,
         ).order_by("sequence").values_list("content", "source_page"))

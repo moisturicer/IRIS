@@ -164,8 +164,8 @@ What a checker is sent, and how the run is bounded:
 
 - **Sent:** the question, any earlier turns and the passage text, never the
   grade.
-- **Which passages:** only papers `--reader` can read
-  (`Record.objects.visible_to`).
+- **Which passages:** only papers `--reader` may research
+  (`grants.reads.research_records`).
 - **Bounds:** the run stops at the estimated number of calls, and `--resume`
   picks it up again.
 - **Record:** it lists every label the two checkers disagreed on.
