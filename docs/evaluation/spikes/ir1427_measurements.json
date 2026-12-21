@@ -1,0 +1,593 @@
+{
+ "ticket": "IR-1427",
+ "paid_calls": 0,
+ "versions": {
+  "ragas": "0.4.4",
+  "instructor": "1.18.0",
+  "openai": "3.7.0"
+ },
+ "run": {
+  "path": "../docs/evaluation/runs/20261117-012511-IR-956-answer-quality-a18a1698.json",
+  "run_id": "a18a1698-7a13-43fb-a28e-a10e954acdbc",
+  "set_id": "answer-quality-v2",
+  "data_policy": "proxy-corpus-vendor-no-training",
+  "models": {
+   "answer": "openai/gpt-6-luna:floor",
+   "runtime": "openai/gpt-6-luna:floor"
+  },
+  "grader_model": "anthropic/claude-haiku-5.5"
+ },
+ "tokenizer": "vendored Qwen2 BPE (voyage-context-4), an estimate of the grader's",
+ "ragas_defaults": {
+  "max_tokens": 1024,
+  "temperature": 0.01,
+  "top_p": 0.1,
+  "instructor_mode": "json"
+ },
+ "inputs": {
+  "agent": {
+   "scored": 71,
+   "skipped": {
+    "expected outcome is count": 8,
+    "no readable citation": 7,
+    "no answer to grade": 9,
+    "expected outcome is refuse": 13
+   }
+  },
+  "django": {
+   "scored": 37,
+   "skipped": {
+    "no readable citation": 33,
+    "no answer to grade": 17,
+    "expected outcome is count": 8,
+    "expected outcome is refuse": 13
+   }
+  }
+ },
+ "agent_skips": [
+  {
+   "id": "F04-01",
+   "reason": "expected outcome is count"
+  },
+  {
+   "id": "F04-02",
+   "reason": "expected outcome is count"
+  },
+  {
+   "id": "F04-03",
+   "reason": "expected outcome is count"
+  },
+  {
+   "id": "F04-04",
+   "reason": "expected outcome is count"
+  },
+  {
+   "id": "F04-05",
+   "reason": "expected outcome is count"
+  },
+  {
+   "id": "F04-06",
+   "reason": "expected outcome is count"
+  },
+  {
+   "id": "F04-07",
+   "reason": "expected outcome is count"
+  },
+  {
+   "id": "F04-08",
+   "reason": "expected outcome is count"
+  },
+  {
+   "id": "F05-01",
+   "reason": "no readable citation"
+  },
+  {
+   "id": "F05-02",
+   "reason": "no readable citation"
+  },
+  {
+   "id": "F05-03",
+   "reason": "no readable citation"
+  },
+  {
+   "id": "F05-04",
+   "reason": "no readable citation"
+  },
+  {
+   "id": "F05-05",
+   "reason": "no readable citation"
+  },
+  {
+   "id": "F05-06",
+   "reason": "no readable citation"
+  },
+  {
+   "id": "F05-08",
+   "reason": "no answer to grade"
+  },
+  {
+   "id": "F06-02",
+   "reason": "no readable citation"
+  },
+  {
+   "id": "F09-01",
+   "reason": "no answer to grade"
+  },
+  {
+   "id": "F09-02",
+   "reason": "no answer to grade"
+  },
+  {
+   "id": "F09-03",
+   "reason": "no answer to grade"
+  },
+  {
+   "id": "F09-04",
+   "reason": "no answer to grade"
+  },
+  {
+   "id": "F09-05",
+   "reason": "no answer to grade"
+  },
+  {
+   "id": "F09-06",
+   "reason": "no answer to grade"
+  },
+  {
+   "id": "F09-07",
+   "reason": "no answer to grade"
+  },
+  {
+   "id": "F09-08",
+   "reason": "no answer to grade"
+  },
+  {
+   "id": "F10-01",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F10-02",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F10-03",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F10-04",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F10-05",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F10-06",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F10-07",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F10-08",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F10-09",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F10-10",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F12-02",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F12-04",
+   "reason": "expected outcome is refuse"
+  },
+  {
+   "id": "F12-06",
+   "reason": "expected outcome is refuse"
+  }
+ ],
+ "multi_turn_cases_scored": 11,
+ "reference_words_mean": 20.8,
+ "contexts_per_case_mean": 1.85,
+ "modes": {
+  "json": {
+   "summary": {
+    "cases": 71,
+    "calls_per_case_mean": 6,
+    "calls_per_case_max": 6,
+    "per_metric": {
+     "faithfulness": {
+      "calls_mean": 2,
+      "calls_max": 2,
+      "prompt_mean": 2540.0,
+      "completion_mean": 276.9
+     },
+     "factual_correctness": {
+      "calls_mean": 4,
+      "calls_max": 4,
+      "prompt_mean": 3342.3,
+      "completion_mean": 404.0
+     }
+    }
+   },
+   "steps": {
+    "faithfulness:statements": {
+     "cases": 71,
+     "prompt_mean": 584.7,
+     "prompt_max": 774,
+     "completion_mean": 84.9,
+     "completion_max": 244
+    },
+    "faithfulness:verdicts": {
+     "cases": 71,
+     "prompt_mean": 1955.4,
+     "prompt_max": 4037,
+     "completion_mean": 192.0,
+     "completion_max": 513
+    },
+    "factual:claims(answer)": {
+     "cases": 71,
+     "prompt_mean": 579.5,
+     "prompt_max": 741,
+     "completion_mean": 84.9,
+     "completion_max": 244
+    },
+    "factual:verdicts(vs reference)": {
+     "cases": 71,
+     "prompt_mean": 1114.8,
+     "prompt_max": 1280,
+     "completion_mean": 192.0,
+     "completion_max": 513
+    },
+    "factual:claims(reference)": {
+     "cases": 71,
+     "prompt_mean": 529.3,
+     "prompt_max": 584,
+     "completion_mean": 39.3,
+     "completion_max": 94
+    },
+    "factual:verdicts(vs answer)": {
+     "cases": 71,
+     "prompt_mean": 1118.6,
+     "prompt_max": 1282,
+     "completion_mean": 87.8,
+     "completion_max": 144
+    }
+   },
+   "statuses": {
+    "200": 426
+   }
+  },
+  "json_schema": {
+   "summary": {
+    "cases": 71,
+    "calls_per_case_mean": 6,
+    "calls_per_case_max": 6,
+    "per_metric": {
+     "faithfulness": {
+      "calls_mean": 2,
+      "calls_max": 2,
+      "prompt_mean": 2415.0,
+      "completion_mean": 276.9
+     },
+     "factual_correctness": {
+      "calls_mean": 4,
+      "calls_max": 4,
+      "prompt_mean": 3098.3,
+      "completion_mean": 404.0
+     }
+    }
+   },
+   "steps": {
+    "faithfulness:statements": {
+     "cases": 71,
+     "prompt_mean": 538.7,
+     "prompt_max": 728,
+     "completion_mean": 84.9,
+     "completion_max": 244
+    },
+    "faithfulness:verdicts": {
+     "cases": 71,
+     "prompt_mean": 1876.4,
+     "prompt_max": 3958,
+     "completion_mean": 192.0,
+     "completion_max": 513
+    },
+    "factual:claims(answer)": {
+     "cases": 71,
+     "prompt_mean": 535.5,
+     "prompt_max": 697,
+     "completion_mean": 84.9,
+     "completion_max": 244
+    },
+    "factual:verdicts(vs reference)": {
+     "cases": 71,
+     "prompt_mean": 1036.8,
+     "prompt_max": 1202,
+     "completion_mean": 192.0,
+     "completion_max": 513
+    },
+    "factual:claims(reference)": {
+     "cases": 71,
+     "prompt_mean": 485.3,
+     "prompt_max": 540,
+     "completion_mean": 39.3,
+     "completion_max": 94
+    },
+    "factual:verdicts(vs answer)": {
+     "cases": 71,
+     "prompt_mean": 1040.6,
+     "prompt_max": 1204,
+     "completion_mean": 87.8,
+     "completion_max": 144
+    }
+   },
+   "statuses": {
+    "200": 426
+   }
+  },
+  "tools": {
+   "summary": {
+    "cases": 71,
+    "calls_per_case_mean": 6,
+    "calls_per_case_max": 6,
+    "per_metric": {
+     "faithfulness": {
+      "calls_mean": 2,
+      "calls_max": 2,
+      "prompt_mean": 2371.0,
+      "completion_mean": 276.9
+     },
+     "factual_correctness": {
+      "calls_mean": 4,
+      "calls_max": 4,
+      "prompt_mean": 3006.3,
+      "completion_mean": 404.0
+     }
+    }
+   },
+   "steps": {
+    "faithfulness:statements": {
+     "cases": 71,
+     "prompt_mean": 519.7,
+     "prompt_max": 709,
+     "completion_mean": 84.9,
+     "completion_max": 244
+    },
+    "faithfulness:verdicts": {
+     "cases": 71,
+     "prompt_mean": 1851.4,
+     "prompt_max": 3933,
+     "completion_mean": 192.0,
+     "completion_max": 513
+    },
+    "factual:claims(answer)": {
+     "cases": 71,
+     "prompt_mean": 514.5,
+     "prompt_max": 676,
+     "completion_mean": 84.9,
+     "completion_max": 244
+    },
+    "factual:verdicts(vs reference)": {
+     "cases": 71,
+     "prompt_mean": 1011.8,
+     "prompt_max": 1177,
+     "completion_mean": 192.0,
+     "completion_max": 513
+    },
+    "factual:claims(reference)": {
+     "cases": 71,
+     "prompt_mean": 464.3,
+     "prompt_max": 519,
+     "completion_mean": 39.3,
+     "completion_max": 94
+    },
+    "factual:verdicts(vs answer)": {
+     "cases": 71,
+     "prompt_mean": 1015.6,
+     "prompt_max": 1179,
+     "completion_mean": 87.8,
+     "completion_max": 144
+    }
+   },
+   "statuses": {
+    "200": 426
+   }
+  },
+  "md_json": {
+   "summary": {
+    "cases": 71,
+    "calls_per_case_mean": 6,
+    "calls_per_case_max": 6,
+    "per_metric": {
+     "faithfulness": {
+      "calls_mean": 2,
+      "calls_max": 2,
+      "prompt_mean": 2560.0,
+      "completion_mean": 276.9
+     },
+     "factual_correctness": {
+      "calls_mean": 4,
+      "calls_max": 4,
+      "prompt_mean": 3382.3,
+      "completion_mean": 404.0
+     }
+    }
+   },
+   "steps": {
+    "faithfulness:statements": {
+     "cases": 71,
+     "prompt_mean": 594.7,
+     "prompt_max": 784,
+     "completion_mean": 84.9,
+     "completion_max": 244
+    },
+    "faithfulness:verdicts": {
+     "cases": 71,
+     "prompt_mean": 1965.4,
+     "prompt_max": 4047,
+     "completion_mean": 192.0,
+     "completion_max": 513
+    },
+    "factual:claims(answer)": {
+     "cases": 71,
+     "prompt_mean": 589.5,
+     "prompt_max": 751,
+     "completion_mean": 84.9,
+     "completion_max": 244
+    },
+    "factual:verdicts(vs reference)": {
+     "cases": 71,
+     "prompt_mean": 1124.8,
+     "prompt_max": 1290,
+     "completion_mean": 192.0,
+     "completion_max": 513
+    },
+    "factual:claims(reference)": {
+     "cases": 71,
+     "prompt_mean": 539.3,
+     "prompt_max": 594,
+     "completion_mean": 39.3,
+     "completion_max": 94
+    },
+    "factual:verdicts(vs answer)": {
+     "cases": 71,
+     "prompt_mean": 1128.6,
+     "prompt_max": 1292,
+     "completion_mean": 87.8,
+     "completion_max": 144
+    }
+   },
+   "statuses": {
+    "200": 426
+   }
+  }
+ },
+ "retries": [
+  {
+   "probe": "schema refused every time, library defaults",
+   "requests_sent": 4,
+   "statuses": {
+    "200": 4
+   },
+   "stopped_by": "InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for StatementGeneratorOutput\nstatements\n  Field required [type=missing, input_valu",
+   "scored": false
+  },
+  {
+   "probe": "schema refused every time, reasks=1 sdk_retries=0",
+   "requests_sent": 2,
+   "statuses": {
+    "200": 2
+   },
+   "stopped_by": "InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for StatementGeneratorOutput\nstatements\n  Field required [type=missing, input_valu",
+   "scored": false
+  },
+  {
+   "probe": "HTTP 500 twice then served, reasks=1 sdk_retries=2",
+   "requests_sent": 8,
+   "statuses": {
+    "500": 2,
+    "200": 6
+   },
+   "stopped_by": null,
+   "scored": true
+  },
+  {
+   "probe": "HTTP 500 every time, library defaults",
+   "requests_sent": 3,
+   "statuses": {
+    "500": 3
+   },
+   "stopped_by": "InstructorRetryException: Error code: 500 - {'error': {'message': 'scripted', 'code': 500}}",
+   "scored": false
+  },
+  {
+   "probe": "HTTP 429 every time, library defaults",
+   "requests_sent": 3,
+   "statuses": {
+    "429": 3
+   },
+   "stopped_by": "InstructorRetryException: Error code: 429 - {'error': {'message': 'scripted', 'code': 429}}",
+   "scored": false
+  },
+  {
+   "probe": "HTTP 402 key out of credit, library defaults",
+   "requests_sent": 1,
+   "statuses": {
+    "402": 1
+   },
+   "stopped_by": "KeyLimitReached: the vendor reports the key out of credit",
+   "scored": false
+  },
+  {
+   "probe": "call cap 4 over two metrics needing 6",
+   "requests_sent": 4,
+   "statuses": {
+    "200": 4
+   },
+   "stopped_by": "CallCapReached: call cap 4 reached",
+   "scored": false
+  }
+ ],
+ "reask_tokens": 61,
+ "cost": {
+  "deepseek/deepseek-v4.1-flash": {
+   "usd_per_m_in": 0.13,
+   "usd_per_m_out": 0.59,
+   "expected_usd_per_100_cases": 0.1166,
+   "worst_case_usd_per_100_cases": {
+    "reasks=1, sdk_retries=2, failed HTTP unbilled": 1.1955,
+    "library defaults reasks=3, sdk_retries=2, every send billed": 8.1886
+   },
+   "family_problems": []
+  },
+  "qwen/qwen3.8-flash": {
+   "usd_per_m_in": 0.15,
+   "usd_per_m_out": 0.47,
+   "expected_usd_per_100_cases": 0.1202,
+   "worst_case_usd_per_100_cases": {
+    "reasks=1, sdk_retries=2, failed HTTP unbilled": 1.1204,
+    "library defaults reasks=3, sdk_retries=2, every send billed": 7.8945
+   },
+   "family_problems": []
+  },
+  "google/gemini-3.5-flash-lite": {
+   "usd_per_m_in": 0.3,
+   "usd_per_m_out": 2.5,
+   "expected_usd_per_100_cases": 0.3467,
+   "worst_case_usd_per_100_cases": {
+    "reasks=1, sdk_retries=2, failed HTTP unbilled": 4.1578,
+    "library defaults reasks=3, sdk_retries=2, every send billed": 27.2905
+   },
+   "family_problems": []
+  },
+  "mistralai/mistral-large-4-0": {
+   "usd_per_m_in": 0.7,
+   "usd_per_m_out": 2.1,
+   "expected_usd_per_100_cases": 0.5548,
+   "worst_case_usd_per_100_cases": {
+    "reasks=1, sdk_retries=2, failed HTTP unbilled": 5.1141,
+    "library defaults reasks=3, sdk_retries=2, every send billed": 36.1528
+   },
+   "family_problems": []
+  },
+  "google/gemini-4-hydrogen": {
+   "usd_per_m_in": 1.5,
+   "usd_per_m_out": 7.5,
+   "expected_usd_per_100_cases": 1.393,
+   "worst_case_usd_per_100_cases": {
+    "reasks=1, sdk_retries=2, failed HTTP unbilled": 14.6451,
+    "library defaults reasks=3, sdk_retries=2, every send billed": 99.5886
+   },
+   "family_problems": []
+  }
+ }
+}

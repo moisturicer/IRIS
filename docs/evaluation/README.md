@@ -574,6 +574,28 @@ Run files from before this have `"disclosure_bypass": true` in their provenance:
 they measured the same papers with the gate stepped around, through IR-317's
 bypass, now deleted. Later files don't have the key.
 
+## Ragas, the second answer grader: sizing (IR-1427)
+
+ADR-079 §3 makes Ragas a second grader that must also pass an answer. Before
+`eval_ragas` (IR-1428) spends anything, IR-1427 measured Ragas offline on the
+stored IR-956 run. Findings: [spikes/ir1427-ragas-findings.md](spikes/ir1427-ragas-findings.md).
+
+- **6 model calls per case**: 2 for faithfulness, 4 for factual correctness.
+  About 5,900 input and 700 output tokens per case.
+- **Expected cost**: $0.12 to $1.39 per 100 cases, depending on the grader model.
+- **The call cap counts requests, not logical calls**, so SDK retries and
+  instructor's reasks count too. `apps/ai/evaluation/ragas_calls.py` holds the
+  meter, the cap and the worst-case cost formula.
+- **Factual correctness needs real reference answers.** `answer-quality-v2`
+  holds only a title and a quoted fragment per question.
+
+Ragas installs only from `backend/requirements/evaluation.txt` (ADR-079 §13),
+never in an image. Its tests skip without it:
+
+```
+pip install -r requirements/evaluation.txt
+```
+
 ## What blocks a real number today
 
 - **The corpus has no Voyage vectors.** Every vector observed so far came from
