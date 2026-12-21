@@ -711,13 +711,17 @@ It reads no database and calls no vendor, so it costs nothing.
    retrieval run with ranks (IR-1424), it pairs each question's answer
    correctness with its final-set recall and with its nDCG@10, and reports both
    Spearman correlations, their difference, and a bootstrap CI for each. It
-   does this twice: with IRIS's correctness and with Ragas's. The verdict is
-   judged on IRIS's correctness and says plainly whether §11's choice holds, and
-   whether the questions can tell the two measures apart at all.
+   does this twice: with IRIS's correctness and with Ragas's (Ragas's covers
+   only the cases it scored, so the two are not compared). The verdict, judged
+   on IRIS's correctness, follows §10's rule that a difference counts only when
+   its CI excludes zero: **holds** (final-set recall measurably closer),
+   **does not hold** (nDCG@10 measurably closer, so §1 is revisited),
+   **stands but is not confirmed** (the CI includes zero), or **cannot be
+   judged** (a correlation is undefined).
 
 ```
 python manage.py eval_grader_agreement --from-run RUN.json --ragas RAGAS.json \
-    --iris-pass-mark correctness=1 --iris-pass-mark support=1 \
+    --part development --iris-pass-mark correctness=1 --iris-pass-mark support=1 \
     --retrieval RETRIEVAL.json [--retrieval-config with-reranking]
 ```
 
@@ -728,6 +732,10 @@ python manage.py eval_grader_agreement --from-run RUN.json --ragas RAGAS.json \
   pass mark yet**, so `--iris-pass-mark` is required for both measures and
   recorded in the report. Choosing them is the owner's call; IR-1432 is where the
   combined verdict will fix them.
+- The retrieval run must rank to 10 and be on the answer run's set (by set name);
+  questions are paired by id. It is a separate run, so its final set is not the
+  one the answering model saw, and its nDCG uses binary gain. The report says both.
+- `--part development|held_out` is required and printed in the report's title.
 - Without `--retrieval` it reports agreement only and says the check did not run.
 - Bootstrap: `--resamples` (2000) and `--seed` (0), both recorded.
 

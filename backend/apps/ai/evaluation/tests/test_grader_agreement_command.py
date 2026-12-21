@@ -37,7 +37,7 @@ def _files(tmp_path, *, policy="proxy-corpus-vendor-no-training", lock=None, bin
 def _call(paths, *extra):
     call_command("eval_grader_agreement", "--from-run", str(paths["run"]),
                  "--ragas", str(paths["ragas"]), "--out", str(paths["out"]),
-                 "--resamples", "50", *extra)
+                 "--part", "development", "--resamples", "50", *extra)
 
 
 def _report(paths):
@@ -51,7 +51,8 @@ def test_writes_agreement_and_headline_report_with_its_caveats(tmp_path):
     _call(paths, "--retrieval", str(paths["retrieval"]), *MARKS)
     report, markdown = _report(paths)
     assert report["schema"] == "grader-agreement-1" and report["ticket"] == "IR-1429"
-    assert report["set_id"] == "graded-v1"
+    assert report["set_id"] == "graded-v1" and report["part"] == "development"
+    assert "graded-v1 development" in markdown
     assert [p["iris"] for p in report["agreement"]["pairs"]] == ["support", "correctness"]
     assert set(report["headline"]) == {"iris", "ragas"}
     assert "c2 (F01)" in markdown and "c4 (F02)" in markdown
@@ -59,6 +60,16 @@ def test_writes_agreement_and_headline_report_with_its_caveats(tmp_path):
     assert "never a finding about CIT-U research" in markdown
     assert "IR-955" in markdown and "not reopened" in markdown
     assert "§11's headline choice" in markdown
+
+
+def test_refuses_a_retrieval_run_on_another_set(tmp_path):
+    paths = _files(tmp_path)
+    data = json.loads(paths["retrieval"].read_text(encoding="utf-8"))
+    data["runs"][0]["question_set"]["name"] = "proxy-starter"
+    paths["retrieval"].write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(CommandError, match="retrieval run is on set 'proxy-starter'"):
+        _call(paths, "--retrieval", str(paths["retrieval"]), *MARKS)
+    assert not paths["out"].exists()
 
 
 def test_without_a_retrieval_run_it_reports_agreement_and_says_the_check_did_not_run(tmp_path):

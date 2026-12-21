@@ -1,7 +1,7 @@
 """Compare Ragas with IRIS's grader, and run the headline check (IR-1429, ADR-079 §3, §11).
 
     python manage.py eval_grader_agreement --from-run RUN.json --ragas RAGAS.json \\
-        --iris-pass-mark correctness=1 --iris-pass-mark support=1 \\
+        --part development --iris-pass-mark correctness=1 --iris-pass-mark support=1 \\
         [--retrieval RETRIEVAL.json [--retrieval-config LABEL]]
 
 Reads three stored run files and nothing else: no database, no vendor, no cost.
@@ -41,6 +41,8 @@ class Command(BaseCommand):
         parser.add_argument("--from-run", required=True, metavar="RUN",
                             help="the answer-quality run file")
         parser.add_argument("--ragas", required=True, help="eval_ragas's report on that run")
+        parser.add_argument("--part", required=True, choices=("development", "held_out"),
+                            help="which part of the set the runs cover")
         parser.add_argument("--retrieval", help="a retrieval run file with ranks (IR-1424)")
         parser.add_argument("--retrieval-config", help="which configuration of that file")
         parser.add_argument("--iris-pass-mark", action="append", metavar="MEASURE=SCORE")
@@ -65,6 +67,9 @@ class Command(BaseCommand):
             headline = None
             if options["retrieval"]:
                 retrieval = load_json(options["retrieval"])
+                mismatch = ga.set_problems(answer, retrieval, options["retrieval_config"])
+                if mismatch:
+                    raise CommandError("refusing: " + "; ".join(mismatch))
                 headline = {source: ga.headline_check(
                     correct, retrieval, config=options["retrieval_config"], **bootstrap)
                     for source, correct in (
@@ -75,7 +80,7 @@ class Command(BaseCommand):
 
         report = {
             "schema": "grader-agreement-1", "ticket": "IR-1429", "commit": git_commit(),
-            "source_run": answer["run_id"], "set_id": answer["set_id"],
+            "source_run": answer["run_id"], "set_id": answer["set_id"], "part": options["part"],
             "version": answer.get("version"), "data_policy": policy,
             "files": {"answer_run": file_digest(options["from_run"]),
                       "ragas_run": file_digest(options["ragas"]),

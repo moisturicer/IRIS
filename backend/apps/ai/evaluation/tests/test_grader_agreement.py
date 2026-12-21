@@ -117,6 +117,7 @@ def test_families_report_their_own_n():
 
 @pytest.mark.parametrize("marks, problem", [
     ({"correctness": 1.0}, "no IRIS pass mark for support"),
+    ({"correctnes": 1.0, "correctness": 1.0, "support": 1.0}, "correctnes is not an IRIS measure"),
     ({"correctness": 1.5, "support": 1.0}, "between 0 and 1"),
 ])
 def test_iris_pass_marks_are_required_and_bounded(marks, problem):
@@ -133,6 +134,13 @@ def test_binding_refuses_a_ragas_run_of_another_answer_run():
                         "the Ragas run scored a different copy of the answer run file"]
 
 
+def test_binding_refuses_runs_with_no_run_id():
+    answer, ragas = _runs()
+    del answer["run_id"]
+    ragas = {**ragas, "source_run": None, "source_run_file_sha256": "f"}
+    assert ga.binding_problems(answer, "f", ragas) == ["the Ragas run scored run None, not None"]
+
+
 def test_binding_refuses_a_file_that_is_not_a_ragas_run():
     answer, ragas = _runs()
     assert ga.binding_problems(answer, "f", {**ragas, "schema": "x",
@@ -147,24 +155,49 @@ def _question(qid, fsr, ndcg):
     return q if ndcg is None else {**q, "ranks": [1], "ndcg": ndcg}
 
 
-def _retrieval(rows, label="with-reranking"):
+def _retrieval(rows, label="with-reranking", k=10, name="graded-v1"):
     return {"schema": "retrieval-run-2", "runs": [{
-        "config": {"label": label, "retrieval_limit": 10},
+        "question_set": {"name": name},
+        "config": {"label": label, "retrieval_limit": k},
         "questions": [_question(*r) for r in rows]}]}
 
 
 CORRECT = {"q1": 1.0, "q2": 0.0, "q3": 1.0, "q4": 0.5, "q5": 0.0, "q6": 1.0, "q8": 1.0}
 SEARCH = [("q1", 1.0, 0.5), ("q2", 0.0, 0.6), ("q3", 1.0, 0.3), ("q4", 0.5, 1.0),
           ("q5", 0.0, 0.2), ("q7", 1.0, 1.0), ("q8", 1.0, None)]
+# 24 questions: final-set recall follows correctness, nDCG runs against it.
+WIDE_CORRECT = {f"w{i}": (0.0, 0.5, 1.0)[i % 3] for i in range(24)}
+WIDE_SEARCH = [(f"w{i}", (0.0, 0.5, 1.0)[i % 3], (1.0, 0.6, 0.2)[i % 3] + i / 1000)
+               for i in range(24)]
 
 
-def test_headline_holds_when_final_set_recall_tracks_correctness_better():
+def test_on_five_questions_the_rhos_are_exact():
     check = ga.headline_check(CORRECT, _retrieval(SEARCH), resamples=200)
     assert check["n"] == 5 and check["k"] == 10
     assert check["final_set_recall"]["spearman"] == pytest.approx(1.0)
     assert check["ndcg"]["spearman"] == pytest.approx(0.0)
     assert check["difference"]["estimate"] == pytest.approx(1.0)
-    assert check["holds"] is True
+
+
+def test_headline_holds_when_final_set_recall_tracks_correctness_measurably_better():
+    check = ga.headline_check(WIDE_CORRECT, _retrieval(WIDE_SEARCH), resamples=300)
+    assert check["outcome"] == "holds"
+    assert ga.headline_verdict(check).startswith("holds on these 24 questions")
+
+
+def test_headline_does_not_hold_when_ndcg_tracks_correctness_measurably_better():
+    swapped = [(q, n, f) for q, f, n in WIDE_SEARCH]
+    check = ga.headline_check(WIDE_CORRECT, _retrieval(swapped), resamples=300)
+    assert check["outcome"] == "does_not_hold"
+    assert "calls for revisiting §1" in ga.headline_verdict(check)
+
+
+def test_a_difference_whose_ci_includes_zero_is_inconclusive_not_a_reversal():
+    swapped = [(q, n, f) for q, f, n in SEARCH if n is not None]
+    check = ga.headline_check(CORRECT, _retrieval(swapped), resamples=300)
+    assert check["difference"]["estimate"] < 0
+    assert check["outcome"] == "inconclusive"
+    assert ga.headline_verdict(check).startswith("stands but is not confirmed")
 
 
 def test_headline_names_unmatched_and_unranked_questions():
@@ -174,17 +207,10 @@ def test_headline_names_unmatched_and_unranked_questions():
     assert check["no_rank"] == ["q8"]
 
 
-def test_headline_does_not_hold_when_ndcg_tracks_correctness_better():
-    swapped = [(q, n, f) for q, f, n in SEARCH if n is not None]
-    check = ga.headline_check(CORRECT, _retrieval(swapped), resamples=20)
-    assert check["holds"] is False
-    assert "does not hold" in ga.headline_verdict(check)
-
-
 def test_headline_cannot_be_judged_when_a_correlation_is_undefined():
     flat = [(q, 1.0, n) for q, _, n in SEARCH]
     check = ga.headline_check(CORRECT, _retrieval(flat), resamples=20)
-    assert check["holds"] is None
+    assert check["outcome"] == "undefined"
     assert ga.headline_verdict(check).startswith("cannot be judged")
 
 
@@ -195,6 +221,11 @@ def test_headline_refuses_a_retrieval_run_without_ranks():
         ga.headline_check(CORRECT, old)
 
 
+def test_headline_refuses_ranks_to_any_depth_but_ten():
+    with pytest.raises(ValueError, match="ranks to 20, not the 10"):
+        ga.headline_check(CORRECT, _retrieval(SEARCH, k=20))
+
+
 def test_headline_needs_a_configuration_named_when_the_file_holds_several():
     data = _retrieval(SEARCH)
     data["runs"].append({**data["runs"][0], "config": {"label": "no-reranking",
@@ -203,6 +234,13 @@ def test_headline_needs_a_configuration_named_when_the_file_holds_several():
         ga.headline_check(CORRECT, data)
     assert ga.headline_check(CORRECT, data, config="no-reranking", resamples=5)["config"] == \
         "no-reranking"
+
+
+def test_a_retrieval_run_on_another_set_is_a_set_problem():
+    answer = {"set_id": "graded-v1"}
+    assert ga.set_problems(answer, _retrieval(SEARCH)) == []
+    assert ga.set_problems(answer, _retrieval(SEARCH, name="proxy-starter")) == [
+        "the retrieval run is on set 'proxy-starter', the answer run on 'graded-v1'"]
 
 
 def test_iris_correctness_keeps_only_questions_expecting_an_answer():

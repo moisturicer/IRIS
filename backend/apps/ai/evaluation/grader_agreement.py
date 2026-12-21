@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Callable, Optional, Sequence
+from typing import Callable, NamedTuple, Optional, Sequence
+
+from apps.ai.evaluation.answer_quality import FAMILIES
 
 
 def _ranks(values: Sequence[float]) -> list[float]:
@@ -76,7 +78,7 @@ def binding_problems(answer_run, answer_file_sha256: str, ragas_run) -> list[str
     if ragas_run.get("schema") != RAGAS_SCHEMA:
         return [f"the Ragas file is not a {RAGAS_SCHEMA} report"]
     problems = []
-    if ragas_run.get("source_run") != answer_run.get("run_id"):
+    if not answer_run.get("run_id") or ragas_run.get("source_run") != answer_run.get("run_id"):
         problems.append(f"the Ragas run scored run {ragas_run.get('source_run')}, "
                         f"not {answer_run.get('run_id')}")
     if ragas_run.get("source_run_file_sha256") != answer_file_sha256:
@@ -85,7 +87,9 @@ def binding_problems(answer_run, answer_file_sha256: str, ragas_run) -> list[str
 
 
 def _check_marks(marks) -> dict:
-    problems = []
+    known = {name for name, _ in PAIRS}
+    problems = [f"{name} is not an IRIS measure ({', '.join(sorted(known))})"
+                for name in marks if name not in known]
     for name, _ in PAIRS:
         mark = marks.get(name)
         if mark is None:
@@ -112,9 +116,8 @@ def _skip_reasons(ragas_run) -> dict:
     return reasons
 
 
-def _pair(iris_name, ragas_name, iris_mark, ragas_run, iris_rows, ragas_cases, *,
+def _pair(iris_name, ragas_name, iris_mark, ragas_mark, iris_rows, ragas_cases, skipped, *,
           resamples, seed) -> dict:
-    skipped = _skip_reasons(ragas_run)
     rows, not_comparable = [], []
     for case in iris_rows:
         cid, ragas_case = case["id"], ragas_cases.get(case["id"])
@@ -132,7 +135,7 @@ def _pair(iris_name, ragas_name, iris_mark, ragas_run, iris_rows, ragas_cases, *
     measures = _agreement_measures(rows)
     return {
         "iris": iris_name, "ragas": ragas_name, "iris_pass_mark": iris_mark,
-        "ragas_pass_mark": ragas_run["lock"]["pass_marks"][ragas_name], **measures,
+        "ragas_pass_mark": ragas_mark, **measures,
         "spearman_ci": bootstrap_ci(
             [(r["iris_score"], r["ragas_score"]) for r in rows],
             lambda ps: spearman([p[0] for p in ps], [p[1] for p in ps]),
@@ -153,8 +156,9 @@ def agreement(answer_run, ragas_run, *, iris_marks, resamples: int = 2000, seed:
     marks = _check_marks(iris_marks)
     iris_rows = answer_run["scores"][ragas_run["engine"]]
     ragas_cases = {c["id"]: c for c in ragas_run["cases"]}
+    ragas_marks, skipped = ragas_run["lock"]["pass_marks"], _skip_reasons(ragas_run)
     return {"engine": ragas_run["engine"], "iris_pass_marks": marks,
-            "pairs": [_pair(i, r, marks[i], ragas_run, iris_rows, ragas_cases,
+            "pairs": [_pair(i, r, marks[i], ragas_marks[r], iris_rows, ragas_cases, skipped,
                             resamples=resamples, seed=seed) for i, r in PAIRS]}
 
 
@@ -172,6 +176,10 @@ def ragas_correctness(ragas_run) -> dict:
             if c["scores"].get("factual_correctness") is not None}
 
 
+#: ADR-079 §11 compares final-set recall with nDCG at this depth.
+NDCG_K = 10
+
+
 def _retrieval_run(retrieval, config):
     runs = retrieval["runs"]
     labels = [r["config"]["label"] for r in runs]
@@ -185,36 +193,66 @@ def _retrieval_run(retrieval, config):
     if not any("ranks" in q for q in run["questions"]):
         raise ValueError("the retrieval run records no ranks (written before IR-1424), "
                          "so nDCG cannot be computed")
+    if run["config"]["retrieval_limit"] != NDCG_K:
+        raise ValueError(f"the retrieval run ranks to {run['config']['retrieval_limit']}, "
+                         f"not the {NDCG_K} ADR-079 §11 compares")
     return run
 
 
-def _rho_of(index):
-    return lambda rows: spearman([r[0] for r in rows], [r[index] for r in rows])
+def set_problems(answer_run, retrieval, config=None) -> list[str]:
+    """Why the retrieval run's questions are not the answer run's, by set name."""
+    run = _retrieval_run(retrieval, config)
+    name = (run.get("question_set") or {}).get("name")
+    return [] if name == answer_run.get("set_id") else [
+        f"the retrieval run is on set {name!r}, the answer run on {answer_run.get('set_id')!r}"]
+
+
+class Paired(NamedTuple):
+    correctness: float
+    final_set_recall: float
+    ndcg: float
+
+
+def _rho_final_set(rows):
+    return spearman([r.correctness for r in rows], [r.final_set_recall for r in rows])
+
+
+def _rho_ndcg(rows):
+    return spearman([r.correctness for r in rows], [r.ndcg for r in rows])
 
 
 def _difference(rows):
-    fsr, ndcg = _rho_of(1)(rows), _rho_of(2)(rows)
+    fsr, ndcg = _rho_final_set(rows), _rho_ndcg(rows)
     return None if fsr is None or ndcg is None else fsr - ndcg
+
+
+def _outcome(diff, ci) -> str:
+    """ADR-079 §10's rule: a difference counts only when its CI excludes zero."""
+    if diff is None or ci["low"] is None:
+        return "undefined"
+    if ci["high"] < 0:
+        return "does_not_hold"
+    return "holds" if ci["low"] > 0 else "inconclusive"
 
 
 def headline_check(correctness, retrieval, *, config=None, resamples: int = 2000,
                    seed: int = 0) -> dict:
-    """Per question, how closely final-set recall and nDCG@k track answer correctness."""
+    """Per question, how closely final-set recall and nDCG@10 track answer correctness."""
     run = _retrieval_run(retrieval, config)
-    k = run["config"]["retrieval_limit"]
     questions = {q["question_id"]: q for q in run["questions"]}
     shared = [qid for qid in correctness if qid in questions]
     ranked = [qid for qid in shared if "ndcg" in questions[qid]]
-    rows = [(correctness[q], questions[q]["final_set_recall"], questions[q]["ndcg"])
+    rows = [Paired(correctness[q], questions[q]["final_set_recall"], questions[q]["ndcg"])
             for q in ranked]
     ci = dict(resamples=resamples, seed=seed)
-    fsr, ndcg, diff = _rho_of(1)(rows), _rho_of(2)(rows), _difference(rows)
+    diff, diff_ci = _difference(rows), bootstrap_ci(rows, _difference, **ci)
     return {
-        "config": run["config"]["label"], "k": k, "n": len(rows),
-        "final_set_recall": {"spearman": fsr, "ci": bootstrap_ci(rows, _rho_of(1), **ci)},
-        "ndcg": {"spearman": ndcg, "ci": bootstrap_ci(rows, _rho_of(2), **ci)},
-        "difference": {"estimate": diff, "ci": bootstrap_ci(rows, _difference, **ci)},
-        "holds": None if diff is None else diff >= 0,
+        "config": run["config"]["label"], "k": NDCG_K, "n": len(rows),
+        "final_set_recall": {"spearman": _rho_final_set(rows),
+                             "ci": bootstrap_ci(rows, _rho_final_set, **ci)},
+        "ndcg": {"spearman": _rho_ndcg(rows), "ci": bootstrap_ci(rows, _rho_ndcg, **ci)},
+        "difference": {"estimate": diff, "ci": diff_ci},
+        "outcome": _outcome(diff, diff_ci),
         "answer_only": sorted(q for q in correctness if q not in questions),
         "retrieval_only": sorted(q for q in questions if q not in correctness),
         "no_rank": sorted(q for q in shared if q not in ranked),
@@ -228,20 +266,20 @@ def _r(value) -> str:
 def headline_verdict(check) -> str:
     """ADR-079 §11's question, answered in one sentence."""
     fsr, ndcg = check["final_set_recall"]["spearman"], check["ndcg"]["spearman"]
-    k, n = check["k"], check["n"]
-    if check["holds"] is None:
-        return (f"cannot be judged on these {n} questions: a correlation is undefined "
-                f"(final-set recall ρ {_r(fsr)}, nDCG@{k} ρ {_r(ndcg)})")
-    low, high = check["difference"]["ci"]["low"], check["difference"]["ci"]["high"]
-    separated = low is not None and (low > 0 or high < 0)
-    tail = ("" if separated else
-            f"; the difference's 95% CI {_r(low)} to {_r(high)} includes zero, so these "
-            "questions do not tell the two apart")
-    if check["holds"]:
-        return (f"holds on these {n} questions: final-set recall tracked correctness at least "
-                f"as closely as nDCG@{k} (ρ {_r(fsr)} against {_r(ndcg)}){tail}")
-    return (f"does not hold on these {n} questions: nDCG@{k} tracked correctness more closely "
-            f"(ρ {_r(ndcg)} against {_r(fsr)}), so ADR-079 §11 calls for revisiting §1{tail}")
+    k, n, outcome = check["k"], check["n"], check["outcome"]
+    rhos = f"final-set recall ρ {_r(fsr)}, nDCG@{k} ρ {_r(ndcg)}"
+    if outcome == "undefined":
+        return f"cannot be judged on these {n} questions: a correlation is undefined ({rhos})"
+    ci = check["difference"]["ci"]
+    span = f"the difference's 95% CI is {_r(ci['low'])} to {_r(ci['high'])}"
+    if outcome == "holds":
+        return (f"holds on these {n} questions: final-set recall tracked correctness more "
+                f"closely than nDCG@{k} ({rhos}; {span})")
+    if outcome == "does_not_hold":
+        return (f"does not hold on these {n} questions: nDCG@{k} tracked correctness more "
+                f"closely ({rhos}; {span}), so ADR-079 §11 calls for revisiting §1")
+    return (f"stands but is not confirmed on these {n} questions: neither measure tracked "
+            f"correctness measurably better ({rhos}; {span} and includes zero)")
 
 
 # -- the report ---------------------------------------------------------------------
@@ -255,13 +293,22 @@ CAVEATS = (
 )
 
 
+HEADLINE_NOTES = (
+    "A difference counts only when its bootstrap 95% CI excludes zero (ADR-079 §10).",
+    "The search run is separate from the answer run, so its final set is not the one the "
+    "answering model saw; the two are paired by question id on the same set.",
+    "nDCG@10 here uses binary gain: a grade-1 passage counts as a grade-2 one.",
+    "Ragas's row covers only the cases Ragas scored (no refusals, failures, listings or cases "
+    "without a readable citation), so it is not comparable with IRIS's row. The verdict uses "
+    "IRIS's.",
+)
+
+
 def _ci(ci) -> str:
     return "n/a" if ci["low"] is None else f"{ci['low']:.3f} to {ci['high']:.3f}"
 
 
 def _family(code) -> str:
-    from apps.ai.evaluation.answer_quality import FAMILIES
-
     return f"{code} {FAMILIES[code]}" if code in FAMILIES else code
 
 
@@ -307,13 +354,14 @@ def _headline_lines(source, check) -> list[str]:
             f"{_ci(check['difference']['ci'])} |", "",
             f"Not paired: {len(check['answer_only'])} with no search result, "
             f"{len(check['retrieval_only'])} with no graded answer, {len(check['no_rank'])} with "
-            "no recorded rank.", "", f"Verdict: {headline_verdict(check)}.", ""]
+            "no recorded rank (no label, or a run before IR-1424).", "",
+            f"Verdict: {headline_verdict(check)}.", ""]
 
 
 def render_markdown(report) -> str:
     agreement, headline = report["agreement"], report["headline"]
-    lines = [f"# Grader agreement and headline check — {report['set_id']}, "
-             f"run {report['source_run'][:8]}", "",
+    lines = [f"# Grader agreement and headline check — {report['set_id']} "
+             f"{report['part']}, run {report['source_run'][:8]}", "",
              f"Engine `{agreement['engine']}`. Answering model `{report['models']['answer']}`, "
              f"IRIS grader `{report['models']['iris_grader']}`, Ragas grader "
              f"`{report['models']['ragas_grader']}`. Ragas pass marks come from its frozen lock; "
@@ -325,6 +373,7 @@ def render_markdown(report) -> str:
     if headline is None:
         lines += ["The headline check was not run: no retrieval run was given.", ""]
     else:
+        lines += [f"- {note}" for note in HEADLINE_NOTES] + [""]
         for source, check in headline.items():
             lines += _headline_lines("IRIS's grader" if source == "iris" else "Ragas", check)
         lines += [f"**§11's headline choice, judged on IRIS's correctness:** "
