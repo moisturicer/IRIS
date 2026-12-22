@@ -51,6 +51,8 @@ FULLER_PROMPT_VERSION = "agent-research-14"
 #: agent-research-14's text with three dates to filter and sort by, and what "recent" means (IR-1316).
 DATED_PROMPT_VERSION = "agent-research-15"
 DATED_TOOL_VERSION = "research-14"
+#: agent-research-15's text and research-14's tools, with formulas written as LaTeX (IR-1438).
+LATEX_PROMPT_VERSION = "agent-research-16"
 
 INSTRUCTIONS = (
     "You are the IRIS research assistant. Answer the reader's question directly. "
@@ -241,6 +243,17 @@ DATED_INSTRUCTIONS = FULLER_INSTRUCTIONS.replace(_YEARS_RULE, "", 1).replace(
         "a number of years or days. A paper with no recorded year is left out of a year range: when undated "
         "is above zero, say how many were left out. Give these dates without passage handles, never from "
         "memory, and never take a year in a paper's text for its recorded date.\n\n" + _PAPERS_ANCHOR), 1)
+#: What agent-research-15 said about brackets and transcribed formulas, which agent-research-16 replaces (IR-1438).
+_BRACKETS_RULE = "use no other brackets. "
+_FORMULAS_RULE = "Formulas in the text were transcribed: describe them as read."
+#: agent-research-15's text with formulas written as LaTeX (IR-1438).
+LATEX_INSTRUCTIONS = DATED_INSTRUCTIONS.replace(_FORMULAS_RULE, (
+    "Formulas in the text were transcribed: write them as LaTeX with the symbols and numbers as read, and "
+    "do not correct or complete them."), 1).replace(_BRACKETS_RULE, (
+        "outside formulas and code, use no other square brackets. Write every formula as LaTeX: $...$ inside "
+        "a sentence, such as $x \\in [0, 1]$, and $$...$$ on lines of its own for one that stands alone. "
+        "Square brackets are allowed inside formulas and code. Keep citations outside formulas: cite a "
+        "formula on lines of its own in the sentence just before or after it. "), 1)
 #: Gives a run under research-14 today's date and the recent ranges (IR-1316).
 TODAY_PREFIX = "[IRIS today] "
 #: Labels an earlier Turn's question under research-10 (IR-1168).
@@ -290,6 +303,7 @@ PROMPTS = {
     (DETAILS_PROMPT_VERSION, DETAILS_TOOL_VERSION): DETAILS_INSTRUCTIONS,
     (FULLER_PROMPT_VERSION, DETAILS_TOOL_VERSION): FULLER_INSTRUCTIONS,
     (DATED_PROMPT_VERSION, DATED_TOOL_VERSION): DATED_INSTRUCTIONS,
+    (LATEX_PROMPT_VERSION, DATED_TOOL_VERSION): LATEX_INSTRUCTIONS,
 }
 
 #: Any spelling of either marker inside paper text, so the text cannot close or reopen it.
@@ -333,6 +347,9 @@ REPAIR_FEEDBACK = {
                               "the search found. State a total only in the sentence giving the exact "
                               "figure count_records returned.",
 }
+#: agent-research-16's repair allows brackets inside formulas and code (IR-1438).
+LATEX_REPAIR_FEEDBACK = {**REPAIR_FEEDBACK, "unknown_citation": REPAIR_FEEDBACK["unknown_citation"].replace(
+    "use no other brackets", "use no other square brackets outside formulas and code", 1)}
 REPAIR_NOTE = (
     "[IRIS validation] Your draft failed these checks. Rewrite the whole answer once. For each item: "
     "correct it if a passage you read supports it; otherwise remove the claim, qualify it, or say the "

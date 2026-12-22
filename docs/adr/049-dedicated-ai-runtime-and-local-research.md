@@ -344,3 +344,19 @@ Both vector reads order the rows of the policy-filtered `research_vectors` / `re
    - **Considered:** a Markdown parser in each Python service (exact, but a new dependency in both), and sending citation positions to the page (one rule, but a protocol change and no fix for stored answers).
 
 Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Stored AI Overviews keep the text they were saved with. Asking the model to write formulas as LaTeX is IR-1438 "Ask IRIS writes formulas as LaTeX". Not measured: no paid run was made.
+
+## Amendment — 2026-12-22 (IR-1438): formulas written as LaTeX, under `agent-research-16`
+
+**Status: Proposed.** Drafted by an AI agent for IR-1438; it needs the owner's decision before it ships. Nothing here is decided by the agent.
+
+**Why.** The instructions never said how to write a formula. They said to use "no other brackets" than citations and to describe transcribed formulas "as read", so the model could put $x \in [0, 1]$ into words although the page can typeset it. IR-1437 "Formulas and code in AI answers lose their square brackets" had to land first: without it, more LaTeX meant more damaged formulas.
+
+1. **`agent-research-16` reuses `research-14`'s tools and changes two rules of `agent-research-15`'s text.**
+   - *Brackets:* outside formulas and code, no square brackets other than citations. Every formula is LaTeX, `$...$` inside a sentence and `$$...$$` on lines of its own. Brackets inside formulas and code are allowed. Citations stay outside formulas; a formula on lines of its own is cited in the sentence just before or after it, which is where IR-1437's check looks.
+   - *Transcribed formulas:* written as LaTeX with the symbols and numbers as read, never corrected or completed. "As read" is kept as a rule about content, no longer about form.
+2. **The repair message follows the same rule under this pin.** For an unknown citation it told the model to "use no other brackets", which would have undone item 1 on a repaired draft. `agent-research-16` is told "no other square brackets outside formulas and code"; every earlier pin still gets the old sentence.
+3. **New AGENT runs are pinned to `agent-research-16`/`research-14`.** Every earlier version keeps its bytes, and a run pinned to one finishes on it. `test_ai_runtime_prompts_contract.py` records the new digest beside the others. No tool or answer check changes.
+   - **Gain:** formulas should reach the reader typeset instead of in words, and no instruction contradicts what the checks allow. **Cost:** about 75 more words in every run's instructions. More formulas also means more numbers inside formulas to check, so more drafts may need the repair turn. A single dollar amount beside a formula in one paragraph, as in "costs $5 for $x$ units", can still be misread as a formula; IR-1437 escapes amounts only when there are two or more, and more formulas make this likelier.
+   - **Considered:** turning formulas in words into LaTeX after the answer is written (no prompt change, but it guesses at meaning), and editing `agent-research-15` in place (no new version, but it changes a pinned text and breaks saved checkpoints).
+
+**Not measured.** The tests use a scripted model, so they show what the model is told, not that it obeys. Whether answers change can only be seen in a paid run, which needs the owner's approval; none was made.

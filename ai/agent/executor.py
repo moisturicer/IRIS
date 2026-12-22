@@ -41,7 +41,8 @@ from ai.agent.prompts import (  # noqa: F401 -- re-exported: callers and pinned 
     DELIMITED_TOOL_VERSION, COHERENT_PROMPT_VERSION,
     COHERENT_TOOL_VERSION, COMPACT_REQUEST, EARLIER_TURN, EVIDENCE_INSTRUCTIONS,
     EVIDENCE_PROMPT_VERSION, EVIDENCE_TOOL_VERSION, FINAL_NOTE, HYBRID_INSTRUCTIONS, HYBRID_PROMPT_VERSION,
-    HYBRID_TOOL_VERSION, INSTRUCTIONS, LISTING_INSTRUCTIONS, LISTING_PROMPT_VERSION, LISTING_TOOL_VERSION,
+    HYBRID_TOOL_VERSION, INSTRUCTIONS, LATEX_PROMPT_VERSION, LISTING_INSTRUCTIONS,
+    LISTING_PROMPT_VERSION, LISTING_TOOL_VERSION,
     MANUSCRIPT_INSTRUCTIONS, MANUSCRIPT_PROMPT_VERSION, MANUSCRIPT_TOOL_VERSION, METADATA_INSTRUCTIONS,
     METADATA_PROMPT_VERSION, METADATA_TOOL_VERSION, PAPER_CHAT_PREFIX, PROMPT_VERSION, PROMPTS,
     RECOVERY_INSTRUCTIONS, RECOVERY_PROMPT_VERSION, RECOVERY_TOOL_VERSION, RESEARCH_INSTRUCTIONS,
@@ -84,6 +85,8 @@ SELECTION_TOOL_VERSIONS = (SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_T
 DETAILS_TOOL_VERSIONS = (DETAILS_TOOL_VERSION, DATED_TOOL_VERSION)
 #: Versions told today's date, whose tools read the three dates (IR-1316).
 DATED_TOOL_VERSIONS = (DATED_TOOL_VERSION,)
+#: Prompt versions whose repair allows brackets inside formulas and code (IR-1438).
+LATEX_PROMPT_VERSIONS = (LATEX_PROMPT_VERSION,)
 #: Of the bytes a read may fill, the share kept for JSON escaping of its text.
 ESCAPE_SHARE = 0.9
 #: Over-capacity codes that close research rather than end the run; the final answer must still fit.
@@ -361,6 +364,8 @@ class _Run:
         self.repairs = 2
         #: research-8 and later repairs never mention the unseen draft (IR-1004, IR-1166).
         self.fresh_repairs = version in EVIDENCE_TOOL_VERSIONS
+        #: agent-research-16 writes formulas as LaTeX, brackets included (IR-1438).
+        self.latex = agent.pin.prompt_version in LATEX_PROMPT_VERSIONS
         #: research-10 numbers earlier Turns and lists what they cited (IR-1168).
         self.cites = version in CITED_TOOL_VERSIONS
         #: research-11 and later quote paper text wherever it reaches the model (IR-1196).
@@ -858,7 +863,7 @@ class _Run:
         if not self.agent.reserves.repair_tokens:
             return None
         # `history` already ends with the draft; the feedback follows it.
-        history = [*history, User(assurance.feedback(found, unseen=self.fresh_repairs))]
+        history = [*history, User(assurance.feedback(found, unseen=self.fresh_repairs, latex=self.latex))]
         request, status = self.agent.estimate(self.request(history, closed=True))
         if not self.budget.fits([(status.occupancy_tokens, request.max_output_tokens)]):
             return None
