@@ -67,7 +67,7 @@ export function EarlierConversation({ id }: { id: number }) {
     {!conversation && !failure && <p role="status" className="p-6 text-sm text-ink-quiet">Opening conversation…</p>}
     {conversation && <CitationConversationContext.Provider value={conversation.id}>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <ChatMessageList messages={earlierTranscript(conversation)} isLoading={false} />
+        <ChatMessageList messages={earlierTranscript(conversation)} />
       </div>
     </CitationConversationContext.Provider>}
   </div>;

@@ -73,6 +73,3 @@ export const CHAT_OPENING_COLUMN = "mx-auto w-full max-w-[min(92vw,68ch)]";
 // A round composer control: 44 px on touch, 36 px beside a pointer.
 export const CHAT_COMPOSER_ICON =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full [@media(pointer:fine)]:size-9";
-
-// Defined in index.css: it has to reach the end of a list as well as a paragraph.
-export const CHAT_STREAM_CARET = "answer-caret";

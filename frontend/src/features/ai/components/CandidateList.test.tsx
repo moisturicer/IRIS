@@ -1,7 +1,6 @@
 /**
- * A listing's candidates, live and finished (IR-546): pending cards that move
- * to a state by record id, a final list that separates every state in words,
- * and the same on a reopened conversation.
+ * A finished listing's candidates (IR-546): a list that separates every state
+ * in words, on a reopened conversation.
  */
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -9,57 +8,9 @@ import { describe, expect, it } from "vitest";
 import { turnToMessages } from "@/lib/chatMessages";
 import { expectNoBlockingA11yViolations } from "@/test/axe";
 import { renderScreen, screen, within } from "@/test/render";
-import type { AnswerListing, CandidateRow, ConversationTurn } from "@/types/ai";
+import type { AnswerListing, ConversationTurn } from "@/types/ai";
 
 import { ChatMessageBubble } from "./ChatMessageBubble";
-import { LiveCandidates } from "./CandidateList";
-import { StreamingMessageBubble } from "./StreamingMessageBubble";
-
-const PENDING: CandidateRow[] = [
-  { record_id: 1, title: "Flood Prediction", state: "pending" },
-  { record_id: 2, title: "Tilapia Ponds", state: "pending" },
-  { record_id: 3, state: "unassessed", restricted: true },
-];
-
-describe("the live candidates", () => {
-  it("names every paper as relevance pending and never as a match", async () => {
-    const { container } = renderScreen(<LiveCandidates candidates={PENDING} />);
-    const items = within(screen.getByRole("list", { name: "Candidates" })).getAllByRole("listitem");
-    expect(items.map((item) => item.textContent)).toEqual([
-      "Flood Prediction · Relevance pending",
-      "Tilapia Ponds · Relevance pending",
-      "A paper IRIS may not read · Could not be assessed",
-    ]);
-    expect(screen.queryByText(/Matches/)).toBeNull();
-    await expectNoBlockingA11yViolations(container);
-  });
-
-  it("links each paper, and a restricted one never shows a title", () => {
-    renderScreen(<LiveCandidates candidates={PENDING} />);
-    expect(screen.getByRole("link", { name: "Flood Prediction" })).toHaveAttribute("href", "/records/1");
-    expect(screen.getByRole("link", { name: "A paper IRIS may not read" })).toHaveAttribute("href", "/records/3");
-  });
-
-  // The stream's one status row is the only live region (IR-596).
-  it("leaves announcing progress to the stream's status row, so it is said once", () => {
-    renderScreen(<LiveCandidates candidates={[{ ...PENDING[0], state: "included" }, PENDING[1]]} />);
-    expect(screen.queryByRole("status")).toBeNull();
-  });
-
-  it("renders nothing for an empty preview", () => {
-    const { container } = renderScreen(<LiveCandidates candidates={[]} />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("appears inside the streaming reply", () => {
-    renderScreen(
-      <StreamingMessageBubble state={{
-        activity: "thinking", label: "Thinking…", text: "", citations: [], candidates: PENDING,
-      }} />,
-    );
-    expect(screen.getByRole("region", { name: "Candidate papers" })).toBeInTheDocument();
-  });
-});
 
 const LISTING: AnswerListing = {
   completeness: "matches_found",
