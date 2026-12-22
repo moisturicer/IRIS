@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";
 import { fireEvent, renderScreen, screen, userEvent, waitFor } from "@/test/render";
+import { useAuthStore } from "@/store/auth.store";
 import type { Citation } from "@/types/ai";
 import { CitationText } from "../components/CitationText";
 import type { FiguresByRecord } from "./placeFigures";
@@ -158,13 +159,16 @@ describe("what the reader gets", () => {
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
   });
 
-  it("marks the image as the paper reader marks a page", async () => {
+  it("names the reader under the image, and draws nothing over it", async () => {
+    useAuthStore.setState({ user: { first_name: "Ana", last_name: "Cruz", email: "ana@example.test" } as never });
     const { container } = answer("Accuracy rises (Fig. 5) [1].", [cite(1)]);
     const image = await screen.findByRole("img", { name: /^Figure from/ });
     Object.defineProperties(image, { naturalWidth: { value: 640 }, naturalHeight: { value: 480 } });
     fireEvent.load(image);
 
-    expect(container.querySelector("figure a svg")).not.toBeNull();
+    expect(screen.getByText("Viewed by Ana Cruz (ana@example.test) via CIT-U IRIS")).toBeInTheDocument();
+    expect(container.querySelector("figure svg")).toBeNull();
+    useAuthStore.setState({ user: null });
     expect(image).toHaveStyle({ width: "427px", height: "320px" });
   });
 

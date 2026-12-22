@@ -546,7 +546,7 @@ FR-M3-01, FR-M4: stable labels only, per the frozen-SRS rule.
 2. **The match must be the only one.** A cited caption is matched on Record, page and caption text; a named number on the number printed in the caption. No match, or two, shows nothing.
 3. **Django says which Figures a paper has.** `GET /records/<id>/figures/` lists the id, page and caption of the captioned Figures of the revision this reader is served, behind the same `visible_to` lookup as the image. The page matches; the AI runtime gets no new access and stores nothing new, so saved answers show Figures too. IR-293 had proposed a reference carried on the citation.
 4. **Ask IRIS, Paper Chat and the AI Overview.** The Overview cites whole pages, so only the named number applies there. Earlier read-only Conversations are unchanged.
-5. **A Figure sits under the block that points at it**, once per answer, at most three per answer, and opens the paper at its page. It carries the paper reader's watermark (ADR-048), so a screenshot of an answer is marked like one of the paper.
+5. **A Figure sits under the block that points at it**, once per answer, at most three per answer, and opens the paper at its page. A line under the image names the signed-in reader, so a screenshot shows who took it. The paper reader's diagonal "PROPERTY OF CIT-U" mark (ADR-048) was tried on it and removed the same day, because it covered the chart.
 6. **A screen reader hears the caption, the paper and the page**, never the description, not even as alternative text.
 7. **A Figure that is missing, uncaptioned, refused or broken is left out.** The text and its citations stay. Copied and downloaded answers stay text.
 

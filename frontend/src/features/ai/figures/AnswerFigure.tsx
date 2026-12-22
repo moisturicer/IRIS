@@ -2,18 +2,15 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { recordsApi } from "@/api/records";
 import { FOCUS_RING } from "@/components/ui/interaction";
-import { ReaderWatermark } from "@/features/records/paper-view/ReaderWatermark";
+import { readerWatermarkLine } from "@/features/records/paper-view/ReaderWatermark";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import { useCitationLink } from "@/lib/citedPage";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/auth.store";
 import type { ChatCitation } from "@/types/ai";
 import type { PaperFigure } from "./placeFigures";
 
 const MAX_HEIGHT = 320;
-/** Clear space under the image, so the watermark's reader line never covers an axis. */
-const MARK_STRIP = 26;
-/** Narrower than this and that line wraps onto the image. */
-const MIN_FRAME = 280;
 
 function useFigureImage(record: number, figure: number) {
   const [image, setImage] = useState<{ url: string | null; failed: boolean }>({ url: null, failed: false });
@@ -53,6 +50,7 @@ export function AnswerFigure({ record, figure, title, citation }: {
   citation?: ChatCitation;
 }) {
   const captionId = useId();
+  const reader = useAuthStore((s) => s.user);
   const { url, failed, fail } = useFigureImage(record, figure.id);
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   const caption = useRef<HTMLSpanElement>(null);
@@ -74,23 +72,17 @@ export function AnswerFigure({ record, figure, title, citation }: {
 
   const fit = natural && Math.min(1, MAX_HEIGHT / natural.height, (areaWidth || natural.width) / natural.width);
   const size = natural && fit ? { width: Math.round(natural.width * fit), height: Math.round(natural.height * fit) } : null;
-  const frame = size && {
-    width: Math.max(size.width, Math.min(MIN_FRAME, areaWidth || MIN_FRAME)),
-    height: size.height + MARK_STRIP,
-  };
 
   return (
     <figure ref={areaRef} aria-labelledby={url ? captionId : undefined} className="not-prose my-4 min-w-0">
-      {!url && <div aria-hidden className="h-40 max-w-md animate-pulse rounded-control bg-disabled-surface motion-reduce:animate-none" />}
+      {!url && <div aria-hidden className="mx-auto h-40 max-w-md animate-pulse rounded-control bg-disabled-surface motion-reduce:animate-none" />}
       {url && (
         <>
           <Link
             to={to}
             state={state}
             title={`Open the paper at page ${figure.page}`}
-            // The mark's line is set by the reader, not by the answer's leading or the Overview's justified text.
-            className="relative block max-w-full overflow-hidden rounded-control bg-surface leading-tight ring-1 ring-divider hover:ring-accent/50 [&_p]:!text-center"
-            style={frame ?? undefined}
+            className="mx-auto block w-fit max-w-full overflow-hidden rounded-control bg-surface ring-1 ring-divider hover:ring-accent/50"
           >
             <img
               src={url}
@@ -101,13 +93,18 @@ export function AnswerFigure({ record, figure, title, citation }: {
               className="mx-auto block max-w-full"
               style={size ?? { maxHeight: MAX_HEIGHT }}
             />
-            {frame && <ReaderWatermark width={frame.width} height={frame.height} scale={1} />}
+            {/* Who is looking, in a screenshot too; under the image, so it covers none of it. */}
+            {reader && (
+              <span aria-hidden className="block break-words px-3 py-1.5 text-center text-2xs text-ink-quiet">
+                {readerWatermarkLine(reader)}
+              </span>
+            )}
           </Link>
-          <figcaption className="mt-2 text-small text-ink-quiet">
+          <figcaption className="mt-2 text-center text-small text-ink-quiet">
             <span id={captionId} ref={caption} className={cn("break-words", expanded ? "block" : "line-clamp-3")}>{figure.caption}</span>
             {(overflows || expanded) && (
               <button type="button" aria-expanded={expanded} aria-controls={captionId}
-                onClick={() => setExpanded((v) => !v)} className={cn("block rounded-control font-medium text-accent hover:underline", FOCUS_RING)}>
+                onClick={() => setExpanded((v) => !v)} className={cn("rounded-control font-medium text-accent hover:underline", FOCUS_RING)}>
                 {expanded ? "Show less" : "Show more"}
               </button>
             )}
