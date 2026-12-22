@@ -190,6 +190,27 @@ def estimate(cases, reference_rows, *, grader_input_tokens: int, grader_output_t
 
 ENGINE = "agent"
 TICKET = "IR-1434"
+CHECKPOINT_SCHEMA = "graded-answers-checkpoint-1"
+
+
+def _reached_runtime(row) -> bool:
+    return not row.get("error") and all(
+        t.get("runtime_run_id") or t.get("outcome") == "compacted" for t in row.get("turns") or ())
+
+
+def resume_split(cases, rows) -> tuple[dict, list]:
+    """Rows to keep, and cases to collect again: only those that never reached the runtime."""
+    kept = {c["id"]: rows[c["id"]] for c in cases
+            if c["id"] in rows and _reached_runtime(rows[c["id"]])}
+    return kept, [c for c in cases if c["id"] not in kept]
+
+
+def checkpoint_problems(checkpoint, **pins) -> list[str]:
+    """A resume continues the same run, so every pin must match."""
+    if checkpoint.get("schema") != CHECKPOINT_SCHEMA:
+        return ["not a graded-answers checkpoint"]
+    return [f"{key}: the checkpoint has {checkpoint.get(key)!r}, this run {value!r}"
+            for key, value in pins.items() if checkpoint.get(key) != value]
 
 
 def summarize(scores, families) -> dict:

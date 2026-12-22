@@ -553,11 +553,12 @@ def throttled_problems(rows: Mapping) -> list[str]:
             "raise the API_THROTTLE_* rates for the run's readers"]
 
 
-def collect_both(cases: Sequence[Mapping], collectors: Mapping, *, fits) -> dict:
+def collect_both(cases: Sequence[Mapping], collectors: Mapping, *, fits, on_row=None) -> dict:
     """Each case through every engine before the next, so a stop affects both alike.
 
     ``fits(case)`` is asked before a case starts; the first case that does not fit
     and every case after it are not run, and are scored as failures.
+    ``on_row(arm, case, row)`` sees each row as it lands.
     """
     rows = {arm: {} for arm in collectors}
     not_run = []
@@ -570,6 +571,8 @@ def collect_both(cases: Sequence[Mapping], collectors: Mapping, *, fits) -> dict
                 rows[arm][case["id"]] = collect(case)
             except Exception as exc:  # an unfollowable engine is a failed question, not a crash
                 rows[arm][case["id"]] = _failed_row(case, error=f"{type(exc).__name__}: {exc}")
+            if on_row:
+                on_row(arm, case, rows[arm][case["id"]])
     return {"rows": rows, "not_run": not_run}
 
 

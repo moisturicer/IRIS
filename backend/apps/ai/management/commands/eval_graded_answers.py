@@ -9,7 +9,7 @@
         [--run-ceiling-usd Z]
     python manage.py eval_graded_answers --set S.json --graded-lock G.json --part development \
         --lock L.json --grader-model M --reader EMAIL --runtime-gateway URL \
-        --runtime-model M2 (--preflight | --run)
+        --runtime-model M2 (--preflight | --run [--resume CHECKPOINT])
     python manage.py eval_graded_answers ... --lock L.json --grader-model M --rescore RUN.json
 
 Only --run and --rescore spend: each turn and grading call through enforced admission.
@@ -64,6 +64,8 @@ class Command(BaseCommand):
         parser.add_argument("--preflight", action="store_true")
         parser.add_argument("--run", action="store_true")
         parser.add_argument("--rescore", metavar="RUN")
+        parser.add_argument("--resume", metavar="CHECKPOINT",
+                            help="continue an interrupted --run from its checkpoint")
         parser.add_argument("--reader", metavar="EMAIL")
         parser.add_argument("--runtime-url")
         parser.add_argument("--runtime-gateway", metavar="URL")
@@ -98,6 +100,8 @@ class Command(BaseCommand):
                 raise CommandError("--preflight, --run and --rescore need --lock and --part")
             if options["rescore"] and (options["run"] or options["preflight"]):
                 raise CommandError("--rescore is its own step, without --run or --preflight")
+            if options["resume"] and not options["run"]:
+                raise CommandError("--resume continues a --run")
             answers = ga.answer_set(data, options["part"])
             if options["rescore"]:
                 self._rescore(answers, options)
@@ -178,8 +182,16 @@ class Command(BaseCommand):
             return self._preflight(data, options, limits, seam, budget)
         if not options["run"]:
             return
+        pins = {"set_sha256": aq.set_digest(data), "part": data["part"],
+                "runtime_model": options["runtime_model"], "grader_model": options["grader_model"],
+                "depth": options["depth"], "data_policy": options["data_policy"],
+                "campaign_key": limits.campaign_key}
+        checkpoint, checkpoint_path = self._checkpoint(data, options, pins)
+        kept, todo = ga.resume_split(data["cases"], checkpoint["rows"])
+        if options["resume"]:
+            self.stdout.write(f"resuming {checkpoint['run_id'][:8]}: {len(kept)} cases kept, "
+                              f"{len(todo)} to collect")
         runtime_attempts = RuntimeAttempts(limits.campaign_key)
-        watermark = CampaignAttempts(limits.campaign_key).snapshot()
 
         def agent(case):
             return collect_case_runtime(seam, case, attempts=runtime_attempts,
@@ -187,27 +199,57 @@ class Command(BaseCommand):
                                         deadline_seconds=options["run_deadline_seconds"])
 
         started = time.monotonic()
-        collected = aq.collect_both(data["cases"], {ga.ENGINE: agent}, fits=budget.fits)
-        rows = collected["rows"]
+        rows_so_far = dict(kept)
+
+        def save(arm, case, row):
+            rows_so_far[case["id"]] = row
+            write_json(checkpoint_path, {
+                **checkpoint, "rows": rows_so_far,
+                "collection_seconds": checkpoint["collection_seconds"]
+                + round(time.monotonic() - started)})
+
+        collected = aq.collect_both(todo, {ga.ENGINE: agent}, fits=budget.fits, on_row=save)
+        rows = {ga.ENGINE: {c["id"]: rows_so_far[c["id"]] for c in data["cases"]
+                            if c["id"] in rows_so_far}}
         after, _ = measure_access(data, user)
         conditions = [] if after.as_dict() == access.as_dict() else [
             "access state changed during the run"]
         conditions += base._served_model_problems(rows[ga.ENGINE], options["runtime_model"])
         conditions += aq.throttled_problems(rows)
         conditions += base._stray_attempts(
-            CampaignAttempts(limits.campaign_key).since(watermark), rows)
-        run_id = str(uuid.uuid4())
+            CampaignAttempts(limits.campaign_key).since(checkpoint["watermark"]), rows)
         partial = {"rows": rows, "not_run": collected["not_run"], "conditions": conditions,
-                   "run_id": run_id, "collection_seconds": round(time.monotonic() - started),
+                   "run_id": checkpoint["run_id"],
+                   "collection_seconds": checkpoint["collection_seconds"]
+                   + round(time.monotonic() - started),
                    "campaign_key": limits.campaign_key, "access": access.as_dict(),
                    "runtime_model": options["runtime_model"], "grades": {ga.ENGINE: {}},
                    "depth": options["depth"], "data_policy": options["data_policy"]}
-        path = Path(options["out"]) / (f"{time.strftime('%Y%m%d-%H%M%S')}-IR-1434-graded-answers-"
-                                       f"{data['part']}-{run_id[:8]}.json")
-        path.parent.mkdir(parents=True, exist_ok=True)
+        path = checkpoint_path.with_name(checkpoint_path.name.replace(".checkpoint", ""))
         write_json(path, self._record(data, options, partial, []))
+        checkpoint_path.unlink()
         self.stdout.write(f"collected -> {path} ({len(collected['not_run'])} not run)")
         self._grade(data, options, partial, path, budget.fits_grade)
+
+    def _checkpoint(self, data, options, pins):
+        """The run's saved progress: a new one, or the one --resume names."""
+        if options["resume"]:
+            path = Path(options["resume"])
+            checkpoint = load_json(path)
+            problems = ga.checkpoint_problems(checkpoint, **pins)
+            if problems:
+                raise CommandError("cannot resume this checkpoint: " + "; ".join(problems))
+            return checkpoint, path
+        run_id = str(uuid.uuid4())
+        path = Path(options["out"]) / (f"{time.strftime('%Y%m%d-%H%M%S')}-IR-1434-graded-answers-"
+                                       f"{data['part']}-{run_id[:8]}.checkpoint.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        checkpoint = {"schema": ga.CHECKPOINT_SCHEMA, **pins, "run_id": run_id,
+                      "watermark": CampaignAttempts(pins["campaign_key"]).snapshot(),
+                      "collection_seconds": 0, "rows": {}}
+        write_json(path, checkpoint)
+        self.stdout.write(f"saving progress to {path}; continue with --resume {path}")
+        return checkpoint, path
 
     def _rescore(self, data, options):
         limits = base.admission_limits()
@@ -277,6 +319,13 @@ class Command(BaseCommand):
                 seam.headers()
             except CommandError as exc:
                 problems.append(f"the reader got no runtime grant: {exc}")
+        try:
+            edge = seam.reopen(uuid.uuid4())  # no such Conversation: 404 once auth passes
+            if edge.status_code != 404:
+                problems.append(f"a reader request through the runtime answered "
+                                f"{edge.status_code}, not 404")
+        except httpx.HTTPError as exc:
+            problems.append(f"a reader request through the runtime failed: {exc}")
         try:
             probe = httpx.get(f"{options['runtime_gateway'] or options['runtime_url']}/health",
                               timeout=10)

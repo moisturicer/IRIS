@@ -894,8 +894,11 @@ The paid path collects one part with the runtime agent as one reader, every
 turn and grading call through enforced admission, and writes
 `runs/<stamp>-IR-1434-graded-answers-<part>-<id>.json` with its Markdown report
 (per kind, no verdict: ADR-079 §3 needs Ragas too). `--rescore RUN` grades what
-a run left ungraded and keeps the run's data policy. `--preflight` makes every
-check and sends nothing. Both refuse an answering model and IRIS grader from one
+a run left ungraded and keeps the run's data policy. A run saves each case to a
+`.checkpoint.json` as it lands; `--run --resume CHECKPOINT` continues it under the
+same run id, collecting again only the cases that never reached the runtime (an
+engine failure is kept). `--preflight` makes every check, including one reader
+request through the runtime that must come back 404, and sends nothing to a model. Both refuse an answering model and IRIS grader from one
 vendor family (ADR-079 §8), and a reader who can read papers beyond the corpus.
 
 ```

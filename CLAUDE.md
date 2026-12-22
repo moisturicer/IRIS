@@ -428,7 +428,9 @@ python manage.py eval_graded_answers --set <graded-v1.json> --graded-lock <lock>
                                    # grading; held_out 181/199 ~$0.57 + $0.25. --lock L
                                    # --grader-model M --reader EMAIL --runtime-gateway URL
                                    # --runtime-model M2 --preflight|--run collects a part through
-                                   # enforced admission; --rescore RUN regrades. Not yet run
+                                   # enforced admission, saving each case to a checkpoint
+                                   # (--run --resume CHECKPOINT continues it); --rescore RUN
+                                   # regrades. Not yet run
 python manage.py eval_retrieval --questions <set.json> --dry-run   # recall@10 (IR-133/IR-394)
                                    # The retrieval eval harness. --dry-run costs nothing and calls no
                                    # vendor: it checks that every label resolves against this database,

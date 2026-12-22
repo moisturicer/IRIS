@@ -263,3 +263,34 @@ def test_a_one_engine_budget_reserves_one_grading_call_per_case():
 ])
 def test_the_answering_model_and_iris_grader_must_differ_in_family(runtime, grader, clash):
     assert bool(ga.family_problems(runtime_model=runtime, grader_model=grader)) is clash
+
+
+def _turn(outcome, run_id=None):
+    return {"number": 1, "outcome": outcome, **({"runtime_run_id": run_id} if run_id else {})}
+
+
+def test_resume_keeps_collected_cases_and_redoes_only_those_that_never_reached_the_runtime():
+    cases = [{"id": c} for c in ("a", "b", "c", "d", "e")]
+    rows = {"a": {"id": "a", "turns": [_turn("answered", "r1")]},
+            "b": {"id": "b", "turns": [_turn("failure", "r2")]},  # the engine failed: kept
+            "c": {"id": "c", "turns": [_turn("failure")]},        # a 502 before any run
+            "d": {"id": "d", "error": "ValueError: reopen failed", "turns": [_turn("failure")]}}
+
+    kept, todo = ga.resume_split(cases, rows)
+
+    assert sorted(kept) == ["a", "b"]
+    assert [c["id"] for c in todo] == ["c", "d", "e"]
+
+
+def test_a_resume_refuses_a_checkpoint_pinned_to_anything_else():
+    checkpoint = {"schema": ga.CHECKPOINT_SCHEMA, "set_sha256": "s", "runtime_model": "x/m",
+                  "depth": "deep"}
+
+    assert ga.checkpoint_problems(checkpoint, set_sha256="s", runtime_model="x/m",
+                                  depth="deep") == []
+    assert ga.checkpoint_problems(checkpoint, set_sha256="s", runtime_model="y/m",
+                                  depth="deep") == ["runtime_model: the checkpoint has 'x/m', "
+                                                    "this run 'y/m'"]
+    assert ga.checkpoint_problems({**checkpoint, "schema": "other"}, set_sha256="s",
+                                  runtime_model="x/m", depth="deep") == [
+        "not a graded-answers checkpoint"]
