@@ -21,8 +21,12 @@ import { EditQuestion } from "./EditQuestion";
 import { ASK_STARTERS, PAPER_STARTERS } from "./askStarters";
 import { TokenUsageMeter } from "./TokenUsageMeter";
 import { AskedPassage, SELECTION_QUESTION, SELECTION_REFUSALS, SelectionChip, selectionRefusal, type AskSelection } from "./SelectionChip";
+import { RecordFiguresContext, useRecordFigures } from "../figures/recordFigures";
 import { conversationTotals, toMessages, useCitedRecords } from "../runtime/messages";
 import { trouble, type Trouble, type TroubleKind } from "../runtime/trouble";
+
+/** `scroll-mt-4`, in pixels. */
+const ANSWER_MARGIN = 16;
 
 const DEPTHS: readonly ModelPillOption<Depth>[] = [
   { value: "ordinary", short: "Standard", label: "Standard", description: "A shorter search for a quicker answer", icon: "far fa-lightbulb" },
@@ -377,6 +381,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
 
   const centered = !conversation?.runs.length && !run && !busy && !error && !opening;
   const records = useCitedRecords(conversation);
+  const figures = useRecordFigures(conversation?.turns.flatMap(t => t.citations.map(c => c.record_id)) ?? []);
   const messages = useMemo(() => toMessages(conversation, run, records), [conversation, run, records]);
   const usage = useMemo(() => conversationTotals(conversation, run), [conversation, run]);
   const latestAnswer = [...messages].reverse().find(m => m.role === "assistant" && !m.endedRun);
@@ -425,17 +430,26 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
     const box = scroller.current;
     if (box && pinned.current) box.scrollTop = box.scrollHeight;
   }, [followKey]);
+  const latestRef = useRef<HTMLDivElement>(null);
+  const working = useRef(false);
+  working.current = !!run && activeRun(run);
   // Late growth -- source cards, math, a revised answer -- keeps the bottom in view too.
   useEffect(() => {
     const box = scroller.current;
     const inner = column.current;
     if (!box || !inner || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => { if (pinned.current) box.scrollTop = box.scrollHeight; });
+    const observer = new ResizeObserver(() => {
+      if (!pinned.current) return;
+      const answer = latestRef.current;
+      if (working.current || !answer) { box.scrollTop = box.scrollHeight; return; }
+      // Never past the start of a finished answer: its figures load after it (IR-293).
+      const start = box.scrollTop + answer.getBoundingClientRect().top - box.getBoundingClientRect().top - ANSWER_MARGIN;
+      box.scrollTop = Math.max(box.scrollTop, Math.min(start, box.scrollHeight));
+    });
     observer.observe(inner);
     return () => observer.disconnect();
   }, []);
   // A new answer, or an opened conversation, starts at the top of the latest answer (IR-1391).
-  const latestRef = useRef<HTMLDivElement>(null);
   const latestId = latestAnswer?.id;
   useEffect(() => {
     const box = scroller.current;
@@ -482,7 +496,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
           message={failureMessage(openFailure)}
           action={<button type="button" onClick={() => setOpenAttempt(n => n + 1)} className={cn(PILL_SECONDARY, FOCUS_RING)}>Try again</button>} />}
         {opening === "interrupted" && <InterruptedState what="conversation" onRetry={() => setOpenAttempt(n => n + 1)} />}
-        {runs.map(item => {
+        <RecordFiguresContext.Provider value={figures}>{runs.map(item => {
           const current = item.id === run?.id ? run : item;
           if (compactionRun(item)) return <CompactionStatus key={item.id} run={current} />;
           return <div key={item.id} className="space-y-5">
@@ -513,7 +527,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
               </div>;
             })()}
           </div>;
-        })}
+        })}</RecordFiguresContext.Provider>
         {busy && !run && !opening && <p role="status" className="text-sm text-ink-quiet">Connecting to Ask IRIS…</p>}
         {error && <div role="alert" className="space-y-2 text-sm text-ink">
           <p>{error.message}</p>

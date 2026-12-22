@@ -1,4 +1,4 @@
-import { Children, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { Children, createContext, useContext, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -7,6 +7,9 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import type { ChatCitation } from "@/types/ai";
+import { AnswerFigure } from "../figures/AnswerFigure";
+import { FIGURE_ELEMENT, remarkFigures } from "../figures/placeFigures";
+import { RecordFiguresContext } from "../figures/recordFigures";
 import { hasCitationQuote, openCitationLabel, useCitationLink } from "@/lib/citedPage";
 import { CITATION_SCHEME, PENDING, remarkCitations } from "./citationMarks";
 import { remarkLimitMath } from "./mathLimit";
@@ -111,6 +114,29 @@ function ExternalAddress({ href, children }: { href: string; children?: ReactNod
   );
 }
 
+/** The papers a placed figure is drawn from. Read from context so the element keeps its identity between renders. */
+const AnswerCitations = createContext<{ citations: readonly ChatCitation[]; titled: boolean }>({ citations: [], titled: true });
+
+function PlacedFigure({ "data-figure": placed = "" }: { "data-figure"?: string }) {
+  const figures = useContext(RecordFiguresContext);
+  const { citations, titled } = useContext(AnswerCitations);
+  const [record, id, marker] = placed.split(":").map(Number);
+  const figure = figures[record]?.find((f) => f.id === id);
+  if (!figure) return null;
+  const quoted = citations.find((c) => c.record_id === record && hasCitationQuote(c));
+  return (
+    <AnswerFigure
+      record={record}
+      figure={figure}
+      title={titled && quoted && hasCitationQuote(quoted) ? quoted.record_title : undefined}
+      citation={citations.find((c) => c.marker === marker)}
+    />
+  );
+}
+
+/** The one element react-markdown is asked to draw that is not HTML. */
+const FIGURE_COMPONENT = { [FIGURE_ELEMENT]: PlacedFigure } as object;
+
 interface CitationTextProps {
   text: string;
   citations: ChatCitation[];
@@ -124,6 +150,7 @@ interface CitationTextProps {
 }
 
 export function CitationText({ text, citations, streaming = false, pageMarkers = false, papers = [], className }: CitationTextProps) {
+  const figures = useContext(RecordFiguresContext);
   const byMarker = new Map(citations.map((citation) => [citation.marker, citation]));
 
   function CitationLink({ href, children }: ComponentPropsWithoutRef<"a">) {
@@ -155,11 +182,13 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
   }
 
   return (
+    <AnswerCitations.Provider value={{ citations, titled: !pageMarkers }}>
     <div className={className}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkLimitMath, [remarkCitations, { streaming }]]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkLimitMath, [remarkCitations, { streaming }], [remarkFigures, { citations, figures }]]}
         rehypePlugins={[rehypeHighlight, rehypeKatex]}
         components={{
+          ...FIGURE_COMPONENT,
           a: CitationLink,
           // A model-invented image would look like a figure that failed to load.
           img: () => null,
@@ -175,5 +204,6 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
         {linkPapers(nestLists(breakLongRuns(text)), streaming ? [] : papers)}
       </ReactMarkdown>
     </div>
+    </AnswerCitations.Provider>
   );
 }

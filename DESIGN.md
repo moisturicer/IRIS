@@ -314,7 +314,7 @@ The record page is a container named `reading`, and the Overview column is its o
    - Good: an abstract whose lines all end at the column's edge, at 360 px and at 1745 px.
    - Bad: a justified button label or table cell, or a heading stretched across its box.
 
-**The nine allowed cuts.** These, and only these, may end in an ellipsis. Anything else needs this rule changed first. The guard test `src/test/fullTextRule.test.ts` fails on any `truncate`, `text-ellipsis` or `line-clamp-*` that is not one of them (IR-1219).
+**The ten allowed cuts.** These, and only these, may end in an ellipsis. Anything else needs this rule changed first. The guard test `src/test/fullTextRule.test.ts` fails on any `truncate`, `text-ellipsis` or `line-clamp-*` that is not one of them (IR-1219).
 - **A long file name in a table cell** may stay on one line, so one name does not make its row tall. Its full name is shown on hover and on keyboard focus (a `title` alone is not enough: it does not show on focus), and is read in full by screen readers.
   - Good: `Final_Thesis_Manuscript_Revi…` whose cell shows the whole name when hovered or focused, and is announced whole.
 - **An abstract's preview in a list card** (Discover, a person's profile) may be clamped to its few lines. The card links to the paper's page, where the whole abstract is shown, never cut.
@@ -340,6 +340,9 @@ The record page is a container named `reading`, and the Overview column is its o
 - **A document description in Publish** may be clamped to two lines beneath its document name, with a **More** control that reveals the whole description in place and becomes **Less**. Links remain usable while expanded. Added by IR-1383 (2026-12-08): the full requirement text helps students understand what to upload without making every document row tall.
   - Good: a long description shows two lines and More; activating More reveals all text and its links.
   - Bad: a cut description without More, or one whose full text or links cannot be reached.
+- **A figure's caption in an AI answer** may be clamped to three lines, with a **Show more** button that shows the whole caption in place and becomes **Show less**. Added by IR-293 (decided by Jive Tyler Revalde, 2026-12-22): some printed captions run past 1,600 characters, and the answer around the figure has to stay readable.
+  - Good: a long caption ends in `…` with Show more beneath it; a caption that fits has no button.
+  - Bad: the clamp without Show more, or the same cut on the paper itself.
 
 ## Elevation & Depth
 
@@ -441,8 +444,8 @@ Setup and Workflow analytics share one layout (`Handbook`): a Contents rail besi
 - **Don't** use any colour outside maroon, stone, white and black: no green, amber, blue, gradients or glows, and no `brand-400` to `brand-600`.
 - **Don't** use a `lg:` (window) breakpoint to size or arrange anything on the record page.
 - **Don't** give reading text its own narrow measure inside the Overview column, or leave a gap between it and the Ask IRIS panel.
-- **Don't** cut text off with an ellipsis, a line clamp or a fixed height, or cap it narrower than its box. The nine allowed cuts are named in the Full Text Rule.
+- **Don't** cut text off with an ellipsis, a line clamp or a fixed height, or cap it narrower than its box. The ten allowed cuts are named in the Full Text Rule.
 - **Don't** add a label explaining how AI text was made, or an outlined button where a ghost one is enough.
-- **Don't** cut text off with an ellipsis, a line clamp or a fixed height, or cap it narrower than its box. The nine allowed cuts are named in the Full Text Rule.
+- **Don't** cut text off with an ellipsis, a line clamp or a fixed height, or cap it narrower than its box. The ten allowed cuts are named in the Full Text Rule.
 - **Don't** add an outlined button where a ghost one is enough. The AI Overview does say it is AI-generated (IR-1306).
 - **Don't** put a thick accent border on a rounded shape. The one recorded exception is the entry folder's tab joined to the sheet (`EntryTab`, and register's current step), whose 2 px maroon top edge is the approved Dossier direction (the `border-accent-on-rounded` exception in `.impeccable/config.json`).

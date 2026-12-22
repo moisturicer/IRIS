@@ -51,3 +51,26 @@ test("a follow-up's answer is brought into view when it lands (IR-1391)", async 
   expect(await screen.findByText("Answer to ask-2.", {}, { timeout: 4000 })).toBeInTheDocument();
   await waitFor(() => expect(lastScrolled()).toContain("Answer to ask-2."));
 });
+
+test("figures arriving late do not push the start of a finished answer out of view (IR-293)", async () => {
+  let grow = () => {};
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback: () => void) { grow = callback; }
+    observe() {} unobserve() {} disconnect() {}
+  });
+  vi.spyOn(apiClient, "get").mockResolvedValue({ data: { protocol: "runs-reader-1", id: "c", revision: 1,
+    runs: [run("ask-1", "completed")], turns: [turn("ask-1", 1)] } });
+  const { container } = render(<MemoryRouter><RuntimeReader conversationId="c" /></MemoryRouter>);
+  const answer = (await screen.findByText("Answer to ask-1.")).closest(".scroll-mt-4")!;
+  const box = container.querySelector<HTMLElement>(".overflow-y-auto")!;
+  // The answer starts 100px down; figures have made the thread 2000px tall in a 500px window.
+  Object.defineProperties(box, { scrollHeight: { value: 2000 }, clientHeight: { value: 500 } });
+  answer.getBoundingClientRect = () => ({ top: 100 - box.scrollTop }) as DOMRect;
+  box.scrollTop = 0;
+
+  grow();
+
+  expect(box.scrollTop).toBeGreaterThan(0);
+  expect(box.scrollTop).toBeLessThanOrEqual(100);
+  vi.unstubAllGlobals();
+});
