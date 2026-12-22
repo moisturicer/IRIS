@@ -7,7 +7,9 @@ from decimal import Decimal
 
 from apps.ai.admission.limits import (
     EXTRACTION_SETTINGS,
+    LongPrompt,
     NotConfigured,
+    Price,
     REQUIRED_SETTINGS,
     output_cap,
     read_extraction_price,
@@ -52,11 +54,27 @@ def test_any_unset_limit_is_not_configured_and_never_defaulted(settings, name):
     ("AI_ADMISSION_LANE_CONCURRENCY", '{"chat": 0}'),
     ("AI_ADMISSION_PRICES", '{"cheap": {"input": 1}}'),
     ("AI_ADMISSION_PRICES", '{"cheap": {"input": -1, "output": 1}}'),
+    ("AI_ADMISSION_PRICES", '{"cheap": {"input": 1, "output": 1, "long_promt": {}}}'),
+    ("AI_ADMISSION_PRICES", '{"cheap": {"input": 1, "output": 1, "long_prompt": {"input": 2, "output": 2}}}'),
+    ("AI_ADMISSION_PRICES",
+     '{"cheap": {"input": 1, "output": 1, "long_prompt": {"from_tokens": 0, "input": 2, "output": 2}}}'),
+    ("AI_ADMISSION_PRICES",
+     '{"cheap": {"input": 1, "output": 1, "long_prompt": {"from_tokens": 9, "input": 0.5, "output": 2}}}'),
 ])
 def test_a_malformed_limit_stops_startup(settings, name, value):
     enforce(settings, **{name: value})
     with pytest.raises(ImproperlyConfigured):
         verify_admission_configuration()
+
+
+def test_a_long_prompt_price_reads_back_and_is_optional(settings):
+    enforce(settings, AI_ADMISSION_PRICES=(
+        '{"tiered": {"input": 0.1, "output": 0.5,'
+        ' "long_prompt": {"from_tokens": 100000, "input": 0.5, "output": 2.5}},'
+        ' "flat": {"input": 1, "output": 2}}'))
+    prices = read_limits().prices
+    assert prices["tiered"] == Price(0.1, 0.5, LongPrompt(100_000, 0.5, 2.5))
+    assert prices["flat"].long_prompt is None
 
 
 def test_an_unknown_mode_stops_startup(settings):

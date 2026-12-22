@@ -15,12 +15,13 @@ REPO = Path(__file__).resolve().parents[4]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from ai.admission.limits import LongPrompt, Price  # noqa: E402
 from ai.agent import assurance  # noqa: E402
 from ai.agent.assurance import QUALIFIER  # noqa: E402
 from ai.agent.tools import Investigation  # noqa: E402
 from ai.runs.executor import Unavailable  # noqa: E402
 from .test_ai_runtime_agent_loop_contract import (  # noqa: E402
-    Corpus, ask, call, handle, models, recording, reply, tools,
+    ALLOWANCE, Corpus, ask, call, context, handle, models, recording, reply, tools,
 )
 from .test_ai_runtime_context_contract import MILLION  # noqa: E402
 
@@ -58,6 +59,20 @@ def test_the_repaired_draft_is_delivered_when_the_second_repair_does_not_fit():
     result, phases = asked(reply(DRAFT), filling(repaired), reply("Never sent."))
     assert result.answer == f"It predicted 87 floods [1]. Every paper uses gauges [1]. {QUALIFIER}"
     assert phases == ["gather", "gather", "repair"]
+
+
+@pytest.mark.parametrize("tier, answer, phases", [
+    (None, "It predicted 87 floods [1].", ["gather", "gather", "repair"]),
+    (LongPrompt(50_000, 10.0, 10.0), DELIVERED, ["gather", "gather"]),
+])
+def test_a_repair_too_dear_at_the_long_prompt_price_keeps_the_draft(tier, answer, phases):
+    # IR-1447: it fits the window either way; only its price differs.
+    provider = recording(SEARCH, filling(DRAFT), reply(f"It predicted 87 floods {CITE}."))
+    provider.capacities = {"scripted-model": MILLION}
+    result, corpus = ask(provider, ctx=context(allowance={**ALLOWANCE, "max_cost_usd": 0.3}),
+                         price=Price(1.0, 1.0, tier))
+    assert result.answer == answer
+    assert [m["phase"] for m in models(corpus)] == phases
 
 
 def test_a_changed_source_still_fences_a_draft_whose_repair_does_not_fit():
