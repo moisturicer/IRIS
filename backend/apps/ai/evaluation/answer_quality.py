@@ -492,11 +492,11 @@ class GraderError(Exception):
 class ModelGrader:
     """The pinned model grader: the fixed rubric as system prompt, one answer per call."""
 
-    def __init__(self, llm, *, model: str):
-        self.llm, self.model = llm, model
+    def __init__(self, llm, *, model: str, rubric: str = RUBRIC):
+        self.llm, self.model, self.rubric = llm, model, rubric
 
     def grade(self, payload: Mapping) -> dict:
-        reply = self.llm.generate(RUBRIC, json.dumps(payload, ensure_ascii=False, indent=1))
+        reply = self.llm.generate(self.rubric, json.dumps(payload, ensure_ascii=False, indent=1))
         body = re.sub(r"^```(?:json)?\s*|\s*```$", "", str(reply or "").strip())
         try:
             verdict = json.loads(body)
@@ -519,18 +519,20 @@ class Budget:
     not fit is not started: nothing is sent for it.
     """
 
-    def __init__(self, *, run_ceiling_micros: int, remaining, arms: int = len(ARMS)):
-        self.run_ceiling_micros, self.remaining, self.arms = run_ceiling_micros, remaining, arms
+    def __init__(self, *, run_ceiling_micros: int, remaining, arms: int = len(ARMS),
+                 graded: int = len(ARMS)):
+        self.run_ceiling_micros, self.remaining = run_ceiling_micros, remaining
+        self.arms, self.graded = arms, graded
 
     def worst_case_micros(self, case: Mapping) -> int:
-        """Every turn of each collected engine, then one grading call per engine."""
-        return (len(case["turns"]) * self.arms + len(ARMS)) * self.run_ceiling_micros
+        """Every turn of each collected engine, then one grading call per graded engine."""
+        return (len(case["turns"]) * self.arms + self.graded) * self.run_ceiling_micros
 
     def fits(self, case: Mapping) -> bool:
         return self.worst_case_micros(case) <= self.remaining()
 
     def fits_grade(self, case: Mapping) -> bool:
-        return len(ARMS) * self.run_ceiling_micros <= self.remaining()
+        return self.graded * self.run_ceiling_micros <= self.remaining()
 
 
 def _failed_row(case: Mapping, outcome: str = "failure", error: str | None = None) -> dict:
@@ -551,11 +553,12 @@ def throttled_problems(rows: Mapping) -> list[str]:
             "raise the API_THROTTLE_* rates for the run's readers"]
 
 
-def collect_both(cases: Sequence[Mapping], collectors: Mapping, *, fits) -> dict:
+def collect_both(cases: Sequence[Mapping], collectors: Mapping, *, fits, on_row=None) -> dict:
     """Each case through every engine before the next, so a stop affects both alike.
 
     ``fits(case)`` is asked before a case starts; the first case that does not fit
     and every case after it are not run, and are scored as failures.
+    ``on_row(arm, case, row)`` sees each row as it lands.
     """
     rows = {arm: {} for arm in collectors}
     not_run = []
@@ -568,6 +571,8 @@ def collect_both(cases: Sequence[Mapping], collectors: Mapping, *, fits) -> dict
                 rows[arm][case["id"]] = collect(case)
             except Exception as exc:  # an unfollowable engine is a failed question, not a crash
                 rows[arm][case["id"]] = _failed_row(case, error=f"{type(exc).__name__}: {exc}")
+            if on_row:
+                on_row(arm, case, rows[arm][case["id"]])
     return {"rows": rows, "not_run": not_run}
 
 

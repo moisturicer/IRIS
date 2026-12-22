@@ -21,6 +21,8 @@ PAIRS = {"correct": "factual_correctness", "supported": "faithfulness"}
 IRIS_PASS = {"correct": 1.0, "supported": 1.0}
 _IRIS_FIELD = {"correct": "correctness", "supported": "support"}
 _EPSILON = 1e-9
+#: Outcomes with no claims to support: a refusal, and graded-v1's clarifying question.
+NO_SUPPORT_OUTCOMES = ("refuse", "clarify")
 
 
 def ragas_grades(score: Mapping) -> bool:
@@ -37,7 +39,7 @@ def combine_case(score: Mapping, split: str, ragas: Mapping) -> dict:
     iris = {m: _iris(score, m) for m in MEASURES}
     graded = {c["id"]: c for c in ragas.get("cases") or ()}
     skipped = {s["id"] for s in ragas.get("skipped") or ()}
-    if iris["supported"] is None and score["expected_outcome"] != "refuse":
+    if iris["supported"] is None and score["expected_outcome"] not in NO_SUPPORT_OUTCOMES:
         iris["supported"] = False  # an answer with no claims to check is not supported
     if not ragas_grades(score):
         mine, missing = None, False

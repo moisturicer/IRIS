@@ -11,7 +11,7 @@ import random
 from typing import Callable, NamedTuple, Optional, Sequence
 
 from apps.ai.evaluation.answer_quality import FAMILIES
-from apps.ai.evaluation.two_graders import IRIS_PASS
+from apps.ai.evaluation.two_graders import IRIS_PASS, NO_SUPPORT_OUTCOMES
 
 
 def _ranks(values: Sequence[float]) -> list[float]:
@@ -94,7 +94,7 @@ def _iris_score(case, name):
     if case.get("grade_missing"):
         return None, "IRIS's grader did not grade it"
     value = case.get(name)
-    if value is None and name == "support" and case["expected_outcome"] != "refuse":
+    if value is None and name == "support" and case["expected_outcome"] not in NO_SUPPORT_OUTCOMES:
         return 0.0, None
     return value, None if value is not None else "IRIS gave no score"
 

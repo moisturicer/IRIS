@@ -64,7 +64,7 @@ Which retrieval number to lead with was checked against the literature. Trappoli
 7. **Pooling finds labels nobody wrote.** After each comparison run, every passage in any compared configuration's top 10 that has no label is graded under §6's two-model rule. The new grades join the answer key.
 8. **Independent models.** The answering model, IRIS's grader and the Ragas grader each come from a different model family. The label checkers in §6 also differ from the answering model.
 9. **One new graded question set.**
-   - **Shape.** Every question carries its graded passages, a reference answer and its expected outcome (answer or refuse). Search and answer scores therefore come from the same questions.
+   - **Shape.** Every question carries its graded passages, a reference answer and its expected outcome (answer, refuse, or clarify when the question is too vague to answer; clarify added 2026-12-22 by Jive Tyler I. Revalde, IR-1434, because graded-v1 kept `proxy_starter`'s ambiguous kind). Search and answer scores therefore come from the same questions.
    - **Size.** At least 200 questions with labelled passages, and at least 20 per kind.
    - **Kinds.** The existing kinds, plus tables and numbers, figures, questions needing several passages, misspelled questions, and Taglish or Filipino questions.
    - **Writing rules.** An AI writes questions from the papers. At least a third of each kind share no content word with their passage, so keyword search is not flattered. A question taken from `proxy_starter` or `answer-quality-v2` is labelled again under §6.

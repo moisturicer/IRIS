@@ -852,6 +852,68 @@ Ragas run and a runtime retrieval run on the same questions. Collecting those
 is IR-1434, which this command reuses rather than paying twice. Tested on
 hand-built run files only.
 
+## Answers on the graded set: `eval_graded_answers` (IR-1434)
+
+`eval_answer_quality` is built for IR-956's twelve families, two readers and a
+stored Django arm, so it cannot read graded-v1. `eval_graded_answers` turns one
+part of graded-v1 into answer cases instead: each kind is a family, one reader
+asks every case, a follow-up asks its history first, and only grade-2 passages
+count as expected citations. The run file it will write has the shape
+`eval_ragas` and `eval_grader_agreement` already read.
+
+IRIS's grader uses **aq-rubric-2**: aq-rubric-1 plus the `clarify` outcome. An
+answer to an ambiguous question is correct when it asks what the reader means,
+and it has no support figure, like a refusal. Ragas skips those cases.
+
+```
+# write one part as the answer set eval_ragas --set reads
+python manage.py eval_graded_answers --set ../docs/evaluation/graded/graded-v1.json \
+    --graded-lock ../docs/evaluation/graded/graded-v1.lock.json --part development \
+    --write-answer-set <dev.answers.json>
+# price a part; sends nothing
+python manage.py eval_graded_answers --set ... --graded-lock ... --part development --dry-run \
+    --costs-from ../docs/evaluation/runs/20261117-012511-IR-956-answer-quality-a18a1698.json \
+    --grader-usd-per-m-in 0.1 --grader-usd-per-m-out 0.5 --run-ceiling-usd 0.35
+```
+
+`graded-v1.answers.lock.json` freezes both parts, aq-rubric-2 and the grader
+`anthropic/claude-haiku-5.5`. The answering model is `openai/gpt-6-luna` and the
+Ragas grader is to be a Google Gemini model, so the three families differ (ADR-079 §8).
+
+Dry run, 2026-12-22 (answers priced from run a18a1698's 127 costed turns, grader
+at $0.1/$0.5 per M tokens, run ceiling $0.35):
+
+| Part | Cases | Turns | Answers expected | Answers high | Grading | Admission ceiling |
+|---|---|---|---|---|---|---|
+| development | 275 (251 answer, 12 clarify, 12 refuse) | 301 | $0.85 | $5.83 | $0.39 | $297.85 |
+| held_out | 181 (165 answer, 8 clarify, 8 refuse) | 199 | $0.57 | $3.85 | $0.25 | $196.35 |
+
+"High" prices every turn at the dearest past case's cost per turn. Grading
+assumes 4,000 input and 2,000 output tokens a call; nothing caps the input. The ceiling is admission's
+own bound, every turn and grading attempt (one retry each) at the run ceiling,
+not a forecast. It was first printed without the retry ($201.60 and $133.00).
+Ragas is priced after collection by `eval_ragas --dry-run`.
+
+The paid path collects one part with the runtime agent as one reader, every
+turn and grading call through enforced admission, and writes
+`runs/<stamp>-IR-1434-graded-answers-<part>-<id>.json` with its Markdown report
+(per kind, no verdict: ADR-079 §3 needs Ragas too). `--rescore RUN` grades what
+a run left ungraded and keeps the run's data policy. A run saves each case to a
+`.checkpoint.json` as it lands; `--run --resume CHECKPOINT` continues it under the
+same run id, collecting again only the cases that never reached the runtime (an
+engine failure is kept). `--preflight` makes every check, including one reader
+request through the runtime that must come back 404, and sends nothing to a model. Both refuse an answering model and IRIS grader from one
+vendor family (ADR-079 §8), and a reader who can read papers beyond the corpus.
+
+```
+python manage.py eval_graded_answers --set ... --graded-lock ... --part development \
+    --lock ../docs/evaluation/graded/graded-v1.answers.lock.json \
+    --grader-model anthropic/claude-haiku-5.5 --reader <EMAIL> \
+    --runtime-gateway <URL> --runtime-model openai/gpt-6-luna --preflight   # then --run
+```
+
+The owner approved the development estimate on 2026-12-22. No paid call has been made yet.
+
 ## What blocks a real number today
 
 - **The corpus has no Voyage vectors.** Every vector observed so far came from

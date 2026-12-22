@@ -424,6 +424,20 @@ python manage.py eval_grader_agreement --from-run <run.json> --ragas <ragas.json
                                    # Test-only so far: no answer run on graded-v1 yet (IR-1434)
                                    # Verified 2026-12-22 (dry run, IR-956 run a18a1698): 70 cases,
                                    # 38 skipped, 420 calls. No paid run yet
+python manage.py eval_graded_answers --set <graded-v1.json> --graded-lock <lock> --part development --dry-run --costs-from <run.json> --grader-usd-per-m-in 0.1 --grader-usd-per-m-out 0.5 --run-ceiling-usd 0.35
+                                   # IR-1434: graded-v1 as answer cases, one part at a time (each
+                                   # kind a family, one reader, follow-ups ask their history first),
+                                   # graded under aq-rubric-2 (adds `clarify`). --write-answer-set
+                                   # writes the part for eval_ragas --set; --write-lock freezes both
+                                   # parts, rubric and grader. Free: no DB, no vendor. Verified
+                                   # 2026-12-22: dev 275 cases/301 turns ~$0.85 answers + $0.39
+                                   # grading; held_out 181/199 ~$0.57 + $0.25. --lock L
+                                   # --grader-model M --reader EMAIL --runtime-gateway URL
+                                   # --runtime-model M2 --preflight|--run collects a part through
+                                   # enforced admission, saving each case to a checkpoint
+                                   # (--run --resume CHECKPOINT continues it); --rescore RUN
+                                   # regrades. Development part run 2026-12-23 (run fb857713:
+                                   # 275 cases, 91.1% correct by IRIS's grader alone, ~$0.72)
 python manage.py eval_retrieval --questions <set.json> --dry-run   # recall@10 (IR-133/IR-394)
                                    # The retrieval eval harness. --dry-run costs nothing and calls no
                                    # vendor: it checks that every label resolves against this database,

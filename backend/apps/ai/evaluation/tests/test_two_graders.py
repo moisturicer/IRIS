@@ -44,6 +44,11 @@ def _one(score, ragas, split="held_out"):
 
 
 class CombinedPassTests:
+    def test_a_clarifying_question_like_a_refusal_has_no_support_value(self):  # IR-1434
+        case = _one(_score("q1", family="ambiguous", outcome="clarify", support=None), _ragas())
+        assert case["iris"]["supported"] is None and case["combined"]["supported"] is None
+        assert case["combined"]["correct"] is True
+
     def test_a_case_passes_when_both_graders_pass_it(self):
         case = _one(_score("q1"), _ragas(("q1", True, True)))
         assert case["combined"] == {"correct": True, "supported": True}
