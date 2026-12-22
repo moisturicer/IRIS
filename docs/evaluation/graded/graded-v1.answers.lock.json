@@ -1,0 +1,17 @@
+{
+  "set_id": "graded-v1",
+  "version": 1,
+  "graded_lock_sha256": "8dabac9b4829ad794170e4ea1310f1ebfdbd5b970043931a2d2d03e767e01fce",
+  "parts": {
+    "development": "2dde0f8b565917ed079d573083995985e8394ee2c8528a3d14822fe3039ff135",
+    "held_out": "8f17c7d0813015c42ea1329bc4208ad2eb401b8fc5dd987e0c26aaef87cdffaa"
+  },
+  "cases": {
+    "development": 275,
+    "held_out": 181
+  },
+  "rubric_version": "aq-rubric-2",
+  "rubric_sha256": "3f2d7c47b82b7565e49d03ec6a8c8f7fcc8ca06ae283e0f51303f916c8c4140b",
+  "grader_model": "anthropic/claude-haiku-5.5",
+  "lock_sha256": "2701a40a1d487c15355752f33631b39c5a9ea4c3308e5324b001729fc075d471"
+}

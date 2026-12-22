@@ -492,11 +492,11 @@ class GraderError(Exception):
 class ModelGrader:
     """The pinned model grader: the fixed rubric as system prompt, one answer per call."""
 
-    def __init__(self, llm, *, model: str):
-        self.llm, self.model = llm, model
+    def __init__(self, llm, *, model: str, rubric: str = RUBRIC):
+        self.llm, self.model, self.rubric = llm, model, rubric
 
     def grade(self, payload: Mapping) -> dict:
-        reply = self.llm.generate(RUBRIC, json.dumps(payload, ensure_ascii=False, indent=1))
+        reply = self.llm.generate(self.rubric, json.dumps(payload, ensure_ascii=False, indent=1))
         body = re.sub(r"^```(?:json)?\s*|\s*```$", "", str(reply or "").strip())
         try:
             verdict = json.loads(body)
