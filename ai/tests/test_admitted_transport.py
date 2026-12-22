@@ -5,6 +5,7 @@ import json
 import uuid
 from types import SimpleNamespace
 
+from ai.admission.limits import LongPrompt, Price
 from ai.admission.scope import RunBinding, bound
 from ai.admission.transport import AdmittedAgentProvider
 from ai.agent.dialect import ChatCompletions
@@ -75,16 +76,28 @@ def test_a_result_naming_no_source_and_an_unlabelled_answer_are_sent_too():
     assert tickets[0].usage.sent
 
 
-def test_a_figure_reserves_its_visual_tokens_not_its_bytes():
-    def reserved(image):
-        ledger = Ledger()
-        entry = request(User("What does it show?"),
-                        ModelTurn((ToolGroup((ToolCall("c1", "view_figure"),)),), StopReason.TOOLS),
-                        ToolResult("c1", "{}", frozenset({SOURCE}), image=image))
-        with bound(RunBinding(uuid.uuid4(), 1)):
-            asyncio.run(AdmittedAgentProvider(
-                RecordingAgentProvider(responses=[ANSWER], data_policies=("",)), ledger).converse(entry))
-        return ledger.asked.input_tokens
+def reserved(image, text="What does it show?"):
+    """The input tokens reserved for a request that sends `image`."""
+    ledger = Ledger()
+    entry = request(User(text),
+                    ModelTurn((ToolGroup((ToolCall("c1", "view_figure"),)),), StopReason.TOOLS),
+                    ToolResult("c1", "{}", frozenset({SOURCE}), image=image))
+    with bound(RunBinding(uuid.uuid4(), 1)):
+        asyncio.run(AdmittedAgentProvider(
+            RecordingAgentProvider(responses=[ANSWER], data_policies=("",)), ledger).converse(entry))
+    return ledger.asked.input_tokens
 
+
+def test_a_figure_reserves_its_visual_tokens_not_its_bytes():
     # 800 x 600 is 29 x 22 squares of 28 px; the wrapping of a content part is a few bytes more.
     assert 638 <= reserved(Image(7, 5, "image/jpeg", 800, 600, "A" * 40_000)) - reserved(None) <= 638 + 150
+
+
+def test_an_images_bytes_never_make_a_prompt_long_but_its_tokens_do():
+    # IR-1447: 240 KB of base64 is 638 tokens, so only the text around it decides.
+    price = Price(0.1, 0.5, LongPrompt(100_000, 0.5, 2.5))
+    image = Image(7, 5, "image/jpeg", 800, 600, "A" * 240_000)
+    assert price.at(reserved(image)) is price
+    text = "x" * (100_000 - 300 - reserved(None, text=""))
+    assert price.at(reserved(None, text=text)) is price
+    assert price.at(reserved(image, text=text)) is price.long_prompt

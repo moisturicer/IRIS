@@ -352,3 +352,32 @@ def test_one_key_through_two_endpoints_is_one_account():
     chat = OpenAICompatibleAdapter(base_url="https://openrouter.ai/api/v1/", api_key="k1", model="m")
     assert chat.account == ledger.account_for("k1") == ledger.account_for(" k1 ")
     assert ledger.account_for("k2") != chat.account
+
+
+# -- a long prompt's price (IR-1447) ------------------------------------------
+
+TIERED = ('{"cheap": {"input": 0.1, "output": 0.5,'
+          ' "long_prompt": {"from_tokens": 100000, "input": 0.5, "output": 2.5}}}')
+ROOM = {"AI_ADMISSION_CAMPAIGN_MAX_INPUT_TOKENS": "5000000"}
+
+
+@pytest.mark.parametrize("bytes_sent, reserved, reported, charged", [
+    # Long by its bytes and by what the vendor counted: the real price both times.
+    (253_500, 146_750, (101_400, 8_000), 70_700),
+    # Long by its bytes only: reserved high, then charged as the short prompt it was.
+    (253_500, 146_750, (71_043, 1_000), 7_605),
+    (99_999, 14_000, (30_000, 1_000), 3_500),
+])
+def test_a_long_prompt_is_reserved_and_charged_at_its_own_price(
+    enforced, bytes_sent, reserved, reported, charged,
+):
+    enforce(enforced, AI_ADMISSION_PRICES=TIERED, **ROOM)
+    ticket = ledger.admit(_request(input_tokens=bytes_sent, output_tokens=8_000))
+    row = _reservations().get()
+    assert row.reserved_cost_micros == reserved
+    usage = scope.AttemptUsage()
+    usage.sent, (usage.input_tokens, usage.output_tokens), usage.model = True, reported, "cheap"
+    ticket.settle(usage)
+    row.refresh_from_db()
+    assert row.charge_cost_micros == charged <= reserved
+    _assert_totals_match_rows()

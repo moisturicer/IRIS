@@ -54,22 +54,39 @@ class Budget:
         self.input = 0
         self.output = 0
         self.reported = 0
+        #: Micro-dollars, each call at the price its own prompt size sets (IR-1447).
+        self.cost = 0.0
         #: Physical attempts sent; admission enforces the allowance's count (IR-725).
         self.attempts = 0
 
     def restore(self, input_tokens: int = 0, output_tokens: int = 0, reported: int = 0,
-                attempts: int = 0) -> None:
-        """Continue from what the run already spent, never below it (IR-724)."""
+                attempts: int = 0, cost_micros: int = 0) -> None:
+        """Continue from what the run already spent, never below it (IR-724).
+
+        ``cost_micros`` is the ledger's charge. Tokens alone are priced at the base price:
+        a total over many calls says nothing of how long any one of them was (IR-1447).
+        """
         self.input = max(self.input, int(input_tokens))
         self.output = max(self.output, int(output_tokens))
         self.reported = max(self.reported, int(reported))
         self.attempts = max(self.attempts, int(attempts))
+        base = 0.0 if self.price is None else self.input * self.price.input + self.output * self.price.output
+        self.cost = max(self.cost, float(cost_micros), base)
+
+    def _cost(self, input_tokens: int, output_tokens: int) -> float:
+        if self.price is None:
+            return 0.0
+        price = self.price.at(input_tokens)
+        return input_tokens * price.input + output_tokens * price.output
 
     def spend(self, turn, estimated_input: int, cap: int) -> None:
         """Missing usage counts at its estimate and cap, never as zero."""
         self.attempts += 1
-        self.input += estimated_input if turn.input_tokens is None else turn.input_tokens
-        self.output += cap if turn.output_tokens is None else turn.output_tokens
+        used_in = estimated_input if turn.input_tokens is None else turn.input_tokens
+        used_out = cap if turn.output_tokens is None else turn.output_tokens
+        self.input += used_in
+        self.output += used_out
+        self.cost += self._cost(used_in, used_out)
         self.reported += (turn.input_tokens or 0) + (turn.output_tokens or 0)
 
     def fits(self, planned) -> bool:
@@ -77,9 +94,8 @@ class Budget:
         tokens_out = self.output + sum(o for _, o in planned)
         if tokens_in > self.max_input or tokens_out > self.max_output:
             return False
-        if self.price is None:
-            return True
-        return math.ceil(tokens_in * self.price.input + tokens_out * self.price.output) <= self.max_cost
+        # Rounded first, so float noise cannot add a micro-dollar.
+        return math.ceil(round(self.cost + sum(self._cost(i, o) for i, o in planned), 6)) <= self.max_cost
 
     def can_gather(self, occupancy: int, cap: int, reserves) -> bool:
         """This gathering turn, then a final answer and one repair after its result."""

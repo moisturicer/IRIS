@@ -82,7 +82,7 @@ class RunContext:
     bounds: Optional["Bounds"] = None
     #: An earlier fence's last completed step, `step` and `body`, unverified (IR-724).
     checkpoint: Optional[dict] = None
-    #: Tokens already charged to the run over every fence; never spent again.
+    #: Attempts, tokens and cost already charged to the run over every fence; never spent again.
     spent: dict = field(default_factory=dict)
     #: `await save(step, body)` stores a completed step; False once this fence lost the run.
     save: Optional[Callable[[int, dict], Awaitable[bool]]] = None
