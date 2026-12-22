@@ -84,3 +84,54 @@ def test_the_dry_run_needs_a_part(tmp_path):
     _, paths = _files(tmp_path)
     with pytest.raises(CommandError, match="--part"):
         _call(paths, "--dry-run")
+
+
+def _two_grader_files(tmp_path, paths, data, *, grader="google/gemini-x"):
+    """A stored development run that answered nothing, and a Ragas file that skipped it all."""
+    from apps.ai.evaluation import ragas_eval
+
+    lock = tmp_path / "answers.lock.json"
+    _call(paths, "--write-lock", str(lock), "--grader-model", GRADER)
+    dev = ga.answer_set(data, "development")
+    run = {"run_id": "run-1", "set_id": dev["set_id"], "version": dev["version"],
+           "set_sha256": aq.set_digest(dev), "grader_model": GRADER,
+           "lock": json.loads(lock.read_text(encoding="utf-8")),
+           "models": {"answer": "openai/gpt-6-luna", "runtime": "openai/gpt-6-luna"},
+           "access": aq.Access(title_to_id={}, visible={"a": set()}).as_dict(),
+           "rows": {"agent": {}}, "grades": {"agent": {}}, "conditions": []}
+    ragas = {"schema": "ragas-run-1", "source_run": "run-1", "engine": "agent",
+             "set_id": dev["set_id"], "version": dev["version"],
+             "lock": ragas_eval.make_lock(
+                 ragas_version="0.4.4", grader_model=grader, prompt_sha256="p" * 64,
+                 structured_output="json_schema",
+                 pass_marks={"faithfulness": 0.8, "factual_correctness": 0.5}),
+             "models": {"answer": "openai/gpt-6-luna", "iris_grader": GRADER,
+                        "ragas_grader": grader},
+             "cases": [], "not_scored": [],
+             "skipped": [{"id": c["id"], "reason": "no answer to grade"} for c in dev["cases"]]}
+    for name, body in (("run", run), ("ragas", ragas)):
+        (tmp_path / f"{name}.json").write_text(json.dumps(body), encoding="utf-8")
+    return ["--lock", str(lock), "--grader-model", GRADER, "--two-grader",
+            str(tmp_path / "run.json"), "--ragas", str(tmp_path / "ragas.json"),
+            "--out", str(tmp_path / "out")]
+
+
+def test_two_graders_report_on_one_part_from_stored_files(tmp_path):
+    data, paths = _files(tmp_path)
+    args = _two_grader_files(tmp_path, paths, data)
+    _call(paths, "--part", "development", *args)
+    stored = json.loads(next((tmp_path / "out").glob("*.json")).read_text(encoding="utf-8"))
+    assert stored["part"] == "development" and stored["ticket"] == "IR-1434"
+    assert stored["summary"]["overall"]["questions"] == 2
+    assert "NO VERDICT" in next((tmp_path / "out").glob("*.md")).read_text(encoding="utf-8")
+
+
+def test_a_two_grader_report_refuses_another_part_or_a_shared_family(tmp_path):
+    data, paths = _files(tmp_path)
+    args = _two_grader_files(tmp_path, paths, data)
+    with pytest.raises(CommandError, match="another part"):
+        _call(paths, "--part", "held_out", *args)
+    args = _two_grader_files(tmp_path, paths, data, grader="openai/other")
+    with pytest.raises(CommandError, match="share the openai family"):
+        _call(paths, "--part", "development", *args)
+    assert not (tmp_path / "out").exists()

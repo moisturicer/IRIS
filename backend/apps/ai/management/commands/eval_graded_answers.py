@@ -11,6 +11,8 @@
         --lock L.json --grader-model M --reader EMAIL --runtime-gateway URL \
         --runtime-model M2 (--preflight | --run [--resume CHECKPOINT])
     python manage.py eval_graded_answers ... --lock L.json --grader-model M --rescore RUN.json
+    python manage.py eval_graded_answers --set S.json --graded-lock G.json --part held_out \\
+        --lock L.json --grader-model M --two-grader RUN.json --ragas RAGAS.json
 
 Only --run and --rescore spend: each turn and grading call through enforced admission.
 """
@@ -28,6 +30,7 @@ from django.core.management.base import BaseCommand, CommandError
 from apps.ai.evaluation import answer_quality as aq
 from apps.ai.evaluation import graded_answers as ga
 from apps.ai.evaluation import graded_set as gs
+from apps.ai.evaluation import two_graders
 from apps.ai.evaluation.replay import CampaignAttempts, RuntimeAttempts
 from apps.ai.evaluation.runfile import file_digest, load_json, write_json
 from apps.ai.evaluation.runtime_replay import (DEFAULT_DEADLINE_SECONDS, RuntimeSeam,
@@ -66,6 +69,9 @@ class Command(BaseCommand):
         parser.add_argument("--rescore", metavar="RUN")
         parser.add_argument("--resume", metavar="CHECKPOINT",
                             help="continue an interrupted --run from its checkpoint")
+        parser.add_argument("--two-grader", metavar="RUN",
+                            help="combine a stored run with its Ragas scores; sends nothing")
+        parser.add_argument("--ragas", metavar="FILE", help="eval_ragas's report on that run")
         parser.add_argument("--reader", metavar="EMAIL")
         parser.add_argument("--runtime-url")
         parser.add_argument("--runtime-gateway", metavar="URL")
@@ -94,6 +100,10 @@ class Command(BaseCommand):
             self.stdout.write(f"{data['set_id']} {options['part']} -> {path}")
         if options["dry_run"]:
             self._dry_run(data, options)
+        if options["two_grader"]:
+            if not (options["lock"] and options["part"] and options["ragas"]):
+                raise CommandError("--two-grader needs --lock, --part and --ragas")
+            self._two_grader(ga.answer_set(data, options["part"]), options)
         paid = options["preflight"] or options["run"] or options["rescore"]
         if paid:
             if not (options["lock"] and options["part"]):
@@ -156,6 +166,42 @@ class Command(BaseCommand):
                  *[f"note: {n}" for n in est["notes"]],
                  "Nothing was sent. Ragas is priced after collection by eval_ragas --dry-run."]
         self.stdout.write("\n".join(lines))
+
+    def _two_grader(self, data, options):
+        """ADR-079 §3 on one part: reads stored files, sends and grades nothing."""
+        record, ragas = load_json(options["two_grader"]), load_json(options["ragas"])
+        if record.get("set_sha256") != aq.set_digest(data):
+            raise CommandError("the run file was collected on another part or set")
+        if record.get("lock") != load_json(options["lock"]):
+            raise CommandError("the run was graded under another answer lock")
+        problems = two_graders.ragas_problems(ragas, record, ga.ENGINE)
+        if not problems:
+            problems = two_graders.family_problems(record, ragas["lock"])
+        if problems:
+            raise CommandError("refusing a two-grader report: " + "; ".join(problems))
+        access = aq.Access.from_dict(record["access"])
+        rows, grades = record["rows"][ga.ENGINE], record["grades"].get(ga.ENGINE) or {}
+        scores = [ga.score_case(c, rows.get(c["id"]), access, grades.get(c["id"]))
+                  for c in data["cases"]]
+        rep = two_graders.single_report(data, scores, ragas, engine=ga.ENGINE,
+                                        conditions=record.get("conditions") or [])
+        out = Path(options["out"])
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / (f"{time.strftime('%Y%m%d-%H%M%S')}-two-grader-{data['part']}-"
+                      f"{record['run_id'][:8]}.json")
+        write_json(path, {"schema": "two-grader-single-1", "ticket": ga.TICKET,
+                          "source_run": record["run_id"], "set_id": data["set_id"],
+                          "version": data["version"], "models": ragas["models"],
+                          "ragas_lock": ragas["lock"], "label_note": data["label_note"],
+                          "source_files": {"run": file_digest(options["two_grader"]),
+                                           "ragas": file_digest(options["ragas"])}, **rep})
+        path.with_suffix(".md").write_text(two_graders.render_single_markdown(
+            rep, set_id=data["set_id"], version=data["version"], run_id=record["run_id"],
+            models=ragas["models"], ragas_lock=ragas["lock"], label_note=data["label_note"]),
+            encoding="utf-8")
+        self.stdout.write(f"{len(rep['disagreements'])} disagreements -> {path.with_suffix('.md')}")
+        for problem in rep["problems"]:
+            self.stdout.write(f"  {problem}")
 
     # -- the paid run ---------------------------------------------------------------
 

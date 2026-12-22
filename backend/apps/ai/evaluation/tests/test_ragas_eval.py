@@ -164,3 +164,32 @@ class SummaryTests:
         assert "call cap 3 reached" in md and "F09-01" in md
         assert "\n| F01 " in md and "\n| overall | 3 |" in md
         assert "never a finding about CIT-U research" in md
+
+
+class RejudgeTests:
+    def _report(self, **extra):
+        lock = _lock()
+        judged = ragas_eval.judge([_result("q1", "figure", 0.9, 0.6)], lock)
+        return {"lock": lock, "cases": judged, "part": "development",
+                "summary": ragas_eval.summarize(judged, lock), **extra}
+
+    def test_new_pass_marks_apply_to_stored_scores(self):
+        report = self._report()
+        stricter = _lock(pass_marks={"faithfulness": 0.95, "factual_correctness": 0.5})
+        again = ragas_eval.rejudge(report, stricter)
+        assert again["lock"] == stricter
+        assert again["cases"][0]["scores"] == report["cases"][0]["scores"]
+        assert again["cases"][0]["passes"] == {"faithfulness": False, "factual_correctness": True}
+        assert again["summary"]["overall"]["ragas_pass"] == 0
+
+    def test_anything_but_the_marks_needs_scoring_again(self):
+        with pytest.raises(ValueError, match="grader_model"):
+            ragas_eval.rejudge(self._report(), _lock(grader_model="google/other"))
+
+    def test_held_out_scores_are_never_rejudged(self):
+        with pytest.raises(ValueError, match="held-out"):
+            ragas_eval.rejudge(self._report(part="held_out"), _lock())
+
+    def test_an_edited_lock_is_refused(self):
+        with pytest.raises(ValueError, match="edited"):
+            ragas_eval.rejudge(self._report(), {**_lock(), "max_tokens": 1})

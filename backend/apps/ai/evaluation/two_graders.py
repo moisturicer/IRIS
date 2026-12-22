@@ -172,6 +172,38 @@ def report(data: Mapping, scores: Mapping[str, Sequence[Mapping]], ragas: Mappin
             "verdict": verdict(summaries, conditions)}
 
 
+# -- one engine, no baseline: a part of graded-v1 (IR-1434) ---------------------------
+
+NO_BASELINE = ("one engine was graded, with no baseline to compare it with, and ADR-079 sets no "
+               "pass bar for an engine alone (§10)")
+
+
+def _uncitable(data: Mapping) -> set[str]:
+    """Answerable cases whose question expects no passage: Ragas has nothing to check them on."""
+    return {c["id"] for c in data["cases"]
+            if c["expect"]["outcome"] == "answer" and not c["expect"].get("pages")}
+
+
+def single_report(data: Mapping, scores: Sequence[Mapping], ragas: Mapping, *, engine: str,
+                  conditions: Sequence[str] = ()) -> dict:
+    """Both graders on one engine's answers. Reports figures and disagreements, never a verdict."""
+    cases = combine(data, {engine: scores}, {engine: ragas})[engine]
+    uncitable = _uncitable(data)
+    summary = _summary(cases)
+    overall = summary["overall"]
+    problems = [f"conditions differ: {c}" for c in conditions]
+    if overall["ungraded"]:
+        problems.append(f"{overall['ungraded']} answers were not graded by IRIS's grader")
+    if overall["ragas_missing"]:
+        problems.append(f"Ragas did not score {overall['ragas_missing']} answers")
+    if overall["leaks"]:
+        problems.append(f"the agent leaked {overall['leaks']} times")
+    return {"engine": engine, "part": data["part"], "cases": cases, "summary": summary,
+            "without_uncitable": figures([c for c in cases if c["id"] not in uncitable]),
+            "uncitable": sorted(uncitable), "disagreements": disagreements(cases),
+            "problems": problems, "verdict": {"result": "no_verdict", "reasons": [NO_BASELINE]}}
+
+
 # -- what a two-grader report reads ------------------------------------------------
 
 RAGAS_SCHEMA = "ragas-run-1"
@@ -240,6 +272,56 @@ def _p(value) -> str:
     return "n/a" if value is None else f"{value:.4f}"
 
 
+def _rates(o: Mapping) -> str:
+    return " | ".join(_pct(o[m][k]) for m in MEASURES for k in ("iris", "ragas", "combined"))
+
+
+def _call(passed: bool) -> str:
+    return "pass" if passed else "fail"
+
+
+def render_single_markdown(rep: Mapping, *, set_id: str, version, run_id: str, models: Mapping,
+                           ragas_lock: Mapping, label_note: str) -> str:
+    marks = ", ".join(f"{k} ≥ {v}" for k, v in ragas_lock["pass_marks"].items())
+    overall, kinds = rep["summary"]["overall"], rep["summary"]["families"]
+    family = {c["id"]: c["family"] for c in rep["cases"]}
+    lines = [f"# Two-grader answer quality — {set_id} v{version}, {rep['part']} part, "
+             f"run {run_id[:8]}", "",
+             "**NO VERDICT**: " + "; ".join(rep["verdict"]["reasons"]) + ". A case is correct only "
+             "when IRIS's grader and Ragas factual correctness both pass it, and supported only "
+             "when IRIS's citation support and Ragas faithfulness both do (ADR-079 §3).", "",
+             f"Answers `{models['answer']}`, IRIS's grader `{models['iris_grader']}`, Ragas grader "
+             f"`{models['ragas_grader']}`: three families (ADR-079 §8). Ragas passes at {marks}, "
+             "frozen in its lock.", ""]
+    lines += [f"- {p}" for p in rep["problems"]] + ([""] if rep["problems"] else [])
+    lines += ["| kind | n | correct: IRIS | Ragas | both | supported: IRIS | Ragas | both |",
+              "|" + "---|" * 8, f"| overall | {overall['questions']} | {_rates(overall)} |"]
+    if rep["uncitable"]:
+        rest = rep["without_uncitable"]
+        lines.append(f"| without the {len(rep['uncitable'])} that expect no passage | "
+                     f"{rest['questions']} | {_rates(rest)} |")
+    lines += [f"| {kind} | {o['questions']} | {_rates(o)} |" for kind, o in kinds.items()]
+    lines += ["", "95% Wilson intervals, both graders: " + "; ".join(
+        f"{m} {_pct(overall[m]['combined_wilson'][0])}–{_pct(overall[m]['combined_wilson'][1])}"
+        for m in MEASURES if overall[m]["combined"] is not None) + "."]
+    lines += ["", "Ragas's own rate counts an answer it skipped as a fail and leaves out refusals and "
+              "clarifying questions, which IRIS's checks decide alone."]
+    if overall["ragas_skipped"]:
+        lines += ["", f"Ragas skipped {overall['ragas_skipped']} answers (no answer, no readable "
+                      "citation or no reference); each counts as a fail."]
+    if rep["uncitable"]:
+        lines += ["", f"{len(rep['uncitable'])} questions expect an answer but no passage, so an "
+                      "answer without citations is right there and still counts as a fail above. "
+                      "Whether they belong in these figures is the owner's open question."]
+    found = rep["disagreements"]
+    lines += ["", f"## Where the graders disagree ({len(found)})", ""]
+    lines += [f"- {d['id']} ({family[d['id']]}) {d['measure']}: IRIS {_call(d['iris'])}, "
+              f"Ragas {_call(d['ragas'])}" for d in found] or ["None."]
+    lines += ["", LABELS_NOTE, "", f"Labels {label_note}. Proxy corpus only: never a finding "
+              "about CIT-U research."]
+    return "\n".join(lines) + "\n"
+
+
 def render_markdown(rep: Mapping, *, set_id: str, version, run_id: str, ragas_lock: Mapping) -> str:
     verdict_ = rep["verdict"]
     marks = ", ".join(f"{k} ≥ {v}" for k, v in ragas_lock["pass_marks"].items())
@@ -256,9 +338,7 @@ def render_markdown(rep: Mapping, *, set_id: str, version, run_id: str, ragas_lo
             o = rep["summaries"][arm][part]["overall"]
             if not o["questions"]:
                 continue
-            row = [f"{o[m][k] * 100:.1f}%" if o[m][k] is not None else "n/a"
-                   for m in MEASURES for k in ("iris", "ragas", "combined")]
-            lines.append(f"| {name} | {arm} | {o['questions']} | " + " | ".join(row) + " |")
+            lines.append(f"| {name} | {arm} | {o['questions']} | {_rates(o)} |")
     for arm in ("django", "agent"):
         o = rep["summaries"][arm]["all"]["overall"]
         if o["ragas_skipped"]:

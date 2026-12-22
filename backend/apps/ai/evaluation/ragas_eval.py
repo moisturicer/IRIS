@@ -144,6 +144,22 @@ def judge(results: Sequence[Mapping], lock: Mapping) -> list[dict]:
     return judged
 
 
+def rejudge(report: Mapping, lock: Mapping) -> dict:
+    """``report``'s stored scores under ``lock``'s pass marks, which alone may differ (ADR-079 §4)."""
+    old = report.get("lock") or {}
+    if not (lock_intact(old) and lock_intact(lock)):
+        raise ValueError(EDITED)
+    if report.get("part") == "held_out":
+        raise ValueError("pass marks never change after held-out results are seen (ADR-079 §4)")
+    free = ("pass_marks", "lock_sha256")
+    changed = [k for k in sorted({*old, *lock} - set(free)) if old.get(k) != lock.get(k)]
+    if changed:
+        raise ValueError("only pass marks may change without scoring again; the lock also "
+                         f"changes {', '.join(changed)}")
+    judged = judge(report["cases"], lock)
+    return {**report, "lock": dict(lock), "cases": judged, "summary": summarize(judged, lock)}
+
+
 def _measures(cases: Sequence[Mapping], lock: Mapping) -> dict:
     n = len(cases)
     mean = {}
@@ -208,6 +224,7 @@ def render_markdown(report: Mapping) -> str:
     if report.get("skipped"):
         lines += ["", "Skipped:", *[f"- {s['id']}: {s['reason']}" for s in report["skipped"]]]
     lines += ["", f"Vendor requests sent: {report['calls']['sent']}.", "",
-              "Proxy corpus only: never a finding about CIT-U research. "
+              (f"Labels {report['label_note']}. " if report.get("label_note") else "")
+              + "Proxy corpus only: never a finding about CIT-U research. "
               "Ragas is one of two required graders (ADR-079 §3); this report alone is no verdict."]
     return "\n".join(lines) + "\n"
