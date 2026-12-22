@@ -24,6 +24,7 @@ is every deployment today.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Any, Optional, Sequence
 
@@ -89,6 +90,21 @@ def _outcome(
     )
 
 
+def _rows(retrieved: Sequence, final: Sequence) -> tuple[tuple[dict, ...], tuple[dict, ...]]:
+    """The ranked and final passages by chunk id, which pooling grades (IR-1431)."""
+    ranked = tuple(
+        {"rank": n, "chunk_id": p.chunk_id, "record_id": p.record_id, "page": p.source_page}
+        for n, p in enumerate(retrieved, 1)
+    )
+    place = {row["chunk_id"]: row["rank"] for row in ranked}
+    given = tuple(
+        {"rank": place.get(p.chunk_id), "chunk_id": p.chunk_id, "record_id": p.record_id,
+         "page": p.source_page}
+        for p in final
+    )
+    return ranked, given
+
+
 def _resolve_scopes(question_set: QuestionSet) -> dict[str | int, Any]:
     """Each scoped question's Record, resolved before anything is spent."""
     from .validation import resolve_record
@@ -152,6 +168,9 @@ def run(
                 expects_refusal=question.unanswerable,
                 scope_record=question.scope_record,
             )
+            if not question.unanswerable:
+                ranked, given = _rows(passages[: config.retrieval_limit], final)
+                outcome = replace(outcome, ranked=ranked, final=given)
             (refusals if question.unanswerable else outcomes).append(outcome)
 
     return EvalReport(
