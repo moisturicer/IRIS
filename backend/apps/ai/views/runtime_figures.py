@@ -18,6 +18,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts import notice, sessions
 from apps.ai.figure_image import Unusable, fitted
 from apps.ai.grants import database, issue, reads
 from apps.ai.policy.outbound import disclosure_permits
@@ -40,8 +41,15 @@ def _reader(request):
     claims = database.verify(token, issue.READER_SESSION) if token else None
     if claims is None:
         raise Http404
-    user = get_user_model().objects.filter(pk=claims["sub"], is_active=True).first()
+    user = get_user_model().objects.filter(pk=claims["sub"]).first()
     if user is None:
+        raise Http404
+    # No authentication class runs here, so its account and data-notice rules (ADR-054 decision 3) do.
+    try:
+        sessions.require_eligible_account(user)
+    except sessions.SessionEnded:
+        raise Http404 from None
+    if notice.requires_answer(user):
         raise Http404
     return user, claims.get("rec")
 

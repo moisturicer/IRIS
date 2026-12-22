@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.accounts.models import DataNotice, User
 from apps.ai.grants import issue
 from apps.documents.models import DocumentKind, ExtractionFigure, PdfExtraction
 from apps.records.models import Record, RecordOwner, RecordVersion
@@ -165,11 +166,32 @@ def test_a_caller_without_the_secret_or_a_live_grant_gets_the_same_404(figures):
     client = APIClient()
     client.force_authenticate(reader)
     assert_missing(client.get(reverse("ai-runtime-figure", args=[record.pk, figure.pk])), reader)
+
+
+def _deactivate(user):
+    User.objects.filter(pk=user.pk).update(is_active=False)
+
+
+def _lock(user):
+    User.objects.filter(pk=user.pk).update(is_locked=True)
+
+
+def _publish_a_new_notice(user):
+    latest = DataNotice.current()
+    DataNotice.objects.create(number=latest.number + 1 if latest else 1, text="A newer data notice.")
+
+
+@pytest.mark.parametrize("stop", [_deactivate, _lock, _publish_a_new_notice])
+def test_a_grant_stops_working_when_its_reader_may_no_longer_use_iris(figures, stop):
+    """Deactivated, locked, or not yet answering the current data notice (ADR-054 decision 3)."""
+    reader, other = make_user("rf-stopped@cit.edu"), make_user("rf-other@cit.edu")
+    record = a_paper()
+    figure = a_figure(record)
     token = issue.reader_session_grant(reader).token
-    reader.is_active = False
-    reader.save(update_fields=["is_active"])
-    refused = get("ai-runtime-figure", record.pk, figure.pk, token=token)
-    assert refused.status_code == 404
+    assert get("ai-runtime-figure", record.pk, figure.pk, token=token).status_code == 200
+    stop(reader)
+    assert_missing(get("ai-runtime-figure", record.pk, figure.pk, token=token), other)
+    assert get("ai-runtime-figures", record.pk, token=token).status_code == 404
 
 
 def test_an_unset_secret_refuses_every_call(figures):

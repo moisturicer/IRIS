@@ -20,7 +20,10 @@ Exempt by design, and listed so that a new exemption is a visible decision:
   in `ALLOWED` below so the two lists must agree, and
 - routes whose view has **no authentication class at all** -- token refresh and
   the two password-recovery routes and the activation confirm (IR-928). They never look at a token, so there is no
-  signed-in person for the block to stop.
+  signed-in person for the block to stop. The two routes only the AI runtime
+  calls (IR-1440) are here too: they act for the reader named in a grant, and
+  refuse one with an unanswered notice themselves, as the 404 of a missing
+  Figure (`apps/ai/tests/test_runtime_figures.py`).
 
 Sign-in, registration and the old email-activation link are *not* exempt: they do run the
 authentication class, so a request that carries an unanswered person's token is
@@ -64,6 +67,8 @@ NO_AUTHENTICATION = frozenset({
     ("accounts", "auth-activate"),
     ("accounts", "verification-resend"),
     ("accounts", "verification-confirm"),
+    ("ai", "ai-runtime-figures"),
+    ("ai", "ai-runtime-figure"),
 })
 
 
