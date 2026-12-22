@@ -538,6 +538,30 @@ The decision rule was fixed before the run: adopt only if the main set rises by 
 
 FR-M3-01, FR-M4: stable labels only, per the frozen-SRS rule.
 
+## Amendment — 2026-12-22 (IR-1439): a printed caption labelled as ordinary text still belongs to its Figure
+
+**Proposed.** Jive Tyler Revalde asked for this on 2026-12-22, while IR-293 "Figures appear in Ask IRIS answers" was designed. It extends the caption row of the element table in this ADR.
+
+**Why.** `hi_res` labels many printed captions `NarrativeText`, so shaping left them as paragraphs and their Figures had no caption. On the 43 stored proxy reads (ADR-023, never a finding about CIT-U research), 301 of 474 Figures had none.
+
+**Decision.** After the `FigureCaption` rule, shaping also gives an Image a text element on its page when all of these hold:
+
+1. The text starts with a printed figure number that ends in its own mark: "Figure 5.", "Fig. 3:", "FIG. C1.", "Figure 2.A:". "Figure 5 shows..." and "Fig. 4(b) is..." have no such mark and never bind.
+2. It lies directly above or below the image, within 30 points. Text inside the image's box is part of the picture.
+3. It is near exactly one image that has no numbered caption yet, no other such caption claims that image, and no other panel is stacked against it. Otherwise nothing binds and the text stays a paragraph.
+
+An Image that already has a caption keeps it.
+
+**Result, from the stored reads, with no vendor call.** Captioned Figures rise from 173 to 235 of 474, in 29 papers. No existing caption changed. All 62 new pairs were read by eye against their image: none has the wrong Figure. In two (record 57, Figures 2 and 13) the image is only part of the Figure, because the extractor returned the rest as a separate image or not at all.
+
+**What it costs.**
+
+- 162 numbered captions stay as text: 120 have no image near them (mostly charts drawn as vectors, which `hi_res` returned no image for) and 42 sit beside several images, a stacked panel, or an image that already has a caption. Guessing there would show a reader the wrong panel under the author's words.
+- A caption printed as "Fig. 1 Overview", with no mark after the number, binds only when the extractor labels it `FigureCaption`.
+- A sentence broken by a column so that its second half starts "Fig. 4. We then" would bind if it sat against an uncaptioned image. None did.
+
+**Papers already read.** `manage.py reshape_manuscripts` shapes the stored raw results again, updates each Figure's caption together with the structure, and queues re-chunking. It needs `--max-cost`, because the workers then pay to embed the changed passages and to rewrite those papers' AI Overviews. It has not been run: that spend, and the retrieval check, wait for approval.
+
 ## Amendment — 2026-12-22 (IR-293): when an answer shows a Figure
 
 **Proposed.** The decisions are Jive Tyler Revalde's, from a design session on 2026-12-22. They complete ADR-056 decision 10 ("a citation that lands on a Figure shows the Figure and the author's printed caption"), which was carried over and never built. Descriptions are still never shown or cited.
@@ -580,5 +604,5 @@ FR-M3-01, FR-M4: stable labels only, per the frozen-SRS rule.
 - IR-1102: formulas as exact LaTeX, behind a flag
 - IR-1126: Unstructured's image-description enrichment, measured and not adopted
 - IR-1147: short sections merge with a sibling, floor 450
+- IR-1439: numbered captions labelled as ordinary text, and the amendment above
 - IR-293: Figures in answers, and the amendment above
-- IR-1439: attach captions the extractor labelled as ordinary text

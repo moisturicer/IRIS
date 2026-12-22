@@ -177,6 +177,12 @@ python manage.py reextract_manuscripts --dry-run
                                    # --rollback reactivates the previous ChunkSet. Then run backfill_embeddings
                                    # --dry-run. Verified 2026-11-16 on a migrated copy of the dev database at
                                    # US$0.015/page: 0 to read, 43 skipped awaiting consent or release
+python manage.py reshape_manuscripts --dry-run [--record N]
+                                   # apply a changed shaping rule to papers already read (IR-1439): shapes each stored
+                                   # Unstructured result again, no vendor read. A real run needs --max-cost USD and
+                                   # queues re-chunking, which pays to embed changed passages and rewrite those
+                                   # papers' AI Overviews. Verified 2026-12-22, read-only, on iris_ir1054 (43 proxy
+                                   # reads): 29 papers and 62 captions would change
 python manage.py read_review_texts --dry-run [--record N]
                                    # give Versions from before IR-871 their review text (ADR-058 §1
                                    # as amended): each read from its own manuscript file on this

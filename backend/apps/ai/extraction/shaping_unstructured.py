@@ -6,6 +6,7 @@ own PDF evidence when it is given (IR-1057, ``evidence_rules``).
 stored raw result.
 """
 
+import re
 from collections import Counter
 from dataclasses import replace
 from html.parser import HTMLParser
@@ -35,6 +36,15 @@ _KNOWN = {*_KINDS, *_PERSONAL, "PageBreak", "CompositeElement"}
 
 # Element types whose box narrows to its text lines (ADR-067 decision 5).
 _LINED = {"Title", "NarrativeText", "UncategorizedText", "FigureCaption", "ListItem"}
+
+
+# "Figure 5.", "Fig. 3:", "FIG. C1.", "Figure 2.A:", but not "Figure 5 shows"
+# or "Fig. 4(b) is": a printed number ends with its own mark (IR-1439).
+_NUMBERED = re.compile(
+    r"^fig(?:ure|\.)?\s*[A-Z]?\d+(?:\.(?:\d+|[A-Z])\b)*(?:\([a-z]\)|[a-z])?\s*[.:](?=\s|$)", re.IGNORECASE,
+)
+# Page points between a numbered caption and its image, at most.
+_CAPTION_GAP = 30.0
 
 
 def shape_unstructured(raw: Any, pdf_evidence: Optional[Mapping] = None) -> NormalizedDocument:
@@ -76,7 +86,8 @@ def _shape(raw, pdf_evidence):
         if metadata.get("parent_id"):
             parents[str(item.get("element_id") or "")] = str(metadata["parent_id"])
         elements.extend(_element(item, label, metadata, page, sizes, pdf_evidence, outcomes))
-    elements = evidence_rules.place_headings(_captions(_lists(_continued_tables(elements))), pdf_evidence, parents)
+    elements = evidence_rules.place_headings(
+        _numbered_captions(_captions(_lists(_continued_tables(elements)))), pdf_evidence, parents)
     elements = _printed(elements, pdf_evidence, sizes)
     title = next((e.text for e in elements if e.kind == "heading" and e.level == 1), "")
     document = NormalizedDocument(
@@ -183,6 +194,41 @@ def _binds(image, caption):
         and image.kind == "image" and not image.text
         and caption.source_label == "FigureCaption" and caption.page == image.page
     )
+
+
+def _numbered_captions(elements):
+    """A numbered caption the layout model called text becomes the caption of the
+    one image it sits against (IR-1439). A caption with two candidates, an image
+    with two captions, and one of several stacked panels are left alone."""
+    images = [i for i, e in enumerate(elements)
+              if e.source_label == "Image" and e.kind == "image" and not _NUMBERED.match(e.text)]
+    claims: dict[int, list[int]] = {}
+    for index, element in enumerate(elements):
+        if element.kind == "text" and _NUMBERED.match(element.text):
+            near = [i for i in images if _against(element, elements[i])]
+            if len(near) == 1:
+                claims.setdefault(near[0], []).append(index)
+    bound = {
+        image: captions[0] for image, captions in claims.items()
+        if len(captions) == 1 and not elements[image].text
+        and not any(_against(elements[i], elements[image]) for i in images if i != image)
+    }
+    taken = set(bound.values())
+    return [_bound(e, elements[bound[i]]) if i in bound else e
+            for i, e in enumerate(elements) if i not in taken]
+
+
+def _against(element, image):
+    """Directly above or below the image, within ``_CAPTION_GAP``. An element whose
+    middle is inside the image's box is part of the picture."""
+    if element.page != image.page or not element.bboxes or not image.bboxes:
+        return False
+    box = image.bboxes[-1]  # a bound caption's boxes come first
+    left, right = min(b.left for b in element.bboxes), max(b.right for b in element.bboxes)
+    top, bottom = min(b.top for b in element.bboxes), max(b.bottom for b in element.bboxes)
+    return (left < box.right and right > box.left
+            and not box.top <= (top + bottom) / 2 <= box.bottom
+            and max(top - box.bottom, box.top - bottom) <= _CAPTION_GAP)
 
 
 def _continued_tables(elements):
