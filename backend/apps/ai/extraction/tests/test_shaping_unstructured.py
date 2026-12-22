@@ -180,6 +180,130 @@ def test_a_caption_before_its_image_binds_and_keeps_its_box_first():
     assert figure.bboxes[0].top == pytest.approx(28.8)
 
 
+def placed(kind, text, left, top, right, bottom, page=1):
+    """One element whose box is given in page points."""
+    raw = element(kind, text, page)
+    raw["element_id"] = f"{kind}-{left}-{top}-{page}"
+    raw["metadata"]["coordinates"]["points"] = [
+        [x * 250 / 72, y * 250 / 72] for x, y in ((left, top), (left, bottom), (right, bottom), (right, top))
+    ]
+    return raw
+
+
+def shaped(*raw):
+    return [(e.kind, e.text) for e in shape_unstructured(list(raw)).elements]
+
+
+PLOT = ("Image", "axis 0 10", 72, 100, 300, 300)
+
+
+@pytest.mark.parametrize("caption", [
+    "Figure 5. Error against the ensemble size.",
+    "Fig. 3: Three stages of the pipeline.",
+    "FIG. 10. Predicted spectra.",
+    "Figure 2.A: Confusion matrices.",
+    "Figure 3.2. The proposed system.",
+    "Figure C1. Peak timescales.",
+    "Figure 4(b): The second panel.",
+])
+@pytest.mark.parametrize("label", ["NarrativeText", "UncategorizedText", "Title"])
+def test_a_numbered_caption_labelled_as_text_becomes_its_images_caption(caption, label):
+    document = shape_unstructured([
+        placed("NarrativeText", "Body text.", 72, 400, 300, 440),
+        placed(*PLOT), placed(label, caption, 72, 310, 300, 330),
+    ])
+    assert [(e.kind, e.text) for e in document.elements] == [("text", "Body text."), ("image", caption)]
+    figure = document.elements[1]
+    assert [round(b.top) for b in figure.bboxes] == [310, 100]
+
+
+def test_a_numbered_caption_binds_across_other_elements_and_from_above():
+    assert shaped(
+        placed("NarrativeText", "Figure 1. Above its image.", 72, 80, 300, 95),
+        placed("NarrativeText", "The other column.", 320, 80, 540, 300),
+        placed(*PLOT),
+    ) == [("text", "The other column."), ("image", "Figure 1. Above its image.")]
+
+
+@pytest.mark.parametrize("prose", [
+    "Figure 5 shows the error against the ensemble size.",
+    "Fig. 3 makes the limitation quantitative: the matched variable remains useful.",
+    "Fig. 4, we will usually set n2 close to unity.",
+    "Fig. 4(b) is then implemented with these parameters.",
+    "Figure 4.2 compares the two designs.",
+    "Fig.10showsthecolourexcess vs extinction.",
+    "Figure 1 | shows nothing IRIS reads as a caption",
+    "Figures 2: and 3: differ.",
+    "As Figure 5. shows, the error falls.",
+    "Table 2: Sample masses.",
+])
+def test_text_that_only_mentions_a_figure_is_never_its_caption(prose):
+    assert shaped(placed(*PLOT), placed("NarrativeText", prose, 72, 310, 300, 330)) == [
+        ("image", ""), ("text", prose),
+    ]
+
+
+def test_a_caption_near_two_images_is_left_as_text():
+    caption = "Figure 2. Left: before. Right: after."
+    assert shaped(
+        placed("Image", "", 72, 100, 180, 300), placed("Image", "", 190, 100, 300, 300),
+        placed("NarrativeText", caption, 72, 310, 300, 330),
+    ) == [("image", ""), ("image", ""), ("text", caption)]
+
+
+def test_the_nearest_of_two_stacked_panels_does_not_take_their_caption():
+    caption = "Figure 2. Top: before. Bottom: after."
+    assert shaped(
+        placed("Image", "", 72, 100, 300, 200), placed("Image", "", 72, 205, 300, 300),
+        placed("NarrativeText", caption, 72, 310, 300, 330),
+    ) == [("image", ""), ("image", ""), ("text", caption)]
+
+
+def test_a_panel_with_its_own_label_still_makes_the_caption_ambiguous():
+    caption = "Figure 2. Two panels."
+    assert shaped(
+        placed("Image", "", 72, 100, 180, 300), placed("FigureCaption", "(a) Before", 72, 301, 180, 309),
+        placed("Image", "", 190, 100, 300, 300), placed("NarrativeText", caption, 72, 312, 300, 330),
+    ) == [("image", "(a) Before"), ("image", ""), ("text", caption)]
+
+
+def test_an_image_two_captions_claim_takes_neither():
+    first, second = "Figure 1. A plot IRIS has no image of.", "Figure 2. The plot between."
+    assert shaped(
+        placed("NarrativeText", first, 72, 80, 300, 95), placed(*PLOT),
+        placed("NarrativeText", second, 72, 310, 300, 330),
+    ) == [("text", first), ("image", ""), ("text", second)]
+
+
+@pytest.mark.parametrize("box, page", [
+    ((72, 340, 300, 360), 1),  # too far below
+    ((310, 200, 540, 220), 1),  # the next column
+    ((72, 310, 300, 330), 2),
+    ((72, 200, 300, 220), 1),  # inside the picture
+])
+def test_a_caption_away_from_the_image_is_left_as_text(box, page):
+    caption = "Figure 5. Error against the ensemble size."
+    assert shaped(placed(*PLOT), placed("NarrativeText", caption, *box, page=page)) == [
+        ("image", ""), ("text", caption),
+    ]
+
+
+def test_a_figure_that_has_a_numbered_caption_keeps_it_and_does_not_compete():
+    held, loose = "Figure 1. Held.", "Figure 2. Loose."
+    assert shaped(
+        placed("Image", "", 72, 100, 300, 200), placed("FigureCaption", held, 72, 205, 300, 215),
+        placed("NarrativeText", loose, 72, 220, 300, 230), placed("Image", "", 72, 235, 300, 400),
+    ) == [("image", held), ("image", loose)]
+
+
+def test_a_figure_with_an_unnumbered_caption_is_unchanged():
+    caption = "Figure 5. Error against the ensemble size."
+    assert shaped(
+        placed(*PLOT), placed("FigureCaption", "Source: the author.", 72, 301, 300, 309),
+        placed("NarrativeText", caption, 72, 312, 300, 330),
+    ) == [("image", "Source: the author."), ("text", caption)]
+
+
 def test_an_unknown_coordinate_system_is_refused():
     raw = element("NarrativeText", "x")
     raw["metadata"]["coordinates"]["system"] = "PointSpace"
