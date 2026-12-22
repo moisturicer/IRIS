@@ -56,6 +56,14 @@ _EXHAUSTIVE = re.compile(
     r"|complete (?:list|corpus)|only \d+ (?:papers|records|studies)"
     # A search is a sample, so it is never complete or comprehensive (IR-731).
     r"|(?<!not a )(?<!not an )(?:complete|comprehensive|exhaustive) (?:literature )?search|search(?:ed|ing)? (?:all|every))\b", re.I)
+_NOT = r"(?:\bnot|n['’]t|\bcannot|\bnever|\bunable to)"
+#: What may stand just before a completeness phrase that the sentence denies: "not an exhaustive
+#: list", "cannot say whether these are all the papers". A comma, colon or conjunction ends the denial.
+_DENIED = re.compile(
+    r"(?:" + _NOT + r"|\brather than|\binstead of)\s+(?:(?:be|necessarily)\s+){0,2}(?:(?:an?|the)\s+)?$"
+    r"|" + _NOT + r"\s+(?:cover|read|search|check|review|include)\s+$"
+    r"|" + _NOT + r"\s+(?:establish|say|confirm|tell|know|show|determine|guarantee|claim)\s+"
+    r"(?:(?:an?|the)\s+|(?:whether|if|that)\s+(?:(?!\b(?:and|but|because|since|so|while)\b)[^,;:])*)$", re.I)
 #: A claim that nothing matched, which a failed tool can never support (IR-731).
 _ABSENCE = re.compile(
     r"\b(?:no|zero|0)\s+(?!(?:more|less|fewer)\b)(?:[\w-]+\s+){0,2}?(?:papers?|records?|stud(?:y|ies)|theses|thesis|matches|results)\b"
@@ -322,7 +330,8 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
             stated = numbers(sentence) & exact
             if not stated:
                 for match in _EXHAUSTIVE.finditer(sentence):
-                    fail("completeness_overclaim", match.group())
+                    if not _DENIED.search(sentence[:match.start()]):
+                        fail("completeness_overclaim", match.group())
             # A failed tool's result is unknown: only an exact zero may say nothing matched (IR-731).
             if investigation.outages and not clarification and Decimal(0) not in stated:
                 for match in _ABSENCE.finditer(sentence):

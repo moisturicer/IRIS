@@ -929,7 +929,14 @@ class _Run:
         history = [*history, User(assurance.feedback(found, unseen=self.fresh_repairs, latex=self.latex,
                                                     figures=self.investigation.visual,
                                                     quotations=self.quotations))]
-        request, status = self.agent.estimate(self.request(history, closed=True))
+        try:
+            request, status = self.agent.estimate(self.request(history, closed=True))
+        except Unavailable as full:
+            # A full window rules out the repair, never the answer already written.
+            if full.code not in WINDOW_FULL:
+                raise
+            log.info("agent repair not sent: %s", full.code)
+            return None
         if not self.budget.fits([(status.occupancy_tokens, request.max_output_tokens)]):
             return None
         repaired = await self._attempt(request, status, "repair")
