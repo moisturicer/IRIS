@@ -2,7 +2,7 @@
 
 ## Status
 
-**Proposed** — 2026-12-23 ([IR-1444](https://citiris.atlassian.net/browse/IR-1444)). Decisions by Jive Tyler I. Revalde in a design session on 2026-12-23. An AI assistant wrote them down; an AI does not accept an ADR. Accepted when its PR merges with a reviewer's approval.
+**Accepted** — 2026-12-23 ([IR-1444](https://citiris.atlassian.net/browse/IR-1444)). Decisions by Jive Tyler I. Revalde in a design session on 2026-12-23. An AI assistant wrote them down. Approved by Jive Tyler I. Revalde, owner, in chat on 2026-12-23. This approves the decision, not the code, which is reviewed in its PR.
 
 **Amends [ADR-049](049-dedicated-ai-runtime-and-local-research.md):** the AI runtime may read, bind and delete one Django-owned table, `ai_chatattachment`, for the reader whose grant it holds. New runs pin `agent-research-19`/`research-16`.
 
