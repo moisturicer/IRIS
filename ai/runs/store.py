@@ -687,7 +687,8 @@ class RunStore:
         spent = await conn.fetchrow(
             """SELECT coalesce(sum(charge_attempts), 0) AS attempts,
                       coalesce(sum(charge_input_tokens), 0) AS input_tokens,
-                      coalesce(sum(charge_output_tokens), 0) AS output_tokens
+                      coalesce(sum(charge_output_tokens), 0) AS output_tokens,
+                      coalesce(sum(charge_cost_micros), 0) AS cost_micros
                  FROM public.ai_providerreservation WHERE run_key = $1""",
             run_key(run_id),
         )

@@ -391,7 +391,7 @@ class _Run:
         # Whatever an earlier fence spent stays spent, the attempt it left uncertain included (IR-724).
         spent = context.spent or {}
         self.budget.restore(spent.get("input_tokens", 0), spent.get("output_tokens", 0),
-                            attempts=spent.get("attempts", 0))
+                            attempts=spent.get("attempts", 0), cost_micros=spent.get("cost_micros", 0))
         self.task = checkpoint.task_key(question, context.prior, context.state or {},
                                         handoff=(context.handoff or {}).get("revision"),
                                         selection=(context.selection.to_json() if context.selection
@@ -923,7 +923,14 @@ class _Run:
         # `history` already ends with the draft; the feedback follows it.
         history = [*history, User(assurance.feedback(found, unseen=self.fresh_repairs, latex=self.latex,
                                                     figures=self.investigation.visual))]
-        request, status = self.agent.estimate(self.request(history, closed=True))
+        try:
+            request, status = self.agent.estimate(self.request(history, closed=True))
+        except Unavailable as full:
+            # A full window rules out the repair, never the answer already written.
+            if full.code not in WINDOW_FULL:
+                raise
+            log.info("agent repair not sent: %s", full.code)
+            return None
         if not self.budget.fits([(status.occupancy_tokens, request.max_output_tokens)]):
             return None
         repaired = await self._attempt(request, status, "repair")

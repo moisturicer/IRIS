@@ -1,0 +1,218 @@
+{
+ "run_id": "fb857713",
+ "read_by": "an AI (Claude); not checked by a person",
+ "misses": {
+  "g002:22": {
+   "cause": "another_passage_states_it",
+   "why": "p5 states the model keeps sampling an unsolved problem"
+  },
+  "g003:23": {
+   "cause": "another_passage_states_it",
+   "why": "p1-2 and p5 state the expert formulation"
+  },
+  "g008:38": {
+   "cause": "wrong_paper",
+   "why": "answered from the adiabatic-logic papers; the labelled paper was never retrieved"
+  },
+  "g012:53": {
+   "cause": "another_passage_states_it",
+   "why": "the stability lemma on p17-18 states that bagging is stable"
+  },
+  "g016:29": {
+   "cause": "wrong_paper",
+   "why": "asked which paper was meant and cited nothing; never retrieved"
+  },
+  "g019:33": {
+   "cause": "another_passage_states_it",
+   "why": "abstract states bluer-when-brighter"
+  },
+  "g047:55": {
+   "cause": "another_passage_states_it",
+   "why": "conclusion states the three mechanisms"
+  },
+  "g056:58": {
+   "cause": "wrong_paper",
+   "why": "cited the near-duplicate paper (HBFlex for MeshKV); never retrieved"
+  },
+  "g057:25": {
+   "cause": "cited_page_before_the_words",
+   "why": "cited the passage that states 121 candidates and named p2; the sentence is on p3"
+  },
+  "g058:27": {
+   "cause": "another_passage_states_it",
+   "why": "abstract states ten quasars"
+  },
+  "g064:25": {
+   "cause": "another_passage_states_it",
+   "why": "p14 lists the four redshifts"
+  },
+  "g072:33": {
+   "cause": "another_passage_states_it",
+   "why": "p14 states Sy 1.5"
+  },
+  "g085:44": {
+   "cause": "another_passage_states_it",
+   "why": "p4 states 267 keV"
+  },
+  "g100:55": {
+   "cause": "another_passage_states_it",
+   "why": "abstract states the unreported loss"
+  },
+  "g103:43": {
+   "cause": "another_passage_states_it",
+   "why": "abstract says the excited state is long-lived"
+  },
+  "g108:57": {
+   "cause": "another_passage_states_it",
+   "why": "p2 states write-read interference"
+  },
+  "g110:35": {
+   "cause": "another_passage_states_it",
+   "why": "abstract states 16.6%"
+  },
+  "g116:48": {
+   "cause": "another_passage_states_it",
+   "why": "weakest of this group: p3 states the plan to compare both frames with Higgs inflation, not the worked two-field example"
+  },
+  "g122:49": {
+   "cause": "another_passage_states_it",
+   "why": "p3-4 states the halves by line-of-sight size"
+  },
+  "g126:55": {
+   "cause": "another_passage_states_it",
+   "why": "abstract states PFAL simulated at TSMC 16 nm"
+  },
+  "g126:56": {
+   "cause": "another_passage_states_it",
+   "why": "abstract states PFAL simulated at TSMC 16 nm"
+  },
+  "g129:32": {
+   "cause": "another_passage_states_it",
+   "why": "p2-3 states the z=6.2 overdensity"
+  },
+  "g135:55": {
+   "cause": "another_passage_states_it",
+   "why": "abstract states TSMC 16 nm simulation"
+  },
+  "g135:56": {
+   "cause": "another_passage_states_it",
+   "why": "abstract states TSMC 16 nm simulation"
+  },
+  "g165:39": {
+   "cause": "wrong_paper",
+   "why": "the answer left this qualifying paper out"
+  },
+  "g165:35": {
+   "cause": "wrong_paper",
+   "why": "the answer left this qualifying paper out"
+  },
+  "g170:24": {
+   "cause": "another_passage_states_it",
+   "why": "p6-7 states reinforcement learning"
+  },
+  "g174:36": {
+   "cause": "another_passage_states_it",
+   "why": "p6-7 states the Qwen3-Omni experiments"
+  },
+  "g203:53": {
+   "cause": "cited_page_before_the_words",
+   "why": "cited the passage with the oracle formula and named p5; the formula is on p6"
+  },
+  "g214:40": {
+   "cause": "another_passage_states_it",
+   "why": "abstract names Tsit5 and Rodas5P"
+  },
+  "g215:39": {
+   "cause": "another_passage_states_it",
+   "why": "p4 states 100 reference tracks"
+  },
+  "g217:30": {
+   "cause": "right_paper_wrong_or_unsupported",
+   "why": "follow-up read as another quantity; the passage was never shown"
+  },
+  "g219:27": {
+   "cause": "another_passage_states_it",
+   "why": "abstract states ten quasars"
+  },
+  "g227:53": {
+   "cause": "another_passage_states_it",
+   "why": "p55 states half the population has effect one"
+  },
+  "g231:47": {
+   "cause": "another_passage_states_it",
+   "why": "p4 states GRASIL post-processing"
+  },
+  "g344:42": {
+   "cause": "another_passage_states_it",
+   "why": "p8 states 18 for DSA"
+  },
+  "g365:57": {
+   "cause": "another_passage_states_it",
+   "why": "p3-4 states where H3 keeps each KV"
+  },
+  "g384:32": {
+   "cause": "right_paper_wrong_or_unsupported",
+   "why": "described the map in another figure"
+  },
+  "g385:34": {
+   "cause": "another_passage_states_it",
+   "why": "p5 states noise and resolution"
+  },
+  "g394:40": {
+   "cause": "right_paper_wrong_or_unsupported",
+   "why": "right answer, but the cited passage is about the other solver; the labelled passage was shown"
+  },
+  "g397:42": {
+   "cause": "cited_page_before_the_words",
+   "why": "cited the passage with both velocities and named p2; the sentence is on p3"
+  },
+  "g415:57": {
+   "cause": "wrong_paper",
+   "why": "cited the Nested BSP paper for a figure of the HBFlex paper"
+  },
+  "g425:47": {
+   "cause": "another_passage_states_it",
+   "why": "p3 states the 15 angstrom limit"
+  },
+  "g433:46": {
+   "cause": "another_passage_states_it",
+   "why": "p7 and p7-9 state the threshold and the winning model"
+  },
+  "g447:23": {
+   "cause": "another_passage_states_it",
+   "why": "p5-6 states AdaHedge"
+  },
+  "g451:30": {
+   "cause": "right_paper_wrong_or_unsupported",
+   "why": "took 100 mJy from a table; the labelled passage (200 mJy) was shown"
+  },
+  "g457:40": {
+   "cause": "another_passage_states_it",
+   "why": "p7 states forward sensitivity analysis"
+  },
+  "g459:33": {
+   "cause": "another_passage_states_it",
+   "why": "p20-21 states 30000 light curves"
+  },
+  "g473:28": {
+   "cause": "another_passage_states_it",
+   "why": "p2 states the map is centred on the North Galactic Pole"
+  },
+  "g489:57": {
+   "cause": "another_passage_states_it",
+   "why": "p5 states write-read interference"
+  },
+  "g497:30": {
+   "cause": "right_paper_wrong_or_unsupported",
+   "why": "named two calibrators, not the faintest target; the passage was never shown"
+  },
+  "g503:43": {
+   "cause": "another_passage_states_it",
+   "why": "p10 states the SND@LHC cuts"
+  },
+  "g509:59": {
+   "cause": "wrong_paper",
+   "why": "said it could not find the choice; no citation; never retrieved"
+  }
+ }
+}

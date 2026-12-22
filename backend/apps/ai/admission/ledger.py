@@ -14,7 +14,8 @@ if the caller is inside a transaction of its own.
   text has UTF-8 bytes, so bytes plus a per-text overhead is safe for every
   model, whatever its tokenizer;
 * the completion cap the request carries (an attempt with no cap is refused);
-* the cost of those tokens at the *highest* price among the models that may
+* the cost of those tokens, at the price each model charges for a prompt of that
+  size (IR-1447) and at the *highest* price among the models that may
   answer it -- a vendor that resolves a fallback list itself may bill any of
   them;
 * active time: the attempt's own timeout plus a grace period, which is also
@@ -108,6 +109,7 @@ def _worst_cost(limits: Limits, models: Sequence[str], input_tokens: int, output
     prices = [limits.prices.get(model) for model in models]
     if not prices or any(price is None for price in prices):
         return None
+    prices = [price.at(input_tokens) for price in prices]
     return math.ceil(
         input_tokens * max(p.input for p in prices) + output_tokens * max(p.output for p in prices)
     )

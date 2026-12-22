@@ -6,6 +6,8 @@
 
 **Proposed change — 2026-12-21:** [ADR-079](079-evaluation-headlines-two-graders-and-question-set.md) §5 (Proposed, IR-1423) would let offline evaluation tools that read only the proxy corpus (Ragas, AI label checking) run outside admission, limited by their own vendor-enforced key limit, a call cap and an approved estimate. ADR-079's amendment of 2026-12-23 (Proposed, IR-1434) would drop Ragas, leaving label checking and pooling.
 
+**Amendment — 2026-12-23 (IR-1447), Proposed; approach decided by Jive Tyler I. Revalde: a model may carry a long-prompt price.** It changes decisions 4, 5 and 7; see [the amendment](#amendment-2026-12-23-ir-1447-long-prompt-prices). It takes effect when its PR merges with a reviewer's approval.
+
 ## Context
 
 IR-544 ([ADR-040](040-durable-queued-ask-iris-questions.md)) lets a question be answered by a Celery worker. Several web processes, several workers and possibly several replicas can now spend the same vendor accounts at the same time. The pilot README §6 gates enablement on three things nobody had built:
@@ -84,6 +86,33 @@ IR-545 asks for the following:
     - A submission is admitted only while fewer than `AI_ADMISSION_QUEUE_DEPTH` questions are unfinished, and fewer than `AI_ADMISSION_QUEUE_PER_USER` of them are the asker's. Otherwise the response is `503 {"status": "busy", "reason": ...}` with `Retry-After`, and nothing is queued.
     - The count and the insert are serialised by a transaction-scoped advisory lock.
     - Every vendor call a worker makes is bounded by the time left until the run's original `deadline_at`. A retry, a fallback or a redelivery never restarts it. Crossing the soft 10 s goal cancels nothing.
+
+## Amendment 2026-12-23 (IR-1447): long-prompt prices
+
+**Status: Proposed.**
+
+**Why.** Decision 4 reserves the worst case at one flat price per model. `anthropic/claude-haiku-5.5` has two. [OpenRouter's endpoint listing](https://openrouter.ai/api/v1/models/anthropic/claude-haiku-5.5/endpoints), read on 2026-12-23, gives US$0.10 in / US$0.50 out per million tokens, and US$0.50 / US$2.50 for the whole call from 100,000 prompt tokens. A 253,500-byte request holding 101,400 tokens, with 8,000 output tokens, was reserved at US$0.029 and could cost US$0.071; it then settled at US$0.014.
+
+The 272,000-token window was chosen to stay under the previous model's long-prompt price, which started at 272,000. It does not keep Haiku under 100,000. No recorded call had crossed it: the largest runtime Haiku prompt was 71,043 tokens, and the densest text seen (2.62 bytes per token) would fill the window at about 97,000.
+
+**Decision.**
+- An `AI_ADMISSION_PRICES` entry may add `"long_prompt": {"from_tokens": n, "input": n, "output": n}`. Both runtimes read it the same way. A model without one is priced as before.
+- **Reserving** uses the long-prompt price when the byte-bounded input reaches `from_tokens`. The bound is never below the real token count, so a call the vendor bills as long is always reserved as long.
+- An image counts as its visual tokens (IR-1440), never as the bytes of its encoding, so sending one does not by itself make a prompt long.
+- **Settling** uses the prompt tokens the vendor reported, so a prompt that was long only in bytes is charged as the short one it was. Unreported usage keeps its reservation.
+- The threshold counts as long. OpenRouter's docs say the price applies strictly above it, so this errs by one token on the safe side.
+- The agent's own budget (ADR-049 §12, §14) prices each call at its own size, never the run's total. A worker that takes a run over restores the cost the ledger charged, not only the tokens.
+- A tier below the base price, a malformed one or an unknown key is refused. A misspelled `long_prompt` would otherwise price long prompts flat in silence.
+
+**Gain.** A reservation covers the listed price at any prompt size, and the ledger records what a long call cost.
+
+**Cost.** A request over about 100 KB reserves up to five times what it did, until it settles. That was 21 of the 99 recorded runtime Haiku calls. The agent plans three calls ahead, so a run with a low `RUNS_MAX_COST_USD` stops researching sooner in a long conversation: at US$0.35 with an 8,000-token output cap, once its context passes roughly 179 KB, and earlier as it spends. No spending cap changes here.
+
+**Alternatives.** Keeping every prompt under 100,000 bytes needs settings only, but leaves about 35,000 real tokens of conversation. Reserving and charging everything at the higher price is one line, but overstates short calls five times, so budgets run out early.
+
+**Cache prices are not modelled.** The listing raises them past the threshold too (read US$0.01 to US$0.05, write US$0.125 to US$0.625, one-hour write US$0.20 to US$1.00). The ledger charges a cached token as ordinary input (IR-953), which is never below the read price. A cache write costs more than ordinary input, but for Claude models OpenRouter's documentation says caching has to be asked for (`cache_control`), and IRIS never asks. Marking anything would need write prices here first.
+
+**Not known.** Whether OpenRouter's `max_price` compares the base or the long-prompt price. Its docs do not say, and a test needs a paid call. IRIS does not rely on it. If it compares the long-prompt price, a long request is refused by OpenRouter and the run ends or retries as for any vendor refusal.
 
 ## Alternatives considered
 

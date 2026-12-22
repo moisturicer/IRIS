@@ -694,7 +694,8 @@ AI_ADMISSION_RUN_MAX_COST_USD = config("AI_ADMISSION_RUN_MAX_COST_USD", default=
 AI_ADMISSION_LANE_CONCURRENCY = config("AI_ADMISSION_LANE_CONCURRENCY", default="")
 # Attempts in flight at once on any one vendor account, whatever the lane.
 AI_ADMISSION_ACCOUNT_CONCURRENCY = config("AI_ADMISSION_ACCOUNT_CONCURRENCY", default="")
-# JSON object: model -> {"input": US$ per million tokens, "output": ...}.
+# JSON object: model -> {"input": US$ per million tokens, "output": ...}, plus an optional
+# "long_prompt": {"from_tokens": n, "input": ..., "output": ...} (IR-1447).
 # A model it does not price is refused.
 AI_ADMISSION_PRICES = config("AI_ADMISSION_PRICES", default="")
 # The completion cap sent with every chat-model attempt, and reserved for it.
