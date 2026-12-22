@@ -210,6 +210,7 @@ def test_all_pdf_routes_share_acceptance_and_refusals_store_nothing(manuscript, 
     from io import BytesIO
     from django.core.files.uploadedfile import SimpleUploadedFile
     from pypdf import PdfWriter
+    from pypdf.actions import JavaScript
     from apps.documents.models import RecordFile, RecordUpload, UploadSlot
     from apps.documents.tests.test_record_document_authorization import seat_on
     from apps.reviews.models import RecordAssignment
@@ -220,7 +221,7 @@ def test_all_pdf_routes_share_acceptance_and_refusals_store_nothing(manuscript, 
     if kind == "encrypted":
         writer.encrypt("")
     if kind == "active":
-        writer.add_js("app.alert('test')")
+        writer.add_open_action(JavaScript("app.alert('test')"))
     if kind == "limited":
         writer.add_blank_page(width=200, height=200)
         settings.PDF_VALIDATION_MAX_PAGES = 1
