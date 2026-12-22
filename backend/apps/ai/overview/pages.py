@@ -11,10 +11,10 @@ import re
 from itertools import groupby
 from typing import Sequence
 
+from apps.ai.answer_text import in_prose, normalize_math
 from apps.ai.answers.citations import (
     PRESENTATION_RULES,
     Citation,
-    normalize_math,
     strip_images,
     tidy_dropped_markers,
 )
@@ -96,5 +96,5 @@ def parse_page_citations(
                 resolved[page] = _page_citation(page, pages[page])
         return "".join(f"[{page}]" for page in dict.fromkeys(valid))
 
-    cleaned = tidy_dropped_markers(_ANY_MARKER.sub(keep, answer))
+    cleaned = in_prose(answer, lambda prose: tidy_dropped_markers(_ANY_MARKER.sub(keep, prose)))
     return cleaned, tuple(resolved[page] for page in sorted(resolved))

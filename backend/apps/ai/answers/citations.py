@@ -19,6 +19,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Collection, Optional, Sequence
 
+from apps.ai.answer_text import in_prose, normalize_math
 from apps.ai.citation_markers import MARKER, numbers_in
 from apps.ai.regions import Region
 from apps.ai.resolution import turn_qa_lines
@@ -270,18 +271,6 @@ def strip_images(answer: str, *, handed: Collection[str] = ()) -> str:
     return _IMAGE.sub(kept, answer)
 
 
-#: The model writes `\(..\)` and `\[..\]` whatever the prompt asks for; the
-#: renderer reads only `$` and `$$`. Converted here, as images are stripped.
-_DISPLAY_MATH = re.compile(r"\\\[(.+?)\\\]", re.DOTALL)
-_INLINE_MATH = re.compile(r"\\\((.+?)\\\)", re.DOTALL)
-
-
-def normalize_math(answer: str) -> str:
-    """``answer`` with LaTeX-style delimiters rewritten as `$..$` and `$$..$$`."""
-    answer = _DISPLAY_MATH.sub(lambda m: "\n$$\n" + m.group(1).strip() + "\n$$\n", answer)
-    return _INLINE_MATH.sub(lambda m: "$" + m.group(1).strip() + "$", answer)
-
-
 def parse_citations(
     answer: str, chunks: Sequence[RetrievedChunk]
 ) -> tuple[str, tuple[Citation, ...]]:
@@ -329,7 +318,7 @@ def parse_citations(
             return ""
         return "".join(f"[{n}]" for n in valid)
 
-    cleaned = tidy_dropped_markers(_MARKER.sub(keep, answer))
+    cleaned = in_prose(answer, lambda prose: tidy_dropped_markers(_MARKER.sub(keep, prose)))
 
     resolved.sort(key=lambda c: c.marker)
     return cleaned, tuple(resolved)

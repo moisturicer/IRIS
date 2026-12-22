@@ -1,0 +1,179 @@
+[
+  {
+    "name": "a root's index is not a citation",
+    "written": "The velocity is $\\sqrt[3]{v}$ [1].",
+    "shown": "The velocity is $\\sqrt[3]{v}$ [1].",
+    "protected": [
+      "\\sqrt[3]{v}"
+    ],
+    "markers": [
+      1
+    ]
+  },
+  {
+    "name": "an interval is not a citation",
+    "written": "The input lies in $x \\in [0,1]$ [1].",
+    "shown": "The input lies in $x \\in [0,1]$ [1].",
+    "protected": [
+      "x \\in [0,1]"
+    ],
+    "markers": [
+      1
+    ]
+  },
+  {
+    "name": "a one-number bracket in a formula",
+    "written": "We set $x \\in [2]$ [1].",
+    "shown": "We set $x \\in [2]$ [1].",
+    "protected": [
+      "x \\in [2]"
+    ],
+    "markers": [
+      1
+    ]
+  },
+  {
+    "name": "inline code",
+    "written": "Read `x[2]` first [1].",
+    "shown": "Read `x[2]` first [1].",
+    "protected": [
+      "x[2]"
+    ],
+    "markers": [
+      1
+    ]
+  },
+  {
+    "name": "inline code holding a backtick",
+    "written": "Read ``a`b[2]`` first [1].",
+    "shown": "Read ``a`b[2]`` first [1].",
+    "protected": [
+      "a`b[2]"
+    ],
+    "markers": [
+      1
+    ]
+  },
+  {
+    "name": "fenced code with a blank line",
+    "written": "The loop [1]:\n\n```python\ny = x[2]\n\nz = x[3]\n```\n\nIt ends [2].",
+    "shown": "The loop [1]:\n\n```python\ny = x[2]\n\nz = x[3]\n```\n\nIt ends [2].",
+    "protected": [
+      "y = x[2]\n\nz = x[3]"
+    ],
+    "markers": [
+      1,
+      2
+    ]
+  },
+  {
+    "name": "a formula on its own lines",
+    "written": "The loss is [1]:\n\n$$\nL = x[2]\n$$\n\nIt falls [2].",
+    "shown": "The loss is [1]:\n\n$$\nL = x[2]\n$$\n\nIt falls [2].",
+    "protected": [
+      "L = x[2]"
+    ],
+    "markers": [
+      1,
+      2
+    ]
+  },
+  {
+    "name": "LaTeX delimiters in a sentence",
+    "written": "Here \\(x[2]\\) is the input [1].",
+    "shown": "Here $x[2]$ is the input [1].",
+    "protected": [
+      "x[2]"
+    ],
+    "markers": [
+      1
+    ]
+  },
+  {
+    "name": "LaTeX delimiters around a block",
+    "written": "The loss is [1]:\n\\[ L = x[2] \\]\nIt falls [2].",
+    "shown": "The loss is [1]:\n\n$$\nL = x[2]\n$$\n\nIt falls [2].",
+    "protected": [
+      "L = x[2]"
+    ],
+    "markers": [
+      1,
+      2
+    ]
+  },
+  {
+    "name": "a citation after a block's closing dollars",
+    "written": "It is\n$$\nL = x[2]\n$$ [1]\nand it falls.",
+    "shown": "It is\n$$\nL = x[2]\n$$\n [1]\nand it falls.",
+    "protected": [
+      "L = x[2]"
+    ],
+    "markers": [
+      1
+    ]
+  },
+  {
+    "name": "a block closed at the end of its last line",
+    "written": "It is\n$$L\n= x[2]$$\nand it falls [1].",
+    "shown": "It is\n$$\nL\n= x[2]\n$$\nand it falls [1].",
+    "protected": [
+      "L\n= x[2]"
+    ],
+    "markers": [
+      1
+    ]
+  },
+  {
+    "name": "a row break is not a delimiter",
+    "written": "Both hold:\n$$\na \\\\[2pt] b\n$$\nThey agree [1].",
+    "shown": "Both hold:\n$$\na \\\\[2pt] b\n$$\nThey agree [1].",
+    "protected": [
+      "a \\\\[2pt] b"
+    ],
+    "markers": [
+      1
+    ]
+  },
+  {
+    "name": "two sums of money",
+    "written": "It cost $5 [1] and then $10 [2].",
+    "shown": "It cost \\$5 [1] and then \\$10 [2].",
+    "protected": [],
+    "markers": [
+      1,
+      2
+    ]
+  },
+  {
+    "name": "a table's cells are read one by one",
+    "written": "| Cost | Code |\n|---|---|\n| $a [1] | `x[2]` $b [2] |",
+    "shown": "| Cost | Code |\n|---|---|\n| $a [1] | `x[2]` $b [2] |",
+    "protected": [
+      "x[2]"
+    ],
+    "markers": [
+      1,
+      2
+    ]
+  },
+  {
+    "name": "an unclosed mark protects nothing",
+    "written": "An odd ` mark [1].\n\nAnother ` mark [2].",
+    "shown": "An odd ` mark [1].\n\nAnother ` mark [2].",
+    "protected": [],
+    "markers": [
+      1,
+      2
+    ]
+  },
+  {
+    "name": "citations side by side",
+    "written": "Both papers agree [1][2].",
+    "shown": "Both papers agree [1][2].",
+    "protected": [],
+    "markers": [
+      1,
+      2
+    ]
+  }
+]

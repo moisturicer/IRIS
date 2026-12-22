@@ -17,12 +17,14 @@ from typing import Optional
 
 from ai.agent.prompts import REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT
 from ai.agent.tools import Investigation, counted
+from ai.domain.answer_text import MATH, Held, in_prose, normalize_math, spans, words
 from ai.research import recency
 from ai.research.metadata import fold
 from ai.research.tools import Count
 from ai.runs.executor import Citation
 
 CITE = re.compile(r"\[(P[0-9a-f]{20})\]")
+_CITED_INSIDE = re.compile(r"[ \t]*" + CITE.pattern)
 _MARKER = re.compile(r"\[\d+\]")
 _NUMBER = re.compile(r"(?<![\w.])-?\d+(?:,\d{3})*(?:\.\d+)?(?!\w)")
 _WORD_NUMBERS = {
@@ -47,25 +49,81 @@ _ABSENCE = re.compile(
     r"|\bnone\b|\bnothing\b", re.I)
 _LINE = re.compile(r"\n+")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
-#: Opens or closes a fenced code block; its lines are code, never sentences (IR-1280).
-_FENCE = re.compile(r"^\s*(?:```|~~~)")
-
-
-def _markdown_lines(text: str):
-    """(line, is_prose) for each line of `text`; fence lines and code inside a fence are not prose."""
-    fenced = False
-    for line in text.split("\n"):
-        if _FENCE.match(line):
-            fenced = not fenced
-            yield line, False
-        else:
-            yield line, not fenced
+#: Any run of digits in a formula's source, where `2N` and `x_1` still state 2 and 1.
+_DIGITS = re.compile(r"\d+(?:\.\d+)?")
+#: Numbers a formula uses as notation: a square, a cube root, a half, a percentage.
+_CONSTANTS = frozenset(Decimal(n) for n in (*range(11), 100))
+_BRACED = re.compile(r"\{[^{}]*\}")
+_RELATION = r"(?:[=<>]|\\(?:approx|leq?|geq?|lt|gt|sim|simeq|equiv)(?![A-Za-z]))"
+#: A number that is one whole side of a relation, as in `n = 5`, not the 2 of `y = 2x`.
+_STATED = re.compile(
+    _RELATION + r"[\s&~]*(-?\d+(?:\.\d+)?)(?![\d.]*\d)"
+    r"(?=\s*(?:$|[,;.&]|\\(?:[\\,;:!% ]|q?quad|text|mathrm|end)|" + _RELATION + "))")
 
 
 def numbers(text: str) -> set[Decimal]:
     values = {Decimal(m.group().replace(",", "")) for m in _NUMBER.finditer(text)}
     values.update(Decimal(_WORD_NUMBERS[m.group().lower()]) for m in _WORDS.finditer(text))
     return values
+
+
+def written(text: str) -> str:
+    """A draft as it is checked and delivered: formulas in the page's delimiters, and a citation
+    typed inside one moved after it, since a formula cannot carry a link (IR-1437)."""
+    out = []
+    for kind, part, block in spans(normalize_math(text)):
+        handles = CITE.findall(part) if kind == MATH else ()
+        if handles:
+            cites = " ".join(f"[{h}]" for h in handles)
+            out.append(f"{_CITED_INSIDE.sub('', part)}{chr(10) if block else ' '}{cites}")
+        else:
+            out.append(part)
+    return "".join(out).rstrip()
+
+
+def _beside(held: Held, lines: list[str], at: int) -> set[str]:
+    """The handles cited in the sentence just before the block on line `at`, and in the one just after it."""
+    handles: set[str] = set()
+    for others, nearest in ((range(at - 1, -1, -1), -1), (range(at + 1, len(lines)), 0)):
+        line = next((lines[n] for n in others if lines[n].strip() and not held.block(lines[n])), "")
+        handles.update(cited((_sentences(line) or [""])[nearest]))
+    return handles
+
+
+def _claimed(formula: str) -> set[Decimal]:
+    """The numbers in `formula` that need a source: all but constants used as notation (IR-1437).
+
+    A constant still needs one when it is the value stated, as in `n = 5` or `5` alone. 0 and 1
+    after a relation are bounds and totals, as in `x > 0`.
+    """
+    inside = CITE.sub("", formula).strip().strip("$").strip()
+    found = numbers(inside)
+    if _DIGITS.fullmatch(inside.lstrip("-")):
+        return found
+    while (flat := _BRACED.sub("", inside)) != inside:
+        inside = flat
+    stated = {abs(Decimal(n)) for n in _STATED.findall(inside)} - {Decimal(0), Decimal(1)}
+    return {n for n in found if abs(n) not in _CONSTANTS or abs(n) in stated}
+
+
+def _unsupported_in_formulas(held: Held, investigation: Investigation, supported: set) -> set[Decimal]:
+    """Numbers claimed in formulas that no source states (IR-1437).
+
+    A formula in a sentence has the answer's citations, as the sentence's own numbers do. One on
+    lines of its own has those of the sentence just before or after it.
+    """
+    missing: set[Decimal] = set()
+    lines, anywhere = held.text.split("\n"), cited(held.text)
+    for at, line in enumerate(lines):
+        for part in held.parts(line):
+            if part.kind != MATH:
+                continue
+            near = _beside(held, lines, at) if part.block else anywhere
+            read = [investigation.passages[h] for h in near if h in investigation.passages]
+            stated = {Decimal(n) for p in read for n in _DIGITS.findall(p.text)}
+            stated |= {Decimal(p.page) for p in read if p.page is not None}
+            missing |= {n for n in _claimed(part.text) if n not in supported and abs(n) not in stated}
+    return missing
 
 
 def cited(text: str) -> list[str]:
@@ -93,10 +151,13 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
             fail("unknown_citation", f"[{h}]")
         elif investigation.passages[h].record_id in excluded:
             fail("excluded_citation", f"[{h}]")
-    body = CITE.sub("", text)
+    # A bracket, a number or a name in code is code, and a bracket in a formula is notation (IR-1437).
+    held = Held(text)
+    body = CITE.sub("", held.text)
     # Passage handles are the only citation namespace.
     for label in re.findall(r"\[[^\]\n]+\]", body):
-        fail("unknown_citation", label)
+        fail("unknown_citation", held.restore(label))
+    body = words(body)
     # A question answered with no repository context is general background; one whose
     # research failed is not, and its claims are still checked (IR-731).
     if not (investigation.researched or investigation.papers or investigation.counts
@@ -108,16 +169,17 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
     # An original Turn this run recovered was checked when delivered (IR-735).
     for answer in investigation.recovered.values():
         supported |= numbers(answer)
+    for _, title in investigation.papers.values():
+        supported |= numbers(title)
+    unsupported = _unsupported_in_formulas(held, investigation, supported)
     for handle in handles:
         passage = investigation.passages.get(handle)
         if passage is not None:
             supported |= numbers(passage.text)
             if passage.page is not None:
                 supported.add(Decimal(passage.page))
-    for _, title in investigation.papers.values():
-        supported |= numbers(title)
     # A recorded date is allowed as a date, never its day or month as a bare number (IR-1316).
-    for value in sorted(numbers(recency.without(body, investigation.dates)) - supported):
+    for value in sorted(unsupported | (numbers(recency.without(body, investigation.dates)) - supported)):
         fail("unsupported_number", format(value, "f"))
     # Area and other catalogue names an exact count used may be quoted like titles (IR-750).
     titles = {fold(t) for t in investigation.titles() | investigation.terms}
@@ -214,7 +276,7 @@ def supported_units(text: str, investigation: Investigation, *, prior=(), exclud
 def stated_counts(answer: str, investigation: Investigation) -> list[Count]:
     """The latest count per question whose total or group size the answer states (IR-750)."""
     # Citation handles and delivered [n] markers are not numbers the answer states.
-    stated = numbers(_MARKER.sub("", CITE.sub("", answer)))
+    stated = numbers(in_prose(answer, lambda prose: _MARKER.sub("", CITE.sub("", prose))))
     latest: dict = {}
     for fact in investigation.counts:
         latest[(fact.filters, fact.group_by, fact.scope_record_id)] = fact
@@ -275,21 +337,35 @@ def qualified(text: str, investigation: Investigation, *, prior=(), excluded=())
 
     The Markdown around the sentences is kept (IR-1280): blank lines between paragraphs, each
     line's indentation, and fenced code verbatim. Lines rejoined by single newlines read as one
-    paragraph, so an answer used to reach the reader as one block.
+    paragraph, so an answer used to reach the reader as one block. A formula on lines of its own
+    is marked on the line below it, never inside it (IR-1437).
     """
-    out = []
-    for line, prose in _markdown_lines(text.strip()):
-        if not prose or not line.strip():
-            out.append(line if not prose else "")
+    held, out = Held(text.strip()), []
+    lines = held.text.split("\n")
+
+    def fails(rule, part: str) -> bool:
+        return bool(rule(held.restore(part), investigation, prior=prior, excluded=excluded))
+
+    for at, line in enumerate(lines):
+        if not line.strip():
+            out.append("")
+            continue
+        block = held.block(line)
+        if block:
+            out.append(line)
+            if block.kind == MATH:
+                beside = " ".join(f"[{h}]" for h in sorted(_beside(held, lines, at)))
+                if fails(_claims, f"{beside}\n\n{line}"):
+                    out += ["", QUALIFIER, ""]
             continue
         units = []
         for unit in _sentences(line):
-            if not check(unit, investigation, prior=prior, excluded=excluded):
+            if not fails(check, unit):
                 units.append(unit)
                 continue
-            cleaned = bindable(unit, investigation, excluded=excluded)
+            cleaned = _bound(unit, investigation, excluded).strip()
             # A bad citation alone is just removed; the sentence is qualified only if it still fails.
-            still = cleaned and _claims(cleaned, investigation, prior=prior, excluded=excluded)
+            still = cleaned and fails(_claims, cleaned)
             units.append(f"{cleaned} {QUALIFIER}" if still else cleaned)
         kept = " ".join(u for u in units if u)
         if kept.startswith("|") and kept.endswith(f"| {QUALIFIER}"):
@@ -298,7 +374,7 @@ def qualified(text: str, investigation: Investigation, *, prior=(), excluded=())
         if kept:
             out.append(line[:len(line) - len(line.lstrip())] + kept)
     # A line emptied of every sentence leaves at most one blank line, never a run of them.
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+    return held.restore(re.sub(r"\n{3,}", "\n\n", "\n".join(out))).strip()
 
 
 def unmatched_note(found: dict[str, list[str]]) -> str:
@@ -315,19 +391,23 @@ _MARKER_LIKE = re.compile(r"\[(?!P[0-9a-f]{20}\])(?:\d+|P[0-9A-Za-z]*)(?:\s*[,â€
 
 
 def bindable(text: str, investigation: Investigation, *, excluded=()) -> str:
-    """`text` without citations that name no passage of this run or a paper the reader ruled out."""
+    """`text` without citations that name no passage of this run or a paper the reader ruled out.
+
+    Formulas and code are shown as written.
+    """
+    return in_prose(text, lambda prose: _bound(prose, investigation, excluded)).strip()
+
+
+def _bound(prose: str, investigation: Investigation, excluded) -> str:
     def keep(match: re.Match) -> str:
         passage = investigation.passages.get(match.group(1))
         return match.group(0) if passage is not None and passage.record_id not in excluded else ""
-    def tidy(line: str) -> str:
-        # A number or handle the model typed in brackets reads as a citation but points at nothing.
-        line = _MARKER_LIKE.sub("", CITE.sub(keep, line))
-        # A removed citation leaves no gap inside the line, nor before the punctuation that followed
-        # it; a line's own indentation, which nests a list, is never touched (IR-1280).
-        line = re.sub(r"(?<=\S)[ \t]{2,}(?=\S)", " ", line)
-        return re.sub(r"(?<=\S)[ \t]+([.,;:!?])", r"\1", line)
-    # Fenced code is shown as written.
-    return "\n".join(tidy(line) if prose else line for line, prose in _markdown_lines(text)).strip()
+    # A number or handle the model typed in brackets reads as a citation but points at nothing.
+    prose = _MARKER_LIKE.sub("", CITE.sub(keep, prose))
+    # A removed citation leaves no gap inside the line, nor before the punctuation that followed
+    # it; a line's own indentation, which nests a list, is never touched (IR-1280).
+    prose = re.sub(r"(?<=\S)[ \t]{2,}(?=\S)", " ", prose)
+    return re.sub(r"(?<=\S)[ \t]+([.,;:!?])", r"\1", prose)
 
 
 def deliver(text: str, investigation: Investigation) -> tuple[str, tuple[Citation, ...]]:

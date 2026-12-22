@@ -51,6 +51,7 @@ from ai.agent.prompts import (  # noqa: F401 -- re-exported: callers and pinned 
 from ai.agent.tools import (
     ASK_CLARIFICATION, ENDS_RUN, OUTAGES, READ_MANUSCRIPT, TOOL_UNAVAILABLE, Investigation, RunEnded,
 )
+from ai.domain.answer_text import in_prose
 from ai.domain.ports import LLMProvider, ProviderRejected, TransientProviderError, UnsupportedCapability
 from ai.research import recency
 from ai.research.tools import EARLIER_COMMITTED, OK
@@ -515,7 +516,8 @@ class _Run:
         """The carried Turns; under research-10 numbered, and with what they cited when `listed` (IR-1168)."""
         history: list = []
         for turn in self.prior:
-            answer, sources = DELIVERED_MARKER.sub("", turn.answer), frozenset(turn.sources)
+            answer = in_prose(turn.answer, lambda prose: DELIVERED_MARKER.sub("", prose))
+            sources = frozenset(turn.sources)
             question = compacting.reader(turn.question)
             if self.cites and turn.ordinal is not None:
                 question = EARLIER_TURN.format(n=turn.ordinal) + question
@@ -540,8 +542,8 @@ class _Run:
             parts.append(f"«{title}» (paper {handle}){where}")
         return (CITED_NOTE + "; ".join(parts) + "." if parts else ""), frozenset(pages)
 
-    def _unmarked(self, text: str) -> str:
-        return unquoted(text) if self.delimit else text
+    def _written(self, text: str) -> str:
+        return assurance.written(unquoted(text) if self.delimit else text)
 
     def _title(self, title: str) -> str:
         return quoted(title) if self.delimit else title
@@ -812,7 +814,7 @@ class _Run:
 
     async def _deliver(self, turn: ModelTurn, history: list) -> Result:
         self.carried_sources = _carried(history)
-        text = self._unmarked(_final(turn))
+        text = self._written(_final(turn))
         found = self._findings(text)
         if not found:
             return await self._commit(text)
@@ -831,7 +833,7 @@ class _Run:
             if repaired is None:
                 break
             text_now, history = repaired
-            text_now = self._unmarked(text_now)
+            text_now = self._written(text_now)
             drafts.insert(0, text_now)
             found = self._findings(text_now)
             if not found:

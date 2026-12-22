@@ -30,6 +30,7 @@ import re
 from abc import ABC, abstractmethod
 from typing import Any
 
+from apps.ai.answer_text import in_prose
 from apps.ai.citation_markers import MARKER, numbers_in
 from apps.ai.providers.ports import NO_CAPABILITIES, LLMCapabilities
 from apps.ai.providers.tool_calling import ContinuationArtifact
@@ -160,7 +161,7 @@ class GroqDialect(VendorDialect):
         }
 
     def normalize_citation_markers(self, text: str) -> str:
-        return MARKER.sub(_canonical, text)
+        return in_prose(text, lambda prose: MARKER.sub(_canonical, prose))
 
 
 GROQ = GroqDialect()
