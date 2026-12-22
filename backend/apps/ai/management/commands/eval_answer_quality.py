@@ -31,6 +31,7 @@ from django.core.management.base import BaseCommand, CommandError
 from rest_framework.test import APIClient
 
 from apps.ai.evaluation import answer_quality as aq
+from apps.ai.evaluation import two_graders
 from apps.ai.evaluation.engines import RUNTIME_ENGINE, normalize_model
 from apps.ai.evaluation.legacy_engines import LEGACY_ENGINE
 from apps.ai.evaluation.replay import CampaignAttempts, RuntimeAttempts
@@ -266,6 +267,10 @@ class Command(BaseCommand):
         parser.add_argument("--write-lock", metavar="PATH")
         parser.add_argument("--run", action="store_true")
         parser.add_argument("--rescore", metavar="RUN")
+        parser.add_argument("--two-grader", metavar="RUN",
+                            help="judge a run by IRIS's grader and Ragas together (reads files only)")
+        parser.add_argument("--ragas", action="append", metavar="ENGINE=FILE",
+                            help="an eval_ragas result for one engine of the run (agent, django)")
         parser.add_argument("--reuse-django", metavar="RUN",
                             help="The earlier run whose Django answers this run keeps; required by --run.")
         parser.add_argument("--reader-a", metavar="EMAIL")
@@ -293,6 +298,8 @@ class Command(BaseCommand):
             raise CommandError("invalid set:\n  " + "\n  ".join(errors))
         if options["validate"]:
             self._describe(data)
+        if options["two_grader"]:
+            return self._two_grader(data, options)
         if (options["write_lock"] or options["run"] or options["rescore"]) and (
                 options["min_per_family"] < aq.MIN_PER_FAMILY):
             # A lowered minimum may validate a draft; it never freezes or scores one.
@@ -334,6 +341,56 @@ class Command(BaseCommand):
                                    "a changed set is a new version with a new lock file")
         write_json(path, lock)
         self.stdout.write(f"froze {data['set_id']} v{data['version']} -> {path}")
+
+    def _two_grader(self, data, options):
+        """ADR-079 §3: no model grader alone decides. Reads files, sends and grades nothing."""
+        if not options["lock"]:
+            raise CommandError("--two-grader needs --lock")
+        record = load_json(options["two_grader"])
+        short = aq.validate_set(data)
+        problems = aq.check_lock(data, load_json(options["lock"]),
+                                 grader_model=record.get("grader_model"))
+        if short or problems:
+            raise CommandError("the set is not frozen as given: " + "; ".join(short + problems))
+        if record.get("set_sha256") != aq.set_digest(data):
+            raise CommandError("the run file was collected from a different set")
+        files, paths = {}, {}
+        for value in options["ragas"] or ():
+            engine, _, path = value.partition("=")
+            if engine not in aq.ARMS or not path:
+                raise CommandError(f"--ragas {value!r} is not ENGINE=FILE with an engine of "
+                                   f"{', '.join(aq.ARMS)}")
+            files[engine], paths[engine] = load_json(path), path
+        absent = [a for a in aq.ARMS if a not in files]
+        if absent:
+            raise CommandError("a two-grader verdict needs a Ragas result for every engine; "
+                               f"missing {', '.join(absent)}")
+        problems = [p for arm in aq.ARMS for p in two_graders.ragas_problems(files[arm], record, arm)]
+        lock = files["agent"]["lock"]
+        if files["django"]["lock"] != lock:
+            problems.append("the two Ragas files were scored under different locks")
+        if not problems:
+            problems = two_graders.family_problems(record, lock)
+        if problems:
+            raise CommandError("refusing a two-grader verdict: " + "; ".join(problems))
+        access = aq.Access.from_dict(record["access"])
+        scores = {arm: [aq.score_case(c, record["rows"].get(arm, {}).get(c["id"]), access,
+                                      (record["grades"].get(arm) or {}).get(c["id"]))
+                        for c in data["cases"]] for arm in aq.ARMS}
+        rep = two_graders.report(data, scores, files, record.get("conditions") or [])
+        out = Path(options["out"])
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / f"{time.strftime('%Y%m%d-%H%M%S')}-two-grader-{record['run_id'][:8]}.json"
+        write_json(path, {"schema": "two-grader-run-1", "ticket": "IR-1432",
+                          "source_run": record["run_id"], "set_id": data["set_id"],
+                          "version": data["version"], "ragas_lock": lock,
+                          "ragas_files": {a: file_digest(paths[a]) for a in aq.ARMS}, **rep})
+        path.with_suffix(".md").write_text(two_graders.render_markdown(
+            rep, set_id=data["set_id"], version=data["version"], run_id=record["run_id"],
+            ragas_lock=lock), encoding="utf-8")
+        self.stdout.write(f"{rep['verdict']['result'].upper()} -> {path.with_suffix('.md')}")
+        for reason in rep["verdict"]["reasons"]:
+            self.stdout.write(f"  {reason}")
 
     # -- the paid run ---------------------------------------------------------
 
