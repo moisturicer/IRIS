@@ -51,6 +51,14 @@ _LINE = re.compile(r"\n+")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 #: Any run of digits in a formula's source, where `2N` and `x_1` still state 2 and 1.
 _DIGITS = re.compile(r"\d+(?:\.\d+)?")
+#: Numbers a formula uses as notation: a square, a cube root, a half, a percentage.
+_CONSTANTS = frozenset(Decimal(n) for n in (*range(11), 100))
+_BRACED = re.compile(r"\{[^{}]*\}")
+_RELATION = r"(?:[=<>]|\\(?:approx|leq?|geq?|lt|gt|sim|simeq|equiv)(?![A-Za-z]))"
+#: A number that is one whole side of a relation, as in `n = 5`, not the 2 of `y = 2x`.
+_STATED = re.compile(
+    _RELATION + r"[\s&~]*(-?\d+(?:\.\d+)?)(?![\d.]*\d)"
+    r"(?=\s*(?:$|[,;.&]|\\(?:[\\,;:!% ]|q?quad|text|mathrm|end)|" + _RELATION + "))")
 
 
 def numbers(text: str) -> set[Decimal]:
@@ -82,8 +90,24 @@ def _beside(held: Held, lines: list[str], at: int) -> set[str]:
     return handles
 
 
+def _claimed(formula: str) -> set[Decimal]:
+    """The numbers in `formula` that need a source: all but constants used as notation (IR-1437).
+
+    A constant still needs one when it is the value stated, as in `n = 5` or `5` alone. 0 and 1
+    after a relation are bounds and totals, as in `x > 0`.
+    """
+    inside = CITE.sub("", formula).strip().strip("$").strip()
+    found = numbers(inside)
+    if _DIGITS.fullmatch(inside.lstrip("-")):
+        return found
+    while (flat := _BRACED.sub("", inside)) != inside:
+        inside = flat
+    stated = {abs(Decimal(n)) for n in _STATED.findall(inside)} - {Decimal(0), Decimal(1)}
+    return {n for n in found if abs(n) not in _CONSTANTS or abs(n) in stated}
+
+
 def _unsupported_in_formulas(held: Held, investigation: Investigation, supported: set) -> set[Decimal]:
-    """Numbers in formulas that no source states (IR-1437).
+    """Numbers claimed in formulas that no source states (IR-1437).
 
     A formula in a sentence has the answer's citations, as the sentence's own numbers do. One on
     lines of its own has those of the sentence just before or after it.
@@ -98,7 +122,7 @@ def _unsupported_in_formulas(held: Held, investigation: Investigation, supported
             read = [investigation.passages[h] for h in near if h in investigation.passages]
             stated = {Decimal(n) for p in read for n in _DIGITS.findall(p.text)}
             stated |= {Decimal(p.page) for p in read if p.page is not None}
-            missing |= {n for n in numbers(part.text) if n not in supported and abs(n) not in stated}
+            missing |= {n for n in _claimed(part.text) if n not in supported and abs(n) not in stated}
     return missing
 
 

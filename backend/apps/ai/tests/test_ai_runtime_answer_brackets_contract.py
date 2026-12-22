@@ -65,6 +65,24 @@ def test_a_formulas_number_still_needs_a_source():
     assert result.answer == f"It predicted 87 floods, so $n = 512$ [1]. {QUALIFIER}"
 
 
+@pytest.mark.parametrize("formula", [
+    r"$\sqrt[3]{v}$", r"$x \in [0,1]$", r"$\frac{1}{2} m v^2$", r"$y = 2x + 3$", r"$x > 0$",
+    r"$\sum_{i=1}^{10} w_i = 1$", r"$A = \frac{c}{N} \times 100\%$",
+])
+def test_an_ordinary_constant_in_a_formula_needs_no_source(formula):
+    result, turns = delivered(f"It predicted 87 floods with {formula} {CITE}.")
+    assert (result.answer, turns) == (f"It predicted 87 floods with {formula} [1].", 2)
+
+
+@pytest.mark.parametrize("formula", [
+    "$n = 5$", "$5$", r"$n \approx 100\%$", r"$k = 5, m = 87$", r"$n = 5\,\text{layers}$", "$p < 0.05$", "$h_{512}$",
+])
+def test_a_value_a_formula_states_needs_a_source_however_small(formula):
+    draft = f"It predicted 87 floods with {formula} {CITE}."
+    result, _ = delivered(draft, draft, draft)
+    assert result.answer == f"It predicted 87 floods with {formula} [1]. {QUALIFIER}"
+
+
 @pytest.mark.parametrize("draft", [
     f"The count is {CITE}:\n\n$$\nn = 87\n$$\n\nIt rose later.",
     f"The count is:\n\n$$\nn = 87\n$$\n\nHere $n$ counts floods {CITE}.",
