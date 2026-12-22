@@ -6,6 +6,7 @@
  * straight onto one of these, and so does a replayed Turn, which is what
  * lets both surfaces render through the same `ChatMessageBubble`.
  */
+import type { ExactCount } from "@/features/ai/counts/breakdown";
 import type { ChatCitation, SemanticSearchResult, AnswerListing, AnswerComparison } from "./ai";
 
 export type ChatRole = "user" | "assistant";
@@ -20,6 +21,10 @@ export interface ChatMessage {
   turnId?: number;
   /** Papers named in «guillemets» that link to their overview. */
   papers?: NamedPaper[];
+  /** Exact breakdowns the runtime computed for this answer (IR-1441). */
+  counts?: ExactCount[];
+  /** When those were counted. */
+  countedAt?: string;
   listing?: AnswerListing;
   comparison?: AnswerComparison;
   question?: string;

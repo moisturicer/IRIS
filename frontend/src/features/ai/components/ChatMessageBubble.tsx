@@ -216,6 +216,8 @@ export function ChatMessageBubble({
             text={message.content}
             citations={message.citations ?? []}
             papers={message.papers}
+            counts={message.counts}
+            countedAt={message.countedAt}
             className={ANSWER_MARKDOWN}
           />
         ) : null}

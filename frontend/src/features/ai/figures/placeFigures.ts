@@ -21,11 +21,11 @@ export type FiguresByRecord = Readonly<Record<number, readonly PaperFigure[]>>;
 export const FIGURE_ELEMENT = "iris-figure";
 export const MAX_FIGURES = 3;
 
-interface Node {
+export interface MdNode {
   type: string;
   value?: string;
   url?: string;
-  children?: Node[];
+  children?: MdNode[];
   data?: { hName: string; hProperties: Record<string, string> };
 }
 
@@ -60,16 +60,17 @@ export function namedFigures(text: string): string[] {
 const only = <T,>(found: readonly T[]): T | null => (found.length === 1 ? found[0] : null);
 
 /** What one block says and cites. Code, formulas and link labels are not the answer naming a figure. */
-function read(block: Node): { text: string; markers: number[] } {
+export function readBlock(block: MdNode): { text: string; markers: number[] } {
   const markers: number[] = [];
   let text = "";
-  const walk = (node: Node) => {
+  const walk = (node: MdNode) => {
     if (node.type === "text") text += node.value ?? "";
     else if (node.type === "link") {
       if (node.url?.startsWith(CITATION_SCHEME)) markers.push(Number(node.url.slice(CITATION_SCHEME.length)));
       text += " ";
     } else node.children?.forEach(walk);
-    if (node.type === "tableCell") text += " \n";
+    // Neighbouring cells and list items are not one word.
+    if (node.type === "tableCell" || node.type === "paragraph") text += " \n";
   };
   walk(block);
   return { text, markers };
@@ -82,8 +83,8 @@ interface Pointed {
   marker: number;
 }
 
-function pointedAt(block: Node, citations: readonly ChatCitation[], figures: FiguresByRecord): Pointed[] {
-  const { text, markers } = read(block);
+function pointedAt(block: MdNode, citations: readonly ChatCitation[], figures: FiguresByRecord): Pointed[] {
+  const { text, markers } = readBlock(block);
   const cited = markers.flatMap((marker) => citations.find((c) => c.marker === marker) ?? []);
   const out: Pointed[] = [];
   for (const citation of cited) {
@@ -107,9 +108,9 @@ function pointedAt(block: Node, citations: readonly ChatCitation[], figures: Fig
 
 /** A remark plugin, run after `remarkCitations`: a figure goes under the first block that points at it. */
 export function remarkFigures({ citations, figures }: { citations: readonly ChatCitation[]; figures: FiguresByRecord }) {
-  return (tree: Node) => {
+  return (tree: MdNode) => {
     const shown = new Set<number>();
-    const walk = (parent: Node) => {
+    const walk = (parent: MdNode) => {
       // A formula or code block has no children, and must not be given any.
       if (!parent.children) return;
       parent.children = parent.children.flatMap((child) => {
@@ -117,7 +118,7 @@ export function remarkFigures({ citations, figures }: { citations: readonly Chat
           walk(child);
           return [child];
         }
-        const under: Node[] = [];
+        const under: MdNode[] = [];
         for (const { record, figure, marker } of pointedAt(child, citations, figures)) {
           if (shown.has(figure.id) || shown.size >= MAX_FIGURES) continue;
           shown.add(figure.id);

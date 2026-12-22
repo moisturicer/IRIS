@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { compactionRun, type ReaderConversation, type ReaderRun, type ReaderUsage } from "@/api/runtimeReader";
 import { recordsApi } from "@/api/records";
 import type { Citation, SemanticSearchResult } from "@/types/ai";
+import { readCounts } from "../counts/breakdown";
 import type { ChatMessage, EndedRunState } from "@/types/chat";
 
 type Turn = ReaderConversation["turns"][number];
@@ -61,7 +62,7 @@ export function toMessages(conversation: ReaderConversation | undefined, live: R
     if (turn) {
       const cited = citations(turn, records);
       out.push({ id: `a:${run.id}`, role: "assistant", content: turn.answer, question: run.question,
-        citations: cited, papers: turn.papers ?? [], sources: [...new Map(cited.map(c => [c.record_id, records[c.record_id]])).values()].filter(Boolean),
+        citations: cited, papers: turn.papers ?? [], counts: readCounts(turn.facts), countedAt: turn.created_at ?? run.created_at, sources: [...new Map(cited.map(c => [c.record_id, records[c.record_id]])).values()].filter(Boolean),
         createdAt: at });
     } else if (ENDED_TEXT[run.state]) {
       const ended = ENDED[run.state];

@@ -78,7 +78,10 @@ export interface ReaderConversation {
       /** The paper's title while the reader can read it (IR-1167). */
       title?: string | null;
       regions?: { page: number; left: number; top: number; right: number; bottom: number }[] }[];
-    papers?: { title: string; record_id: number }[] }[];
+    papers?: { title: string; record_id: number }[];
+    created_at?: string;
+    /** What the runtime counted or read for this answer; `readCounts` picks out what the page draws (IR-1441). */
+    facts?: unknown }[];
 }
 
 /** The longest title a reader may give a Conversation (IR-1160). */

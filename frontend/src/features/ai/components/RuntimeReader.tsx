@@ -21,6 +21,7 @@ import { EditQuestion } from "./EditQuestion";
 import { ASK_STARTERS, PAPER_STARTERS } from "./askStarters";
 import { TokenUsageMeter } from "./TokenUsageMeter";
 import { AskedPassage, SELECTION_QUESTION, SELECTION_REFUSALS, SelectionChip, selectionRefusal, type AskSelection } from "./SelectionChip";
+import { AskAboutContext, type AskAbout } from "../counts/askAbout";
 import { RecordFiguresContext, useRecordFigures } from "../figures/recordFigures";
 import { conversationTotals, toMessages, useCitedRecords } from "../runtime/messages";
 import { trouble, type Trouble, type TroubleKind } from "../runtime/trouble";
@@ -159,6 +160,14 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
   const [selectionNote, setSelectionNote] = useState<string>();
   const draftNow = useRef(draft);
   draftNow.current = draft;
+  // A chart's question goes in unsent, over an earlier chart's but never over the reader's own words (IR-1441).
+  const suggested = useRef("");
+  const askAbout = useCallback<AskAbout>(question => {
+    const free = !draftNow.current.trim() || draftNow.current === suggested.current;
+    if (free) { suggested.current = question; setDraft(question); }
+    composerRef.current?.focus();
+    return free;
+  }, []);
   // A question the reader already sent from the selection composer, waiting for the conversation (IR-581).
   const autoSend = useRef<string>();
   useEffect(() => {
@@ -496,7 +505,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
           message={failureMessage(openFailure)}
           action={<button type="button" onClick={() => setOpenAttempt(n => n + 1)} className={cn(PILL_SECONDARY, FOCUS_RING)}>Try again</button>} />}
         {opening === "interrupted" && <InterruptedState what="conversation" onRetry={() => setOpenAttempt(n => n + 1)} />}
-        <RecordFiguresContext.Provider value={figures}>{runs.map(item => {
+        <AskAboutContext.Provider value={blocked ? null : askAbout}><RecordFiguresContext.Provider value={figures}>{runs.map(item => {
           const current = item.id === run?.id ? run : item;
           if (compactionRun(item)) return <CompactionStatus key={item.id} run={current} />;
           return <div key={item.id} className="space-y-5">
@@ -527,7 +536,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
               </div>;
             })()}
           </div>;
-        })}</RecordFiguresContext.Provider>
+        })}</RecordFiguresContext.Provider></AskAboutContext.Provider>
         {busy && !run && !opening && <p role="status" className="text-sm text-ink-quiet">Connecting to Ask IRIS…</p>}
         {error && <div role="alert" className="space-y-2 text-sm text-ink">
           <p>{error.message}</p>
