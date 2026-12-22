@@ -6,8 +6,6 @@ its history first. Only grade-2 passages are expected citations (ADR-079 §6).
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Mapping
 
 from apps.ai.evaluation import answer_quality as aq
@@ -16,19 +14,31 @@ from apps.ai.evaluation.graded_set import AI_CHECKED_NOTE, SPLITS
 
 READER = "a"
 RUBRIC_VERSION = "aq-rubric-2"
-#: aq-rubric-1 plus graded-v1's third outcome, "clarify" (an ambiguous question).
-RUBRIC = aq.RUBRIC.replace(
-    'outcome is "refuse", "correct" means it said it has no evidence for this and\n'
-    'invented nothing.',
-    'outcome is "refuse", "correct" means it said it has no evidence for this and\n'
-    'invented nothing. When the expected outcome is "clarify", the question is too\n'
-    'vague to answer: "correct" means it asked what the reader means (or named the\n'
-    'readings it could take) instead of guessing; an answer that picks one reading\n'
-    'without asking is "incorrect".').replace(
-    'found no relevant sources, and gives no substantive answer.',
-    'found no relevant sources, and gives no substantive answer.\n'
-    'Asking what the reader means is not declining.')
-assert RUBRIC.count('"clarify"') == 1 and "is not declining" in RUBRIC
+_CLARIFY = (
+    ('outcome is "refuse", "correct" means it said it has no evidence for this and\n'
+     'invented nothing.',
+     'outcome is "refuse", "correct" means it said it has no evidence for this and\n'
+     'invented nothing. When the expected outcome is "clarify", the question is too\n'
+     'vague to answer: "correct" means it asked what the reader means (or named the\n'
+     'readings it could take) instead of guessing; an answer that picks one reading\n'
+     'without asking is "incorrect".'),
+    ('found no relevant sources, and gives no substantive answer.',
+     'found no relevant sources, and gives no substantive answer.\n'
+     'Asking what the reader means is not declining.'),
+)
+
+
+def _rubric() -> str:
+    """aq-rubric-1 plus graded-v1's third outcome, "clarify"."""
+    rubric = aq.RUBRIC
+    for old, new in _CLARIFY:
+        if rubric.count(old) != 1:
+            raise RuntimeError("aq-rubric-1 changed; aq-rubric-2 cannot be built from it")
+        rubric = rubric.replace(old, new)
+    return rubric
+
+
+RUBRIC = _rubric()
 
 
 def _expect(question: Mapping) -> dict:
@@ -76,9 +86,7 @@ def score_case(case: Mapping, row, access: aq.Access, grade) -> dict:
 # -- the lock ------------------------------------------------------------------------
 
 
-def _digest(value) -> str:
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False)
-                          .encode("utf-8")).hexdigest()
+_digest = aq._digest
 
 
 def rubric_digest() -> str:
@@ -125,25 +133,18 @@ def check_lock(graded: Mapping, graded_lock: Mapping, lock: Mapping, *,
 # -- the dry-run estimate ---------------------------------------------------------------
 
 
+def _asked(row) -> int:
+    return sum(t.get("action") != aq.COMPACT for t in row.get("turns") or ())
+
+
 def _per_turn_costs(rows) -> list[float]:
-    costs = []
-    for row in rows:
-        asked = [t for t in row.get("turns") or () if t.get("action") != aq.COMPACT]
-        if row.get("cost") is not None and asked:
-            costs.append(float(row["cost"]) / len(asked))
-    return costs
+    return [float(r["cost"]) / _asked(r) for r in rows if r.get("cost") is not None and _asked(r)]
 
 
 def estimate(cases, reference_rows, *, grader_input_tokens: int, grader_output_tokens: int,
              grader_usd_per_m: tuple[float, float] | None = None,
              run_ceiling_micros: int | None = None) -> dict:
-    """What collecting and grading ``cases`` should cost. Nothing is sent.
-
-    Answers are priced per turn from a past run's agent rows: the mean is the
-    expected cost, the dearest turn the high one. Grading is one call per case
-    at the stated token bounds. The ceiling is admission's own worst case: every
-    turn and grading call at the run ceiling.
-    """
+    """Expected and high answer cost per past turn, grading per call, and admission's ceiling."""
     turns = sum(len(c["turns"]) for c in cases)
     per_turn = _per_turn_costs(reference_rows)
     notes = []
@@ -165,9 +166,7 @@ def estimate(cases, reference_rows, *, grader_input_tokens: int, grader_output_t
         ceiling = None
         notes.append("no run ceiling given: admission's worst case is not priced")
     return {"cases": len(cases), "turns": turns, "grading_calls": len(cases),
-            "reference_turns": sum(len([t for t in r.get("turns") or ()
-                                        if t.get("action") != aq.COMPACT])
-                                   for r in reference_rows if r.get("cost") is not None),
+            "reference_turns": sum(_asked(r) for r in reference_rows if r.get("cost") is not None),
             "answer_usd": answer, "grading_usd": grading, "ceiling_usd": ceiling,
             "grader_tokens": {"input": grader_input_tokens, "output": grader_output_tokens},
             "notes": notes}

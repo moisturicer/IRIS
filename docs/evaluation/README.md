@@ -884,7 +884,8 @@ at $0.1/$0.5 per M tokens, run ceiling $0.35):
 | development | 275 (251 answer, 12 clarify, 12 refuse) | 301 | $0.85 | $5.83 | $0.39 | $201.60 |
 | held_out | 181 (165 answer, 8 clarify, 8 refuse) | 199 | $0.57 | $3.85 | $0.25 | $133.00 |
 
-"High" prices every turn at the dearest past turn. The ceiling is admission's
+"High" prices every turn at the dearest past case's cost per turn. Grading
+assumes 4,000 input and 2,000 output tokens a call; nothing caps the input. The ceiling is admission's
 own bound, every turn and grading call at the run ceiling, not a forecast.
 Ragas is priced after collection by `eval_ragas --dry-run`. **The paid
 collection path is not built yet**, and no paid call has been made.

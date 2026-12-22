@@ -8,14 +8,12 @@
         --dry-run --costs-from RUN.json [--grader-usd-per-m-in X --grader-usd-per-m-out Y] \\
         [--run-ceiling-usd Z]
 
-Every path here is free: no database, no vendor. ``--write-answer-set`` writes the
-part as the answer set ``eval_ragas --set`` reads. ``--write-lock`` freezes both
-parts, aq-rubric-2 and IRIS's grader, once. ``--dry-run`` prices a run of the
-part from a past run's per-turn costs, for the owner to approve before any paid run.
+Free: no database, no vendor. Paid collection is not built yet.
 """
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
@@ -30,7 +28,7 @@ def _usd(value) -> str:
 
 
 class Command(BaseCommand):
-    help = "Collect and grade the runtime agent's answers on graded-v1 (IR-1434); free paths."
+    help = "graded-v1 as answer cases: write a part, freeze the lock, price a run (IR-1434)."
 
     def add_arguments(self, parser):
         parser.add_argument("--set", required=True)
@@ -103,16 +101,13 @@ class Command(BaseCommand):
                           grader_usd_per_m=prices,
                           run_ceiling_micros=None if ceiling is None else round(ceiling * 1e6))
         answer = est["answer_usd"] or {"expected": None, "high": None}
-        outcomes = {}
-        for case in cases:
-            outcome = case["expect"]["outcome"]
-            outcomes[outcome] = outcomes.get(outcome, 0) + 1
+        outcomes = Counter(case["expect"]["outcome"] for case in cases)
         lines = [f"{data['set_id']} {options['part']}: {est['cases']} cases, {est['turns']} turns "
                  f"({', '.join(f'{n} {o}' for o, n in sorted(outcomes.items()))})",
                  f"answers: {_usd(answer['expected'])} expected, {_usd(answer['high'])} high "
                  f"(priced from {est['reference_turns']} past turns)",
                  f"grading: {est['grading_calls']} calls, {_usd(est['grading_usd'])} "
-                 f"(at most {est['grader_tokens']['input']} in / "
+                 f"(assuming {est['grader_tokens']['input']} in / "
                  f"{est['grader_tokens']['output']} out tokens each)",
                  f"ceiling: {_usd(est['ceiling_usd'])} if every turn and call hit the run ceiling",
                  *[f"note: {n}" for n in est["notes"]],
