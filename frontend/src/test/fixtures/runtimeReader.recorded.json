@@ -43,6 +43,7 @@
     "retried_by": null,
     "sources_available": true,
     "selection": null,
+    "attachments": [],
     "capabilities": {
       "manual_compaction": false
     }
@@ -97,6 +98,7 @@
         "retried_by": null,
         "sources_available": true,
         "selection": null,
+        "attachments": [],
         "capabilities": {
           "manual_compaction": false
         }
@@ -137,7 +139,8 @@
           }
         ],
         "papers": [],
-        "selection": null
+        "selection": null,
+        "attachments": []
       }
     ]
   }
