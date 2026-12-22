@@ -52,7 +52,8 @@ def test_research_12_is_research_11_plus_one_rule_about_selections():
     assert {pin for pin, text in PROMPTS.items() if added in text} == {
         ("agent-research-12", "research-12"), ("agent-research-13", "research-13"),
         ("agent-research-14", "research-13"), ("agent-research-15", "research-14"),
-        ("agent-research-16", "research-14"), ("agent-research-17", "research-15")}
+        ("agent-research-16", "research-14"), ("agent-research-17", "research-15"),
+        ("agent-research-18", "research-15")}
     rule = SELECTION_INSTRUCTIONS[SELECTION_INSTRUCTIONS.index("Selections."):
                                   SELECTION_INSTRUCTIONS.index("Searching. search")]
     assert SELECTION_INSTRUCTIONS.replace(rule, "", 1) == DELIMITED_INSTRUCTIONS

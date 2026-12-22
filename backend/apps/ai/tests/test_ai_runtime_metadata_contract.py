@@ -171,7 +171,9 @@ def test_only_a_counts_total_lets_a_sentence_speak_of_a_total():
 def test_a_quoted_area_name_is_not_mistaken_for_an_unknown_paper_title():
     counted = investigation(COUNT)
     assert assurance.findings("Of the records you can see, 3 are in “Hydrology”.", counted) == {}
-    assert "unknown_title" in assurance.findings("Of the records you can see, 3 are in “Botany”.", counted)
+    # Words in quotation marks are a quotation, no longer a title (IR-1156).
+    assert assurance.findings("Of the records you can see, 3 are in “Botany”.", counted) == {
+        "unknown_quotation": ["Botany"]}
 
 
 def test_a_count_only_answer_is_still_checked_for_its_numbers():

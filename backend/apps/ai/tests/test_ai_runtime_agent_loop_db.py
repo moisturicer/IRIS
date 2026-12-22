@@ -214,7 +214,7 @@ def test_a_draft_that_fails_both_repairs_is_delivered_whole_and_marked(api, runt
 # --- One repair (IR-729) -------------------------------------------------------
 
 VALIDATION_CODES = ("unknown_citation", "excluded_citation", "unsupported_number", "unknown_title",
-                    "completeness_overclaim")
+                    "unknown_quotation", "completeness_overclaim")
 
 
 def passage_of(payload):
