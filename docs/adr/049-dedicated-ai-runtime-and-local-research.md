@@ -326,3 +326,20 @@ Both vector reads order the rows of the policy-filtered `research_vectors` / `re
 
 - **IR-955's bar is still not met, on F09 alone.** All 8 of its questions fail because the set condenses a conversation by the manual action IR-957 removed. It needs a new set version that reaches automatic compaction. One earlier rerun passed every condition (`20261110-073221-…-cc05bafa`), but on code from before IR-957 merged.
 - **The current pin is not measured.** `research-12` and later, and Claude Haiku 5.5 as the answering model (IR-1300), have had no paid run.
+
+## Amendment — 2026-12-22 (IR-1437): brackets in formulas and code
+
+**Status: Accepted.** Decided by Jive Tyler I. Revalde, owner, in chat on 2026-12-22. Drafted by an AI agent.
+
+**Why.** The answer checks read every square bracket as a citation. `$x \in [0,1]$` could reach the reader as `$x \in $`, `$\sqrt[3]{v}$` as a plain square root, and `` `x[0]` `` as "not established" text. The AI Overview and the page made the same mistake with their own rules.
+
+1. **A bracket is a citation only in ordinary text.** The AI runtime, the AI Overview and the page all follow this rule, as do earlier answers given back to the model.
+2. **Numbers in formulas still need a source; numbers in code do not.** Example: `$n = 512$` fails when no cited passage says 512, and `y = x[0] * 0.5` in a code block does not.
+   - **Gain:** a formula cannot carry an invented figure past the check. **Cost:** an ordinary constant in a formula, such as the 3 of a cube root, also needs a cited passage that says it, or the sentence is marked.
+3. **A formula on lines of its own is supported by the citations in the sentence just before or after it.** If it still fails after the repairs, the "(the sources read do not establish this)" note goes on its own line below, so the formula still renders.
+4. **`\(…\)` and `\[…\]` are rewritten as `$…$` and `$$…$$` before delivery,** because the page renders only the dollar forms. Two sums of money, as in "$5 to $10", are escaped so they do not read as a formula. A citation typed inside a formula moves to just after it.
+5. **The rule is kept in two identical Python files,** `ai/domain/answer_text.py` and `backend/apps/ai/answer_text.py`, because the two services ship separately. A test fails if they differ. The page uses its Markdown parser instead, and all three pass `ai/tests/fixtures/answer_text_cases.json`.
+   - **Gain:** no new dependency and no protocol change. **Cost:** a change to the rule is made in two files.
+   - **Considered:** a Markdown parser in each Python service (exact, but a new dependency in both), and sending citation positions to the page (one rule, but a protocol change and no fix for stored answers).
+
+Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Stored AI Overviews keep the text they were saved with. Asking the model to write formulas as LaTeX is IR-1438 "Ask IRIS writes formulas as LaTeX". Not measured: no paid run was made.

@@ -20,6 +20,7 @@ from datetime import date
 
 import asyncpg
 
+from ai.domain.answer_text import in_prose
 from ai.infrastructure import db
 from ai.research import metadata
 from ai.research.selection import Hit, Policy, choose, neighbour_positions, select
@@ -1244,9 +1245,8 @@ class ResearchTools:
             records = tuple(
                 RecordRef(h, r["record_id"], r["title"], Source(r["record_id"], r["chunk_set_id"], r["extraction_hash"]))
                 for r, h in zip(firsts, record_handles))
-            answer = MARKER.sub(
-                lambda m: f"[{by_position[int(m.group(1))]}]" if int(m.group(1)) in by_position else "",
-                turn["answer"])
+            answer = in_prose(turn["answer"], lambda prose: MARKER.sub(
+                lambda m: f"[{by_position[int(m.group(1))]}]" if int(m.group(1)) in by_position else "", prose))
             cut = len(answer) > RECOVER_CHARS
             # A cut never leaves half a handle behind.
             kept = PARTIAL_HANDLE.sub("", answer[:RECOVER_CHARS]) if cut else answer

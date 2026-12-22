@@ -8,6 +8,7 @@ import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import type { ChatCitation } from "@/types/ai";
 import { hasCitationQuote, openCitationLabel, useCitationLink } from "@/lib/citedPage";
+import { CITATION_SCHEME, PENDING, remarkCitations } from "./citationMarks";
 import { remarkLimitMath } from "./mathLimit";
 import { nestLists } from "./listIndent";
 import { breakLongRuns } from "./runLimit";
@@ -15,27 +16,17 @@ import { breakLongRuns } from "./runLimit";
 /**
  * An answer's text with citation markers rendered as inline chips (IR-329).
  *
- * The trick: rewrite `[1]` to `[1](iris-citation:1)` before markdown
- * parsing, then intercept that scheme in a custom `a` renderer -- a link is
- * already inline, unlike splitting across several `<ReactMarkdown>` calls.
+ * The trick: turn `[1]` into a link in the `iris-citation:` scheme once the
+ * markdown is parsed (`remarkCitations`), then intercept that scheme in a
+ * custom `a` renderer -- a link is already inline, unlike splitting across
+ * several `<ReactMarkdown>` calls.
  *
  * While streaming, markers may still be raw/unparsed (lenticular, multi-
  * number); `parse_citations` only canonicalizes to `[n]` once the stream ends.
  */
 
-const CITATION_SCHEME = "iris-citation:";
 /** A paper named in «guillemets» that the reader can open. */
 const PAPER_SCHEME = "iris-paper:";
-const PENDING = "pending";
-
-/** Canonical, post-`parse_citations` markers: `[1]`, never `[1,2]` or `【1】`. */
-const RESOLVED_MARKER = /\[(\d+)\]/g;
-
-/** A citation-shaped span in raw streaming text -- mirrors (not shares code
- *  with) `_MARKER` in `apps/ai/answers/citations.py`. Display heuristic only. */
-const STREAMING_MARKER =
-  /\[\s*\d+(?:\s*,\s*\d+)*[^[\]【】［］\n]{0,64}\]|【\s*\d+(?:\s*,\s*\d+)*[^[\]【】［］\n]{0,64}】|［\s*\d+(?:\s*,\s*\d+)*[^[\]【】［］\n]{0,64}］/g;
-
 /** `react-markdown` sanitizes unknown link schemes away by default -- pass
  *  ours through, everything else still gets the library's own sanitizing. */
 function urlTransform(url: string): string {
@@ -50,13 +41,6 @@ function linkPapers(text: string, papers: readonly { title: string; record_id: n
     const id = byTitle.get(title.trim().toLowerCase());
     return id ? `[${title.replace(/[[\]]/g, "\\$&")}](${PAPER_SCHEME}${id})` : title;
   }).replace(/[«»]/g, "");
-}
-
-function toMarkdownLinks(text: string, streaming: boolean): string {
-  if (streaming) {
-    return text.replace(STREAMING_MARKER, () => `[·](${CITATION_SCHEME}${PENDING})`);
-  }
-  return text.replace(RESOLVED_MARKER, (_match, marker: string) => `[${marker}](${CITATION_SCHEME}${marker})`);
 }
 
 /** A marker still streaming in, not yet resolved to a citation. */
@@ -173,7 +157,7 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
   return (
     <div className={className}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkLimitMath]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkLimitMath, [remarkCitations, { streaming }]]}
         rehypePlugins={[rehypeHighlight, rehypeKatex]}
         components={{
           a: CitationLink,
@@ -188,7 +172,7 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
         }}
         urlTransform={urlTransform}
       >
-        {toMarkdownLinks(linkPapers(nestLists(breakLongRuns(text)), streaming ? [] : papers), streaming)}
+        {linkPapers(nestLists(breakLongRuns(text)), streaming ? [] : papers)}
       </ReactMarkdown>
     </div>
   );
