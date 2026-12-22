@@ -735,6 +735,59 @@ Verified 2026-12-22: the dry run on the IR-956 run `a18a1698` reports 70 cases,
 38 skipped, 420 calls expected and $1.51 worst case at DeepSeek's listed price.
 No paid run has been made.
 
+## Grader agreement and the headline check: `eval_grader_agreement` (IR-1429)
+
+`manage.py eval_grader_agreement` answers two questions from stored run files.
+It reads no database and calls no vendor, so it costs nothing.
+
+1. **Do the two graders agree?** (ADR-079 §3) For each case both graders
+   scored, it pairs IRIS's citation support with Ragas faithfulness, and IRIS's
+   correctness with Ragas factual correctness. Per pair it reports Spearman ρ
+   with a bootstrap 95% CI, Cohen's κ at the pass marks, the agreement rate per
+   family, and every disagreement by case and family. Cases one grader left
+   unscored are named with the reason, never counted.
+2. **Is final-set recall the right retrieval headline?** (ADR-079 §11) Given a
+   retrieval run with ranks (IR-1424), it pairs each question's answer
+   correctness with its final-set recall and with its nDCG@10, and reports both
+   Spearman correlations, their difference, and a bootstrap CI for each. It
+   does this twice: with IRIS's correctness and with Ragas's (Ragas's covers
+   only the cases it scored, so the two are not compared). The verdict, judged
+   on IRIS's correctness, follows §10's rule that a difference counts only when
+   its CI excludes zero: **holds** (final-set recall measurably closer),
+   **does not hold** (nDCG@10 measurably closer, so §1 is revisited),
+   **stands but is not confirmed** (the CI includes zero), or **cannot be
+   judged** (a correlation is undefined).
+
+```
+python manage.py eval_grader_agreement --from-run RUN.json --ragas RAGAS.json \
+    --part development \
+    --retrieval RETRIEVAL.json [--retrieval-config with-reranking]
+```
+
+- `RUN.json` is an answer-quality run; `RAGAS.json` is `eval_ragas`'s report
+  on that exact file (checked by run id and file digest). The run must be
+  proxy-corpus and the Ragas lock intact.
+- Pass marks are the frozen ones: Ragas's from its lock, IRIS's from IR-1432's
+  two-grader verdict (`two_graders.IRIS_PASS`: grade "correct", and every claim
+  supported). As there, an answer with no claims to check counts as unsupported,
+  and an answer IRIS's grader never graded is left out and named.
+- The retrieval run must rank to 10 and be on the answer run's set (by set name);
+  questions are paired by id. It is a separate run, so its final set is not the
+  one the answering model saw, and its nDCG uses binary gain. The report says both.
+- `--part development|held_out` is required and printed in the report's title.
+- Without `--retrieval` it reports agreement only and says the check did not run.
+- Bootstrap: `--resamples` (2000) and `--seed` (0), both recorded.
+
+It writes `runs/<stamp>-agreement-<run id>.json` and `.md`. Every report states
+that labels are AI-checked, not human-checked, that proxy results are never
+findings about CIT-U research, and that earlier verdicts (IR-955's) are not
+reopened.
+
+**No real report yet.** It needs an answer-quality run on `graded-v1`, its
+Ragas run and a runtime retrieval run on the same questions. Collecting those
+is IR-1434, which this command reuses rather than paying twice. Tested on
+hand-built run files only.
+
 ## What blocks a real number today
 
 - **The corpus has no Voyage vectors.** Every vector observed so far came from
