@@ -408,7 +408,7 @@ Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Sto
 
 ## Amendment — 2026-12-23 (IR-1156): titles are checked as titles and quotations as quotations, under `agent-research-18`
 
-**Status: Proposed.** Drafted by an AI agent. The rules below are IR-1156's acceptance criteria, written 2026-11-16; the amendment still needs review before it ships.
+**Status: Accepted.** Approved by Jive Tyler I. Revalde, owner, in chat on 2026-12-23. Drafted by an AI agent. The rules below are IR-1156's acceptance criteria, written 2026-11-16. This approves the decision, not the code, which is reviewed in its PR.
 
 **Why.** The title check (§15) read every quoted or italic phrase as a paper title, so "HSC *i* and *z* images" and an exact quotation of a cited passage were refused as unknown titles. It also left formulas out of a title before comparing it, so a paper whose title holds a formula could never be named. Each refusal costs a repair, and after two a correct sentence is delivered marked "(the sources read do not establish this)". In the development run of 2026-12-23, `unknown_title` was among the two commonest reasons a draft was refused.
 
