@@ -165,7 +165,7 @@ The inventory is worth nothing without these.
 
 | Component | Change |
 |---|---|
-| `ChatMessageBubble`, `StreamingMessageBubble` | `compact` prop: Paper Chat's density (smaller avatar and type, the reader's question in a `brand-50` bubble). Ask IRIS keeps the default |
+| `ChatMessageBubble` | `compact` prop: Paper Chat's density (smaller avatar and type, the reader's question in a `brand-50` bubble). Ask IRIS keeps the default |
 | `PaperSaveDropdown` | `variant="pill"` for a page's action row (labelled Save / Saved, 44 px), beside the card-sized `icon` default that Discover uses |
 | `paper-view/paneLayout.ts` | The Paper View's sticky and pane offsets in one place, derived from the header height and the floating Abstract / Paper switch |
 | `Header` | Search box hidden on Paper View; the bell stays |

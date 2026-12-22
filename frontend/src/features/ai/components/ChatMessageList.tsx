@@ -1,24 +1,13 @@
 import { useEffect, useRef } from "react";
 import type { ChatMessage } from "@/types/chat";
 import { retryOffered } from "@/lib/chatMessages";
-import type { StreamingState } from "../conversation/streamingState";
 import { ChatMessageBubble } from "./ChatMessageBubble";
-import { AssistantMessageSkeleton } from "./AssistantMessageSkeleton";
-import { StreamingMessageBubble } from "./StreamingMessageBubble";
 import { CHAT_COLUMN, CHAT_OPENING_COLUMN } from "./answerLayout";
 import { AskIrisEmblem } from "./AskIrisIcons";
 import { StarterQuestions } from "./StarterQuestions";
 
 interface ChatMessageListProps {
   messages:           ChatMessage[];
-  isLoading:          boolean;
-  /**
-   * The in-flight answer's live progress (IR-329) — rendered in place of
-   * the old fixed skeleton whenever it is set. `isLoading` can still be
-   * true with this `null` for the brief gap before the first stream event
-   * lands, which is what the skeleton fallback below still covers.
-   */
-  streaming?:         StreamingState | null;
   /** Prompts built from what is actually in the corpus. */
   suggestions?:       string[];
   onSuggestion?:      (prompt: string) => void;
@@ -26,8 +15,6 @@ interface ChatMessageListProps {
   indexedRecords?:    number | null;
   /** Retry a queued question that ended unanswered (IR-548), or an answer that was cut off (IR-907). */
   onRetry?:           (message: ChatMessage) => void;
-  /** Cancel the queued run in flight (IR-548). */
-  onStop?:            () => void;
   /** The answer whose sources are showing (IR-562). */
   selectedId?:        string | null;
   /** Show the sources of `message` rather than another answer's. */
@@ -41,13 +28,10 @@ interface ChatMessageListProps {
 
 export function ChatMessageList({
   messages,
-  isLoading,
-  streaming = null,
   suggestions = [],
   onSuggestion,
   indexedRecords = null,
   onRetry,
-  onStop,
   selectedId = null,
   onSelectSources,
   anchorTurn = null,
@@ -66,9 +50,9 @@ export function ChatMessageList({
       }
     }
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading, streaming, anchorTurn]);
+  }, [messages, anchorTurn]);
 
-  if (messages.length === 0 && !isLoading) {
+  if (messages.length === 0) {
     return (
       <div className="shrink-0 px-4 pb-1 pt-6 text-center sm:px-6">
         <div className={`${CHAT_OPENING_COLUMN} animate-fade-in-up motion-reduce:animate-none`}>
@@ -100,13 +84,11 @@ export function ChatMessageList({
           <ChatMessageBubble
             key={m.id}
             message={m}
-            retryDisabled={isLoading}
             onRetry={retryOffered(m, latestId) ? onRetry : undefined}
             sourcesSelected={m.id === selectedId}
             onSelectSources={onSelectSources}
           />
         ))}
-        {isLoading && (streaming ? <StreamingMessageBubble state={streaming} onStop={onStop} /> : <AssistantMessageSkeleton />)}
         <div ref={bottomRef} />
       </div>
     </div>

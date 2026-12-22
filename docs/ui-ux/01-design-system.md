@@ -255,7 +255,7 @@ Also added: `--maroon-press` `#5a0c0f` for a pressed filled button, and `--field
 | `rounded-card` | 16 px (`1rem`) | Cards and panels: any bordered block with its own padding (a notice, a preview, a saved-feed strip, a match warning), and a floating popover. A menu or list row inside one is `control` |
 | `rounded-dialog` | 20 px (`1.25rem`) | `Modal` and its sheet, a bottom sheet, `AccountLockedModal`, `RequestDocumentDialog` |
 | `rounded-spotlight` | 6 px (`0.375rem`) | **Only** the guided tours' highlight around a step's target (`GuidedTour`, IR-1344, 2026-11-28). A white cut-out on the dark overlay read far rounder at 12 px than a row does. Not for controls, cards or anything else |
-| `rounded-full` | pill | Pills, avatars and badges, and the three lines of `AssistantMessageSkeleton`. **Never a card or a button that is not a pill** |
+| `rounded-full` | pill | Pills, avatars and badges. **Never a card or a button that is not a pill** |
 | `rounded-none` | square | Where a shape must meet its neighbour: a text highlight laid over a PDF's own text boxes (`ReaderHighlights`, `CitationOverlay`, `readerAnnotations`), search-match marks, a deleted-text mark, the Stop square, one corner of a chat bubble |
 
 A corner takes the same names: `rounded-t-card`, `md:rounded-dialog`, `before:rounded-bl-card`. The values sit closest to what the code used (controls near the old `rounded-lg`, cards near `rounded-xl`/`rounded-2xl`, dialogs near `rounded-xl`); the three are one step apart so a reviewer can say a card has the control's radius. **Cost:** a small chip that was 2 to 8 px is now 12 px (on a short line that reads as a pill), cards that were `rounded-2xl` (20 px) are 16 px, and a dialog that was 16 px is 20 px. There is **no concentric inner radius**: the section thumb inside its track is `rounded-control` like the track (the old one-step-smaller `rounded-md` is retired).
@@ -283,8 +283,6 @@ One shape, `SkeletonBlock` (`components/ui/Skeleton.tsx`): a `stone-100` (`tone=
 
 - **`Skeleton`**: rows of text lines in a `role="status"` region, for a surface with no shape of its own.
 - **`LoadingRegion`** (`components/ui/LoadingRegion.tsx`) wrapping `SkeletonBlock`s drawn in the screen's own layout, so nothing shifts when the content arrives. It announces its `label` once and says it is still working after 2 s; given an `onRetry` it offers Try again after 10 s (IR-1078; Discover passes one, Calls, Profile and Paper View do not). Used by Discover, My Library, Calls and Conferences, a Person profile and Paper View. Both `Skeleton` and `LoadingRegion` draw their shapes only once a load has taken 400 ms (`SHOW_PLACEHOLDER_AFTER_MS`), announcing the label from the start, so a fast or empty answer never flashes a shape it won't have (IR-1314).
-
-`AssistantMessageSkeleton` keeps its own wrapper (an `aria-busy` row with the "Searching the research repository…" line, which is its announcement) and draws its three lines with `SkeletonBlock`.
 
 ---
 

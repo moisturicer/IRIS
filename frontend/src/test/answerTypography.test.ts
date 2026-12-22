@@ -16,7 +16,6 @@ import {
 const sources = import.meta.glob(
   [
     "/src/features/ai/components/ChatMessageBubble.tsx",
-    "/src/features/ai/components/StreamingMessageBubble.tsx",
     "/src/features/records/paper-view/PaperAiOverview.tsx",
   ],
   { query: "?raw", import: "default", eager: true },
