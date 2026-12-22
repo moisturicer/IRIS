@@ -925,46 +925,19 @@ OpenRouter billed the development run about $0.72 in all, while IRIS's ledger ch
 its answers $1.15 and its grading $0.12, so the bill should land below this table
 (about $0.48 in proportion to turns).
 
-### The second grader on graded-v1
+### Ragas on graded-v1: tried and dropped
 
-`graded/graded-v1.ragas-development.lock.json` freezes Ragas 0.4.4 and the grader
-`google/gemini-3.1-flash-lite` (OpenRouter, $0.25 / $1.50 per M tokens, read
-2026-12-23). Its pass marks (faithfulness 0.8, factual correctness 0.5) are
-**provisional**: ADR-079 §4 has them chosen on the development scores. Flash Lite
-models reason minimally by default, so reasoning does not use up the lock's
-2,048-token reply limit. Newer `gemini-3.5-flash-lite` costs more and its Vertex
-endpoint does not take the low temperature Ragas sends.
+ADR-079's amendment of 2026-12-23 (approved) lets IRIS's grader decide alone, so no
+Ragas score is needed for either part. The one Ragas run, on the development part, is
+kept in `runs/` as the reason. **Do not read its factual correctness as accuracy:** it
+passes 32% of the cases IRIS's grader passes 93% of, and scores plainly right answers 0.
+Details: `docs/testing/traceability/IR-1434.md`.
 
-1. Write the part's answer set (`--write-answer-set`), then price and run
-   `eval_ragas --from-run RUN --set <dev.answers.json> --lock <the lock>`. Dry run on
-   `fb857713`: 218 cases, 57 skipped (12 refusals, 12 clarifying questions, 7 with no
-   answer, 26 with no citation), 1,308 calls, $0.52 expected, $10.97 worst case. The
-   run on 2026-12-23 billed $0.69.
-2. Choose the pass marks from those scores, write them to a **new** lock file, and
-   apply them for free: `eval_ragas --rejudge RAGAS.json --lock NEW.json`. Only the
-   marks may differ, and held-out scores are never rejudged.
-3. Combine both graders, for free:
-
-   ```
-   python manage.py eval_graded_answers --set ... --graded-lock ... --part development \
-       --lock ../docs/evaluation/graded/graded-v1.answers.lock.json \
-       --grader-model anthropic/claude-haiku-5.5 --two-grader RUN.json --ragas RAGAS.json
-   ```
-
-It writes `runs/<stamp>-two-grader-<part>-<id>.json` and `.md`: each grader's rate and
-the combined one per kind, and every disagreement by case. It gives **no verdict**: one
-engine was graded, and ADR-079 §10 judges a change against a baseline.
+Say beside every result: one AI grader, not checked against human marking; labels and
+reference answers AI-checked, not human-checked.
 
 24 development and 16 held-out questions (`general-knowledge`, `follow-up-after-direct`)
-expect an answer but no passage. Ragas skips an answer with no citation, so today each
-counts as a fail. The report shows the figures with and without them; which one leads is
-the owner's decision.
-
-**Do not read Ragas factual correctness as accuracy here (2026-12-23).** On `fb857713`
-it passes 32% of the cases IRIS's grader passes 93% of, and scores plainly right
-answers 0. The likely cause is that this set's reference answers are short fragments,
-judged without their question. No pass mark repairs it, so change the measure before
-paying for held-out Ragas scores. Details: `docs/testing/traceability/IR-1434.md`.
+expect an answer but no passage. Whether they should carry a support figure is still open.
 
 ## What blocks a real number today
 

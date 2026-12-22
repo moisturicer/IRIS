@@ -438,10 +438,6 @@ python manage.py eval_graded_answers --set <graded-v1.json> --graded-lock <lock>
                                    # (--run --resume CHECKPOINT continues it); --rescore RUN
                                    # regrades. Development part run 2026-12-23 (run fb857713:
                                    # 275 cases, 91.1% correct by IRIS's grader alone, ~$0.72)
-                                   # --two-grader RUN --ragas RAGAS combines both graders per
-                                   # kind and lists disagreements; free, no verdict. Verified
-                                   # 2026-12-23 on fb857713; Ragas correctness is
-                                   # unusable on this set as it stands (traceability/IR-1434.md)
 python manage.py eval_retrieval --questions <set.json> --dry-run   # recall@10 (IR-133/IR-394)
                                    # The retrieval eval harness. --dry-run costs nothing and calls no
                                    # vendor: it checks that every label resolves against this database,

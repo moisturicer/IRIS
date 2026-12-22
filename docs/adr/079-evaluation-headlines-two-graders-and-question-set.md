@@ -4,7 +4,7 @@
 
 **Proposed** — 2026-12-21 ([IR-1423](https://citiris.atlassian.net/browse/IR-1423), under the spec [IR-1422](https://citiris.atlassian.net/browse/IR-1422)). Decisions by Jive Tyler I. Revalde in a design session on 2026-12-21. An AI assistant wrote them down; an AI does not accept an ADR. Accepted when its PR merges with a reviewer's approval.
 
-**Proposed amendment — 2026-12-23 (IR-1434):** IRIS's grader alone decides whether an answer passes, and Ragas is dropped. It would replace §3 and §4 and change §5, §8 and §13. See [the amendment](#amendment--2026-12-23-ir-1434-iriss-grader-decides-alone-and-ragas-is-dropped). Until it is approved, the text below stands.
+**Amendment approved — 2026-12-23 (IR-1434):** IRIS's grader alone decides whether an answer passes, and Ragas is dropped. It replaces §3 and §4 and changes §5, §8 and §13; where the text below differs, the amendment stands. The rest of this ADR is still Proposed. See [the amendment](#amendment--2026-12-23-ir-1434-iriss-grader-decides-alone-and-ragas-is-dropped).
 
 **Supersedes, in part, [ADR-023](023-retrieval-quality-evaluation.md):**
 
@@ -167,7 +167,7 @@ IR-1422 (spec), IR-1423 (this ADR), IR-1424 (rank capture), IR-1425 (ranx compar
 
 ## Amendment — 2026-12-23 (IR-1434): IRIS's grader decides alone, and Ragas is dropped
 
-**Status: Proposed.** Drafted by an AI agent for IR-1434. Jive Tyler I. Revalde chose the direction in chat on 2026-12-23, after the first real Ragas run: "iris grader alone, drop ragas. Draft the ADR-079 change to drop Ragas no need for human check". The text still needs their approval, and nothing is removed until then.
+**Status: Approved by Jive Tyler I. Revalde, owner, in chat on 2026-12-23** ("i approve adr decision"). Drafted by an AI agent for IR-1434, in the direction they chose the same day, after the first real Ragas run: "iris grader alone, drop ragas. Draft the ADR-079 change to drop Ragas no need for human check". This approves the amendment only; the rest of ADR-079 is still Proposed.
 
 ### Context
 
@@ -228,14 +228,16 @@ The paired tests in §10 do not remove this. They show whether a difference betw
 
 **Costs:** the protection §3 was written for is gone, and the limitation above takes its place. The figures match what IRIS's grader reported before, so no new evidence of its accuracy is gained.
 
-**To do once this is approved. None of it is done here:**
+**Done with the approval, in IR-1434's PR:** the unmerged additions that served a second grader are removed (`eval_graded_answers --two-grader`, `eval_ragas --rejudge`, their tests, and `graded-v1.ragas-development.lock.json`). The stored Ragas report carries that lock's contents.
 
-- **Code.** Remove `eval_ragas`, `ragas_eval.py`, `ragas_calls.py`, their tests and `ragas_vendor.py`; the Ragas half of `eval_grader_agreement`; and `--two-grader`. `two_graders.py` also holds §10's comparison, which `eval_answer_quality` uses, and constants the headline check uses, so that part is reworked for one grader, not deleted. The §11 check must run without a Ragas file.
+**Still to do, under its own ticket:**
+
+- **Code.** Remove `eval_ragas`, `ragas_eval.py`, `ragas_calls.py`, their tests and `ragas_vendor.py`; the Ragas half of `eval_grader_agreement`; and `eval_answer_quality --two-grader`. `two_graders.py` also holds §10's comparison, which `eval_answer_quality` uses, and constants the headline check uses, so that part is reworked for one grader, not deleted. The §11 check must run without a Ragas file.
 - **Reports.** `eval_graded_answers` and `eval_answer_quality` say today that a verdict needs Ragas. Both must state the limitation instead.
-- **Lock and dependency.** Remove `graded-v1.ragas-development.lock.json` and the `ragas` pin. Keep `ranx`.
+- **Dependency.** Remove the `ragas` pin. Keep `ranx`.
 - **CI.** The job "Ragas tests (evaluation.txt)" also runs the ranx tests, so it is renamed and trimmed, not deleted. If it is a required check on `main`, that setting changes with it.
 - **Settings.** Remove `RAGAS_BASE_URL`, `RAGAS_API_KEY` and `RAGAS_MODEL`. The owner can delete the Ragas key, and can turn off Google Safety Retention on OpenRouter, which was allowed only for this.
-- **Documents.** Update `docs/evaluation/README.md`, `CLAUDE.md`, and the notes in ADR-041 and ADR-049.
+- **Documents.** Update what `docs/evaluation/` and `CLAUDE.md` say about the older Ragas commands.
 - **IR-1434.** Its held-out "two-grader report" becomes a one-grader answer-quality report, and its three-families criterion becomes two.
 - **IR-1429.** Its grader-agreement scope ends with the development report already stored. Its §11 headline check remains, and has not been run on graded-v1.
 
