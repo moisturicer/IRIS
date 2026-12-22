@@ -19,6 +19,8 @@ Automatic compaction now starts at **200,000** tokens of context (`RUNS_AGENT_CO
 
 **Prices** (`AI_ADMISSION_PRICES`, `anthropic/claude-haiku-5.5` since IR-1300; `openai/gpt-6-luna` before, `:floor` until IR-1296, at the same price): US$0.10 per million input tokens and US$0.50 per million output tokens.
 
+> **Corrected 2026-12-23 (IR-1447).** Haiku costs US$0.50 / US$2.50 from 100,000 prompt tokens ([listing](https://openrouter.ai/api/v1/models/anthropic/claude-haiku-5.5/endpoints)), so the table below understates a run near the window. Reserved at that price, 13 deep calls of 230K come to 1.495 + 1.040 = **US$2.54**, and 7 ordinary ones to 0.805 + 0.560 = **US$1.37**. `RUNS_MAX_COST_USD` still holds: the run closes research and answers sooner. The window counts one byte as one token, and recorded Haiku calls hold about 2.9 bytes per token, so most such calls settle at the lower price. See [ADR-041's amendment](../adr/041-shared-provider-admission.md#amendment-2026-12-23-ir-1447-long-prompt-prices).
+
 | Depth | Worst-case input | Worst-case output | Worst-case cost |
 |---|---|---|---|
 | Ordinary | 7 × 230K = 1.61M | 7 × 32K = 224K | 0.161 + 0.112 = **US$0.27** |
@@ -85,7 +87,7 @@ Only one allowance exists. `RunLimits.allowance()` is the same for both depths, 
 | `AI_ADMISSION_RESERVE_FRACTION` | 0.25 | | The share of the campaign kept back for core work |
 | `AI_ADMISSION_LANE_CONCURRENCY` | research 16, chat 4, ingestion 2, overview 2, shadow 1, embedding 4, reranking 4, extraction 2 | **research 120, embedding 32, reranking 8**, the rest unchanged (IR-1012) | Calls in flight per lane |
 | `AI_ADMISSION_ACCOUNT_CONCURRENCY` | 24 | **128** (IR-1012) | Calls in flight per vendor account |
-| `AI_ADMISSION_PRICES` | luna 0.10/0.50, voyage-context-4 0.12, rerank-3 0.05 (US$/M) | | Luna checked against OpenRouter's Azure endpoint on 2026-11-09: 0.10/0.50 below 272K prompt tokens, doubling above it. Cached input costs 0.01 and is still charged at 0.10 | The prices every reservation is costed at |
+| `AI_ADMISSION_PRICES` | haiku-5.5 0.10/0.50, and 0.50/2.50 from 100,000 prompt tokens (IR-1447); before it luna 0.10/0.50, voyage-context-4 0.12, rerank-3 0.05 (US$/M) | | Luna checked against OpenRouter's Azure endpoint on 2026-11-09: 0.10/0.50 below 272K prompt tokens, doubling above it. Cached input costs 0.01 and is still charged at 0.10 | The prices every reservation is costed at |
 
 ### Optional switches (IR-953, off)
 

@@ -10,6 +10,7 @@ its answer path in IR-957.
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from functools import partial
 
 import httpx
@@ -136,7 +137,7 @@ class Command(BaseCommand):
                 "campaign_active_ms": admission.spendable.active_ms,
                 "campaign_key": admission.campaign_key,
             })
-            pricing = {model: {"input": price.input, "output": price.output}
+            pricing = {model: {k: v for k, v in asdict(price).items() if v is not None}
                        for model, price in admission.prices.items()}
         elif options["case_cost_usd"] is not None:
             caps["case_cost_usd"] = options["case_cost_usd"]

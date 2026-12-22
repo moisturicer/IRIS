@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 from typing import Mapping, Optional
 
@@ -81,11 +81,26 @@ class Ceiling:
 
 
 @dataclass(frozen=True)
+class LongPrompt:
+    """What every token of a call costs once its prompt reaches ``from_tokens`` (IR-1447)."""
+
+    from_tokens: int
+    input: float
+    output: float
+
+
+@dataclass(frozen=True)
 class Price:
     """US$ per million tokens -- numerically, micro-dollars per token."""
 
     input: float
     output: float
+    long_prompt: Optional[LongPrompt] = None
+
+    def at(self, input_tokens: int) -> "Price | LongPrompt":
+        """The price of a call with this many prompt tokens; the prompt sets the output's price too."""
+        tier = self.long_prompt
+        return tier if tier is not None and input_tokens >= tier.from_tokens else self
 
 
 @dataclass(frozen=True)
@@ -161,20 +176,41 @@ def _lanes() -> dict[str, int]:
     return lanes
 
 
+def _price(model: str, entry) -> Price:
+    name = f"AI_ADMISSION_PRICES[{model!r}]"
+    # An unknown key is refused: a misspelled long_prompt would price a long prompt flat.
+    if not isinstance(entry, dict) or not set(entry) <= {"input", "output", "long_prompt"}:
+        raise ImproperlyConfigured(f"{name} takes input, output and an optional long_prompt")
+    tier = None
+    try:
+        base = Price(input=float(entry["input"]), output=float(entry["output"]))
+        if "long_prompt" in entry:
+            stated = entry["long_prompt"]
+            if set(stated) != {"from_tokens", "input", "output"} or type(stated["from_tokens"]) is not int:
+                raise ValueError
+            tier = LongPrompt(stated["from_tokens"], float(stated["input"]), float(stated["output"]))
+    except (KeyError, TypeError, ValueError):
+        raise ImproperlyConfigured(
+            f'{name} must be {{"input": n, "output": n}}, with an optional long_prompt '
+            '{"from_tokens": n, "input": n, "output": n}'
+        ) from None
+    if not (math.isfinite(base.input) and math.isfinite(base.output)) or min(base.input, base.output) < 0:
+        raise ImproperlyConfigured(f"{name} must not be negative")
+    if tier is not None and not (
+        tier.from_tokens > 0 and math.isfinite(tier.input) and math.isfinite(tier.output)
+        and tier.input >= base.input and tier.output >= base.output
+    ):
+        # A cheaper tier would let the bytes of a short prompt reserve less than it costs.
+        raise ImproperlyConfigured(
+            f"{name} long_prompt must start above 0 tokens and cost no less than the base price"
+        )
+    return replace(base, long_prompt=tier)
+
+
 def _prices() -> dict[str, Price]:
     prices = {}
     for model, entry in _mapping("AI_ADMISSION_PRICES").items():
-        try:
-            price = Price(input=float(entry["input"]), output=float(entry["output"]))
-        except (KeyError, TypeError, ValueError):
-            raise ImproperlyConfigured(
-                f"AI_ADMISSION_PRICES[{model!r}] must be {{\"input\": n, \"output\": n}}"
-            ) from None
-        if not (math.isfinite(price.input) and math.isfinite(price.output)) or min(
-            price.input, price.output
-        ) < 0:
-            raise ImproperlyConfigured(f"AI_ADMISSION_PRICES[{model!r}] must not be negative")
-        prices[str(model)] = price
+        prices[str(model)] = _price(model, entry)
     return prices
 
 

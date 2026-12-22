@@ -25,7 +25,7 @@ from . import test_ai_runtime_runs_db as runs_db
 from .test_ai_runtime_runs_db import service, session
 from ai.admission import limits as ai_limits  # noqa: E402
 from ai.admission.errors import AdmissionDenied  # noqa: E402
-from ai.admission.ledger import Ledger, Request  # noqa: E402
+from ai.admission.ledger import Ledger, Request, Usage  # noqa: E402
 from ai.admission.report import run_report  # noqa: E402
 from ai.admission.scope import RunBinding, bound  # noqa: E402
 from ai.admission.transport import AdmittedAgentProvider  # noqa: E402
@@ -456,3 +456,36 @@ def test_admission_refuses_a_fitted_output_cap_above_its_limit_rather_than_lower
     transport = AdmittedAgentProvider(provider, Ledger(runtime, limits(AI_ADMISSION_MAX_OUTPUT_TOKENS=50)))
     refused(runtime, "admit-outcap@cit.edu", "admit-outcap1", transport, provider)
     assert not ProviderReservation.objects.exists()
+
+
+# --- A long prompt's price (IR-1447) ------------------------------------------
+
+TIERED = json.dumps({"scripted-model": {
+    "input": 0.1, "output": 0.5, "long_prompt": {"from_tokens": 100_000, "input": 0.5, "output": 2.5}}})
+
+
+@pytest.mark.parametrize("reported, charged", [
+    ((101_400, 8_000), 70_700),  # the vendor counted a long prompt: its real price
+    ((71_043, 1_000), 7_605),    # long only in bytes: charged as the short prompt it was
+])
+def test_a_long_prompt_reserves_its_real_price_and_a_takeover_keeps_the_charge(runtime, reported, charged):
+    ledger = Ledger(runtime, limits(AI_ADMISSION_PRICES=TIERED))
+    binding = claimed(runtime, "admit-long@cit.edu", "admit-long-01")
+    with connection.cursor() as cursor:
+        cursor.execute("""UPDATE iris_ai.ask_run SET allowance = allowance
+                          || '{"max_input_tokens": 700000, "max_output_tokens": 100000}'::jsonb""")
+    ticket = run(ledger.admit(request(input_tokens=253_500, output_tokens=8_000), binding))
+    reservation = ProviderReservation.objects.get(pk=ticket.pk)
+    assert reservation.reserved_cost_micros == 146_750
+
+    run(ticket.settle(Usage(sent=True, input_tokens=reported[0], output_tokens=reported[1],
+                            model="scripted-model")))
+    reservation.refresh_from_db()
+    assert reservation.charge_cost_micros == charged
+
+    # The next worker is told the cost, not only the tokens, so it is not repriced.
+    with connection.cursor() as cursor:
+        cursor.execute("UPDATE iris_ai.ask_run SET lease_expires_at = now() - interval '1 second'")
+    claim = run(RunStore(runtime).claim(binding.run_id, worker="w2", lease_seconds=30, executor="x",
+                                        reserved_units=0))
+    assert claim.spent["cost_micros"] == charged
