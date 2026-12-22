@@ -58,8 +58,9 @@ whitenoise>=6.6
 
 # IR-608: reject entities in scenario JUnit XML before reading evaluation evidence.
 defusedxml>=0.7.1,<0.8
-# pypdf: an upload must open as a PDF (IR-665); also what ADR-048's watermark uses
-pypdf>=6.0,<7
+# pypdf: an upload must open as a PDF (IR-665); also what ADR-048's watermark uses.
+# 7.2 is the first release past CVE-2026-150312 (memory use from a crafted CMap)
+pypdf>=7.2,<8
 # reportlab: draws the watermark overlay that pypdf merges (ADR-048, IR-676). BSD-licensed
 reportlab>=5.0,<6
 
