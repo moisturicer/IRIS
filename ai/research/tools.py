@@ -8,6 +8,7 @@ source they were read from. Keyword search only; providers stay gated.
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
 import json
 import logging
@@ -21,6 +22,7 @@ from datetime import date
 import asyncpg
 
 from ai.domain.answer_text import in_prose
+from ai.domain.attachments import Attachment
 from ai.domain.figures import Image
 from ai.infrastructure import db
 from ai.research import metadata
@@ -75,6 +77,8 @@ AMBIGUOUS = "ambiguous"
 NO_MANUSCRIPT = "no_manuscript"
 #: A Figure that cannot be opened, whatever the reason: missing, refused, replaced or broken (IR-1440).
 NO_FIGURE = "figure_unavailable"
+#: An image of the reader's that is not in this Conversation (IR-1444).
+NO_ATTACHMENT = "image_unavailable"
 FIGURES_LISTED = 60
 
 
@@ -323,7 +327,7 @@ class ToolResult:
     undated: int | None = None
     #: Figures a list found, or the one opened (IR-1440).
     figures: tuple[FigureRef, ...] = ()
-    image: Image | None = None
+    image: Image | Attachment | None = None
 
     @classmethod
     def unavailable(cls, reason: str, **kw) -> "ToolResult":
@@ -1204,6 +1208,38 @@ class ResearchTools:
             return None
         found = await self.figures.opened(grant, record_id, figure_id)
         return found[1] if found else None
+
+    async def attachments(self, ids) -> dict[str, tuple]:
+        """Media type, width, height and base64 of each of `ids` in this run's Conversation (IR-1444).
+
+        Empty once the run has ended or its reader may no longer read.
+        """
+        try:
+            async with self._session() as conn:
+                return await self._attachments(conn, ids)
+        except _Refused:
+            return {}
+
+    async def _attachments(self, conn, ids) -> dict[str, tuple]:
+        rows = await conn.fetch(
+            """SELECT a.id, a.media_type, a.width, a.height, a.data FROM public.ai_chatattachment a
+                WHERE a.id = ANY($1::uuid[]) AND a.owner_id = iris_authz.current_reader()
+                  AND a.conversation_id = (SELECT r.conversation_id FROM iris_ai.ask_run r WHERE r.id = $2)""",
+            list(ids), self.run_id)
+        return {str(r["id"]): (r["media_type"], r["width"], r["height"], base64.b64encode(r["data"]).decode())
+                for r in rows}
+
+    async def view_attachment(self, attachment_id: str, *, turn: int, position: int) -> ToolResult:
+        """One image the reader attached earlier in this Conversation (IR-1444)."""
+        async def body(conn):
+            found = (await self._attachments(conn, [attachment_id])).get(attachment_id)
+            if found is None:
+                return ToolResult.unavailable(NO_ATTACHMENT)
+            media_type, width, height, data = found
+            return ToolResult(OK, coverage=Coverage(1, 1), image=Attachment(
+                attachment_id, position, media_type, width, height, turn=turn, data=data))
+
+        return await self._call("view_attachment", body)
 
     async def _current_grant(self) -> str | None:
         try:

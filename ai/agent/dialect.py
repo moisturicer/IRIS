@@ -40,7 +40,7 @@ class ChatCompletions:
         messages: list[dict] = [{"role": "system", "content": request.instructions}]
         for entry in request.history:
             if isinstance(entry, User):
-                messages.append({"role": "user", "content": entry.text})
+                messages.append({"role": "user", "content": _asked(entry)})
             elif isinstance(entry, ToolResult):
                 messages.append({"role": "tool", "tool_call_id": entry.call_id, "content": _content(entry)})
             else:
@@ -130,6 +130,17 @@ class ChatCompletions:
                 and isinstance(arguments, str)):
             raise _Malformed
         return ToolCall(call_id, name, arguments)
+
+
+def _asked(entry: User):
+    """Plain text, or the reader's images, each labelled, and then the text (IR-1444)."""
+    if not entry.images:
+        return entry.text
+    parts = []
+    for image in entry.images:
+        parts += [{"type": "text", "text": f"Image {image.position}:"},
+                  {"type": "image_url", "image_url": {"url": image.url}}]
+    return [*parts, {"type": "text", "text": entry.text}]
 
 
 def _content(entry: ToolResult):

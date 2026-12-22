@@ -17,6 +17,9 @@ from ai.runs.service import RunService
 
 log = logging.getLogger(__name__)
 
+#: What ten of a reader's images, three Figures and a full conversation take in one request (ADR-080).
+IMAGE_REQUEST_BYTES = 3_500_000
+
 
 class Worker:
     def __init__(self, service: RunService):
@@ -69,6 +72,11 @@ def build(settings, *, agent_provider=None) -> RunService:
     opener = figures.from_settings(settings)
     if profile is not None and opener is None:
         log.warning("figures cannot be opened: set RUNS_FIGURES_URL, RUNS_FIGURES_HOST and SERVICE_SECRET")
+    if profile is not None:
+        capacity = profile.provider.capacities[profile.pin.model]
+        if capacity.max_request_bytes < IMAGE_REQUEST_BYTES:
+            log.warning("a question with ten images may be refused: raise max_request_bytes in AGENT_LLM_CAPACITIES"
+                        " to at least %d", IMAGE_REQUEST_BYTES)
     return RunService(RunStore(cfg.database_url), cfg, pinned_to, notifier_for(cfg.redis_url),
                       serves=also, figures=opener, **search_providers(settings, cfg.database_url, profile))
 

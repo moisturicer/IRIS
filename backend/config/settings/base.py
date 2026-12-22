@@ -232,6 +232,8 @@ REST_FRAMEWORK = {
         # The runtime edge's grant check runs once per Ask IRIS request, and a
         # live answer polls about once a second (IR-957).
         "ai_runtime_edge": throttle_rate("API_THROTTLE_AI_RUNTIME_EDGE", "10000/hour"),
+        # Images attached to a question, each scanned and drawn again (IR-1444, ADR-080).
+        "ai_attachment": throttle_rate("API_THROTTLE_AI_ATTACHMENT", "60/hour"),
     },
 }
 
@@ -408,6 +410,11 @@ CELERY_BEAT_SCHEDULE = {
     "lapsed-call-requests": {
         "task": "apps.opportunities.tasks.remove_lapsed_requests",
         "schedule": crontab(hour=0, minute=15),
+    },
+    # ADR-080 decision 7 (IR-1444): delete images attached but never sent, a day after upload.
+    "unsent-chat-attachments": {
+        "task": "apps.ai.tasks.delete_unsent_attachments",
+        "schedule": crontab(minute=20),
     },
     # ADR-045 §6 (IR-642): the safety net under on-commit enqueueing. It
     # re-enqueues recovery mail whose broker message was lost, schedules due

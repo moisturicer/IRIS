@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, Header, Query
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
+from ai.domain.attachments import MAX_ATTACHMENTS
 from ai.runs import anchor
 from ai.runs import config as runs_config
 from ai.runs.service import RunService
@@ -46,6 +47,8 @@ class SubmitRequest(BaseModel):
     #: Paper Chat only: `{record_id, manuscript_revision, page, quote}`, the passage the question is
     #: about (IR-581). Shape is checked by `anchor.parse`, so every malformed one is `invalid_selection`.
     selection: dict | None = None
+    #: Ids of the images the reader attached, uploaded to Django first, in order (IR-1444).
+    attachments: list[uuid.UUID] = Field(default_factory=list, max_length=MAX_ATTACHMENTS)
 
 
 @functools.cache
@@ -151,12 +154,14 @@ async def submit_run(
         selection = anchor.parse(body.selection) if body.selection is not None else None
     except ValueError:
         return JSONResponse({"status": "invalid_selection"}, status_code=422)
+    if len(set(body.attachments)) != len(body.attachments):
+        return JSONResponse({"status": "invalid_attachments"}, status_code=422)
 
     async def act(s: RunService):
         run, created = await s.submit(
             grant, key=idempotency_key, question=body.question,
             conversation_id=body.conversation_id, base_revision=body.base_revision,
-            depth=body.depth, selection=selection,
+            depth=body.depth, selection=selection, attachments=tuple(body.attachments),
         )
         if protocol:
             run = await s.store.status(grant, run["id"], reader_projection=True)

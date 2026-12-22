@@ -22,10 +22,11 @@ import asyncpg
 from ai.agent import pictured
 from ai.agent.prompts import TOOL_DESCRIPTIONS as _SAYS, quoted
 from ai.agent.protocol import ToolCall, ToolSpec
+from ai.domain.attachments import MAX_ATTACHMENTS, Attachment, Earlier
 from ai.domain.figures import Image
 from ai.research import metadata, recency
 from ai.research.tools import (
-    MAX_DETAILS_PAPERS, NO_FIGURE, OK, PARTIAL, UNAVAILABLE, Count, FigureRef, PaperDetails, PassageRef,
+    MAX_DETAILS_PAPERS, NO_ATTACHMENT, NO_FIGURE, OK, PARTIAL, UNAVAILABLE, Count, FigureRef, PaperDetails, PassageRef,
     Reading, ToolResult as Evidence, valid_filters,
 )
 
@@ -145,6 +146,8 @@ DATED_LIST = ToolSpec("list_records", _SAYS["dated_list"], _object({
 DATED_DETAILS = ToolSpec("paper_details", _SAYS["dated_details"], PAPER_DETAILS.parameters)
 LIST_FIGURES = ToolSpec("list_figures", _SAYS["list_figures"], _object({"paper": _HANDLE}, ["paper"]))
 VIEW_FIGURE = ToolSpec("view_figure", _SAYS["view_figure"], _object({"figure": _HANDLE}, ["figure"]))
+VIEW_ATTACHMENT = ToolSpec("view_attachment", _SAYS["view_attachment"], _object(
+    {"turn": {"type": "integer", "minimum": 1}, "image": {"type": "integer", "minimum": 1}}, ["turn", "image"]))
 SEARCHES, COUNTS = (HYBRID_SEARCH, DATED_SEARCH), (COUNT_RECORDS, DATED_COUNT)
 LISTS, DETAILS = (LIST_RECORDS, DATED_LIST), (PAPER_DETAILS, DATED_DETAILS)
 
@@ -184,7 +187,7 @@ class Outcome:
     dependencies: frozenset = frozenset()
     control_only: bool = False
     metadata_only: bool = False
-    image: Optional[Image] = None
+    image: Image | Attachment | None = None
 
 
 @dataclass(frozen=True)
@@ -388,6 +391,15 @@ class Investigation:
     #: Figures opened that the model was not shown for want of room, and those withdrawn after it saw them.
     images_withheld: int = 0
     images_withdrawn: int = 0
+    #: How many images of the reader's came with this question (IR-1444).
+    attached: int = 0
+    #: Earlier Turns' images, which view_attachment may open again; none offers no tool.
+    earlier: tuple[Earlier, ...] = ()
+    #: (Turn, position) of each earlier image the model was sent again, and of those not packed yet.
+    reopened: list[tuple[int, int]] = field(default_factory=list)
+    unpacked_attachments: dict[str, tuple[int, int]] = field(default_factory=dict)
+    #: Earlier images asked for that the model was not shown for want of room.
+    attachments_withheld: int = 0
 
     def specs(self) -> tuple[ToolSpec, ...]:
         extra = (ASK_CLARIFICATION,) if self.clarify else ()
@@ -399,12 +411,22 @@ class Investigation:
                 *((DATED_LIST if dated else LIST_RECORDS,) if self.listing else ()),
                 *((DATED_DETAILS if dated else PAPER_DETAILS,) if self.details else ()),
                 *(MANUSCRIPTS if self.manuscripts else ()), *(RECOVERY if self.recovery else ()),
-                *(FIGURES if self.visual else ()),
+                *(FIGURES if self.visual else ()), *((VIEW_ATTACHMENT,) if self.earlier else ()),
                 UPDATE_PLAN, UPDATE_FOCUS, *extra)
 
     @property
     def researched(self) -> bool:
         return self.reads > 0
+
+    @property
+    def pictures(self) -> bool:
+        """Whether the model was sent any of the reader's own images (IR-1444)."""
+        return bool(self.attached or self.reopened)
+
+    @property
+    def pictures_alone(self) -> bool:
+        """Whether those images are all this answer can rest on: nothing was searched, read or counted."""
+        return self.pictures and not (self.reads or self.searched or self.counts or self.outages)
 
     def titles(self) -> set[str]:
         return {title.casefold().strip() for _, title in self.papers.values()}
@@ -520,6 +542,8 @@ class Investigation:
                 return await self._figures(args["paper"])
             if spec is VIEW_FIGURE:
                 return await self._view(args["figure"], call.id)
+            if spec is VIEW_ATTACHMENT:
+                return await self._reopen(args["turn"], args["image"], call.id)
             return self._evidence(await self._research(spec, args))
         except InvalidArguments:
             return Outcome(json.dumps({"error": "invalid_arguments"}), control_only=True)
@@ -580,6 +604,29 @@ class Investigation:
         return Outcome(self._dump(body), progress=handle not in self.opened,
                        dependencies=result.dependencies, image=result.image)
 
+    async def _reopen(self, turn, position, call_id: str) -> Outcome:
+        """An image of the reader's from an earlier Turn, sent again (IR-1444)."""
+        if not (_int(turn) and _int(position)):
+            raise InvalidArguments
+        if not self._attachments_left():
+            return Outcome(json.dumps({"status": UNAVAILABLE, "reason": "image_limit", "can_open": 0}),
+                           control_only=True)
+        ids = next((e.ids for e in self.earlier if e.turn == turn), ())
+        if not 1 <= position <= len(ids):
+            return Outcome(json.dumps({"status": UNAVAILABLE, "reason": NO_ATTACHMENT}), control_only=True)
+        result = await self.research.view_attachment(ids[position - 1], turn=turn, position=position)
+        self._ended(result)
+        if result.image is None:
+            return Outcome(json.dumps({"status": UNAVAILABLE, "reason": NO_ATTACHMENT}), control_only=True)
+        self.unpacked_attachments[call_id] = (turn, position)
+        body = {"status": OK, "turn": turn, "image": position, "attached": True, "can_open": self._attachments_left()}
+        # The reader's own material: it rests on no paper.
+        return Outcome(json.dumps(body), progress=(turn, position) not in self.reopened, control_only=True,
+                       image=result.image)
+
+    def _attachments_left(self) -> int:
+        return max(0, MAX_ATTACHMENTS - self.attached - len(self.reopened) - len(self.unpacked_attachments))
+
     def _images_left(self) -> int:
         return max(0, MAX_IMAGES - self.images_sent - len(self.unpacked_images))
 
@@ -637,6 +684,11 @@ class Investigation:
             elif seen is not None:
                 self.opened[seen.handle] = seen
                 self.images_sent += 1
+            again = self.unpacked_attachments.pop(result.call_id, None)
+            if again is not None and result.image is None:
+                self.attachments_withheld += 1
+            elif again is not None:
+                self.reopened.append(again)
             pending = self.unpacked.pop(result.call_id, None)
             if pending is None:
                 continue

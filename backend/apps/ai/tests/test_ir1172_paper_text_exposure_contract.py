@@ -73,7 +73,7 @@ def test_only_research_11_and_later_say_tool_text_is_data():
     assert says == {("agent-research-11", "research-11"), ("agent-research-12", "research-12"),
                     ("agent-research-13", "research-13"), ("agent-research-14", "research-13"),
                     ("agent-research-15", "research-14"), ("agent-research-16", "research-14"),
-                    ("agent-research-17", "research-15")}
+                    ("agent-research-17", "research-15"), ("agent-research-19", "research-16")}
     for pin, text in PROMPTS.items():
         assert pin in says or not any(phrase in text for phrase in DATA_FRAMING)
 

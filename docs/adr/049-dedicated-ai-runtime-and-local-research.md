@@ -405,3 +405,7 @@ Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Sto
    - **Considered:** Mermaid (static, and the site's Content-Security-Policy blocks the styles it injects), Chart.js (about 55 KB, but drawn on a canvas that a screen reader cannot read) and plain HTML bars (no download, no line or pie).
 
 **Known limits.** The page matches group names in the text, so a paraphrased Area is not recognised. A chart shows the count as it was when the answer was written; the caption gives the date. Downloads and copied answers stay text. The model is not told that charts are drawn, so asked for one it may still say it cannot make it; that needs one sentence in the next prompt version.
+
+## Amendment — 2026-12-23 (IR-1444): the reader's own images
+
+**Status: Proposed**, with [ADR-080](080-readers-attach-images-in-ask-iris.md), which decides it. New runs pin `agent-research-19`/`research-16`: a question may carry up to ten images the reader attached, and `view_attachment` opens one from an earlier question. The runtime may read, bind and delete rows of one Django table, `ai_chatattachment`, always as the reader its grant names.

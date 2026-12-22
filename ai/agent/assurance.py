@@ -17,7 +17,7 @@ from typing import Optional
 
 from ai.agent import pictured
 from ai.agent.prompts import (
-    FIGURE_REPAIR_FEEDBACK, LATEX_REPAIR_FEEDBACK, REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT,
+    ATTACHMENTS_REPAIR_FEEDBACK, FIGURE_REPAIR_FEEDBACK, LATEX_REPAIR_FEEDBACK, REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT,
 )
 from ai.agent.tools import Investigation, counted
 from ai.domain.answer_text import MATH, Held, in_prose, normalize_math, spans, words
@@ -50,6 +50,10 @@ _EXHAUSTIVE = re.compile(
 _ABSENCE = re.compile(
     r"\b(?:no|zero|0)\s+(?!(?:more|less|fewer)\b)(?:[\w-]+\s+){0,2}?(?:papers?|records?|stud(?:y|ies)|theses|thesis|matches|results)\b"
     r"|\bnone\b|\bnothing\b", re.I)
+#: Words copied in quotation marks; a bare figure in quotation marks is still a value.
+_COPIED = re.compile(r'“[^”\n]*[^\W\d_]{3}[^”\n]*”|"[^"\n]*[^\W\d_]{3}[^"\n]*"')
+#: Things an answer resting on images alone may count without calling the count approximate (ADR-080 §12).
+_FEW = frozenset(Decimal(n) for n in range(11))
 _LINE = re.compile(r"\n+")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 #: Any run of digits in a formula's source, where `2N` and `x_1` still state 2 and 1.
@@ -114,7 +118,8 @@ class _ReadOff:
 
     def __init__(self, held: Held, investigation: Investigation, remembered: dict):
         self.held = held
-        self.opened = {key for seen in investigation.opened.values() for key in seen.keys}
+        self.opened = {key for seen in investigation.opened.values() for key in seen.keys} | pictured.your_keys(
+            investigation.attached, investigation.reopened)
         #: What earlier answers read off each Figure, which a later one may repeat with the same words.
         self.remembered = remembered
         self.known = self.opened | set(remembered) | {
@@ -125,7 +130,7 @@ class _ReadOff:
         marks = pictured.read_from(self.held.restore(sentence))
         if marks & self.opened:
             return set()
-        return found.difference(*(self.remembered.get(mark, ()) for mark in marks))
+        return found.difference(*(self.remembered.get(pictured.recalled(mark), ()) for mark in marks))
 
     def in_prose(self, body: str, supported: set) -> set[Decimal]:
         missing: set[Decimal] = set()
@@ -146,7 +151,8 @@ def _earlier_values(answers) -> tuple[set[Decimal], dict]:
             for sentence in map(held.restore, _sentences(line)):
                 if pictured.read_from(sentence):
                     read.append(_MARKER.sub("", sentence))
-                elif QUALIFIER not in sentence:
+                # What an answer said of a reader's image is no established number (IR-1444).
+                elif QUALIFIER not in sentence and not pictured.names_yours(sentence):
                     plain |= numbers(sentence)
     return plain, pictured.remembered(read, numbers)
 
@@ -172,6 +178,21 @@ def _unsupported_in_formulas(held: Held, investigation: Investigation, supported
                 left = {n for n in _claimed(part.text) if n not in supported and abs(n) not in stated}
                 missing |= read_off.unsupported(sentence, left) if read_off else left
     return missing
+
+
+def _own_words(text: str, *, alone: bool) -> str:
+    """`text` without words copied from the reader's images: quotations in a sentence naming one (IR-1444).
+
+    An answer resting on images `alone` has nothing else to quote, and may copy at length in a block quote.
+    """
+    lines = []
+    for line in text.split("\n"):
+        if alone:
+            lines.append("" if line.lstrip().startswith(">") else _COPIED.sub("", line))
+        else:
+            lines.append(" ".join(_COPIED.sub("", s) if pictured.names_yours(s) else s
+                                  for s in _SENTENCE.split(line)))
+    return "\n".join(lines)
 
 
 def cited(text: str) -> list[str]:
@@ -205,13 +226,16 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
     # Passage handles are the only citation namespace.
     for label in re.findall(r"\[[^\]\n]+\]", body):
         fail("unknown_citation", held.restore(label))
+    alone = investigation.pictures_alone
+    if investigation.pictures:
+        body = _own_words(body, alone=alone)
     kept, body = body, words(body)
     # A question answered with no repository context is general background; one whose
     # research failed is not, and its claims are still checked (IR-731).
     if not (investigation.researched or investigation.papers or investigation.counts
-            or investigation.outages):
+            or investigation.outages or investigation.pictures):
         return found
-    supported = {Decimal(f) for f in investigation.figures}
+    supported = {Decimal(f) for f in investigation.figures} | (_FEW if alone else frozenset())
     # An original Turn this run recovered was checked when delivered too (IR-735).
     earlier = [*(turn.answer for turn in prior), *investigation.recovered.values()]
     read_off = None
@@ -256,7 +280,8 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
     for line in _LINE.split(body.strip()):
         for sentence in _SENTENCE.split(line):
             stated = numbers(sentence) & exact
-            if not stated:
+            # An answer about images alone speaks of no repository.
+            if not stated and not alone:
                 for match in _EXHAUSTIVE.finditer(sentence):
                     fail("completeness_overclaim", match.group())
             # A failed tool's result is unknown: only an exact zero may say nothing matched (IR-731).
@@ -278,10 +303,10 @@ _ITEM_CHARS = 80
 
 
 def feedback(found: dict[str, list[str]], *, unseen: bool = False, latex: bool = False,
-             figures: bool = False) -> str:
+             figures: bool = False, pictures: bool = False) -> str:
     """Actionable instructions for the one repair, naming the draft's own failing items."""
     lines = [f"{REPAIR_NOTE} {UNSEEN_DRAFT}" if unseen else REPAIR_NOTE]
-    rules = FIGURE_REPAIR_FEEDBACK if figures else LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK
+    rules = ATTACHMENTS_REPAIR_FEEDBACK if pictures else FIGURE_REPAIR_FEEDBACK if figures else LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK
     for code in sorted(found):
         items = ", ".join(repr(item[:_ITEM_CHARS]) for item in found[code][:_ITEMS])
         lines.append("- " + rules[code].format(items=items))
@@ -298,7 +323,7 @@ _STEPS = {
     "outline": "listing a paper's sections", "resolve_papers": "finding a named paper",
     "count_records": "counting records", "recover_turn": "rereading an earlier answer", "update_plan": "updating the research plan",
     "paper_details": "reading paper details", "list_figures": "listing a paper's figures",
-    "view_figure": "opening a figure",
+    "view_figure": "opening a figure", "view_attachment": "opening an earlier image",
 }
 
 
@@ -318,6 +343,19 @@ def figure_limitation(investigation: Investigation) -> str:
     if investigation.images_withdrawn:
         lines.append("A figure IRIS had opened stopped being available while this answer was prepared, so no "
                      "value here is read from it.")
+    return " ".join(lines)
+
+
+def picture_limitation(investigation: Investigation, citations) -> str:
+    """The fixed lines for the reader's own images: an answer resting on them alone, and any not shown (IR-1444)."""
+    lines = []
+    if investigation.pictures_alone and not citations:
+        several = investigation.attached + len(set(investigation.reopened)) > 1
+        lines.append(f"This answer comes from the {'images' if several else 'image'} you attached, not from papers "
+                     "in IRIS.")
+    if investigation.attachments_withheld:
+        lines.append("IRIS could not look again at every earlier image it asked for, because there was no room "
+                     "left; this answer does not describe what those images show.")
     return " ".join(lines)
 
 
@@ -426,6 +464,10 @@ def qualified(text: str, investigation: Investigation, *, prior=(), excluded=())
     for at, line in enumerate(lines):
         if not line.strip():
             out.append("")
+            continue
+        if investigation.pictures_alone and line.lstrip().startswith(">"):
+            # Copied from the reader's image (IR-1444).
+            out.append(line)
             continue
         block = held.block(line)
         if block:

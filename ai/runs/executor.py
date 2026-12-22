@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Awaitable, Callable, Optional, Protocol
 
 if TYPE_CHECKING:
     from ai.agent.budget import Bounds
+    from ai.domain.attachments import Earlier
     from ai.runs.anchor import Assessed
 
 
@@ -98,6 +99,9 @@ class RunContext:
     selection: Optional["Assessed"] = None
     #: The reader asked about a passage whose paper this reader may not read now, or that has no indexed text.
     selection_withdrawn: bool = False
+    #: Ids of the reader's images sent with the question, in order, and those of earlier Turns (IR-1444).
+    attachments: tuple[str, ...] = ()
+    earlier_attachments: tuple["Earlier", ...] = ()
     #: The day the question is answered; None reads the clock (IR-1316).
     today: Optional[date] = None
 

@@ -53,6 +53,11 @@ LEDGER_TABLES = {
                               " charge_input_tokens, charge_output_tokens, charge_cost_micros,"
                               " charge_active_ms, cached_input_tokens",
 }
+#: Readers' own images (IR-1444, ADR-080): the AI runtime reads, binds and deletes
+#: them as their owner, whom the table's row policy checks, and never adds one.
+ATTACHMENT_TABLE = "ai_chatattachment"
+ATTACHMENT_POLICY = "iris_attachment_owner"
+ATTACHMENT_BINDING = "conversation_id"
 # Non-content metadata is read-only, without per-reader row filtering.
 RUNTIME_METADATA_TABLES = (
     "ai_embeddingspace",
@@ -132,6 +137,7 @@ def problems(cursor) -> list[str]:
             )
             if cursor.fetchone()[0]:
                 found.append(f"role iris_ai_runtime can delete from {table}")
+        found += _attachment_problems(cursor)
         cursor.execute(
             "SELECT has_column_privilege('iris_ai_runtime', 'public.ai_providerreservation',"
             " 'reserved_cost_micros', 'UPDATE')"
@@ -160,6 +166,32 @@ def _verifier_column_problems(cursor) -> list[str]:
             row = cursor.fetchone()
             if row is not None and not row[0]:
                 found.append(f"role {VERIFIER} cannot read {table}.{column}")
+    return found
+
+
+def _attachment_problems(cursor) -> list[str]:
+    """IR-1444: the runtime reads, binds and deletes readers' images, only through the owner policy."""
+    table = f"public.{ATTACHMENT_TABLE}"
+    cursor.execute(
+        """SELECT c.relrowsecurity AND EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid AND p.polname = %s),
+                  has_table_privilege('iris_ai_runtime', c.oid, 'SELECT')
+                    AND has_table_privilege('iris_ai_runtime', c.oid, 'DELETE')
+                    AND has_column_privilege('iris_ai_runtime', c.oid, %s, 'UPDATE'),
+                  has_table_privilege('iris_ai_runtime', c.oid, 'INSERT, UPDATE, TRUNCATE')
+             FROM pg_class c WHERE c.oid = to_regclass(%s)""",
+        [ATTACHMENT_POLICY, ATTACHMENT_BINDING, table],
+    )
+    row = cursor.fetchone()
+    if row is None:
+        return [f"{ATTACHMENT_TABLE} does not exist"]
+    secured, usable, excessive = row
+    found = []
+    if not secured:
+        found.append(f"{ATTACHMENT_TABLE} has no {ATTACHMENT_POLICY} row policy")
+    if not usable:
+        found.append(f"role iris_ai_runtime cannot read, bind and delete {ATTACHMENT_TABLE}")
+    if excessive:
+        found.append(f"role iris_ai_runtime can add or rewrite {ATTACHMENT_TABLE}")
     return found
 
 
@@ -297,6 +329,9 @@ class Command(BaseCommand):
             cursor.execute(f"GRANT SELECT, INSERT ON public.{table} TO iris_ai_runtime")
             cursor.execute(f"GRANT UPDATE ({columns}) ON public.{table} TO iris_ai_runtime")
             cursor.execute(f"GRANT USAGE ON SEQUENCE public.{table}_id_seq TO iris_ai_runtime")
+        cursor.execute(f"REVOKE ALL ON public.{ATTACHMENT_TABLE} FROM iris_ai_runtime")
+        cursor.execute(f"GRANT SELECT, DELETE ON public.{ATTACHMENT_TABLE} TO iris_ai_runtime")
+        cursor.execute(f"GRANT UPDATE ({ATTACHMENT_BINDING}) ON public.{ATTACHMENT_TABLE} TO iris_ai_runtime")
         # Django renews grants, so it alone may ask whether one verifies.
         cursor.execute(
             "GRANT EXECUTE ON FUNCTION iris_authz.verify_research_grant(text, text) TO iris_django_runtime"

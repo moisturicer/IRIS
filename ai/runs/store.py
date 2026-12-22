@@ -32,6 +32,7 @@ from typing import Mapping
 import asyncpg
 
 from ai.admission.scope import run_key
+from ai.domain.attachments import UNAVAILABLE as ATTACHMENTS_UNAVAILABLE, Earlier
 from ai.runs import anchor
 from ai.infrastructure import db
 from ai.runs.config import KIND_COMPACT
@@ -269,7 +270,13 @@ class Claim:
     committed: frozenset = frozenset()
     #: The passage the reader asked about, as admitted; rechecked before it reaches a model (IR-581).
     selection: anchor.Selection | None = None
+    #: Ids of the images sent with this question, in order, and those of earlier Turns (IR-1444).
+    attachments: tuple[str, ...] = ()
+    earlier_attachments: tuple[Earlier, ...] = ()
 
+
+#: Earlier Turns whose images a later question may reopen; the latest ones.
+EARLIER_ATTACHMENT_TURNS = 20
 
 #: The Manuscript revision a stored selection's Record is indexed from, for this reader, now (IR-581).
 SELECTION_REVISION = ("CASE WHEN {col} IS NULL THEN NULL"
@@ -305,7 +312,7 @@ def _sources_from_json(raw) -> frozenset:
 
 
 def request_hash(question: str | None, conversation_id, base_revision, *, compaction: bool = False,
-                 selection=None) -> str:
+                 selection=None, attachments=()) -> str:
     body = {"q": question, "c": str(conversation_id) if conversation_id else None, "r": base_revision}
     if compaction:
         # An Ask's identity is unchanged; a compaction can never replay as one under the same key (IR-754).
@@ -313,6 +320,8 @@ def request_hash(question: str | None, conversation_id, base_revision, *, compac
     if selection is not None:
         # Absent from a plain question's identity, so every stored hash still matches (IR-581).
         body["s"] = selection.to_json()
+    if attachments:
+        body["a"] = [str(a) for a in attachments]
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
 
@@ -388,7 +397,8 @@ class RunStore:
                     deadline_seconds: int, allowance: dict, pinned: dict, depth: str = "ordinary",
                     max_queued: int | None = None,
                     max_active_per_reader: int | None = None,
-                    compaction: bool = False, selection: anchor.Selection | None = None) -> tuple[dict, bool]:
+                    compaction: bool = False, selection: anchor.Selection | None = None,
+                    attachments: tuple = ()) -> tuple[dict, bool]:
         """The run for this request identity, and whether it is new.
 
         The queued run is committed before this returns; a caller notifies
@@ -399,7 +409,8 @@ class RunStore:
         under the same rules as an Ask -- one active run per Conversation, the
         revision the reader saw, the population bounds -- and its own allowance.
         """
-        digest = request_hash(question, conversation_id, base_revision, compaction=compaction, selection=selection)
+        digest = request_hash(question, conversation_id, base_revision, compaction=compaction, selection=selection,
+                              attachments=attachments)
         bounds = (max_queued, max_active_per_reader)
         async with self._connect() as conn:
             for _ in range(2):
@@ -408,6 +419,7 @@ class RunStore:
                         return await self._admit(
                             conn, grant, key, question, conversation_id, base_revision,
                             digest, deadline_seconds, allowance, pinned, depth, bounds, compaction, selection,
+                            tuple(attachments),
                         )
                 except _Raced:
                     continue
@@ -430,7 +442,8 @@ class RunStore:
             raise Busy("queue_full")
 
     async def _admit(self, conn, grant, key, question, conversation_id, base_revision,
-                     digest, deadline_seconds, allowance, pinned, depth, bounds, compaction=False, selection=None):
+                     digest, deadline_seconds, allowance, pinned, depth, bounds, compaction=False, selection=None,
+                     attachments=()):
         claims = await self._verify(conn, grant)
         reader, scope = self._reader(claims)
         existing = await conn.fetchrow(
@@ -484,20 +497,38 @@ class RunStore:
             f"""INSERT INTO iris_ai.ask_run
                     (id, reader_id, conversation_id, request_key, request_hash, question,
                      base_revision, deadline_at, allowance, pinned, depth,
-                     reader_grant, grant_expires_at, selection)
+                     reader_grant, grant_expires_at, selection, attachments)
                 VALUES ($1, $2, $3, $4, $5, $6, $7, now() + make_interval(secs => $8), $9, $10,
-                        $11, $12, to_timestamp($13), $14)
+                        $11, $12, to_timestamp($13), $14, $15::uuid[])
                 ON CONFLICT (reader_id, request_key) DO NOTHING
                 RETURNING {RUN_COLUMNS}""",
             uuid.uuid4(), reader, conversation_id, key, digest, question, revision,
             float(deadline_seconds), allowance, pinned, depth, grant, claims["exp"],
-            selection.to_json() if selection is not None else None,
+            selection.to_json() if selection is not None else None, list(attachments),
         )
         if row is None:
             # A concurrent submission with this identity won; read it instead.
             raise _Raced
+        await self._bind_attachments(conn, reader, conversation_id, attachments)
         await self._journal(conn, row["id"], "admitted", {})
         return dict(row), True
+
+    @staticmethod
+    async def _bind_attachments(conn, reader: int, conversation_id, attachments) -> None:
+        """Give the reader's own images to the Conversation, all or none (IR-1444).
+
+        One already sent here may be sent again: the reader edits or repeats a question.
+        """
+        if not attachments:
+            return
+        bound = await conn.fetch(
+            """UPDATE public.ai_chatattachment SET conversation_id = $1
+                WHERE id = ANY($2::uuid[]) AND owner_id = $3
+                  AND (conversation_id IS NULL OR conversation_id = $1) RETURNING id""",
+            conversation_id, list(attachments), reader,
+        )
+        if len(bound) != len(attachments):
+            raise anchor.Refused(ATTACHMENTS_UNAVAILABLE)
 
     async def retry(self, grant, run_id, *, key: str, plan, max_queued: int | None = None,
                     max_active_per_reader: int | None = None) -> tuple[dict, bool]:
@@ -566,9 +597,9 @@ class RunStore:
             f"""INSERT INTO iris_ai.ask_run
                     (id, reader_id, conversation_id, request_key, request_hash, question,
                      base_revision, deadline_at, allowance, pinned, depth,
-                     reader_grant, grant_expires_at, retry_of, selection)
+                     reader_grant, grant_expires_at, retry_of, selection, attachments)
                 SELECT $1, $2, $3, $4, $5, $6, $7, now() + make_interval(secs => $8), $9, $10,
-                       $11, $12, to_timestamp($13), $14, o.selection
+                       $11, $12, to_timestamp($13), $14, o.selection, o.attachments
                   FROM iris_ai.ask_run o WHERE o.id = $14
                 ON CONFLICT (reader_id, request_key) DO NOTHING
                 RETURNING {RUN_COLUMNS}""",
@@ -613,7 +644,7 @@ class RunStore:
                   AND r.state IN ('queued', 'running') AND r.deadline_at > now()
                   AND (r.lease_expires_at IS NULL OR r.lease_expires_at <= now())
             RETURNING r.fence, r.question, r.allowance, r.pinned, r.reader_grant, r.reader_id, c.scope_record_id,
-                      r.depth, r.conversation_id, c.state, r.selection,
+                      r.depth, r.conversation_id, c.state, r.selection, r.attachments,
                       extract(epoch FROM r.deadline_at - now()) AS remaining""",
             run_id, worker, float(lease_seconds),
         )
@@ -673,6 +704,13 @@ class RunStore:
         carried = sorted({t["ordinal"] for t in prior} | set(handoff["turns"] if handoff else ()))
         if carried:
             await self._journal(conn, run_id, CARRIED, {"turns": carried})
+        # The reader's own, so kept even where an answer's sources have changed (IR-1444).
+        pictured = await conn.fetch(
+            """SELECT ordinal, attachments FROM iris_ai.turn
+                WHERE conversation_id = $1 AND cardinality(attachments) > 0
+                ORDER BY ordinal DESC LIMIT $2""",
+            row["conversation_id"], EARLIER_ATTACHMENT_TURNS,
+        )
         compactions = await conn.fetchval(
             """SELECT count(*) FROM iris_ai.run_event
                 WHERE run_id = $1 AND name = 'model' AND data->>'phase' = 'compact'""", run_id,
@@ -703,7 +741,10 @@ class RunStore:
                      spent={k: int(v) for k, v in spent.items()},
                      handoff=dict(handoff) if handoff else None, compactions=int(compactions),
                      committed=frozenset(r["revision"] for r in committed),
-                     selection=anchor.Selection.from_json(row["selection"]) if row["selection"] else None)
+                     selection=anchor.Selection.from_json(row["selection"]) if row["selection"] else None,
+                     attachments=tuple(str(a) for a in row["attachments"]),
+                     earlier_attachments=tuple(Earlier(t["ordinal"], tuple(str(a) for a in t["attachments"]))
+                                               for t in reversed(pictured)))
 
     async def claim_next(self, *, worker: str, lease_seconds: int, executor: str | None,
                          reserved_units: int | Mapping[str, int], deep_concurrency: int,
@@ -931,8 +972,9 @@ class RunStore:
                 ordinal = conversation["revision"] + 1
                 await conn.execute(
                     """INSERT INTO iris_ai.turn (id, conversation_id, run_id, ordinal, question, answer, kind, facts,
-                                                sources, selection)
-                       SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, r.selection FROM iris_ai.ask_run r WHERE r.id = $3""",
+                                                sources, selection, attachments)
+                       SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, r.selection, r.attachments
+                         FROM iris_ai.ask_run r WHERE r.id = $3""",
                     turn_id, conversation_id, run_id, ordinal, run["question"], result.answer, result.kind,
                     list(result.facts), _sources_json(result.sources),
                 )
@@ -1050,10 +1092,11 @@ class RunStore:
         evidence = {}
         if reader:
             chosen = await conn.fetchrow(
-                f"SELECT selection, {SELECTION_REVISION.format(col='selection')} AS current"
+                f"SELECT selection, attachments, {SELECTION_REVISION.format(col='selection')} AS current"
                 " FROM iris_ai.ask_run WHERE id = $1", run_id,
             )
             evidence["selection"] = selection_view(chosen["selection"], chosen["current"])
+            evidence["attachments"] = [str(a) for a in chosen["attachments"]]
             # Recheck every evidence dependency under begin_research's live RLS,
             # including papers read but not finally cited (ADR-049 §8), since the
             # last rebuild: what a rebuilt investigation discarded backs nothing (IR-724).
@@ -1142,7 +1185,7 @@ class RunStore:
                 revision = found["revision"]
                 turns = await conn.fetch(
                     f"""SELECT t.id, t.run_id, t.ordinal, t.question, t.answer, t.kind, t.facts, t.created_at, r.pinned,
-                              {CURRENT_SOURCE_TURN} AS sources_available, t.selection,
+                              {CURRENT_SOURCE_TURN} AS sources_available, t.selection, t.attachments,
                               {SELECTION_REVISION.format(col='t.selection')} AS selection_revision
                          FROM iris_ai.turn t JOIN iris_ai.ask_run r ON r.id = t.run_id
                         WHERE t.conversation_id = $1 ORDER BY t.ordinal""",
@@ -1202,6 +1245,7 @@ class RunStore:
                 "created_at": t["created_at"].isoformat(),
                 "pinned": t["pinned"],
                 "selection": selection_view(t["selection"], t["selection_revision"]),
+                "attachments": [str(a) for a in t["attachments"]],
                 "citations": by_turn.get(t["id"], []) if t["sources_available"] else [],
                 "facts": shown_facts(t["facts"]) if t["sources_available"] else [],
                 "papers": [{"title": title, "record_id": by_title[title.lower()]}
@@ -1302,9 +1346,13 @@ class RunStore:
         await conn.execute("DELETE FROM iris_ai.turn WHERE conversation_id = $1", conversation_id)
         await conn.execute(
             # The hash would let a short question be guessed back.
-            "UPDATE iris_ai.ask_run SET question = NULL, request_hash = '', selection = NULL WHERE conversation_id = $1",
+            "UPDATE iris_ai.ask_run SET question = NULL, request_hash = '', selection = NULL, attachments = '{}'"
+            " WHERE conversation_id = $1",
             conversation_id,
         )
+        # Row policy: only as their owner. `purge_departed` binds nobody, and account
+        # deletion already erased that person's images in Django (ADR-080).
+        await conn.execute("DELETE FROM public.ai_chatattachment WHERE conversation_id = $1", conversation_id)
 
     async def purge_departed(self) -> int:
         """Delete every Conversation whose reader's account no longer exists."""
