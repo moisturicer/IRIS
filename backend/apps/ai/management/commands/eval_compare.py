@@ -21,6 +21,7 @@ from django.utils import timezone
 
 from apps.ai.evaluation import comparison, trec
 from apps.ai.evaluation.runfile import git_commit, load_json
+from apps.ai.management.commands.eval_retrieval import Command as RetrievalCommand
 
 DEFAULT_OUT = Path(settings.BASE_DIR).parent / "docs" / "evaluation" / "runs"
 
@@ -48,6 +49,7 @@ class Command(BaseCommand):
                             help=f"Output directory (default: {DEFAULT_OUT}).")
 
     def handle(self, *args, **options):
+        RetrievalCommand._widen_stream_encoding(self)  # a cp1252 console cannot print the table
         try:
             a = comparison.select(load_json(options["baseline"]),
                                   options["baseline_run"], options["baseline"])

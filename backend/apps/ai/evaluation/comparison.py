@@ -165,6 +165,12 @@ def compare_runs(a: dict[str, Any], b: dict[str, Any], measures, *,
     }
 
 
+def _p_text(p: float, se: float, permutations: int) -> str:
+    if p == 0:
+        return f"< {1 / permutations:.4f}"
+    return f"{p:.4f} ± {se:.4f}"
+
+
 def render(result: dict[str, Any]) -> str:
     """The comparison as Markdown."""
     a, b = result["baseline"]["run"], result["candidate"]["run"]
@@ -189,7 +195,7 @@ def render(result: dict[str, Any]) -> str:
         lines.append(
             f"| {name} | {m['baseline']:.3f} | {m['candidate']:.3f} | "
             f"{m['difference']:+.3f} | {m['ci95'][0]:+.3f} to {m['ci95'][1]:+.3f} | "
-            f"{m['p_value']:.4f} ± {m['p_value_se']:.4f} | {'yes' if m['significant'] else 'no'} | "
+            f"{_p_text(m['p_value'], m['p_value_se'], result['test']['permutations'])} | {'yes' if m['significant'] else 'no'} | "
             f"{len(m['wins'])} | {len(m['losses'])} | {len(m['ties'])} |"
         )
     lines += ["", "## Changed questions", ""]
