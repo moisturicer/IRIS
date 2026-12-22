@@ -188,7 +188,7 @@ def test_the_estimate_prices_each_turn_from_a_past_run_and_each_grading_call():
     assert est["reference_turns"] == 3
     assert est["answer_usd"] == {"expected": pytest.approx(0.0075), "high": pytest.approx(0.009)}
     assert est["grading_usd"] == pytest.approx(0.028)
-    assert est["ceiling_usd"] == pytest.approx(0.25)
+    assert est["ceiling_usd"] == pytest.approx(0.35)  # each grading call may be retried once
 
 
 def test_the_estimate_says_what_it_cannot_price():
@@ -248,3 +248,18 @@ def test_an_ungraded_answer_is_named_in_the_report():
     _, record = _record(grades={"agent": {"g1": None, "g2": None}})
     assert record["summaries"]["agent"]["overall"]["ungraded"] == 2
     assert "2 answers were not graded" in ga.render_markdown(record)
+
+
+def test_a_one_engine_budget_reserves_one_grading_call_per_case():
+    case = ga.answer_set(_graded(), "development")["cases"][1]
+    budget = aq.Budget(run_ceiling_micros=100, remaining=lambda: 300, arms=1, graded=1)
+    assert budget.worst_case_micros(case) == 300 and budget.fits(case)
+
+
+@pytest.mark.parametrize("runtime, grader, clash", [
+    ("openai/gpt-6-luna", "anthropic/claude-haiku-5.5", False),
+    ("openai/gpt-6-luna:floor", "openai/gpt-5-mini", True),
+    ("gpt-6-luna", "anthropic/claude-haiku-5.5", True),
+])
+def test_the_answering_model_and_iris_grader_must_differ_in_family(runtime, grader, clash):
+    assert bool(ga.family_problems(runtime_model=runtime, grader_model=grader)) is clash

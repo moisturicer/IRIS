@@ -519,18 +519,20 @@ class Budget:
     not fit is not started: nothing is sent for it.
     """
 
-    def __init__(self, *, run_ceiling_micros: int, remaining, arms: int = len(ARMS)):
-        self.run_ceiling_micros, self.remaining, self.arms = run_ceiling_micros, remaining, arms
+    def __init__(self, *, run_ceiling_micros: int, remaining, arms: int = len(ARMS),
+                 graded: int = len(ARMS)):
+        self.run_ceiling_micros, self.remaining = run_ceiling_micros, remaining
+        self.arms, self.graded = arms, graded
 
     def worst_case_micros(self, case: Mapping) -> int:
-        """Every turn of each collected engine, then one grading call per engine."""
-        return (len(case["turns"]) * self.arms + len(ARMS)) * self.run_ceiling_micros
+        """Every turn of each collected engine, then one grading call per graded engine."""
+        return (len(case["turns"]) * self.arms + self.graded) * self.run_ceiling_micros
 
     def fits(self, case: Mapping) -> bool:
         return self.worst_case_micros(case) <= self.remaining()
 
     def fits_grade(self, case: Mapping) -> bool:
-        return len(ARMS) * self.run_ceiling_micros <= self.remaining()
+        return self.graded * self.run_ceiling_micros <= self.remaining()
 
 
 def _failed_row(case: Mapping, outcome: str = "failure", error: str | None = None) -> dict:

@@ -74,7 +74,7 @@ def test_the_dry_run_prints_the_estimate_and_sends_nothing(tmp_path, capsys):
     assert "graded-v1 development: 2 cases, 3 turns" in out
     assert "answers: $0.0075 expected, $0.0090 high" in out
     assert "grading: 2 calls, $0.0280" in out
-    assert "ceiling: $0.2500" in out
+    assert "ceiling: $0.3500" in out
     assert "Nothing was sent" in out
     assert sorted(p.name for p in tmp_path.iterdir()) == ["reference.json", "set.json",
                                                          "set.lock.json"]

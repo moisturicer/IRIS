@@ -13,6 +13,8 @@ from apps.ai.evaluation import graded_set as gs
 from apps.ai.evaluation.graded_set import AI_CHECKED_NOTE, SPLITS
 
 READER = "a"
+#: grade_all retries a reply that breaks the rubric once.
+GRADING_ATTEMPTS = 2
 RUBRIC_VERSION = "aq-rubric-2"
 _CLARIFY = (
     ('outcome is "refuse", "correct" means it said it has no evidence for this and\n'
@@ -69,6 +71,18 @@ def answer_set(graded: Mapping, part: str) -> dict:
 
 
 # -- grading -----------------------------------------------------------------------
+
+
+def family_problems(*, runtime_model: str, grader_model: str) -> list[str]:
+    """ADR-079 §8: the answering model and IRIS's grader come from different vendors."""
+    named = {"the answering model": runtime_model, "IRIS's grader": grader_model}
+    bare = [f"{role} {m!r} names no vendor" for role, m in named.items() if "/" not in m]
+    if bare:
+        return bare
+    if runtime_model.split("/", 1)[0] == grader_model.split("/", 1)[0]:
+        return [f"the answering model and IRIS's grader share the "
+                f"{runtime_model.split('/', 1)[0]} family"]
+    return []
 
 
 def grader(llm, *, model: str) -> aq.ModelGrader:
@@ -161,7 +175,7 @@ def estimate(cases, reference_rows, *, grader_input_tokens: int, grader_output_t
         grading = None
         notes.append("no grader prices given: grading is not priced")
     if run_ceiling_micros:
-        ceiling = (turns + len(cases)) * run_ceiling_micros / 1e6
+        ceiling = (turns + GRADING_ATTEMPTS * len(cases)) * run_ceiling_micros / 1e6
     else:
         ceiling = None
         notes.append("no run ceiling given: admission's worst case is not priced")

@@ -425,7 +425,10 @@ python manage.py eval_graded_answers --set <graded-v1.json> --graded-lock <lock>
                                    # writes the part for eval_ragas --set; --write-lock freezes both
                                    # parts, rubric and grader. Free: no DB, no vendor. Verified
                                    # 2026-12-22: dev 275 cases/301 turns ~$0.85 answers + $0.39
-                                   # grading; held_out 181/199 ~$0.57 + $0.25. No paid path yet
+                                   # grading; held_out 181/199 ~$0.57 + $0.25. --lock L
+                                   # --grader-model M --reader EMAIL --runtime-gateway URL
+                                   # --runtime-model M2 --preflight|--run collects a part through
+                                   # enforced admission; --rescore RUN regrades. Not yet run
 python manage.py eval_retrieval --questions <set.json> --dry-run   # recall@10 (IR-133/IR-394)
                                    # The retrieval eval harness. --dry-run costs nothing and calls no
                                    # vendor: it checks that every label resolves against this database,

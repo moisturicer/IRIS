@@ -881,14 +881,31 @@ at $0.1/$0.5 per M tokens, run ceiling $0.35):
 
 | Part | Cases | Turns | Answers expected | Answers high | Grading | Admission ceiling |
 |---|---|---|---|---|---|---|
-| development | 275 (251 answer, 12 clarify, 12 refuse) | 301 | $0.85 | $5.83 | $0.39 | $201.60 |
-| held_out | 181 (165 answer, 8 clarify, 8 refuse) | 199 | $0.57 | $3.85 | $0.25 | $133.00 |
+| development | 275 (251 answer, 12 clarify, 12 refuse) | 301 | $0.85 | $5.83 | $0.39 | $297.85 |
+| held_out | 181 (165 answer, 8 clarify, 8 refuse) | 199 | $0.57 | $3.85 | $0.25 | $196.35 |
 
 "High" prices every turn at the dearest past case's cost per turn. Grading
 assumes 4,000 input and 2,000 output tokens a call; nothing caps the input. The ceiling is admission's
-own bound, every turn and grading call at the run ceiling, not a forecast.
-Ragas is priced after collection by `eval_ragas --dry-run`. **The paid
-collection path is not built yet**, and no paid call has been made.
+own bound, every turn and grading attempt (one retry each) at the run ceiling,
+not a forecast. It was first printed without the retry ($201.60 and $133.00).
+Ragas is priced after collection by `eval_ragas --dry-run`.
+
+The paid path collects one part with the runtime agent as one reader, every
+turn and grading call through enforced admission, and writes
+`runs/<stamp>-IR-1434-graded-answers-<part>-<id>.json` with its Markdown report
+(per kind, no verdict: ADR-079 §3 needs Ragas too). `--rescore RUN` grades what
+a run left ungraded and keeps the run's data policy. `--preflight` makes every
+check and sends nothing. Both refuse an answering model and IRIS grader from one
+vendor family (ADR-079 §8), and a reader who can read papers beyond the corpus.
+
+```
+python manage.py eval_graded_answers --set ... --graded-lock ... --part development \
+    --lock ../docs/evaluation/graded/graded-v1.answers.lock.json \
+    --grader-model anthropic/claude-haiku-5.5 --reader <EMAIL> \
+    --runtime-gateway <URL> --runtime-model openai/gpt-6-luna --preflight   # then --run
+```
+
+The owner approved the development estimate on 2026-12-22. No paid call has been made yet.
 
 ## What blocks a real number today
 

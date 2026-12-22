@@ -96,8 +96,8 @@ class Command(BaseCommand):
         if paid:
             if not (options["lock"] and options["part"]):
                 raise CommandError("--preflight, --run and --rescore need --lock and --part")
-            if options["run"] and options["rescore"]:
-                raise CommandError("--run and --rescore are separate steps")
+            if options["rescore"] and (options["run"] or options["preflight"]):
+                raise CommandError("--rescore is its own step, without --run or --preflight")
             answers = ga.answer_set(data, options["part"])
             if options["rescore"]:
                 self._rescore(answers, options)
@@ -147,7 +147,8 @@ class Command(BaseCommand):
                  f"grading: {est['grading_calls']} calls, {_usd(est['grading_usd'])} "
                  f"(assuming {est['grader_tokens']['input']} in / "
                  f"{est['grader_tokens']['output']} out tokens each)",
-                 f"ceiling: {_usd(est['ceiling_usd'])} if every turn and call hit the run ceiling",
+                 f"ceiling: {_usd(est['ceiling_usd'])} if every turn and grading attempt "
+                 "(one retry each) hit the run ceiling",
                  *[f"note: {n}" for n in est["notes"]],
                  "Nothing was sent. Ragas is priced after collection by eval_ragas --dry-run."]
         self.stdout.write("\n".join(lines))
@@ -160,6 +161,10 @@ class Command(BaseCommand):
                                "--runtime-model")
         if options["runtime_gateway"] and not base._service_secret():
             raise CommandError("--runtime-gateway needs AI_GATEWAY_SERVICE_SECRET")
+        clash = ga.family_problems(runtime_model=options["runtime_model"],
+                                   grader_model=options["grader_model"])
+        if clash:
+            raise CommandError("refusing to pay: " + "; ".join(clash))
         limits = base.admission_limits()
         user = base._user(options["reader"], ga.READER)
         access, problems = measure_access(data, user)
@@ -168,7 +173,7 @@ class Command(BaseCommand):
                                + "\n  ".join(problems))
         seam = self._seam(options, user)
         budget = aq.Budget(run_ceiling_micros=limits.run.cost_micros,
-                           remaining=base.campaign_remaining(limits), arms=1)
+                           remaining=base.campaign_remaining(limits), arms=1, graded=ga.GRADING_ATTEMPTS)
         if options["preflight"]:
             return self._preflight(data, options, limits, seam, budget)
         if not options["run"]:
@@ -196,7 +201,7 @@ class Command(BaseCommand):
                    "run_id": run_id, "collection_seconds": round(time.monotonic() - started),
                    "campaign_key": limits.campaign_key, "access": access.as_dict(),
                    "runtime_model": options["runtime_model"], "grades": {ga.ENGINE: {}},
-                   "depth": options["depth"]}
+                   "depth": options["depth"], "data_policy": options["data_policy"]}
         path = Path(options["out"]) / (f"{time.strftime('%Y%m%d-%H%M%S')}-IR-1434-graded-answers-"
                                        f"{data['part']}-{run_id[:8]}.json")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -213,12 +218,13 @@ class Command(BaseCommand):
         if record.get("grader_model") != options["grader_model"]:
             raise CommandError("rescore with the run's own pinned grader")
         budget = aq.Budget(run_ceiling_micros=limits.run.cost_micros,
-                           remaining=base.campaign_remaining(limits), arms=1)
+                           remaining=base.campaign_remaining(limits), arms=1, graded=ga.GRADING_ATTEMPTS)
         partial = {k: record[k] for k in ("rows", "not_run", "conditions", "run_id",
                                           "collection_seconds", "campaign_key", "access",
                                           "grades")}
         partial["runtime_model"] = record["models"]["runtime"]
         partial["depth"] = record["runtime"]["depth"]
+        partial["data_policy"] = record["data_policy"]
         self._grade(data, options, partial, path, budget.fits_grade)
 
     def _grade(self, data, options, partial, path, fits_grade):
@@ -246,7 +252,7 @@ class Command(BaseCommand):
             conditions=partial["conditions"], run_id=partial["run_id"],
             lock=load_json(options["lock"]), grader_model=options["grader_model"],
             runtime_model=partial["runtime_model"], campaign_key=partial["campaign_key"],
-            depth=partial["depth"], data_policy=options["data_policy"],
+            depth=partial["depth"], data_policy=partial["data_policy"],
             set_file_sha256=file_digest(options["set"]), grading_problems=problems,
             collection_seconds=partial["collection_seconds"])
 
@@ -299,11 +305,15 @@ def measure_access(data, user) -> tuple[aq.Access, list[str]]:
             problems.append(f"{title!r}: {len(found)} Records carry this title, need exactly 1")
         else:
             ids[title] = found[0]
-    readable = set(research_records(user).values_list("pk", flat=True)) & set(ids.values())
+    readable = set(research_records(user).values_list("pk", flat=True))
     unreadable = [t for t, pk in ids.items() if pk not in readable]
     if unreadable:
         problems.append(f"the reader cannot read {len(unreadable)} corpus papers, "
                         f"e.g. {unreadable[0]!r}")
+    extra = len(readable - set(ids.values()))
+    if extra:
+        problems.append(f"the reader can read {extra} Records beyond the corpus; the labels "
+                        "assume exactly the corpus papers")
     papers = {r.pk: r for r in Record.objects.filter(pk__in=ids.values())}
 
     def refusal(pk):
