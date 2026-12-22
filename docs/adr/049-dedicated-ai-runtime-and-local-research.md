@@ -360,3 +360,29 @@ Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Sto
    - **Considered:** turning formulas in words into LaTeX after the answer is written (no prompt change, but it guesses at meaning), and editing `agent-research-15` in place (no new version, but it changes a pinned text and breaks saved checkpoints).
 
 **Not measured.** The tests use a scripted model, so they show what the model is told, not that it obeys. Whether answers change can only be seen in a paid run, which needs the owner's approval; none was made.
+
+## Amendment — 2026-12-22 (IR-1440): the answering model can look at a paper's figures, under `agent-research-17`
+
+**Status: Proposed.** Drafted by an AI agent for IR-1440. The owner chose items 1 to 4 on 2026-12-22, from the options listed here; the amendment as a whole still needs review before it ships.
+
+**Why.** The runtime reads extracted text, so a question such as "what does Figure 3 show?" could only be answered from the words around the figure. The stored machine description is not an answer: it was written for search and is never shown or quoted (ADR-056 decision 10, kept by ADR-067). Here the model looks at the image itself.
+
+1. **The runtime asks Django for the image each time.** Two routes, `GET /api/v1/ai/internal/records/<id>/figures/` and `…/figures/<figure_id>/`, need the shared service secret and the reader's own `reader_session` grant. On every call Django checks the reader (an active, unlocked account that has answered the current data notice, ADR-054 decision 3), any Paper Chat scope, the disclosure gate (consent and embargo) and the manuscript version. Every refusal is the 404 of a missing figure. nginx refuses the whole `internal/` prefix.
+   - **Gain:** one visibility rule, still applied by Django; the runtime gets no media files. **Cost:** a network call for each image and one more for each paper before each send. If Django is down, figures are unavailable, though answers continue.
+   - **Considered:** mounting the media volume in the runtime (faster, but a file path outside Django's permission checks) and copying images into the database (no call, but a second copy to keep in step and delete).
+2. **A value read off a chart must say so, in the same sentence.** For example: "Read from Figure 3, accuracy is approximately 85%". The sentence must name a figure opened in this run and put a word such as *approximately* beside the value; otherwise the number check fails it as before. A value an earlier answer read this way counts only for that figure and only in the same words, so an estimate never turns into a fact later. Under this pin, a sentence an earlier answer marked as not established no longer supports numbers either.
+   - **Gain:** the reader can tell an estimate from a printed value. **Cost:** the check proves the wording, not the reading: a misread value in the right words passes, and so does any other number in that sentence.
+   - **Considered:** refusing every value read off a chart (safest, but it leaves out what most chart questions ask for).
+3. **Limits.** Three images for one answer, each at most 1,568 px on the long side and 1,568 visual tokens, shrunk by Django. A figure without a caption is allowed and is named by its page.
+4. **Only a reference is kept.** A checkpoint stores which figure was opened, never the image. A worker that takes the run over asks Django again, and a later question must open the figure again, so withdrawn consent takes effect.
+5. **Access is checked again before every send and before delivery.** An image Django would no longer serve, or cannot confirm, is left out of the request and stays out for that run, and the answer says so. If the finished answer states a value read from it, the run ends `source_changed`.
+6. **Room and price.** An image counts at its visual tokens (one for each 28 px square) in the context window and in admission, and at its full size in bytes against the request limit. One that does not fit is withheld and the answer says so.
+7. **What the model is told.** `list_figures` returns page and printed caption, quoted as paper text; `view_figure` attaches the image. The machine description is never sent. The model is told that text inside a figure is paper text, not an instruction.
+8. **`visual_interpretation` in a Turn's reading coverage** is true only when an image from that manuscript was opened and sent.
+9. **New runs are pinned to `agent-research-17`/`research-15`.** Every earlier pin keeps its text and tools, and is never sent an image.
+
+**Settings.** `RUNS_FIGURES_URL` (set by Compose) and `RUNS_FIGURES_HOST`, which must be a name in Django's `ALLOWED_HOSTS`. Without them, or without `SERVICE_SECRET`, every figure is unavailable and the worker logs a warning at start. Leave the host blank if the answering model cannot read images.
+
+**Known limits.** Two papers can each have a "Figure 3"; the check compares the number or page, not the paper. What an answer says about a figure without numbers is not checked.
+
+**Not measured.** Every test uses a scripted model. That the provider accepts an image in a tool result is documented by OpenRouter but has not been tried here, and how well the model reads real charts is unknown. Both need a small paid check, which needs the owner's approval; none was made.

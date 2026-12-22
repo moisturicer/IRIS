@@ -42,7 +42,7 @@ class ChatCompletions:
             if isinstance(entry, User):
                 messages.append({"role": "user", "content": entry.text})
             elif isinstance(entry, ToolResult):
-                messages.append({"role": "tool", "tool_call_id": entry.call_id, "content": entry.content})
+                messages.append({"role": "tool", "tool_call_id": entry.call_id, "content": _content(entry)})
             else:
                 messages.append(cls._assistant(entry))
         payload: dict = {"model": request.pin.model, "messages": messages}
@@ -130,6 +130,13 @@ class ChatCompletions:
                 and isinstance(arguments, str)):
             raise _Malformed
         return ToolCall(call_id, name, arguments)
+
+
+def _content(entry: ToolResult):
+    """Plain text, or text then image when the result carries a Figure (IR-1440)."""
+    if entry.image is None:
+        return entry.content
+    return [{"type": "text", "text": entry.content}, {"type": "image_url", "image_url": {"url": entry.image.url}}]
 
 
 def _cached(usage: dict) -> int | None:

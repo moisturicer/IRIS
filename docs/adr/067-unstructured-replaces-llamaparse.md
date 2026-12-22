@@ -583,6 +583,10 @@ An Image that already has a caption keeps it.
 - A Figure whose caption the extractor missed cannot appear: 301 of 474 on the proxy corpus (ADR-023, never a finding about CIT-U research). About 124 have a numbered caption beside them; IR-1439 is for attaching those.
 - A blind reader learns what the caption says, not what the chart shows.
 
+## Pointer — 2026-12-22 (IR-1440): figures shown to the answering model
+
+Ask IRIS can look at a figure's image, asked of Django under the reader's own grant: [ADR-049](049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-12-22 (IR-1440), **Proposed**. Decision 10 stands: the image leaves only through Django's permission checks, and the machine description is neither shown, quoted nor given to the answering model.
+
 ## Related Tasks
 
 - IR-980: the spec

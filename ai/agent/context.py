@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass, replace
 from typing import Optional
 
 from ai.agent.protocol import (
-    AgentRequest, BrokenExchange, ModelTurn, Opaque, ToolGroup, ToolResult, User,
+    AgentRequest, BrokenExchange, ModelTurn, Opaque, ToolGroup, ToolResult, User, images,
 )
 from ai.admission import scope
 from ai.agent.dialect import serialize
@@ -99,6 +99,8 @@ class Status:
     evidence_bytes: int = 0
     opaque_bytes: int = 0
     framing_bytes: int = 0
+    #: Figures as sent: real bytes of the request, but counted as visual tokens (IR-1440).
+    image_bytes: int = 0
     #: Tool results replaced by an explicit marker because they did not fit.
     withheld_results: int = 0
 
@@ -151,12 +153,16 @@ def measure(request: AgentRequest, dialect, capacity: Capacity, reserves: Reserv
                 if isinstance(item, Opaque):
                     opaque += _bytes(item.payload)
     messages = len(payload.get("messages", ()))
-    occupancy = math.ceil(total / capacity.min_bytes_per_token) + messages * capacity.framing_tokens_per_message
+    sent = images(request.history)
+    image_bytes = sum(len(image.url) for image in sent)
+    occupancy = (math.ceil((total - image_bytes) / capacity.min_bytes_per_token)
+                 + sum(image.tokens for image in sent) + messages * capacity.framing_tokens_per_message)
     return Status(
         outcome=FITS, request_bytes=total, max_request_bytes=capacity.max_request_bytes,
         occupancy_tokens=occupancy, reserved_tokens=reserves.total, context_tokens=capacity.context_tokens,
         instructions_bytes=instructions, tools_bytes=tools, history_bytes=history, evidence_bytes=evidence,
-        opaque_bytes=opaque, framing_bytes=total - instructions - tools - history - evidence - opaque,
+        opaque_bytes=opaque, image_bytes=image_bytes,
+        framing_bytes=total - instructions - tools - history - evidence - opaque - image_bytes,
     )
 
 

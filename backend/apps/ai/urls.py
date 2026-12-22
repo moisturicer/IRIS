@@ -3,6 +3,7 @@ from .views.brief import PaperBriefView
 from .views.grants import (
     ReaderPathView, ReaderSessionGrantView, RunGrantRenewView, RunGrantView, RuntimeEdgeGrantView,
 )
+from .views.runtime_figures import RuntimeFigureListView, RuntimeFigureView
 
 from .views import (
     AIStatusView,
@@ -32,6 +33,10 @@ urlpatterns = [
     path("ask/runs/<uuid:pk>/grant/renew/", RunGrantRenewView.as_view(), name="ai-ask-run-grant-renew"),
     path("runtime/grant/", ReaderSessionGrantView.as_view(), name="ai-runtime-grant"),
     path("runtime/edge-grant/", RuntimeEdgeGrantView.as_view(), name="ai-runtime-edge-grant"),
+    # For the AI runtime alone (IR-1440); nginx refuses the whole prefix.
+    path("internal/records/<int:pk>/figures/", RuntimeFigureListView.as_view(), name="ai-runtime-figures"),
+    path("internal/records/<int:pk>/figures/<int:figure_id>/", RuntimeFigureView.as_view(),
+         name="ai-runtime-figure"),
     path("reader/", ReaderPathView.as_view(), name="ai-reader-path"),
     path("search/", RetiredAnswerView.as_view(), name="ai-search"),
     path("status/", AIStatusView.as_view(),       name="ai-status"),

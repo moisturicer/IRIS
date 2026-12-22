@@ -21,6 +21,7 @@ from datetime import date
 import asyncpg
 
 from ai.domain.answer_text import in_prose
+from ai.domain.figures import Image
 from ai.infrastructure import db
 from ai.research import metadata
 from ai.research.selection import Hit, Policy, choose, neighbour_positions, select
@@ -72,6 +73,9 @@ SPACE_CHANGED = "embedding_space_changed"
 AMBIGUOUS = "ambiguous"
 #: A paper that can be named but has no Manuscript read: nothing to read, not nothing found (IR-731).
 NO_MANUSCRIPT = "no_manuscript"
+#: A Figure that cannot be opened, whatever the reason: missing, refused, replaced or broken (IR-1440).
+NO_FIGURE = "figure_unavailable"
+FIGURES_LISTED = 60
 
 
 @dataclass(frozen=True)
@@ -243,6 +247,17 @@ class RecoveredTurn:
 
 
 @dataclass(frozen=True)
+class FigureRef:
+    """One Figure of the paper's current source (IR-1440)."""
+
+    figure_id: int
+    page: int
+    #: As printed; empty when it has none.
+    caption: str
+    source: Source
+
+
+@dataclass(frozen=True)
 class PaperDetails:
     """What the Publish form recorded for one readable Record, plus its IP kinds (IR-1278, IR-1356).
 
@@ -306,6 +321,9 @@ class ToolResult:
     details: tuple[PaperDetails, ...] = ()
     #: Papers a search's year range left out for having no such year (IR-1316).
     undated: int | None = None
+    #: Figures a list found, or the one opened (IR-1440).
+    figures: tuple[FigureRef, ...] = ()
+    image: Image | None = None
 
     @classmethod
     def unavailable(cls, reason: str, **kw) -> "ToolResult":
@@ -541,8 +559,11 @@ class ResearchTools:
     def __init__(self, dsn: str, grant: str | None, run_id, fence: int,
                  scope_record_id: int | None = None, *, embedding_provider=None, embedding_ledger=None,
                  reranker=None, follow_stored_grant: bool = False,
-                 cache_query_vectors: bool = False, selection: Policy | None = None):
+                 cache_query_vectors: bool = False, selection: Policy | None = None,
+                 figures=None):
         self.dsn = dsn
+        #: Django's Figure route; None opens no Figure (IR-1440).
+        self.figures = figures
         self.grant = grant
         self.run_id = run_id
         self.fence = fence
@@ -1119,6 +1140,77 @@ class ResearchTools:
             return ToolResult(OK if len(found) == len(wanted) else PARTIAL, details=found, coverage=coverage)
 
         return await self._call("paper_details", body)
+
+    async def list_figures(self, record_handle: str) -> ToolResult:
+        """The paper's Figures in page order: page and printed caption, never the machine description (IR-1440)."""
+        def shown(found, source):
+            refs = tuple(FigureRef(f.figure_id, f.page, f.caption, source) for f in found[:FIGURES_LISTED])
+            return ToolResult(OK if refs else NO_MATCH, figures=refs, dependencies=frozenset({source}),
+                              coverage=Coverage(len(refs), len(found), len(found) > len(refs)))
+
+        return await self._figure_call("list_figures", record_handle,
+                                       lambda grant, record_id: self.figures.listed(grant, record_id), shown)
+
+    async def view_figure(self, record_handle: str, figure_id: int) -> ToolResult:
+        """One Figure's image, if this reader may have it sent now (IR-1440)."""
+        def shown(found, source):
+            figure, image = found
+            return ToolResult(OK, figures=(FigureRef(figure.figure_id, figure.page, figure.caption, source),),
+                              image=image, dependencies=frozenset({source}), coverage=Coverage(1, 1))
+
+        return await self._figure_call("view_figure", record_handle,
+                                       lambda grant, record_id: self.figures.opened(grant, record_id, figure_id), shown)
+
+    async def _figure_call(self, name: str, record_handle: str, ask, shown) -> ToolResult:
+        """Ask Django under the run's grant with no connection held, then check the paper again and journal."""
+        found = before = None
+        if self.figures is not None:
+            try:
+                async with self._session() as conn:
+                    _, before, _ = await self._resolve(conn, record_handle, "R")
+                    grant = await self._grant(conn)
+            except _Refused:
+                before = None  # `_call` below reports a run that has ended.
+            if before is not None:
+                found = await ask(grant, before.record_id)
+
+        async def body(conn):
+            try:
+                _, source, _ = await self._resolve(conn, record_handle, "R")
+            except _Refused:
+                source = None
+            # A paper replaced while Django answered has other Figures.
+            if source is None or found is None or source != before:
+                return ToolResult.unavailable(NO_FIGURE)
+            return shown(found, source)
+
+        return await self._call(name, body)
+
+    async def figures_current(self, wanted) -> frozenset:
+        """Which of `wanted`, (record id, figure id) pairs, Django would still serve this reader (IR-1440)."""
+        grant = await self._current_grant()
+        if self.figures is None or not grant:
+            return frozenset()
+        kept = set()
+        for record_id in sorted({record for record, _ in wanted}):
+            listed = await self.figures.listed(grant, record_id) or ()
+            kept |= {(record_id, figure.figure_id) for figure in listed}
+        return frozenset(wanted) & kept
+
+    async def reopen_figure(self, record_id: int, figure_id: int) -> Image | None:
+        """A Figure an earlier worker opened, asked for again: its image is never stored (IR-1440)."""
+        grant = await self._current_grant()
+        if self.figures is None or not grant:
+            return None
+        found = await self.figures.opened(grant, record_id, figure_id)
+        return found[1] if found else None
+
+    async def _current_grant(self) -> str | None:
+        try:
+            async with self._session() as conn:
+                return await self._grant(conn)
+        except _Refused:
+            return None
 
     async def _filters(self, conn, filters: dict) -> tuple[list, list]:
         """The `_filter_sql` parameters and the filters as applied, or raise _Refused.

@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     # and the rerank model, which stays off while empty. Both are admitted.
     VOYAGE_API_KEY: str = ""
     RUNS_RERANK_MODEL: str = ""
+    # Optional (IR-1440): Django's address inside the deployment and a host name it answers to.
+    # Blank, the agent is told every figure is unavailable.
+    RUNS_FIGURES_URL: str = ""
+    RUNS_FIGURES_HOST: str = ""
     # Provider admission (IR-725): Django's names, one shared campaign.
     # No defaults; unset refuses every paid attempt.
     AI_ADMISSION_CAMPAIGN: str = ""

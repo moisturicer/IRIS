@@ -24,7 +24,7 @@ from typing import Mapping, Optional
 from ai.runs import stream
 from ai.admission.errors import AdmissionDenied
 from ai.admission.limits import Price
-from ai.agent import assurance, checkpoint, compaction as compacting
+from ai.agent import assurance, checkpoint, compaction as compacting, pictured
 from ai.agent.budget import Bounds, Budget, profiles as checked_profiles
 from ai.agent.compaction import STATE_PREFIX, Compaction, Handoff
 from ai.agent.context import (
@@ -32,6 +32,7 @@ from ai.agent.context import (
 )
 from ai.agent.protocol import (
     AgentRequest, ModelTurn, NotFinal, Pin, StopReason, Text, ToolGroup, ToolResult, User, final_answer,
+    images,
 )
 from ai.agent.prompts import (  # noqa: F401 -- re-exported: callers and pinned tests name them here
     CHAT_INSTRUCTIONS, CHAT_PROMPT_VERSION, CHAT_TOOL_VERSION, CITED_INSTRUCTIONS, CITED_NOTE, CITED_PROMPT_VERSION,
@@ -40,7 +41,8 @@ from ai.agent.prompts import (  # noqa: F401 -- re-exported: callers and pinned 
     DELIMITED_INSTRUCTIONS, DELIMITED_PROMPT_VERSION,
     DELIMITED_TOOL_VERSION, COHERENT_PROMPT_VERSION,
     COHERENT_TOOL_VERSION, COMPACT_REQUEST, EARLIER_TURN, EVIDENCE_INSTRUCTIONS,
-    EVIDENCE_PROMPT_VERSION, EVIDENCE_TOOL_VERSION, FINAL_NOTE, HYBRID_INSTRUCTIONS, HYBRID_PROMPT_VERSION,
+    EVIDENCE_PROMPT_VERSION, EVIDENCE_TOOL_VERSION, FIGURES_INSTRUCTIONS, FIGURES_PROMPT_VERSION,
+    FIGURES_TOOL_VERSION, FINAL_NOTE, HYBRID_INSTRUCTIONS, HYBRID_PROMPT_VERSION,
     HYBRID_TOOL_VERSION, INSTRUCTIONS, LATEX_PROMPT_VERSION, LISTING_INSTRUCTIONS,
     LISTING_PROMPT_VERSION, LISTING_TOOL_VERSION,
     MANUSCRIPT_INSTRUCTIONS, MANUSCRIPT_PROMPT_VERSION, MANUSCRIPT_TOOL_VERSION, METADATA_INSTRUCTIONS,
@@ -55,7 +57,7 @@ from ai.agent.tools import (
 from ai.domain.answer_text import in_prose
 from ai.domain.ports import LLMProvider, ProviderRejected, TransientProviderError, UnsupportedCapability
 from ai.research import recency
-from ai.research.tools import EARLIER_COMMITTED, OK
+from ai.research.tools import EARLIER_COMMITTED, NO_FIGURE, OK, UNAVAILABLE
 from ai.runs import config as runs_config
 from ai.runs.executor import Compacted, Result, RunContext, Unavailable
 
@@ -69,30 +71,36 @@ NOTHING_TO_COMPACT = "nothing_to_compact"
 RESEARCH_TOOL_VERSIONS = (RESEARCH_TOOL_VERSION, METADATA_TOOL_VERSION, MANUSCRIPT_TOOL_VERSION,
                           RECOVERY_TOOL_VERSION, HYBRID_TOOL_VERSION, LISTING_TOOL_VERSION,
                           CHAT_TOOL_VERSION, EVIDENCE_TOOL_VERSION, COHERENT_TOOL_VERSION, CITED_TOOL_VERSION,
-                          DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION)
+                          DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION,
+                          FIGURES_TOOL_VERSION)
 #: Pins that offer research-7's tools and never mention an unseen draft in a repair (IR-1004, IR-1166, IR-1168).
 EVIDENCE_TOOL_VERSIONS = (EVIDENCE_TOOL_VERSION, COHERENT_TOOL_VERSION, CITED_TOOL_VERSION,
-                          DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION)
+                          DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION,
+                          FIGURES_TOOL_VERSION)
 #: Versions that number earlier Turns and list what they cited (IR-1168).
 CITED_TOOL_VERSIONS = (CITED_TOOL_VERSION, DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION,
-                       DATED_TOOL_VERSION)
+                       DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
 #: Versions that quote paper text wherever it reaches the model (IR-1196).
 DELIMITED_TOOL_VERSIONS = (DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION,
-                           DATED_TOOL_VERSION)
+                           DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
 #: Versions that may be sent a passage the reader selected (IR-581).
-SELECTION_TOOL_VERSIONS = (SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION)
+SELECTION_TOOL_VERSIONS = (SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
 #: Versions that offer paper_details (IR-1278).
-DETAILS_TOOL_VERSIONS = (DETAILS_TOOL_VERSION, DATED_TOOL_VERSION)
+DETAILS_TOOL_VERSIONS = (DETAILS_TOOL_VERSION, DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
 #: Versions told today's date, whose tools read the three dates (IR-1316).
-DATED_TOOL_VERSIONS = (DATED_TOOL_VERSION,)
+DATED_TOOL_VERSIONS = (DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
+#: Versions that may look at a Figure (IR-1440).
+FIGURES_TOOL_VERSIONS = (FIGURES_TOOL_VERSION,)
 #: Prompt versions whose repair allows brackets inside formulas and code (IR-1438).
-LATEX_PROMPT_VERSIONS = (LATEX_PROMPT_VERSION,)
+LATEX_PROMPT_VERSIONS = (LATEX_PROMPT_VERSION, FIGURES_PROMPT_VERSION)
 #: Of the bytes a read may fill, the share kept for JSON escaping of its text.
 ESCAPE_SHARE = 0.9
 #: Over-capacity codes that close research rather than end the run; the final answer must still fit.
 WINDOW_FULL = (CONTEXT_EXHAUSTED, REQUEST_BYTES_EXCEEDED)
 SUPPORTED = {"public_version": runs_config.PROTOCOL, "state_version": runs_config.SCHEMA}
 STATE_PAPERS = 50
+#: What stands in for a Figure that may no longer be sent (IR-1440).
+FIGURE_GONE = json.dumps({"status": UNAVAILABLE, "reason": NO_FIGURE})
 #: A delivered Turn's renumbered markers, kept out of the history so the model cannot copy them.
 DELIVERED_MARKER = re.compile(r"\s*\[\d+\]")
 
@@ -357,7 +365,7 @@ class _Run:
             hybrid=tool_set in (HYBRID_TOOL_VERSION, LISTING_TOOL_VERSION, CHAT_TOOL_VERSION),
             listing=tool_set in (LISTING_TOOL_VERSION, CHAT_TOOL_VERSION),
             # By version, not tool_set: research-13 shares research-7's tool set and adds this one.
-            details=version in DETAILS_TOOL_VERSIONS,
+            details=version in DETAILS_TOOL_VERSIONS, visual=version in FIGURES_TOOL_VERSIONS,
             today=(context.today or recency.today()) if version in DATED_TOOL_VERSIONS else None)
         #: research-7 names a Paper Chat's paper and repairs a failing answer twice (IR-995).
         self.chat = tool_set == CHAT_TOOL_VERSION
@@ -376,6 +384,8 @@ class _Run:
         self.unlisted: dict = {}
         self.prior = context.prior[-self.bounds.history_turns:] if self.bounds.history_turns else ()
         self.steps = 0
+        #: Figures that may not be sent again in this run, once Django stopped serving them (IR-1440).
+        self.gone_figures: frozenset = frozenset()
         #: Sources the history carried when the answer was written (IR-994).
         self.carried_sources: frozenset = frozenset()
         # Whatever an earlier fence spent stays spent, the attempt it left uncertain included (IR-724).
@@ -450,7 +460,7 @@ class _Run:
                         return self._result(outcome.clarification, (), kind="clarification")
                     progressed = progressed or outcome.progress
                     results.append(ToolResult(call.id, outcome.content, outcome.dependencies,
-                                              outcome.control_only, outcome.metadata_only))
+                                              outcome.control_only, outcome.metadata_only, outcome.image))
             finally:
                 fetches.cancel()
             packed, _ = self.agent.pack(self.request(history), results)
@@ -548,7 +558,8 @@ class _Run:
         return (CITED_NOTE + "; ".join(parts) + "." if parts else ""), frozenset(pages)
 
     def _written(self, text: str) -> str:
-        return assurance.written(unquoted(text) if self.delimit else text)
+        text = assurance.written(unquoted(text) if self.delimit else text)
+        return in_prose(text, pictured.spelled) if self.investigation.visual else text
 
     def _title(self, title: str) -> str:
         return quoted(title) if self.delimit else title
@@ -626,6 +637,7 @@ class _Run:
             await self._journal("recovery", {"outcome": "rebuilt", "reason": reason, "step": self.steps})
             return None
         restored.apply(self.investigation)
+        history = await self._reopened(restored.history)
         if restored.compaction:
             state = restored.compaction
             self.handoff, self.handoff_revision = state["body"], state["revision"]
@@ -634,7 +646,7 @@ class _Run:
         spent = restored.budget
         self.budget.restore(spent["input"], spent["output"], spent["reported"], spent["attempts"])
         await self._journal("recovery", {"outcome": "resumed", "step": self.steps})
-        return restored.history, restored.stale
+        return history, restored.stale
 
     async def compact(self) -> Compacted:
         """A manual compaction: one summary attempt over this run's own allowance (IR-754)."""
@@ -793,6 +805,51 @@ class _Run:
         if reason is not None:
             raise Unavailable("source_changed")
 
+    async def _withdraw_figures(self, refs) -> frozenset:
+        """Those of `refs` Django would no longer serve this reader; nothing more is read from them (IR-1440)."""
+        if not refs:
+            return frozenset()
+        try:
+            gone = frozenset(refs) - await self.tools.figures_current(refs)
+        except OUTAGES as failure:
+            # What cannot be checked is not sent.
+            log.warning("figure recheck failed: %s", type(failure).__name__)
+            gone = frozenset(refs)
+        self.gone_figures |= gone
+        self.investigation.withdraw(gone)
+        return gone
+
+    async def _figures_current(self, request: AgentRequest) -> AgentRequest:
+        """`request` without any image this reader may not have sent at this moment (IR-1440)."""
+        sent = {image.ref for image in images(request.history)}
+        await self._withdraw_figures(sent - self.gone_figures)
+        if not sent & self.gone_figures:
+            return request
+        return replace(request, history=tuple(
+            ToolResult(entry.call_id, FIGURE_GONE, control_only=True)
+            if isinstance(entry, ToolResult) and entry.image and entry.image.ref in self.gone_figures else entry
+            for entry in request.history))
+
+    async def _reopened(self, history: list) -> list:
+        """A saved history with each image asked for again, since only its reference was kept (IR-1440)."""
+        usable = {seen.ref for seen in self.investigation.opened.values()}
+        found: dict = {}
+        for image in images(history):
+            if image.ref in found:
+                continue
+            try:
+                found[image.ref] = (await self.tools.reopen_figure(*image.ref)) if image.ref in usable else None
+            except OUTAGES as failure:
+                log.warning("figure not reopened: %s", type(failure).__name__)
+                found[image.ref] = None
+        gone = frozenset(ref for ref, image in found.items() if image is None)
+        self.gone_figures |= gone
+        self.investigation.withdraw(gone)
+        return [entry if not isinstance(entry, ToolResult) or entry.image is None
+                else replace(entry, image=found[entry.image.ref]) if found[entry.image.ref] is not None
+                else ToolResult(entry.call_id, FIGURE_GONE, control_only=True)
+                for entry in history]
+
     async def _attempt(self, request: AgentRequest, status, phase: str) -> ModelTurn:
         await self._handoff_current()
         if not await self.tools.journal("context", {
@@ -802,6 +859,7 @@ class _Run:
         # Recorded before sending; a stopped run admits no further attempt.
         if not await self.tools.journal("model", {"purpose": PURPOSE, "phase": phase, "step": self.steps + 1}):
             raise Unavailable("run_ended")
+        request = await self._figures_current(request)
         sink = stream.active()
         if sink is not None:
             await sink.attempt(phase, live=not self.agent.enforce_checks)
@@ -863,7 +921,8 @@ class _Run:
         if not self.agent.reserves.repair_tokens:
             return None
         # `history` already ends with the draft; the feedback follows it.
-        history = [*history, User(assurance.feedback(found, unseen=self.fresh_repairs, latex=self.latex))]
+        history = [*history, User(assurance.feedback(found, unseen=self.fresh_repairs, latex=self.latex,
+                                                    figures=self.investigation.visual))]
         request, status = self.agent.estimate(self.request(history, closed=True))
         if not self.budget.fits([(status.occupancy_tokens, request.max_output_tokens)]):
             return None
@@ -879,6 +938,9 @@ class _Run:
         if self.investigation.outages:
             # Said by the application, not left to the model; it is part of the stored Turn (IR-731).
             answer = f"{answer}\n\n{assurance.outage_limitation(self.investigation.outages)}"
+        figures = assurance.figure_limitation(self.investigation)
+        if figures:
+            answer = f"{answer}\n\n{figures}"
         sink = stream.active()
         if sink is not None and self.agent.enforce_checks:
             # The answer is only known once the checks are done, so it is shown now, whole, and typed out by the page.
@@ -895,6 +957,10 @@ class _Run:
             raise Unavailable(TOOL_UNAVAILABLE) from None
 
     async def _recheck_sources(self, text: str) -> None:
+        # A value read from a Figure withdrawn since fences delivery, as a changed passage does (IR-1440).
+        opened = {seen.ref for seen in self.investigation.opened.values()}
+        if await self._withdraw_figures(opened) and self._findings(text):
+            raise Unavailable("source_changed")
         # A handle this run was never shown has no source to recheck; the checks refuse it.
         for handle in (h for h in assurance.cited(text) if h in self.investigation.passages):
             # Each cited source is still readable and unreplaced just before commit.

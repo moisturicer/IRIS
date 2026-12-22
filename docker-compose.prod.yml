@@ -271,6 +271,8 @@ services:
       - ./ai/.env
     environment:
       - RUNS_REDIS_URL=redis://:${REDIS_PASSWORD:?run python scripts/setup_env.py to set REDIS_PASSWORD in the repo-root .env}@redis:6379/2
+      # Figures are asked of Django, never read from its files (IR-1440).
+      - RUNS_FIGURES_URL=http://backend:8000
     depends_on:
       db:
         condition: service_healthy

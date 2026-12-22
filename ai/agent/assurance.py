@@ -15,7 +15,10 @@ import re
 from decimal import Decimal
 from typing import Optional
 
-from ai.agent.prompts import LATEX_REPAIR_FEEDBACK, REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT
+from ai.agent import pictured
+from ai.agent.prompts import (
+    FIGURE_REPAIR_FEEDBACK, LATEX_REPAIR_FEEDBACK, REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT,
+)
 from ai.agent.tools import Investigation, counted
 from ai.domain.answer_text import MATH, Held, in_prose, normalize_math, spans, words
 from ai.research import recency
@@ -106,7 +109,50 @@ def _claimed(formula: str) -> set[Decimal]:
     return {n for n in found if abs(n) not in _CONSTANTS or abs(n) in stated}
 
 
-def _unsupported_in_formulas(held: Held, investigation: Investigation, supported: set) -> set[Decimal]:
+class _ReadOff:
+    """The numbers a sentence may give because it says it read them off a Figure (IR-1440)."""
+
+    def __init__(self, held: Held, investigation: Investigation, remembered: dict):
+        self.held = held
+        self.opened = {key for seen in investigation.opened.values() for key in seen.keys}
+        #: What earlier answers read off each Figure, which a later one may repeat with the same words.
+        self.remembered = remembered
+        self.known = self.opened | set(remembered) | {
+            key for seen in investigation.listed.values() for key in seen.keys}
+
+    def unsupported(self, sentence: str, found: set) -> set[Decimal]:
+        """Those of `found` this sentence does not say it read off a Figure opened now or earlier."""
+        marks = pictured.read_from(self.held.restore(sentence))
+        if marks & self.opened:
+            return set()
+        return found.difference(*(self.remembered.get(mark, ()) for mark in marks))
+
+    def in_prose(self, body: str, supported: set) -> set[Decimal]:
+        missing: set[Decimal] = set()
+        for line in _LINE.split(body):
+            for sentence in _SENTENCE.split(line):
+                named = pictured.unnamed(words(sentence), self.known)
+                missing |= self.unsupported(sentence, numbers(named) - supported)
+        return missing
+
+
+def _earlier_values(answers) -> tuple[set[Decimal], dict]:
+    """The numbers earlier answers established, and those they only read off a Figure (IR-1440)."""
+    plain: set[Decimal] = set()
+    read = []
+    for answer in answers:
+        held = Held(answer)
+        for line in _LINE.split(held.text):
+            for sentence in map(held.restore, _sentences(line)):
+                if pictured.read_from(sentence):
+                    read.append(_MARKER.sub("", sentence))
+                elif QUALIFIER not in sentence:
+                    plain |= numbers(sentence)
+    return plain, pictured.remembered(read, numbers)
+
+
+def _unsupported_in_formulas(held: Held, investigation: Investigation, supported: set,
+                             read_off: Optional[_ReadOff] = None) -> set[Decimal]:
     """Numbers claimed in formulas that no source states (IR-1437).
 
     A formula in a sentence has the answer's citations, as the sentence's own numbers do. One on
@@ -115,14 +161,16 @@ def _unsupported_in_formulas(held: Held, investigation: Investigation, supported
     missing: set[Decimal] = set()
     lines, anywhere = held.text.split("\n"), cited(held.text)
     for at, line in enumerate(lines):
-        for part in held.parts(line):
-            if part.kind != MATH:
-                continue
-            near = _beside(held, lines, at) if part.block else anywhere
-            read = [investigation.passages[h] for h in near if h in investigation.passages]
-            stated = {Decimal(n) for p in read for n in _DIGITS.findall(p.text)}
-            stated |= {Decimal(p.page) for p in read if p.page is not None}
-            missing |= {n for n in _claimed(part.text) if n not in supported and abs(n) not in stated}
+        for sentence in _SENTENCE.split(line):
+            for part in held.parts(sentence):
+                if part.kind != MATH:
+                    continue
+                near = _beside(held, lines, at) if part.block else anywhere
+                read = [investigation.passages[h] for h in near if h in investigation.passages]
+                stated = {Decimal(n) for p in read for n in _DIGITS.findall(p.text)}
+                stated |= {Decimal(p.page) for p in read if p.page is not None}
+                left = {n for n in _claimed(part.text) if n not in supported and abs(n) not in stated}
+                missing |= read_off.unsupported(sentence, left) if read_off else left
     return missing
 
 
@@ -157,21 +205,26 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
     # Passage handles are the only citation namespace.
     for label in re.findall(r"\[[^\]\n]+\]", body):
         fail("unknown_citation", held.restore(label))
-    body = words(body)
+    kept, body = body, words(body)
     # A question answered with no repository context is general background; one whose
     # research failed is not, and its claims are still checked (IR-731).
     if not (investigation.researched or investigation.papers or investigation.counts
             or investigation.outages):
         return found
     supported = {Decimal(f) for f in investigation.figures}
-    for turn in prior:
-        supported |= numbers(turn.answer)
-    # An original Turn this run recovered was checked when delivered (IR-735).
-    for answer in investigation.recovered.values():
-        supported |= numbers(answer)
+    # An original Turn this run recovered was checked when delivered too (IR-735).
+    earlier = [*(turn.answer for turn in prior), *investigation.recovered.values()]
+    read_off = None
+    if investigation.visual:
+        plain, remembered = _earlier_values(earlier)
+        supported |= plain
+        read_off = _ReadOff(held, investigation, remembered)
+    else:
+        for answer in earlier:
+            supported |= numbers(answer)
     for _, title in investigation.papers.values():
         supported |= numbers(title)
-    unsupported = _unsupported_in_formulas(held, investigation, supported)
+    unsupported = _unsupported_in_formulas(held, investigation, supported, read_off)
     for handle in handles:
         passage = investigation.passages.get(handle)
         if passage is not None:
@@ -179,10 +232,17 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
             if passage.page is not None:
                 supported.add(Decimal(passage.page))
     # A recorded date is allowed as a date, never its day or month as a bare number (IR-1316).
-    for value in sorted(unsupported | (numbers(recency.without(body, investigation.dates)) - supported)):
+    if read_off is None:
+        unsupported |= numbers(recency.without(body, investigation.dates)) - supported
+    else:
+        unsupported |= read_off.in_prose(recency.without(kept, investigation.dates), supported)
+    for value in sorted(unsupported):
         fail("unsupported_number", format(value, "f"))
     # Area and other catalogue names an exact count used may be quoted like titles (IR-750).
     titles = {fold(t) for t in investigation.titles() | investigation.terms}
+    # So may a printed caption (IR-1440).
+    titles |= {fold(t) for seen in investigation.listed.values() if seen.caption
+               for t in (seen.caption, pictured.caption_text(seen.caption))}
     for match in _TITLE.finditer(body):
         title = next(value for value in match.groups() if value is not None).strip()
         if fold(title) not in titles:
@@ -217,10 +277,11 @@ _ITEMS = 8
 _ITEM_CHARS = 80
 
 
-def feedback(found: dict[str, list[str]], *, unseen: bool = False, latex: bool = False) -> str:
+def feedback(found: dict[str, list[str]], *, unseen: bool = False, latex: bool = False,
+             figures: bool = False) -> str:
     """Actionable instructions for the one repair, naming the draft's own failing items."""
     lines = [f"{REPAIR_NOTE} {UNSEEN_DRAFT}" if unseen else REPAIR_NOTE]
-    rules = LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK
+    rules = FIGURE_REPAIR_FEEDBACK if figures else LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK
     for code in sorted(found):
         items = ", ".join(repr(item[:_ITEM_CHARS]) for item in found[code][:_ITEMS])
         lines.append("- " + rules[code].format(items=items))
@@ -236,7 +297,8 @@ _STEPS = {
     "search": "searching passages", "open_passage": "rereading a passage", "read_page": "reading a page",
     "outline": "listing a paper's sections", "resolve_papers": "finding a named paper",
     "count_records": "counting records", "recover_turn": "rereading an earlier answer", "update_plan": "updating the research plan",
-    "paper_details": "reading paper details",
+    "paper_details": "reading paper details", "list_figures": "listing a paper's figures",
+    "view_figure": "opening a figure",
 }
 
 
@@ -245,6 +307,18 @@ def outage_limitation(outages) -> str:
     steps = ", ".join(_STEPS.get(name, "a research step") for name in outages)
     return (f"A research step failed while this answer was prepared ({steps}), so it covers only "
             "what could be read and is not a complete search.")
+
+
+def figure_limitation(investigation: Investigation) -> str:
+    """The fixed line for Figures asked for and not used, or "" (IR-1440)."""
+    lines = []
+    if investigation.images_withheld:
+        lines.append("IRIS could not look at every figure it asked for, because there was no room left for the "
+                     "image; this answer does not describe what those figures show.")
+    if investigation.images_withdrawn:
+        lines.append("A figure IRIS had opened stopped being available while this answer was prepared, so no "
+                     "value here is read from it.")
+    return " ".join(lines)
 
 
 def _sentences(line: str) -> list[str]:
@@ -306,15 +380,17 @@ def facts(answer: str, citations, investigation: Investigation) -> tuple[dict, .
 def reading_coverage(citations, investigation: Investigation) -> list[dict]:
     """How much of each cited Manuscript the run read, and what text cannot show (IR-733).
 
-    Never a claim of exhaustive research, nor of a figure or formula interpreted.
+    Never a claim of exhaustive research, nor of a formula interpreted. Figures count as
+    looked at only when the model was sent an image from that Manuscript (IR-1440).
     """
     cited_revisions = {c.revision for c in citations}
+    looked_at = {seen.revision for seen in investigation.opened.values()}
     return [{
         "kind": "reading_coverage", "title": read.title, "passages": read.reading.passages,
         "read": len(read.inspected), "complete": read.complete, "pages": read.reading.pages,
         "pages_no_passage_starts_on": len(read.reading.pages_no_passage_starts_on),
         "formula_passages": read.reading.formulas, "caption_passages": read.reading.captions,
-        "visual_interpretation": False, "exhaustive": False,
+        "visual_interpretation": revision in looked_at, "exhaustive": False,
         # Read, but condensed or withheld before the answer: said only when it happened (IR-736).
         **({"not_in_context": len(read.recoverable)} if read.recoverable else {}),
     } for revision, read in investigation.readings.items() if revision in cited_revisions]

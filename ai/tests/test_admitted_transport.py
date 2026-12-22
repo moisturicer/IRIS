@@ -9,6 +9,7 @@ from ai.admission.scope import RunBinding, bound
 from ai.admission.transport import AdmittedAgentProvider
 from ai.agent.dialect import ChatCompletions
 from ai.agent.protocol import AgentRequest, ModelTurn, Pin, StopReason, ToolCall, ToolGroup, ToolResult, User
+from ai.domain.figures import Image
 from ai.infrastructure.recording_adapter import RecordingAgentProvider
 from ai.research.tools import Source
 
@@ -35,7 +36,8 @@ class Ledger:
     def __init__(self):
         self.tickets = []
 
-    async def admit(self, *_):
+    async def admit(self, asked, *_):
+        self.asked = asked
         self.tickets.append(Ticket())
         return self.tickets[-1]
 
@@ -71,3 +73,18 @@ def test_a_result_naming_no_source_and_an_unlabelled_answer_are_sent_too():
     provider, tickets, turn = send(entry)
     assert TEXT in json.dumps(provider.requests[-1]["messages"])
     assert tickets[0].usage.sent
+
+
+def test_a_figure_reserves_its_visual_tokens_not_its_bytes():
+    def reserved(image):
+        ledger = Ledger()
+        entry = request(User("What does it show?"),
+                        ModelTurn((ToolGroup((ToolCall("c1", "view_figure"),)),), StopReason.TOOLS),
+                        ToolResult("c1", "{}", frozenset({SOURCE}), image=image))
+        with bound(RunBinding(uuid.uuid4(), 1)):
+            asyncio.run(AdmittedAgentProvider(
+                RecordingAgentProvider(responses=[ANSWER], data_policies=("",)), ledger).converse(entry))
+        return ledger.asked.input_tokens
+
+    # 800 x 600 is 29 x 22 squares of 28 px; the wrapping of a content part is a few bytes more.
+    assert 638 <= reserved(Image(7, 5, "image/jpeg", 800, 600, "A" * 40_000)) - reserved(None) <= 638 + 150

@@ -64,8 +64,13 @@ def build(settings, *, agent_provider=None) -> RunService:
     else:
         pinned_to = agent_profile.executor(profile, cfg.database_url, provider=agent_provider)
         also = (deterministic,)
+    from ai.research import figures
+
+    opener = figures.from_settings(settings)
+    if profile is not None and opener is None:
+        log.warning("figures cannot be opened: set RUNS_FIGURES_URL, RUNS_FIGURES_HOST and SERVICE_SECRET")
     return RunService(RunStore(cfg.database_url), cfg, pinned_to, notifier_for(cfg.redis_url),
-                      serves=also, **search_providers(settings, cfg.database_url, profile))
+                      serves=also, figures=opener, **search_providers(settings, cfg.database_url, profile))
 
 
 def search_providers(settings, dsn: str, profile) -> dict:
