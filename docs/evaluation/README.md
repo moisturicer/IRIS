@@ -211,6 +211,10 @@ the Resolved lane simply reports that no question carries one.
 
 Names the one Record a question is asked inside, the way Paper Chat asks it, by title or id. Every label must name the same Record. `eval_retrieval` retrieves only inside it, and each run file reports a `slices` block giving `corpus` and `record_scoped` recall, each with its own denominator. The in-paper set is [`proxy_record_scoped.json`](proxy_record_scoped.json). The baseline is in [`2026-11-14-IR-1052-in-paper-retrieval.md`](2026-11-14-IR-1052-in-paper-retrieval.md).
 
+### Runs before and after IR-1426 are not paired
+
+IR-1426 (2026-12-21) renamed the paper in q40, q41, q44, q45, q48 and q51 to the Record's full title. The September and early October runs matched the short titles. Once the Records carried full titles, those six labels matched no Record and scored 0 whatever retrieval did (IR-1052 report §4). **Do not compare a `proxy_starter.json` run made before this change with one made after it:** on a full-title corpus, recall can rise by up to 0.067 (6 of 89 scored questions) from the labels alone. A run file that records the set's SHA-256 shows which version it measured; the current one is in [`proxy_audit.json`](fixed-workflow-pilot/proxy_audit.json).
+
 ## How to label — the procedure
 
 Extend [`proxy_starter.json`](proxy_starter.json). It already holds labelled
