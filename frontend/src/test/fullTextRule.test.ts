@@ -1,10 +1,10 @@
 /**
- * The Full Text Rule's guard (IR-1219; DESIGN.md "The nine allowed cuts").
+ * The Full Text Rule's guard (IR-1219; DESIGN.md "The ten allowed cuts").
  *
  * Text is never cut off. It reads every non-test `.ts`, `.tsx` and `.css` file
  * under `src/` and fails naming each file and cut class that is not one of the
- * eight cuts DESIGN.md allows. Each allowed file lists exactly the classes it
- * may hold, so a second cut in the same file fails too. Two of the eight have
+ * ten cuts DESIGN.md allows. Each allowed file lists exactly the classes it
+ * may hold, so a second cut in the same file fails too. Two of the ten have
  * no entry: a review comment's See more cuts in code (`truncateBody`), not
  * with a class, and no table cell cuts a file name today.
  */
@@ -33,6 +33,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/layout/AccountMenu.tsx": ["truncate"],
   // A Publish document description, whole through its More/Less control (IR-1383).
   "src/features/publish/DocumentsStep.tsx": ["line-clamp-2"],
+  // A figure's caption in an AI answer, whole through Show more (IR-293).
+  "src/features/ai/figures/AnswerFigure.tsx": ["line-clamp-3"],
 };
 
 const SOURCES: Record<string, string> = Object.fromEntries(

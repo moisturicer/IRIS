@@ -671,6 +671,30 @@ class RecordViewSet(viewsets.ModelViewSet):
             status=status.HTTP_404_NOT_FOUND,
         )
 
+    def _served_figures(self):
+        """The Figures of the Manuscript revision this reader is served, or a 404."""
+        from apps.documents.models import ExtractionFigure
+        from .versions import served_manuscript_revision
+
+        record = self.get_object()
+        return ExtractionFigure.objects.filter(
+            extraction__record=record,
+            source_revision=served_manuscript_revision(record, self.request.user),
+        )
+
+    @action(detail=True, methods=["get"], url_path="figures", url_name="figures")
+    def figures(self, request, pk=None):
+        """
+        GET /records/<id>/figures/ -- the paper's captioned Figures (IR-293).
+
+        What an answer that points at a Figure is matched against. Read as the
+        image is. The machine description is never sent (ADR-056 decision 10).
+        """
+        rows = self._served_figures().exclude(caption="").order_by("page", "id")
+        response = Response(list(rows.values("id", "page", "caption")))
+        response["Cache-Control"] = "private, no-store"
+        return response
+
     @action(detail=True, methods=["get"], url_path=r"figures/(?P<figure_id>[0-9]+)", url_name="figure")
     def figure(self, request, pk=None, figure_id=None):
         """
@@ -685,14 +709,7 @@ class RecordViewSet(viewsets.ModelViewSet):
         Stored images are checked to be what their media type says
         (`documents.figures`); `nosniff` holds the browser to that type.
         """
-        from apps.documents.models import ExtractionFigure
-        from .versions import served_manuscript_revision
-
-        record = self.get_object()
-        figure = ExtractionFigure.objects.filter(
-            pk=figure_id, extraction__record=record,
-            source_revision=served_manuscript_revision(record, request.user),
-        ).first()
+        figure = self._served_figures().filter(pk=figure_id).first()
         if figure is None:
             raise Http404
         response = FileResponse(figure.image.open("rb"), content_type=figure.media_type)
