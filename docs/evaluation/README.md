@@ -48,6 +48,45 @@ A results file names its shape in `schema` (`retrieval-run-2`). A file without
 it was written before ranks: `load_run_file` gives its rank measures as `null`,
 never 0.
 
+### Is a difference real? (IR-1425)
+
+Equal averages can hide changed questions: fusion on and off both read 0.733
+while two questions got better and two got worse. `eval_compare` compares two
+runs question by question:
+
+```bash
+pip install -r requirements/evaluation.txt   # ranx; never base.txt or an image
+python manage.py eval_compare --baseline runs/A.json --candidate runs/B.json
+python manage.py eval_compare --baseline runs/R.json --baseline-run no-reranking \
+    --candidate runs/R.json --candidate-run with-reranking
+```
+
+For each measure (recall@10, final-set recall, hit@10, MRR@10, nDCG@10, or
+`--measures`) it reports both means, the difference, a **paired randomization
+test** (ranx `fisher`, Smucker et al. 2007), a **bootstrap 95% interval of the
+mean difference**, and the question ids that got better, worse or stayed the
+same. A difference counts as real when p < 0.05 and the interval excludes zero
+(ADR-079 §10). Both use seed 42 and 10,000 draws by default, recorded in the
+file. The interval reproduces exactly; the p-value does not, because ranx draws
+its permutations on numba's own random state, so each p carries its Monte Carlo
+standard error (about ±0.004 at p ≈ 0.15) and reruns vary within about two.
+
+It writes `<stamp>-compare-<a>-vs-<b>.json` and `.md` in the repository's
+`docs/evaluation/runs/`, wherever it is run from. It calls
+no vendor and reads no database. It refuses:
+
+- a file written before ranks (no `schema: retrieval-run-2`), saying so;
+- runs over different question sets (by SHA-256), users, k or question ids;
+- a file holding several runs, until `--baseline-run` / `--candidate-run` names one;
+- the same run named as both baseline and candidate.
+
+The per-question values are IRIS's own; ranx only runs the test. A test checks
+that IRIS's hit, MRR and nDCG equal ranx's to four decimals.
+`--export-trec` also writes each run as TREC qrels and run files: label `i` of
+question `q` is document `q#i`, an unlabelled rank `r` is `q@r`, and the score
+is k − rank + 1. Where one passage matched two labels, both share a rank in the
+export, and ranx then counts one of them a rank lower.
+
 ## The label format
 
 Each expected result is **a record, a page and a short quote**:
