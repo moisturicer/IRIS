@@ -1036,6 +1036,9 @@ UNSTRUCTURED_MAX_FIGURE_PIXELS = config("UNSTRUCTURED_MAX_FIGURE_PIXELS", defaul
 # keeps the service for its streaming-chat mandate, which is still gated on
 # that ADR's preconditions plus ADR-017's ASGI deployment.
 AI_GATEWAY_URL         = config("AI_GATEWAY_URL", default="http://ai-gateway:8001") # AI Gateway endpoint
+# Proves a caller is the AI runtime (IR-1440): its own SERVICE_SECRET, checked before
+# Django serves it a Figure. Unset refuses every such call.
+AI_GATEWAY_SERVICE_SECRET = config("AI_GATEWAY_SERVICE_SECRET", default="")
 
 # ---- Chunking (ADR-013) --------------------------------------------------
 #

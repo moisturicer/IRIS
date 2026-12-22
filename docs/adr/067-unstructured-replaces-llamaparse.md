@@ -538,6 +538,10 @@ The decision rule was fixed before the run: adopt only if the main set rises by 
 
 FR-M3-01, FR-M4: stable labels only, per the frozen-SRS rule.
 
+## Pointer — 2026-12-22 (IR-1440): figures shown to the answering model
+
+Ask IRIS can look at a figure's image, asked of Django under the reader's own grant: [ADR-049](049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-12-22 (IR-1440), **Proposed**. Decision 10 stands: the image leaves only through Django's permission checks, and the machine description is neither shown, quoted nor given to the answering model.
+
 ## Related Tasks
 
 - IR-980: the spec

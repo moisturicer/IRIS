@@ -22,7 +22,8 @@ from ai.agent.protocol import (
     AgentRequest, BrokenExchange, IncompatibleContinuation, ModelTurn, Opaque, Pin, StopReason, Text,
     ToolCall, ToolGroup, ToolResult, User, check_history,
 )
-from ai.agent.tools import Investigation, ManuscriptRead
+from ai.agent.tools import Investigation, ManuscriptRead, SeenFigure
+from ai.domain.figures import Image
 from ai.research.tools import Count, PassageRef, Reading, Source, Span
 
 #: -2 adds the compact handoff the history opens with (IR-734); -3 adds the digest of the instructions and
@@ -97,11 +98,18 @@ def _entry(entry) -> dict:
     if isinstance(entry, ToolResult):
         return {"t": "result", "call_id": entry.call_id, "content": entry.content,
                 "sources": _sources(entry), "control_only": entry.control_only,
-                "metadata_only": entry.metadata_only}
+                "metadata_only": entry.metadata_only,
+                **({"image": _image(entry.image)} if entry.image is not None else {})}
     return {"t": "model", "stop": entry.stop.value, "reasoned": entry.reasoned,
             "input_tokens": entry.input_tokens, "output_tokens": entry.output_tokens,
             "items": [_item(i) for i in entry.items], "sources": _sources(entry),
             "unverified": entry.unverified_provenance}
+
+
+def _image(image: Image) -> dict:
+    """Which Figure was sent, never its image: a takeover asks Django for it again (IR-1440)."""
+    return {"record_id": image.record_id, "figure_id": image.figure_id, "media_type": image.media_type,
+            "width": image.width, "height": image.height}
 
 
 def _load_item(raw: dict):
@@ -121,7 +129,8 @@ def _load_entry(raw: dict):
         return User(raw["text"], _load_sources(raw["sources"]), raw["unverified"] is True)
     if kind == "result":
         return ToolResult(raw["call_id"], raw["content"], _load_sources(raw["sources"]),
-                          raw["control_only"] is True, raw.get("metadata_only") is True)
+                          raw["control_only"] is True, raw.get("metadata_only") is True,
+                          Image(**raw["image"]) if raw.get("image") else None)
     if kind == "model":
         return ModelTurn(items=tuple(_load_item(i) for i in raw["items"]), stop=StopReason(raw["stop"]),
                          reasoned=bool(raw["reasoned"]), input_tokens=raw["input_tokens"],
@@ -183,6 +192,10 @@ def _investigation(found: Investigation) -> dict:
         "readings": {revision: _reading(read) for revision, read in found.readings.items()},
         "recovered": {str(ordinal): answer for ordinal, answer in found.recovered.items()},
         **({"dates": sorted(day.isoformat() for day in found.dates)} if found.dates else {}),
+        **({"looked_at": {
+            "listed": [asdict(seen) for seen in found.listed.values()], "opened": list(found.opened),
+            "sent": found.images_sent, "withheld": found.images_withheld, "withdrawn": found.images_withdrawn,
+        }} if found.listed else {}),
     }
 
 
@@ -208,6 +221,11 @@ def _restore_investigation(found: Investigation, raw: dict) -> None:
     # Original Turns recovered before the takeover (IR-735); a body from before it has none.
     found.recovered = {int(ordinal): str(answer) for ordinal, answer in raw.get("recovered", {}).items()}
     found.dates = {date.fromisoformat(day) for day in raw.get("dates", ())}
+    looked_at = raw.get("looked_at") or {"listed": [], "opened": [], "sent": 0, "withheld": 0, "withdrawn": 0}
+    found.listed = {seen["handle"]: SeenFigure(**seen) for seen in looked_at["listed"]}
+    found.opened = {handle: found.listed[handle] for handle in looked_at["opened"]}
+    found.images_sent, found.images_withheld, found.images_withdrawn = (
+        int(looked_at[key]) for key in ("sent", "withheld", "withdrawn"))
 
 
 def _span(span: Optional[Span]) -> Optional[list]:

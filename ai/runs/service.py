@@ -30,11 +30,13 @@ log = logging.getLogger(__name__)
 class RunService:
     def __init__(self, store: RunStore, cfg: runs_config.RunsConfig, executor: Executor,
                  notifier: Notifier | None = None, *, serves=(), embedding_provider=None,
-                 embedding_ledger=None, reranker=None):
+                 embedding_ledger=None, reranker=None, figures=None):
         self.embedding_provider = embedding_provider
         self.embedding_ledger = embedding_ledger
         #: Optional search reranking (IR-886).
         self.reranker = reranker
+        #: Where a paper's Figures are asked for; None opens none (IR-1440).
+        self.figures = figures
         self.store = store
         self.cfg = cfg
         #: What new runs are pinned to.
@@ -210,7 +212,7 @@ class RunService:
                                   embedding_provider=self.embedding_provider, embedding_ledger=self.embedding_ledger,
                                   reranker=self.reranker, follow_stored_grant=True,
                                   cache_query_vectors=getattr(self.cfg, "query_vector_cache", False),
-                                  selection=getattr(self.cfg, "selection", None))
+                                  selection=getattr(self.cfg, "selection", None), figures=self.figures)
             # Rechecked under the grant the run reads with now, before any model call (IR-581).
             asked = await tools.recheck_selection(claim.selection) if claim.selection is not None else None
             # Every provider attempt inside is admitted against this run (IR-725).

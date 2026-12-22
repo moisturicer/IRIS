@@ -19,16 +19,20 @@ from typing import Optional
 
 import asyncpg
 
+from ai.agent import pictured
 from ai.agent.prompts import TOOL_DESCRIPTIONS as _SAYS, quoted
 from ai.agent.protocol import ToolCall, ToolSpec
+from ai.domain.figures import Image
 from ai.research import metadata, recency
 from ai.research.tools import (
-    MAX_DETAILS_PAPERS, OK, PARTIAL, UNAVAILABLE, Count, PaperDetails, PassageRef, Reading, ToolResult as Evidence,
-    valid_filters,
+    MAX_DETAILS_PAPERS, NO_FIGURE, OK, PARTIAL, UNAVAILABLE, Count, FigureRef, PaperDetails, PassageRef,
+    Reading, ToolResult as Evidence, valid_filters,
 )
 
 log = logging.getLogger(__name__)
 
+#: Figures one answer may look at (approved 2026-12-22, IR-1440).
+MAX_IMAGES = 3
 PLAN_STEPS = 12
 FOCUS_PAPERS = 20
 CLARIFICATION_CHARS = 500
@@ -139,6 +143,8 @@ DATED_LIST = ToolSpec("list_records", _SAYS["dated_list"], _object({
     "offset": {"type": "integer", "minimum": 0},
 }))
 DATED_DETAILS = ToolSpec("paper_details", _SAYS["dated_details"], PAPER_DETAILS.parameters)
+LIST_FIGURES = ToolSpec("list_figures", _SAYS["list_figures"], _object({"paper": _HANDLE}, ["paper"]))
+VIEW_FIGURE = ToolSpec("view_figure", _SAYS["view_figure"], _object({"figure": _HANDLE}, ["figure"]))
 SEARCHES, COUNTS = (HYBRID_SEARCH, DATED_SEARCH), (COUNT_RECORDS, DATED_COUNT)
 LISTS, DETAILS = (LIST_RECORDS, DATED_LIST), (PAPER_DETAILS, DATED_DETAILS)
 
@@ -155,6 +161,8 @@ METADATA = (RESOLVE_PAPERS, COUNT_RECORDS)
 MANUSCRIPTS = (READ_MANUSCRIPT,)
 #: Original-Turn recovery, offered only under the research-4 tool version (IR-735).
 RECOVERY = (RECOVER_TURN,)
+#: Looking at a paper's Figures, offered only under the research-15 tool version (IR-1440).
+FIGURES = (LIST_FIGURES, VIEW_FIGURE)
 
 
 class InvalidArguments(Exception):
@@ -176,6 +184,32 @@ class Outcome:
     dependencies: frozenset = frozenset()
     control_only: bool = False
     metadata_only: bool = False
+    image: Optional[Image] = None
+
+
+@dataclass(frozen=True)
+class SeenFigure:
+    """A Figure as this run listed or opened it: a reference, never its image (IR-1440)."""
+
+    handle: str
+    record_id: int
+    figure_id: int
+    page: int
+    caption: str
+    revision: str
+
+    @property
+    def ref(self) -> tuple[int, int]:
+        return (self.record_id, self.figure_id)
+
+    @property
+    def keys(self) -> set[tuple[str, str]]:
+        return pictured.keys(self.page, self.caption)
+
+
+def _figure_handle(record_id: int, figure: FigureRef) -> str:
+    named = f"{record_id}:{figure.source.revision}:{figure.figure_id}"
+    return "F" + hashlib.sha256(named.encode()).hexdigest()[:20]
 
 
 def _str(value) -> bool:
@@ -341,6 +375,19 @@ class Investigation:
     today: Optional[date] = None
     #: Recorded days, and the ends of ranges used, that an answer may state (IR-1316).
     dates: set[date] = field(default_factory=set)
+    #: Offer list_figures and view_figure (the research-15 tool version, IR-1440).
+    visual: bool = False
+    #: Figure handle -> a Figure this run was told of.
+    listed: dict[str, SeenFigure] = field(default_factory=dict)
+    #: Figure handle -> a Figure whose image the model was sent and may still be sent.
+    opened: dict[str, SeenFigure] = field(default_factory=dict)
+    #: Images sent so far, those since withdrawn included.
+    images_sent: int = 0
+    #: Tool call id -> the Figure it opened, until packing says whether its image fitted.
+    unpacked_images: dict[str, SeenFigure] = field(default_factory=dict)
+    #: Figures opened that the model was not shown for want of room, and those withdrawn after it saw them.
+    images_withheld: int = 0
+    images_withdrawn: int = 0
 
     def specs(self) -> tuple[ToolSpec, ...]:
         extra = (ASK_CLARIFICATION,) if self.clarify else ()
@@ -352,6 +399,7 @@ class Investigation:
                 *((DATED_LIST if dated else LIST_RECORDS,) if self.listing else ()),
                 *((DATED_DETAILS if dated else PAPER_DETAILS,) if self.details else ()),
                 *(MANUSCRIPTS if self.manuscripts else ()), *(RECOVERY if self.recovery else ()),
+                *(FIGURES if self.visual else ()),
                 UPDATE_PLAN, UPDATE_FOCUS, *extra)
 
     @property
@@ -468,6 +516,10 @@ class Investigation:
                 if not _int(args["turn"]):
                     raise InvalidArguments
                 return self._evidence(await self.research.recover_turn(args["turn"]))
+            if spec is LIST_FIGURES:
+                return await self._figures(args["paper"])
+            if spec is VIEW_FIGURE:
+                return await self._view(args["figure"], call.id)
             return self._evidence(await self._research(spec, args))
         except InvalidArguments:
             return Outcome(json.dumps({"error": "invalid_arguments"}), control_only=True)
@@ -481,6 +533,62 @@ class Investigation:
                 self.outages.append(spec.name)
             return Outcome(json.dumps({"status": UNAVAILABLE, "reason": TOOL_UNAVAILABLE}), control_only=True)
 
+
+    async def _figures(self, paper) -> Outcome:
+        """A paper's Figures by handle, page and printed caption, which is paper text (IR-1440)."""
+        if not _str(paper):
+            raise InvalidArguments
+        result = await self.research.list_figures(paper)
+        body, _ = self._status(result)
+        new = False
+        shown = []
+        for figure in result.figures:
+            seen = SeenFigure(_figure_handle(figure.source.record_id, figure), figure.source.record_id,
+                              figure.figure_id, figure.page, figure.caption, figure.source.revision)
+            new = new or seen.handle not in self.listed
+            self.listed[seen.handle] = seen
+            shown.append({"figure": seen.handle, "page": seen.page, "caption": seen.caption or None})
+        if not result.dependencies:
+            return Outcome(json.dumps(body), control_only=True)
+        self.reads += bool(shown)
+        coverage = result.coverage
+        body.update({"paper": paper, "figures": shown, "can_open": self._images_left(), "coverage": {
+            "returned": coverage.returned, "total": coverage.total, "truncated": coverage.truncated}})
+        self.figures.update(str(n) for n in (coverage.returned, coverage.total) if n is not None)
+        return Outcome(self._dump(body), progress=new, dependencies=result.dependencies)
+
+    async def _view(self, handle, call_id: str) -> Outcome:
+        """One listed Figure's image; every reason it cannot be opened reads the same (IR-1440)."""
+        if not _str(handle):
+            raise InvalidArguments
+        if not self._images_left():
+            return Outcome(json.dumps({"status": UNAVAILABLE, "reason": "figure_limit", "can_open": 0}),
+                           control_only=True)
+        seen = self.listed.get(handle)
+        paper = self.papers.get(seen.record_id) if seen else None
+        if paper is None:
+            return Outcome(json.dumps({"status": UNAVAILABLE, "reason": NO_FIGURE}), control_only=True)
+        result = await self.research.view_figure(paper[0], seen.figure_id)
+        body, _ = self._status(result)
+        # A paper replaced since it was listed has other Figures: this handle names none of them.
+        if result.image is None or result.figures[0].source.revision != seen.revision:
+            return Outcome(json.dumps({"status": UNAVAILABLE, "reason": NO_FIGURE}), control_only=True)
+        self.reads += 1
+        self.unpacked_images[call_id] = seen
+        body.update({"figure": handle, "paper": paper[0], "page": seen.page, "caption": seen.caption or None,
+                     "image": "attached", "can_open": self._images_left()})
+        return Outcome(self._dump(body), progress=handle not in self.opened,
+                       dependencies=result.dependencies, image=result.image)
+
+    def _images_left(self) -> int:
+        return max(0, MAX_IMAGES - self.images_sent - len(self.unpacked_images))
+
+    def withdraw(self, refs) -> None:
+        """Figures that may no longer be sent: nothing more may be read from them (IR-1440)."""
+        gone = [handle for handle, seen in self.opened.items() if seen.ref in refs]
+        for handle in gone:
+            del self.opened[handle]
+        self.images_withdrawn += len(gone)
 
     async def _research(self, spec: ToolSpec, args: dict) -> Evidence:
         if spec in SEARCHES:
@@ -523,6 +631,12 @@ class Investigation:
     def packed(self, results) -> None:
         """Record which reads the model was shown: a withheld result was inspected, not seen (IR-733)."""
         for result in results:
+            seen = self.unpacked_images.pop(result.call_id, None)
+            if seen is not None and result.image is None:
+                self.images_withheld += 1
+            elif seen is not None:
+                self.opened[seen.handle] = seen
+                self.images_sent += 1
             pending = self.unpacked.pop(result.call_id, None)
             if pending is None:
                 continue
@@ -830,7 +944,7 @@ class Investigation:
 
 #: Fields that carry text from a paper, or derived from one, wherever they appear (IR-1196).
 #: A paper's abstract and Adviser came from its submitter, like its title (IR-1278).
-_PAPER_TEXT = frozenset({"text", "title", "heading", "question", "answer", "abstract", "adviser"})
+_PAPER_TEXT = frozenset({"text", "title", "heading", "question", "answer", "abstract", "adviser", "caption"})
 #: Lists whose every string a submitter typed: each item is quoted (IR-1278).
 _PAPER_TEXT_LISTS = frozenset({"authors", "keywords"})
 

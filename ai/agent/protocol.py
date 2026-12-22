@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from enum import Enum
-from typing import Any, Union
+from typing import Any, Optional, Union
+
+from ai.domain.figures import Image
 
 
 class StopReason(str, Enum):
@@ -93,6 +95,8 @@ class ToolResult:
     control_only: bool = False
     #: An exact count or a list of titles: Record metadata, never Record text (IR-994).
     metadata_only: bool = False
+    #: A Figure sent with the text (IR-1440).
+    image: Optional[Image] = None
 
 
 Entry = Union[User, ModelTurn, ToolResult]
@@ -145,6 +149,11 @@ class AgentRequest:
     max_output_tokens: int | None = None
     #: "none" keeps the tools declared but closes research (IR-728).
     tool_choice: str = "auto"
+
+
+def images(history) -> list[Image]:
+    """The Figures `history` sends."""
+    return [entry.image for entry in history if isinstance(entry, ToolResult) and entry.image is not None]
 
 
 class IncompatibleContinuation(Exception):

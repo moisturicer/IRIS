@@ -83,6 +83,12 @@ a=$(id_of iris-backend-a)
 got=$(ask)
 [ "$got" = "$a 200" ] && echo "ok: /api/ reaches the backend ($got)" || fail "/api/ before the recreate: expected '$a 200', got '$got'"
 
+# Django's routes for the AI runtime are never reached from outside (IR-1440), however the path is written.
+for path in ai/internal/records/1/figures/ ai//internal/records/1/figures/ 'ai/%69nternal/records/1/figures/2/'; do
+    status=$(docker exec iris-resolution-nginx curl -s -o /dev/null -m 10 -w '%{http_code}' "http://127.0.0.1:8080/api/v1/$path")
+    [ "$status" = 404 ] && echo "ok: $path is a 404" || fail "$path answered $status, expected a 404 from nginx"
+done
+
 echo "== the backend is recreated at a new address; nginx is not restarted"
 addr_a=$(docker inspect -f "{{(index .NetworkSettings.Networks \"$net\").IPAddress}}" iris-backend-a)
 # Start the replacement before removing the old one, so it can't reuse the address.

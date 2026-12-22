@@ -119,6 +119,7 @@ TOOL_STEPS = {
     "count": ("catalogue", "Counted papers"), "recall": ("recall", "Recalled the conversation"),
     "recover_turn": ("recall", "Reread an earlier answer"),
     "paper_details": ("catalogue", "Read paper details"),
+    "list_figures": ("read", "Listed a paper's figures"), "view_figure": ("read", "Looked at a figure"),
 }
 READING = ("read_manuscript", "read_page", "open_passage", "outline")
 

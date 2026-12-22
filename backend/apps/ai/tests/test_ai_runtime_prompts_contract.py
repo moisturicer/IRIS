@@ -48,6 +48,8 @@ PREFIXES = {
     ("agent-research-15", "research-14"): "24abdd97386a5fc6aaa3600d77874b89bb9245471d07c9fcffb6ad868e4f9db1",
     # Recorded when agent-research-16 was written (IR-1438): research-14's tools, its own text.
     ("agent-research-16", "research-14"): "c75656474c6673621e59cbed2bbb747c6114f996d29109258def8fb2644f3a04",
+    # Recorded when agent-research-17 was written (IR-1440).
+    ("agent-research-17", "research-15"): "6864b6f520d95e2bd02db71b9dce429328bae4c90a27f333df5aecbf9bd176a7",
 }
 #: The notes, prefixes and repair texts every research version sends, before the move.
 NOTES = "74d1d448eb110799d49624570b4ca686e8ddca28adf6cb0d53b647db008f27d2"
@@ -116,6 +118,6 @@ def test_the_texts_are_defined_in_the_prompts_module():
     assert compaction.STATE_PREFIX is prompts.STATE_PREFIX
     assert compaction.reader(prompts.STATE_PREFIX) == "(reader) " + prompts.STATE_PREFIX
     every = Investigation(None, clarify=True, metadata=True, manuscripts=True, recovery=True, hybrid=True,
-                          listing=True, details=True).specs() + toolset.RESEARCH[:1] + (
+                          listing=True, details=True, visual=True).specs() + toolset.RESEARCH[:1] + (
         toolset.DATED_SEARCH, toolset.DATED_COUNT, toolset.DATED_LIST, toolset.DATED_DETAILS)
     assert {spec.description for spec in every} == set(prompts.TOOL_DESCRIPTIONS.values())

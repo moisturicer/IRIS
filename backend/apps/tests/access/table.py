@@ -75,6 +75,8 @@ OWNS_FEED = row(ANON, HIDE, OK, HIDE, HIDE, HIDE, HIDE, HIDE, HIDE, HIDE)
 OWNS_SAVED_REPLY = OWNS_FEED
 #: `folder`, a reader's own folder (IR-572): the same shape.
 OWNS_FOLDER = OWNS_FEED
+#: The AI runtime alone, which proves itself with the service secret (IR-1440).
+RUNTIME_ONLY = row(HIDE, HIDE, HIDE, HIDE, HIDE, HIDE, HIDE, HIDE, HIDE, HIDE)
 #: `record`'s documents: owner or office staff (`owns_or_staffs_record`, IR-153).
 DOCUMENTS = row(ANON, DENY, OK, DENY, OK, OK, OK, OK, DENY, DENY)
 #: Reading them: the same, plus the record's Adviser, who reads and downloads
@@ -886,6 +888,12 @@ AI = {
     # Configured issuance and actual Record visibility are covered by test_runtime_reader_edge.
     "ai-runtime-edge-grant": Entry({"GET": _case(
         SIGNED_IN, headers={"HTTP_X_IRIS_RECORD": "invalid"},
+    )}),
+    # The AI runtime's own routes (IR-1440): no signed-in account holds the service
+    # secret, so all read as missing. Per role with it: `test_runtime_figures.py`.
+    "ai-runtime-figures": Entry({"GET": _case(RUNTIME_ONLY, kwargs=RECORD)}),
+    "ai-runtime-figure": Entry({"GET": _case(
+        RUNTIME_ONLY, kwargs={"pk": Ref("record"), "figure_id": Ref("figure")},
     )}),
     "ai-reader-path": Entry({"GET": _case(SIGNED_IN)}),
     "ai-embed-record": Entry({"POST": _case(OFFICE_ONLY, kwargs=RECORD, data={})}),

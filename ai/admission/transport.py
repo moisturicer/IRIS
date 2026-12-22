@@ -15,6 +15,7 @@ from dataclasses import replace
 from typing import Optional
 
 from ai.agent.dialect import serialize
+from ai.agent.protocol import images
 from ai.domain.ports import LLMProvider, TransientProviderError, UnsupportedCapability
 
 from . import errors, scope
@@ -74,10 +75,12 @@ class AdmittedAgentProvider(LLMProvider):
         binding = scope.current()
         payload = serialize(self.provider.encode(request) if hasattr(self.provider, "encode")
                             else self.provider.dialect.encode(request))
+        # A Figure is billed as visual tokens, not as the bytes of its base64 (IR-1440).
+        visual = sum(image.tokens - len(image.url) for image in images(request.history))
         ticket = await self.ledger.admit(Request(
             operation="llm", purpose=self.purpose, purpose_version=request.pin.prompt_version,
             lane=self.lane, account=self.provider.account, models=(request.pin.model,),
-            input_tokens=estimate_tokens(payload), output_tokens=request.max_output_tokens or 0,
+            input_tokens=estimate_tokens(payload) + visual, output_tokens=request.max_output_tokens or 0,
             timeout_seconds=self.timeout_seconds,
         ), binding)
         usage = Usage()
