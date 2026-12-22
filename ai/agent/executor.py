@@ -396,7 +396,7 @@ class _Run:
         # Whatever an earlier fence spent stays spent, the attempt it left uncertain included (IR-724).
         spent = context.spent or {}
         self.budget.restore(spent.get("input_tokens", 0), spent.get("output_tokens", 0),
-                            attempts=spent.get("attempts", 0))
+                            attempts=spent.get("attempts", 0), cost_micros=spent.get("cost_micros", 0))
         self.task = checkpoint.task_key(question, context.prior, context.state or {},
                                         handoff=(context.handoff or {}).get("revision"),
                                         selection=(context.selection.to_json() if context.selection
