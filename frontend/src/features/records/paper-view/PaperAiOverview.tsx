@@ -4,6 +4,7 @@ import type { RecordOverviewResponse } from "@/types/ai";
 import type { RecordDetail } from "@/types/records";
 import { AskIrisMark, SynthesisIcon } from "@/features/ai/components/AskIrisIcons";
 import { CitationText } from "@/features/ai/components/CitationText";
+import { RecordFiguresContext, useRecordFigures } from "@/features/ai/figures/recordFigures";
 import { CitationOriginContext } from "@/lib/citedPage";
 import { OVERVIEW_MARKDOWN } from "@/features/ai/components/answerLayout";
 import { DegradedNotice } from "@/features/ai/components/PassageQuote";
@@ -73,6 +74,8 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
 
   const state = response?.state;
   const overview = response?.overview ?? null;
+  // Asked for only when the overview names a figure (IR-293).
+  const figures = useRecordFigures(/\bfig/i.test(overview?.text ?? "") ? [record.id] : []);
 
   // Copy the text without its markers, so it pastes as prose.
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
@@ -204,12 +207,14 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
         <>
           {/* Its citations are whole pages, and land as such (IR-578). */}
           <CitationOriginContext.Provider value="overview">
+            <RecordFiguresContext.Provider value={figures}>
             <CitationText
               text={overview.text}
               citations={overview.citations}
               pageMarkers
               className={OVERVIEW_MARKDOWN}
             />
+            </RecordFiguresContext.Provider>
           </CitationOriginContext.Provider>
 
           {overview.degraded && <DegradedNotice subject="summary" />}

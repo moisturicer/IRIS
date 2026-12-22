@@ -29,7 +29,7 @@ def _pdf(name="thesis.pdf"):
     return SimpleUploadedFile(name, b"%PDF-1.7 fake bytes", content_type="application/pdf")
 
 
-class FigureEndpointTests(APITestCase):
+class FigureCase(APITestCase):
     def setUp(self):
         record_type = RecordType.objects.get_or_create(name="Thesis / Research")[0]
         self.owner = make_user("fig-owner@cit.edu", RoleName.STUDENT)
@@ -55,6 +55,8 @@ class FigureEndpointTests(APITestCase):
         figure.save()
         return figure
 
+
+class FigureEndpointTests(FigureCase):
     def _get(self, user, record_id=None, figure_id=None):
         self.client.force_authenticate(user)
         return self.client.get(reverse("record-figure", args=[
@@ -119,3 +121,55 @@ class FigureEndpointTests(APITestCase):
 
         self.assertEqual(self._get(self.adviser).status_code, status.HTTP_200_OK)
         self.assertEqual(self._get(self.owner).status_code, status.HTTP_404_NOT_FOUND)
+
+
+class FigureListTests(FigureCase):
+    """GET /records/<id>/figures/ (IR-293): what an answer matches a figure against."""
+
+    def setUp(self):
+        super().setUp()
+        self.figure.caption = "Figure 5. Accuracy by training size."
+        self.figure.description = "A line chart rising from 60% to 90%."
+        self.figure.save()
+
+    def _list(self, user, record_id=None):
+        self.client.force_authenticate(user)
+        return self.client.get(reverse("record-figures", args=[record_id or self.record.id]))
+
+    def test_a_permitted_reader_gets_each_captioned_figure(self):
+        for reader in (self.owner, self.adviser, self.staff):
+            with self.subTest(reader=reader.email):
+                response = self._list(reader)
+
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                self.assertEqual(response.json(), [
+                    {"id": self.figure.id, "page": 2, "caption": "Figure 5. Accuracy by training size."},
+                ])
+                self.assertEqual(response["Cache-Control"], "private, no-store")
+
+    def test_a_figure_without_a_printed_caption_is_left_out(self):
+        self._figure(self.extraction, self.record.manuscript_revision)
+
+        self.assertEqual([row["id"] for row in self._list(self.owner).json()], [self.figure.id])
+
+    def test_the_machine_description_is_never_sent(self):
+        self.assertNotIn("line chart", self._list(self.owner).content.decode())
+
+    def test_an_unrelated_reader_cannot_tell_the_record_exists(self):
+        refused = self._list(self.stranger)
+        missing = self._list(self.stranger, record_id=self.record.id + 1000)
+
+        self.assertEqual(refused.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(refused.json(), missing.json())
+
+    def test_a_signed_out_visitor_is_refused(self):
+        self.client.force_authenticate(None)
+
+        self.assertEqual(self.client.get(reverse("record-figures", args=[self.record.id])).status_code,
+                         status.HTTP_401_UNAUTHORIZED)
+
+    def test_a_replaced_manuscript_lists_none_of_its_figures(self):
+        self.record.manuscript_revision = uuid.uuid4()
+        self.record.save()
+
+        self.assertEqual(self._list(self.owner).json(), [])
