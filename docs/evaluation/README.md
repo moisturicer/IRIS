@@ -938,7 +938,8 @@ endpoint does not take the low temperature Ragas sends.
 1. Write the part's answer set (`--write-answer-set`), then price and run
    `eval_ragas --from-run RUN --set <dev.answers.json> --lock <the lock>`. Dry run on
    `fb857713`: 218 cases, 57 skipped (12 refusals, 12 clarifying questions, 7 with no
-   answer, 26 with no citation), 1,308 calls, $0.52 expected, $10.97 worst case.
+   answer, 26 with no citation), 1,308 calls, $0.52 expected, $10.97 worst case. The
+   run on 2026-12-23 billed $0.66.
 2. Choose the pass marks from those scores, write them to a **new** lock file, and
    apply them for free: `eval_ragas --rejudge RAGAS.json --lock NEW.json`. Only the
    marks may differ, and held-out scores are never rejudged.
@@ -958,6 +959,12 @@ engine was graded, and ADR-079 §10 judges a change against a baseline.
 expect an answer but no passage. Ragas skips an answer with no citation, so today each
 counts as a fail. The report shows the figures with and without them; which one leads is
 the owner's decision.
+
+**Do not read Ragas factual correctness as accuracy here (2026-12-23).** On `fb857713`
+it passes 32% of the cases IRIS's grader passes 93% of, and scores plainly right
+answers 0. The likely cause is that this set's reference answers are short fragments,
+judged without their question. No pass mark repairs it, so change the measure before
+paying for held-out Ragas scores. Details: `docs/testing/traceability/IR-1434.md`.
 
 ## What blocks a real number today
 
