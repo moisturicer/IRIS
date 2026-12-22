@@ -15,7 +15,7 @@ import re
 from decimal import Decimal
 from typing import Optional
 
-from ai.agent.prompts import REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT
+from ai.agent.prompts import LATEX_REPAIR_FEEDBACK, REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT
 from ai.agent.tools import Investigation, counted
 from ai.domain.answer_text import MATH, Held, in_prose, normalize_math, spans, words
 from ai.research import recency
@@ -217,12 +217,13 @@ _ITEMS = 8
 _ITEM_CHARS = 80
 
 
-def feedback(found: dict[str, list[str]], *, unseen: bool = False) -> str:
+def feedback(found: dict[str, list[str]], *, unseen: bool = False, latex: bool = False) -> str:
     """Actionable instructions for the one repair, naming the draft's own failing items."""
     lines = [f"{REPAIR_NOTE} {UNSEEN_DRAFT}" if unseen else REPAIR_NOTE]
+    rules = LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK
     for code in sorted(found):
         items = ", ".join(repr(item[:_ITEM_CHARS]) for item in found[code][:_ITEMS])
-        lines.append("- " + _FEEDBACK[code].format(items=items))
+        lines.append("- " + rules[code].format(items=items))
     return "\n".join(lines)
 
 
