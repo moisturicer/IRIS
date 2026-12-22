@@ -146,9 +146,10 @@ def test_the_grader_sends_aq_rubric_2():
     assert llm.system == ga.RUBRIC
 
 
-def _answered(text, citations=()):
-    return {"turns": [{"number": 1, "outcome": "answered", "latency_ms": 5,
-                       "public_answer": {"answer": text, "citations": list(citations)}}]}
+def _answered(text, citations=(), turns=1):
+    return {"turns": [{"number": n, "outcome": "answered", "latency_ms": 5,
+                       "public_answer": {"answer": text, "citations": list(citations)}}
+                      for n in range(1, turns + 1)]}
 
 
 ACCESS = aq.Access(title_to_id={PAPER: 1, OTHER: 2}, visible={"a": [1, 2]})
@@ -195,3 +196,55 @@ def test_the_estimate_says_what_it_cannot_price():
     est = ga.estimate(cases, [], grader_input_tokens=4000, grader_output_tokens=2000)
     assert est["answer_usd"] is None and est["grading_usd"] is None and est["ceiling_usd"] is None
     assert len(est["notes"]) == 3
+
+
+# -- the run record and report (paid collection's pure half) --------------------------
+
+
+def _record(part="development", grades=None):
+    data = ga.answer_set(_graded(), part)
+    rows = {"agent": {"g1": _answered("Very heavy [1].", [{"record_id": 1, "page": 3,
+                                                              "text": "q one"}]),
+                      "g2": _answered("They are heavy.", turns=2)}}
+    grades = grades if grades is not None else {"agent": {
+        "g1": {"correctness": "correct", "declined": False,
+               "claims": [{"claim": "heavy", "citation": 1, "supported": True}]},
+        "g2": {"correctness": "partial", "declined": False, "claims": []}}}
+    return data, ga.run_record(
+        data, rows=rows, grades=grades, access=ACCESS, not_run=[], conditions=[],
+        run_id="run-1", lock={"lock_sha256": "l" * 64}, grader_model=GRADER,
+        runtime_model="openai/gpt-6-luna", campaign_key="c", depth="deep",
+        data_policy="proxy-corpus-vendor-no-training", set_file_sha256="s" * 64,
+        grading_problems=[], collection_seconds=3)
+
+
+def test_the_run_record_is_one_eval_ragas_reads():
+    from apps.ai.evaluation import ragas_calls as rc
+
+    data, record = _record()
+    assert record["schema"] == "answer-quality-run-1" and record["ticket"] == "IR-1434"
+    assert record["set_sha256"] == aq.set_digest(data) and record["part"] == "development"
+    assert record["models"] == {"answer": "openai/gpt-6-luna", "runtime": "openai/gpt-6-luna"}
+    cases, skipped = rc.case_inputs(data, record, "agent")
+    assert [c.id for c in cases] == ["g1"] and cases[0].family == "mechanism"
+    assert skipped == [{"id": "g2", "reason": "no readable citation"}]
+
+
+def test_the_report_summarises_each_kind_and_carries_its_caveats():
+    _, record = _record()
+    agent = record["summaries"]["agent"]
+    assert agent["overall"]["questions"] == 2 and agent["overall"]["correctness"] == 0.75
+    assert set(agent["families"]) == {"mechanism", "follow-up-after-grounded"}
+    assert agent["families"]["mechanism"]["support"] == 1.0
+    markdown = ga.render_markdown(record)
+    assert "graded-v1 v1, development part" in markdown
+    assert "| mechanism | 1 |" in markdown
+    assert "AI-checked, not human-checked" in markdown
+    assert "never a finding about CIT-U research" in markdown
+    assert "no verdict" in markdown
+
+
+def test_an_ungraded_answer_is_named_in_the_report():
+    _, record = _record(grades={"agent": {"g1": None, "g2": None}})
+    assert record["summaries"]["agent"]["overall"]["ungraded"] == 2
+    assert "2 answers were not graded" in ga.render_markdown(record)

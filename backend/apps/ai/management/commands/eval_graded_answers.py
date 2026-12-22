@@ -7,20 +7,34 @@
     python manage.py eval_graded_answers --set S.json --graded-lock G.json --part development \\
         --dry-run --costs-from RUN.json [--grader-usd-per-m-in X --grader-usd-per-m-out Y] \\
         [--run-ceiling-usd Z]
+    python manage.py eval_graded_answers --set S.json --graded-lock G.json --part development \
+        --lock L.json --grader-model M --reader EMAIL --runtime-gateway URL \
+        --runtime-model M2 (--preflight | --run)
+    python manage.py eval_graded_answers ... --lock L.json --grader-model M --rescore RUN.json
 
-Free: no database, no vendor. Paid collection is not built yet.
+Only --run and --rescore spend: each turn and grading call through enforced admission.
 """
 
 from __future__ import annotations
 
+import time
+import uuid
 from collections import Counter
 from pathlib import Path
 
+import httpx
 from django.core.management.base import BaseCommand, CommandError
 
+from apps.ai.evaluation import answer_quality as aq
 from apps.ai.evaluation import graded_answers as ga
 from apps.ai.evaluation import graded_set as gs
-from apps.ai.evaluation.runfile import load_json, write_json
+from apps.ai.evaluation.replay import CampaignAttempts, RuntimeAttempts
+from apps.ai.evaluation.runfile import file_digest, load_json, write_json
+from apps.ai.evaluation.runtime_replay import (DEFAULT_DEADLINE_SECONDS, RuntimeSeam,
+                                               collect_case_runtime)
+from apps.ai.management.commands import eval_answer_quality as base
+
+DEFAULT_OUT = "../docs/evaluation/runs"
 
 
 def _usd(value) -> str:
@@ -47,6 +61,19 @@ class Command(BaseCommand):
         parser.add_argument("--grader-max-tokens", type=int, default=2000)
         parser.add_argument("--run-ceiling-usd", type=float,
                             help="admission's per-run ceiling, for the worst case")
+        parser.add_argument("--preflight", action="store_true")
+        parser.add_argument("--run", action="store_true")
+        parser.add_argument("--rescore", metavar="RUN")
+        parser.add_argument("--reader", metavar="EMAIL")
+        parser.add_argument("--runtime-url")
+        parser.add_argument("--runtime-gateway", metavar="URL")
+        parser.add_argument("--runtime-model")
+        parser.add_argument("--depth", choices=("ordinary", "deep"), default="deep")
+        parser.add_argument("--data-policy", default="proxy-corpus-vendor-no-training")
+        parser.add_argument("--grader-lane", default="chat")
+        parser.add_argument("--run-deadline-seconds", type=float,
+                            default=DEFAULT_DEADLINE_SECONDS)
+        parser.add_argument("--out", default=DEFAULT_OUT)
 
     def handle(self, *args, **options):
         data, graded_lock = load_json(options["set"]), load_json(options["graded_lock"])
@@ -65,6 +92,17 @@ class Command(BaseCommand):
             self.stdout.write(f"{data['set_id']} {options['part']} -> {path}")
         if options["dry_run"]:
             self._dry_run(data, options)
+        paid = options["preflight"] or options["run"] or options["rescore"]
+        if paid:
+            if not (options["lock"] and options["part"]):
+                raise CommandError("--preflight, --run and --rescore need --lock and --part")
+            if options["run"] and options["rescore"]:
+                raise CommandError("--run and --rescore are separate steps")
+            answers = ga.answer_set(data, options["part"])
+            if options["rescore"]:
+                self._rescore(answers, options)
+            else:
+                self._collect(answers, options)
 
     def _write_lock(self, data, graded_lock, options):
         if not options["grader_model"]:
@@ -113,3 +151,163 @@ class Command(BaseCommand):
                  *[f"note: {n}" for n in est["notes"]],
                  "Nothing was sent. Ragas is priced after collection by eval_ragas --dry-run."]
         self.stdout.write("\n".join(lines))
+
+    # -- the paid run ---------------------------------------------------------------
+
+    def _collect(self, data, options):
+        if not (options["runtime_url"] or options["runtime_gateway"]) or not options["runtime_model"]:
+            raise CommandError("--run needs --runtime-url (or --runtime-gateway) and "
+                               "--runtime-model")
+        if options["runtime_gateway"] and not base._service_secret():
+            raise CommandError("--runtime-gateway needs AI_GATEWAY_SERVICE_SECRET")
+        limits = base.admission_limits()
+        user = base._user(options["reader"], ga.READER)
+        access, problems = measure_access(data, user)
+        if problems:
+            raise CommandError("access state is not what the set needs:\n  "
+                               + "\n  ".join(problems))
+        seam = self._seam(options, user)
+        budget = aq.Budget(run_ceiling_micros=limits.run.cost_micros,
+                           remaining=base.campaign_remaining(limits), arms=1)
+        if options["preflight"]:
+            return self._preflight(data, options, limits, seam, budget)
+        if not options["run"]:
+            return
+        runtime_attempts = RuntimeAttempts(limits.campaign_key)
+        watermark = CampaignAttempts(limits.campaign_key).snapshot()
+
+        def agent(case):
+            return collect_case_runtime(seam, case, attempts=runtime_attempts,
+                                        limits={"case_attempts": 10 ** 6}, depth=options["depth"],
+                                        deadline_seconds=options["run_deadline_seconds"])
+
+        started = time.monotonic()
+        collected = aq.collect_both(data["cases"], {ga.ENGINE: agent}, fits=budget.fits)
+        rows = collected["rows"]
+        after, _ = measure_access(data, user)
+        conditions = [] if after.as_dict() == access.as_dict() else [
+            "access state changed during the run"]
+        conditions += base._served_model_problems(rows[ga.ENGINE], options["runtime_model"])
+        conditions += aq.throttled_problems(rows)
+        conditions += base._stray_attempts(
+            CampaignAttempts(limits.campaign_key).since(watermark), rows)
+        run_id = str(uuid.uuid4())
+        partial = {"rows": rows, "not_run": collected["not_run"], "conditions": conditions,
+                   "run_id": run_id, "collection_seconds": round(time.monotonic() - started),
+                   "campaign_key": limits.campaign_key, "access": access.as_dict(),
+                   "runtime_model": options["runtime_model"], "grades": {ga.ENGINE: {}},
+                   "depth": options["depth"]}
+        path = Path(options["out"]) / (f"{time.strftime('%Y%m%d-%H%M%S')}-IR-1434-graded-answers-"
+                                       f"{data['part']}-{run_id[:8]}.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_json(path, self._record(data, options, partial, []))
+        self.stdout.write(f"collected -> {path} ({len(collected['not_run'])} not run)")
+        self._grade(data, options, partial, path, budget.fits_grade)
+
+    def _rescore(self, data, options):
+        limits = base.admission_limits()
+        path = Path(options["rescore"])
+        record = load_json(path)
+        if record.get("set_sha256") != aq.set_digest(data):
+            raise CommandError("the run file was collected on another part or set")
+        if record.get("grader_model") != options["grader_model"]:
+            raise CommandError("rescore with the run's own pinned grader")
+        budget = aq.Budget(run_ceiling_micros=limits.run.cost_micros,
+                           remaining=base.campaign_remaining(limits), arms=1)
+        partial = {k: record[k] for k in ("rows", "not_run", "conditions", "run_id",
+                                          "collection_seconds", "campaign_key", "access",
+                                          "grades")}
+        partial["runtime_model"] = record["models"]["runtime"]
+        partial["depth"] = record["runtime"]["depth"]
+        self._grade(data, options, partial, path, budget.fits_grade)
+
+    def _grade(self, data, options, partial, path, fits_grade):
+        grader = base.admitted_grader(model=options["grader_model"],
+                                      max_tokens=options["grader_max_tokens"],
+                                      lane=options["grader_lane"], run_id=partial["run_id"],
+                                      rubric=ga.RUBRIC)
+        grades, problems = aq.grade_all(data["cases"], partial["rows"],
+                                        aq.Access.from_dict(partial["access"]), grader,
+                                        fits=fits_grade, previous=partial["grades"])
+        partial["grades"] = grades
+        record = self._record(data, options, partial, problems)
+        write_json(path, record)
+        path.with_suffix(".md").write_text(ga.render_markdown(record), encoding="utf-8")
+        overall = record["summaries"][ga.ENGINE]["overall"]
+        self.stdout.write(f"graded -> {path.with_suffix('.md')}: correctness "
+                          f"{aq._pct(overall['correctness'])}, {overall['ungraded']} ungraded")
+        for problem in problems:
+            self.stdout.write(f"  {problem}")
+
+    def _record(self, data, options, partial, problems):
+        return ga.run_record(
+            data, rows=partial["rows"], grades=partial["grades"],
+            access=aq.Access.from_dict(partial["access"]), not_run=partial["not_run"],
+            conditions=partial["conditions"], run_id=partial["run_id"],
+            lock=load_json(options["lock"]), grader_model=options["grader_model"],
+            runtime_model=partial["runtime_model"], campaign_key=partial["campaign_key"],
+            depth=partial["depth"], data_policy=options["data_policy"],
+            set_file_sha256=file_digest(options["set"]), grading_problems=problems,
+            collection_seconds=partial["collection_seconds"])
+
+    def _seam(self, options, user):
+        client = httpx.Client(base_url=options["runtime_gateway"] or options["runtime_url"],
+                              timeout=options["run_deadline_seconds"])
+        if options["runtime_gateway"]:
+            reader = base._Reader(user)
+            return RuntimeSeam(client, prefix="/api/v1/ai", headers=base._edge_headers(
+                base._grant_fetcher(reader), secret=base._service_secret(), record_id=None))
+        return RuntimeSeam(client, headers=base._bearer(user))
+
+    def _preflight(self, data, options, limits, seam, budget):
+        """Every check a paid run makes before sending, and nothing sent."""
+        known = {base.normalize_model(k) for k in limits.prices}
+        problems = [f"no admission price for {m}" for m in
+                    sorted({options["runtime_model"], options["grader_model"]})
+                    if base.normalize_model(m) not in known]
+        problems += base._throttle_problems(turns=sum(len(c["turns"]) for c in data["cases"]))
+        if options["runtime_gateway"]:
+            try:
+                seam.headers()
+            except CommandError as exc:
+                problems.append(f"the reader got no runtime grant: {exc}")
+        try:
+            probe = httpx.get(f"{options['runtime_gateway'] or options['runtime_url']}/health",
+                              timeout=10)
+            if probe.status_code >= 500:
+                problems.append(f"the runtime answered {probe.status_code}")
+        except httpx.HTTPError as exc:
+            problems.append(f"the runtime is unreachable: {exc}")
+        worst = sum(budget.worst_case_micros(c) for c in data["cases"]) / 1e6
+        self.stdout.write(f"campaign {limits.campaign_key}: ${budget.remaining() / 1e6:.2f} left; "
+                          f"all {len(data['cases'])} cases at their worst ${worst:.2f}")
+        if problems:
+            raise CommandError("preflight failed:\n  " + "\n  ".join(problems))
+        self.stdout.write("preflight passed: nothing was sent")
+
+
+def measure_access(data, user) -> tuple[aq.Access, list[str]]:
+    """Each corpus title's one Record, and whether the reader can read and send every one."""
+    from apps.ai.grants.reads import research_records
+    from apps.ai.policy import decision_for_record
+    from apps.records.models import Record
+
+    problems, ids = [], {}
+    for title in data["corpus"]["titles"]:
+        found = list(Record.objects.filter(title=title).values_list("pk", flat=True))
+        if len(found) != 1:
+            problems.append(f"{title!r}: {len(found)} Records carry this title, need exactly 1")
+        else:
+            ids[title] = found[0]
+    readable = set(research_records(user).values_list("pk", flat=True)) & set(ids.values())
+    unreadable = [t for t, pk in ids.items() if pk not in readable]
+    if unreadable:
+        problems.append(f"the reader cannot read {len(unreadable)} corpus papers, "
+                        f"e.g. {unreadable[0]!r}")
+    papers = {r.pk: r for r in Record.objects.filter(pk__in=ids.values())}
+
+    def refusal(pk):
+        decision = decision_for_record(papers[pk])
+        return None if decision.allowed else decision.explain()
+    problems += base._withheld_problems(list(papers.values()), refusal)
+    return aq.Access(title_to_id=ids, visible={ga.READER: readable}), problems

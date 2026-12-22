@@ -231,8 +231,8 @@ class _Reader:
 class AdmittedGrader(aq.ModelGrader):
     """The grader, each call its own admitted run charged to ``lane``."""
 
-    def __init__(self, llm, *, model, lane, run_key):
-        super().__init__(llm, model=model)
+    def __init__(self, llm, *, model, lane, run_key, rubric=aq.RUBRIC):
+        super().__init__(llm, model=model, rubric=rubric)
         self.lane, self.run_key, self.calls = lane, run_key, 0
 
     def grade(self, payload):
@@ -246,6 +246,51 @@ class AdmittedGrader(aq.ModelGrader):
                 return super().grade(payload)
             except LLMUnavailable as exc:
                 raise aq.GraderError(f"the grader was unavailable: {exc}") from None
+
+
+def admission_limits():
+    """Enforced admission's limits; a paid run refuses without them."""
+    from apps.ai.admission.limits import ENFORCE, mode, read_limits
+
+    if mode() != ENFORCE:
+        raise CommandError("paid runs need AI_PROVIDER_ADMISSION=enforce")
+    try:
+        return read_limits()
+    except Exception as exc:
+        raise CommandError(f"admission limits unavailable: {exc}") from None
+
+
+def campaign_remaining(limits):
+    """What is left of the campaign before its reserve, read fresh on each call."""
+    from apps.ai.admission.ledger import ALIAS
+    from apps.ai.models import ProviderCampaign
+
+    def remaining():
+        campaign = ProviderCampaign.objects.using(ALIAS).filter(key=limits.campaign_key).first()
+        spent = campaign.charged_cost_micros if campaign else 0
+        return limits.spendable.cost_micros - spent
+    return remaining
+
+
+def admitted_grader(*, model, max_tokens, lane, run_id, rubric=aq.RUBRIC):
+    """The pinned grader on the answer task's vendor account, each call admitted."""
+    from apps.ai.admission.limits import output_cap
+    from apps.ai.admission.llm import AdmittedLLMProvider
+    from apps.ai.inference.profiles import DataPolicy, profile_for
+    from apps.ai.inference.tasks import InferenceTask
+    from apps.ai.providers.dialects import dialect_for
+    from apps.ai.providers.openai_compatible import OpenAICompatibleAdapter
+
+    answer = profile_for(InferenceTask.ANSWER)
+    cap = output_cap()
+    adapter = OpenAICompatibleAdapter(
+        base_url=answer.base_url, api_key=answer.api_key, model=model,
+        temperature=0.0, reasoning_effort="",
+        dialect=dialect_for(answer.vendor.value, (),
+                            answer.data_policy is DataPolicy.ZERO_RETENTION),
+        max_tokens=min(max_tokens, cap or max_tokens), bounded_attempts=True)
+    return AdmittedGrader(AdmittedLLMProvider(adapter, lane=lane), model=model, lane=lane,
+                          run_key=f"eval-grade:{run_id}", rubric=rubric)
 
 
 def _scope(case, access):
@@ -396,14 +441,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def _admission():
-        from apps.ai.admission.limits import ENFORCE, mode, read_limits
-
-        if mode() != ENFORCE:
-            raise CommandError("paid runs need AI_PROVIDER_ADMISSION=enforce")
-        try:
-            return read_limits()
-        except Exception as exc:
-            raise CommandError(f"admission limits unavailable: {exc}") from None
+        return admission_limits()
 
     def _preconditions(self, options):
         from apps.ai.inference.profiles import profile_for
@@ -424,37 +462,12 @@ class Command(BaseCommand):
         return limits, answer_model
 
     def _remaining(self, limits):
-        from apps.ai.admission.ledger import ALIAS
-        from apps.ai.models import ProviderCampaign
-
-        def remaining():
-            campaign = ProviderCampaign.objects.using(ALIAS).filter(
-                key=limits.campaign_key).first()
-            spent = campaign.charged_cost_micros if campaign else 0
-            return limits.spendable.cost_micros - spent
-        return remaining
+        return campaign_remaining(limits)
 
     def _grader(self, options, run_id):
-        from apps.ai.admission.limits import output_cap
-        from apps.ai.admission.llm import AdmittedLLMProvider
-        from apps.ai.inference.profiles import DataPolicy, profile_for
-        from apps.ai.inference.tasks import InferenceTask
-        from apps.ai.providers.dialects import dialect_for
-        from apps.ai.providers.openai_compatible import OpenAICompatibleAdapter
-
-        # The grader spends the answer task's vendor account, so admission charges one account.
-        answer = profile_for(InferenceTask.ANSWER)
-        cap = output_cap()
-        adapter = OpenAICompatibleAdapter(
-            base_url=answer.base_url, api_key=answer.api_key, model=options["grader_model"],
-            temperature=0.0, reasoning_effort="",
-            dialect=dialect_for(answer.vendor.value, (),
-                                answer.data_policy is DataPolicy.ZERO_RETENTION),
-            max_tokens=min(options["grader_max_tokens"], cap or options["grader_max_tokens"]),
-            bounded_attempts=True)
-        return AdmittedGrader(AdmittedLLMProvider(adapter, lane=options["grader_lane"]),
-                              model=options["grader_model"], lane=options["grader_lane"],
-                              run_key=f"eval-grade:{run_id}")
+        return admitted_grader(model=options["grader_model"],
+                               max_tokens=options["grader_max_tokens"],
+                               lane=options["grader_lane"], run_id=run_id)
 
     def _run(self, data, options):
         import uuid

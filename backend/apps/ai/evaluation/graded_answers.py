@@ -170,3 +170,73 @@ def estimate(cases, reference_rows, *, grader_input_tokens: int, grader_output_t
             "answer_usd": answer, "grading_usd": grading, "ceiling_usd": ceiling,
             "grader_tokens": {"input": grader_input_tokens, "output": grader_output_tokens},
             "notes": notes}
+
+
+# -- the run record and report ------------------------------------------------------------
+
+ENGINE = "agent"
+TICKET = "IR-1434"
+
+
+def summarize(scores, families) -> dict:
+    return {"overall": aq._measures(scores),
+            "families": {f: aq._measures([s for s in scores if s["family"] == f])
+                         for f in families if any(s["family"] == f for s in scores)}}
+
+
+def run_record(data, *, rows, grades, access: aq.Access, not_run, conditions, run_id, lock,
+               grader_model, runtime_model, campaign_key, depth, data_policy, set_file_sha256,
+               grading_problems, collection_seconds) -> dict:
+    """The agent's answers on one part, graded and scored, in the shape eval_ragas reads."""
+    scores = [score_case(c, rows[ENGINE].get(c["id"]), access, (grades.get(ENGINE) or {})
+                         .get(c["id"])) for c in data["cases"]]
+    return {
+        "schema": "answer-quality-run-1", "run_id": run_id, "ticket": TICKET,
+        "set_id": data["set_id"], "version": data["version"], "part": data["part"],
+        "set_sha256": aq.set_digest(data), "set_file_sha256": set_file_sha256, "lock": lock,
+        "grader_model": grader_model, "rubric_version": RUBRIC_VERSION,
+        "engines": {ENGINE: "runtime"},
+        "models": {"answer": runtime_model, "runtime": runtime_model},
+        "runtime": {"url_declared": True, "depth": depth}, "data_policy": data_policy,
+        "campaign_key": campaign_key, "access": access.as_dict(), "conditions": list(conditions),
+        "collection_seconds": collection_seconds, "rows": rows, "not_run": list(not_run),
+        "grades": grades, "grading_problems": list(grading_problems),
+        "scores": {ENGINE: scores},
+        "summaries": {ENGINE: summarize(scores, data.get("families") or {})},
+        "label_note": AI_CHECKED_NOTE,
+    }
+
+
+_COLUMNS = (("correctness", "correct", aq._pct), ("support", "cited support", aq._pct),
+            ("page_accuracy", "page", aq._pct), ("refusal_accuracy", "refusal", aq._pct),
+            ("false_refusals", "false refusals", str), ("leaks", "leaks", str),
+            ("failures", "failed", str),
+            ("cost_per_question_usd", "US$/q", lambda v: "n/a" if v is None else f"{v:.4f}"),
+            ("p95_latency_ms", "p95 ms", lambda v: "n/a" if v is None else str(v)))
+
+
+def _row(label, m) -> str:
+    return (f"| {label} | {m['questions']} | "
+            + " | ".join(fmt(m[key]) for key, _, fmt in _COLUMNS) + " |")
+
+
+def render_markdown(record) -> str:
+    summary = record["summaries"][ENGINE]
+    lines = [f"# Answer quality — {record['set_id']} v{record['version']}, {record['part']} part",
+             "", f"The runtime agent ({record['models']['runtime']}), graded by IRIS's grader "
+             f"({record['grader_model']}, {record['rubric_version']}). This run gives no "
+             "verdict: ADR-079 §3 needs Ragas to pass an answer too.", ""]
+    ungraded = summary["overall"]["ungraded"]
+    if ungraded:
+        lines += [f"{ungraded} answers were not graded; rescore before reading these figures.", ""]
+    for heading, items in (("Condition problems", record["conditions"]),
+                           ("Not run (counted as failures)", record["not_run"]),
+                           ("Grading problems", record["grading_problems"])):
+        if items:
+            lines += [f"{heading}:", *[f"- {i}" for i in items], ""]
+    lines += ["| kind | n | " + " | ".join(c[1] for c in _COLUMNS) + " |",
+              "|" + "---|" * (len(_COLUMNS) + 2), _row("overall", summary["overall"])]
+    lines += [_row(kind, m) for kind, m in summary["families"].items()]
+    lines += ["", f"Labels {AI_CHECKED_NOTE}. Proxy corpus only: never a finding about CIT-U "
+              "research (ADR-023)."]
+    return "\n".join(lines) + "\n"
