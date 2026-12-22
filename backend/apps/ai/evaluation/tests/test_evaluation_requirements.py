@@ -3,9 +3,11 @@
 import re
 from pathlib import Path
 
+import pytest
+
 BACKEND = Path(__file__).resolve().parents[4]
 REQUIREMENTS = BACKEND / "requirements"
-EVALUATION_ONLY = ("ragas",)
+EVALUATION_ONLY = ("ragas", "ranx")
 
 
 def _names(path: Path) -> set[str]:
@@ -17,9 +19,10 @@ def _names(path: Path) -> set[str]:
     return names
 
 
-def test_ragas_is_pinned_in_the_evaluation_requirements():
+@pytest.mark.parametrize("name", EVALUATION_ONLY)
+def test_each_evaluation_library_is_pinned_in_the_evaluation_requirements(name):
     text = (REQUIREMENTS / "evaluation.txt").read_text(encoding="utf-8")
-    assert re.search(r"^ragas==\d+\.\d+\.\d+\s*$", text, re.M)
+    assert re.search(rf"^{name}==\d+\.\d+\.\d+\s*$", text, re.M)
 
 
 def test_no_other_requirements_file_names_an_evaluation_library():

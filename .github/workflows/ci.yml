@@ -317,8 +317,8 @@ jobs:
           python -m pytest -n 0 -p no:cacheprovider -rA apps/documents/tests/test_real_clamav.py | tee clamav.log
           ! grep -q SKIPPED clamav.log
 
-  # ADR-079 §13 (IR-1435): Ragas installs only here, never in base.txt,
-  # production.txt or an image. The backend shards skip these tests.
+  # ADR-079 §13 (IR-1435, IR-1425): Ragas and ranx install only here, never in
+  # base.txt, production.txt or an image. The backend shards skip these tests.
   # The offline vendor in ragas_vendor.py answers: no database, no network.
   ragas:
     name: Ragas tests (evaluation.txt)
@@ -340,7 +340,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements/evaluation.txt
 
-      - name: Ragas tests run, none skipped
+      - name: Ragas and ranx tests run, none skipped
         env:
           DJANGO_SETTINGS_MODULE: config.settings.development
           SECRET_KEY: ci-only-not-a-real-secret
@@ -358,7 +358,9 @@ jobs:
           python -c "import ragas; assert ragas.__version__ == '0.4.4', ragas.__version__"
           python -m pytest -p no:cacheprovider -rA \
             apps/ai/evaluation/tests/test_ragas_calls.py \
-            apps/ai/evaluation/tests/test_eval_ragas_command.py | tee ragas.log
+            apps/ai/evaluation/tests/test_eval_ragas_command.py \
+            apps/ai/evaluation/tests/test_ranx_oracle.py \
+            apps/ai/evaluation/tests/test_eval_compare_command.py | tee ragas.log
           ! grep -q SKIPPED ragas.log
 
   # The gateway has its own requirements and pytest.ini, so the backend job's

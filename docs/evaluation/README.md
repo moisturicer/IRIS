@@ -48,6 +48,45 @@ A results file names its shape in `schema` (`retrieval-run-2`). A file without
 it was written before ranks: `load_run_file` gives its rank measures as `null`,
 never 0.
 
+### Is a difference real? (IR-1425)
+
+Equal averages can hide changed questions: fusion on and off both read 0.733
+while two questions got better and two got worse. `eval_compare` compares two
+runs question by question:
+
+```bash
+pip install -r requirements/evaluation.txt   # ranx; never base.txt or an image
+python manage.py eval_compare --baseline runs/A.json --candidate runs/B.json
+python manage.py eval_compare --baseline runs/R.json --baseline-run no-reranking \
+    --candidate runs/R.json --candidate-run with-reranking
+```
+
+For each measure (recall@10, final-set recall, hit@10, MRR@10, nDCG@10, or
+`--measures`) it reports both means, the difference, a **paired randomization
+test** (ranx `fisher`, Smucker et al. 2007), a **bootstrap 95% interval of the
+mean difference**, and the question ids that got better, worse or stayed the
+same. A difference counts as real when p < 0.05 and the interval excludes zero
+(ADR-079 §10). Both use seed 42 and 10,000 draws by default, recorded in the
+file. The interval reproduces exactly; the p-value does not, because ranx draws
+its permutations on numba's own random state, so each p carries its Monte Carlo
+standard error (about ±0.004 at p ≈ 0.15) and reruns vary within about two.
+
+It writes `<stamp>-compare-<a>-vs-<b>.json` and `.md` in the repository's
+`docs/evaluation/runs/`, wherever it is run from. It calls
+no vendor and reads no database. It refuses:
+
+- a file written before ranks (no `schema: retrieval-run-2`), saying so;
+- runs over different question sets (by SHA-256), users, k or question ids;
+- a file holding several runs, until `--baseline-run` / `--candidate-run` names one;
+- the same run named as both baseline and candidate.
+
+The per-question values are IRIS's own; ranx only runs the test. A test checks
+that IRIS's hit, MRR and nDCG equal ranx's to four decimals.
+`--export-trec` also writes each run as TREC qrels and run files: label `i` of
+question `q` is document `q#i`, an unlabelled rank `r` is `q@r`, and the score
+is k − rank + 1. Where one passage matched two labels, both share a rank in the
+export, and ranx then counts one of them a rank lower.
+
 ## The label format
 
 Each expected result is **a record, a page and a short quote**:
@@ -622,6 +661,66 @@ ADR-079's single question set, with graded passages, reference answers and a
 held-out part, is described in [`graded/README.md`](graded/README.md).
 `proxy_starter.json` and `answer-quality-v2` are unchanged by it.
 
+## Pooling and the distractor share (IR-1431)
+
+A configuration that finds a correct passage nobody labelled is marked down for
+it. Pooling fixes that after a comparison (ADR-079 §7, Proposed):
+
+1. Run every configuration on the graded set. A Django run now records its top-k
+   and final passages by chunk id (`ranked` and `final` on each question), as the
+   runtime harness already did. A run file written before this has none, and
+   pooling refuses it.
+2. `eval_pooling` collects every passage in any compared configuration's top 10
+   that no label of its question covers. A label of any grade covers a passage,
+   so a passage graded 0 is not asked again. Questions that carry no passages
+   (general knowledge, off-corpus, ambiguous, follow-up after a direct answer)
+   are not pooled.
+3. Two models of different families grade each passage 0, 1 or 2 (§6, the same
+   rule as the label check). **Agreed grades** join the set as a **new version**;
+   a **disagreement** keeps the passage unlabelled and is listed. A grade of 0 is
+   kept, since it is what makes a distractor known.
+4. A pooled passage gets a quote cut from its chunk that names it and none of the
+   text overlapping the neighbouring chunks, and carries `"pooled": true`. A
+   chunk with no such quote is left out and counted.
+5. **No question changes part.** The new version keeps every question's
+   `development` or `held_out` as it was. A pooled passage that would sit in both
+   parts is withheld, so held-out membership never depends on what pooling found.
+
+```bash
+# Free dry run: passages to grade, calls and worst-case cost. Sends nothing.
+python manage.py eval_pooling --set ../docs/evaluation/graded/graded-v1.json \
+  --run RUN_A.json --run RUN_B.json --reader student@cit.edu \
+  --checker google/gemini-3.8-flash --checker qwen/qwen4-max \
+  --answer-model openai/gpt-6-luna:floor \
+  --prices ../docs/evaluation/graded/label-check-prices.json
+# Paid: the owner approves the estimate id first; needs EVAL_LABEL_CHECK_API_KEY,
+# a key with its own vendor-side limit. It stops at the approved call count.
+python manage.py eval_pooling ...same... --approve ESTIMATE_ID --record POOL.json
+# Free: write the new set version, then validate it and write its lock.
+python manage.py eval_pooling --set graded-v1.json --apply-pool POOL.json --out graded-v1.2.json
+```
+
+`--resume POOL.json` grades only the calls not yet made. Only passages of papers
+`--reader` can read are sent.
+
+### The distractor share
+
+The **distractor share** is the grade-0 part of the final set: irrelevant passages
+among those given to the model. It is a diagnostic beside final-set recall (§2).
+
+```bash
+python manage.py eval_pooling --set graded-v1.2.json --run RUN_A.json --reader student@cit.edu --distractor
+```
+
+It prints one line per configuration. The share is grade-0 passages over graded
+passages given, counted over all passages (micro); a passage no label covers or
+that a run cannot name (a section's added passage has no rank) is counted apart and
+left out of the denominator. Labels are AI-checked, not human-checked, and every
+line says so. `eval_retrieval` itself does not load graded sets yet, so the share
+is reported by this command, not inside a run file.
+
+**Not run on a vendor.** Tests use scripted graders; no pooling has been paid for.
+
 ## Ragas, the second answer grader: sizing (IR-1427)
 
 ADR-079 §3 makes Ragas a second grader that must also pass an answer. Before
@@ -695,6 +794,59 @@ quoted fragment, not a reference answer, so it measures little there (IR-1427).
 Verified 2026-12-22: the dry run on the IR-956 run `a18a1698` reports 70 cases,
 38 skipped, 420 calls expected and $1.51 worst case at DeepSeek's listed price.
 No paid run has been made.
+
+## Grader agreement and the headline check: `eval_grader_agreement` (IR-1429)
+
+`manage.py eval_grader_agreement` answers two questions from stored run files.
+It reads no database and calls no vendor, so it costs nothing.
+
+1. **Do the two graders agree?** (ADR-079 §3) For each case both graders
+   scored, it pairs IRIS's citation support with Ragas faithfulness, and IRIS's
+   correctness with Ragas factual correctness. Per pair it reports Spearman ρ
+   with a bootstrap 95% CI, Cohen's κ at the pass marks, the agreement rate per
+   family, and every disagreement by case and family. Cases one grader left
+   unscored are named with the reason, never counted.
+2. **Is final-set recall the right retrieval headline?** (ADR-079 §11) Given a
+   retrieval run with ranks (IR-1424), it pairs each question's answer
+   correctness with its final-set recall and with its nDCG@10, and reports both
+   Spearman correlations, their difference, and a bootstrap CI for each. It
+   does this twice: with IRIS's correctness and with Ragas's (Ragas's covers
+   only the cases it scored, so the two are not compared). The verdict, judged
+   on IRIS's correctness, follows §10's rule that a difference counts only when
+   its CI excludes zero: **holds** (final-set recall measurably closer),
+   **does not hold** (nDCG@10 measurably closer, so §1 is revisited),
+   **stands but is not confirmed** (the CI includes zero), or **cannot be
+   judged** (a correlation is undefined).
+
+```
+python manage.py eval_grader_agreement --from-run RUN.json --ragas RAGAS.json \
+    --part development \
+    --retrieval RETRIEVAL.json [--retrieval-config with-reranking]
+```
+
+- `RUN.json` is an answer-quality run; `RAGAS.json` is `eval_ragas`'s report
+  on that exact file (checked by run id and file digest). The run must be
+  proxy-corpus and the Ragas lock intact.
+- Pass marks are the frozen ones: Ragas's from its lock, IRIS's from IR-1432's
+  two-grader verdict (`two_graders.IRIS_PASS`: grade "correct", and every claim
+  supported). As there, an answer with no claims to check counts as unsupported,
+  and an answer IRIS's grader never graded is left out and named.
+- The retrieval run must rank to 10 and be on the answer run's set (by set name);
+  questions are paired by id. It is a separate run, so its final set is not the
+  one the answering model saw, and its nDCG uses binary gain. The report says both.
+- `--part development|held_out` is required and printed in the report's title.
+- Without `--retrieval` it reports agreement only and says the check did not run.
+- Bootstrap: `--resamples` (2000) and `--seed` (0), both recorded.
+
+It writes `runs/<stamp>-agreement-<run id>.json` and `.md`. Every report states
+that labels are AI-checked, not human-checked, that proxy results are never
+findings about CIT-U research, and that earlier verdicts (IR-955's) are not
+reopened.
+
+**No real report yet.** It needs an answer-quality run on `graded-v1`, its
+Ragas run and a runtime retrieval run on the same questions. Collecting those
+is IR-1434, which this command reuses rather than paying twice. Tested on
+hand-built run files only.
 
 ## What blocks a real number today
 
