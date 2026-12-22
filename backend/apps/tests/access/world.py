@@ -106,7 +106,7 @@ class World:
         """Is `name`'s Record in `visible_to()` for `role`? (IR-153)"""
         user = self.users[role]
         obj = self.objects[name]
-        from apps.ai.models import AskRun, Conversation, ResearchRun
+        from apps.ai.models import AskRun, ChatAttachment, Conversation, ResearchRun
         from apps.notifications.models import Notification
         if isinstance(obj, (AskRun, Conversation, ResearchRun)):
             return user is not None and obj.user_id == user.pk
@@ -126,7 +126,7 @@ class World:
         from apps.opportunities.models import Opportunity
         if isinstance(obj, Opportunity):
             return user is not None
-        if isinstance(obj, (LibraryFolder, SavedFeed, SavedReply)):
+        if isinstance(obj, (ChatAttachment, LibraryFolder, SavedFeed, SavedReply)):
             return user is not None and obj.owner_id == user.pk
         # A record type and its listed Requirements are on Guidelines for
         # anyone signed in (ADR-063 decision 7, IR-971).
@@ -357,7 +357,7 @@ def build_world() -> World:
         record=pending, requested_by=owner, previous_pipeline_status=PipelineStatus.PUBLISHED,
     )
     from apps.accounts.models import RoleRequest, SystemSetting
-    from apps.ai.models import AskRun, Conversation, ResearchRun, Turn
+    from apps.ai.models import AskRun, ChatAttachment, Conversation, ResearchRun, Turn
     from apps.notifications.models import Notification, NotificationType
     from apps.opportunities.models import Opportunity
     from rest_framework_simplejwt.tokens import RefreshToken
@@ -379,6 +379,8 @@ def build_world() -> World:
     o["assignment"] = record.assignments.get(party=Party.ITSO)
     o["seat"] = o["assignment"].seats.get(reviewer=itso)
     o["conversation"] = Conversation.objects.create(user=owner, title="Private matrix conversation")
+    o["attachment"] = ChatAttachment.objects.create(
+        owner=owner, data=b"image", media_type="image/jpeg", width=1, height=1)
     o["turn"] = Turn.objects.create(conversation=o["conversation"], question="PRIVATE_TURN_QUESTION",
                                     answer="PRIVATE_TURN_ANSWER", state="no_sources")
     o["ask_run"] = AskRun.objects.create(

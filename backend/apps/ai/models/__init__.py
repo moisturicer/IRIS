@@ -31,8 +31,10 @@ from .research import ResearchRun, ResearchStep
 from .queued import AskRun, AskRunAttempt, AskRunEvent
 from .admission import ProviderCampaign, ProviderReservation
 from .screening import ScreeningJudgment
+from .attachment import ChatAttachment
 
 __all__ = [
+    "ChatAttachment",
     "AskRun",
     "AskRunAttempt",
     "AskRunEvent",

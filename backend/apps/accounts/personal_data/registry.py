@@ -146,6 +146,10 @@ EXCLUDED: dict[str, str] = {
     "ai.ResearchStep": _AI_MECHANICS,
     "ai.ShadowEvidenceDecision": _AI_MECHANICS,
     "ai.TurnEmbedding": "A vector computed from a Turn's text. The text is exported.",
+    "ai.ChatAttachment": (
+        "An image the person attached to an Ask IRIS question. Like the conversation it belongs to, which "
+        "the AI runtime keeps, it is opened in Ask IRIS and is not in this download."
+    ),
     "ai.ScreeningJudgment": (
         "A cache of the system's verdict on whether a paper fits a question, holding a quote "
         "from the paper rather than anything the person wrote."

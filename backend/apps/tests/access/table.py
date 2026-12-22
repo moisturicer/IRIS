@@ -897,6 +897,9 @@ AI = {
     "ai-runtime-figure": Entry({"GET": _case(
         RUNTIME_ONLY, kwargs={"pk": Ref("record"), "figure_id": Ref("figure")},
     )}),
+    # A reader's own image for a question (IR-1444, ADR-080): `attachment` is the owner's.
+    "ai-attachments": Entry({"POST": _case(SIGNED_IN, data={}, format="multipart")}),
+    "ai-attachment": Entry({m: _case(PRIVATE, kwargs={"pk": Ref("attachment")}) for m in ("GET", "DELETE")}),
     "ai-reader-path": Entry({"GET": _case(SIGNED_IN)}),
     "ai-embed-record": Entry({"POST": _case(OFFICE_ONLY, kwargs=RECORD, data={})}),
     "ai-embed-all": Entry({"POST": _case(OFFICE_ONLY, data={})}),

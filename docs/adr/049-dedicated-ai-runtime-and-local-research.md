@@ -405,3 +405,20 @@ Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Sto
    - **Considered:** Mermaid (static, and the site's Content-Security-Policy blocks the styles it injects), Chart.js (about 55 KB, but drawn on a canvas that a screen reader cannot read) and plain HTML bars (no download, no line or pie).
 
 **Known limits.** The page matches group names in the text, so a paraphrased Area is not recognised. A chart shows the count as it was when the answer was written; the caption gives the date. Downloads and copied answers stay text. The model is not told that charts are drawn, so asked for one it may still say it cannot make it; that needs one sentence in the next prompt version.
+
+## Amendment — 2026-12-23 (IR-1156): titles are checked as titles and quotations as quotations, under `agent-research-18`
+
+**Status: Accepted.** Approved by Jive Tyler I. Revalde, owner, in chat on 2026-12-23. Drafted by an AI agent. The rules below are IR-1156's acceptance criteria, written 2026-11-16. This approves the decision, not the code, which is reviewed in its PR.
+
+**Why.** The title check (§15) read every quoted or italic phrase as a paper title, so "HSC *i* and *z* images" and an exact quotation of a cited passage were refused as unknown titles. It also left formulas out of a title before comparing it, so a paper whose title holds a formula could never be named. Each refusal costs a repair, and after two a correct sentence is delivered marked "(the sources read do not establish this)". In the development run of 2026-12-23, `unknown_title` was among the two commonest reasons a draft was refused.
+
+1. **Only `«…»` and a phrase introduced as a paper ("the paper titled …") are title claims.** They are compared as written, formulas included, whichever way a formula is typed. Italic text is not checked.
+2. **Words in quotation marks must appear in a passage the same sentence cites,** whole and in order, ignoring case and punctuation. An ellipsis marks an omission. A title, caption or catalogue name the run was shown may also be in quotation marks. Anything else is refused with its own code, `unknown_quotation`.
+   - **Gain:** a correct quotation passes, and an invented one is now caught as what it is. **Cost:** quotation marks used for emphasis, or to repeat the reader's own words, still cost a repair, as they did before.
+3. **`agent-research-18` is `agent-research-17` with one more repair rule:** quote the source exactly or drop the quotation marks, and keep every other quotation. Its instructions and tools are the same bytes. Earlier pins keep their repair text, which calls such words a title. New runs are pinned to `agent-research-18`/`research-15`.
+
+**Not measured.** The tests use a scripted model. Whether fewer real drafts are refused needs a paid run, which needs the owner's approval; none was made.
+
+## Amendment — 2026-12-23 (IR-1444): the reader's own images
+
+**Status: Accepted** by Jive Tyler I. Revalde, owner, in chat on 2026-12-23, with [ADR-080](080-readers-attach-images-in-ask-iris.md), which decides it. New runs pin `agent-research-19`/`research-16`: a question may carry up to ten images the reader attached, and `view_attachment` opens one from an earlier question. The runtime may read, bind and delete rows of one Django table, `ai_chatattachment`, always as the reader its grant names. It keeps `agent-research-18`'s title and quotation checks and repair wording (IR-1156); words quoted from the reader's own image are exempt, only in a sentence that names it.

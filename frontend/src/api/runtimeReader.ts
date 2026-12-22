@@ -45,6 +45,8 @@ export interface ReaderRun {
   capabilities: { manual_compaction: boolean };
   /** The passage this question was asked about, if any (IR-581). Absent from older servers. */
   selection?: ReaderSelection | null;
+  /** Ids of the reader's images sent with this question, in order (IR-1444). Absent from older servers. */
+  attachments?: string[];
 }
 export interface ReaderActivity {
   phase: "waiting" | "working";
@@ -119,10 +121,11 @@ export function runtimeReader(scope?: number | (() => number | undefined)) {
   const base = "/ai/runtime";
   return {
     async submit(question: string, depth: Depth, key: string, conversation?: ReaderConversation,
-      selection?: SelectionRequest) {
+      selection?: SelectionRequest, attachments?: readonly string[]) {
       const { data } = await apiClient.post<ReaderRun>(`${base}/runs`, {
         question, depth, ...(conversation ? { conversation_id: conversation.id, base_revision: conversation.revision } : {}),
         ...(selection ? { selection } : {}),
+        ...(attachments?.length ? { attachments } : {}),
       }, { ...config(), headers: { ...config().headers, "Idempotency-Key": key } });
       return checked(data);
     },

@@ -364,3 +364,19 @@ def answer_queued_question(run_id: str):
     from apps.ai.durable import retire
 
     retire(run_id)
+
+
+#: How long an attached image waits to be sent (ADR-080 decision 7).
+UNSENT_ATTACHMENT_HOURS = 24
+
+
+@shared_task(ignore_result=True)
+def delete_unsent_attachments():
+    """Delete images a reader attached and never sent (IR-1444)."""
+    from datetime import timedelta
+
+    from apps.ai.models import ChatAttachment
+
+    ChatAttachment.objects.filter(
+        conversation_id__isnull=True, created_at__lt=timezone.now() - timedelta(hours=UNSENT_ATTACHMENT_HOURS),
+    ).delete()

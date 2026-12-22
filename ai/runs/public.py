@@ -120,6 +120,7 @@ TOOL_STEPS = {
     "recover_turn": ("recall", "Reread an earlier answer"),
     "paper_details": ("catalogue", "Read paper details"),
     "list_figures": ("read", "Listed a paper's figures"), "view_figure": ("read", "Looked at a figure"),
+    "view_attachment": ("read", "Looked at an earlier image"),
 }
 READING = ("read_manuscript", "read_page", "open_passage", "outline")
 
@@ -197,6 +198,7 @@ def run(snapshot, *, manual_compaction=False, after=None, reserved_tokens=None, 
         "retried_by": snapshot.get("retried_by"),
         "sources_available": snapshot.get("sources_available", True),
         "selection": snapshot.get("selection"),
+        "attachments": snapshot.get("attachments", []),
         "capabilities": {"manual_compaction": manual_compaction},
     }
 
@@ -212,7 +214,7 @@ def conversation(snapshot, *, manual_compaction=False, reserved_tokens=None, com
         "turns": [{**{key: turn[key] for key in (
             "id", "run_id", "ordinal", "question", "answer", "kind", "created_at", "citations",
         )}, "facts": turn.get("facts", []), "papers": turn.get("papers", []),
-            "selection": turn.get("selection"),
+            "selection": turn.get("selection"), "attachments": turn.get("attachments", []),
             **({} if available[turn["run_id"]] else {
                 "answer": "This answer is unavailable because its sources changed or are no longer readable.",
                 "citations": [], "facts": [], "papers": [],

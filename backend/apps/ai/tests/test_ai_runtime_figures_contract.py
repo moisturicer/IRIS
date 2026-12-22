@@ -145,7 +145,7 @@ def test_agent_research_17_adds_one_paragraph_and_two_tools_and_16_keeps_its_own
     assert FIGURES_INSTRUCTIONS.replace(added, "").replace(
         "that you did not look at a figure you did not open,", "that figures were not interpreted,"
     ) == LATEX_INSTRUCTIONS
-    assert not any("view_figure" in text for pin, text in PROMPTS.items() if pin[1] != "research-15")
+    assert not any("view_figure" in text for pin, text in PROMPTS.items() if pin[1] not in ("research-15", "research-16"))
     offered = {}
     for pin in (PIN_16, PIN_17):
         requests, _ = ask(Pictured(), reply("General background."), pin=pin)

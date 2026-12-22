@@ -363,6 +363,10 @@ def test_policy_tables_match_the_policies_postgres_holds(db):
     with connection.cursor() as cursor:
         cursor.execute("SELECT tablename, policyname, cmd FROM pg_policies WHERE schemaname = 'public'")
         rows = cursor.fetchall()
+    # A reader's own images follow their owner, not a Record (IR-1444).
+    assert [row for row in rows if row[0] == "ai_chatattachment"] == [
+        ("ai_chatattachment", "iris_attachment_owner", "ALL")]
+    rows = [row for row in rows if row[0] != "ai_chatattachment"]
     assert {table for table, _, _ in rows} == set(PROTECTED_TABLES)
     assert {(name, cmd) for _, name, cmd in rows} == {
         ("iris_research_read", "SELECT"), ("iris_processing_lock", "UPDATE")}
@@ -374,6 +378,13 @@ def test_policy_tables_match_the_policies_postgres_holds(db):
         assert cursor.fetchone() == (
             "(CURRENT_USER = 'iris_authz_verifier'::name)",
             "(CURRENT_USER = 'iris_authz_verifier'::name)")
+        cursor.execute("SELECT p.qual, p.with_check, c.relrowsecurity FROM pg_policies p"
+                       " JOIN pg_class c ON c.oid = 'public.ai_chatattachment'::regclass"
+                       " WHERE p.schemaname = 'public' AND p.tablename = 'ai_chatattachment'")
+        qual, with_check, enabled = cursor.fetchone()
+    assert enabled and with_check is None
+    assert qual.startswith("(owner_id = ") and "iris_authz.current_reader()" in qual
+    assert " OR " not in qual.upper()
 
 
 @pytest.mark.parametrize("group", ["iris_ai_runtime", "iris_django_runtime"])

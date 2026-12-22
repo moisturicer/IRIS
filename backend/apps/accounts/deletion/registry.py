@@ -114,6 +114,7 @@ RELATIONS: dict[str, Rule] = {
     "ai.AskRun.user":            Rule(DELETE, "Queued Ask IRIS questions"),
     "ai.ResearchRun.user":       Rule(DELETE, "Research runs"),
     "ai.ScreeningJudgment.user": Rule(DELETE, "The person's cached screening verdicts"),
+    "ai.ChatAttachment.owner":  Rule(DELETE, "Images attached to Ask IRIS questions (IR-1444)"),
     "ai.PaperBrief.requested_by": Rule(KEEP, "A paper's AI Overview is shared, not the person's"),
     # --- other features
     "opportunities.Opportunity.posted_by": Rule(KEEP, "A Call's Posted by shows \"Former user\""),

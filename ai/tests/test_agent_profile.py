@@ -66,9 +66,17 @@ def test_a_complete_agent_profile_pins_new_runs_to_the_agent_and_still_serves_de
     agent = service.pinned("ordinary")["agent"]
     assert (agent["model"], agent["endpoint"], agent["adapter"]) == (
         "model-a", "https://llm.example.test/v1", "openai-compatible")
-    assert (agent["prompt_version"], agent["tool_version"]) == ("agent-research-17", "research-15")
+    assert (agent["prompt_version"], agent["tool_version"]) == ("agent-research-19", "research-16")
     assert service.pinned("deep")["bounds"]["max_steps"] == 8
     assert service.pinned("ordinary")["bounds"]["max_steps"] == 4
+
+
+def test_the_worker_warns_when_ten_attached_images_may_not_fit_one_request(caplog):
+    build(settings())
+    assert "raise max_request_bytes" in caplog.text
+    caplog.clear()
+    build(settings(AGENT_LLM_CAPACITIES=json.dumps({"model-a": {**CAPACITY, "max_request_bytes": 4_000_000}})))
+    assert "max_request_bytes" not in caplog.text
 
 
 def test_the_deterministic_profile_needs_no_agent_setting():

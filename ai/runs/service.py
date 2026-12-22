@@ -15,7 +15,8 @@ import asyncpg
 
 from ai.admission import scope as admission
 from ai.agent.budget import Bounds
-from ai.agent.executor import SELECTION_TOOL_VERSIONS
+from ai.agent.executor import ATTACHMENT_TOOL_VERSIONS, SELECTION_TOOL_VERSIONS
+from ai.domain.attachments import UNSUPPORTED as ATTACHMENTS_UNSUPPORTED
 from ai.research.tools import ResearchTools
 from ai.runs import anchor
 from ai.runs import config as runs_config
@@ -100,25 +101,27 @@ class RunService:
             raise ValueError("bounds") from None
 
     async def submit(self, grant, *, key, question, conversation_id, base_revision,
-                     depth=runs_config.DEFAULT_DEPTH, selection=None):
+                     depth=runs_config.DEFAULT_DEPTH, selection=None, attachments=()):
         """The run's projection, and whether this submission admitted it."""
         pinned = self.pinned(depth)
         if selection is not None and (pinned.get("agent") or {}).get("tool_version") not in SELECTION_TOOL_VERSIONS:
             # Admitted, it would be answered without the passage the reader asked about (IR-581).
             raise anchor.Refused(anchor.UNSUPPORTED)
+        if attachments and (pinned.get("agent") or {}).get("tool_version") not in ATTACHMENT_TOOL_VERSIONS:
+            raise anchor.Refused(ATTACHMENTS_UNSUPPORTED)
         return await self._enqueue(grant, key=key, question=question, conversation_id=conversation_id,
                                    base_revision=base_revision, depth=depth, pinned=pinned,
-                                   selection=selection)
+                                   selection=selection, attachments=attachments)
 
     async def _enqueue(self, grant, *, key, question, conversation_id, base_revision, depth, pinned,
-                       selection=None):
+                       selection=None, attachments=()):
         dispatch = self.cfg.dispatch
         row, created = await self.store.admit(
             grant, key=key, question=question, conversation_id=conversation_id,
             base_revision=base_revision, deadline_seconds=self.cfg.limits.deadline_for(depth),
             allowance=self.cfg.limits.allowance(), pinned=pinned, depth=depth,
             max_queued=dispatch.max_queued, max_active_per_reader=dispatch.max_active_per_reader,
-            selection=selection,
+            selection=selection, attachments=attachments,
         )
         return await self._queued(grant, row, created)
 
@@ -177,6 +180,7 @@ class RunService:
     def _context(self, claim: Claim, bounds, asked=None) -> RunContext:
         return RunContext(
             selection=asked, selection_withdrawn=claim.selection is not None and asked is None,
+            attachments=claim.attachments, earlier_attachments=claim.earlier_attachments,
             allowance=claim.allowance, remaining_seconds=claim.remaining_seconds,
             depth=claim.depth, prior=claim.prior, state=claim.state or {},
             bounds=bounds, checkpoint=claim.checkpoint, spent=claim.spent or {},
