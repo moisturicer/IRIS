@@ -50,6 +50,8 @@ PREFIXES = {
     ("agent-research-16", "research-14"): "c75656474c6673621e59cbed2bbb747c6114f996d29109258def8fb2644f3a04",
     # Recorded when agent-research-17 was written (IR-1440).
     ("agent-research-17", "research-15"): "6864b6f520d95e2bd02db71b9dce429328bae4c90a27f333df5aecbf9bd176a7",
+    # agent-research-18 changes only its repair text, so its opening is agent-research-17's (IR-1156).
+    ("agent-research-18", "research-15"): "6864b6f520d95e2bd02db71b9dce429328bae4c90a27f333df5aecbf9bd176a7",
 }
 #: The notes, prefixes and repair texts every research version sends, before the move.
 NOTES = "74d1d448eb110799d49624570b4ca686e8ddca28adf6cb0d53b647db008f27d2"

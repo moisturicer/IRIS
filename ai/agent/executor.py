@@ -47,7 +47,8 @@ from ai.agent.prompts import (  # noqa: F401 -- re-exported: callers and pinned 
     LISTING_PROMPT_VERSION, LISTING_TOOL_VERSION,
     MANUSCRIPT_INSTRUCTIONS, MANUSCRIPT_PROMPT_VERSION, MANUSCRIPT_TOOL_VERSION, METADATA_INSTRUCTIONS,
     METADATA_PROMPT_VERSION, METADATA_TOOL_VERSION, PAPER_CHAT_PREFIX, PROMPT_VERSION, PROMPTS,
-    RECOVERY_INSTRUCTIONS, RECOVERY_PROMPT_VERSION, RECOVERY_TOOL_VERSION, RESEARCH_INSTRUCTIONS,
+    QUOTATION_PROMPT_VERSION, RECOVERY_INSTRUCTIONS, RECOVERY_PROMPT_VERSION, RECOVERY_TOOL_VERSION,
+    RESEARCH_INSTRUCTIONS,
     RESEARCH_PROMPT_VERSION, RESEARCH_TOOL_VERSION, SELECTION_INSTRUCTIONS, SELECTION_PREFIX,
     SELECTION_PROMPT_VERSION, SELECTION_TOOL_VERSION, SELECTION_WITHDRAWN, TODAY_PREFIX, TOOL_VERSION, quoted, unquoted,
 )
@@ -92,7 +93,9 @@ DATED_TOOL_VERSIONS = (DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
 #: Versions that may look at a Figure (IR-1440).
 FIGURES_TOOL_VERSIONS = (FIGURES_TOOL_VERSION,)
 #: Prompt versions whose repair allows brackets inside formulas and code (IR-1438).
-LATEX_PROMPT_VERSIONS = (LATEX_PROMPT_VERSION, FIGURES_PROMPT_VERSION)
+LATEX_PROMPT_VERSIONS = (LATEX_PROMPT_VERSION, FIGURES_PROMPT_VERSION, QUOTATION_PROMPT_VERSION)
+#: Prompt versions whose repair tells a wrong quotation from a wrong title (IR-1156).
+QUOTATION_PROMPT_VERSIONS = (QUOTATION_PROMPT_VERSION,)
 #: Of the bytes a read may fill, the share kept for JSON escaping of its text.
 ESCAPE_SHARE = 0.9
 #: Over-capacity codes that close research rather than end the run; the final answer must still fit.
@@ -374,6 +377,8 @@ class _Run:
         self.fresh_repairs = version in EVIDENCE_TOOL_VERSIONS
         #: agent-research-16 writes formulas as LaTeX, brackets included (IR-1438).
         self.latex = agent.pin.prompt_version in LATEX_PROMPT_VERSIONS
+        #: agent-research-18 is told to fix a quotation as a quotation (IR-1156).
+        self.quotations = agent.pin.prompt_version in QUOTATION_PROMPT_VERSIONS
         #: research-10 numbers earlier Turns and lists what they cited (IR-1168).
         self.cites = version in CITED_TOOL_VERSIONS
         #: research-11 and later quote paper text wherever it reaches the model (IR-1196).
@@ -922,7 +927,8 @@ class _Run:
             return None
         # `history` already ends with the draft; the feedback follows it.
         history = [*history, User(assurance.feedback(found, unseen=self.fresh_repairs, latex=self.latex,
-                                                    figures=self.investigation.visual))]
+                                                    figures=self.investigation.visual,
+                                                    quotations=self.quotations))]
         request, status = self.agent.estimate(self.request(history, closed=True))
         if not self.budget.fits([(status.occupancy_tokens, request.max_output_tokens)]):
             return None
