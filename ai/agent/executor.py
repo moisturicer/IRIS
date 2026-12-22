@@ -32,9 +32,10 @@ from ai.agent.context import (
 )
 from ai.agent.protocol import (
     AgentRequest, ModelTurn, NotFinal, Pin, StopReason, Text, ToolGroup, ToolResult, User, final_answer,
-    images,
+    figures,
 )
 from ai.agent.prompts import (  # noqa: F401 -- re-exported: callers and pinned tests name them here
+    ATTACHMENTS_INSTRUCTIONS, ATTACHMENTS_PREFIX, ATTACHMENTS_PROMPT_VERSION, ATTACHMENTS_TOOL_VERSION,
     CHAT_INSTRUCTIONS, CHAT_PROMPT_VERSION, CHAT_TOOL_VERSION, CITED_INSTRUCTIONS, CITED_NOTE, CITED_PROMPT_VERSION,
     CITED_TOOL_VERSION, COHERENT_INSTRUCTIONS, DATED_INSTRUCTIONS, DATED_PROMPT_VERSION,
     DATED_TOOL_VERSION, DETAILS_INSTRUCTIONS, DETAILS_PROMPT_VERSION, DETAILS_TOOL_VERSION,
@@ -56,6 +57,8 @@ from ai.agent.tools import (
     ASK_CLARIFICATION, ENDS_RUN, OUTAGES, READ_MANUSCRIPT, TOOL_UNAVAILABLE, Investigation, RunEnded,
 )
 from ai.domain.answer_text import in_prose
+from ai.domain.attachments import UNSUPPORTED as ATTACHMENTS_UNSUPPORTED, Attachment
+from ai.domain.figures import Image
 from ai.domain.ports import LLMProvider, ProviderRejected, TransientProviderError, UnsupportedCapability
 from ai.research import recency
 from ai.research.tools import EARLIER_COMMITTED, NO_FIGURE, OK, UNAVAILABLE
@@ -73,35 +76,41 @@ RESEARCH_TOOL_VERSIONS = (RESEARCH_TOOL_VERSION, METADATA_TOOL_VERSION, MANUSCRI
                           RECOVERY_TOOL_VERSION, HYBRID_TOOL_VERSION, LISTING_TOOL_VERSION,
                           CHAT_TOOL_VERSION, EVIDENCE_TOOL_VERSION, COHERENT_TOOL_VERSION, CITED_TOOL_VERSION,
                           DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION,
-                          FIGURES_TOOL_VERSION)
+                          FIGURES_TOOL_VERSION, ATTACHMENTS_TOOL_VERSION)
 #: Pins that offer research-7's tools and never mention an unseen draft in a repair (IR-1004, IR-1166, IR-1168).
 EVIDENCE_TOOL_VERSIONS = (EVIDENCE_TOOL_VERSION, COHERENT_TOOL_VERSION, CITED_TOOL_VERSION,
                           DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION,
-                          FIGURES_TOOL_VERSION)
+                          FIGURES_TOOL_VERSION, ATTACHMENTS_TOOL_VERSION)
 #: Versions that number earlier Turns and list what they cited (IR-1168).
 CITED_TOOL_VERSIONS = (CITED_TOOL_VERSION, DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION,
-                       DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
+                       DATED_TOOL_VERSION, FIGURES_TOOL_VERSION, ATTACHMENTS_TOOL_VERSION)
 #: Versions that quote paper text wherever it reaches the model (IR-1196).
 DELIMITED_TOOL_VERSIONS = (DELIMITED_TOOL_VERSION, SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION,
-                           DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
+                           DATED_TOOL_VERSION, FIGURES_TOOL_VERSION, ATTACHMENTS_TOOL_VERSION)
 #: Versions that may be sent a passage the reader selected (IR-581).
-SELECTION_TOOL_VERSIONS = (SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
+SELECTION_TOOL_VERSIONS = (SELECTION_TOOL_VERSION, DETAILS_TOOL_VERSION, DATED_TOOL_VERSION, FIGURES_TOOL_VERSION,
+                           ATTACHMENTS_TOOL_VERSION)
 #: Versions that offer paper_details (IR-1278).
-DETAILS_TOOL_VERSIONS = (DETAILS_TOOL_VERSION, DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
+DETAILS_TOOL_VERSIONS = (DETAILS_TOOL_VERSION, DATED_TOOL_VERSION, FIGURES_TOOL_VERSION, ATTACHMENTS_TOOL_VERSION)
 #: Versions told today's date, whose tools read the three dates (IR-1316).
-DATED_TOOL_VERSIONS = (DATED_TOOL_VERSION, FIGURES_TOOL_VERSION)
+DATED_TOOL_VERSIONS = (DATED_TOOL_VERSION, FIGURES_TOOL_VERSION, ATTACHMENTS_TOOL_VERSION)
 #: Versions that may look at a Figure (IR-1440).
-FIGURES_TOOL_VERSIONS = (FIGURES_TOOL_VERSION,)
+FIGURES_TOOL_VERSIONS = (FIGURES_TOOL_VERSION, ATTACHMENTS_TOOL_VERSION)
+#: Versions that may be sent images the reader attached (IR-1444).
+ATTACHMENT_TOOL_VERSIONS = (ATTACHMENTS_TOOL_VERSION,)
 #: Prompt versions whose repair allows brackets inside formulas and code (IR-1438).
-LATEX_PROMPT_VERSIONS = (LATEX_PROMPT_VERSION, FIGURES_PROMPT_VERSION, QUOTATION_PROMPT_VERSION)
+LATEX_PROMPT_VERSIONS = (LATEX_PROMPT_VERSION, FIGURES_PROMPT_VERSION, QUOTATION_PROMPT_VERSION,
+                         ATTACHMENTS_PROMPT_VERSION)
 #: Prompt versions whose repair tells a wrong quotation from a wrong title (IR-1156).
-QUOTATION_PROMPT_VERSIONS = (QUOTATION_PROMPT_VERSION,)
+QUOTATION_PROMPT_VERSIONS = (QUOTATION_PROMPT_VERSION, ATTACHMENTS_PROMPT_VERSION)
 #: Of the bytes a read may fill, the share kept for JSON escaping of its text.
 ESCAPE_SHARE = 0.9
 #: Over-capacity codes that close research rather than end the run; the final answer must still fit.
 WINDOW_FULL = (CONTEXT_EXHAUSTED, REQUEST_BYTES_EXCEEDED)
 SUPPORTED = {"public_version": runs_config.PROTOCOL, "state_version": runs_config.SCHEMA}
 STATE_PAPERS = 50
+#: Ends a run whose reader's images cannot be read back: the Conversation or account is gone (IR-1444).
+ATTACHMENTS_MISSING = "attachments_missing"
 #: What stands in for a Figure that may no longer be sent (IR-1440).
 FIGURE_GONE = json.dumps({"status": UNAVAILABLE, "reason": NO_FIGURE})
 #: A delivered Turn's renumbered markers, kept out of the history so the model cannot copy them.
@@ -172,6 +181,9 @@ class AgentExecutor:
             return await self._direct(question)
         if tools is None or context is None:
             raise Unavailable("unsupported_pin")
+        if context.attachments and self.pin.tool_version not in ATTACHMENT_TOOL_VERSIONS:
+            # Never answered as though no image had been attached (IR-1444).
+            raise Unavailable(ATTACHMENTS_UNSUPPORTED)
         if self.price is None and getattr(self.provider, "paid", True):
             raise Unavailable("price_unknown")
         try:
@@ -369,7 +381,11 @@ class _Run:
             listing=tool_set in (LISTING_TOOL_VERSION, CHAT_TOOL_VERSION),
             # By version, not tool_set: research-13 shares research-7's tool set and adds this one.
             details=version in DETAILS_TOOL_VERSIONS, visual=version in FIGURES_TOOL_VERSIONS,
-            today=(context.today or recency.today()) if version in DATED_TOOL_VERSIONS else None)
+            today=(context.today or recency.today()) if version in DATED_TOOL_VERSIONS else None,
+            attached=len(context.attachments),
+            earlier=context.earlier_attachments if version in ATTACHMENT_TOOL_VERSIONS else ())
+        #: The reader's images sent with the question, read once this run starts (IR-1444).
+        self.attached: tuple = ()
         #: research-7 names a Paper Chat's paper and repairs a failing answer twice (IR-995).
         self.chat = tool_set == CHAT_TOOL_VERSION
         self.repairs = 2
@@ -401,7 +417,8 @@ class _Run:
                                         handoff=(context.handoff or {}).get("revision"),
                                         selection=(context.selection.to_json() if context.selection
                                                    else {"withdrawn": True} if context.selection_withdrawn
-                                                   else None))
+                                                   else None),
+                                        attachments=context.attachments, earlier=self.investigation.earlier)
         # The compact handoff the history now opens with, and the original Turns still carried whole (IR-734).
         self.handoff = (context.handoff or {}).get("body")
         self.handoff_revision = (context.handoff or {}).get("revision")
@@ -422,6 +439,8 @@ class _Run:
                             tools=self.investigation.specs(), tool_choice="none" if closed else "auto")
 
     async def run(self) -> Result:
+        self.attached = await self._attachments(
+            [(n, None, i) for n, i in enumerate(self.context.attachments, start=1)])
         resumed = await self._resume()
         history, stale = resumed if resumed is not None else (await self._open(), 0)
         while self._may_gather(stale):
@@ -483,6 +502,20 @@ class _Run:
         turn = await self._attempt(request, status, "final")
         history.append(turn)
         return await self._deliver(turn, history)
+
+    async def _attachments(self, wanted) -> tuple[Attachment, ...]:
+        """The reader's images named by (position, Turn, id), read now; all of them or the run ends (IR-1444)."""
+        if not wanted:
+            return ()
+        try:
+            found = await self.tools.attachments([i for _, _, i in wanted])
+        except OUTAGES as failure:
+            log.warning("attached images not read: %s", type(failure).__name__)
+            raise Unavailable(TOOL_UNAVAILABLE) from None
+        if any(i not in found for _, _, i in wanted):
+            raise Unavailable(ATTACHMENTS_MISSING)
+        return tuple(Attachment(i, position, *found[i][:3], turn=turn, data=found[i][3])
+                     for position, turn, i in wanted)
 
     def _room(self, history, results, unanswered) -> int:
         """What a read may return now, leaving room to close research and answer.
@@ -580,7 +613,7 @@ class _Run:
                 and self.compactions < rule.max_attempts and status.occupancy_tokens >= rule.threshold_tokens)
 
     def _closing(self, shown: dict, scope) -> list:
-        """The state message, the Paper Chat note, today's date and the reader's question, in that order."""
+        """The state message, the Paper Chat note, today's date, earlier images and the reader's question, in that order."""
         history: list = []
         if shown:
             if self.delimit:
@@ -596,8 +629,11 @@ class _Run:
         history += self._selection(scope)
         if self.investigation.today is not None:
             history.append(User(TODAY_PREFIX + json.dumps(recency.window(self.investigation.today))))
+        if self.investigation.earlier:
+            history.append(User(ATTACHMENTS_PREFIX + json.dumps(
+                [{"turn": e.turn, "images": len(e.ids)} for e in self.investigation.earlier])))
         # The reader's words, unchanged unless they would pass for derived context.
-        history.append(User(compacting.reader(self.question)))
+        history.append(User(compacting.reader(self.question), images=self.attached))
         return history
 
 
@@ -826,20 +862,21 @@ class _Run:
 
     async def _figures_current(self, request: AgentRequest) -> AgentRequest:
         """`request` without any image this reader may not have sent at this moment (IR-1440)."""
-        sent = {image.ref for image in images(request.history)}
+        sent = {image.ref for image in figures(request.history)}
         await self._withdraw_figures(sent - self.gone_figures)
         if not sent & self.gone_figures:
             return request
         return replace(request, history=tuple(
             ToolResult(entry.call_id, FIGURE_GONE, control_only=True)
-            if isinstance(entry, ToolResult) and entry.image and entry.image.ref in self.gone_figures else entry
+            if isinstance(entry, ToolResult) and isinstance(entry.image, Image)
+            and entry.image.ref in self.gone_figures else entry
             for entry in request.history))
 
     async def _reopened(self, history: list) -> list:
         """A saved history with each image asked for again, since only its reference was kept (IR-1440)."""
         usable = {seen.ref for seen in self.investigation.opened.values()}
         found: dict = {}
-        for image in images(history):
+        for image in figures(history):
             if image.ref in found:
                 continue
             try:
@@ -850,10 +887,20 @@ class _Run:
         gone = frozenset(ref for ref, image in found.items() if image is None)
         self.gone_figures |= gone
         self.investigation.withdraw(gone)
-        return [entry if not isinstance(entry, ToolResult) or entry.image is None
+        history = await self._with_attachments(history)
+        return [entry if not isinstance(entry, ToolResult) or not isinstance(entry.image, Image)
                 else replace(entry, image=found[entry.image.ref]) if found[entry.image.ref] is not None
                 else ToolResult(entry.call_id, FIGURE_GONE, control_only=True)
                 for entry in history]
+
+    async def _with_attachments(self, history: list) -> list:
+        """A saved history with the reader's images read again: a checkpoint keeps only their ids (IR-1444)."""
+        again = [e.image for e in history if isinstance(e, ToolResult) and isinstance(e.image, Attachment)]
+        found = {image.id: image for image in await self._attachments([(i.position, i.turn, i.id) for i in again])}
+        return [replace(e, images=self.attached) if isinstance(e, User) and e.images
+                else replace(e, image=found[e.image.id])
+                if isinstance(e, ToolResult) and isinstance(e.image, Attachment) else e
+                for e in history]
 
     async def _attempt(self, request: AgentRequest, status, phase: str) -> ModelTurn:
         await self._handoff_current()
@@ -928,7 +975,8 @@ class _Run:
         # `history` already ends with the draft; the feedback follows it.
         history = [*history, User(assurance.feedback(found, unseen=self.fresh_repairs, latex=self.latex,
                                                     figures=self.investigation.visual,
-                                                    quotations=self.quotations))]
+                                                    quotations=self.quotations,
+                                                    pictures=self.investigation.pictures))]
         try:
             request, status = self.agent.estimate(self.request(history, closed=True))
         except Unavailable as full:
@@ -951,9 +999,10 @@ class _Run:
         if self.investigation.outages:
             # Said by the application, not left to the model; it is part of the stored Turn (IR-731).
             answer = f"{answer}\n\n{assurance.outage_limitation(self.investigation.outages)}"
-        figures = assurance.figure_limitation(self.investigation)
-        if figures:
-            answer = f"{answer}\n\n{figures}"
+        for line in (assurance.figure_limitation(self.investigation),
+                     assurance.picture_limitation(self.investigation, citations)):
+            if line:
+                answer = f"{answer}\n\n{line}"
         sink = stream.active()
         if sink is not None and self.agent.enforce_checks:
             # The answer is only known once the checks are done, so it is shown now, whole, and typed out by the page.

@@ -1,4 +1,5 @@
 from django.urls import path
+from .views.attachments import ChatAttachmentUploadView, ChatAttachmentView
 from .views.brief import PaperBriefView
 from .views.grants import (
     ReaderPathView, ReaderSessionGrantView, RunGrantRenewView, RunGrantView, RuntimeEdgeGrantView,
@@ -37,6 +38,8 @@ urlpatterns = [
     path("internal/records/<int:pk>/figures/", RuntimeFigureListView.as_view(), name="ai-runtime-figures"),
     path("internal/records/<int:pk>/figures/<int:figure_id>/", RuntimeFigureView.as_view(),
          name="ai-runtime-figure"),
+    path("attachments/", ChatAttachmentUploadView.as_view(), name="ai-attachments"),
+    path("attachments/<uuid:pk>/", ChatAttachmentView.as_view(), name="ai-attachment"),
     path("reader/", ReaderPathView.as_view(), name="ai-reader-path"),
     path("search/", RetiredAnswerView.as_view(), name="ai-search"),
     path("status/", AIStatusView.as_view(),       name="ai-status"),

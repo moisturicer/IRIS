@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Any, Optional, Union
 
+from ai.domain.attachments import Attachment
 from ai.domain.figures import Image
 
 
@@ -82,6 +83,8 @@ class User:
     dependencies: frozenset = frozenset()
     #: Older derived context without a complete source manifest cannot be resent.
     unverified_provenance: bool = False
+    #: The reader's own images, sent before the text (IR-1444).
+    images: tuple[Attachment, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -95,8 +98,8 @@ class ToolResult:
     control_only: bool = False
     #: An exact count or a list of titles: Record metadata, never Record text (IR-994).
     metadata_only: bool = False
-    #: A Figure sent with the text (IR-1440).
-    image: Optional[Image] = None
+    #: A Figure (IR-1440), or an earlier image of the reader's (IR-1444), sent with the text.
+    image: Union[Image, Attachment, None] = None
 
 
 Entry = Union[User, ModelTurn, ToolResult]
@@ -151,9 +154,16 @@ class AgentRequest:
     tool_choice: str = "auto"
 
 
-def images(history) -> list[Image]:
-    """The Figures `history` sends."""
-    return [entry.image for entry in history if isinstance(entry, ToolResult) and entry.image is not None]
+def images(history) -> list:
+    """Every image `history` sends: the reader's own and papers' Figures."""
+    return [image for entry in history
+            for image in (entry.images if isinstance(entry, User)
+                          else (entry.image,) if isinstance(entry, ToolResult) and entry.image is not None else ())]
+
+
+def figures(history) -> list[Image]:
+    """The papers' Figures `history` sends."""
+    return [image for image in images(history) if isinstance(image, Image)]
 
 
 class IncompatibleContinuation(Exception):

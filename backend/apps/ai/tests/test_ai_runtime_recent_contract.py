@@ -117,7 +117,8 @@ def test_only_agent_research_15_and_later_say_what_recent_means():
     assert PROMPTS[("agent-research-15", "research-14")] is DATED_INSTRUCTIONS
     assert {pin for pin, text in PROMPTS.items() if "[IRIS today]" in text} == {
         ("agent-research-15", "research-14"), ("agent-research-16", "research-14"),
-        ("agent-research-17", "research-15"), ("agent-research-18", "research-15")}
+        ("agent-research-17", "research-15"), ("agent-research-18", "research-15"),
+        ("agent-research-19", "research-16")}
     # Built on research-14's text, with the old completion-years-only rule gone.
     assert "filter by are completion years" in FULLER_INSTRUCTIONS
     assert "filter by are completion years" not in DATED_INSTRUCTIONS

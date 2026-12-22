@@ -418,3 +418,7 @@ Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Sto
 3. **`agent-research-18` is `agent-research-17` with one more repair rule:** quote the source exactly or drop the quotation marks, and keep every other quotation. Its instructions and tools are the same bytes. Earlier pins keep their repair text, which calls such words a title. New runs are pinned to `agent-research-18`/`research-15`.
 
 **Not measured.** The tests use a scripted model. Whether fewer real drafts are refused needs a paid run, which needs the owner's approval; none was made.
+
+## Amendment — 2026-12-23 (IR-1444): the reader's own images
+
+**Status: Accepted** by Jive Tyler I. Revalde, owner, in chat on 2026-12-23, with [ADR-080](080-readers-attach-images-in-ask-iris.md), which decides it. New runs pin `agent-research-19`/`research-16`: a question may carry up to ten images the reader attached, and `view_attachment` opens one from an earlier question. The runtime may read, bind and delete rows of one Django table, `ai_chatattachment`, always as the reader its grant names. It keeps `agent-research-18`'s title and quotation checks and repair wording (IR-1156); words quoted from the reader's own image are exempt, only in a sentence that names it.

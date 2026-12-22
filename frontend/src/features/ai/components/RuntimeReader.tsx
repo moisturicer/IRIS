@@ -21,6 +21,8 @@ import { EditQuestion } from "./EditQuestion";
 import { ASK_STARTERS, PAPER_STARTERS } from "./askStarters";
 import { TokenUsageMeter } from "./TokenUsageMeter";
 import { AskedPassage, SELECTION_QUESTION, SELECTION_REFUSALS, SelectionChip, selectionRefusal, type AskSelection } from "./SelectionChip";
+import { AskedImages, ATTACHMENT_REFUSALS, attachmentRefusal, AttachmentTray } from "../attachments/AttachedImages";
+import { MAX_IMAGES, TOO_MANY, useAttachments } from "../attachments/useAttachments";
 import { AskAboutContext, type AskAbout } from "../counts/askAbout";
 import { RecordFiguresContext, useRecordFigures } from "../figures/recordFigures";
 import { conversationTotals, toMessages, useCitedRecords } from "../runtime/messages";
@@ -142,7 +144,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
   const [error, setError] = useState<Trouble>();
   const generation = useRef(0);
   const pending = useRef<{ question: string; depth: Depth; key: string; conversation?: ReaderConversation;
-    selection?: SelectionRequest }>();
+    selection?: SelectionRequest; attachments: readonly string[] }>();
   const pendingRetry = useRef<{ key: string; run: ReaderRun }>();
   const sending = useRef(false);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -186,6 +188,9 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
     ? { record_id: selection.recordId, manuscript_revision: selection.manuscriptRevision, page: selection.page,
         quote: selection.quote }
     : undefined;
+  // The reader's own images, waiting to go with the next question (IR-1444).
+  const { images, note: imageNote, setNote: setImageNote, add: addImages, remove: removeImage, clear: clearImages,
+    restore: restoreImages, uploading } = useAttachments();
   const reportTitle = useRef(onTitle);
   reportTitle.current = onTitle;
   // Opening a conversation by its address: loading, then its content or one of the shared read states (IR-906).
@@ -216,6 +221,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
     loadedConversationId.current = undefined;
     setConversation(undefined); setRun(undefined); setError(undefined);
     pending.current = undefined; pendingRetry.current = undefined;
+    clearImages(true);
     setOpening(conversationId ? "loading" : undefined);
     if (conversationId) {
       setBusy(true);
@@ -232,7 +238,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
     const epoch = generation;
     return () => { ++epoch.current; };
     // A scope/address change detaches; it never asks the worker to cancel.
-  }, [api, conversationId, fail, reopen, openAttempt]);
+  }, [api, clearImages, conversationId, fail, reopen, openAttempt]);
 
   useEffect(() => {
     if (!run || !activeRun(run) || error) return;
@@ -248,19 +254,24 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
     return () => { cancelled = true; clearTimeout(timer); };
   }, [api, run, error, fail, reopen]);
 
-  const send = async (question: string, retry = false): Promise<boolean> => {
-    if (sending.current) return false;
-    const request = retry ? pending.current : { question, depth, key: crypto.randomUUID(), conversation, selection: asked };
+  /** `sentBefore`: the images of a question asked again or edited, sent instead of the waiting ones. */
+  const send = async (question: string, retry = false, sentBefore?: readonly string[]): Promise<boolean> => {
+    if (sending.current || (uploading && !sentBefore)) return false;
+    const attachments = sentBefore ?? images.flatMap(image => image.id ?? []);
+    const request = retry ? pending.current
+      : { question, depth, key: crypto.randomUUID(), conversation, selection: asked, attachments };
     if (!request) return false;
     pending.current = request;
     sending.current = true;
     // A new question follows its progress at the bottom (IR-1391).
     pinned.current = true;
+    // They leave the tray with the words, and come back with them if the question is refused.
+    if (!retry && !sentBefore) clearImages();
     setBusy(true); setError(undefined);
     const version = generation.current;
     try {
       const next = await api.submit(request.question, request.depth, request.key, request.conversation,
-        request.selection);
+        request.selection, request.attachments);
       if (version !== generation.current) return false;
       pending.current = undefined;
       if (request.selection) onSelectionChange?.(null);
@@ -271,16 +282,26 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
       return true;
     } catch (failure) {
       if (version !== generation.current) return false;
+      const imageRefusal = request.attachments.length ? attachmentRefusal(failure) : null;
+      if (imageRefusal) {
+        pending.current = undefined;
+        setDraft(request.question);
+        restoreImages(request.attachments);
+        setImageNote(ATTACHMENT_REFUSALS[imageRefusal]);
+        return false;
+      }
       const refusal = request.selection ? selectionRefusal(failure) : null;
       if (refusal) {
         pending.current = undefined;
         setDraft(request.question);
+        restoreImages(request.attachments);
         setSelectionNote(SELECTION_REFUSALS[refusal]);
         return false;
       }
       if (isAxiosError(failure) && failure.response?.status === 409) {
         pending.current = undefined;
         setDraft(request.question);
+        restoreImages(request.attachments);
         if (request.conversation) {
           try { await reopen(request.conversation.id, version); } catch (reopenFailure) { fail(reopenFailure); }
         }
@@ -305,7 +326,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
   sendNow.current = send;
   useEffect(() => {
     const question = autoSend.current;
-    if (!question || opening || busy || error || (run && activeRun(run))) return;
+    if (!question || opening || busy || uploading || error || (run && activeRun(run))) return;
     // After the mount settles: a remount (React's development double mount, or a
     // conversation opening) restarts this reader and would orphan a request sent now.
     const timer = setTimeout(() => {
@@ -314,7 +335,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
       void sendNow.current(question);
     }, 0);
     return () => clearTimeout(timer);
-  }, [selection, opening, busy, error, run]);
+  }, [selection, opening, busy, uploading, error, run]);
 
   /** The reader asks the same question again: a new run linked to this one, however many times it is clicked. */
   const retryRun = async (again = false) => {
@@ -364,7 +385,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
       // A stopped question goes back in the box to edit and resend (IR-1236). Nothing is sent.
       if (next.state === "cancelled" && !compactionRun(next) && next.question) {
         // Never over text the reader has since typed.
-        if (!draftNow.current.trim()) setDraft(next.question);
+        if (!draftNow.current.trim()) { setDraft(next.question); restoreImages(next.attachments); }
         focusDraft.current = true;
       }
       // A final answer can win the Stop race. Reopen that committed outcome.
@@ -419,10 +440,10 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
     if (replacedKey) try { localStorage.setItem(replacedKey, JSON.stringify([...next])); } catch { /* optional */ }
     return next;
   });
-  const sendEdited = async (id: string, question: string) => {
+  const sendEdited = async (id: string, question: string, attachments: readonly string[]) => {
     setEditingRun(null);
     setAside(id, true);
-    if (!(await send(question))) setAside(id, false);
+    if (!(await send(question, false, attachments))) setAside(id, false);
   };
 
   const runs = [...(conversation?.runs ?? [])].filter(item => !replaced.has(item.id));
@@ -510,15 +531,16 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
           if (compactionRun(item)) return <CompactionStatus key={item.id} run={current} />;
           return <div key={item.id} className="space-y-5">
             {current.selection && <AskedPassage selection={current.selection} />}
+            {!!current.attachments?.length && <AskedImages ids={current.attachments} />}
             {messages.filter(m => m.id === `q:${item.id}` || m.id === `a:${item.id}`).map(m => <div key={m.id} ref={m.id === latestId ? latestRef : undefined}
               className={m.id === latestId ? "scroll-mt-4" : undefined}>
               {m.role === "user" && editingRun === item.id
                 ? <EditQuestion question={m.content} compact={dense} onCancel={() => setEditingRun(null)}
-                  onSend={question => void sendEdited(item.id, question)} />
+                  onSend={question => void sendEdited(item.id, question, current.attachments ?? [])} />
                 : <ChatMessageBubble message={m} compact={dense} inlineSources
                   sourcesSelected={m.id === selectedId} onSelectSources={onSelectSources}
                   controlsDisabled={blocked}
-                  onAskAgain={m.role === "user" ? question => void send(question) : undefined}
+                  onAskAgain={m.role === "user" ? question => void send(question, false, current.attachments ?? []) : undefined}
                   onEdit={m.role === "user" && item.id === editable ? () => setEditingRun(item.id) : undefined} />}
             </div>)}
             {(() => {
@@ -544,7 +566,7 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
           {error.missing && <Link to="/ai" className="inline-flex min-h-11 items-center underline text-accent">Start a new conversation</Link>}
         </div>}
         {canRetry && run && <div className="flex justify-end gap-1">
-          <button type="button" onClick={() => setDraft(run.question)} aria-label="Edit this question" title="Edit"
+          <button type="button" onClick={() => { setDraft(run.question); restoreImages(run.attachments); }} aria-label="Edit this question" title="Edit"
             className={ICON_ACTION}><i aria-hidden className="fas fa-pen text-small" /></button>
           <button type="button" onClick={() => void retryRun()} aria-label="Try this question again" title="Retry"
             className={ICON_ACTION}><i aria-hidden className="fas fa-rotate-right text-small" /></button>
@@ -555,8 +577,11 @@ export function RuntimeReader({ recordId, conversationId, initialDraft, onDraftC
       </div>
     </div>
     <ChatInput id={composerId} centered={centered} textareaRef={composerRef} onSend={text => void send(text)} draft={draft} onDraftChange={setDraft}
-      above={selection && <SelectionChip selection={selection} onRemove={() => onSelectionChange?.(null)}
-        note={selectionNote} />}
+      above={(selection || images.length > 0 || imageNote) && <div className="space-y-2">
+        {selection && <SelectionChip selection={selection} onRemove={() => onSelectionChange?.(null)} note={selectionNote} />}
+        <AttachmentTray images={images} note={imageNote} onRemove={removeImage} />
+      </div>}
+      onAttach={addImages} attachClosed={images.length >= MAX_IMAGES ? TOO_MANY : undefined} sendDisabled={uploading}
       beside={usage.latest && <TokenUsageMeter usage={usage.latest} />}
       onStop={run && activeRun(run) && !compactionRun(run) && !busy ? () => void stop() : undefined}
       maxLength={4000}

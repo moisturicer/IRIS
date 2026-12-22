@@ -23,6 +23,7 @@ from ai.agent.protocol import (
     ToolCall, ToolGroup, ToolResult, User, check_history,
 )
 from ai.agent.tools import Investigation, ManuscriptRead, SeenFigure
+from ai.domain.attachments import Attachment
 from ai.domain.figures import Image
 from ai.research.tools import Count, PassageRef, Reading, Source, Span
 
@@ -62,12 +63,13 @@ def prefix_digest(instructions: str, tools) -> str:
 
 
 def task_key(question: str, prior, state: dict, *, handoff: Optional[int] = None,
-             selection: Optional[dict] = None) -> str:
+             selection: Optional[dict] = None, attachments=(), earlier=()) -> str:
     """What the run is answering: the reader's words and the Conversation they follow.
 
     `handoff` is the compact handoff revision the Conversation opens with (IR-734).
     `selection` is the passage asked about as this claim found it (IR-581), so a
-    step taken with it is never resumed once it is withdrawn.
+    step taken with it is never resumed once it is withdrawn. `attachments` and
+    `earlier` are the reader's images it was asked with and may reopen (IR-1444).
     """
     body = json.dumps({
         "question": question,
@@ -75,6 +77,8 @@ def task_key(question: str, prior, state: dict, *, handoff: Optional[int] = None
         "state": state or {},
         **({"handoff": handoff} if handoff is not None else {}),
         **({"selection": selection} if selection is not None else {}),
+        **({"attachments": list(attachments)} if attachments else {}),
+        **({"earlier": [[e.turn, list(e.ids)] for e in earlier]} if earlier else {}),
     }, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(body.encode()).hexdigest()
 
@@ -94,12 +98,14 @@ def _item(item) -> dict:
 def _entry(entry) -> dict:
     if isinstance(entry, User):
         return {"t": "user", "text": entry.text, "sources": _sources(entry),
-                "unverified": entry.unverified_provenance}
+                "unverified": entry.unverified_provenance,
+                **({"images": [_attachment(i) for i in entry.images]} if entry.images else {})}
     if isinstance(entry, ToolResult):
         return {"t": "result", "call_id": entry.call_id, "content": entry.content,
                 "sources": _sources(entry), "control_only": entry.control_only,
                 "metadata_only": entry.metadata_only,
-                **({"image": _image(entry.image)} if entry.image is not None else {})}
+                **({"attachment": _attachment(entry.image)} if isinstance(entry.image, Attachment)
+                   else {"image": _image(entry.image)} if entry.image is not None else {})}
     return {"t": "model", "stop": entry.stop.value, "reasoned": entry.reasoned,
             "input_tokens": entry.input_tokens, "output_tokens": entry.output_tokens,
             "items": [_item(i) for i in entry.items], "sources": _sources(entry),
@@ -110,6 +116,12 @@ def _image(image: Image) -> dict:
     """Which Figure was sent, never its image: a takeover asks Django for it again (IR-1440)."""
     return {"record_id": image.record_id, "figure_id": image.figure_id, "media_type": image.media_type,
             "width": image.width, "height": image.height}
+
+
+def _attachment(image: Attachment) -> dict:
+    """Which of the reader's images was sent, never its bytes: a takeover reads them again (IR-1444)."""
+    return {"id": image.id, "position": image.position, "media_type": image.media_type,
+            "width": image.width, "height": image.height, "turn": image.turn}
 
 
 def _load_item(raw: dict):
@@ -126,11 +138,13 @@ def _load_item(raw: dict):
 def _load_entry(raw: dict):
     kind = raw["t"]
     if kind == "user":
-        return User(raw["text"], _load_sources(raw["sources"]), raw["unverified"] is True)
+        return User(raw["text"], _load_sources(raw["sources"]), raw["unverified"] is True,
+                    tuple(Attachment(**i) for i in raw.get("images", ())))
     if kind == "result":
         return ToolResult(raw["call_id"], raw["content"], _load_sources(raw["sources"]),
                           raw["control_only"] is True, raw.get("metadata_only") is True,
-                          Image(**raw["image"]) if raw.get("image") else None)
+                          Image(**raw["image"]) if raw.get("image")
+                          else Attachment(**raw["attachment"]) if raw.get("attachment") else None)
     if kind == "model":
         return ModelTurn(items=tuple(_load_item(i) for i in raw["items"]), stop=StopReason(raw["stop"]),
                          reasoned=bool(raw["reasoned"]), input_tokens=raw["input_tokens"],
@@ -196,6 +210,8 @@ def _investigation(found: Investigation) -> dict:
             "listed": [asdict(seen) for seen in found.listed.values()], "opened": list(found.opened),
             "sent": found.images_sent, "withheld": found.images_withheld, "withdrawn": found.images_withdrawn,
         }} if found.listed else {}),
+        **({"reopened": {"images": [list(i) for i in found.reopened], "withheld": found.attachments_withheld}}
+           if found.reopened or found.attachments_withheld else {}),
     }
 
 
@@ -226,6 +242,9 @@ def _restore_investigation(found: Investigation, raw: dict) -> None:
     found.opened = {handle: found.listed[handle] for handle in looked_at["opened"]}
     found.images_sent, found.images_withheld, found.images_withdrawn = (
         int(looked_at[key]) for key in ("sent", "withheld", "withdrawn"))
+    reopened = raw.get("reopened") or {"images": [], "withheld": 0}
+    found.reopened = [(int(turn), int(position)) for turn, position in reopened["images"]]
+    found.attachments_withheld = int(reopened["withheld"])
 
 
 def _span(span: Optional[Span]) -> Optional[list]:

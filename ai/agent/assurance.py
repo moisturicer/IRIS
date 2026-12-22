@@ -18,8 +18,8 @@ from typing import Optional
 
 from ai.agent import pictured
 from ai.agent.prompts import (
-    FIGURE_REPAIR_FEEDBACK, LATEX_REPAIR_FEEDBACK, QUOTATION_REPAIR_FEEDBACK, REPAIR_FEEDBACK as _FEEDBACK,
-    REPAIR_NOTE, UNSEEN_DRAFT,
+    ATTACHMENTS_REPAIR_FEEDBACK, FIGURE_REPAIR_FEEDBACK, LATEX_REPAIR_FEEDBACK, QUOTATION_REPAIR_FEEDBACK,
+    REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT,
 )
 from ai.agent.tools import Investigation, counted
 from ai.domain.answer_text import MATH, Held, in_prose, normalize_math, spans, words
@@ -68,6 +68,10 @@ _DENIED = re.compile(
 _ABSENCE = re.compile(
     r"\b(?:no|zero|0)\s+(?!(?:more|less|fewer)\b)(?:[\w-]+\s+){0,2}?(?:papers?|records?|stud(?:y|ies)|theses|thesis|matches|results)\b"
     r"|\bnone\b|\bnothing\b", re.I)
+#: Words copied in quotation marks; a bare figure in quotation marks is still a value.
+_COPIED = re.compile(r'“[^”\n]*[^\W\d_]{3}[^”\n]*”|"[^"\n]*[^\W\d_]{3}[^"\n]*"')
+#: Things an answer resting on images alone may count without calling the count approximate (ADR-080 §12).
+_FEW = frozenset(Decimal(n) for n in range(11))
 _LINE = re.compile(r"\n+")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 #: Any run of digits in a formula's source, where `2N` and `x_1` still state 2 and 1.
@@ -132,7 +136,8 @@ class _ReadOff:
 
     def __init__(self, held: Held, investigation: Investigation, remembered: dict):
         self.held = held
-        self.opened = {key for seen in investigation.opened.values() for key in seen.keys}
+        self.opened = {key for seen in investigation.opened.values() for key in seen.keys} | pictured.your_keys(
+            investigation.attached, investigation.reopened)
         #: What earlier answers read off each Figure, which a later one may repeat with the same words.
         self.remembered = remembered
         self.known = self.opened | set(remembered) | {
@@ -143,7 +148,7 @@ class _ReadOff:
         marks = pictured.read_from(self.held.restore(sentence))
         if marks & self.opened:
             return set()
-        return found.difference(*(self.remembered.get(mark, ()) for mark in marks))
+        return found.difference(*(self.remembered.get(pictured.recalled(mark), ()) for mark in marks))
 
     def in_prose(self, body: str, supported: set) -> set[Decimal]:
         missing: set[Decimal] = set()
@@ -164,7 +169,8 @@ def _earlier_values(answers) -> tuple[set[Decimal], dict]:
             for sentence in map(held.restore, _sentences(line)):
                 if pictured.read_from(sentence):
                     read.append(_MARKER.sub("", sentence))
-                elif QUALIFIER not in sentence:
+                # What an answer said of a reader's image is no established number (IR-1444).
+                elif QUALIFIER not in sentence and not pictured.names_yours(sentence):
                     plain |= numbers(sentence)
     return plain, pictured.remembered(read, numbers)
 
@@ -192,6 +198,45 @@ def _unsupported_in_formulas(held: Held, investigation: Investigation, supported
     return missing
 
 
+def _masked(line: str) -> tuple[str, list[str]]:
+    """`line` with one private character for each quotation, and the quotations with their marks.
+
+    A full stop inside a quotation then ends no sentence but the one the quotation closes.
+    """
+    quotes: list[str] = []
+
+    def mask(match: re.Match) -> str:
+        if len(quotes) >= _QUOTED_MOST:
+            return match.group()
+        quotes.append(match.group())
+        stop = match.group()[1:-1].rstrip()[-1:]
+        return chr(_QUOTED_FIRST + len(quotes) - 1) + (stop if stop in (".", "!", "?") else "")
+
+    return _QUOTE.sub(mask, _QUOTED.sub(" ", line)), quotes
+
+
+def _own_words(text: str, *, alone: bool) -> str:
+    """`text` without words copied from the reader's images: quotations in a sentence naming one (IR-1444).
+
+    An answer resting on images `alone` has nothing else to quote, and may copy at length in a block quote.
+    """
+    lines = []
+    for line in text.split("\n"):
+        if alone:
+            lines.append("" if line.lstrip().startswith(">") else _COPIED.sub("", line))
+            continue
+        masked, quotes = _masked(line)
+        shown = []
+        for sentence in _SENTENCE.split(masked):
+            named = pictured.names_yours(sentence)
+            for mark in _QUOTED.findall(sentence):
+                quote = quotes[ord(mark) - _QUOTED_FIRST]
+                sentence = sentence.replace(mark, "" if named and _COPIED.fullmatch(quote) else quote)
+            shown.append(sentence)
+        lines.append(" ".join(shown))
+    return "\n".join(lines)
+
+
 def _plain(text: str) -> str:
     """Words to compare: case, punctuation and a formula's LaTeX commands set aside."""
     return fold(_COMMAND.sub(" ", text))
@@ -215,22 +260,16 @@ def _misquoted(held: Held, investigation: Investigation, names: set[str]) -> lis
     """Quotations found in no passage that their own sentence cites (IR-1156).
 
     `names` are the titles, captions and catalogue names an answer may put in quotation marks.
+    Words quoted from an image of the reader's are its own, in a sentence that names it (IR-1444).
     """
-    wrong = []
-    for line in _LINE.split(_QUOTED.sub(" ", held.text)):
-        quotes: list[str] = []
-
-        def mask(match: re.Match) -> str:
-            if len(quotes) >= _QUOTED_MOST:
-                return match.group()
-            quotes.append(next(value for value in match.groups() if value is not None))
-            # A quotation's own full stop ends the sentence it closes.
-            stop = quotes[-1].rstrip()[-1:]
-            return chr(_QUOTED_FIRST + len(quotes) - 1) + (stop if stop in (".", "!", "?") else "")
-
-        for sentence in _sentences(_QUOTE.sub(mask, line)):
-            marks = [quotes[ord(mark) - _QUOTED_FIRST] for mark in _QUOTED.findall(sentence)]
-            if not marks:
+    wrong: list[str] = []
+    if investigation.pictures_alone:
+        return wrong
+    for line in _LINE.split(held.text):
+        masked, quotes = _masked(line)
+        for sentence in _sentences(masked):
+            marks = [quotes[ord(mark) - _QUOTED_FIRST][1:-1] for mark in _QUOTED.findall(sentence)]
+            if not marks or investigation.pictures and pictured.names_yours(sentence):
                 continue
             handles = {*cited(sentence), *(h for quote in marks for h in cited(quote))}
             read = [investigation.passages[h].text for h in handles if h in investigation.passages]
@@ -272,13 +311,16 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
     # Passage handles are the only citation namespace.
     for label in re.findall(r"\[[^\]\n]+\]", body):
         fail("unknown_citation", held.restore(label))
+    alone = investigation.pictures_alone
+    if investigation.pictures:
+        body = _own_words(body, alone=alone)
     kept, body = body, words(body)
     # A question answered with no repository context is general background; one whose
     # research failed is not, and its claims are still checked (IR-731).
     if not (investigation.researched or investigation.papers or investigation.counts
-            or investigation.outages):
+            or investigation.outages or investigation.pictures):
         return found
-    supported = {Decimal(f) for f in investigation.figures}
+    supported = {Decimal(f) for f in investigation.figures} | (_FEW if alone else frozenset())
     # An original Turn this run recovered was checked when delivered too (IR-735).
     earlier = [*(turn.answer for turn in prior), *investigation.recovered.values()]
     read_off = None
@@ -328,7 +370,8 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
     for line in _LINE.split(body.strip()):
         for sentence in _SENTENCE.split(line):
             stated = numbers(sentence) & exact
-            if not stated:
+            # An answer about images alone speaks of no repository.
+            if not stated and not alone:
                 for match in _EXHAUSTIVE.finditer(sentence):
                     if not _DENIED.search(sentence[:match.start()]):
                         fail("completeness_overclaim", match.group())
@@ -351,12 +394,12 @@ _ITEM_CHARS = 80
 
 
 def feedback(found: dict[str, list[str]], *, unseen: bool = False, latex: bool = False,
-             figures: bool = False, quotations: bool = False) -> str:
+             figures: bool = False, quotations: bool = False, pictures: bool = False) -> str:
     """Actionable instructions for the one repair, naming the draft's own failing items."""
     lines = [f"{REPAIR_NOTE} {UNSEEN_DRAFT}" if unseen else REPAIR_NOTE]
-    rules = (QUOTATION_REPAIR_FEEDBACK if quotations else FIGURE_REPAIR_FEEDBACK if figures
-             else LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK)
-    if "unknown_quotation" in found and not quotations:
+    rules = (ATTACHMENTS_REPAIR_FEEDBACK if pictures else QUOTATION_REPAIR_FEEDBACK if quotations
+             else FIGURE_REPAIR_FEEDBACK if figures else LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK)
+    if "unknown_quotation" in found and "unknown_quotation" not in rules:
         # An earlier pin keeps its text, which calls quoted words a title (IR-1156).
         found = dict(found)
         misquoted = found.pop("unknown_quotation")
@@ -377,7 +420,7 @@ _STEPS = {
     "outline": "listing a paper's sections", "resolve_papers": "finding a named paper",
     "count_records": "counting records", "recover_turn": "rereading an earlier answer", "update_plan": "updating the research plan",
     "paper_details": "reading paper details", "list_figures": "listing a paper's figures",
-    "view_figure": "opening a figure",
+    "view_figure": "opening a figure", "view_attachment": "opening an earlier image",
 }
 
 
@@ -397,6 +440,19 @@ def figure_limitation(investigation: Investigation) -> str:
     if investigation.images_withdrawn:
         lines.append("A figure IRIS had opened stopped being available while this answer was prepared, so no "
                      "value here is read from it.")
+    return " ".join(lines)
+
+
+def picture_limitation(investigation: Investigation, citations) -> str:
+    """The fixed lines for the reader's own images: an answer resting on them alone, and any not shown (IR-1444)."""
+    lines = []
+    if investigation.pictures_alone and not citations:
+        several = investigation.attached + len(set(investigation.reopened)) > 1
+        lines.append(f"This answer comes from the {'images' if several else 'image'} you attached, not from papers "
+                     "in IRIS.")
+    if investigation.attachments_withheld:
+        lines.append("IRIS could not look again at every earlier image it asked for, because there was no room "
+                     "left; this answer does not describe what those images show.")
     return " ".join(lines)
 
 
@@ -505,6 +561,10 @@ def qualified(text: str, investigation: Investigation, *, prior=(), excluded=())
     for at, line in enumerate(lines):
         if not line.strip():
             out.append("")
+            continue
+        if investigation.pictures_alone and line.lstrip().startswith(">"):
+            # Copied from the reader's image (IR-1444).
+            out.append(line)
             continue
         block = held.block(line)
         if block:

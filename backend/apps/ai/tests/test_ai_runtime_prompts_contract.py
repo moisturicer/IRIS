@@ -19,6 +19,7 @@ from ai.agent import assurance, checkpoint, compaction, prompts, tools as toolse
 from ai.agent import executor as executing
 from ai.agent.executor import AgentExecutor, _Run
 from ai.agent.tools import Investigation
+from ai.domain.attachments import Earlier
 from ai.infrastructure.recording_adapter import RecordingAgentProvider
 
 #: checkpoint.prefix_digest of each pinned version's instructions and tool schemas, before the move.
@@ -52,6 +53,8 @@ PREFIXES = {
     ("agent-research-17", "research-15"): "6864b6f520d95e2bd02db71b9dce429328bae4c90a27f333df5aecbf9bd176a7",
     # agent-research-18 changes only its repair text, so its opening is agent-research-17's (IR-1156).
     ("agent-research-18", "research-15"): "6864b6f520d95e2bd02db71b9dce429328bae4c90a27f333df5aecbf9bd176a7",
+    # Recorded when agent-research-19 was written (IR-1444); view_attachment is added when earlier images exist.
+    ("agent-research-19", "research-16"): "973e09859c39c8601f3225b4a96edb76e8a0d76d934d6204effdb78302dd3d84",
 }
 #: The notes, prefixes and repair texts every research version sends, before the move.
 NOTES = "74d1d448eb110799d49624570b4ca686e8ddca28adf6cb0d53b647db008f27d2"
@@ -120,6 +123,6 @@ def test_the_texts_are_defined_in_the_prompts_module():
     assert compaction.STATE_PREFIX is prompts.STATE_PREFIX
     assert compaction.reader(prompts.STATE_PREFIX) == "(reader) " + prompts.STATE_PREFIX
     every = Investigation(None, clarify=True, metadata=True, manuscripts=True, recovery=True, hybrid=True,
-                          listing=True, details=True, visual=True).specs() + toolset.RESEARCH[:1] + (
+                          listing=True, details=True, visual=True, earlier=(Earlier(1, ("a",)),)).specs() + toolset.RESEARCH[:1] + (
         toolset.DATED_SEARCH, toolset.DATED_COUNT, toolset.DATED_LIST, toolset.DATED_DETAILS)
     assert {spec.description for spec in every} == set(prompts.TOOL_DESCRIPTIONS.values())

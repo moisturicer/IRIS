@@ -35,10 +35,12 @@ RUN_KEYS = {
     "capabilities", "compaction", "kind", "cursor", "retry_of", "retried_by", "activity", "usage",
     # The passage a question was asked about, withheld once unreadable (IR-581).
     "selection",
+    # The reader's own images on the question, by id and size only (IR-1444).
+    "attachments",
 }
 CONVERSATION_KEYS = {"protocol", "id", "revision", "title", "runs", "turns"}
 TURN_KEYS = {"id", "run_id", "ordinal", "question", "answer", "kind", "created_at", "citations", "facts", "papers",
-             "selection"}
+             "selection", "attachments"}
 CITATION_KEYS = {"record_id", "page", "quote", "revision", "regions", "title"}
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
