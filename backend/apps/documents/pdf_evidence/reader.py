@@ -239,7 +239,7 @@ def _preload():
     import pdfminer.pdfparser  # noqa: F401
     import pdfplumber  # noqa: F401
     import pypdf  # noqa: F401
-    import pypdf.filters  # noqa: F401  (pypdf 7 loads it on first use)
+    import pypdf.filters  # noqa: F401
     import pypdf.generic  # noqa: F401
 
     for codec in ("latin-1", "utf-16", "utf-16be", "utf-16le", "ascii", "cp1252"):
