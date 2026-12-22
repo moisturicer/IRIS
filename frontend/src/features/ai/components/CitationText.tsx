@@ -7,6 +7,9 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import type { ChatCitation } from "@/types/ai";
+import type { ExactCount } from "../counts/breakdown";
+import { CountChart } from "../counts/CountChart";
+import { COUNT_ELEMENT, remarkCounts } from "../counts/placeCounts";
 import { AnswerFigure } from "../figures/AnswerFigure";
 import { FIGURE_ELEMENT, remarkFigures } from "../figures/placeFigures";
 import { RecordFiguresContext } from "../figures/recordFigures";
@@ -134,8 +137,19 @@ function PlacedFigure({ "data-figure": placed = "" }: { "data-figure"?: string }
   );
 }
 
-/** The one element react-markdown is asked to draw that is not HTML. */
-const FIGURE_COMPONENT = { [FIGURE_ELEMENT]: PlacedFigure } as object;
+/** The counts a placed chart is drawn from, read from context for the same reason. */
+const AnswerCounts = createContext<{ counts: readonly ExactCount[]; countedAt?: string }>({ counts: [] });
+
+function PlacedCount({ "data-count": placed }: { "data-count"?: string }) {
+  const { counts, countedAt } = useContext(AnswerCounts);
+  const count = counts[Number(placed)];
+  return count ? <CountChart count={count} countedAt={countedAt} /> : null;
+}
+
+const NO_COUNTS: readonly ExactCount[] = [];
+
+/** The elements react-markdown is asked to draw that are not HTML. */
+const PLACED_COMPONENTS = { [FIGURE_ELEMENT]: PlacedFigure, [COUNT_ELEMENT]: PlacedCount } as object;
 
 interface CitationTextProps {
   text: string;
@@ -146,10 +160,13 @@ interface CitationTextProps {
   pageMarkers?: boolean;
   /** Papers named in the text that link to their overview. */
   papers?: readonly { title: string; record_id: number }[];
+  /** Exact breakdowns behind the text, drawn under the block that names their groups. */
+  counts?: readonly ExactCount[];
+  countedAt?: string;
   className?: string;
 }
 
-export function CitationText({ text, citations, streaming = false, pageMarkers = false, papers = [], className }: CitationTextProps) {
+export function CitationText({ text, citations, streaming = false, pageMarkers = false, papers = [], counts = NO_COUNTS, countedAt, className }: CitationTextProps) {
   const figures = useContext(RecordFiguresContext);
   const byMarker = new Map(citations.map((citation) => [citation.marker, citation]));
 
@@ -183,12 +200,13 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
 
   return (
     <AnswerCitations.Provider value={{ citations, titled: !pageMarkers }}>
+    <AnswerCounts.Provider value={{ counts, countedAt }}>
     <div className={className}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkLimitMath, [remarkCitations, { streaming }], [remarkFigures, { citations, figures }]]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkLimitMath, [remarkCitations, { streaming }], [remarkFigures, { citations, figures }], [remarkCounts, { counts }]]}
         rehypePlugins={[rehypeHighlight, rehypeKatex]}
         components={{
-          ...FIGURE_COMPONENT,
+          ...PLACED_COMPONENTS,
           a: CitationLink,
           // A model-invented image would look like a figure that failed to load.
           img: () => null,
@@ -204,6 +222,7 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
         {linkPapers(nestLists(breakLongRuns(text)), streaming ? [] : papers)}
       </ReactMarkdown>
     </div>
+    </AnswerCounts.Provider>
     </AnswerCitations.Provider>
   );
 }

@@ -386,3 +386,22 @@ Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Sto
 **Known limits.** Two papers can each have a "Figure 3"; the check compares the number or page, not the paper. What an answer says about a figure without numbers is not checked.
 
 **Not measured.** Every test uses a scripted model. That the provider accepts an image in a tool result is documented by OpenRouter but has not been tried here, and how well the model reads real charts is unknown. Both need a small paid check, which needs the owner's approval; none was made.
+
+## Amendment — 2026-12-23 (IR-1441): exact breakdowns are drawn as charts under the answer
+
+**Status: Proposed.** Drafted by an AI agent for IR-1441. The owner chose items 1 to 6 in chat on 2026-12-23; the amendment as a whole still needs review before it ships.
+
+**Why.** The runtime counts papers in code and sends each count with the answer (`facts`), but the page dropped them. A breakdown by year or by Area reached the reader only as a sentence.
+
+1. **A chart is drawn only from a stored exact count, never from numbers the model wrote.** The answer's text is unchanged. No endpoint, migration, prompt or tool version is added. The page reads the `facts` it already receives, which Django's row policy filtered and a reopen withholds with the answer.
+2. **It appears only when one paragraph, list or table names at least two of the count's groups,** directly under that block, at most two per answer. IRIS often counts by Area only to learn the names, and such counts are stored too: of 28 stored breakdowns in the development database, this rule showed 4 and hid 24.
+   - **Gain:** no chart about something the answer does not say. **Cost:** an answer that names one group, or spreads the groups over several paragraphs, shows none.
+   - **Considered:** showing every stored breakdown (most would be unrelated), and letting the model ask for a chart (a new prompt version, and one more thing it can get wrong).
+3. **The reader can change the view** (columns, line for years only, pie, table), show counts or shares, and change the order. Years include those between the first and last with no papers, as 0. Papers with no value come last as "Not recorded". Ten groups are shown until the reader asks for all; a pie gathers the smallest as "Other". The table holds every value for keyboard and screen readers.
+4. **Selecting a group puts a question in the message box,** with the count's own filters. It is never sent, and never replaces words the reader typed.
+5. **No link to Discover.** Discover lists published papers only, so its number could differ from the count.
+6. **Recharts draws the charts** (MIT), in a chunk loaded only when an answer has one: about 130 KB compressed. If it fails, the table is shown.
+   - **Gain:** lines, pies, tooltips and keyboard movement without writing them here. **Cost:** a dependency and that download.
+   - **Considered:** Mermaid (static, and the site's Content-Security-Policy blocks the styles it injects), Chart.js (about 55 KB, but drawn on a canvas that a screen reader cannot read) and plain HTML bars (no download, no line or pie).
+
+**Known limits.** The page matches group names in the text, so a paraphrased Area is not recognised. A chart shows the count as it was when the answer was written; the caption gives the date. Downloads and copied answers stay text. The model is not told that charts are drawn, so asked for one it may still say it cannot make it; that needs one sentence in the next prompt version.
