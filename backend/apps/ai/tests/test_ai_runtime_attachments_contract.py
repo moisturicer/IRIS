@@ -241,6 +241,12 @@ def test_copied_words_are_no_paper_title_only_beside_the_image():
     assert len(requests) == 3
 
 
+def test_the_readers_image_may_be_quoted_beside_a_paper_at_any_length():
+    draft = f'Your image says "The gauge failed. It was replaced on 12 May 2024." Floods rise. {CITE}'
+    requests, result = ask(Attached(), FOUND, reply(draft))
+    assert len(requests) == 2 and '"The gauge failed. It was replaced on 12 May 2024."' in result.answer
+
+
 @pytest.mark.parametrize("sent", [(), ("a",)])
 def test_the_paper_quotation_rule_of_agent_research_18_holds_with_and_without_an_image(sent):
     wrong = f'Floods rise, "as no gauge ever showed" {CITE}.'

@@ -198,6 +198,23 @@ def _unsupported_in_formulas(held: Held, investigation: Investigation, supported
     return missing
 
 
+def _masked(line: str) -> tuple[str, list[str]]:
+    """`line` with one private character for each quotation, and the quotations with their marks.
+
+    A full stop inside a quotation then ends no sentence but the one the quotation closes.
+    """
+    quotes: list[str] = []
+
+    def mask(match: re.Match) -> str:
+        if len(quotes) >= _QUOTED_MOST:
+            return match.group()
+        quotes.append(match.group())
+        stop = match.group()[1:-1].rstrip()[-1:]
+        return chr(_QUOTED_FIRST + len(quotes) - 1) + (stop if stop in (".", "!", "?") else "")
+
+    return _QUOTE.sub(mask, _QUOTED.sub(" ", line)), quotes
+
+
 def _own_words(text: str, *, alone: bool) -> str:
     """`text` without words copied from the reader's images: quotations in a sentence naming one (IR-1444).
 
@@ -207,9 +224,16 @@ def _own_words(text: str, *, alone: bool) -> str:
     for line in text.split("\n"):
         if alone:
             lines.append("" if line.lstrip().startswith(">") else _COPIED.sub("", line))
-        else:
-            lines.append(" ".join(_COPIED.sub("", s) if pictured.names_yours(s) else s
-                                  for s in _SENTENCE.split(line)))
+            continue
+        masked, quotes = _masked(line)
+        shown = []
+        for sentence in _SENTENCE.split(masked):
+            named = pictured.names_yours(sentence)
+            for mark in _QUOTED.findall(sentence):
+                quote = quotes[ord(mark) - _QUOTED_FIRST]
+                sentence = sentence.replace(mark, "" if named and _COPIED.fullmatch(quote) else quote)
+            shown.append(sentence)
+        lines.append(" ".join(shown))
     return "\n".join(lines)
 
 
@@ -241,19 +265,10 @@ def _misquoted(held: Held, investigation: Investigation, names: set[str]) -> lis
     wrong: list[str] = []
     if investigation.pictures_alone:
         return wrong
-    for line in _LINE.split(_QUOTED.sub(" ", held.text)):
-        quotes: list[str] = []
-
-        def mask(match: re.Match) -> str:
-            if len(quotes) >= _QUOTED_MOST:
-                return match.group()
-            quotes.append(next(value for value in match.groups() if value is not None))
-            # A quotation's own full stop ends the sentence it closes.
-            stop = quotes[-1].rstrip()[-1:]
-            return chr(_QUOTED_FIRST + len(quotes) - 1) + (stop if stop in (".", "!", "?") else "")
-
-        for sentence in _sentences(_QUOTE.sub(mask, line)):
-            marks = [quotes[ord(mark) - _QUOTED_FIRST] for mark in _QUOTED.findall(sentence)]
+    for line in _LINE.split(held.text):
+        masked, quotes = _masked(line)
+        for sentence in _sentences(masked):
+            marks = [quotes[ord(mark) - _QUOTED_FIRST][1:-1] for mark in _QUOTED.findall(sentence)]
             if not marks or investigation.pictures and pictured.names_yours(sentence):
                 continue
             handles = {*cited(sentence), *(h for quote in marks for h in cited(quote))}
