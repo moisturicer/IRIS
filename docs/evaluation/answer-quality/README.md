@@ -117,6 +117,28 @@ A reply that breaks the rubric is retried once and then left ungraded. Any ungra
 
 F09 fails because its questions use the manual compaction IR-957 removed ([IR-1004](../../testing/traceability/IR-1004.md)). Each case stops at that step, so its last question is never asked: the run records all 8 as `not_run` and scores them 0. They are not wrong answers, and they say nothing about how long conversations do now. Measuring that is IR-1119. Nothing after `research-11` has been measured.
 
+## The two-grader bar (IR-1432)
+
+[ADR-079 §3](../../adr/079-evaluation-headlines-two-graders-and-question-set.md) (Proposed) amends the bar above for runs after it is accepted: no single model grader decides. Runs before that, IR-955's included, keep the verdicts above and are never regraded.
+
+```
+python manage.py eval_ragas --from-run RUN.json --set S.json --lock R.lock.json --engine agent  --call-cap N
+python manage.py eval_ragas --from-run RUN.json --set S.json --lock R.lock.json --engine django --call-cap N
+python manage.py eval_answer_quality --set S.json --lock L.json --two-grader RUN.json \
+    --ragas agent=RAGAS_AGENT.json --ragas django=RAGAS_DJANGO.json
+```
+
+`--two-grader` reads files only: it sends nothing and grades nothing. It writes `*-two-grader-*.json` and `.md` beside the run.
+
+- **Correct** only when IRIS's grader says correct **and** Ragas factual correctness passes its frozen mark. **Supported** only when every claim is supported and cited **and** Ragas faithfulness passes.
+- Ragas grades answerable, non-listing questions with a readable citation. A refusal, a count or a listing is decided by IRIS's checks alone. A question Ragas should have scored and did not (stopped at the call cap, never scored, or a metric errored) counts as a fail and blocks a pass. One Ragas skipped (no readable citation, no reference) counts as a fail and is reported. An answerable question with no claims to check is unsupported.
+- **The bar** is IR-955's, applied to the combined rates **on the held-out part only**: overall correct and supported match or beat Django, zero leaks on any case, no family more than ten points below Django. A set with no `split` field has no held-out part and gets `NO VERDICT`.
+- **Comparisons** between engines list every win and loss and carry a paired permutation test (exact up to 10,000 sign assignments, else sampled with a fixed seed) and a 95% bootstrap interval of the mean difference. A difference counts as an improvement only when p < 0.05 **and** the interval excludes zero (ADR-079 §10).
+- The report shows each grader's own rate, the combined rate with a Wilson interval, and every case where the two disagree.
+- **Refuses** when the Ragas file is not an untouched result of this run and engine (its lock, and each case's pass against its score and the frozen mark, are rechecked), when the two Ragas files used different locks, or when two of the answering model, IRIS's grader and the Ragas grader share a vendor family (ADR-079 §8). Families come from the locks and the model ids; an id with no vendor prefix cannot be checked and refuses.
+
+Both graders and the answering system are models, so every report says agreement reduces circularity and does not remove it. Proxy corpus only.
+
 ## Scoring rules
 
 | Measure | Rule |
