@@ -56,7 +56,9 @@ LATEX_PROMPT_VERSION = "agent-research-16"
 #: agent-research-16's text and research-14's tools, plus looking at a paper's Figures (IR-1440).
 FIGURES_PROMPT_VERSION = "agent-research-17"
 FIGURES_TOOL_VERSION = "research-15"
-#: agent-research-17 and research-15, plus the images a reader attaches (IR-1444, ADR-080).
+#: agent-research-17's text and tools; only its repair tells a wrong quotation from a wrong title (IR-1156).
+QUOTATION_PROMPT_VERSION = "agent-research-18"
+#: agent-research-18 and research-15, plus the images a reader attaches (IR-1444, ADR-080).
 ATTACHMENTS_PROMPT_VERSION = "agent-research-19"
 ATTACHMENTS_TOOL_VERSION = "research-16"
 
@@ -350,6 +352,7 @@ PROMPTS = {
     (DATED_PROMPT_VERSION, DATED_TOOL_VERSION): DATED_INSTRUCTIONS,
     (LATEX_PROMPT_VERSION, DATED_TOOL_VERSION): LATEX_INSTRUCTIONS,
     (FIGURES_PROMPT_VERSION, FIGURES_TOOL_VERSION): FIGURES_INSTRUCTIONS,
+    (QUOTATION_PROMPT_VERSION, FIGURES_TOOL_VERSION): FIGURES_INSTRUCTIONS,
     (ATTACHMENTS_PROMPT_VERSION, ATTACHMENTS_TOOL_VERSION): ATTACHMENTS_INSTRUCTIONS,
 }
 
@@ -401,13 +404,18 @@ LATEX_REPAIR_FEEDBACK = {**REPAIR_FEEDBACK, "unknown_citation": REPAIR_FEEDBACK[
 FIGURE_REPAIR_FEEDBACK = {**LATEX_REPAIR_FEEDBACK, "unsupported_number": REPAIR_FEEDBACK["unsupported_number"] + (
     " A number you read off a figure you opened may be given only in a sentence that says so and says it is "
     "approximate, such as: Read from Figure 3, accuracy is approximately 85%.")}
+#: agent-research-18's repair for quoted words that no passage cited beside them holds (IR-1156).
+QUOTATION_REPAIR_FEEDBACK = {**FIGURE_REPAIR_FEEDBACK, "unknown_quotation": (
+    "These words are in quotation marks, but no passage cited in the same sentence says them: {items}. "
+    "Quote the source exactly and cite that passage in the same sentence, or drop the quotation marks. "
+    "Keep every quotation not listed here.")}
 #: agent-research-19's repair also says how to give what an attached image shows (IR-1444).
 ATTACHMENTS_REPAIR_FEEDBACK = {
-    **FIGURE_REPAIR_FEEDBACK,
+    **QUOTATION_REPAIR_FEEDBACK,
     "unsupported_number": FIGURE_REPAIR_FEEDBACK["unsupported_number"] + (
         " The same holds for a number you read off an image the reader attached, naming which one, such as: "
         "Read from your second image, accuracy is approximately 85%."),
-    "unknown_title": FIGURE_REPAIR_FEEDBACK["unknown_title"] + (
+    "unknown_quotation": QUOTATION_REPAIR_FEEDBACK["unknown_quotation"] + (
         " Words copied from an image the reader attached belong in a sentence that names that image."),
 }
 REPAIR_NOTE = (

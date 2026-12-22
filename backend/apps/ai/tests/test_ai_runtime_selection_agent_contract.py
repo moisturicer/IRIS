@@ -53,6 +53,7 @@ def test_research_12_is_research_11_plus_one_rule_about_selections():
         ("agent-research-12", "research-12"), ("agent-research-13", "research-13"),
         ("agent-research-14", "research-13"), ("agent-research-15", "research-14"),
         ("agent-research-16", "research-14"), ("agent-research-17", "research-15"),
+        ("agent-research-18", "research-15"),
         ("agent-research-19", "research-16")}
     rule = SELECTION_INSTRUCTIONS[SELECTION_INSTRUCTIONS.index("Selections."):
                                   SELECTION_INSTRUCTIONS.index("Searching. search")]

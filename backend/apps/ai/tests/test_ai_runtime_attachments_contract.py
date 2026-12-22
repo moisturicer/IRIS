@@ -241,6 +241,23 @@ def test_copied_words_are_no_paper_title_only_beside_the_image():
     assert len(requests) == 3
 
 
+@pytest.mark.parametrize("sent", [(), ("a",)])
+def test_the_paper_quotation_rule_of_agent_research_18_holds_with_and_without_an_image(sent):
+    wrong = f'Floods rise, "as no gauge ever showed" {CITE}.'
+    requests, _ = ask(Attached(), FOUND, reply(wrong), reply(f"Floods rise. {CITE}"), sent=sent)
+    told = requests[2]["messages"][-1]["content"]
+    assert "'as no gauge ever showed'" in told and "Quote the source exactly" in told
+    assert "Keep every quotation not listed here" in told and "not titles of papers" not in told
+    assert ("belong in a sentence that names that image" in told) is bool(sent)
+
+
+def test_naming_an_image_in_one_sentence_frees_no_quotation_in_the_next():
+    draft = f'Your image is headed "Flood Watch". The paper says "no gauge was used" {CITE}.'
+    requests, _ = ask(Attached(), FOUND, reply(draft), reply(f"Floods rise. {CITE}"))
+    told = requests[2]["messages"][-1]["content"]
+    assert "'no gauge was used'" in told and "Flood Watch" not in told
+
+
 def test_an_estimate_from_an_earlier_answer_never_becomes_a_fact():
     prior = (PriorTurn("q", f"Read from your second image, accuracy is about 85%.\n\n{MANY_LINE}", ordinal=1),)
     same = f"Read from your earlier image, accuracy is about 85%. Floods rise. {CITE}"

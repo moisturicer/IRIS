@@ -51,6 +51,8 @@ PREFIXES = {
     ("agent-research-16", "research-14"): "c75656474c6673621e59cbed2bbb747c6114f996d29109258def8fb2644f3a04",
     # Recorded when agent-research-17 was written (IR-1440).
     ("agent-research-17", "research-15"): "6864b6f520d95e2bd02db71b9dce429328bae4c90a27f333df5aecbf9bd176a7",
+    # agent-research-18 changes only its repair text, so its opening is agent-research-17's (IR-1156).
+    ("agent-research-18", "research-15"): "6864b6f520d95e2bd02db71b9dce429328bae4c90a27f333df5aecbf9bd176a7",
     # Recorded when agent-research-19 was written (IR-1444); view_attachment is added when earlier images exist.
     ("agent-research-19", "research-16"): "973e09859c39c8601f3225b4a96edb76e8a0d76d934d6204effdb78302dd3d84",
 }

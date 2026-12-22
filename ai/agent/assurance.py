@@ -3,7 +3,8 @@
 The rules of Django's research validation (`apps.ai.research.validation`, retired
 in IR-957; IR-512), applied to passage handles: cited handles must be ones this run
 was shown, numbers must come from cited text or tool coverage, marked
-titles must be papers the run saw, and completeness is never claimed from
+titles must be papers the run saw, quoted words must be in a passage their
+own sentence cites, and completeness is never claimed from
 keyword search. They catch literal mistakes, never prove a claim true.
 A failing draft gets the failing items back as feedback for one repair; a
 failing repair keeps only the sentences that pass on their own citations.
@@ -17,7 +18,8 @@ from typing import Optional
 
 from ai.agent import pictured
 from ai.agent.prompts import (
-    ATTACHMENTS_REPAIR_FEEDBACK, FIGURE_REPAIR_FEEDBACK, LATEX_REPAIR_FEEDBACK, REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT,
+    ATTACHMENTS_REPAIR_FEEDBACK, FIGURE_REPAIR_FEEDBACK, LATEX_REPAIR_FEEDBACK, QUOTATION_REPAIR_FEEDBACK,
+    REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT,
 )
 from ai.agent.tools import Investigation, counted
 from ai.domain.answer_text import MATH, Held, in_prose, normalize_math, spans, words
@@ -36,7 +38,15 @@ _WORD_NUMBERS = {
     "ten": "10", "eleven": "11", "twelve": "12", "hundred": "100", "thousand": "1000",
 }
 _WORDS = re.compile(r"\b(" + "|".join(_WORD_NUMBERS) + r")\b", re.I)
-_TITLE = re.compile(r'«([^»\n]+)»|“([^”\n]+)”|"([^"\n]+)"|(?<!\*)\*([^*\n]+)\*(?!\*)|\btitled\s+([^\n.\[]+)', re.I)
+#: A title claim: the mark the AGENT is told to use, or words after "titled" (IR-1156).
+_TITLE = re.compile(r'«([^»\n]+)»|\btitled\s+(?:[“"]([^”"\n]+)[”"]|\*([^*\n]+)\*|(?![\s«])([^\n.\[]+))', re.I)
+#: Words given as a source's own.
+_QUOTE = re.compile(r'“([^”\n]+)”|"([^"\n]+)"')
+_OMITTED = re.compile(r"\[?(?:…|\.{3})\]?")
+_COMMAND = re.compile(r"\\[A-Za-z]+")
+#: One private character stands for each quotation while a line is cut into sentences.
+_QUOTED_FIRST, _QUOTED_MOST = 0xE000, 0x1900
+_QUOTED = re.compile("[\ue000-\uf8ff]")
 _INTRODUCED_TITLE = re.compile(
     r"\b(?:paper|study|thesis|record)\s+(?:(?:titled|called|named)\s+)?"
     r"([A-Z][\w'-]*(?:\s+(?:(?:of|the|for|and|in|on|with|a|to)\s+)?[A-Z][\w'-]*)+)"
@@ -203,6 +213,58 @@ def _own_words(text: str, *, alone: bool) -> str:
     return "\n".join(lines)
 
 
+def _plain(text: str) -> str:
+    """Words to compare: case, punctuation and a formula's LaTeX commands set aside."""
+    return fold(_COMMAND.sub(" ", text))
+
+
+def _quotes(text: str, passage: str) -> bool:
+    """Whether `passage` holds the quoted words, whole and in order around any marked omission."""
+    at, passage = 0, f" {_plain(passage)} "
+    for piece in _OMITTED.split(text):
+        wanted = _plain(piece)
+        if not wanted:
+            continue
+        found = passage.find(f" {wanted} ", at)
+        if found < 0:
+            return False
+        at = found + len(wanted) + 1
+    return True
+
+
+def _misquoted(held: Held, investigation: Investigation, names: set[str]) -> list[str]:
+    """Quotations found in no passage that their own sentence cites (IR-1156).
+
+    `names` are the titles, captions and catalogue names an answer may put in quotation marks.
+    Words quoted from an image of the reader's are its own, in a sentence that names it (IR-1444).
+    """
+    wrong: list[str] = []
+    if investigation.pictures_alone:
+        return wrong
+    for line in _LINE.split(_QUOTED.sub(" ", held.text)):
+        quotes: list[str] = []
+
+        def mask(match: re.Match) -> str:
+            if len(quotes) >= _QUOTED_MOST:
+                return match.group()
+            quotes.append(next(value for value in match.groups() if value is not None))
+            # A quotation's own full stop ends the sentence it closes.
+            stop = quotes[-1].rstrip()[-1:]
+            return chr(_QUOTED_FIRST + len(quotes) - 1) + (stop if stop in (".", "!", "?") else "")
+
+        for sentence in _sentences(_QUOTE.sub(mask, line)):
+            marks = [quotes[ord(mark) - _QUOTED_FIRST] for mark in _QUOTED.findall(sentence)]
+            if not marks or investigation.pictures and pictured.names_yours(sentence):
+                continue
+            handles = {*cited(sentence), *(h for quote in marks for h in cited(quote))}
+            read = [investigation.passages[h].text for h in handles if h in investigation.passages]
+            for quote in marks:
+                quote = held.restore(CITE.sub("", quote)).strip()
+                if _plain(quote) and _plain(quote) not in names and not any(_quotes(quote, text) for text in read):
+                    wrong.append(quote)
+    return wrong
+
+
 def cited(text: str) -> list[str]:
     """Cited passage handles in order of first appearance."""
     return list(dict.fromkeys(CITE.findall(text)))
@@ -271,17 +333,22 @@ def findings(text: str, investigation: Investigation, *, prior=(), excluded=(),
     for value in sorted(unsupported):
         fail("unsupported_number", format(value, "f"))
     # Area and other catalogue names an exact count used may be quoted like titles (IR-750).
-    titles = {fold(t) for t in investigation.titles() | investigation.terms}
+    titles = {_plain(t) for t in investigation.titles() | investigation.terms}
     # So may a printed caption (IR-1440).
-    titles |= {fold(t) for seen in investigation.listed.values() if seen.caption
+    titles |= {_plain(t) for seen in investigation.listed.values() if seen.caption
                for t in (seen.caption, pictured.caption_text(seen.caption))}
-    for match in _TITLE.finditer(body):
-        title = next(value for value in match.groups() if value is not None).strip()
-        if fold(title) not in titles:
+    # A title may hold a formula, so it is compared as written, not with the formula left out.
+    for match in _TITLE.finditer(kept):
+        title = held.restore(next(value for value in match.groups() if value is not None)).strip()
+        if _plain(title) not in titles:
             fail("unknown_title", title)
     for match in _INTRODUCED_TITLE.finditer(body):
-        if fold(match.group(1)) not in titles:
+        if _plain(match.group(1)) not in titles:
             fail("unknown_title", match.group(1).strip())
+    for quote in _misquoted(held, investigation, titles):
+        # Words after "titled" are already refused as a title.
+        if quote not in found.get("unknown_title", ()):
+            fail("unknown_quotation", quote)
     # Keyword search is a sample of matching passages, never the whole corpus; only a
     # sentence stating an exact count's own figure may speak of a total (IR-750).
     exact = {Decimal(f) for f in investigation.exact}
@@ -312,10 +379,16 @@ _ITEM_CHARS = 80
 
 
 def feedback(found: dict[str, list[str]], *, unseen: bool = False, latex: bool = False,
-             figures: bool = False, pictures: bool = False) -> str:
+             figures: bool = False, quotations: bool = False, pictures: bool = False) -> str:
     """Actionable instructions for the one repair, naming the draft's own failing items."""
     lines = [f"{REPAIR_NOTE} {UNSEEN_DRAFT}" if unseen else REPAIR_NOTE]
-    rules = ATTACHMENTS_REPAIR_FEEDBACK if pictures else FIGURE_REPAIR_FEEDBACK if figures else LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK
+    rules = (ATTACHMENTS_REPAIR_FEEDBACK if pictures else QUOTATION_REPAIR_FEEDBACK if quotations
+             else FIGURE_REPAIR_FEEDBACK if figures else LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK)
+    if "unknown_quotation" in found and "unknown_quotation" not in rules:
+        # An earlier pin keeps its text, which calls quoted words a title (IR-1156).
+        found = dict(found)
+        misquoted = found.pop("unknown_quotation")
+        found["unknown_title"] = [*found.get("unknown_title", ()), *misquoted]
     for code in sorted(found):
         items = ", ".join(repr(item[:_ITEM_CHARS]) for item in found[code][:_ITEMS])
         lines.append("- " + rules[code].format(items=items))
@@ -506,8 +579,9 @@ def qualified(text: str, investigation: Investigation, *, prior=(), excluded=())
 
 
 def unmatched_note(found: dict[str, list[str]]) -> str:
-    """One line naming the numbers and paper titles a delivered answer states that no passage supports."""
-    items = list(found.get("unsupported_number", [])) + [f"\u201c{item}\u201d" for item in found.get("unknown_title", [])]
+    """One line naming the numbers, paper titles and quotations a delivered answer states that no passage supports."""
+    items = list(found.get("unsupported_number", [])) + [
+        f"\u201c{item}\u201d" for code in ("unknown_title", "unknown_quotation") for item in found.get(code, [])]
     if not items:
         return ""
     shown = ", ".join(item[:_ITEM_CHARS] for item in items[:5])

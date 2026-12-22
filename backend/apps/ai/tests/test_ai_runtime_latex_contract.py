@@ -61,10 +61,10 @@ def test_the_instructions_ask_for_latex_and_hold_no_contradicting_rule():
 
 
 def test_no_earlier_version_asks_for_latex():
-    # Widened by IR-1440: agent-research-17 is built on agent-research-16, and 19 on 17 (IR-1444).
+    # Widened by IR-1440, IR-1156 and IR-1444, whose versions are built on agent-research-16.
     assert {pin for pin, text in PROMPTS.items() if "LaTeX" in text} == {
         ("agent-research-16", "research-14"), ("agent-research-17", "research-15"),
-        ("agent-research-19", "research-16")}
+        ("agent-research-18", "research-15"), ("agent-research-19", "research-16")}
 
 
 @pytest.mark.parametrize("pin, instructions, rule, other", [
