@@ -939,7 +939,7 @@ endpoint does not take the low temperature Ragas sends.
    `eval_ragas --from-run RUN --set <dev.answers.json> --lock <the lock>`. Dry run on
    `fb857713`: 218 cases, 57 skipped (12 refusals, 12 clarifying questions, 7 with no
    answer, 26 with no citation), 1,308 calls, $0.52 expected, $10.97 worst case. The
-   run on 2026-12-23 billed $0.66.
+   run on 2026-12-23 billed $0.69.
 2. Choose the pass marks from those scores, write them to a **new** lock file, and
    apply them for free: `eval_ragas --rejudge RAGAS.json --lock NEW.json`. Only the
    marks may differ, and held-out scores are never rejudged.
