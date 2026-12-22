@@ -117,7 +117,7 @@ Both vector reads order the rows of the policy-filtered `research_vectors` / `re
 
 ## Amendment — 2026-11-07 (IR-955, IR-956): automatic answer-quality evaluation
 
-> **Proposed change — 2026-12-21:** [ADR-079](079-evaluation-headlines-two-graders-and-question-set.md) (Proposed, IR-1423) would amend §24–§25 for later runs: a second, independent grader (Ragas) must also pass each answer, and the bar is judged on a held-out part with paired tests. Earlier verdicts are not reopened.
+> **Proposed change — 2026-12-21:** [ADR-079](079-evaluation-headlines-two-graders-and-question-set.md) (Proposed, IR-1423) would amend §24–§25 for later runs: a second, independent grader (Ragas) must also pass each answer, and the bar is judged on a held-out part with paired tests. Earlier verdicts are not reopened. ADR-079's amendment of 2026-12-23 (approved, IR-1434) drops the second grader; the rest of the proposal is unchanged.
 
 **Status: Proposed 2026-11-07, pending the owner's confirmation.** It records decisions the owner, Jive Tyler I. Revalde, already made in IR-955; an AI assistant wrote it down, and an AI does not accept an ADR. This amendment writes them into §24–26 so the ADR and IR-956 agree. §27 (the switch) is IR-957's to amend. Where this conflicts with §24–26, this wins.
 

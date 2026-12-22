@@ -4,7 +4,7 @@
 
 **Proposed** — 2026-10-12 (IR-545, under IR-551). **Awaiting approval by a named person.** The code ships **off** (`AI_PROVIDER_ADMISSION=off`). Switching it on does not approve any number: every limit is a required setting with no default, and **no value has been approved** (fixed-workflow pilot README §6). An agent wrote this record. It decides nothing.
 
-**Proposed change — 2026-12-21:** [ADR-079](079-evaluation-headlines-two-graders-and-question-set.md) §5 (Proposed, IR-1423) would let offline evaluation tools that read only the proxy corpus (Ragas, AI label checking) run outside admission, limited by their own vendor-enforced key limit, a call cap and an approved estimate.
+**Proposed change — 2026-12-21:** [ADR-079](079-evaluation-headlines-two-graders-and-question-set.md) §5 (Proposed, IR-1423) would let offline evaluation tools that read only the proxy corpus (Ragas, AI label checking) run outside admission, limited by their own vendor-enforced key limit, a call cap and an approved estimate. ADR-079's amendment of 2026-12-23 (approved, IR-1434) drops Ragas, leaving label checking and pooling.
 
 **Amendment — 2026-12-23 (IR-1447), Proposed; approach decided by Jive Tyler I. Revalde: a model may carry a long-prompt price.** It changes decisions 4, 5 and 7; see [the amendment](#amendment-2026-12-23-ir-1447-long-prompt-prices). It takes effect when its PR merges with a reviewer's approval.
 

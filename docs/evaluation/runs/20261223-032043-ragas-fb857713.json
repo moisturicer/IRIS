@@ -1,0 +1,7835 @@
+{
+  "schema": "ragas-run-1",
+  "ticket": "IR-1428",
+  "commit": "v0.1.0-4055-g62d5f032",
+  "source_run": "fb857713-ba07-46b3-b227-40699efcdf38",
+  "source_run_file_sha256": "0709c23218d96290d6e416a73e13bd9d4ce4f6f68f59a8d5611403e6ee778e66",
+  "set_id": "graded-v1",
+  "version": 1,
+  "part": "development",
+  "engine": "agent",
+  "data_policy": "proxy-corpus-vendor-no-training",
+  "label_note": "AI-checked, not human-checked",
+  "lock": {
+    "schema": "ragas-lock-1",
+    "ragas_version": "0.4.4",
+    "grader_model": "google/gemini-3.1-flash-lite",
+    "metrics": {
+      "faithfulness": {},
+      "factual_correctness": {
+        "mode": "f1",
+        "atomicity": "low",
+        "coverage": "low"
+      }
+    },
+    "diagnostics": [],
+    "pass_marks": {
+      "faithfulness": 0.8,
+      "factual_correctness": 0.5
+    },
+    "structured_output": "json_schema",
+    "max_tokens": 2048,
+    "reasks": 1,
+    "sdk_retries": 2,
+    "prompt_sha256": "5e13fb80e8c2b7ed695bcaba9c0e66c1778c8d21445c09e03618623bedceb410",
+    "lock_sha256": "eb940250661b8e6f822709faf892fb09943bfecede7418ca2f0d1b28442b4f1c"
+  },
+  "models": {
+    "answer": "openai/gpt-6-luna",
+    "iris_grader": "anthropic/claude-haiku-5.5",
+    "ragas_grader": "google/gemini-3.1-flash-lite"
+  },
+  "call_cap": 1494,
+  "estimate": {
+    "cases": 218,
+    "calls_per_case": 6,
+    "expected_calls": 1308,
+    "worst_case_requests": 7848,
+    "expected_input_tokens": 1201376,
+    "expected_output_tokens": 148087,
+    "expected_usd": 0.52247515,
+    "worst_case_usd": 10.973248000000002,
+    "notes": [
+      "tokens are the spike's Qwen2 estimates of the grader's own count"
+    ]
+  },
+  "stopped": null,
+  "calls": {
+    "sent": 1308,
+    "refused": 0,
+    "statuses": {
+      "200": 1308
+    },
+    "prompt_tokens": 1063515,
+    "completion_tokens": 230038
+  },
+  "skipped": [
+    {
+      "id": "g016",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g143",
+      "reason": "no answer to grade"
+    },
+    {
+      "id": "g156",
+      "reason": "no answer to grade"
+    },
+    {
+      "id": "g159",
+      "reason": "no answer to grade"
+    },
+    {
+      "id": "g164",
+      "reason": "no answer to grade"
+    },
+    {
+      "id": "g167",
+      "reason": "no answer to grade"
+    },
+    {
+      "id": "g168",
+      "reason": "no answer to grade"
+    },
+    {
+      "id": "g172",
+      "reason": "no answer to grade"
+    },
+    {
+      "id": "g234",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g235",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g236",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g237",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g238",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g239",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g240",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g241",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g242",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g243",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g246",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g250",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g254",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g255",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g256",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g257",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g258",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g259",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g260",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g261",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g262",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g263",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g267",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g269",
+      "reason": "expected outcome is refuse"
+    },
+    {
+      "id": "g274",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g275",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g276",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g277",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g278",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g279",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g280",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g281",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g282",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g283",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g286",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g289",
+      "reason": "expected outcome is clarify"
+    },
+    {
+      "id": "g294",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g295",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g296",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g297",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g298",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g299",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g300",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g301",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g302",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g303",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g310",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g311",
+      "reason": "no readable citation"
+    },
+    {
+      "id": "g509",
+      "reason": "no readable citation"
+    }
+  ],
+  "not_scored": [],
+  "cases": [
+    {
+      "id": "g001",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 0.9090909090909091,
+        "factual_correctness": 0.2
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2213,
+        "factual_correctness": 3322
+      },
+      "completion_tokens": {
+        "faithfulness": 901,
+        "factual_correctness": 940
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g002",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2722,
+        "factual_correctness": 3248
+      },
+      "completion_tokens": {
+        "faithfulness": 693,
+        "factual_correctness": 782
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g003",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 5110,
+        "factual_correctness": 3743
+      },
+      "completion_tokens": {
+        "faithfulness": 1516,
+        "factual_correctness": 1342
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g004",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 4299,
+        "factual_correctness": 3450
+      },
+      "completion_tokens": {
+        "faithfulness": 1149,
+        "factual_correctness": 1013
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g005",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.25
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g006",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.53
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3484,
+        "factual_correctness": 3619
+      },
+      "completion_tokens": {
+        "faithfulness": 1134,
+        "factual_correctness": 1357
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g007",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 0.8571428571428571,
+        "factual_correctness": 0.22
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2317,
+        "factual_correctness": 3230
+      },
+      "completion_tokens": {
+        "faithfulness": 605,
+        "factual_correctness": 863
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g008",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3215,
+        "factual_correctness": 3240
+      },
+      "completion_tokens": {
+        "faithfulness": 690,
+        "factual_correctness": 833
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g009",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.55
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2007,
+        "factual_correctness": 3338
+      },
+      "completion_tokens": {
+        "faithfulness": 1012,
+        "factual_correctness": 840
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g010",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2515,
+        "factual_correctness": 3120
+      },
+      "completion_tokens": {
+        "faithfulness": 490,
+        "factual_correctness": 674
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g011",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.17
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 4028,
+        "factual_correctness": 3458
+      },
+      "completion_tokens": {
+        "faithfulness": 1062,
+        "factual_correctness": 1163
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g012",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3946,
+        "factual_correctness": 3309
+      },
+      "completion_tokens": {
+        "faithfulness": 916,
+        "factual_correctness": 974
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g018",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3344,
+        "factual_correctness": 3330
+      },
+      "completion_tokens": {
+        "faithfulness": 894,
+        "factual_correctness": 1154
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g019",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 0.8571428571428571,
+        "factual_correctness": 0.57
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g020",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2057,
+        "factual_correctness": 2929
+      },
+      "completion_tokens": {
+        "faithfulness": 330,
+        "factual_correctness": 360
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g022",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2685,
+        "factual_correctness": 3230
+      },
+      "completion_tokens": {
+        "faithfulness": 720,
+        "factual_correctness": 839
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g024",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.8
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1684,
+        "factual_correctness": 2966
+      },
+      "completion_tokens": {
+        "faithfulness": 352,
+        "factual_correctness": 488
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g025",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1945,
+        "factual_correctness": 2921
+      },
+      "completion_tokens": {
+        "faithfulness": 215,
+        "factual_correctness": 398
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g026",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1906,
+        "factual_correctness": 3134
+      },
+      "completion_tokens": {
+        "faithfulness": 591,
+        "factual_correctness": 814
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g028",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.46
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2523,
+        "factual_correctness": 3547
+      },
+      "completion_tokens": {
+        "faithfulness": 1129,
+        "factual_correctness": 1194
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g030",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.75
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2245,
+        "factual_correctness": 3075
+      },
+      "completion_tokens": {
+        "faithfulness": 437,
+        "factual_correctness": 688
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g031",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.62
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2900,
+        "factual_correctness": 3267
+      },
+      "completion_tokens": {
+        "faithfulness": 684,
+        "factual_correctness": 903
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g032",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.57
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2939,
+        "factual_correctness": 3031
+      },
+      "completion_tokens": {
+        "faithfulness": 469,
+        "factual_correctness": 616
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g034",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.29
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2423,
+        "factual_correctness": 3420
+      },
+      "completion_tokens": {
+        "faithfulness": 1105,
+        "factual_correctness": 1202
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g038",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 0.3333333333333333,
+        "factual_correctness": 0.55
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2220,
+        "factual_correctness": 3224
+      },
+      "completion_tokens": {
+        "faithfulness": 550,
+        "factual_correctness": 785
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g042",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.17
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3371,
+        "factual_correctness": 3358
+      },
+      "completion_tokens": {
+        "faithfulness": 1032,
+        "factual_correctness": 1049
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g047",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2052,
+        "factual_correctness": 2971
+      },
+      "completion_tokens": {
+        "faithfulness": 364,
+        "factual_correctness": 472
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g049",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3684,
+        "factual_correctness": 3442
+      },
+      "completion_tokens": {
+        "faithfulness": 1176,
+        "factual_correctness": 1086
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g051",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g052",
+      "family": "mechanism",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2686,
+        "factual_correctness": 3135
+      },
+      "completion_tokens": {
+        "faithfulness": 625,
+        "factual_correctness": 737
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g053",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1619,
+        "factual_correctness": 2885
+      },
+      "completion_tokens": {
+        "faithfulness": 198,
+        "factual_correctness": 253
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g054",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 0.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1560,
+        "factual_correctness": 2862
+      },
+      "completion_tokens": {
+        "faithfulness": 148,
+        "factual_correctness": 243
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g055",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1803,
+        "factual_correctness": 2900
+      },
+      "completion_tokens": {
+        "faithfulness": 188,
+        "factual_correctness": 384
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g056",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 0.7142857142857143,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2207,
+        "factual_correctness": 3000
+      },
+      "completion_tokens": {
+        "faithfulness": 546,
+        "factual_correctness": 578
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g057",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2085,
+        "factual_correctness": 2897
+      },
+      "completion_tokens": {
+        "faithfulness": 206,
+        "factual_correctness": 417
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g058",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1842,
+        "factual_correctness": 2882
+      },
+      "completion_tokens": {
+        "faithfulness": 311,
+        "factual_correctness": 399
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g059",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2068,
+        "factual_correctness": 3040
+      },
+      "completion_tokens": {
+        "faithfulness": 385,
+        "factual_correctness": 513
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g060",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2046,
+        "factual_correctness": 2858
+      },
+      "completion_tokens": {
+        "faithfulness": 205,
+        "factual_correctness": 295
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g061",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 0.25,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1636,
+        "factual_correctness": 3045
+      },
+      "completion_tokens": {
+        "faithfulness": 387,
+        "factual_correctness": 564
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g062",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1705,
+        "factual_correctness": 2831
+      },
+      "completion_tokens": {
+        "faithfulness": 99,
+        "factual_correctness": 318
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g064",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2131,
+        "factual_correctness": 3067
+      },
+      "completion_tokens": {
+        "faithfulness": 372,
+        "factual_correctness": 818
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g065",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2607,
+        "factual_correctness": 3066
+      },
+      "completion_tokens": {
+        "faithfulness": 449,
+        "factual_correctness": 586
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g067",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 0.8,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2228,
+        "factual_correctness": 3099
+      },
+      "completion_tokens": {
+        "faithfulness": 462,
+        "factual_correctness": 620
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g072",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2236,
+        "factual_correctness": 3129
+      },
+      "completion_tokens": {
+        "faithfulness": 476,
+        "factual_correctness": 702
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g073",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1968,
+        "factual_correctness": 2944
+      },
+      "completion_tokens": {
+        "faithfulness": 249,
+        "factual_correctness": 478
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g074",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2742,
+        "factual_correctness": 3253
+      },
+      "completion_tokens": {
+        "faithfulness": 571,
+        "factual_correctness": 819
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g075",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1964,
+        "factual_correctness": 3010
+      },
+      "completion_tokens": {
+        "faithfulness": 243,
+        "factual_correctness": 452
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g076",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g077",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.91
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2186,
+        "factual_correctness": 3097
+      },
+      "completion_tokens": {
+        "faithfulness": 599,
+        "factual_correctness": 757
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g079",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1599,
+        "factual_correctness": 2955
+      },
+      "completion_tokens": {
+        "faithfulness": 255,
+        "factual_correctness": 380
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g082",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2478,
+        "factual_correctness": 3006
+      },
+      "completion_tokens": {
+        "faithfulness": 389,
+        "factual_correctness": 608
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g085",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2083,
+        "factual_correctness": 2919
+      },
+      "completion_tokens": {
+        "faithfulness": 201,
+        "factual_correctness": 381
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g087",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 0.8333333333333334,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2097,
+        "factual_correctness": 3061
+      },
+      "completion_tokens": {
+        "faithfulness": 517,
+        "factual_correctness": 839
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g088",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1945,
+        "factual_correctness": 2889
+      },
+      "completion_tokens": {
+        "faithfulness": 217,
+        "factual_correctness": 308
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g090",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2135,
+        "factual_correctness": 2891
+      },
+      "completion_tokens": {
+        "faithfulness": 286,
+        "factual_correctness": 396
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g095",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1908,
+        "factual_correctness": 3009
+      },
+      "completion_tokens": {
+        "faithfulness": 481,
+        "factual_correctness": 669
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g097",
+      "family": "exact-term",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.75
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1701,
+        "factual_correctness": 2954
+      },
+      "completion_tokens": {
+        "faithfulness": 278,
+        "factual_correctness": 554
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g100",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2015,
+        "factual_correctness": 3085
+      },
+      "completion_tokens": {
+        "faithfulness": 367,
+        "factual_correctness": 577
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g101",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.8
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2369,
+        "factual_correctness": 3072
+      },
+      "completion_tokens": {
+        "faithfulness": 679,
+        "factual_correctness": 635
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g103",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3991,
+        "factual_correctness": 3431
+      },
+      "completion_tokens": {
+        "faithfulness": 864,
+        "factual_correctness": 1071
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g104",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.43
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 4198,
+        "factual_correctness": 3519
+      },
+      "completion_tokens": {
+        "faithfulness": 1197,
+        "factual_correctness": 1278
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g105",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 0.6,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2393,
+        "factual_correctness": 3047
+      },
+      "completion_tokens": {
+        "faithfulness": 445,
+        "factual_correctness": 588
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g106",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2684,
+        "factual_correctness": 3222
+      },
+      "completion_tokens": {
+        "faithfulness": 460,
+        "factual_correctness": 831
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g107",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1786,
+        "factual_correctness": 3049
+      },
+      "completion_tokens": {
+        "faithfulness": 440,
+        "factual_correctness": 565
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g108",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g109",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2087,
+        "factual_correctness": 3069
+      },
+      "completion_tokens": {
+        "faithfulness": 369,
+        "factual_correctness": 563
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g110",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2413,
+        "factual_correctness": 3135
+      },
+      "completion_tokens": {
+        "faithfulness": 478,
+        "factual_correctness": 616
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g111",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1932,
+        "factual_correctness": 3027
+      },
+      "completion_tokens": {
+        "faithfulness": 312,
+        "factual_correctness": 547
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g116",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 0.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2073,
+        "factual_correctness": 2964
+      },
+      "completion_tokens": {
+        "faithfulness": 477,
+        "factual_correctness": 499
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g119",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g122",
+      "family": "near-duplicate",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2186,
+        "factual_correctness": 3012
+      },
+      "completion_tokens": {
+        "faithfulness": 343,
+        "factual_correctness": 515
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g126",
+      "family": "cross-paper",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2441,
+        "factual_correctness": 3276
+      },
+      "completion_tokens": {
+        "faithfulness": 623,
+        "factual_correctness": 826
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g129",
+      "family": "cross-paper",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g135",
+      "family": "cross-paper",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2568,
+        "factual_correctness": 3283
+      },
+      "completion_tokens": {
+        "faithfulness": 939,
+        "factual_correctness": 860
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g151",
+      "family": "cross-paper",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3018,
+        "factual_correctness": 3563
+      },
+      "completion_tokens": {
+        "faithfulness": 1226,
+        "factual_correctness": 1029
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g165",
+      "family": "cross-paper",
+      "scores": {
+        "faithfulness": 0.0,
+        "factual_correctness": 0.25
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g169",
+      "family": "cross-paper",
+      "scores": {
+        "faithfulness": 0.8333333333333334,
+        "factual_correctness": 0.55
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3444,
+        "factual_correctness": 3202
+      },
+      "completion_tokens": {
+        "faithfulness": 604,
+        "factual_correctness": 811
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g170",
+      "family": "cross-paper",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.31
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g171",
+      "family": "cross-paper",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3138,
+        "factual_correctness": 3401
+      },
+      "completion_tokens": {
+        "faithfulness": 713,
+        "factual_correctness": 938
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g174",
+      "family": "cross-paper",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 4947,
+        "factual_correctness": 3684
+      },
+      "completion_tokens": {
+        "faithfulness": 1291,
+        "factual_correctness": 1188
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g175",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.57
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2248,
+        "factual_correctness": 3123
+      },
+      "completion_tokens": {
+        "faithfulness": 302,
+        "factual_correctness": 785
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g177",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 0.7142857142857143,
+        "factual_correctness": 0.86
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2381,
+        "factual_correctness": 3604
+      },
+      "completion_tokens": {
+        "faithfulness": 618,
+        "factual_correctness": 1094
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g178",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2536,
+        "factual_correctness": 3229
+      },
+      "completion_tokens": {
+        "faithfulness": 545,
+        "factual_correctness": 712
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g179",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g180",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2289,
+        "factual_correctness": 3095
+      },
+      "completion_tokens": {
+        "faithfulness": 471,
+        "factual_correctness": 645
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g181",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2117,
+        "factual_correctness": 2976
+      },
+      "completion_tokens": {
+        "faithfulness": 229,
+        "factual_correctness": 532
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g182",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2265,
+        "factual_correctness": 3421
+      },
+      "completion_tokens": {
+        "faithfulness": 519,
+        "factual_correctness": 968
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g184",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.8
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1801,
+        "factual_correctness": 3133
+      },
+      "completion_tokens": {
+        "faithfulness": 356,
+        "factual_correctness": 654
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g185",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1985,
+        "factual_correctness": 2979
+      },
+      "completion_tokens": {
+        "faithfulness": 384,
+        "factual_correctness": 522
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g187",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2508,
+        "factual_correctness": 3645
+      },
+      "completion_tokens": {
+        "faithfulness": 972,
+        "factual_correctness": 864
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g188",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.75
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2289,
+        "factual_correctness": 3494
+      },
+      "completion_tokens": {
+        "faithfulness": 612,
+        "factual_correctness": 1028
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g189",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 0.8571428571428571,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2350,
+        "factual_correctness": 3276
+      },
+      "completion_tokens": {
+        "faithfulness": 639,
+        "factual_correctness": 1127
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g192",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2122,
+        "factual_correctness": 3465
+      },
+      "completion_tokens": {
+        "faithfulness": 517,
+        "factual_correctness": 923
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g199",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2197,
+        "factual_correctness": 3733
+      },
+      "completion_tokens": {
+        "faithfulness": 1114,
+        "factual_correctness": 1272
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g203",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g204",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.89
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2411,
+        "factual_correctness": 3415
+      },
+      "completion_tokens": {
+        "faithfulness": 698,
+        "factual_correctness": 748
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g205",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.75
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2172,
+        "factual_correctness": 3194
+      },
+      "completion_tokens": {
+        "faithfulness": 623,
+        "factual_correctness": 771
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g206",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 0.8,
+        "factual_correctness": 0.6
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2089,
+        "factual_correctness": 3115
+      },
+      "completion_tokens": {
+        "faithfulness": 480,
+        "factual_correctness": 689
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g207",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1806,
+        "factual_correctness": 3102
+      },
+      "completion_tokens": {
+        "faithfulness": 377,
+        "factual_correctness": 577
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g208",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.44
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g209",
+      "family": "formula",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.6
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2142,
+        "factual_correctness": 3105
+      },
+      "completion_tokens": {
+        "faithfulness": 540,
+        "factual_correctness": 871
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g210",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2200,
+        "factual_correctness": 3193
+      },
+      "completion_tokens": {
+        "faithfulness": 858,
+        "factual_correctness": 662
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g211",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 0.6923076923076923,
+        "factual_correctness": 0.25
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2593,
+        "factual_correctness": 3303
+      },
+      "completion_tokens": {
+        "faithfulness": 1041,
+        "factual_correctness": 906
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g212",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3417,
+        "factual_correctness": 3109
+      },
+      "completion_tokens": {
+        "faithfulness": 516,
+        "factual_correctness": 617
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g213",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3044,
+        "factual_correctness": 3018
+      },
+      "completion_tokens": {
+        "faithfulness": 604,
+        "factual_correctness": 416
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g214",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1866,
+        "factual_correctness": 2942
+      },
+      "completion_tokens": {
+        "faithfulness": 194,
+        "factual_correctness": 419
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g215",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1615,
+        "factual_correctness": 2810
+      },
+      "completion_tokens": {
+        "faithfulness": 101,
+        "factual_correctness": 206
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g216",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1767,
+        "factual_correctness": 2817
+      },
+      "completion_tokens": {
+        "faithfulness": 101,
+        "factual_correctness": 221
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g217",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1812,
+        "factual_correctness": 3020
+      },
+      "completion_tokens": {
+        "faithfulness": 334,
+        "factual_correctness": 534
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g218",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2024,
+        "factual_correctness": 2836
+      },
+      "completion_tokens": {
+        "faithfulness": 180,
+        "factual_correctness": 280
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g219",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1788,
+        "factual_correctness": 2835
+      },
+      "completion_tokens": {
+        "faithfulness": 111,
+        "factual_correctness": 256
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g227",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 0.9166666666666666,
+        "factual_correctness": 0.29
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2509,
+        "factual_correctness": 3297
+      },
+      "completion_tokens": {
+        "faithfulness": 1058,
+        "factual_correctness": 1043
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g229",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.8
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1611,
+        "factual_correctness": 2931
+      },
+      "completion_tokens": {
+        "faithfulness": 220,
+        "factual_correctness": 425
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g231",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 0.9375,
+        "factual_correctness": 0.15
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g232",
+      "family": "follow-up-after-grounded",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1922,
+        "factual_correctness": 2912
+      },
+      "completion_tokens": {
+        "faithfulness": 215,
+        "factual_correctness": 338
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g316",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 0.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1912,
+        "factual_correctness": 3053
+      },
+      "completion_tokens": {
+        "faithfulness": 465,
+        "factual_correctness": 554
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g319",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2134,
+        "factual_correctness": 3004
+      },
+      "completion_tokens": {
+        "faithfulness": 274,
+        "factual_correctness": 503
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g320",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1610,
+        "factual_correctness": 2865
+      },
+      "completion_tokens": {
+        "faithfulness": 158,
+        "factual_correctness": 344
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g321",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1622,
+        "factual_correctness": 2898
+      },
+      "completion_tokens": {
+        "faithfulness": 174,
+        "factual_correctness": 398
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g325",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1870,
+        "factual_correctness": 3127
+      },
+      "completion_tokens": {
+        "faithfulness": 521,
+        "factual_correctness": 782
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g326",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g327",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2237,
+        "factual_correctness": 3053
+      },
+      "completion_tokens": {
+        "faithfulness": 413,
+        "factual_correctness": 589
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g329",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1833,
+        "factual_correctness": 2964
+      },
+      "completion_tokens": {
+        "faithfulness": 214,
+        "factual_correctness": 439
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g331",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1906,
+        "factual_correctness": 3072
+      },
+      "completion_tokens": {
+        "faithfulness": 644,
+        "factual_correctness": 761
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g335",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1969,
+        "factual_correctness": 3014
+      },
+      "completion_tokens": {
+        "faithfulness": 142,
+        "factual_correctness": 591
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g336",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1878,
+        "factual_correctness": 2974
+      },
+      "completion_tokens": {
+        "faithfulness": 247,
+        "factual_correctness": 460
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g338",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 0.8571428571428571,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2008,
+        "factual_correctness": 3113
+      },
+      "completion_tokens": {
+        "faithfulness": 576,
+        "factual_correctness": 719
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g339",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2199,
+        "factual_correctness": 3044
+      },
+      "completion_tokens": {
+        "faithfulness": 376,
+        "factual_correctness": 564
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g340",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 0.3333333333333333,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1676,
+        "factual_correctness": 3015
+      },
+      "completion_tokens": {
+        "faithfulness": 326,
+        "factual_correctness": 518
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g341",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.14
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3328,
+        "factual_correctness": 3396
+      },
+      "completion_tokens": {
+        "faithfulness": 957,
+        "factual_correctness": 1223
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g344",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2122,
+        "factual_correctness": 3112
+      },
+      "completion_tokens": {
+        "faithfulness": 520,
+        "factual_correctness": 852
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g345",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2075,
+        "factual_correctness": 2858
+      },
+      "completion_tokens": {
+        "faithfulness": 105,
+        "factual_correctness": 294
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g348",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2416,
+        "factual_correctness": 3134
+      },
+      "completion_tokens": {
+        "faithfulness": 327,
+        "factual_correctness": 710
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g349",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 0.8,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3064,
+        "factual_correctness": 3292
+      },
+      "completion_tokens": {
+        "faithfulness": 868,
+        "factual_correctness": 794
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g350",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1594,
+        "factual_correctness": 2904
+      },
+      "completion_tokens": {
+        "faithfulness": 145,
+        "factual_correctness": 280
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g351",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g354",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.29
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2203,
+        "factual_correctness": 3164
+      },
+      "completion_tokens": {
+        "faithfulness": 468,
+        "factual_correctness": 742
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g356",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1814,
+        "factual_correctness": 3099
+      },
+      "completion_tokens": {
+        "faithfulness": 526,
+        "factual_correctness": 675
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g357",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1670,
+        "factual_correctness": 2948
+      },
+      "completion_tokens": {
+        "faithfulness": 148,
+        "factual_correctness": 435
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g358",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.57
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g361",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 0.8333333333333334,
+        "factual_correctness": 0.29
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2228,
+        "factual_correctness": 3123
+      },
+      "completion_tokens": {
+        "faithfulness": 577,
+        "factual_correctness": 709
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g363",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2221,
+        "factual_correctness": 3242
+      },
+      "completion_tokens": {
+        "faithfulness": 642,
+        "factual_correctness": 807
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g364",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2439,
+        "factual_correctness": 3126
+      },
+      "completion_tokens": {
+        "faithfulness": 567,
+        "factual_correctness": 709
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g365",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1722,
+        "factual_correctness": 2885
+      },
+      "completion_tokens": {
+        "faithfulness": 184,
+        "factual_correctness": 346
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g366",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2101,
+        "factual_correctness": 3024
+      },
+      "completion_tokens": {
+        "faithfulness": 461,
+        "factual_correctness": 535
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g367",
+      "family": "table-number",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2002,
+        "factual_correctness": 2815
+      },
+      "completion_tokens": {
+        "faithfulness": 100,
+        "factual_correctness": 269
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g369",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2098,
+        "factual_correctness": 2974
+      },
+      "completion_tokens": {
+        "faithfulness": 299,
+        "factual_correctness": 433
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g370",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2095,
+        "factual_correctness": 2943
+      },
+      "completion_tokens": {
+        "faithfulness": 248,
+        "factual_correctness": 388
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g371",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.62
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3759,
+        "factual_correctness": 3340
+      },
+      "completion_tokens": {
+        "faithfulness": 1070,
+        "factual_correctness": 996
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g372",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1939,
+        "factual_correctness": 2920
+      },
+      "completion_tokens": {
+        "faithfulness": 291,
+        "factual_correctness": 503
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g373",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.57
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2178,
+        "factual_correctness": 2983
+      },
+      "completion_tokens": {
+        "faithfulness": 404,
+        "factual_correctness": 477
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g374",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2745,
+        "factual_correctness": 3035
+      },
+      "completion_tokens": {
+        "faithfulness": 612,
+        "factual_correctness": 625
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g375",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.57
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g377",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2226,
+        "factual_correctness": 3066
+      },
+      "completion_tokens": {
+        "faithfulness": 401,
+        "factual_correctness": 668
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g378",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.29
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1806,
+        "factual_correctness": 3029
+      },
+      "completion_tokens": {
+        "faithfulness": 219,
+        "factual_correctness": 659
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g380",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g384",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g385",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.57
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g387",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1897,
+        "factual_correctness": 2928
+      },
+      "completion_tokens": {
+        "faithfulness": 302,
+        "factual_correctness": 447
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g391",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2134,
+        "factual_correctness": 3267
+      },
+      "completion_tokens": {
+        "faithfulness": 706,
+        "factual_correctness": 947
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g392",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.57
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2131,
+        "factual_correctness": 3021
+      },
+      "completion_tokens": {
+        "faithfulness": 558,
+        "factual_correctness": 633
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g393",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 0.9230769230769231,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2112,
+        "factual_correctness": 3344
+      },
+      "completion_tokens": {
+        "faithfulness": 1012,
+        "factual_correctness": 1083
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g394",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 0.8,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2134,
+        "factual_correctness": 3065
+      },
+      "completion_tokens": {
+        "faithfulness": 505,
+        "factual_correctness": 763
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g395",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2193,
+        "factual_correctness": 2890
+      },
+      "completion_tokens": {
+        "faithfulness": 264,
+        "factual_correctness": 336
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g397",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2179,
+        "factual_correctness": 2988
+      },
+      "completion_tokens": {
+        "faithfulness": 253,
+        "factual_correctness": 485
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g398",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2229,
+        "factual_correctness": 3035
+      },
+      "completion_tokens": {
+        "faithfulness": 414,
+        "factual_correctness": 534
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g400",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2059,
+        "factual_correctness": 2986
+      },
+      "completion_tokens": {
+        "faithfulness": 248,
+        "factual_correctness": 505
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g401",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2095,
+        "factual_correctness": 3169
+      },
+      "completion_tokens": {
+        "faithfulness": 572,
+        "factual_correctness": 770
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g402",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1880,
+        "factual_correctness": 3090
+      },
+      "completion_tokens": {
+        "faithfulness": 284,
+        "factual_correctness": 635
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g403",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2116,
+        "factual_correctness": 2999
+      },
+      "completion_tokens": {
+        "faithfulness": 416,
+        "factual_correctness": 487
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g405",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2134,
+        "factual_correctness": 2918
+      },
+      "completion_tokens": {
+        "faithfulness": 277,
+        "factual_correctness": 382
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g406",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2060,
+        "factual_correctness": 2983
+      },
+      "completion_tokens": {
+        "faithfulness": 223,
+        "factual_correctness": 398
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g411",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3030,
+        "factual_correctness": 3270
+      },
+      "completion_tokens": {
+        "faithfulness": 766,
+        "factual_correctness": 879
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g413",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.75
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2029,
+        "factual_correctness": 2957
+      },
+      "completion_tokens": {
+        "faithfulness": 321,
+        "factual_correctness": 518
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g415",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2643,
+        "factual_correctness": 3111
+      },
+      "completion_tokens": {
+        "faithfulness": 465,
+        "factual_correctness": 648
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g416",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2037,
+        "factual_correctness": 2923
+      },
+      "completion_tokens": {
+        "faithfulness": 426,
+        "factual_correctness": 356
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g417",
+      "family": "figure",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1852,
+        "factual_correctness": 2909
+      },
+      "completion_tokens": {
+        "faithfulness": 238,
+        "factual_correctness": 393
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g425",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 0.8,
+        "factual_correctness": 0.29
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2955,
+        "factual_correctness": 3122
+      },
+      "completion_tokens": {
+        "faithfulness": 490,
+        "factual_correctness": 719
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g428",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.44
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2940,
+        "factual_correctness": 3327
+      },
+      "completion_tokens": {
+        "faithfulness": 798,
+        "factual_correctness": 886
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g431",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2788,
+        "factual_correctness": 3072
+      },
+      "completion_tokens": {
+        "faithfulness": 389,
+        "factual_correctness": 665
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g433",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.29
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2249,
+        "factual_correctness": 3270
+      },
+      "completion_tokens": {
+        "faithfulness": 438,
+        "factual_correctness": 824
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g437",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 0.8571428571428571,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3589,
+        "factual_correctness": 3128
+      },
+      "completion_tokens": {
+        "faithfulness": 686,
+        "factual_correctness": 702
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g441",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g447",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2974,
+        "factual_correctness": 3251
+      },
+      "completion_tokens": {
+        "faithfulness": 705,
+        "factual_correctness": 770
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g448",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2293,
+        "factual_correctness": 2995
+      },
+      "completion_tokens": {
+        "faithfulness": 279,
+        "factual_correctness": 573
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g451",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2051,
+        "factual_correctness": 3028
+      },
+      "completion_tokens": {
+        "faithfulness": 343,
+        "factual_correctness": 486
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g456",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1823,
+        "factual_correctness": 3166
+      },
+      "completion_tokens": {
+        "faithfulness": 577,
+        "factual_correctness": 632
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g457",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 4096,
+        "factual_correctness": 3304
+      },
+      "completion_tokens": {
+        "faithfulness": 1035,
+        "factual_correctness": 945
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g459",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2786,
+        "factual_correctness": 2964
+      },
+      "completion_tokens": {
+        "faithfulness": 222,
+        "factual_correctness": 435
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g464",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2629,
+        "factual_correctness": 3378
+      },
+      "completion_tokens": {
+        "faithfulness": 913,
+        "factual_correctness": 1019
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g466",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 0.6666666666666666,
+        "factual_correctness": 0.5
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2418,
+        "factual_correctness": 3050
+      },
+      "completion_tokens": {
+        "faithfulness": 386,
+        "factual_correctness": 533
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g468",
+      "family": "multi-passage",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2643,
+        "factual_correctness": 3135
+      },
+      "completion_tokens": {
+        "faithfulness": 499,
+        "factual_correctness": 628
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g469",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2485,
+        "factual_correctness": 2942
+      },
+      "completion_tokens": {
+        "faithfulness": 233,
+        "factual_correctness": 429
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g471",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 0.875,
+        "factual_correctness": 0.36
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2080,
+        "factual_correctness": 3231
+      },
+      "completion_tokens": {
+        "faithfulness": 691,
+        "factual_correctness": 918
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g473",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2146,
+        "factual_correctness": 2997
+      },
+      "completion_tokens": {
+        "faithfulness": 276,
+        "factual_correctness": 476
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g474",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1832,
+        "factual_correctness": 2938
+      },
+      "completion_tokens": {
+        "faithfulness": 135,
+        "factual_correctness": 391
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g476",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1712,
+        "factual_correctness": 3031
+      },
+      "completion_tokens": {
+        "faithfulness": 403,
+        "factual_correctness": 459
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g477",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1957,
+        "factual_correctness": 2987
+      },
+      "completion_tokens": {
+        "faithfulness": 255,
+        "factual_correctness": 442
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g478",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 0.25,
+        "factual_correctness": 0.29
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g479",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.44
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2704,
+        "factual_correctness": 3340
+      },
+      "completion_tokens": {
+        "faithfulness": 843,
+        "factual_correctness": 933
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g481",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.4
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2242,
+        "factual_correctness": 3103
+      },
+      "completion_tokens": {
+        "faithfulness": 476,
+        "factual_correctness": 576
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g482",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1661,
+        "factual_correctness": 2948
+      },
+      "completion_tokens": {
+        "faithfulness": 334,
+        "factual_correctness": 502
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g486",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g489",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 0.8888888888888888,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2535,
+        "factual_correctness": 3242
+      },
+      "completion_tokens": {
+        "faithfulness": 821,
+        "factual_correctness": 913
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g490",
+      "family": "misspelled",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1984,
+        "factual_correctness": 2920
+      },
+      "completion_tokens": {
+        "faithfulness": 340,
+        "factual_correctness": 364
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g495",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 0.9,
+        "factual_correctness": 0.22
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3124,
+        "factual_correctness": 3680
+      },
+      "completion_tokens": {
+        "faithfulness": 1188,
+        "factual_correctness": 1219
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g496",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 0.7777777777777778,
+        "factual_correctness": 0.55
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3423,
+        "factual_correctness": 3403
+      },
+      "completion_tokens": {
+        "faithfulness": 947,
+        "factual_correctness": 909
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": true
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g497",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2511,
+        "factual_correctness": 3178
+      },
+      "completion_tokens": {
+        "faithfulness": 591,
+        "factual_correctness": 657
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": false,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g499",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2018,
+        "factual_correctness": 3002
+      },
+      "completion_tokens": {
+        "faithfulness": 251,
+        "factual_correctness": 391
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g500",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1697,
+        "factual_correctness": 2929
+      },
+      "completion_tokens": {
+        "faithfulness": 240,
+        "factual_correctness": 384
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g501",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.18
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3184,
+        "factual_correctness": 3551
+      },
+      "completion_tokens": {
+        "faithfulness": 1246,
+        "factual_correctness": 1169
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g503",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 0.8,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2228,
+        "factual_correctness": 3044
+      },
+      "completion_tokens": {
+        "faithfulness": 501,
+        "factual_correctness": 585
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g506",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3030,
+        "factual_correctness": 3130
+      },
+      "completion_tokens": {
+        "faithfulness": 574,
+        "factual_correctness": 574
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g507",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.57
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2698,
+        "factual_correctness": 3176
+      },
+      "completion_tokens": {
+        "faithfulness": 551,
+        "factual_correctness": 709
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g510",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "prompt_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "completion_tokens": {
+        "faithfulness": 0,
+        "factual_correctness": 0
+      },
+      "statuses": {
+        "faithfulness": {},
+        "factual_correctness": {}
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g511",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 1725,
+        "factual_correctness": 2860
+      },
+      "completion_tokens": {
+        "faithfulness": 159,
+        "factual_correctness": 338
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": true
+      },
+      "ragas_pass": true
+    },
+    {
+      "id": "g512",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 2427,
+        "factual_correctness": 3358
+      },
+      "completion_tokens": {
+        "faithfulness": 771,
+        "factual_correctness": 739
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    },
+    {
+      "id": "g513",
+      "family": "taglish",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0
+      },
+      "errors": {},
+      "calls": {
+        "faithfulness": 2,
+        "factual_correctness": 4
+      },
+      "prompt_tokens": {
+        "faithfulness": 3568,
+        "factual_correctness": 3594
+      },
+      "completion_tokens": {
+        "faithfulness": 1128,
+        "factual_correctness": 1107
+      },
+      "statuses": {
+        "faithfulness": {
+          "200": 2
+        },
+        "factual_correctness": {
+          "200": 4
+        }
+      },
+      "passes": {
+        "faithfulness": true,
+        "factual_correctness": false
+      },
+      "ragas_pass": false
+    }
+  ],
+  "summary": {
+    "overall": {
+      "cases": 218,
+      "mean": {
+        "faithfulness": 0.893813124948446,
+        "factual_correctness": 0.301651376146789
+      },
+      "pass_rate": {
+        "faithfulness": 0.7889908256880734,
+        "factual_correctness": 0.3211009174311927
+      },
+      "ragas_pass": 57,
+      "ragas_pass_rate": 0.26146788990825687,
+      "ragas_pass_wilson": [
+        0.20762447181563742,
+        0.32357256246467797
+      ],
+      "grading_failures": 0
+    },
+    "families": {
+      "cross-paper": {
+        "cases": 9,
+        "mean": {
+          "faithfulness": 0.7407407407407408,
+          "factual_correctness": 0.21555555555555556
+        },
+        "pass_rate": {
+          "faithfulness": 0.5555555555555556,
+          "factual_correctness": 0.2222222222222222
+        },
+        "ragas_pass": 1,
+        "ragas_pass_rate": 0.1111111111111111,
+        "ragas_pass_wilson": [
+          0.019890371327130535,
+          0.4350062147680601
+        ],
+        "grading_failures": 0
+      },
+      "exact-term": {
+        "cases": 27,
+        "mean": {
+          "faithfulness": 0.8431216931216932,
+          "factual_correctness": 0.28296296296296297
+        },
+        "pass_rate": {
+          "faithfulness": 0.7407407407407407,
+          "factual_correctness": 0.3333333333333333
+        },
+        "ragas_pass": 8,
+        "ragas_pass_rate": 0.2962962962962963,
+        "ragas_pass_wilson": [
+          0.15852853317647564,
+          0.4848103338083759
+        ],
+        "grading_failures": 0
+      },
+      "figure": {
+        "cases": 31,
+        "mean": {
+          "faithfulness": 0.9319272125723738,
+          "factual_correctness": 0.25516129032258067
+        },
+        "pass_rate": {
+          "faithfulness": 0.8387096774193549,
+          "factual_correctness": 0.3548387096774194
+        },
+        "ragas_pass": 11,
+        "ragas_pass_rate": 0.3548387096774194,
+        "ragas_pass_wilson": [
+          0.21116447741565816,
+          0.530523619571851
+        ],
+        "grading_failures": 0
+      },
+      "follow-up-after-grounded": {
+        "cases": 14,
+        "mean": {
+          "faithfulness": 0.9318910256410257,
+          "factual_correctness": 0.42071428571428576
+        },
+        "pass_rate": {
+          "faithfulness": 0.8571428571428571,
+          "factual_correctness": 0.35714285714285715
+        },
+        "ragas_pass": 5,
+        "ragas_pass_rate": 0.35714285714285715,
+        "ragas_pass_wilson": [
+          0.16344490737202735,
+          0.6123599531785959
+        ],
+        "grading_failures": 0
+      },
+      "formula": {
+        "cases": 21,
+        "mean": {
+          "faithfulness": 0.9422902494331066,
+          "factual_correctness": 0.5952380952380952
+        },
+        "pass_rate": {
+          "faithfulness": 0.8571428571428571,
+          "factual_correctness": 0.7142857142857143
+        },
+        "ragas_pass": 12,
+        "ragas_pass_rate": 0.5714285714285714,
+        "ragas_pass_wilson": [
+          0.3654621629703244,
+          0.7553030051347894
+        ],
+        "grading_failures": 0
+      },
+      "mechanism": {
+        "cases": 30,
+        "mean": {
+          "faithfulness": 0.9096681096681096,
+          "factual_correctness": 0.3076666666666667
+        },
+        "pass_rate": {
+          "faithfulness": 0.8,
+          "factual_correctness": 0.3333333333333333
+        },
+        "ragas_pass": 6,
+        "ragas_pass_rate": 0.2,
+        "ragas_pass_wilson": [
+          0.09504978102401235,
+          0.37306047381027446
+        ],
+        "grading_failures": 0
+      },
+      "misspelled": {
+        "cases": 13,
+        "mean": {
+          "faithfulness": 0.8856837606837608,
+          "factual_correctness": 0.27384615384615385
+        },
+        "pass_rate": {
+          "faithfulness": 0.7692307692307693,
+          "factual_correctness": 0.15384615384615385
+        },
+        "ragas_pass": 1,
+        "ragas_pass_rate": 0.07692307692307693,
+        "ragas_pass_wilson": [
+          0.013710066379696323,
+          0.3331453392824736
+        ],
+        "grading_failures": 0
+      },
+      "multi-passage": {
+        "cases": 15,
+        "mean": {
+          "faithfulness": 0.8882539682539683,
+          "factual_correctness": 0.32133333333333336
+        },
+        "pass_rate": {
+          "faithfulness": 0.7333333333333333,
+          "factual_correctness": 0.26666666666666666
+        },
+        "ragas_pass": 2,
+        "ragas_pass_rate": 0.13333333333333333,
+        "ragas_pass_wilson": [
+          0.0373604698913593,
+          0.3788249920651624
+        ],
+        "grading_failures": 0
+      },
+      "near-duplicate": {
+        "cases": 14,
+        "mean": {
+          "faithfulness": 0.7928571428571428,
+          "factual_correctness": 0.2542857142857143
+        },
+        "pass_rate": {
+          "faithfulness": 0.5714285714285714,
+          "factual_correctness": 0.21428571428571427
+        },
+        "ragas_pass": 3,
+        "ragas_pass_rate": 0.21428571428571427,
+        "ragas_pass_wilson": [
+          0.0757124833691637,
+          0.4758972377320828
+        ],
+        "grading_failures": 0
+      },
+      "table-number": {
+        "cases": 31,
+        "mean": {
+          "faithfulness": 0.9109831029185868,
+          "factual_correctness": 0.16741935483870968
+        },
+        "pass_rate": {
+          "faithfulness": 0.8709677419354839,
+          "factual_correctness": 0.16129032258064516
+        },
+        "ragas_pass": 5,
+        "ragas_pass_rate": 0.16129032258064516,
+        "ragas_pass_wilson": [
+          0.07092519905439934,
+          0.3263470272497887
+        ],
+        "grading_failures": 0
+      },
+      "taglish": {
+        "cases": 13,
+        "mean": {
+          "faithfulness": 0.9405982905982906,
+          "factual_correctness": 0.27076923076923076
+        },
+        "pass_rate": {
+          "faithfulness": 0.8461538461538461,
+          "factual_correctness": 0.3076923076923077
+        },
+        "ragas_pass": 3,
+        "ragas_pass_rate": 0.23076923076923078,
+        "ragas_pass_wilson": [
+          0.08179379092465713,
+          0.5025687399512693
+        ],
+        "grading_failures": 0
+      }
+    }
+  }
+}

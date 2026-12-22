@@ -912,7 +912,32 @@ python manage.py eval_graded_answers --set ... --graded-lock ... --part developm
     --runtime-gateway <URL> --runtime-model openai/gpt-6-luna --preflight   # then --run
 ```
 
-The owner approved the development estimate on 2026-12-22. No paid call has been made yet.
+The development part ran on 2026-12-23 (run `fb857713`). Its first estimate was too
+high for grading: a grading call used 1,902 input and 481 output tokens on average,
+not 4,000 and 2,000. Repriced from that run, nothing sent:
+
+| Held-out part (181 cases, 199 turns) | Expected | High |
+|---|---|---|
+| Answers, at IRIS's ledger price | $0.81 | $6.97 |
+| Grading | $0.08 | |
+
+OpenRouter billed the development run about $0.72 in all, while IRIS's ledger charged
+its answers $1.15 and its grading $0.12, so the bill should land below this table
+(about $0.48 in proportion to turns).
+
+### Ragas on graded-v1: tried and dropped
+
+ADR-079's amendment of 2026-12-23 (approved) lets IRIS's grader decide alone, so no
+Ragas score is needed for either part. The one Ragas run, on the development part, is
+kept in `runs/` as the reason. **Do not read its factual correctness as accuracy:** it
+passes 32% of the cases IRIS's grader passes 93% of, and scores plainly right answers 0.
+Details: `docs/testing/traceability/IR-1434.md`.
+
+Say beside every result: one AI grader, not checked against human marking; labels and
+reference answers AI-checked, not human-checked.
+
+24 development and 16 held-out questions (`general-knowledge`, `follow-up-after-direct`)
+expect an answer but no passage. Whether they should carry a support figure is still open.
 
 ## What blocks a real number today
 

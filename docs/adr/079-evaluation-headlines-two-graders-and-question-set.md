@@ -4,6 +4,8 @@
 
 **Proposed** — 2026-12-21 ([IR-1423](https://citiris.atlassian.net/browse/IR-1423), under the spec [IR-1422](https://citiris.atlassian.net/browse/IR-1422)). Decisions by Jive Tyler I. Revalde in a design session on 2026-12-21. An AI assistant wrote them down; an AI does not accept an ADR. Accepted when its PR merges with a reviewer's approval.
 
+**Amendment approved — 2026-12-23 (IR-1434):** IRIS's grader alone decides whether an answer passes, and Ragas is dropped. It replaces §3 and §4 and changes §5, §8 and §13; where the text below differs, the amendment stands. The rest of this ADR is still Proposed. See [the amendment](#amendment--2026-12-23-ir-1434-iriss-grader-decides-alone-and-ragas-is-dropped).
+
 **Supersedes, in part, [ADR-023](023-retrieval-quality-evaluation.md):**
 
 - §Decision, "The metric is recall@10 over a labelled question set", and §Amendment IR-391, "Recall@10 stays the retrieval figure": the retrieval headline becomes final-set recall (§1).
@@ -162,3 +164,83 @@ IR-1422 (spec), IR-1423 (this ADR), IR-1424 (rank capture), IR-1425 (ranx compar
 - L. Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", NeurIPS 2023. https://arxiv.org/abs/2306.05685
 - M. Smucker, J. Allan and B. Carterette, "A Comparison of Statistical Significance Tests for Information Retrieval Evaluation", CIKM 2007.
 - ranx: https://amenra.github.io/ranx/ · Ragas: https://docs.ragas.io/
+
+## Amendment — 2026-12-23 (IR-1434): IRIS's grader decides alone, and Ragas is dropped
+
+**Status: Approved by Jive Tyler I. Revalde, owner, in chat on 2026-12-23** ("i approve adr decision"). Drafted by an AI agent for IR-1434, in the direction they chose the same day, after the first real Ragas run: "iris grader alone, drop ragas. Draft the ADR-079 change to drop Ragas no need for human check". This approves the amendment only; the rest of ADR-079 is still Proposed.
+
+### Context
+
+§3 made Ragas a second grader that could fail an answer, so that one model's bias would not decide a verdict alone. Ragas had not been tried on graded-v1 when that was decided. It has now scored the development part: run `fb857713`, 218 answers, Ragas 0.4.4 with `google/gemini-3.1-flash-lite`, no grading failure, $0.69.
+
+Pass marks here are the lock's provisional ones: faithfulness 0.8, factual correctness 0.5.
+
+| On the same 218 answers | Both pass | Only IRIS passes | Only Ragas passes | Both fail |
+|---|---|---|---|---|
+| Correct | 67 | 136 | 3 | 12 |
+| Supported by its citations | 159 | 36 | 13 | 10 |
+
+**Correctness does not work on this set.**
+
+- Ragas gave exactly 0 to 86 of the 203 answers IRIS's grader passed. Some are plainly right: g319 gives the reference's own figures, 0.395 mIoU and 1.403 views, and scored 0.
+- No pass mark repairs it. Agreement with IRIS's grader is at most 57.8% at any mark above 0.
+- The likely cause is that the references are short fragments (median 14 words), which Ragas judges without the question.
+- Four other measures were tried on 32 answers: the 15 IRIS's grader failed and 17 it passed. None is a sound second marker. The best Ragas-based one failed 4 of the 17. Gemini under IRIS's own rubric failed none of the 17, but passed two answers that contradict the reference (g175, a flipped sign; g466, 2.3 for 4.3). IRIS's grader caught both.
+
+**Support mostly raises false alarms.** An AI agent read 13 of the 36 answers that only Ragas failed on support, against the passages they cite: 12 drawn at random, plus g085, which another session had flagged as a possible real catch. All 13 were supported. For g085, the cited passage states the 267 keV figure.
+
+**How far this evidence goes.** The samples are small, and the 32 answers were picked to include many that Ragas scored 0, so none of these counts is a rate for the whole set. An AI did the reading, not a person. The 13 answers that only Ragas passed on support were not read. This shows Ragas is a poor second marker on graded-v1. It does not show that IRIS's grader is right.
+
+### Decision
+
+1. **§3 is replaced.** IRIS's grader alone decides whether an answer is correct and whether its citations support it. No second grader is required.
+2. **§4 is withdrawn.** There are no Ragas pass marks to freeze. IRIS's grader stays pinned by the answer lock: grader model, rubric version and digest, and question-set digests.
+3. **§5 no longer covers Ragas.** Its rule and limits stay for AI label checking (§6) and pooling (§7). IRIS's grader keeps running through provider admission.
+4. **§8 needs two model families, not three.** The answering model and IRIS's grader must come from different families. The label checkers must still differ from the answering model.
+5. **§9 is unchanged.** The question set, its three expected outcomes, its split and its digests stay. §6's rule that two models must agree on each label also stays: it concerns the answer key, not grading.
+6. **§10 is unchanged, and applies to IRIS's grader's results alone.** The held-out part still decides, with the paired permutation test, the bootstrap interval, and every win and loss listed.
+7. **§11 stays.** It uses IRIS's grader's correctness. The comparison between graders is no longer required.
+8. **§13 stays for ranx.** Ragas leaves `evaluation.txt`.
+9. **No human check is required.** The owner decided this. It is not a condition of any verdict.
+10. **Every report states the limitation** in these words or equivalent: "One AI grader, not checked against human marking. Labels and reference answers AI-checked, not human-checked."
+
+The amendment to [ADR-049](049-dedicated-ai-runtime-and-local-research.md) §24–§25 loses its second-grader condition and keeps the held-out part and paired tests. Earlier verdicts are still not reopened.
+
+### Limitation
+
+An answer-quality verdict rests on one AI model, `anthropic/claude-haiku-5.5`, whose marking has never been compared with a person's. If it is lenient or biased in some way, nothing here would show it. The reference answers it marks against were also written and checked by AI. The thesis must say so beside any answer-quality number.
+
+The paired tests in §10 do not remove this. They show whether a difference between two runs is more than luck, not whether the grader is right.
+
+### Alternatives Considered
+
+**Keep both graders as §3 says.** Rejected by the owner. The combined correct figure on the development part would be 32.4% where IRIS's grader alone says 89.5%, and the gap mostly measures Ragas's fault. A real improvement could be hidden by it.
+
+**Keep Ragas for citation support only.** This was the drafting agent's recommendation: it keeps a second opinion where Ragas works better. Rejected by the owner. All 13 support failures read were false alarms.
+
+**Change the correctness measure.** Four were tried, above. The best still failed 4 of 17 answers IRIS's grader passed.
+
+**Have a person mark a sample of about 30 answers.** It is the only option here that would test IRIS's grader itself. Rejected by the owner. It could be done later without changing this ADR.
+
+### Consequences
+
+**Gains:** right answers stop failing because of a faulty measure; held-out scoring is cheaper and simpler; no evaluation answer goes to a third vendor.
+
+**Costs:** the protection §3 was written for is gone, and the limitation above takes its place. The figures match what IRIS's grader reported before, so no new evidence of its accuracy is gained.
+
+**Done with the approval, in IR-1434's PR:** the unmerged additions that served a second grader are removed (`eval_graded_answers --two-grader`, `eval_ragas --rejudge`, their tests, and `graded-v1.ragas-development.lock.json`). The stored Ragas report carries that lock's contents.
+
+**Still to do, under its own ticket:**
+
+- **Code.** Remove `eval_ragas`, `ragas_eval.py`, `ragas_calls.py`, their tests and `ragas_vendor.py`; the Ragas half of `eval_grader_agreement`; and `eval_answer_quality --two-grader`. `two_graders.py` also holds §10's comparison, which `eval_answer_quality` uses, and constants the headline check uses, so that part is reworked for one grader, not deleted. The §11 check must run without a Ragas file.
+- **Reports.** `eval_graded_answers` and `eval_answer_quality` say today that a verdict needs Ragas. Both must state the limitation instead.
+- **Dependency.** Remove the `ragas` pin. Keep `ranx`.
+- **CI.** The job "Ragas tests (evaluation.txt)" also runs the ranx tests, so it is renamed and trimmed, not deleted. If it is a required check on `main`, that setting changes with it.
+- **Settings.** Remove `RAGAS_BASE_URL`, `RAGAS_API_KEY` and `RAGAS_MODEL`. The owner can delete the Ragas key, and can turn off Google Safety Retention on OpenRouter, which was allowed only for this.
+- **Documents.** Update what `docs/evaluation/` and `CLAUDE.md` say about the older Ragas commands.
+- **IR-1434.** Its held-out "two-grader report" becomes a one-grader answer-quality report, and its three-families criterion becomes two.
+- **IR-1429.** Its grader-agreement scope ends with the development report already stored. Its §11 headline check remains, and has not been run on graded-v1.
+
+**Kept as the record of why Ragas was rejected**, in `docs/evaluation/runs/`: `20261223-032043-ragas-fb857713`, `20261223-032125-two-grader-development-fb857713`, `20261223-032203-agreement-fb857713` and `20261223-IR-1434-correctness-check-fb857713.json`. The IR-1427 spike findings stay too.
+
+**MVP, SaaS and deployment impact:** none. **Security impact:** one vendor and one secret fewer. **Research impact:** the thesis reports one AI grader and states the limitation above.

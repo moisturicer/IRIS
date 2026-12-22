@@ -1,0 +1,7741 @@
+{
+  "schema": "two-grader-single-1",
+  "ticket": "IR-1434",
+  "source_run": "fb857713-ba07-46b3-b227-40699efcdf38",
+  "set_id": "graded-v1",
+  "version": 1,
+  "models": {
+    "answer": "openai/gpt-6-luna",
+    "iris_grader": "anthropic/claude-haiku-5.5",
+    "ragas_grader": "google/gemini-3.1-flash-lite"
+  },
+  "ragas_lock": {
+    "schema": "ragas-lock-1",
+    "ragas_version": "0.4.4",
+    "grader_model": "google/gemini-3.1-flash-lite",
+    "metrics": {
+      "faithfulness": {},
+      "factual_correctness": {
+        "mode": "f1",
+        "atomicity": "low",
+        "coverage": "low"
+      }
+    },
+    "diagnostics": [],
+    "pass_marks": {
+      "faithfulness": 0.8,
+      "factual_correctness": 0.5
+    },
+    "structured_output": "json_schema",
+    "max_tokens": 2048,
+    "reasks": 1,
+    "sdk_retries": 2,
+    "prompt_sha256": "5e13fb80e8c2b7ed695bcaba9c0e66c1778c8d21445c09e03618623bedceb410",
+    "lock_sha256": "eb940250661b8e6f822709faf892fb09943bfecede7418ca2f0d1b28442b4f1c"
+  },
+  "label_note": "AI-checked, not human-checked",
+  "source_files": {
+    "run": "0709c23218d96290d6e416a73e13bd9d4ce4f6f68f59a8d5611403e6ee778e66",
+    "ragas": "81cb012473d4b91136e195df41527ed63b773902b39ef227eeb77e8c8c9f199f"
+  },
+  "engine": "agent",
+  "part": "development",
+  "cases": [
+    {
+      "id": "g001",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g002",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g003",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g004",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g005",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g006",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g007",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g008",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g009",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g010",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g011",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g012",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g016",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g018",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g019",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g020",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g022",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g024",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g025",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g026",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g028",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g030",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g031",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g032",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g034",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g038",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g042",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g047",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g049",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g051",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g052",
+      "family": "mechanism",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g053",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g054",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g055",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g056",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g057",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g058",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g059",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g060",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g061",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g062",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g064",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g065",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g067",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g072",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g073",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g074",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g075",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g076",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g077",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g079",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g082",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g085",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g087",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g088",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g090",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g095",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g097",
+      "family": "exact-term",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g100",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g101",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g103",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g104",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g105",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g106",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g107",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g108",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g109",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g110",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g111",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g116",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g119",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g122",
+      "family": "near-duplicate",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g126",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g129",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g135",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g143",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g151",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g156",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g159",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g164",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g165",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g167",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g168",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g169",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g170",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g171",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g172",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g174",
+      "family": "cross-paper",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g175",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g177",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g178",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g179",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g180",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g181",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g182",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g184",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g185",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g187",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g188",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g189",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g192",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g199",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g203",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g204",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g205",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g206",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g207",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g208",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g209",
+      "family": "formula",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g210",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g211",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g212",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g213",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g214",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g215",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g216",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g217",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g218",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g219",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g227",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g229",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g231",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g232",
+      "family": "follow-up-after-grounded",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g234",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g235",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g236",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g237",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g238",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g239",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g240",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g241",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g242",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g243",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g246",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g250",
+      "family": "general-knowledge",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g254",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g255",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g256",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g257",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g258",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g259",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g260",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g261",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": false,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": false,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g262",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g263",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g267",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g269",
+      "family": "off-corpus-research",
+      "split": "development",
+      "expected_outcome": "refuse",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g274",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g275",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g276",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g277",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g278",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g279",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g280",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": false,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": false,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g281",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g282",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g283",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g286",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g289",
+      "family": "ambiguous",
+      "split": "development",
+      "expected_outcome": "clarify",
+      "iris": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas": null,
+      "combined": {
+        "correct": true,
+        "supported": null
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g294",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g295",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g296",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g297",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g298",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g299",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g300",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g301",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g302",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g303",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g310",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g311",
+      "family": "follow-up-after-direct",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g316",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g319",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g320",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g321",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g325",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g326",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g327",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g329",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g331",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g335",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g336",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g338",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g339",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g340",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g341",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g344",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g345",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g348",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g349",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g350",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g351",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g354",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g356",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g357",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g358",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g361",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g363",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g364",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g365",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g366",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g367",
+      "family": "table-number",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g369",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g370",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g371",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g372",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g373",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g374",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g375",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g377",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g378",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g380",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g384",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g385",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g387",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g391",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g392",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g393",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g394",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g395",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g397",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g398",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g400",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g401",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g402",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g403",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g405",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g406",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g411",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g413",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g415",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g416",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g417",
+      "family": "figure",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g425",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g428",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g431",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g433",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g437",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g441",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g447",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g448",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g451",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g456",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g457",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g459",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g464",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g466",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g468",
+      "family": "multi-passage",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g469",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g471",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g473",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g474",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g476",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g477",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g478",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g479",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g481",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g482",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g486",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g489",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g490",
+      "family": "misspelled",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g495",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g496",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas": {
+        "correct": true,
+        "supported": false
+      },
+      "combined": {
+        "correct": true,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g497",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g499",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g500",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g501",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g503",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g506",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g507",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g509",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas": {
+        "correct": false,
+        "supported": false
+      },
+      "combined": {
+        "correct": false,
+        "supported": false
+      },
+      "ragas_missing": false,
+      "ragas_skipped": true,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g510",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g511",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": true,
+        "supported": true
+      },
+      "combined": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g512",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    },
+    {
+      "id": "g513",
+      "family": "taglish",
+      "split": "development",
+      "expected_outcome": "answer",
+      "iris": {
+        "correct": true,
+        "supported": true
+      },
+      "ragas": {
+        "correct": false,
+        "supported": true
+      },
+      "combined": {
+        "correct": false,
+        "supported": true
+      },
+      "ragas_missing": false,
+      "ragas_skipped": false,
+      "leaks": 0,
+      "ungraded": false
+    }
+  ],
+  "summary": {
+    "overall": {
+      "questions": 275,
+      "leaks": 0,
+      "ragas_skipped": 33,
+      "ungraded": 0,
+      "ragas_missing": 0,
+      "correct": {
+        "iris": 0.8945454545454545,
+        "ragas": 0.2788844621513944,
+        "combined": 0.3236363636363636,
+        "combined_wilson": [
+          0.2710967558649252,
+          0.3810354941293367
+        ]
+      },
+      "supported": {
+        "iris": 0.7768924302788844,
+        "ragas": 0.6852589641434262,
+        "combined": 0.6334661354581673,
+        "combined_wilson": [
+          0.572258438519126,
+          0.690649972038648
+        ]
+      }
+    },
+    "families": {
+      "ambiguous": {
+        "questions": 12,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.9166666666666666,
+          "ragas": null,
+          "combined": 0.9166666666666666,
+          "combined_wilson": [
+            0.6461140782014047,
+            0.9851352905492264
+          ]
+        },
+        "supported": {
+          "iris": null,
+          "ragas": null,
+          "combined": null,
+          "combined_wilson": [
+            null,
+            null
+          ]
+        }
+      },
+      "cross-paper": {
+        "questions": 16,
+        "leaks": 0,
+        "ragas_skipped": 7,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.4375,
+          "ragas": 0.125,
+          "combined": 0.0625,
+          "combined_wilson": [
+            0.01111905730833121,
+            0.2832926836802987
+          ]
+        },
+        "supported": {
+          "iris": 0.5,
+          "ragas": 0.3125,
+          "combined": 0.3125,
+          "combined_wilson": [
+            0.14164435051961052,
+            0.5559606813326594
+          ]
+        }
+      },
+      "exact-term": {
+        "questions": 27,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.9629629629629629,
+          "ragas": 0.3333333333333333,
+          "combined": 0.3333333333333333,
+          "combined_wilson": [
+            0.1864305444359335,
+            0.5217558012789452
+          ]
+        },
+        "supported": {
+          "iris": 0.8888888888888888,
+          "ragas": 0.7407407407407407,
+          "combined": 0.7037037037037037,
+          "combined_wilson": [
+            0.515189666191624,
+            0.8414714668235244
+          ]
+        }
+      },
+      "figure": {
+        "questions": 31,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.9354838709677419,
+          "ragas": 0.3548387096774194,
+          "combined": 0.3548387096774194,
+          "combined_wilson": [
+            0.21116447741565816,
+            0.530523619571851
+          ]
+        },
+        "supported": {
+          "iris": 0.9032258064516129,
+          "ragas": 0.8387096774193549,
+          "combined": 0.7741935483870968,
+          "combined_wilson": [
+            0.6018723994130262,
+            0.8860500840550121
+          ]
+        }
+      },
+      "follow-up-after-direct": {
+        "questions": 12,
+        "leaks": 0,
+        "ragas_skipped": 12,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.75,
+          "ragas": 0.0,
+          "combined": 0.0,
+          "combined_wilson": [
+            0.0,
+            0.2425007574992425
+          ]
+        },
+        "supported": {
+          "iris": 0.0,
+          "ragas": 0.0,
+          "combined": 0.0,
+          "combined_wilson": [
+            0.0,
+            0.2425007574992425
+          ]
+        }
+      },
+      "follow-up-after-grounded": {
+        "questions": 14,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.9285714285714286,
+          "ragas": 0.35714285714285715,
+          "combined": 0.35714285714285715,
+          "combined_wilson": [
+            0.16344490737202735,
+            0.6123599531785959
+          ]
+        },
+        "supported": {
+          "iris": 0.8571428571428571,
+          "ragas": 0.8571428571428571,
+          "combined": 0.7142857142857143,
+          "combined_wilson": [
+            0.4535045882751561,
+            0.882788120898909
+          ]
+        }
+      },
+      "formula": {
+        "questions": 21,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.9523809523809523,
+          "ragas": 0.7142857142857143,
+          "combined": 0.6666666666666666,
+          "combined_wilson": [
+            0.45373075657210293,
+            0.8280546356731631
+          ]
+        },
+        "supported": {
+          "iris": 0.9523809523809523,
+          "ragas": 0.8571428571428571,
+          "combined": 0.8095238095238095,
+          "combined_wilson": [
+            0.599990134607267,
+            0.9233255938482269
+          ]
+        }
+      },
+      "general-knowledge": {
+        "questions": 12,
+        "leaks": 0,
+        "ragas_skipped": 12,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 1.0,
+          "ragas": 0.0,
+          "combined": 0.0,
+          "combined_wilson": [
+            0.0,
+            0.2425007574992425
+          ]
+        },
+        "supported": {
+          "iris": 0.0,
+          "ragas": 0.0,
+          "combined": 0.0,
+          "combined_wilson": [
+            0.0,
+            0.2425007574992425
+          ]
+        }
+      },
+      "mechanism": {
+        "questions": 31,
+        "leaks": 0,
+        "ragas_skipped": 1,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.9032258064516129,
+          "ragas": 0.3225806451612903,
+          "combined": 0.3225806451612903,
+          "combined_wilson": [
+            0.18569230747313034,
+            0.49859314440049185
+          ]
+        },
+        "supported": {
+          "iris": 0.8387096774193549,
+          "ragas": 0.7741935483870968,
+          "combined": 0.6451612903225806,
+          "combined_wilson": [
+            0.469476380428149,
+            0.7888355225843418
+          ]
+        }
+      },
+      "misspelled": {
+        "questions": 13,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 1.0,
+          "ragas": 0.15384615384615385,
+          "combined": 0.15384615384615385,
+          "combined_wilson": [
+            0.04325726318273798,
+            0.4223517050863101
+          ]
+        },
+        "supported": {
+          "iris": 1.0,
+          "ragas": 0.7692307692307693,
+          "combined": 0.7692307692307693,
+          "combined_wilson": [
+            0.49743126004873084,
+            0.918206209075343
+          ]
+        }
+      },
+      "multi-passage": {
+        "questions": 15,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.8,
+          "ragas": 0.26666666666666666,
+          "combined": 0.2,
+          "combined_wilson": [
+            0.07047420643610414,
+            0.4518593533465045
+          ]
+        },
+        "supported": {
+          "iris": 0.8666666666666667,
+          "ragas": 0.7333333333333333,
+          "combined": 0.6666666666666666,
+          "combined_wilson": [
+            0.41713125151212976,
+            0.8482389930530876
+          ]
+        }
+      },
+      "near-duplicate": {
+        "questions": 14,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.9285714285714286,
+          "ragas": 0.21428571428571427,
+          "combined": 0.21428571428571427,
+          "combined_wilson": [
+            0.0757124833691637,
+            0.4758972377320828
+          ]
+        },
+        "supported": {
+          "iris": 0.9285714285714286,
+          "ragas": 0.5714285714285714,
+          "combined": 0.5714285714285714,
+          "combined_wilson": [
+            0.3259026690286936,
+            0.7861949006959948
+          ]
+        }
+      },
+      "off-corpus-research": {
+        "questions": 12,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.9166666666666666,
+          "ragas": null,
+          "combined": 0.9166666666666666,
+          "combined_wilson": [
+            0.6461140782014047,
+            0.9851352905492264
+          ]
+        },
+        "supported": {
+          "iris": null,
+          "ragas": null,
+          "combined": null,
+          "combined_wilson": [
+            null,
+            null
+          ]
+        }
+      },
+      "table-number": {
+        "questions": 31,
+        "leaks": 0,
+        "ragas_skipped": 0,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.967741935483871,
+          "ragas": 0.16129032258064516,
+          "combined": 0.16129032258064516,
+          "combined_wilson": [
+            0.07092519905439934,
+            0.3263470272497887
+          ]
+        },
+        "supported": {
+          "iris": 0.8709677419354839,
+          "ragas": 0.8709677419354839,
+          "combined": 0.8064516129032258,
+          "combined_wilson": [
+            0.6371939644454013,
+            0.9081311641365236
+          ]
+        }
+      },
+      "taglish": {
+        "questions": 14,
+        "leaks": 0,
+        "ragas_skipped": 1,
+        "ungraded": 0,
+        "ragas_missing": 0,
+        "correct": {
+          "iris": 0.8571428571428571,
+          "ragas": 0.2857142857142857,
+          "combined": 0.2857142857142857,
+          "combined_wilson": [
+            0.11721187910109099,
+            0.5464954117248438
+          ]
+        },
+        "supported": {
+          "iris": 0.7857142857142857,
+          "ragas": 0.7857142857142857,
+          "combined": 0.7857142857142857,
+          "combined_wilson": [
+            0.5241027622679172,
+            0.9242875166308363
+          ]
+        }
+      }
+    }
+  },
+  "without_uncitable": {
+    "questions": 251,
+    "leaks": 0,
+    "ragas_skipped": 9,
+    "ungraded": 0,
+    "ragas_missing": 0,
+    "correct": {
+      "iris": 0.896414342629482,
+      "ragas": 0.30837004405286345,
+      "combined": 0.3545816733067729,
+      "combined_wilson": [
+        0.2979975154323624,
+        0.41555003724349593
+      ]
+    },
+    "supported": {
+      "iris": 0.8590308370044053,
+      "ragas": 0.7577092511013216,
+      "combined": 0.7004405286343612,
+      "combined_wilson": [
+        0.6379191208781364,
+        0.7562905882904017
+      ]
+    }
+  },
+  "uncitable": [
+    "g234",
+    "g235",
+    "g236",
+    "g237",
+    "g238",
+    "g239",
+    "g240",
+    "g241",
+    "g242",
+    "g243",
+    "g246",
+    "g250",
+    "g294",
+    "g295",
+    "g296",
+    "g297",
+    "g298",
+    "g299",
+    "g300",
+    "g301",
+    "g302",
+    "g303",
+    "g310",
+    "g311"
+  ],
+  "disagreements": [
+    {
+      "id": "g001",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g002",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g003",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g003",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g004",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g005",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g007",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g008",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g009",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g010",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g011",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g012",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g018",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g020",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g022",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g024",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g026",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g028",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g028",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g034",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g038",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g042",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g047",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g047",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g049",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g049",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g051",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g051",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g054",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g054",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g058",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g058",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g059",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g062",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g064",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g065",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g065",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g067",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g072",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g073",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g074",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g075",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g076",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g079",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g079",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g085",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g085",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g087",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g088",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g090",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g095",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g100",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g104",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g105",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g106",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g106",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g108",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g108",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g109",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g109",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g110",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g116",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g116",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g119",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g122",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g122",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g126",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g126",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g129",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g135",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g151",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g170",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g170",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g171",
+      "measure": "correct",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g171",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g174",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g175",
+      "measure": "correct",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g177",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g178",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g181",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g187",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g189",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g192",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g199",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g204",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g205",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g208",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g210",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g211",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g211",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g212",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g212",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g213",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g213",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g214",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g218",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g227",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g227",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g231",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g234",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g235",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g236",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g237",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g238",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g239",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g240",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g241",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g242",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g243",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g246",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g250",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g294",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g295",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g299",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g300",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g301",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g302",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g303",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g310",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g311",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g316",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g319",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g321",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g325",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g327",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g327",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g329",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g335",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g338",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g338",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g339",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g340",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g341",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g345",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g348",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g349",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g350",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g351",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g354",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g354",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g356",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g357",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g361",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g363",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g363",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g364",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g365",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g366",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g367",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g369",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g369",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g370",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g370",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g372",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g374",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g377",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g378",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g380",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g380",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g387",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g387",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g391",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g393",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g394",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g395",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g397",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g400",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g401",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g402",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g405",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g406",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g415",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g416",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g425",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g428",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g431",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g433",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g437",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g437",
+      "measure": "supported",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g447",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g448",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g456",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g457",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g464",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g466",
+      "measure": "correct",
+      "iris": false,
+      "ragas": true
+    },
+    {
+      "id": "g466",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g468",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g471",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g473",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g474",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g476",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g477",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g478",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g478",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g479",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g481",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g482",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g482",
+      "measure": "supported",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g486",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g489",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g490",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g495",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g499",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g501",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g503",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g506",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g510",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g512",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    },
+    {
+      "id": "g513",
+      "measure": "correct",
+      "iris": true,
+      "ragas": false
+    }
+  ],
+  "problems": [],
+  "verdict": {
+    "result": "no_verdict",
+    "reasons": [
+      "one engine was graded, with no baseline to compare it with, and ADR-079 sets no pass bar for an engine alone (\u00a710)"
+    ]
+  }
+}
