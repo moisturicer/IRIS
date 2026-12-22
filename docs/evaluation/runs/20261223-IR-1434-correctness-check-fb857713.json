@@ -1,0 +1,338 @@
+{
+ "schema": "correctness-check-1",
+ "ticket": "IR-1434",
+ "source_run": "fb857713",
+ "part": "development",
+ "label_note": "labels AI-checked, not human-checked; proxy corpus only, never a finding about CIT-U research",
+ "model": "google/gemini-3.1-flash-lite",
+ "sample": "all 15 cases IRIS's grader failed on correctness that Ragas scored; 11 it passed that Ragas scored 0 and 6 that Ragas scored above 0, at random (seed 11)",
+ "measures": {
+  "ragas_f1": "the paid run's score",
+  "question_f1": "Ragas F1, question put before the reference",
+  "question_recall": "Ragas's recall mode on the same claims",
+  "coverage": "share of the reference's claims the answer supports",
+  "gemini_rubric": "Gemini grading under aq-rubric-2"
+ },
+ "cases": [
+  {
+   "id": "g008",
+   "family": "mechanism",
+   "iris": "incorrect",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.0,
+   "gemini_rubric": "incorrect"
+  },
+  {
+   "id": "g052",
+   "family": "mechanism",
+   "iris": "incorrect",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.0,
+   "gemini_rubric": "incorrect"
+  },
+  {
+   "id": "g056",
+   "family": "exact-term",
+   "iris": "incorrect",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.0,
+   "gemini_rubric": "incorrect"
+  },
+  {
+   "id": "g103",
+   "family": "near-duplicate",
+   "iris": "partial",
+   "ragas_f1": 0.0,
+   "question_f1": 0.17,
+   "question_recall": 0.25,
+   "coverage": 0.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g165",
+   "family": "cross-paper",
+   "iris": "incorrect",
+   "ragas_f1": 0.25,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.0,
+   "gemini_rubric": "partial"
+  },
+  {
+   "id": "g171",
+   "family": "cross-paper",
+   "iris": "partial",
+   "ragas_f1": 0.5,
+   "question_f1": 0.5,
+   "question_recall": 0.67,
+   "coverage": 0.67,
+   "gemini_rubric": "partial"
+  },
+  {
+   "id": "g175",
+   "family": "formula",
+   "iris": "incorrect",
+   "ragas_f1": 0.57,
+   "question_f1": 0.57,
+   "question_recall": 0.5,
+   "coverage": 0.33,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g217",
+   "family": "follow-up-after-grounded",
+   "iris": "incorrect",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.0,
+   "gemini_rubric": "incorrect"
+  },
+  {
+   "id": "g344",
+   "family": "table-number",
+   "iris": "partial",
+   "ragas_f1": 0.0,
+   "question_f1": 0.44,
+   "question_recall": 0.4,
+   "coverage": 0.4,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g384",
+   "family": "figure",
+   "iris": "partial",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.33,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g415",
+   "family": "figure",
+   "iris": "incorrect",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.0,
+   "gemini_rubric": "incorrect"
+  },
+  {
+   "id": "g433",
+   "family": "multi-passage",
+   "iris": "partial",
+   "ragas_f1": 0.29,
+   "question_f1": 0.29,
+   "question_recall": 0.33,
+   "coverage": 0.33,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g451",
+   "family": "multi-passage",
+   "iris": "incorrect",
+   "ragas_f1": 0.4,
+   "question_f1": 0.4,
+   "question_recall": 0.5,
+   "coverage": 0.5,
+   "gemini_rubric": "incorrect"
+  },
+  {
+   "id": "g466",
+   "family": "multi-passage",
+   "iris": "partial",
+   "ragas_f1": 0.5,
+   "question_f1": 0.5,
+   "question_recall": 1.0,
+   "coverage": 1.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g497",
+   "family": "taglish",
+   "iris": "incorrect",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.0,
+   "gemini_rubric": "partial"
+  },
+  {
+   "id": "g369",
+   "family": "figure",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0,
+   "coverage": 1.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g416",
+   "family": "figure",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.67,
+   "question_recall": 1.0,
+   "coverage": 1.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g372",
+   "family": "figure",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.86,
+   "question_recall": 0.75,
+   "coverage": 0.5,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g397",
+   "family": "figure",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0,
+   "coverage": 1.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g464",
+   "family": "multi-passage",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0,
+   "coverage": 1.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g109",
+   "family": "near-duplicate",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.5,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g108",
+   "family": "near-duplicate",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.5,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g374",
+   "family": "figure",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.0,
+   "question_recall": 0.0,
+   "coverage": 0.5,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g490",
+   "family": "misspelled",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.4,
+   "question_recall": 0.5,
+   "coverage": 0.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g482",
+   "family": "misspelled",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.86,
+   "question_recall": 1.0,
+   "coverage": 1.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g072",
+   "family": "exact-term",
+   "iris": "correct",
+   "ragas_f1": 0.0,
+   "question_f1": 0.4,
+   "question_recall": 0.4,
+   "coverage": 0.25,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g208",
+   "family": "formula",
+   "iris": "correct",
+   "ragas_f1": 0.44,
+   "question_f1": 0.25,
+   "question_recall": 1.0,
+   "coverage": 1.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g111",
+   "family": "near-duplicate",
+   "iris": "correct",
+   "ragas_f1": 0.67,
+   "question_f1": 0.67,
+   "question_recall": 0.67,
+   "coverage": 0.5,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g038",
+   "family": "mechanism",
+   "iris": "correct",
+   "ragas_f1": 0.55,
+   "question_f1": 0.25,
+   "question_recall": 0.25,
+   "coverage": 0.4,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g024",
+   "family": "mechanism",
+   "iris": "correct",
+   "ragas_f1": 0.8,
+   "question_f1": 0.8,
+   "question_recall": 1.0,
+   "coverage": 1.0,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g231",
+   "family": "follow-up-after-grounded",
+   "iris": "correct",
+   "ragas_f1": 0.15,
+   "question_f1": 0.14,
+   "question_recall": 0.5,
+   "coverage": 0.67,
+   "gemini_rubric": "correct"
+  },
+  {
+   "id": "g471",
+   "family": "misspelled",
+   "iris": "correct",
+   "ragas_f1": 0.36,
+   "question_f1": 0.4,
+   "question_recall": 0.5,
+   "coverage": 0.33,
+   "gemini_rubric": "correct"
+  }
+ ]
+}
