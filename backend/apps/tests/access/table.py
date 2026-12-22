@@ -196,6 +196,8 @@ RECORDS: dict[str, Entry | Shadowed] = {
     "record-figure": Entry({
         "GET": _case(READS_RECORD, kwargs={"pk": Ref("record"), "figure_id": Ref("figure")}),
     }),
+    # The list of those Figures, for an answer that points at one (IR-293).
+    "record-figures": Entry({"GET": _case(READS_RECORD, kwargs=RECORD)}),
     # Earlier versions are review material: participants, or the pool of a
     # party with an active assignment (IR-479). ADR-047 makes RDCO active on `record`.
     "record-version-manuscript": Entry({

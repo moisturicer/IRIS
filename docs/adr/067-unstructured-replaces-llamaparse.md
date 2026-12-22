@@ -538,6 +538,27 @@ The decision rule was fixed before the run: adopt only if the main set rises by 
 
 FR-M3-01, FR-M4: stable labels only, per the frozen-SRS rule.
 
+## Amendment — 2026-12-22 (IR-293): when an answer shows a Figure
+
+**Proposed.** The decisions are Jive Tyler Revalde's, from a design session on 2026-12-22. They complete ADR-056 decision 10 ("a citation that lands on a Figure shows the Figure and the author's printed caption"), which was carried over and never built. Descriptions are still never shown or cited.
+
+1. **A Figure appears only when the answer itself points at it.** Either the answer cites the Figure's printed caption, or it names the number ("Fig. 5") in a paragraph, list item or table that cites one paper. A cited passage that only mentions a figure shows nothing: a reader asking about cost would get an accuracy chart.
+2. **The match must be the only one.** A cited caption is matched on Record, page and caption text; a named number on the number printed in the caption. No match, or two, shows nothing.
+3. **Django says which Figures a paper has.** `GET /records/<id>/figures/` lists the id, page and caption of the captioned Figures of the revision this reader is served, behind the same `visible_to` lookup as the image. The page matches; the AI runtime gets no new access and stores nothing new, so saved answers show Figures too. IR-293 had proposed a reference carried on the citation.
+4. **Ask IRIS, Paper Chat and the AI Overview.** The Overview cites whole pages, so only the named number applies there. Earlier read-only Conversations are unchanged.
+5. **A Figure sits under the block that points at it**, once per answer, at most three per answer, and opens the paper at its page. A line under the image names the signed-in reader, so a screenshot shows who took it. The paper reader's diagonal "PROPERTY OF CIT-U" mark (ADR-048) was tried on it and removed the same day, because it covered the chart.
+6. **A screen reader hears the caption, the paper and the page**, never the description, not even as alternative text.
+7. **A Figure that is missing, uncaptioned, refused or broken is left out.** The text and its citations stay. Copied and downloaded answers stay text.
+
+**Why the page matches and not the runtime.** One access rule stays in one place. The runtime would need a new row policy, grant and migration to read the Figure table.
+
+**What it costs.**
+
+- One more request for each cited paper, and one for each Figure shown.
+- Figures will be uncommon. In one dev database, 2 of 348 stored answers name one. The model is not told to point at Figures more; that would change how answers are written and needs a measured run.
+- A Figure whose caption the extractor missed cannot appear: 301 of 474 on the proxy corpus (ADR-023, never a finding about CIT-U research). About 124 have a numbered caption beside them; IR-1439 is for attaching those.
+- A blind reader learns what the caption says, not what the chart shows.
+
 ## Pointer — 2026-12-22 (IR-1440): figures shown to the answering model
 
 Ask IRIS can look at a figure's image, asked of Django under the reader's own grant: [ADR-049](049-dedicated-ai-runtime-and-local-research.md) §Amendment 2026-12-22 (IR-1440), **Proposed**. Decision 10 stands: the image leaves only through Django's permission checks, and the machine description is neither shown, quoted nor given to the answering model.
@@ -563,3 +584,5 @@ Ask IRIS can look at a figure's image, asked of Django under the reader's own gr
 - IR-1102: formulas as exact LaTeX, behind a flag
 - IR-1126: Unstructured's image-description enrichment, measured and not adopted
 - IR-1147: short sections merge with a sibling, floor 450
+- IR-293: Figures in answers, and the amendment above
+- IR-1439: attach captions the extractor labelled as ordinary text

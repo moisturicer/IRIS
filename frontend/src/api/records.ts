@@ -314,6 +314,12 @@ export const recordsApi = {
    */
   firstPage: (id: number, options: { signal?: AbortSignal } = {}) =>
     apiClient.get<Blob>(`/records/${id}/first-page/`, { responseType: "blob", signal: options.signal }),
+  /** The paper's captioned figures, to match an answer against (IR-293). */
+  figures: (id: number) =>
+    apiClient.get<{ id: number; page: number; caption: string }[]>(`/records/${id}/figures/`),
+  /** One figure's image, as a blob for the same reason as `manuscriptBlob`. */
+  figureImage: (id: number, figureId: number, options: { signal?: AbortSignal } = {}) =>
+    apiClient.get<Blob>(`/records/${id}/figures/${figureId}/`, { responseType: "blob", signal: options.signal }),
   /**
    * An earlier version's manuscript (IR-416), fetched the same way and for
    * the same reason. Participants only: anyone else gets a 404.

@@ -57,6 +57,12 @@ vi.mock("@/api/ai", () => ({
   },
 }));
 
+const figures = vi.fn();
+const figureImage = vi.fn();
+vi.mock("@/api/records", () => ({
+  recordsApi: { figures: (...args: unknown[]) => figures(...args), figureImage: (...args: unknown[]) => figureImage(...args) },
+}));
+
 /** Only the id is read by this component; the rest of a record is noise here. */
 const record = { id: 7, title: "Flood Prediction in the Mananga Catchment" } as RecordDetail;
 
@@ -231,5 +237,33 @@ describe("the AI overview on a paper", () => {
 
     await waitFor(() => expect(screen.getByRole("link", { name: /at page 12/i })).toBeTruthy());
     await expectNoBlockingA11yViolations(container);
+  });
+});
+
+describe("the figures an overview names (IR-293)", () => {
+  const CAPTION = "Figure 5. Error by region.";
+
+  beforeEach(() => {
+    figures.mockResolvedValue({ data: [{ id: 50, page: 14, caption: CAPTION }] });
+    figureImage.mockResolvedValue({ data: new Blob(["png"]) });
+    URL.createObjectURL = vi.fn(() => "blob:figure");
+    URL.revokeObjectURL = vi.fn();
+  });
+
+  it("shows the figure the text names, though it cites another page", async () => {
+    const named = response();
+    named.overview!.text = "Error falls in every region (Fig. 5) [12].";
+    overview.mockResolvedValue({ data: named });
+    renderScreen(<PaperAiOverview record={record} />);
+
+    expect(await screen.findByRole("figure", { name: CAPTION })).toBeTruthy();
+    expect(figures).toHaveBeenCalledWith(7);
+  });
+
+  it("asks for no figures when the text names none", async () => {
+    renderScreen(<PaperAiOverview record={record} />);
+
+    await screen.findByRole("heading", { name: "Methodology" });
+    expect(figures).not.toHaveBeenCalled();
   });
 });
