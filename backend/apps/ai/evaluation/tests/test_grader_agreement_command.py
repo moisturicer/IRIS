@@ -9,9 +9,6 @@ from apps.ai.evaluation import ragas_eval
 from apps.ai.evaluation.runfile import file_digest
 from apps.ai.evaluation.tests.test_grader_agreement import SEARCH, _retrieval, _runs
 
-MARKS = ("--iris-pass-mark", "correctness=1", "--iris-pass-mark", "support=1")
-
-
 def _lock():
     return ragas_eval.make_lock(
         ragas_version="0.4.4", grader_model="deepseek/deepseek-v4.1-flash", prompt_sha256="p" * 64,
@@ -48,12 +45,14 @@ def _report(paths):
 
 def test_writes_agreement_and_headline_report_with_its_caveats(tmp_path):
     paths = _files(tmp_path)
-    _call(paths, "--retrieval", str(paths["retrieval"]), *MARKS)
+    _call(paths, "--retrieval", str(paths["retrieval"]))
     report, markdown = _report(paths)
     assert report["schema"] == "grader-agreement-1" and report["ticket"] == "IR-1429"
     assert report["set_id"] == "graded-v1" and report["part"] == "development"
     assert "graded-v1 development" in markdown
     assert [p["iris"] for p in report["agreement"]["pairs"]] == ["support", "correctness"]
+    assert report["agreement"]["iris_pass_marks"] == {"support": 1.0, "correctness": 1.0}
+    assert "IR-1432" in markdown
     assert set(report["headline"]) == {"iris", "ragas"}
     assert "c2 (F01)" in markdown and "c4 (F02)" in markdown
     assert "labels AI-checked, not human-checked" in markdown
@@ -68,13 +67,13 @@ def test_refuses_a_retrieval_run_on_another_set(tmp_path):
     data["runs"][0]["question_set"]["name"] = "proxy-starter"
     paths["retrieval"].write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(CommandError, match="retrieval run is on set 'proxy-starter'"):
-        _call(paths, "--retrieval", str(paths["retrieval"]), *MARKS)
+        _call(paths, "--retrieval", str(paths["retrieval"]))
     assert not paths["out"].exists()
 
 
 def test_without_a_retrieval_run_it_reports_agreement_and_says_the_check_did_not_run(tmp_path):
     paths = _files(tmp_path)
-    _call(paths, *MARKS)
+    _call(paths)
     report, markdown = _report(paths)
     assert report["headline"] is None
     assert "headline check was not run" in markdown
@@ -83,13 +82,13 @@ def test_without_a_retrieval_run_it_reports_agreement_and_says_the_check_did_not
 def test_refuses_a_ragas_run_of_another_copy_of_the_answer_run(tmp_path):
     paths = _files(tmp_path, bind=False)
     with pytest.raises(CommandError, match="different copy of the answer run file"):
-        _call(paths, *MARKS)
+        _call(paths)
 
 
 def test_refuses_a_run_that_is_not_proxy_corpus(tmp_path):
     paths = _files(tmp_path, policy="cit-u")
     with pytest.raises(CommandError, match="not proxy-corpus"):
-        _call(paths, *MARKS)
+        _call(paths)
 
 
 def test_refuses_an_edited_ragas_lock(tmp_path):
@@ -97,11 +96,4 @@ def test_refuses_an_edited_ragas_lock(tmp_path):
     lock["pass_marks"]["faithfulness"] = 0.1
     paths = _files(tmp_path, lock=lock)
     with pytest.raises(CommandError, match="lock was edited"):
-        _call(paths, *MARKS)
-
-
-def test_needs_both_iris_pass_marks(tmp_path):
-    paths = _files(tmp_path)
-    with pytest.raises(CommandError, match="no IRIS pass mark for support"):
-        _call(paths, "--iris-pass-mark", "correctness=1")
-    assert not paths["out"].exists()
+        _call(paths)

@@ -721,17 +721,17 @@ It reads no database and calls no vendor, so it costs nothing.
 
 ```
 python manage.py eval_grader_agreement --from-run RUN.json --ragas RAGAS.json \
-    --part development --iris-pass-mark correctness=1 --iris-pass-mark support=1 \
+    --part development \
     --retrieval RETRIEVAL.json [--retrieval-config with-reranking]
 ```
 
 - `RUN.json` is an answer-quality run; `RAGAS.json` is `eval_ragas`'s report
   on that exact file (checked by run id and file digest). The run must be
   proxy-corpus and the Ragas lock intact.
-- Ragas's pass marks come from its frozen lock. **IRIS has no frozen per-case
-  pass mark yet**, so `--iris-pass-mark` is required for both measures and
-  recorded in the report. Choosing them is the owner's call; IR-1432 is where the
-  combined verdict will fix them.
+- Pass marks are the frozen ones: Ragas's from its lock, IRIS's from IR-1432's
+  two-grader verdict (`two_graders.IRIS_PASS`: grade "correct", and every claim
+  supported). As there, an answer with no claims to check counts as unsupported,
+  and an answer IRIS's grader never graded is left out and named.
 - The retrieval run must rank to 10 and be on the answer run's set (by set name);
   questions are paired by id. It is a separate run, so its final set is not the
   one the answering model saw, and its nDCG uses binary gain. The report says both.

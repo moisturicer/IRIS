@@ -1,7 +1,7 @@
 """Compare Ragas with IRIS's grader, and run the headline check (IR-1429, ADR-079 §3, §11).
 
     python manage.py eval_grader_agreement --from-run RUN.json --ragas RAGAS.json \\
-        --part development --iris-pass-mark correctness=1 --iris-pass-mark support=1 \\
+        --part development \\
         [--retrieval RETRIEVAL.json [--retrieval-config LABEL]]
 
 Reads three stored run files and nothing else: no database, no vendor, no cost.
@@ -23,17 +23,6 @@ from apps.ai.evaluation.runfile import file_digest, git_commit, load_json, write
 DEFAULT_OUT = "../docs/evaluation/runs"
 
 
-def _marks(values) -> dict:
-    marks = {}
-    for value in values or ():
-        name, _, number = value.partition("=")
-        try:
-            marks[name.strip()] = float(number)
-        except ValueError:
-            raise CommandError(f"--iris-pass-mark {value!r} is not NAME=NUMBER") from None
-    return marks
-
-
 class Command(BaseCommand):
     help = "Grader agreement and the ADR-079 §11 headline check, from stored runs (IR-1429)."
 
@@ -45,7 +34,6 @@ class Command(BaseCommand):
                             help="which part of the set the runs cover")
         parser.add_argument("--retrieval", help="a retrieval run file with ranks (IR-1424)")
         parser.add_argument("--retrieval-config", help="which configuration of that file")
-        parser.add_argument("--iris-pass-mark", action="append", metavar="MEASURE=SCORE")
         parser.add_argument("--resamples", type=int, default=2000)
         parser.add_argument("--seed", type=int, default=0)
         parser.add_argument("--out", default=DEFAULT_OUT)
@@ -62,8 +50,7 @@ class Command(BaseCommand):
             raise CommandError("refusing: " + "; ".join(problems))
         bootstrap = {"resamples": options["resamples"], "seed": options["seed"]}
         try:
-            agreement = ga.agreement(answer, ragas, iris_marks=_marks(options["iris_pass_mark"]),
-                                     **bootstrap)
+            agreement = ga.agreement(answer, ragas, **bootstrap)
             headline = None
             if options["retrieval"]:
                 retrieval = load_json(options["retrieval"])

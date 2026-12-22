@@ -11,6 +11,7 @@ import random
 from typing import Callable, NamedTuple, Optional, Sequence
 
 from apps.ai.evaluation.answer_quality import FAMILIES
+from apps.ai.evaluation.two_graders import IRIS_PASS
 
 
 def _ranks(values: Sequence[float]) -> list[float]:
@@ -71,6 +72,8 @@ def bootstrap_ci(items: Sequence, statistic: Callable[[Sequence], Optional[float
 RAGAS_SCHEMA = "ragas-run-1"
 #: IRIS's measure and the Ragas metric ADR-079 §3 pairs with it.
 PAIRS = (("support", "faithfulness"), ("correctness", "factual_correctness"))
+#: IRIS's pass marks, frozen by IR-1432's two-grader verdict.
+IRIS_MARKS = {"support": IRIS_PASS["supported"], "correctness": IRIS_PASS["correct"]}
 
 
 def binding_problems(answer_run, answer_file_sha256: str, ragas_run) -> list[str]:
@@ -86,19 +89,14 @@ def binding_problems(answer_run, answer_file_sha256: str, ragas_run) -> list[str
     return problems
 
 
-def _check_marks(marks) -> dict:
-    known = {name for name, _ in PAIRS}
-    problems = [f"{name} is not an IRIS measure ({', '.join(sorted(known))})"
-                for name in marks if name not in known]
-    for name, _ in PAIRS:
-        mark = marks.get(name)
-        if mark is None:
-            problems.append(f"no IRIS pass mark for {name}")
-        elif isinstance(mark, bool) or not isinstance(mark, (int, float)) or not 0 <= mark <= 1:
-            problems.append(f"the IRIS pass mark for {name} must be between 0 and 1, not {mark!r}")
-    if problems:
-        raise ValueError("; ".join(problems))
-    return {name: float(marks[name]) for name, _ in PAIRS}
+def _iris_score(case, name):
+    """IRIS's score, or the reason it has none. No claims to check is unsupported (IR-1432)."""
+    if case.get("grade_missing"):
+        return None, "IRIS's grader did not grade it"
+    value = case.get(name)
+    if value is None and name == "support" and case["expected_outcome"] != "refuse":
+        return 0.0, None
+    return value, None if value is not None else "IRIS gave no score"
 
 
 def _agreement_measures(rows) -> dict:
@@ -122,14 +120,14 @@ def _pair(iris_name, ragas_name, iris_mark, ragas_mark, iris_rows, ragas_cases, 
     for case in iris_rows:
         cid, ragas_case = case["id"], ragas_cases.get(case["id"])
         ragas_score = None if ragas_case is None else ragas_case["scores"].get(ragas_name)
+        iris_score, iris_missing = _iris_score(case, iris_name)
         reason = (skipped.get(cid, "not in the Ragas run") if ragas_case is None
-                  else "IRIS gave no score" if case.get(iris_name) is None
-                  else "Ragas gave no score" if ragas_score is None else None)
+                  else iris_missing or ("Ragas gave no score" if ragas_score is None else None))
         if reason:
             not_comparable.append({"id": cid, "family": case["family"], "reason": reason})
             continue
-        rows.append({"id": cid, "family": case["family"], "iris_score": case[iris_name],
-                     "ragas_score": ragas_score, "iris_pass": case[iris_name] >= iris_mark,
+        rows.append({"id": cid, "family": case["family"], "iris_score": iris_score,
+                     "ragas_score": ragas_score, "iris_pass": iris_score >= iris_mark - 1e-9,
                      "ragas_pass": bool(ragas_case["passes"][ragas_name])})
     families = sorted({r["family"] for r in rows})
     measures = _agreement_measures(rows)
@@ -151,9 +149,9 @@ def _pair(iris_name, ragas_name, iris_mark, ragas_mark, iris_rows, ragas_cases, 
     }
 
 
-def agreement(answer_run, ragas_run, *, iris_marks, resamples: int = 2000, seed: int = 0) -> dict:
+def agreement(answer_run, ragas_run, *, resamples: int = 2000, seed: int = 0) -> dict:
     """Each ADR-079 §3 pair, case by case, over the cases both graders scored."""
-    marks = _check_marks(iris_marks)
+    marks = dict(IRIS_MARKS)
     iris_rows = answer_run["scores"][ragas_run["engine"]]
     ragas_cases = {c["id"]: c for c in ragas_run["cases"]}
     ragas_marks, skipped = ragas_run["lock"]["pass_marks"], _skip_reasons(ragas_run)
@@ -364,8 +362,9 @@ def render_markdown(report) -> str:
              f"{report['part']}, run {report['source_run'][:8]}", "",
              f"Engine `{agreement['engine']}`. Answering model `{report['models']['answer']}`, "
              f"IRIS grader `{report['models']['iris_grader']}`, Ragas grader "
-             f"`{report['models']['ragas_grader']}`. Ragas pass marks come from its frozen lock; "
-             "IRIS pass marks were given on the command line.", "",
+             f"`{report['models']['ragas_grader']}`. Ragas pass marks come from its frozen lock, "
+             "IRIS's from IR-1432's two-grader verdict. An answer with no claims to check "
+             "counts as unsupported, as there.", "",
              *[f"- {c}" for c in CAVEATS], "", "## Grader agreement (ADR-079 §3)", ""]
     for pair in agreement["pairs"]:
         lines += _pair_lines(pair)

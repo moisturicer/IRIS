@@ -410,7 +410,7 @@ python manage.py eval_ragas --from-run <run.json> --set <set.json> --lock <ragas
                                    # and pass marks (--write-lock). Dry run sends nothing; a paid
                                    # run needs --call-cap and its own RAGAS_API_KEY, outside
                                    # admission (ADR-079 §5). Needs requirements/evaluation.txt.
-python manage.py eval_grader_agreement --from-run <run.json> --ragas <ragas.json> --part development --iris-pass-mark correctness=1 --iris-pass-mark support=1 [--retrieval <ret.json>]
+python manage.py eval_grader_agreement --from-run <run.json> --ragas <ragas.json> --part development [--retrieval <ret.json>]
                                    # IR-1429: Ragas vs IRIS's grader per ADR-079 §3 pair (Spearman,
                                    # Cohen's kappa, disagreements by family) and the §11 check:
                                    # final-set recall vs nDCG@10 against correctness, with

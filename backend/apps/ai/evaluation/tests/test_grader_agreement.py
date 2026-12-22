@@ -3,6 +3,7 @@
 import pytest
 
 from apps.ai.evaluation import grader_agreement as ga
+from apps.ai.evaluation import two_graders
 
 
 def test_spearman_averages_tied_ranks():
@@ -48,12 +49,9 @@ def test_bootstrap_ci_counts_undefined_resamples_and_gives_none_when_all_are():
 
 # -- grader agreement -----------------------------------------------------------
 
-MARKS = {"correctness": 1.0, "support": 1.0}
-
-
-def _iris(cid, family, correctness, support, outcome="answer"):
+def _iris(cid, family, correctness, support, outcome="answer", grade_missing=False):
     return {"id": cid, "family": family, "expected_outcome": outcome,
-            "correctness": correctness, "support": support}
+            "correctness": correctness, "support": support, "grade_missing": grade_missing}
 
 
 def _ragas(cid, family, faithfulness, factual):
@@ -83,7 +81,7 @@ def _pair(report, iris):
 
 
 def test_correctness_pair_lists_each_disagreement_by_case_and_family():
-    report = ga.agreement(*_runs(), iris_marks=MARKS, resamples=200)
+    report = ga.agreement(*_runs(), resamples=200)
     pair = _pair(report, "correctness")
     assert pair["ragas"] == "factual_correctness" and pair["ragas_pass_mark"] == 0.5
     assert pair["n"] == 4
@@ -96,13 +94,13 @@ def test_correctness_pair_lists_each_disagreement_by_case_and_family():
 
 
 def test_a_case_either_grader_left_unscored_is_named_not_counted():
-    pair = _pair(ga.agreement(*_runs(), iris_marks=MARKS, resamples=50), "correctness")
+    pair = _pair(ga.agreement(*_runs(), resamples=50), "correctness")
     assert {(c["id"], c["reason"]) for c in pair["not_comparable"]} == {
         ("c5", "Ragas gave no score"), ("c6", "expected outcome is refuse")}
 
 
 def test_support_pair_agrees_fully():
-    pair = _pair(ga.agreement(*_runs(), iris_marks=MARKS, resamples=50), "support")
+    pair = _pair(ga.agreement(*_runs(), resamples=50), "support")
     assert pair["ragas"] == "faithfulness" and pair["n"] == 5
     assert pair["kappa"] == pytest.approx(1.0)
     assert pair["spearman"] == pytest.approx(0.89443, abs=1e-5)
@@ -110,19 +108,40 @@ def test_support_pair_agrees_fully():
 
 
 def test_families_report_their_own_n():
-    pair = _pair(ga.agreement(*_runs(), iris_marks=MARKS, resamples=50), "correctness")
+    pair = _pair(ga.agreement(*_runs(), resamples=50), "correctness")
     assert {f: m["n"] for f, m in pair["families"].items()} == {"F01": 2, "F02": 2}
     assert pair["families"]["F01"]["agreement"] == pytest.approx(0.5)
 
 
-@pytest.mark.parametrize("marks, problem", [
-    ({"correctness": 1.0}, "no IRIS pass mark for support"),
-    ({"correctnes": 1.0, "correctness": 1.0, "support": 1.0}, "correctnes is not an IRIS measure"),
-    ({"correctness": 1.5, "support": 1.0}, "between 0 and 1"),
-])
-def test_iris_pass_marks_are_required_and_bounded(marks, problem):
-    with pytest.raises(ValueError, match=problem):
-        ga.agreement(*_runs(), iris_marks=marks)
+def test_iris_pass_marks_are_the_ones_ir_1432_freezes():
+    report = ga.agreement(*_runs(), resamples=5)
+    assert report["iris_pass_marks"] == {"support": two_graders.IRIS_PASS["supported"],
+                                         "correctness": two_graders.IRIS_PASS["correct"]}
+    assert [p["iris_pass_mark"] for p in report["pairs"]] == [1.0, 1.0]
+
+
+def _with(iris_case, ragas_case):
+    answer, ragas = _runs()
+    answer["scores"]["agent"].append(iris_case)
+    ragas["cases"].append(ragas_case)
+    return answer, ragas
+
+
+def test_an_answer_with_no_claims_counts_as_unsupported():
+    runs = _with(_iris("c7", "F01", 1.0, None), _ragas("c7", "F01", 0.9, 0.9))
+    pair = _pair(ga.agreement(*runs, resamples=5), "support")
+    assert pair["n"] == 6
+    assert [(d["id"], d["iris_score"], d["iris_pass"], d["ragas_pass"])
+            for d in pair["disagreements"]] == [("c7", 0.0, False, True)]
+
+
+def test_an_answer_iris_did_not_grade_is_not_compared():
+    runs = _with(_iris("c7", "F01", None, None, grade_missing=True),
+                 _ragas("c7", "F01", 0.9, 0.9))
+    report = ga.agreement(*runs, resamples=5)
+    for name in ("support", "correctness"):
+        assert {"id": "c7", "family": "F01", "reason": "IRIS's grader did not grade it"} in \
+            _pair(report, name)["not_comparable"]
 
 
 def test_binding_refuses_a_ragas_run_of_another_answer_run():
