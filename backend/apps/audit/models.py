@@ -62,6 +62,8 @@ class AuditEvent(models.Model):
     ADVISER_REPLACED           = "ADVISER_REPLACED"
     OWNER_ADDED                = "OWNER_ADDED"
     CONTACT_PERSON_CHANGED     = "CONTACT_PERSON_CHANGED"
+    # An owner made a Proposal Discoverable, or private again (ADR-032 §8, IR-1453).
+    PROPOSAL_VISIBILITY_SET    = "PROPOSAL_VISIBILITY_SET"
     DOCUMENT_REQUESTED         = "DOCUMENT_REQUESTED"
     DOCUMENT_REQUEST_FULFILLED = "DOCUMENT_REQUEST_FULFILLED"
     DOCUMENT_REQUEST_ACCEPTED  = "DOCUMENT_REQUEST_ACCEPTED"
@@ -247,6 +249,7 @@ class AuditEvent(models.Model):
         (ADVISER_REPLACED,           "Adviser Replaced"),
         (OWNER_ADDED,                "Owner Added"),
         (CONTACT_PERSON_CHANGED,     "Contact Person Changed"),
+        (PROPOSAL_VISIBILITY_SET,    "Proposal Visibility Set"),
         (EMBARGO_ANSWERED,           "Embargo Question Answered"),
         (EMBARGO_SET,                "Embargo Set"),
         (EMBARGO_EXTENDED,           "Embargo Date Moved"),

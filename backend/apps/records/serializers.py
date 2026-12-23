@@ -231,6 +231,24 @@ class RecordDetailSerializer(serializers.ModelSerializer):
     def get_details_revision(self, obj):
         return obj.details_revision if self._viewer_owns(obj) else None
 
+    # The Discoverable setting and the text beside it (ADR-032 §8, IR-1453), to
+    # an owner of a Proposal; null to everyone else and on every other type.
+    proposal_visibility = serializers.SerializerMethodField()
+    visibility_consent  = serializers.SerializerMethodField()
+
+    def _shows_visibility(self, obj) -> bool:
+        from .proposal_visibility import is_proposal
+
+        return is_proposal(obj) and self._viewer_owns(obj)
+
+    def get_proposal_visibility(self, obj):
+        return obj.proposal_visibility if self._shows_visibility(obj) else None
+
+    def get_visibility_consent(self, obj):
+        from .proposal_visibility import CONSENT_TEXT
+
+        return CONSENT_TEXT if self._shows_visibility(obj) else None
+
     ai_hook             = serializers.SerializerMethodField()
     # Paper View's byline credits the adviser by name (IR-472). It rides on
     # the record's own visibility: whoever may read the record may read this.
@@ -673,6 +691,7 @@ class RecordDetailSerializer(serializers.ModelSerializer):
             "office_review", "revision", "decision", "publish_unlisted", "adviser_leaving", "capabilities",
             "readiness", "keywords",
             "dpa_accepted", "dpa_accepted_at", "details_revision", "metadata_sources",
+            "proposal_visibility", "visibility_consent",
             "created_at", "updated_at",
             "owners", "authors", "reviews", "clearances", "resubmission", "files",
             "versions", "manuscript_unsubmitted", "submitter_status", "lineage", "continuation_draft",
