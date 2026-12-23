@@ -212,9 +212,12 @@ def generate_paper_brief(brief_id: int, claim: str):
 @shared_task(bind=True, max_retries=5)
 def build_work_profile(self, record_id: int):
     """Read one open Proposal or published paper for UniLink (IR-1455)."""
+    from apps.ai.admission import scope
     from apps.ai.unilink.profiles import build
 
-    result = build(record_id)
+    # Retries keep the id, so they share one spending limit.
+    with scope.run(scope.new_run(f"unilink-profile:{self.request.id}")):
+        result = build(record_id)
     if result.try_later and self.request.retries < self.max_retries:
         raise self.retry(countdown=60 * 2 ** self.request.retries)
     return {"record_id": record_id, "outcome": result.outcome.value, "reason": result.reason}

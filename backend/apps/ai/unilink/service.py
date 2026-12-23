@@ -15,6 +15,8 @@ from typing import Callable, Collection, Iterator, Optional, Sequence
 from django.contrib.auth import get_user_model
 
 from apps.ai.admission import scope
+from apps.ai.admission.ledger import worst_cost
+from apps.ai.admission.limits import enforcing, read_limits
 from apps.ai.answers.service import model_that_answered
 from apps.ai.composition import composition_root
 from apps.ai.grants.reads import research_records
@@ -65,10 +67,10 @@ def read_and_find_gaps(
     run_key: Optional[str] = None,
     usage: Optional[dict] = None,
 ) -> Analysis:
-    """Both steps. One ``run_key`` is one spending limit.
+    """Both steps. One ``run_key`` is one spending limit, unless the caller opened a run.
 
-    ``usage`` is filled with each step's model, tokens and cost, and keeps what
-    was spent when a step fails.
+    ``usage`` is filled with each step's model, tokens and cost. A call that
+    failed reports nothing, so only the spending ledger knows the true charge.
     """
     # Both before the first send: half an analysis is money for nothing.
     reader = _model(InferenceTask.UNILINK_READ, READ_STEP)
@@ -98,16 +100,28 @@ def _metered(usage: Optional[dict], step: str, llm: LLMProvider) -> Iterator[Non
             yield
         finally:
             if usage is not None:
-                usage[step] = {"model": model_that_answered(llm) or "", "calls": len(reports)} | {
-                    name: _total(getattr(report, name) for report in reports)
-                    for name in ("input_tokens", "output_tokens", "cost_usd")
+                usage[step] = {
+                    "model": model_that_answered(llm) or "", "replies": len(reports),
+                    "input_tokens": _total(report.input_tokens for report in reports),
+                    "output_tokens": _total(report.output_tokens for report in reports),
+                    "cost_usd": _total(_cost(report, llm) for report in reports),
                 }
 
 
 def _total(amounts):
-    """``None`` when a call didn't report it: unknown isn't free."""
+    """``None`` when a reply didn't report it: unknown isn't free."""
     amounts = list(amounts)
     return None if None in amounts else sum(amounts)
+
+
+def _cost(report: scope.AttemptUsage, llm: LLMProvider) -> Optional[float]:
+    """The vendor's figure, else its tokens at our price."""
+    if report.cost_usd is not None or not report.reported or not enforcing():
+        return report.cost_usd
+    limits = read_limits()
+    model = report.model if report.model in limits.prices else getattr(llm, "model", "")
+    micros = worst_cost(limits, (model,), report.input_tokens, report.output_tokens)
+    return None if micros is None else micros / 1_000_000
 
 
 def _model(task: InferenceTask, step: str) -> LLMProvider:

@@ -3,6 +3,7 @@
 Real rows, the real access rules and a scripted model. Nothing is sent or paid for.
 """
 
+import json
 from datetime import timedelta
 from io import StringIO
 
@@ -13,15 +14,18 @@ from django.utils import timezone
 
 from apps.accounts.ai_answer import include_papers
 from apps.ai.admission import scope
+from apps.ai.admission.llm import AdmittedLLMProvider
+from apps.ai.admission.tests.support import MeteredAdapter, enforce
 from apps.ai.composition import CompositionRoot, use_composition_root
 from apps.ai.inference.tests.test_unilink_tasks import configured  # noqa: F401  (a fixture)
-from apps.ai.models import ChunkSet, DocumentChunk
+from apps.ai.models import ChunkSet, DocumentChunk, ProviderReservation
 from apps.ai.models.unilink import ProfileItem, WorkProfile
 from apps.ai.providers.openai_compatible import LLMUnavailable
 from apps.ai.tasks import build_work_profile
 from apps.ai.tests.corpus import make_user, released_for_ai
 from apps.ai.tests.test_open_proposals import a_proposal
 from apps.ai.unilink import profiles
+from apps.ai.unilink.profile_plan import plan_profiles
 from apps.ai.unilink.profiles import CLAIM_TIMEOUT, Outcome, build
 from apps.ai.unilink.tests.fakes import ScriptedModel
 from apps.records.embargo import release_embargo
@@ -144,13 +148,12 @@ class TestWhatIsSaved:
                 return super().generate(system, user)
 
         proposal = flood_proposal()
-        result, _ = read(proposal, Reporting(READ, GAPS, EDIT))
+        read(proposal, Reporting(READ, GAPS, EDIT))
         profile = WorkProfile.objects.get(proposal=proposal)
         assert profile.model_name == "vendor/model"
         assert profile.usage["read"] == {
-            "model": "vendor/model", "calls": 1, "input_tokens": 100, "output_tokens": 10, "cost_usd": 0.5}
-        assert profile.usage["gaps"]["calls"] == 2
-        assert result.cost_usd == 1.5
+            "model": "vendor/model", "replies": 1, "input_tokens": 100, "output_tokens": 10, "cost_usd": 0.5}
+        assert (profile.usage["gaps"]["replies"], profile.usage["gaps"]["cost_usd"]) == (2, 1.0)
 
 
 class TestTextIsReadOnce:
@@ -321,21 +324,23 @@ class TestWhenItIsRead:
                 raise RuntimeError
         assert queued == []
 
-    def test_the_job_reads_it_and_waits_when_the_model_is_down(self, monkeypatch):
-        proposal = flood_proposal()
-        with use_composition_root(CompositionRoot(llm=ScriptedModel(READ, GAPS, EDIT))):
-            assert build_work_profile.run(proposal.pk)["outcome"] == "saved"
-        paper = a_paper()
-        waits = []
+    def job(self, record, *replies):
+        """Runs the job with its retries, without waiting between them."""
+        model = ScriptedModel(*replies)
+        with use_composition_root(CompositionRoot(llm=model)):
+            return build_work_profile.apply(args=[record.pk]).get(), len(model.calls)
 
-        class Waiting(Exception):
-            pass
+    def test_the_job_tries_again_when_the_model_is_down(self):
+        result, calls = self.job(a_paper(), LLMUnavailable("down"), PAPER_READ)
+        assert (result["outcome"], calls) == ("saved", 2)
 
-        monkeypatch.setattr(build_work_profile, "retry", lambda countdown: waits.append(countdown) or Waiting())
-        with use_composition_root(CompositionRoot(llm=ScriptedModel(LLMUnavailable("down")))):
-            with pytest.raises(Waiting):
-                build_work_profile.run(paper.pk)
-        assert waits == [60]
+    def test_the_job_gives_up_after_five_more_tries(self):
+        result, calls = self.job(a_paper(), *[LLMUnavailable("down")] * 6)
+        assert (result["outcome"], result["reason"], calls) == ("failed", "model_unavailable", 6)
+
+    def test_the_job_does_not_pay_again_for_a_reply_it_cannot_use(self):
+        result, calls = self.job(a_paper(), "not JSON", "not JSON")
+        assert (result["reason"], calls) == ("bad_reply", 2)
 
 
 def _back_in_review(record):
@@ -343,6 +348,7 @@ def _back_in_review(record):
     record.save(update_fields=["pipeline_status", "updated_at"])
 
 
+@pytest.mark.django_db(databases=["default", "admission"])
 class TestTheCommand:
     @pytest.fixture(autouse=True)
     def priced(self, configured):  # noqa: F811
@@ -362,17 +368,19 @@ class TestTheCommand:
         assert "open proposals to read     1" in out
         assert "published papers to read   1" in out
         assert "model calls                4" in out
-        assert "at most US$0.0" in out
         assert "nothing was sent" in out
         assert "skipped      1  not open to the AI" in out
         assert not WorkProfile.objects.exists()
 
+    def price(self, record):
+        out = self.run("--dry-run", "--record", str(record.pk))
+        return float(out.split("up to about US$")[1].split(",")[0])
+
     def test_the_price_covers_every_reply_at_its_limit(self):
-        paper = a_paper()
-        out = self.run("--dry-run", "--record", str(paper.pk))
-        price = float(out.split("at most US$")[1].split(",")[0])
         # One call: 4,000 tokens out, and at least the paper's own bytes in.
-        assert 0.0040 < price < 0.0070
+        assert 0.004 < self.price(a_paper()) < 0.007
+        # Three calls out (12,000), and earlier replies sent on again (4,000 + 8,000).
+        assert 0.024 < self.price(flood_proposal()) < 0.036
 
     @pytest.mark.parametrize("args, message", [
         ((), "--max-cost"), (("--max-cost", "0"), "--max-cost"), (("--max-cost", "much"), "must be a number"),
@@ -408,20 +416,78 @@ class TestTheCommand:
         assert "already read, text unchanged" in out
         assert "nothing to read" in out
 
-    def test_it_stops_when_repeated_calls_use_up_the_ceiling(self):
-        class Dear(ScriptedModel):
-            def generate(self, system, user):
-                scope.report_usage(input_tokens=1, output_tokens=1, cost_usd=0.9)
-                return super().generate(system, user)
-
-        a_paper()
-        a_paper()
-        with pytest.raises(CommandError, match="stopped at the ceiling with 1 left"):
-            self.run("--max-cost", "0.9", model=Dear(PAPER_READ))
-        assert WorkProfile.objects.count() == 1
 
     def test_a_failure_is_named_and_the_rest_still_run(self):
         first, _ = flood_proposal(), a_paper()
         with pytest.raises(CommandError, match=f"record {first.pk}: model_unavailable"):
             self.run("--max-cost", "1", model=ScriptedModel(LLMUnavailable("down"), PAPER_READ))
         assert WorkProfile.objects.filter(state="done").count() == 1
+
+
+class Metered(MeteredAdapter):
+    """Behind real admission, as the real adapter is. Each reply reports ``tokens`` in and out."""
+
+    def __init__(self, *replies, tokens=1000, **kwargs):
+        super().__init__(model="vendor/model", max_tokens=4000, usage=(tokens, tokens), **kwargs)
+        self.replies = list(replies)
+
+    def generate(self, system, user):
+        super().generate(system, user)
+        reply = self.replies.pop(0)
+        return reply if isinstance(reply, str) else json.dumps(reply)
+
+
+@pytest.mark.django_db(transaction=True, databases=["default", "admission"])
+class TestSpending:
+    """Real reservations in the ledger, at US$1 for each million tokens."""
+
+    @pytest.fixture(autouse=True)
+    def enforced(self, configured):  # noqa: F811
+        enforce(configured, AI_ADMISSION_PRICES='{"vendor/model": {"input": 1, "output": 1}}',
+                AI_ADMISSION_LANE_CONCURRENCY='{"unilink": 1}', AI_ADMISSION_MAX_OUTPUT_TOKENS="4000",
+                AI_ADMISSION_RUN_MAX_OUTPUT_TOKENS="80000")
+
+    def command(self, adapter, max_cost):
+        out = StringIO()
+        with use_composition_root(CompositionRoot(llm=AdmittedLLMProvider(adapter, lane="unilink"))):
+            call_command("build_unilink_profiles", "--max-cost", max_cost, stdout=out)
+        return out.getvalue()
+
+    def charged(self):
+        return sum(ProviderReservation.objects.values_list("charge_cost_micros", flat=True)) / 1_000_000
+
+    def test_a_run_reports_what_the_ledger_charged(self):
+        paper = a_paper()
+        assert "1 saved. Charged US$0.0020" in self.command(Metered(PAPER_READ), "0.01")
+        assert WorkProfile.objects.get(paper=paper).usage["read"]["cost_usd"] == 0.002
+
+    def test_repeated_calls_never_pass_the_ceiling(self):
+        for _ in range(2):
+            a_paper()
+        estimate = plan_profiles().usd
+        # US$0.004 a reply. Both papers fit the estimate only if nothing is asked for twice.
+        adapter = Metered(*["not JSON"] * 10, tokens=2000)
+        with pytest.raises(CommandError, match="spending_refused; stopped at the spending limit"):
+            self.command(adapter, str(estimate))
+        assert adapter.sent == 2
+        assert self.charged() <= estimate
+
+    def test_a_call_that_fails_after_it_was_sent_is_charged_at_its_worst(self):
+        a_paper()
+        adapter = Metered(fail_after_send=LLMUnavailable("timed out"))
+        with pytest.raises(CommandError, match="model_unavailable"):
+            self.command(adapter, "0.01")
+        assert self.charged() > 0.004
+
+    def test_a_job_and_its_retries_share_one_limit(self, settings):
+        settings.AI_ADMISSION_RUN_MAX_ATTEMPTS = "2"
+        adapter = Metered(fail_after_send=LLMUnavailable("timed out"))
+        with use_composition_root(CompositionRoot(llm=AdmittedLLMProvider(adapter, lane="unilink"))):
+            result = build_work_profile.apply(args=[a_paper().pk]).get()
+        assert (result["reason"], adapter.sent) == ("spending_refused", 2)
+
+    def test_a_text_that_needs_more_calls_than_the_limit_is_refused_unsent(self, settings):
+        settings.AI_ADMISSION_RUN_MAX_ATTEMPTS = "2"
+        result, model = read(flood_proposal())
+        assert (result.outcome, result.reason, model.calls) == (Outcome.FAILED, "too_long", [])
+        assert read(a_paper(), PAPER_READ)[0].outcome is Outcome.SAVED
