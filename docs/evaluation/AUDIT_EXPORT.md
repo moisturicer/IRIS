@@ -257,6 +257,7 @@ Each act is one event. Withdrawing writes `RECORD_WITHDRAWN` above, with RDCO's 
 | Type | Written when | `metadata` |
 |---|---|---|
 | `CONTACT_PERSON_CHANGED` | An owner names another owner of the paper its Contact person. The event's user is the owner who made the change | `previous_contact` (null if the paper had none), `contact` |
+| `PROPOSAL_VISIBILITY_SET` | An owner makes their Proposal Discoverable, or private again (ADR-032 §8, IR-1453). Choosing what it already is writes nothing | `previous`, `visibility` (each `private` or `discoverable`), `consent_wording` (which text the owner agreed to; null when turning it off) |
 
 ### Document requests (ADR-022)
 

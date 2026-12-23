@@ -48,7 +48,7 @@ from core.permissions import DELETE_CAPABILITY
 
 # Keys ADR-032 names that no endpoint serves yet, plus `decide`, the legacy
 # decision form IR-260 removed. The server must never offer one.
-UNBUILT = {"set_visibility", "comment_public", "decide"}
+UNBUILT = {"comment_public", "decide"}
 
 
 def _rolled_back(call):
@@ -321,6 +321,9 @@ class CapabilitiesMatchTheEndpoints(DecisionTestBase):
             "change_contact_person": lambda r, u, d: self._call(
                 u, "post", url("record-contact-person", r), {"owner": self.owner.pk},
             ),
+            "set_visibility": lambda r, u, d: self._call(
+                u, "put", url("record-visibility", r), {"proposal_visibility": "discoverable"},
+            ),
             "withdraw_paper": lambda r, u, d: self._call(
                 u, "post", url("record-withdraw", r), {"reason": "Withdrawn by RDCO."},
             ),
@@ -469,8 +472,9 @@ class CapabilitiesMatchTheEndpoints(DecisionTestBase):
             "rdco": OFFICE | {"comment_review", "set_embargo", "publish_unlisted"}, "stranger": None,
         },
         # A Proposal's Adviser accepts it or rejects it; it is never routed.
+        # Its owner may make it Discoverable while it is in review (IR-1453).
         "proposal_with_adviser": {
-            "owner": OWNER_IN_REVIEW,
+            "owner": OWNER_IN_REVIEW | {"set_visibility"},
             "adviser": {
                 "open_review", "accept_proposal", "reject",
                 "request_document", "request_revision",

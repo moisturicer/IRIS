@@ -648,6 +648,11 @@ def record_capabilities(record, user, *, workflow, my_seats, routing, office_rev
         # paper in every state. Offered with one owner too, so Paper View can
         # show who it is; the screen hides the choice when there is none (IR-803).
         offered.append("change_contact_person")
+        # `visibility/` (ADR-032 §8, IR-1453): any owner, on a Proposal in review.
+        from apps.records.proposal_visibility import may_be_set
+
+        if may_be_set(record):
+            offered.append("set_visibility")
         # "Also published in" (IR-1387, ADR-076): any owner, at any time, on
         # every paper but a Proposal. RDCO checks each entry before it is public.
         from apps.records.external_publications import may_have_entries

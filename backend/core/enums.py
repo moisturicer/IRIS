@@ -608,6 +608,13 @@ IP_FILED_STATES = (IpFiling.FILED, IpFiling.APPROVED)
 IP_UNFILED_STATES = (IpFiling.FOR_APPLICATION, IpFiling.REVIEWED)
 
 
+class ProposalVisibility(models.TextChoices):
+    """Who may find a Proposal in review (ADR-032 §8). Its owner chooses."""
+
+    PRIVATE = "private", "Private"
+    DISCOVERABLE = "discoverable", "Discoverable"
+
+
 class EmbargoState(models.TextChoices):
     """
     Where a paper's embargo stands (ADR-052 §3, amended for IR-882).
