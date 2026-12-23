@@ -563,6 +563,41 @@ def lock_problems(lock: dict, corpus: Corpus | None = None) -> list[str]:
     return problems
 
 
+def apply_need_checks(lock: dict, corpus: Corpus, accepted: dict[str, bool], by: str) -> dict:
+    """The lock with a person's answers. A refused need is replaced by another award, itself unchecked.
+
+    `by` is a rater's code, never a name.
+    """
+    lock = json.loads(json.dumps(lock))
+    needs, by_key = pick_needs(corpus.projects), {p.key: p for p in corpus.projects}
+    items = project_items(corpus.projects, needs)
+    refused = lock.setdefault("refused_needs", [])
+    refused += [key for key, fine in accepted.items() if not fine and key not in refused]
+
+    def keys(side):
+        return lock["inputs"][side]["main"] + [row["key"] for row in lock["inputs"][side]["hidden"]]
+
+    for side in (DEVELOPMENT, TEST):
+        rows = lock["inputs"][side]["hidden"]
+        for i, row in enumerate(rows):
+            if accepted.get(row["key"]):
+                row["checked_by"] = by
+            if row["key"] not in refused:
+                continue
+            for other in sorted(needs, key=lambda key: _order(lock["seed"], key)):
+                if (by_key[other].country != by_key[row["key"]].country or other in refused
+                        or other in keys(DEVELOPMENT) + keys(TEST)):
+                    continue
+                rows[i] = _hidden_row(by_key[other], needs[other])
+                if not crossings({s: keys(s) for s in (DEVELOPMENT, TEST)}, items):
+                    break
+                rows[i] = row
+            else:
+                raise CorpusError(f"no {by_key[row['key']].country} award is left to replace {row['key']}")
+    lock["digest"] = _digest(lock)
+    return lock
+
+
 def add_volunteer_ideas(lock: dict, ideas: list[dict]) -> dict:
     """The lock with `ideas` placed, no volunteer on both sides.
 
