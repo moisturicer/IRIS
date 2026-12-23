@@ -56,6 +56,9 @@ _TASK_LANES = {
     InferenceTask.SUMMARY: "overview",
     InferenceTask.DESCRIBE_FIGURE: "ingestion",
     InferenceTask.TRANSCRIBE_FORMULA: "ingestion",
+    InferenceTask.UNILINK_READ: "unilink",
+    InferenceTask.UNILINK_GAPS: "unilink",
+    InferenceTask.UNILINK_JUDGE: "unilink",
 }
 
 
@@ -75,7 +78,8 @@ def build_profile_llm(
     `breaker_key` defaults to the task's own. The evidence shadow passes its
     own key (IR-466), so its failures never open the reader's breaker.
     `max_tokens` caps each completion (IR-481); `None` sends no cap except
-    for brief, whose completion is always bounded by BRIEF_OUTPUT_TOKENS.
+    for brief, whose completion is always bounded by BRIEF_OUTPUT_TOKENS, and
+    for a Profile with its own `max_output_tokens`, which a caller can only lower.
     """
     if not profile.is_configured:
         prefix = (
@@ -95,6 +99,9 @@ def build_profile_llm(
             if max_tokens is None
             else min(max_tokens, BRIEF_OUTPUT_TOKENS)
         )
+
+    if profile.max_output_tokens is not None:
+        max_tokens = min(max_tokens or profile.max_output_tokens, profile.max_output_tokens)
 
     # A task whose Reasoning is not shown sends no reasoning configuration at
     # all (IR-380), rather than inheriting `LLM_REASONING_EFFORT`: there is no
