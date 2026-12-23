@@ -2,7 +2,7 @@
 
 UniLink reads a proposal, says what it is missing, and suggests other teams whose work could fill the gap. This folder is how we find out whether it does that better than simpler methods (IR-1457, part of IR-1452).
 
-**Nothing has been measured yet.** UniLink itself isn't merged (IR-1455 and IR-1456), no model or budget is approved, and nobody has rated anything.
+**Nothing has been measured yet.** UniLink's matching isn't finished (IR-1456), no model or budget is approved, and nobody has rated anything.
 
 Everything here uses public UK and US awards. A result is never a finding about CIT-U research ([ADR-023](../../adr/023-retrieval-quality-evaluation.md)).
 
@@ -46,6 +46,8 @@ python manage.py eval_unilink ... --resume RUN.jsonl --call-cap N      # after a
 # 5. score a stored run. Calls no model
 python manage.py eval_unilink --lock LOCK --cache DIR --score RUN.jsonl --report REPORT.md
 ```
+
+For scale, on 2026-12-24 the estimate was about US$20 for one development run and US$41 for the test run, with `claude-sonnet-5.6` as an example model. Nobody has approved a model.
 
 `--providers fake --systems similarity,one_prompt --run` rehearses the whole path for free. It measures nothing, and the report says so.
 
