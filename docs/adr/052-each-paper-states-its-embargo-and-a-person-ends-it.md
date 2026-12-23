@@ -12,6 +12,8 @@
 
 **Amended 2026-11-21 (Hermoine Zozobrado; IR-1252; Accepted 2026-11-21): only a published paper reaches the AI.** Merged in PR #933 and approved by Ashlee Sean and, verbally, Jive Tyler I. Revalde, as relayed by Hermoine Zozobrado. Not built yet: IR-1252 builds it. A release no longer sends a paper to the AI on its own; publishing a released paper does, and Ask IRIS reads nothing else, not even a title. Decision 10 changes. See *Amendment — 2026-11-21 (IR-1252): only a published paper reaches the AI* at the end.
 
+**Amendment proposed 2026-12-23 by [ADR-081](081-unilink-reads-open-proposals.md). Not accepted.** One exception to the 2026-11-21 amendment: UniLink alone could send the title and abstract of a released, Discoverable Proposal that is still in review. Until it is accepted, only a published paper reaches the AI.
+
 **Amended 2026-11-13 by [ADR-066](066-ip-applications-beside-publishing.md) (IR-978; Accepted): starting an IP application sets the IP mark.** The mark still never clears, and filing doesn't release the paper: KTTO's IP release (decisions 11–13) stays a separate act.
 
 It answers the four questions IR-250 left open, and it amends [ADR-015](015-voyage-embedding-and-reranking.md)'s disclosure gate. ADR-015 calls these questions CIT-U has to answer. The answers here come from the project team, and no CIT-U office's sign-off is recorded.
