@@ -585,7 +585,7 @@ An Image that already has a caption keeps it.
 
 ## Amendment — 2026-12-23 (IR-1451): a simpler Figure in an answer
 
-**Proposed.** Jive Tyler Revalde asked for this on 2026-12-23, after seeing a Figure in the AI Overview: the reader line, a three-line caption, Show more and the page were too much around one image. They then chose the same look for Ask IRIS and Paper Chat. It changes items 5 and 6 of the amendment of 2026-12-22 (IR-293).
+**Accepted** — 2026-12-23, approved by Jive Tyler Revalde, owner, in chat. An AI assistant wrote it down. They asked for this the same day, after seeing a Figure in the AI Overview: the reader line, a three-line caption, Show more and the page were too much around one image. They then chose the same look for Ask IRIS and Paper Chat. It changes items 5 and 6 of the amendment of 2026-12-22 (IR-293).
 
 1. **No line names the reader** under a Figure in an answer.
 2. **The caption shown is its label and first sentence** ("Figure 1. Overview of the steps involved."), on at most two lines, with nothing to expand. Only the display is cut: the stored caption, and the text a Figure is matched on, stay whole.
