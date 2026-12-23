@@ -24,7 +24,7 @@ from typing import Mapping, Optional
 from ai.runs import stream
 from ai.admission.errors import AdmissionDenied
 from ai.admission.limits import Price
-from ai.agent import assurance, checkpoint, compaction as compacting, pictured
+from ai.agent import assurance, checkpoint, compaction as compacting, pictured, typed_chart, value_chart
 from ai.agent.budget import Bounds, Budget, profiles as checked_profiles
 from ai.agent.compaction import STATE_PREFIX, Compaction, Handoff
 from ai.agent.context import (
@@ -36,6 +36,7 @@ from ai.agent.protocol import (
 )
 from ai.agent.prompts import (  # noqa: F401 -- re-exported: callers and pinned tests name them here
     ATTACHMENTS_INSTRUCTIONS, ATTACHMENTS_PREFIX, ATTACHMENTS_PROMPT_VERSION, ATTACHMENTS_TOOL_VERSION,
+    CHARTS_INSTRUCTIONS, CHARTS_PROMPT_VERSION,
     CHAT_INSTRUCTIONS, CHAT_PROMPT_VERSION, CHAT_TOOL_VERSION, CITED_INSTRUCTIONS, CITED_NOTE, CITED_PROMPT_VERSION,
     CITED_TOOL_VERSION, COHERENT_INSTRUCTIONS, DATED_INSTRUCTIONS, DATED_PROMPT_VERSION,
     DATED_TOOL_VERSION, DETAILS_INSTRUCTIONS, DETAILS_PROMPT_VERSION, DETAILS_TOOL_VERSION,
@@ -100,9 +101,11 @@ FIGURES_TOOL_VERSIONS = (FIGURES_TOOL_VERSION, ATTACHMENTS_TOOL_VERSION)
 ATTACHMENT_TOOL_VERSIONS = (ATTACHMENTS_TOOL_VERSION,)
 #: Prompt versions whose repair allows brackets inside formulas and code (IR-1438).
 LATEX_PROMPT_VERSIONS = (LATEX_PROMPT_VERSION, FIGURES_PROMPT_VERSION, QUOTATION_PROMPT_VERSION,
-                         ATTACHMENTS_PROMPT_VERSION)
+                         ATTACHMENTS_PROMPT_VERSION, CHARTS_PROMPT_VERSION)
 #: Prompt versions whose repair tells a wrong quotation from a wrong title (IR-1156).
-QUOTATION_PROMPT_VERSIONS = (QUOTATION_PROMPT_VERSION, ATTACHMENTS_PROMPT_VERSION)
+QUOTATION_PROMPT_VERSIONS = (QUOTATION_PROMPT_VERSION, ATTACHMENTS_PROMPT_VERSION, CHARTS_PROMPT_VERSION)
+#: Prompt versions whose tables the page may draw, and which may not type a chart (IR-1448, IR-1449).
+CHARTS_PROMPT_VERSIONS = (CHARTS_PROMPT_VERSION,)
 #: Of the bytes a read may fill, the share kept for JSON escaping of its text.
 ESCAPE_SHARE = 0.9
 #: Over-capacity codes that close research rather than end the run; the final answer must still fit.
@@ -395,6 +398,8 @@ class _Run:
         self.latex = agent.pin.prompt_version in LATEX_PROMPT_VERSIONS
         #: agent-research-18 is told to fix a quotation as a quotation (IR-1156).
         self.quotations = agent.pin.prompt_version in QUOTATION_PROMPT_VERSIONS
+        #: agent-research-20 gives values as a table the page can draw (IR-1448, IR-1449).
+        self.charts = agent.pin.prompt_version in CHARTS_PROMPT_VERSIONS
         #: research-10 numbers earlier Turns and lists what they cited (IR-1168).
         self.cites = version in CITED_TOOL_VERSIONS
         #: research-11 and later quote paper text wherever it reaches the model (IR-1196).
@@ -994,8 +999,14 @@ class _Run:
             return None
 
     async def _commit(self, text: str) -> Result:
+        alone: frozenset = frozenset()
+        if self.charts:
+            text, alone = value_chart.unmarked(typed_chart.without(text))
         await self._recheck(text)
         answer, citations = assurance.deliver(text, self.investigation)
+        charts, undrawn = value_chart.read(answer, citations, alone) if self.charts else ((), False)
+        if undrawn:
+            answer = f"{answer}\n\n{value_chart.NOT_DRAWN}"
         if self.investigation.outages:
             # Said by the application, not left to the model; it is part of the stored Turn (IR-731).
             answer = f"{answer}\n\n{assurance.outage_limitation(self.investigation.outages)}"
@@ -1007,7 +1018,7 @@ class _Run:
         if sink is not None and self.agent.enforce_checks:
             # The answer is only known once the checks are done, so it is shown now, whole, and typed out by the page.
             await sink.final(answer)
-        return self._result(answer, citations)
+        return self._result(answer, citations, charts=charts)
 
     async def _recheck(self, text: str) -> None:
         try:
@@ -1045,8 +1056,10 @@ class _Run:
         return list(chosen if chosen is not None else (self.context.state or {}).get(name, ()))
 
     def _findings(self, text: str, *, clarification: bool = False) -> dict:
-        return assurance.findings(text, self.investigation, prior=self.prior, excluded=self._focus("excluded"),
-                                  clarification=clarification)
+        found = assurance.findings(text, self.investigation, prior=self.prior, excluded=self._focus("excluded"),
+                                   clarification=clarification)
+        drawn = typed_chart.drawings(text) if self.charts else ()
+        return {**found, "typed_chart": list(drawn)} if drawn else found
 
     def _checked(self, text: str, *, clarification: bool = False) -> None:
         """Logs what a clarification fails; a check never refuses an answer, only a changed source does."""
@@ -1054,11 +1067,11 @@ class _Run:
         if failures:
             log.info("agent draft findings (delivered): %s", ",".join(failures))
 
-    def _result(self, answer: str, citations, *, kind: str = "answer") -> Result:
+    def _result(self, answer: str, citations, *, kind: str = "answer", charts: tuple = ()) -> Result:
         previous = self.context.state or {}
         shown = list(dict.fromkeys(c.record_id for c in citations)) or list(previous.get("shown", ()))
         state = {"shown": shown[:STATE_PAPERS], "selected": self._focus("selected"),
                  "excluded": self._focus("excluded")}
-        facts = assurance.facts(answer, citations, self.investigation) if kind == "answer" else ()
+        facts = (*assurance.facts(answer, citations, self.investigation), *charts) if kind == "answer" else ()
         return Result(answer=answer, citations=tuple(citations), reported_units=self.budget.reported,
                       kind=kind, state=state, facts=facts, sources=self.carried_sources)

@@ -422,3 +422,28 @@ Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Sto
 ## Amendment — 2026-12-23 (IR-1444): the reader's own images
 
 **Status: Accepted** by Jive Tyler I. Revalde, owner, in chat on 2026-12-23, with [ADR-080](080-readers-attach-images-in-ask-iris.md), which decides it. New runs pin `agent-research-19`/`research-16`: a question may carry up to ten images the reader attached, and `view_attachment` opens one from an earlier question. The runtime may read, bind and delete rows of one Django table, `ai_chatattachment`, always as the reader its grant names. It keeps `agent-research-18`'s title and quotation checks and repair wording (IR-1156); words quoted from the reader's own image are exempt, only in a sentence that names it.
+
+## Amendment — 2026-12-23 (IR-1448, IR-1449, IR-1450): charts from the values a paper states, under `agent-research-20`
+
+**Status: Accepted.** Approved by Jive Tyler I. Revalde, owner, in chat on 2026-12-23, including how the reader's wish for only a chart is recognised (item 7). Drafted by an AI agent. This approves the decision, not the code, which is reviewed in its PRs.
+
+**Why.** IRIS drew charts only from counts it computed (IR-1441). Asked to chart a paper's results, the model typed bars out of block characters inside a code block. Code is skipped when an answer's numbers are checked, so those numbers reached the reader unchecked: 7 of 728 stored answers in the development database hold such a drawing, one of them with invented numbers.
+
+This changes one sentence of the IR-1441 amendment. A chart is still never drawn from numbers only the model wrote. It may now also be drawn from **values in the answer's own table that code has found in the cited passages**.
+
+1. **The source is the visible table,** an ordinary Markdown table with a citation in each row.
+   - **Gain:** if there is no chart, the table is still the answer, and a copied answer still makes sense. **Cost:** a table with an unclear layout is not charted.
+   - **Considered:** a hidden data block that only the page reads. It is easier to parse, but a failed one leaves nothing, or code, in front of the reader.
+2. **Code checks every value.** Each must appear in a passage its own row cites, and that passage must hold the main words of the row's label. A value the passage gives in another unit is refused. If one value fails, the table stays and there is no chart.
+   - **Gain:** an invented number is never drawn. **Cost:** some correct tables get no chart, and the check cannot tell which value belongs to which label: a passage stating several values passes two swapped ones, and column names are not checked. So the caption says "Values as stated in the paper" and keeps the citations.
+3. **Charts appear on their own** for tables of 2 to 12 rows with at least 3 values, up to 3 number columns and one shared unit, at most two per answer. With no unit written, several columns are charted only when every value is between 0 and 1, and a column named only "Value" or "Result" is not charted, because nothing shows that the values are comparable.
+4. **Views:** columns and table, and a line when the rows are years or increasing numbers. No pie, since stated values are rarely parts of a whole. Columns start at zero.
+5. **Estimates and made-up numbers are never charted.** A value read off a Figure or a reader's image (IR-1440, IR-1444) is not in a cited passage, and a cell holding anything but one number and its unit is refused.
+6. **A chart typed with text characters is refused.** The draft goes back for correction, within the two corrections already allowed. If the drawing is still there it is removed, one line says so, and the rest of the answer is kept.
+7. **A reader can ask for only the chart.** The model still writes the table, with `<!-- chart only -->` above it. IRIS removes that mark, checks the table as usual and tells the page that the chart may take the table's place. The card keeps its citations and its own Table view, and a copied answer keeps the table. If no chart can be drawn, the table is shown and one line says why.
+   - **Gain:** the reader asks in their own words, in any language, and the numbers are never lost. **Cost:** the model can miss the wish, and then both are shown.
+   - **Considered:** matching phrases such as "no table" in code (breaks on other wording and languages), and a button on the page that hides the table (always works, but the reader has to press it each time).
+8. **`agent-research-20` is `agent-research-19` with one more paragraph and one more repair rule,** and `research-16`'s tools. It also tells the model that the page draws charts, which IR-1441 left out. Earlier pins keep their text and behaviour, and get no such chart.
+9. **The values are a new kind of fact on the Turn,** `stated_values`. No migration or endpoint is added. They are withheld with the answer once a source is no longer readable.
+
+**Not measured.** The tests use a scripted model. Whether a real model writes such tables, and how many pass the check, needs a paid run, which needs the owner's approval; none was made.

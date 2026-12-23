@@ -19,7 +19,7 @@ from typing import Optional
 from ai.agent import pictured
 from ai.agent.prompts import (
     ATTACHMENTS_REPAIR_FEEDBACK, FIGURE_REPAIR_FEEDBACK, LATEX_REPAIR_FEEDBACK, QUOTATION_REPAIR_FEEDBACK,
-    REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, UNSEEN_DRAFT,
+    REPAIR_FEEDBACK as _FEEDBACK, REPAIR_NOTE, TYPED_CHART_FEEDBACK, UNSEEN_DRAFT,
 )
 from ai.agent.tools import Investigation, counted
 from ai.domain.answer_text import MATH, Held, in_prose, normalize_math, spans, words
@@ -399,6 +399,7 @@ def feedback(found: dict[str, list[str]], *, unseen: bool = False, latex: bool =
     lines = [f"{REPAIR_NOTE} {UNSEEN_DRAFT}" if unseen else REPAIR_NOTE]
     rules = (ATTACHMENTS_REPAIR_FEEDBACK if pictures else QUOTATION_REPAIR_FEEDBACK if quotations
              else FIGURE_REPAIR_FEEDBACK if figures else LATEX_REPAIR_FEEDBACK if latex else _FEEDBACK)
+    rules = {**rules, "typed_chart": TYPED_CHART_FEEDBACK}
     if "unknown_quotation" in found and "unknown_quotation" not in rules:
         # An earlier pin keeps its text, which calls quoted words a title (IR-1156).
         found = dict(found)

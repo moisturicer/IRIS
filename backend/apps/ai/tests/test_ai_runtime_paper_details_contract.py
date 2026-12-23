@@ -73,7 +73,8 @@ def test_research_13_is_research_12_plus_one_paragraph_on_paper_details():
                    if pin not in {("agent-research-13", "research-13"), ("agent-research-14", "research-13"),
                                    ("agent-research-15", "research-14"), ("agent-research-16", "research-14"),
                                    ("agent-research-17", "research-15"), ("agent-research-18", "research-15"),
-                                   ("agent-research-19", "research-16")})
+                                   ("agent-research-19", "research-16"),
+                                   ("agent-research-20", "research-16")})
 
 
 def test_only_the_research_13_pin_offers_paper_details():

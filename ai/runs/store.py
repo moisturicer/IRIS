@@ -125,6 +125,14 @@ def shown_facts(facts) -> list[dict]:
                 "visual_interpretation": fact.get("visual_interpretation") is True, "exhaustive": False,
                 **({"not_in_context": fact["not_in_context"]} if "not_in_context" in fact else {}),
             })
+        elif fact.get("kind") == "stated_values":
+            # Values the answer's own table states, each found in a passage its row cites (IR-1449).
+            shown.append({
+                **{k: fact.get(k) for k in ("kind", "row_name", "columns", "unit")},
+                "rows": [{k: row[k] for k in ("label", "values", "citations", "at") if k in row}
+                         for row in fact.get("rows") or ()],
+                "chart_only": fact.get("chart_only") is True,
+            })
     return shown
 
 RUN_COLUMNS = (

@@ -61,6 +61,8 @@ QUOTATION_PROMPT_VERSION = "agent-research-18"
 #: agent-research-18 and research-15, plus the images a reader attaches (IR-1444, ADR-080).
 ATTACHMENTS_PROMPT_VERSION = "agent-research-19"
 ATTACHMENTS_TOOL_VERSION = "research-16"
+#: agent-research-19's text and research-16's tools, plus tables the page draws as charts (IR-1448).
+CHARTS_PROMPT_VERSION = "agent-research-20"
 
 INSTRUCTIONS = (
     "You are the IRIS research assistant. Answer the reader's question directly. "
@@ -299,6 +301,20 @@ ATTACHMENTS_INSTRUCTIONS = FIGURES_INSTRUCTIONS.replace(_PAPERS_ANCHOR, (
     "image's number. You can look at ten of the reader's images for one answer, those attached now included. "
     "If an image is unclear, or you could not look at it, say so and never guess what it shows. When you "
     "repeat a value an earlier answer read from an image, use the same words again.\n\n" + _PAPERS_ANCHOR), 1)
+#: agent-research-19's text plus how to give values the page can draw (IR-1448, IR-1449).
+CHARTS_INSTRUCTIONS = ATTACHMENTS_INSTRUCTIONS.replace(_PAPERS_ANCHOR, (
+    "Charts. The page can draw a chart from a table you write, once each value is found in the passage its "
+    "row cites, and from a breakdown count_records returned when your answer names its groups. So when the "
+    "reader asks for a chart, graph or plot, write the table, and do not say that you cannot make a chart. "
+    "Never draw a chart with text characters such as blocks, dashes or # signs, and never write code for "
+    "one. In a table meant for a chart, the first column names each row in the passage's own words and ends "
+    "with that row's passage handle. Every other column gives one measure, with one number and its unit in "
+    "each cell as the passage prints them, and all of them share one unit. Use 2 to 12 rows and at most "
+    "three number columns, and a separate table for another unit. Only values printed in a paper are drawn: "
+    "say so when the reader wants a chart of estimates or of made-up numbers. The page may leave a table as "
+    "it is, so introduce the values and never say that a chart is shown. When the reader asks for only the "
+    "chart, without a table, still write the table, with <!-- chart only --> on a line of its own just above "
+    "it: the page then shows the chart in its place.\n\n" + _PAPERS_ANCHOR), 1)
 #: Lists the earlier Turns whose images may be looked at again, under research-16 (IR-1444).
 ATTACHMENTS_PREFIX = "[IRIS earlier images] "
 #: Gives a run under research-14 today's date and the recent ranges (IR-1316).
@@ -354,6 +370,7 @@ PROMPTS = {
     (FIGURES_PROMPT_VERSION, FIGURES_TOOL_VERSION): FIGURES_INSTRUCTIONS,
     (QUOTATION_PROMPT_VERSION, FIGURES_TOOL_VERSION): FIGURES_INSTRUCTIONS,
     (ATTACHMENTS_PROMPT_VERSION, ATTACHMENTS_TOOL_VERSION): ATTACHMENTS_INSTRUCTIONS,
+    (CHARTS_PROMPT_VERSION, ATTACHMENTS_TOOL_VERSION): CHARTS_INSTRUCTIONS,
 }
 
 #: Any spelling of either marker inside paper text, so the text cannot close or reopen it.
@@ -418,6 +435,11 @@ ATTACHMENTS_REPAIR_FEEDBACK = {
     "unknown_quotation": QUOTATION_REPAIR_FEEDBACK["unknown_quotation"] + (
         " Words copied from an image the reader attached belong in a sentence that names that image."),
 }
+#: agent-research-20's rule for a chart drawn with text characters, beside the rules above (IR-1448).
+TYPED_CHART_FEEDBACK = (
+    "This draws a chart with text characters: {items}. Remove the drawing and give its values as a table "
+    "whose first column names each row and ends with the passage handle that states them. If no passage "
+    "states them, say so instead.")
 REPAIR_NOTE = (
     "[IRIS validation] Your draft failed these checks. Rewrite the whole answer once. For each item: "
     "correct it if a passage you read supports it; otherwise remove the claim, qualify it, or say the "
