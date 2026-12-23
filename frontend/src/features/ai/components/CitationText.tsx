@@ -133,7 +133,6 @@ function PlacedFigure({ "data-figure": placed = "" }: { "data-figure"?: string }
       figure={figure}
       title={titled && quoted && hasCitationQuote(quoted) ? quoted.record_title : undefined}
       citation={citations.find((c) => c.marker === marker)}
-      compact={!titled}
     />
   );
 }

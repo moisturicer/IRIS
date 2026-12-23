@@ -583,22 +583,22 @@ An Image that already has a caption keeps it.
 - A Figure whose caption the extractor missed cannot appear: 301 of 474 on the proxy corpus (ADR-023, never a finding about CIT-U research). About 124 have a numbered caption beside them; IR-1439 is for attaching those.
 - A blind reader learns what the caption says, not what the chart shows.
 
-## Amendment — 2026-12-23 (IR-1451): a simpler Figure in the AI Overview
+## Amendment — 2026-12-23 (IR-1451): a simpler Figure in an answer
 
-**Proposed.** Jive Tyler Revalde asked for this on 2026-12-23, after seeing a Figure in the AI Overview: the reader line, a three-line caption, Show more and the page were too much around one image. It changes items 5 and 6 of the amendment of 2026-12-22 (IR-293) for the AI Overview only. Ask IRIS and Paper Chat keep them.
+**Proposed.** Jive Tyler Revalde asked for this on 2026-12-23, after seeing a Figure in the AI Overview: the reader line, a three-line caption, Show more and the page were too much around one image. They then chose the same look for Ask IRIS and Paper Chat. It changes items 5 and 6 of the amendment of 2026-12-22 (IR-293).
 
-1. **No line names the reader** under a Figure in the AI Overview.
+1. **No line names the reader** under a Figure in an answer.
 2. **The caption shown is its label and first sentence** ("Figure 1. Overview of the steps involved."), on at most two lines, with nothing to expand. Only the display is cut: the stored caption, and the text a Figure is matched on, stay whole.
 3. **The whole caption is one step away.** The image still opens the paper at the Figure's page.
-4. **A screen reader hears the same sentence**, whole even where two lines cut it, and the page. The page it opens has a text layer, so the full caption can be read there too.
+4. **A screen reader hears the same sentence**, whole even where two lines cut it, then the paper where it is named, and the page. The page it opens has a text layer, so the full caption can be read there too.
 
 The paper reader keeps its "PROPERTY OF CIT-U" mark and its "Viewed by" line (ADR-048).
 
-**What is gained.** A quieter Overview, and no email address on it.
+**What is gained.** A quieter answer, one look everywhere, and no email address on it.
 
 **What it costs.**
 
-- A screenshot of a Figure in the Overview no longer says who took it.
+- A screenshot of a Figure in an answer no longer says who took it.
 - Panel and colour keys ("(A) top, blue: ...") are usually in the later sentences, so reading them means opening the paper.
 - The sentence is found by its punctuation. An unusual abbreviation can end it early.
 
@@ -629,4 +629,4 @@ Ask IRIS can look at a figure's image, asked of Django under the reader's own gr
 - IR-1147: short sections merge with a sibling, floor 450
 - IR-1439: numbered captions labelled as ordinary text, and the amendment above
 - IR-293: Figures in answers, and the amendment above
-- IR-1451: a simpler Figure in the AI Overview, and the amendment above
+- IR-1451: a simpler Figure in answers, and the amendment above

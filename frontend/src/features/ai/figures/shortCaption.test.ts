@@ -1,4 +1,4 @@
-/** What an Overview figure shows of its caption (IR-1451). Forms taken from printed captions. */
+/** What a figure in an answer shows of its caption (IR-1451). Forms taken from printed captions. */
 import { describe, expect, it } from "vitest";
 
 import { shortCaption } from "./shortCaption";
