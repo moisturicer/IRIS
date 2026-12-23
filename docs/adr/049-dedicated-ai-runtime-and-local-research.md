@@ -425,7 +425,7 @@ Prompts, tools and pins are unchanged, so `agent-research-15` stays current. Sto
 
 ## Amendment — 2026-12-23 (IR-1448, IR-1449, IR-1450): charts from the values a paper states, under `agent-research-20`
 
-**Status: Proposed.** Drafted by an AI agent. The owner chose items 1 to 7 in chat on 2026-12-23, except how the reader's wish for only a chart is recognised (item 7). The amendment as a whole still needs the owner's approval before it is merged.
+**Status: Accepted.** Approved by Jive Tyler I. Revalde, owner, in chat on 2026-12-23, including how the reader's wish for only a chart is recognised (item 7). Drafted by an AI agent. This approves the decision, not the code, which is reviewed in its PRs.
 
 **Why.** IRIS drew charts only from counts it computed (IR-1441). Asked to chart a paper's results, the model typed bars out of block characters inside a code block. Code is skipped when an answer's numbers are checked, so those numbers reached the reader unchecked: 7 of 728 stored answers in the development database hold such a drawing, one of them with invented numbers.
 
