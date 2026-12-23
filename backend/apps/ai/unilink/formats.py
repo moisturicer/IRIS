@@ -128,7 +128,8 @@ def parse_requirements(reply: str) -> RequirementsReply:
             for item, what in _named(raw, "requirements")
         ),
         usual_needs=tuple(
-            UsualNeed(what, _text(item.get("relates_to")) or "", _numbers(item.get("seen_in")))
+            UsualNeed(what, _text(item.get("relates_to")) or "", _numbers(item.get("seen_in")),
+                      _item_type(item.get("type")))
             for item, what in _named(raw, "usual_needs")
         ),
         general_needs=tuple(GeneralNeed(what) for _, what in _named(raw, "general_needs")),
