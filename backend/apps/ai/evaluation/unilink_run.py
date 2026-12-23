@@ -440,7 +440,8 @@ def results(run: RunFile, picks: Mapping[str, Sequence[str]], people: Mapping | 
         out["search"] = {arm: {q: search.get(q, {"ranks": {}})["ranks"].get(arm) for q in run.header["queries"]}
                          for arm in SEARCH_ARMS}
     questions = run.header["questions"]
-    if questions:
+    # Without UniLink there is nothing to compare, and an absence is not a fail.
+    if questions and any(key.startswith(f"{PAPERS}|{UNILINK}|") for key in run.header["cells"]):
         papers = by_stage(run, PAPERS)
 
         def shown(name, q):
@@ -524,7 +525,7 @@ def report(run: RunFile, picks, people=None) -> tuple[dict, str]:
     verdict = {True: "Passed", False: "**Failed**", None: "Not decided"}
     lines = [
         f"# UniLink evaluation: {pins['side']} set", "",
-        f"Run `{run.header['run_id']}` at commit `{run.header['commit'][:12]}`, "
+        f"Run `{run.header['run_id']}` at commit `{run.header['commit']}`, "
         f"{'**fake providers: this measures nothing**' if pins['providers'] == 'fake' else 'paid providers'}. "
         "Public UK and US awards: never a finding about CIT-U research (ADR-023).", "",
         "| Measure | Result | Pass mark |", "|---|---|---|"]

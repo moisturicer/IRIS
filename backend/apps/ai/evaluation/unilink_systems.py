@@ -376,9 +376,9 @@ class UniLinkPlan:
 def unilink_system():
     """UniLink itself: a `System` that is also a `GapFinder`, `Judge` and `Searcher`.
 
-    Not wired yet. Gap finding (IR-1455) and matching (IR-1456) aren't merged, and a
+    Not wired yet. Gap finding (IR-1455) is merged but matching (IR-1456) isn't, and a
     stand-in here would measure something that isn't UniLink.
     """
     raise SystemUnavailable(
-        f"{UNILINK} can't run yet: IR-1455 (gap finding) and IR-1456 (matching) are not merged. "
-        "Connect them in apps/ai/evaluation/unilink_systems.py.")
+        f"{UNILINK} can't run yet: gap finding (IR-1455) is merged, but matching (IR-1456) is not. "
+        "Connect both in apps/ai/evaluation/unilink_systems.py.")
