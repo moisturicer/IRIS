@@ -65,6 +65,7 @@ class UsualNeed:
     what: str
     relates_to: str
     seen_in: tuple[int, ...] = ()
+    type: Optional[ItemType] = None
 
 
 @dataclass(frozen=True)
@@ -100,3 +101,93 @@ class EditReply:
     gaps: tuple[EditedGap, ...] = ()
     usual: tuple[EditedIdea, ...] = ()
     general: tuple[EditedIdea, ...] = ()
+
+
+# -- what goes in and what comes out, checked against the text ---------------
+
+
+@dataclass(frozen=True)
+class Work:
+    """The text being read: an idea, a proposal or a paper."""
+
+    title: str
+    text: str
+
+
+@dataclass(frozen=True)
+class Reading:
+    """What a text says. Every item's quote is really in it."""
+
+    problem: str
+    problem_plain: str
+    offers: tuple[QuotedItem, ...] = ()
+    stated_needs: tuple[QuotedItem, ...] = ()
+    #: Guesses, for the owner only ("More to consider").
+    likely_offers: tuple[QuotedItem, ...] = ()
+    open_ends: tuple[QuotedItem, ...] = ()
+    #: Needs the model named without a type or a real quote, in its words only.
+    unchecked_needs: tuple[str, ...] = ()
+    #: Items left out: malformed, or a quote that isn't in the text.
+    refused: int = 0
+
+
+@dataclass(frozen=True)
+class SimilarProject:
+    number: int
+    title: str
+    #: What that project says it used, in its own words.
+    text: str
+
+
+class FoundBy(Enum):
+    STATED = "stated"  # the authors say they lack it
+    IMPLIED = "implied"  # the plan can't work without it
+    SIMILAR = "similar"  # similar projects usually need it
+    GENERAL = "general"  # most projects need it
+
+
+@dataclass(frozen=True)
+class Gap:
+    """One main gap: a concrete thing, with the sentence that shows the need."""
+
+    type: ItemType
+    what: str
+    quote: str
+    importance: Importance
+    question: str
+    plain: str
+    #: An imagined offer, used only to search. Never shown.
+    ideal_offer: str
+    found_by: FoundBy
+    seen_in: tuple[int, ...] = ()
+
+
+class Backing(Enum):
+    SIMILAR_PROJECTS = "similar_projects"
+    THIS_TEXT = "this_text"
+    GENERAL = "general"  # nothing but the model's general knowledge
+
+
+@dataclass(frozen=True)
+class Consideration:
+    """One idea in "More to consider", seen by the owner only."""
+
+    what: str
+    question: str
+    #: ``None`` only with `FoundBy.GENERAL`.
+    type: Optional[ItemType]
+    found_by: FoundBy
+    quote: Optional[str] = None
+    seen_in: tuple[int, ...] = ()
+
+    @property
+    def backing(self) -> Backing:
+        if self.seen_in:
+            return Backing.SIMILAR_PROJECTS
+        return Backing.THIS_TEXT if self.quote else Backing.GENERAL
+
+
+@dataclass(frozen=True)
+class GapReport:
+    gaps: tuple[Gap, ...] = ()
+    more_to_consider: tuple[Consideration, ...] = ()
