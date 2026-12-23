@@ -17,6 +17,7 @@ import psycopg2
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.db import DatabaseError, connections
+from django.db.models import Q
 from django.utils.connection import ConnectionDoesNotExist
 
 from apps.ai.grants import config as grant_config
@@ -103,6 +104,23 @@ def research_records(user, *, scope_record_id: Optional[int] = None):
     if scope_record_id is not None:
         visible = visible.filter(pk=scope_record_id)
     return visible
+
+
+def open_proposals(user):
+    """The Proposals UniLink may read for `user` now (ADR-081, IR-1453). UniLink only.
+
+    Not a widening of `research_records`: Ask IRIS and every other AI feature
+    refuse an unpublished paper. `policy.decision_for_proposal` is the same rule on
+    one Record. It reads through Django whatever `AI_RESEARCH_READ_POLICY` says,
+    because PostgreSQL's research policy has no such exception.
+    """
+    from apps.records.models import Record
+
+    if not getattr(user, "is_authenticated", False) or not user.is_active:
+        return Record.objects.none()
+    return Record.objects.discoverable_proposals().filter(
+        Q(is_ip=False) | Q(ip_released_at__isnull=False), is_embargoed=False, ai_consent=True,
+    )
 
 
 def credential_problems(cursor) -> list[str]:
