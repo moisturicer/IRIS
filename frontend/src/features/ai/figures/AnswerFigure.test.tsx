@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";
-import { fireEvent, renderScreen, screen, userEvent, waitFor } from "@/test/render";
+import { fireEvent, renderScreen, screen, waitFor } from "@/test/render";
 import { useAuthStore } from "@/store/auth.store";
 import type { Citation } from "@/types/ai";
 import { CitationText } from "../components/CitationText";
@@ -139,42 +139,45 @@ describe("what the reader gets", () => {
     expect(screen.queryByRole("figure")).toBeNull();
   });
 
-  it("cuts a long caption until the reader asks for the rest", async () => {
-    // jsdom lays nothing out, so say the caption is taller than its three lines.
-    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(120);
-    const long = `Figure 5. ${"A long caption. ".repeat(30)}`.trim();
-    answer("Accuracy rises (Fig. 5) [1].", [cite(1)], { 7: [{ id: 50, page: 4, caption: long }] });
+  it.each([["a chat answer", false], ["the AI Overview", true]])(
+    "shows a long caption's first sentence in %s, with nothing to expand", async (_where, pageMarkers) => {
+      const long = `${CAPTION} ${"Bars show one standard error. ".repeat(30)}`;
+      answer("Accuracy rises (Fig. 5) [4].", [cite(4)], { 7: [{ id: 50, page: 4, caption: long }] }, pageMarkers);
 
-    const more = await screen.findByRole("button", { name: "Show more" });
-    expect(more).toHaveAttribute("aria-expanded", "false");
-    await userEvent.setup().click(more);
-    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("figure", { name: long })).toBeInTheDocument();
-    vi.restoreAllMocks();
+      expect(await screen.findByRole("figure", { name: CAPTION })).toBeInTheDocument();
+      expect(screen.queryByText(/standard error/)).toBeNull();
+      expect(screen.queryByRole("button")).toBeNull();
+    });
+
+  it("matches a cited caption on all of it, not on the sentence shown", async () => {
+    const long = `${CAPTION} Bars show one standard error.`;
+    answer("Accuracy rises [1].", [cite(1, { text: long })], { 7: [{ id: 50, page: 4, caption: long }] });
+    expect(await shown(1)).toEqual([CAPTION]);
   });
 
-  it("offers no Show more for a caption that fits", async () => {
+  it.each([["a chat answer", false], ["the AI Overview", true]])(
+    "does not name the reader in %s, and draws nothing over the image", async (_where, pageMarkers) => {
+      useAuthStore.setState({ user: { first_name: "Ana", last_name: "Cruz", email: "ana@example.test" } as never });
+      const { container } = answer("Accuracy rises (Fig. 5) [1].", [cite(1)], FIGURES, pageMarkers);
+      const image = await screen.findByRole("img", { name: /^Figure from/ });
+      Object.defineProperties(image, { naturalWidth: { value: 640 }, naturalHeight: { value: 480 } });
+      fireEvent.load(image);
+
+      expect(screen.queryByText(/Viewed by|ana@example\.test/)).toBeNull();
+      expect(container.querySelector("figure svg")).toBeNull();
+      expect(image).toHaveStyle({ width: "427px", height: "320px" });
+      useAuthStore.setState({ user: null });
+    });
+
+  it("says the paper and the page in a chat answer", async () => {
     answer("Accuracy rises (Fig. 5) [1].", [cite(1)]);
-    await shown(1);
-    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
-  });
-
-  it("names the reader under the image, and draws nothing over it", async () => {
-    useAuthStore.setState({ user: { first_name: "Ana", last_name: "Cruz", email: "ana@example.test" } as never });
-    const { container } = answer("Accuracy rises (Fig. 5) [1].", [cite(1)]);
-    const image = await screen.findByRole("img", { name: /^Figure from/ });
-    Object.defineProperties(image, { naturalWidth: { value: 640 }, naturalHeight: { value: 480 } });
-    fireEvent.load(image);
-
-    expect(screen.getByText("Viewed by Ana Cruz (ana@example.test) via CIT-U IRIS")).toBeInTheDocument();
-    expect(container.querySelector("figure svg")).toBeNull();
-    useAuthStore.setState({ user: null });
-    expect(image).toHaveStyle({ width: "427px", height: "320px" });
+    expect(await screen.findByText("Flood Prediction, page 4")).toBeInTheDocument();
   });
 
   it("names no paper in the Overview, which is already on it", async () => {
     answer("Accuracy rises (Fig. 5) [4].", [cite(4)], FIGURES, true);
     expect(await screen.findByRole("img", { name: /^Figure from page 4/ })).toBeInTheDocument();
+    expect(screen.getByText("Page 4")).toBeInTheDocument();
   });
 
   it("has no blocking accessibility violations", async () => {

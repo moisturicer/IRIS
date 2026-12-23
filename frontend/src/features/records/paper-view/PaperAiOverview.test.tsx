@@ -260,6 +260,17 @@ describe("the figures an overview names (IR-293)", () => {
     expect(figures).toHaveBeenCalledWith(7);
   });
 
+  it("shows only the first sentence of the figure's caption (IR-1451)", async () => {
+    figures.mockResolvedValue({ data: [{ id: 50, page: 14, caption: `${CAPTION} Bars show one standard error.` }] });
+    const named = response();
+    named.overview!.text = "Error falls in every region (Fig. 5) [12].";
+    overview.mockResolvedValue({ data: named });
+    renderScreen(<PaperAiOverview record={record} />);
+
+    expect(await screen.findByRole("figure", { name: CAPTION })).toBeTruthy();
+    expect(screen.queryByText(/standard error|Viewed by/)).toBeNull();
+  });
+
   it("asks for no figures when the text names none", async () => {
     renderScreen(<PaperAiOverview record={record} />);
 

@@ -340,9 +340,9 @@ The record page is a container named `reading`, and the Overview column is its o
 - **A document description in Publish** may be clamped to two lines beneath its document name, with a **More** control that reveals the whole description in place and becomes **Less**. Links remain usable while expanded. Added by IR-1383 (2026-12-08): the full requirement text helps students understand what to upload without making every document row tall.
   - Good: a long description shows two lines and More; activating More reveals all text and its links.
   - Bad: a cut description without More, or one whose full text or links cannot be reached.
-- **A figure's caption in an AI answer** may be clamped to three lines, with a **Show more** button that shows the whole caption in place and becomes **Show less**. Added by IR-293 (decided by Jive Tyler Revalde, 2026-12-22): some printed captions run past 1,600 characters, and the answer around the figure has to stay readable.
-  - Good: a long caption ends in `…` with Show more beneath it; a caption that fits has no button.
-  - Bad: the clamp without Show more, or the same cut on the paper itself.
+- **A figure's caption in an AI answer** is its label and first sentence, and may be clamped to two lines. There is no button: opening the figure goes to its page in the paper, where the whole caption is printed. Screen readers hear the sentence whole. Added by IR-293 with **Show more**, and made shorter by IR-1451 (asked for by Jive Tyler Revalde, 2026-12-23): the button and the long caption cluttered the answer.
+  - Good: `Figure 1. Overview of the steps involved.` under an image that opens page 4.
+  - Bad: the same cut under an image that opens nothing, or on the paper itself.
 
 ## Elevation & Depth
 

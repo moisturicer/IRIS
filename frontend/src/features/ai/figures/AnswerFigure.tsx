@@ -1,14 +1,11 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { recordsApi } from "@/api/records";
-import { FOCUS_RING } from "@/components/ui/interaction";
-import { readerWatermarkLine } from "@/features/records/paper-view/ReaderWatermark";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import { useCitationLink } from "@/lib/citedPage";
-import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/store/auth.store";
 import type { ChatCitation } from "@/types/ai";
 import type { PaperFigure } from "./placeFigures";
+import { shortCaption } from "./shortCaption";
 
 const MAX_HEIGHT = 320;
 
@@ -35,7 +32,8 @@ function useFigureImage(record: number, figure: number) {
 }
 
 /**
- * A figure an answer points at, under the author's own caption (IR-293).
+ * A figure an answer points at, under the first sentence of the author's own
+ * caption (IR-293, IR-1451). The image opens the page that prints all of it.
  *
  * Nothing here says what the figure shows: the description IRIS wrote for
  * search is never displayed, nor read out (ADR-056 decision 10). A figure that
@@ -50,23 +48,13 @@ export function AnswerFigure({ record, figure, title, citation }: {
   citation?: ChatCitation;
 }) {
   const captionId = useId();
-  const reader = useAuthStore((s) => s.user);
   const { url, failed, fail } = useFigureImage(record, figure.id);
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
-  const caption = useRef<HTMLSpanElement>(null);
-  const [expanded, setExpanded] = useState(false);
-  const [overflows, setOverflows] = useState(false);
   const [areaRef, areaWidth] = useElementWidth<HTMLElement>(120);
   const { to, state } = useCitationLink(citation ?? {
     marker: 0, chunk_id: 0, record_id: record, record_title: title ?? "", page: figure.page,
     text: figure.caption, context_path: [], regions: [],
   });
-
-  // Show more only where three lines do not hold the caption at this width.
-  useLayoutEffect(() => {
-    const el = caption.current;
-    if (el && !expanded) setOverflows(el.scrollHeight > el.clientHeight + 1);
-  }, [areaWidth, expanded, figure.caption, url]);
 
   if (failed) return null;
 
@@ -93,21 +81,9 @@ export function AnswerFigure({ record, figure, title, citation }: {
               className="mx-auto block max-w-full"
               style={size ?? { maxHeight: MAX_HEIGHT }}
             />
-            {/* Who is looking, in a screenshot too; under the image, so it covers none of it. */}
-            {reader && (
-              <span aria-hidden className="block break-words px-3 py-1.5 text-center text-2xs text-ink-quiet">
-                {readerWatermarkLine(reader)}
-              </span>
-            )}
           </Link>
           <figcaption className="mt-2 text-center text-small text-ink-quiet">
-            <span id={captionId} ref={caption} className={cn("break-words", expanded ? "block" : "line-clamp-3")}>{figure.caption}</span>
-            {(overflows || expanded) && (
-              <button type="button" aria-expanded={expanded} aria-controls={captionId}
-                onClick={() => setExpanded((v) => !v)} className={cn("rounded-control font-medium text-accent hover:underline", FOCUS_RING)}>
-                {expanded ? "Show less" : "Show more"}
-              </button>
-            )}
+            <span id={captionId} className="line-clamp-2 break-words">{shortCaption(figure.caption)}</span>
             <span className="block">{title ? `${title}, page ${figure.page}` : `Page ${figure.page}`}</span>
           </figcaption>
         </>
