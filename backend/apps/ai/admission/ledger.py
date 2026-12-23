@@ -105,7 +105,8 @@ def estimate_tokens(*texts: str) -> int:
     return sum(len(text.encode("utf-8")) + _PER_TEXT_OVERHEAD for text in texts)
 
 
-def _worst_cost(limits: Limits, models: Sequence[str], input_tokens: int, output_tokens: int):
+def worst_cost(limits: Limits, models: Sequence[str], input_tokens: int, output_tokens: int):
+    """In millionths of a US dollar at the dearest model's price, or ``None`` if one has no price."""
     prices = [limits.prices.get(model) for model in models]
     if not prices or any(price is None for price in prices):
         return None
@@ -184,7 +185,7 @@ def admit(request: Request) -> "Ticket":
         raise _deny(errors.UNBOUNDED_OUTPUT, lane)
     cost = request.cost_micros
     if cost is None:
-        cost = _worst_cost(limits, request.models, request.input_tokens, request.output_tokens)
+        cost = worst_cost(limits, request.models, request.input_tokens, request.output_tokens)
     if cost is None:
         raise _deny(errors.UNPRICED_MODEL, lane)
     lease = timedelta(seconds=max(0.0, request.timeout_seconds) + limits.lease_grace_seconds)
@@ -245,7 +246,7 @@ def _reserve(limits, request, lane, run, wanted, lease) -> tuple[int, int]:
                 "attempts": allowance.attempts,
                 "input_tokens": allowance.input_tokens,
                 "output_tokens": output,
-                "cost_micros": _worst_cost(
+                "cost_micros": worst_cost(
                     limits, tuple(limits.prices), allowance.input_tokens, output,
                 ),
             }
@@ -371,7 +372,7 @@ class Ticket:
             cost = None
             if self._request.cost_micros is None:
                 models = (usage.model,) if usage.model in self._limits.prices else self._request.models
-                cost = _worst_cost(self._limits, models, input_tokens, output_tokens)
+                cost = worst_cost(self._limits, models, input_tokens, output_tokens)
             if usage.cost_usd is not None and usage.reported:
                 # Rounded first, so float noise cannot add a micro-dollar.
                 cost = math.ceil(round(usage.cost_usd * 1_000_000, 6))
