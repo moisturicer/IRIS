@@ -14,6 +14,10 @@
 
 > **Amended 2026-10-31 (project lead, IR-311): the notification names each Proposal's Contact person and their email.** Accepted by Lee Jasmin Adolfo on 2026-10-31, as relayed by Hermoine Zozobrado. See *Amendment, 2026-10-31* after the 2026-09-26 one.
 
+> **Amendment proposed 2026-12-23 by [ADR-081](081-unilink-reads-open-proposals.md). Not accepted.** ADR-052's 2026-11-21 amendment lets only published papers reach the AI, so the Proposal matching below can't run. ADR-081 would allow it for released Proposals, run it when the last condition is met, and let the match page quote both abstracts.
+
+> **Amendment proposed 2026-12-24 by [ADR-082](082-unilink-matches-needs-to-offers.md). Not accepted.** It would match what one Proposal needs to what another offers, instead of §5's single similarity score and item 7's threshold; change the notice to *"Your proposal and '\<title\>' by \<names\> may help each other"*; and label a published paper "could build on" or "related".
+
 **Accepted** — 2026-09-19.
 
 **Depends on** IR-281 for record-level vectors. Nothing here can be built before those exist.
