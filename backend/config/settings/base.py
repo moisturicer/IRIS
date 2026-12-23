@@ -990,6 +990,9 @@ AI_OVERVIEW_CLAIM_TIMEOUT_SECONDS = config(
 # Full-paper briefs remain off pending acceptance of their proposed ADR.
 # Generation additionally requires enforced shared provider admission.
 AI_PAPER_BRIEFS_ENABLED = config("AI_PAPER_BRIEFS_ENABLED", default=False, cast=bool)
+# UniLink (IR-1452). Off, every UniLink route answers 404. Leave it off until
+# ADR-081 and ADR-082 are Accepted.
+AI_UNILINK_ENABLED = config("AI_UNILINK_ENABLED", default=False, cast=bool)
 # Approximate, and printed as approximate. Vendor pricing is not in this
 # repository's control, so this is a figure for deciding whether a run is
 # worth starting, never a quote. Voyage's contextualized-embedding list price
