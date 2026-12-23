@@ -160,7 +160,7 @@ class Migration(migrations.Migration):
                 ('kind', models.CharField(choices=[('text', 'Typed text'), ('proposal', "The owner's own Proposal")], max_length=10)),
                 ('title', models.CharField(blank=True, max_length=500)),
                 ('text', models.TextField(blank=True)),
-                ('state', models.CharField(choices=[('queued', 'Queued'), ('reading', 'Reading and finding gaps'), ('matching', 'Finding matches'), ('done', 'Done'), ('failed', 'Failed')], default='queued', max_length=10)),
+                ('state', models.CharField(choices=[('queued', 'Queued'), ('extracting', 'Reading and finding gaps'), ('matching', 'Finding matches'), ('done', 'Done'), ('failed', 'Failed')], default='queued', max_length=10)),
                 ('reason', models.CharField(blank=True, max_length=60)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('updated_at', models.DateTimeField(auto_now=True)),
@@ -261,7 +261,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name='unilinksubmission',
-            index=models.Index(condition=models.Q(('state__in', ['queued', 'reading', 'matching'])), fields=['updated_at'], name='unilink_submission_open'),
+            index=models.Index(condition=models.Q(('state__in', ['queued', 'extracting', 'matching'])), fields=['updated_at'], name='unilink_submission_open'),
         ),
         migrations.AddConstraint(
             model_name='unilinksubmission',

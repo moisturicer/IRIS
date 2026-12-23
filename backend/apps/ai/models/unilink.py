@@ -39,7 +39,7 @@ class UniLinkSubmission(models.Model):
 
     class State(models.TextChoices):
         QUEUED = "queued", "Queued"
-        READING = "reading", "Reading and finding gaps"
+        EXTRACTING = "extracting", "Reading and finding gaps"
         #: The gaps are ready to show; the matches are not.
         MATCHING = "matching", "Finding matches"
         DONE = "done", "Done"
@@ -78,7 +78,7 @@ class UniLinkSubmission(models.Model):
             # For ending runs whose worker died.
             models.Index(
                 fields=["updated_at"], name="unilink_submission_open",
-                condition=Q(state__in=["queued", "reading", "matching"]),
+                condition=Q(state__in=["queued", "extracting", "matching"]),
             ),
         ]
 
