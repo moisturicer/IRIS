@@ -1,8 +1,8 @@
 """What reading the open Proposals and published papers would cost (IR-1455).
 
-An upper bound for one good reply to each call: a token is counted for every
-byte sent, and every reply is priced at its full output limit. A reply that has
-to be asked for again costs more; `build_unilink_profiles` stops at its ceiling.
+A high estimate for one good reply to each call: a token is counted for every
+byte sent, and every reply is priced at its full output limit. It isn't a limit,
+because a bad reply is asked for again. `build_unilink_profiles --max-cost` is.
 """
 
 from __future__ import annotations
@@ -30,7 +30,6 @@ ALREADY_READ = "already read, text unchanged"
 @dataclass(frozen=True)
 class Planned:
     source: Source
-    calls: int
     usd: Decimal
 
 
@@ -45,7 +44,7 @@ class Plan:
 
     @property
     def calls(self) -> int:
-        return sum(item.calls for item in self.to_read)
+        return sum(item.source.calls for item in self.to_read)
 
     def count(self, subject: str) -> int:
         return sum(item.source.subject == subject for item in self.to_read)
@@ -91,7 +90,7 @@ def _priced(source: Source, limits: Limits) -> Planned:
         calls.append((InferenceTask.UNILINK_GAPS,
                       estimate_tokens(EDIT_SYSTEM, edit_prompt(source.work, "", ())) + found))
     micros = sum(_micros(task, tokens, limits) for task, tokens in calls)
-    return Planned(source, len(calls), Decimal(micros) / 1_000_000)
+    return Planned(source, Decimal(micros) / 1_000_000)
 
 
 def _micros(task: InferenceTask, input_tokens: int, limits: Limits) -> int:

@@ -6,15 +6,24 @@
 A proposal's title and abstract become offers and needs; a published paper's
 text becomes open ends. The access rule is checked again before every send, and
 unchanged text is skipped, so a stopped run can be repeated.
+
+The whole run is one admitted run whose limit is --max-cost, so a call that
+could pass it is refused before it is sent, repeated calls included.
 """
 
+import uuid
 from collections import Counter
+from dataclasses import replace
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.db.models import Sum
 
-from apps.ai.admission.limits import NotConfigured, enforcing
+from apps.ai.admission import errors, scope
+from apps.ai.admission.ledger import ALIAS
+from apps.ai.admission.limits import NotConfigured, enforcing, read_limits
+from apps.ai.models import ProviderReservation
 from apps.ai.unilink.profile_plan import plan_profiles
 from apps.ai.unilink.profiles import PAPER, PROPOSAL, Outcome, build
 
@@ -53,21 +62,28 @@ class Command(BaseCommand):
         self._run(plan, ceiling)
 
     def _run(self, plan, ceiling):
-        spent, outcomes, failures = Decimal(0), Counter(), []
-        for number, item in enumerate(plan.to_read):
-            if spent + item.usd > ceiling:
-                failures.append(f"stopped at the ceiling with {len(plan.to_read) - number} left")
-                break
-            result = build(item.source.record_id)
-            # A call that reported no cost is counted at its worst.
-            spent += item.usd if result.cost_usd is None else Decimal(str(result.cost_usd))
-            outcomes[result.outcome.value] += 1
-            if result.outcome is Outcome.FAILED:
-                failures.append(f"record {item.source.record_id}: {result.reason}")
+        limit = replace(read_limits().campaign, cost_micros=int(ceiling * 1_000_000), active_ms=None)
+        outcomes, failures = Counter(), []
+        with scope.run(scope.new_run(f"unilink-build:{uuid.uuid4().hex}", ceiling=limit)) as run:
+            for number, item in enumerate(plan.to_read):
+                result = build(item.source.record_id)
+                outcomes[result.outcome.value] += 1
+                if result.outcome is Outcome.FAILED:
+                    failures.append(f"record {item.source.record_id}: {result.reason}")
+                if errors.STICKY & set(run.denials):
+                    left = len(plan.to_read) - number - 1
+                    failures.append(f"stopped at the spending limit with {left} not tried")
+                    break
         summary = ", ".join(f"{count} {name}" for name, count in outcomes.items()) or "nothing to read"
-        self.stdout.write(f"\nDone: {summary}. Spent about US${spent:,.4f}.")
+        self.stdout.write(f"\nDone: {summary}. Charged US${self._charged(run.key):,.4f}.")
         if failures:
             raise CommandError("; ".join(failures))
+
+    def _charged(self, run_key):
+        """From the spending ledger, which also charges calls that failed after they were sent."""
+        micros = ProviderReservation.objects.using(ALIAS).filter(run_key=run_key).aggregate(
+            total=Sum("charge_cost_micros"))["total"]
+        return Decimal(micros or 0) / 1_000_000
 
     def _ceiling(self, raw):
         try:
@@ -83,6 +99,6 @@ class Command(BaseCommand):
         self.stdout.write(f"  open proposals to read     {plan.count(PROPOSAL)}")
         self.stdout.write(f"  published papers to read   {plan.count(PAPER)}")
         self.stdout.write(f"  model calls                {plan.calls}")
-        self.stdout.write(f"  price                      at most US${plan.usd:,.4f}, if no reply is asked for twice")
+        self.stdout.write(f"  price                      up to about US${plan.usd:,.4f}, more if a reply is asked for twice")
         for reason, count in plan.skipped.most_common():
             self.stdout.write(f"  skipped {count:>6}  {reason}")

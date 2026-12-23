@@ -83,8 +83,18 @@ def test_an_idea_is_read_and_its_gaps_are_saved_before_matching(idea):
 
 
 def test_no_email_address_is_sent(idea, owner):
+    UniLinkSubmission.objects.update(text=f"{IDEA} Write to lina.cruz@example.test for the plan.")
+    idea.refresh_from_db()
     model = work(idea)
-    assert model.calls and not any(owner.email in part for call in model.calls for part in call)
+    sent = " ".join(part for call in model.calls for part in call)
+    assert "Write to [email] for the plan." in sent
+    assert owner.email not in sent and "lina.cruz" not in sent
+
+
+def test_no_email_address_typed_in_an_abstract_is_sent(from_proposal):
+    Record.objects.update(abstract=f"{IDEA} Write to lina.cruz@example.test for the plan.")
+    sent = " ".join(part for call in work(from_proposal).calls for part in call)
+    assert "Write to [email] for the plan." in sent and "lina.cruz" not in sent
 
 
 @pytest.mark.parametrize("during", [1, 2])
@@ -119,7 +129,7 @@ def test_an_unexpected_error_is_recorded_and_raised(idea):
     with pytest.raises(RuntimeError):
         work(idea, RuntimeError("bug"))
     idea.refresh_from_db()
-    assert (idea.state, idea.reason) == ("failed", running.UNEXPECTED)
+    assert (idea.state, idea.reason) == ("failed", "unexpected_error")
 
 
 def test_a_second_delivery_of_the_job_does_nothing(idea):
@@ -130,18 +140,27 @@ def test_a_second_delivery_of_the_job_does_nothing(idea):
 def test_a_run_whose_worker_died_ends_with_a_reason(idea, owner):
     long_ago = timezone.now() - running.RUN_TIMEOUT - timedelta(minutes=1)
     alive = UniLinkSubmission.objects.create(owner=owner, kind="text", text=IDEA, state="extracting")
+    waiting = UniLinkSubmission.objects.create(owner=owner, kind="text", text=IDEA)
     finished = UniLinkSubmission.objects.create(owner=owner, kind="text", text=IDEA, state="done")
     search = MatchRun.objects.create(
         profile=WorkProfile.objects.create(submission=idea, text_hash="a"), submission=idea, state="running")
     MatchRun.objects.update(updated_at=long_ago)
-    UniLinkSubmission.objects.filter(pk__in=[idea.pk, finished.pk]).update(updated_at=long_ago)
+    UniLinkSubmission.objects.filter(pk__in=[idea.pk, waiting.pk, finished.pk]).update(updated_at=long_ago)
     UniLinkSubmission.objects.filter(pk=idea.pk).update(state="matching")
     tasks.expire_stuck_unilink_runs()
-    for row in (idea, alive, finished, search):
+    for row in (idea, alive, waiting, finished, search):
         row.refresh_from_db()
     assert (idea.state, idea.reason) == ("failed", running.TIMED_OUT)
     assert (search.state, search.reason) == ("failed", running.TIMED_OUT)
-    assert (alive.state, finished.state) == ("extracting", "done")
+    # A job behind a long indexing queue still has its worker to come.
+    assert (alive.state, waiting.state, finished.state) == ("extracting", "queued", "done")
+
+
+def test_a_job_that_never_arrived_ends_too(idea):
+    UniLinkSubmission.objects.update(updated_at=timezone.now() - running.QUEUE_TIMEOUT - timedelta(minutes=1))
+    tasks.expire_stuck_unilink_runs()
+    idea.refresh_from_db()
+    assert (idea.state, idea.reason) == ("failed", running.TIMED_OUT)
 
 
 def test_a_timed_out_run_that_wakes_up_sends_nothing_more(idea):

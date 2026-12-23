@@ -16,9 +16,14 @@ ONE_OR_THE_OTHER = "Send your idea as text, or name one of your proposals, not b
 TITLE_IS_THE_PROPOSALS = "A proposal keeps its own title."
 TOO_SHORT = "Write at least two sentences about your idea."
 
-#: A full stop here doesn't end a sentence.
-_ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|et al|etc|vs|cf|dr|mr|mrs|ms|prof|engr|fig|no)\.", re.IGNORECASE)
-_SENTENCE_END = re.compile(r"[.!?]+[\"'”’)\]]*\s+|\n+")
+#: A full stop here doesn't end a sentence: always, before a small letter, and before a number.
+_ABBREVIATION = re.compile(
+    r"\b(?:[Ee]\.g|[Ii]\.e|[Vv]s|[Cc]f|[Ff]ig|Dr|Mrs?|Ms|Prof|Engr)\."
+    r"|\b(?:etc|et al|(?:[A-Za-z]\.)+[A-Za-z])\.(?!\s+[A-Z])"
+    r"|\b[Nn]os?\.(?=\s*\d)"
+)
+#: The second form is a missing space, the third a new line that isn't a wrapped one.
+_SENTENCE_END = re.compile(r"[.!?]+[\"'”’)\]]*\s+|(?<=[a-z0-9])[.!?](?=[A-Z])|\n+(?![a-z])")
 
 
 def sentences(text: str) -> int:

@@ -1,21 +1,22 @@
 """A submission's run in the worker: read it, find what is missing, then match it (IR-1454).
 
-The person can close the page: everything is in the submission's state. Each step
-starts only while the submission is there and still being worked on, so deleting it
-or letting it time out stops the run before its next paid call.
+The person can close the page: everything is in the submission's state. Deleting an
+idea, or letting it time out, stops its run before the next paid call. A Proposal's
+reading isn't the submission's: it is saved for the Proposal and matched with others,
+so it is finished as long as the Proposal is open.
 """
 
 from __future__ import annotations
 
-import hashlib
 import logging
 from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
-from apps.ai.models import MatchRun, ProfileItem, UniLinkSubmission, WorkProfile
+from apps.ai.models import MatchRun, UniLinkSubmission, WorkProfile
 from apps.ai.models.unilink import StepState
 
 from . import profiles
@@ -30,9 +31,10 @@ logger = logging.getLogger(__name__)
 
 #: Longer than any one step, retries included.
 RUN_TIMEOUT = timedelta(minutes=30)
+#: Waiting behind an indexing backlog is not a dead worker.
+QUEUE_TIMEOUT = timedelta(hours=3)
 
 TIMED_OUT = "timed_out"
-UNEXPECTED = "unexpected_error"
 #: Until IR-1456 is merged: the gaps are shown, and no match was looked for.
 MATCHING_UNAVAILABLE = "matching_unavailable"
 
@@ -54,7 +56,7 @@ def run(submission_id, *, last_try: bool = True) -> bool:
             return False
         _fail(submission_id, exc.reason)
     except Exception:
-        _fail(submission_id, UNEXPECTED)
+        _fail(submission_id, profiles.UNEXPECTED)
         raise
     return True
 
@@ -78,8 +80,8 @@ def _open(submission_id):
     return UniLinkSubmission.objects.filter(pk=submission_id, state__in=OPEN_STATES)
 
 
-def _still_open(submission_id) -> bool:
-    """Asked before every send. It also shows the run is alive, so it isn't timed out."""
+def _keep_alive(submission_id) -> bool:
+    """Asked before every send: note that the run is alive. ``False`` once it was deleted or ended."""
     return bool(_open(submission_id).update(updated_at=timezone.now()))
 
 
@@ -107,25 +109,22 @@ def _read_text(submission: UniLinkSubmission) -> WorkProfile:
     if saved:
         return saved
     usage: dict = {}
+    work = Work(submission.title, submission.text).without_emails()
     analysis = analyse(
-        submission.owner_id, Work(submission.title, submission.text),
+        submission.owner_id, work,
         run_key=f"unilink-submission:{submission.pk}", usage=usage,
-        still_open=lambda: _still_open(submission.pk),
+        still_open=lambda: _keep_alive(submission.pk),
     )
     with transaction.atomic():
         # Locked, so a delete at this moment leaves nothing behind.
         if not _open(submission.pk).select_for_update().first():
             raise StepFailed(READ_STEP, NO_LONGER_ALLOWED)
         profile = WorkProfile.objects.create(
-            submission=submission, text_hash=hashlib.sha256(
-                f"{submission.title}\n\n{submission.text}".encode()).hexdigest(),
+            submission=submission, text_hash=work.text_hash,
             problem=analysis.reading.problem_plain, model_name=usage[READ_STEP]["model"][:100],
             prompt_version=str(PROMPT_VERSION), usage=usage, state=StepState.DONE,
         )
-        items = list(profiles.offers_and_needs(analysis))
-        for position, item in enumerate(items):
-            item.profile, item.position = profile, position
-        ProfileItem.objects.bulk_create(items)
+        profiles.save_items(profile, list(profiles.offers_and_needs(analysis)))
     return profile
 
 
@@ -133,10 +132,13 @@ def _read_text(submission: UniLinkSubmission) -> WorkProfile:
 
 
 def expire_stuck() -> int:
-    """End every run nothing has touched for `RUN_TIMEOUT`, with a reason."""
-    ended = {"state": State.FAILED, "reason": TIMED_OUT, "updated_at": timezone.now()}
-    since = timezone.now() - RUN_TIMEOUT
-    count = UniLinkSubmission.objects.filter(state__in=OPEN_STATES, updated_at__lt=since).update(**ended)
+    """End every run whose worker died, with a reason."""
+    now = timezone.now()
+    ended = {"state": State.FAILED, "reason": TIMED_OUT, "updated_at": now}
+    since = now - RUN_TIMEOUT
+    count = UniLinkSubmission.objects.filter(
+        Q(state__in=[State.EXTRACTING, State.MATCHING], updated_at__lt=since)
+        | Q(state=State.QUEUED, updated_at__lt=now - QUEUE_TIMEOUT)).update(**ended)
     MatchRun.objects.filter(
         state__in=[StepState.QUEUED, StepState.RUNNING], updated_at__lt=since,
     ).exclude(submission__state__in=OPEN_STATES).update(**ended)

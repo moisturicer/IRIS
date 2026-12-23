@@ -33,7 +33,7 @@ class NotOpen(Exception):
 
 def mine(user) -> QuerySet[UniLinkSubmission]:
     """The submissions ``user`` may open: their own, and of a Proposal only while they own it."""
-    theirs = Record.objects.filter(owners__user=user, is_deleted=False)
+    theirs = Record.objects.owned_by(user)
     return (
         UniLinkSubmission.objects.filter(owner=user)
         .filter(Q(kind=Kind.TEXT) | Q(proposal__in=theirs))
@@ -46,10 +46,7 @@ def own_open_proposal(user, record_id: int) -> Optional[Record]:
 
     Raises `NotAProposal` or `NotOpen` when it is theirs and can't be used.
     """
-    record = (
-        Record.objects.select_related("record_type")
-        .filter(pk=record_id, owners__user=user, is_deleted=False).first()
-    )
+    record = Record.objects.owned_by(user).select_related("record_type").filter(pk=record_id).first()
     if record is None:
         return None
     if record.record_type is None or record.record_type.name != RecordTypeName.PROPOSAL:
@@ -74,6 +71,14 @@ def submit(user, *, title: str = "", text: str = "", proposal: Optional[Record] 
         # `expire_stuck` ends a run nobody picked up.
         transaction.on_commit(lambda: _queue(submission.pk), robust=True)
     return submission
+
+
+def delete(submission: UniLinkSubmission) -> None:
+    """Remove it and everything found for it."""
+    with transaction.atomic():
+        # Locked first, so a run saving at this moment is either seen here or finds nothing to save to.
+        UniLinkSubmission.objects.select_for_update().filter(pk=submission.pk).first()
+        submission.delete()
 
 
 def _queue(submission_id) -> None:
