@@ -109,7 +109,7 @@ def test_a_dry_run_checks_and_loads_nothing(cache, lock):
 
 def test_volunteer_ideas_join_the_lock_by_code_and_checksum(cache, lock):
     ideas = cache / "ideas.json"
-    ideas.write_text(json.dumps([{"key": f"idea:{i}", "volunteer": f"V{i}", "title": f"Made-up idea {i}",
+    ideas.write_text(json.dumps([{"key": f"idea:{i}", "volunteer": f"V{i}", "field": "ecology", "title": f"Made-up idea {i}",
                                   "text": "Made up for a test."} for i in range(20)]))
     assert "15 of 15 volunteer ideas" in run(cache, lock=str(lock), volunteer_ideas=str(ideas))
     assert "Made up" not in lock.read_text() and "Nothing loaded" in run(cache, lock=str(lock), dry_run=True)
