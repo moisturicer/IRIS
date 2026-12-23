@@ -295,7 +295,7 @@ _NEEDS = {
               r"molecular dynamics|density functional theory|randomi[sz]ed controlled trials?|"
               r"agent-based model(?:s|l?ing)?|(?:semi-structured |qualitative )?interviews|focus groups|"
               r"stable isotopes?|crispr|ethnograph(?:y|ic fieldwork)|numerical simulations?|"
-              r"case studies|bayesian (?:inference|methods|statistics)|computer simulations?|"
+              r"case studies|bayesian (?:infer\w+|methods|statistics)|computer simulations?|"
               r"(?:mathematical|computational|statistical) model(?:s|l?ing)|gene editing|genome sequencing|"
               r"field ?work|surveys|laboratory experiments|field experiments|computer vision|"
               r"uncertainty quantification|systematic review|life cycle assessment",
