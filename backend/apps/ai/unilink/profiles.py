@@ -18,6 +18,8 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from apps.ai.admission import scope
+from apps.ai.admission.limits import enforcing, read_limits
 from apps.ai.composition import composition_root
 from apps.ai.models import ChunkSet
 from apps.ai.models.unilink import ProfileItem, StepState, WorkProfile
@@ -28,7 +30,7 @@ from core.enums import PUBLICLY_VISIBLE_STATUSES
 
 from .formats import BUSY, MODEL_UNAVAILABLE, NO_LONGER_ALLOWED, StepFailed
 from .prompts import PROMPT_VERSION
-from .reading import STEP as READ_STEP
+from .reading import STEP as READ_STEP, split_sections
 from .service import Analysis, read_and_find_gaps, read_only
 from .types import Reading, Work
 
@@ -41,6 +43,7 @@ PAPER = "paper"
 #: A reading still marked running after this lost its worker.
 CLAIM_TIMEOUT = timedelta(hours=1)
 UNEXPECTED = "unexpected_error"
+TOO_LONG = "too_long"
 
 
 @dataclass(frozen=True)
@@ -54,6 +57,20 @@ class Source:
     @property
     def text_hash(self) -> str:
         return hashlib.sha256(f"{self.work.title}\n\n{self.work.text}".encode()).hexdigest()
+
+    @property
+    def calls(self) -> int:
+        """Model calls to read it, if no reply is asked for twice."""
+        sections = len(split_sections(self.work.text))
+        return 2 * sections + 1 if self.subject == PROPOSAL else sections
+
+    @property
+    def too_long(self) -> bool:
+        """It would spend its run's allowance and still not be finished."""
+        if not enforcing():
+            return False
+        run = scope.current_run()
+        return self.calls > ((run and run.ceiling) or read_limits().run).attempts
 
     def saved(self):
         """Every stored reading of this Record, of any version of its text."""
@@ -72,8 +89,6 @@ class Outcome(Enum):
 class Result:
     outcome: Outcome
     reason: str = ""
-    #: What the vendor reported, or ``None`` when a call didn't say.
-    cost_usd: Optional[float] = 0
 
     @property
     def try_later(self) -> bool:
@@ -150,6 +165,8 @@ def build(record_id: int) -> Result:
             return Result(Outcome.UNCHANGED)
         if _being_read(source):
             return Result(Outcome.IN_PROGRESS)
+        if source.too_long:
+            return Result(Outcome.FAILED, TOO_LONG)
         # Quotes from an older text go now, even if this reading fails.
         source.saved().delete()
         profile = WorkProfile.objects.create(
@@ -166,7 +183,7 @@ def build(record_id: int) -> Result:
     try:
         if source.subject == PROPOSAL:
             analysis = read_and_find_gaps(source.work, **asked)
-            reading, items = analysis.reading, list(_offers_and_needs(analysis))
+            reading, items = analysis.reading, list(offers_and_needs(analysis))
         else:
             reading = read_only(source.work, **asked)
             items = list(_open_ends(reading))
@@ -197,29 +214,24 @@ def _save(profile: WorkProfile, reading: Reading, items: list[ProfileItem], usag
         profile.usage = usage
         profile.state = StepState.DONE
         profile.save()
-    return Result(Outcome.SAVED, cost_usd=_cost(usage))
+    return Result(Outcome.SAVED)
 
 
 def _failed(profile: WorkProfile, reason: str, usage: dict) -> Result:
     if reason == NO_LONGER_ALLOWED:
         # It closed or changed part way: keep nothing (ADR-081 §9).
         WorkProfile.objects.filter(pk=profile.pk).delete()
-        return Result(Outcome.NOT_ALLOWED, reason, _cost(usage))
+        return Result(Outcome.NOT_ALLOWED, reason)
     logger.warning("UniLink could not read record %s: %s", profile.proposal_id or profile.paper_id, reason)
     WorkProfile.objects.filter(pk=profile.pk).update(
         state=StepState.FAILED, reason=reason, usage=usage, updated_at=timezone.now())
-    return Result(Outcome.FAILED, reason, _cost(usage))
-
-
-def _cost(usage: dict) -> Optional[float]:
-    costs = [step["cost_usd"] for step in usage.values()]
-    return None if None in costs else sum(costs)
+    return Result(Outcome.FAILED, reason)
 
 
 # -- what is saved -------------------------------------------------------------
 
 
-def _offers_and_needs(analysis: Analysis) -> Iterator[ProfileItem]:
+def offers_and_needs(analysis: Analysis) -> Iterator[ProfileItem]:
     """Guesses go in "More to consider", for the Proposal's own owners only."""
     kind, section, found_by = ProfileItem.Kind, ProfileItem.Section, ProfileItem.FoundBy
     for offer in analysis.reading.offers:
