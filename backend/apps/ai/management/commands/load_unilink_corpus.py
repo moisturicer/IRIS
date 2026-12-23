@@ -59,6 +59,23 @@ def read_listings(cache: Path) -> list[corpora.Listing]:
     return list(rows.values())
 
 
+def outside_repository(path) -> Path:
+    """`path`, refused inside the repository: these files hold text we may not redistribute."""
+    path = Path(path).resolve()
+    if path.is_relative_to(Path(settings.BASE_DIR).resolve().parent):
+        raise CommandError(f"{path} must be outside the repository: it holds text we may not redistribute.")
+    return path
+
+
+def locked_corpus(lock: dict, cache: Path) -> corpora.Corpus:
+    """The corpus the lock describes, out of `cache`, or a refusal saying what differs."""
+    corpus = corpora.corpus_from_lock(lock, read_listings(cache))
+    problems = corpora.lock_problems(lock, corpus) + benchmarks.benchmark_problems(lock, cache)
+    if problems:
+        raise CommandError("the corpus does not match its lock: " + "; ".join(problems))
+    return corpus
+
+
 class Command(BaseCommand):
     help = "Build, check and load UniLink's public test corpus into a database of its own (IR-1457)."
 
@@ -76,9 +93,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if not settings.DEBUG:
             raise CommandError("refusing to run with DEBUG off: this is test data for a test database.")
-        self.cache = Path(options["cache"]).resolve()
-        if self.cache.is_relative_to(Path(settings.BASE_DIR).resolve().parent):
-            raise CommandError("--cache must be outside the repository: it holds text we may not redistribute.")
+        self.cache = outside_repository(options["cache"])
         lock = load_json(options["lock"]) if options["lock"] else None
         try:
             if options["fetch"]:
@@ -193,10 +208,7 @@ class Command(BaseCommand):
     # ── loading ──
 
     def _load(self, lock, dry_run):
-        corpus = corpora.corpus_from_lock(lock, self._listings())
-        problems = corpora.lock_problems(lock, corpus) + benchmarks.benchmark_problems(lock, self.cache)
-        if problems:
-            raise CommandError("the corpus does not match its lock: " + "; ".join(problems))
+        corpus = locked_corpus(lock, self.cache)
         self._summary(lock)
         if dry_run:
             self.stdout.write("checked. Nothing loaded.")

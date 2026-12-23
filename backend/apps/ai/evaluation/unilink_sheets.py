@@ -28,6 +28,9 @@ JUDGED = "judged"
 MARK, NEED = "mark", "need"
 #: Teams come before matches: a match shows UniLink's reason, which could sway the plain question.
 RATED = (TEAM, GAP, OFFER, PAPER, JUDGED, MATCH)
+#: People and the marker must agree this often, or people mark every hidden need.
+GOOD_MARKS = 0.85
+CHANGED = "changed"
 YES_NO = [{"value": "yes", "label": "Yes"}, {"value": "no", "label": "No"}]
 
 QUESTIONS = {
@@ -76,12 +79,12 @@ class _Sheet:
             self.key[ident] = {"kind": kind, "input": about, "refs": []}
         self.key[ident]["refs"].append(ref)
 
-    def finish(self, title: str) -> tuple[dict, dict]:
+    def finish(self, title: str, run: str | None = None) -> tuple[dict, dict]:
         # Sorted by the random id, so the file's order says nothing either.
         sheet_id = secrets.token_hex(4)
         items = [self.items[i] for i in sorted(self.items)]
         return ({"schema": SCHEMA, "sheet_id": sheet_id, "title": title, "items": items},
-                {"schema": SCHEMA, "sheet_id": sheet_id, "items": self.key})
+                {"schema": SCHEMA, "sheet_id": sheet_id, "run": run, "items": self.key})
 
 
 def practice(data: Mapping) -> tuple[dict, dict]:
@@ -146,15 +149,18 @@ def build(run: runs.RunFile, inputs: Mapping[str, tuple[str, str]], documents: M
                     sheet.add(PAPER, about, [ours, ("A published paper", _both(*documents[one["key"]]))],
                               system=system, key=one["key"])
             shown = {(one["gap"], one["key"]): one for one in answer["teams"]}
-            for verdict in answer["verdicts"]:
-                gap, one = answer["gaps"][verdict["gap"]], shown.get((verdict["gap"], verdict["key"]))
+            # One item for a project and a gap, however many of its offers were judged.
+            for number, project in dict.fromkeys([*shown, *((v["gap"], v["key"]) for v in answer["verdicts"])]):
+                if number is None:
+                    continue
+                gap, one = answer["gaps"][number], shown.get((number, project))
                 reason = [("Reason given", one["reason"]), ("Quoted from the project", one["input_quote"]),
                           ("Quoted from the other project", one["their_quote"])] if one else []
                 sheet.add(MATCH if one else JUDGED, about, [
-                    ours, ("What the project needs", gap["what"]), ("Another team's project", _both(*documents[verdict["key"]])), *reason],
-                    system=system, gap=verdict["gap"], key=verdict["key"])
+                    ours, ("What the project needs", gap["what"]), ("Another team's project", _both(*documents[project])), *reason],
+                    system=system, gap=number, key=project)
     _sample(sheet, most or {}, run.header["run_id"])
-    return sheet.finish("Rating")
+    return sheet.finish("Rating", run.header["run_id"])
 
 
 def _sample(sheet: _Sheet, most: Mapping[str, int], seed: str) -> None:
@@ -174,26 +180,52 @@ def _sample(sheet: _Sheet, most: Mapping[str, int], seed: str) -> None:
                 del sheet.items[ident], sheet.key[ident]
 
 
-def marks_sheet(run: runs.RunFile, awards: Sequence[runs.HiddenNeed], count: int = 40) -> tuple[dict, dict]:
-    """`count` of the model's hidden-need marks, for two people to repeat."""
+def marks_sheet(run: runs.RunFile, awards: Sequence[runs.HiddenNeed], count: int | None = 40) -> tuple[dict, dict]:
+    """`count` of the model's hidden-need marks for two people to repeat, and every one it couldn't make."""
     marks, results, sheet = runs.by_stage(run, runs.MARKS), run.results(), _Sheet()
+    unmarked = [key.partition("|")[2] for key in run.failures() if key.startswith(f"{runs.MARKS}|")]
+    marks = {name: row["named"] for name, row in marks.items() if row["asked"]}
     needs = {a.key: a.what for a in awards}
     order = sorted(marks, key=lambda name: hashlib.sha256(f"{run.header['run_id']}{name}".encode()).hexdigest())
-    for name in order[:count]:
+    for name in [*unmarked, *order[:count]]:
         which, _, award = name.partition("|")
         sheet.add(MARK, award, [("The thing", needs[award]),
                                 ("The list", "\n".join(runs.listed(results, award, which)) or "(empty)")],
-                  mark=name, named=marks[name]["named"])
-    return sheet.finish("Check the marks")
+                  mark=name, named=marks.get(name))
+    return sheet.finish("Check the marks", run.header["run_id"])
 
 
 def marks_agreement(key: Mapping, ratings: Mapping[str, Mapping]) -> dict:
     """How often a person gave the model's answer, over every person and mark they both gave."""
     pairs = [(row["answer"]["named"] == "yes") == ref["named"]
-             for rows in ratings.values() for ident, row in rows.items() for ref in key["items"][ident]["refs"]]
-    if len(ratings) < 2 or not pairs:
+             for rows in ratings.values() for ident, row in rows.items() for ref in key["items"][ident]["refs"]
+             if ref["named"] is not None]
+    if len(ratings) < 2:
         raise SheetError("checking the marks takes two people")
-    return {"agree": sum(pairs), "of": len(pairs), "share": sum(pairs) / len(pairs)}
+    return {"agree": sum(pairs), "of": len(pairs), "share": sum(pairs) / len(pairs) if pairs else None}
+
+
+def marks_by_hand(key: Mapping, ratings: Mapping[str, Mapping], run: runs.RunFile) -> tuple[dict[str, bool], str]:
+    """People's marks to score with, and a line for the report.
+
+    With good agreement they fill in only what the model couldn't mark. Below 85% they
+    replace the model's, and then the sheet has to hold every mark. A tie isn't a yes.
+    """
+    if key["run"] != run.header["run_id"]:
+        raise SheetError("this sheet was made for another run")
+    if any(len(rows) < len(key["items"]) for rows in ratings.values()):
+        raise SheetError("some marks are still unanswered")
+    found, theirs = marks_agreement(key, ratings), {}
+    for ident, entry in key["items"].items():
+        named = majority(rows[ident]["answer"]["named"] for rows in ratings.values()) == "yes"
+        theirs |= {ref["mark"]: (named, ref["named"]) for ref in entry["refs"]}
+    says = f"People repeated {found['of']} of the model's hidden-need marks and agreed on {found['agree']}."
+    if found["share"] is None or found["share"] >= GOOD_MARKS:
+        return {mark: named for mark, (named, model) in theirs.items() if model is None}, says
+    asked = {name for name, row in runs.by_stage(run, runs.MARKS).items() if row["asked"]}
+    if asked - set(theirs):
+        raise SheetError(f"{says} That is below 85%, so people mark them all: make the sheet again with --all-marks")
+    return {mark: named for mark, (named, _) in theirs.items()}, f"{says} That is below 85%, so theirs are used."
 
 
 def needs_sheet(awards: Sequence[runs.HiddenNeed]) -> tuple[dict, dict]:
@@ -396,6 +428,8 @@ def results(key: Mapping, sheet: Mapping, ratings: Mapping[str, Mapping], run: r
     """The people's part of what `unilink.assess` takes: majority answers, by system and input."""
     if UNILINK not in run.header["pins"]["systems"]:
         raise SheetError("this run has no UniLink answers, so there is nothing to compare")
+    if key["run"] != run.header["run_id"]:
+        raise SheetError("this sheet was made for another run")
     if len(ratings) < 3:
         raise SheetError(f"the plan needs three raters, not {len(ratings)}")
     missing = [f"{rater}: {len(sheet['items']) - len(rows)}" for rater, rows in ratings.items()
@@ -426,15 +460,22 @@ def results(key: Mapping, sheet: Mapping, ratings: Mapping[str, Mapping], run: r
             elif kind in (MATCH, JUDGED):
                 if kind == MATCH:
                     reasons[about].append(says(ident, "supported"))
+                given = [v["coverage"] for v in ours[about]["verdicts"] if (v["gap"], v["key"]) == (ref["gap"], ref["key"])]
+                if not given:
+                    continue
                 pair = f"{about}|{ref['gap']}|{ref['key']}"
-                verdicts[pair] = next(v["coverage"] for v in ours[about]["verdicts"]
-                                      if (v["gap"], v["key"]) == (ref["gap"], ref["key"]))
+                # People rate the project against the need, so its best offer stands for it.
+                verdicts[pair] = max(given, key=COVERAGE.index)
                 for rater, rows in ratings.items():
                     people[rater][pair] = rows[ident]["answer"]["coverage"]
     out = {"teams": teams, "offers": dict(offers), "reasons": dict(reasons), "gaps": gaps,
            "papers": {"rated": dict(papers)}}
     if verdicts:
-        again = {f"{about}|{v['gap']}|{v['key']}": v["again"] for about, row in runs.by_stage(run, runs.REPEAT).items()
-                 for v in row["verdicts"]}
-        out["judge"] = {"verdicts": verdicts, "raters": people, "repeats": again}
+        changed = defaultdict(bool)
+        for about, row in runs.by_stage(run, runs.REPEAT).items():
+            for v in row["verdicts"]:
+                changed[f"{about}|{v['gap']}|{v['key']}"] |= v["again"] != v["coverage"]
+        # A pair counts as changed when the judge changed its mind about any of its offers.
+        out["judge"] = {"verdicts": verdicts, "raters": people, "repeats": {
+            pair: CHANGED if changed[pair] else verdicts[pair] for pair in verdicts if pair in changed}}
     return out

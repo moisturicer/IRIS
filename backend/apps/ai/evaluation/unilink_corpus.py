@@ -601,9 +601,13 @@ def apply_need_checks(lock: dict, corpus: Corpus, accepted: dict[str, bool], by:
 def add_volunteer_ideas(lock: dict, ideas: list[dict]) -> dict:
     """The lock with `ideas` placed, no volunteer on both sides.
 
-    Each idea is `{key, volunteer, title, text}`; `volunteer` is a code, never a name.
-    Only the key and checksum are kept.
+    Each idea is `{key, volunteer, field, title, text}`; `volunteer` is a code, never a
+    name, and `field` one of ours, so its own field can be left out like any award's.
+    Only the key, field and checksum are kept.
     """
+    lost = [row["key"] for row in ideas if row.get("field") not in FIELDS]
+    if lost:
+        raise CorpusError(f"{', '.join(lost)}: `field` must be one of {', '.join(FIELDS)}")
     if any(lock["inputs"][side]["volunteer"]["ideas"] for side in (DEVELOPMENT, TEST)):
         raise CorpusError("the volunteer ideas are already locked")
     items = [Item(row["key"], "idea", frozenset({f"volunteer:{row['volunteer']}"}), frozenset({"idea"}))
@@ -613,7 +617,7 @@ def add_volunteer_ideas(lock: dict, ideas: list[dict]) -> dict:
     by_key = {row["key"]: row for row in ideas}
     inputs = {side: {**lock["inputs"][side], "volunteer": {
         "needed": SIZES[side]["volunteer"],
-        "ideas": [{"key": key, "sha256": checksum(clean_text(by_key[key]["title"]),
+        "ideas": [{"key": key, "field": by_key[key]["field"], "sha256": checksum(clean_text(by_key[key]["title"]),
                                                     clean_text(by_key[key]["text"]))}
                   for key in placed[side, "volunteer"]],
     }} for side in (DEVELOPMENT, TEST)}

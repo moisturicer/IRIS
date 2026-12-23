@@ -65,6 +65,7 @@ def test_similarity_suggests_the_nearest_projects_and_embeds_each_once():
 
     held = dict(system.vectors.held)
     system.vectors.embedder.embed_documents = lambda texts: pytest.fail("embedded twice")
+    system.vectors.embedder.embed_query = lambda text: pytest.fail("asked twice")
     run_input(system, ITEM, POOL, PAPERS)
     assert system.vectors.held == held
 

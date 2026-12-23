@@ -5,8 +5,9 @@ import json
 import pytest
 
 from apps.ai.evaluation import unilink_run as ur
-from apps.ai.evaluation.unilink import SEARCH_ARMS
+from apps.ai.evaluation.unilink import SEARCH_ARMS, MeasureError
 from apps.ai.evaluation.unilink_benchmarks import Query
+from apps.ai.evaluation.unilink_corpus import Corpus, Project, checksum
 from apps.ai.evaluation.unilink_systems import (
     CHAT, Answer, Document, EvalInput, FoundGap, PlannedCall, Suggestion, Verdict,
 )
@@ -74,12 +75,12 @@ def award(i, country="UK"):
 
 
 def pins(**extra):
-    return {"side": "development", "providers": "fake", "commit": "c" * 40, "systems": ["similarity", "one_prompt", "unilink"],
+    return {"side": "development", "providers": "fake", "systems": ["similarity", "one_prompt", "unilink"],
             **extra}
 
 
 def start(path, cells, *, awards=(), queries=(), questions=(), inputs=INPUTS, **extra):
-    return ur.RunFile.start(path, pins(**extra), run_id="r1", cells=[c.key for c in cells],
+    return ur.RunFile.start(path, pins(**extra), run_id="r1", commit="c" * 40, cells=[c.key for c in cells],
                             inputs=[i.key for i in inputs], awards={a.key: a.country for a in awards},
                             queries=list(queries), questions=list(questions))
 
@@ -127,10 +128,23 @@ def test_a_crashed_run_continues_where_it_stopped(tmp_path):
 def test_a_run_never_continues_as_a_different_one(tmp_path):
     path = tmp_path / "r.jsonl"
     start(path, [])
-    with pytest.raises(ur.RunError, match="commit, side changed"):
-        ur.RunFile.resume(path, pins(commit="d" * 40, side="test"))
+    with pytest.raises(ur.RunError, match="code, side changed"):
+        ur.RunFile.resume(path, pins(code="new", side="test"))
     with pytest.raises(ur.RunError, match="exists"):
         start(path, [])
+
+
+def test_shared_work_is_held_to_the_call_limit_too(tmp_path):
+    meter, run = Meter(), start(tmp_path / "r.jsonl", [])
+    step = ur.Step((CALL, CALL), lambda: setattr(meter, "made", meter.made + 2))
+    with pytest.raises(ur.CapReached, match="while preparing: 2 calls made, 2 planned, limit 3"):
+        ur.prepare([step, step], run, meter, call_cap=3)
+    assert meter.made == 2 and sum(run.costs().values()) == pytest.approx(0.02)
+
+    def down():
+        raise TimeoutError
+    with pytest.raises(ur.RunError, match="preparing failed with TimeoutError"):
+        ur.prepare([ur.Step((), down)], run, meter, call_cap=3)
 
 
 def test_a_failure_is_tried_once_more_and_then_counts_as_a_miss(tmp_path):
@@ -168,6 +182,49 @@ def test_hidden_needs_are_marked_against_three_lists_without_saying_which(tmp_pa
     assert ur.results(run, {})["hidden"] == {
         "a1": {"country": "UK", "found": True, "fixed_list": False, "false_alarm": False},
         "a2": {"country": "US", "found": True, "fixed_list": False, "false_alarm": False}}
+
+
+def test_a_gap_search_that_failed_never_counts_for_unilink(tmp_path):
+    awards, marker = [award(1)], Marker()
+
+    class Down(Fake):
+        def find_gaps(self, item):
+            raise TimeoutError
+
+    finder = Down("unilink", Meter())
+    cells = ur.hidden_cells(finder, finder.planned, awards)
+    marks = ur.mark_cells(marker, "other/m", awards)
+    run = start(tmp_path / "r.jsonl", cells + marks, awards=awards, inputs=(), systems=[])
+    for _ in range(2):
+        ur.collect(cells, run, ur.Meter(), call_cap=99)
+    ur.collect(marks, run, ur.Meter(), call_cap=99)
+    assert ur.results(run, {})["hidden"]["a1"] == {
+        "country": "UK", "found": False, "fixed_list": False, "false_alarm": True}
+
+
+def test_people_supply_a_mark_the_model_could_not(tmp_path):
+    awards, finder, marker = [award(1)], Fake("unilink", Meter()), Marker()
+    marker.generate = lambda system, user: "no idea"
+    cells = ur.hidden_cells(finder, finder.planned, awards) + ur.mark_cells(marker, "other/m", awards)
+    run = start(tmp_path / "r.jsonl", cells, awards=awards, inputs=(), systems=[])
+    for _ in range(2):
+        ur.collect(cells, run, ur.Meter(), call_cap=99)
+    with pytest.raises(MeasureError, match="2 hidden needs have no mark"):
+        ur.results(run, {})
+    people = {"marks": {"found|a1": True, "fixed_list|a1": False}}
+    assert ur.results(run, {}, people)["hidden"]["a1"] == {
+        "country": "UK", "found": True, "fixed_list": False, "false_alarm": False}
+
+
+def test_a_shorter_test_keeps_the_same_number_of_each_kind():
+    awards = [Project(f"{c}:{i}", "t", "x", "ecology", c, (), ()) for c in ("UK", "US") for i in range(3)]
+    ideas = [{"key": f"idea:{i}", "title": "T", "text": "x"} for i in range(3)]
+    rows = [{"key": r["key"], "field": "education", "sha256": checksum("T", "x")} for r in ideas]
+    lock = {"inputs": {"test": {"main": [a.key for a in awards], "volunteer": {"ideas": rows}}}}
+    corpus = Corpus(awards, [])
+    kept = ur.main_inputs(lock, corpus, "test", ideas, each=2)
+    assert [i.key for i in kept] == ["UK:0", "UK:1", "US:0", "US:1", "idea:0", "idea:1"]
+    assert kept[-1].field == "education" and len(ur.main_inputs(lock, corpus, "test", ideas)) == 9
 
 
 @pytest.mark.parametrize("reply", ["yes", "{}", '{"named": "true"}', ""])
@@ -227,6 +284,7 @@ def test_the_report_has_a_row_for_every_planned_measure_and_says_a_fake_run_meas
     assert text.count("Not measured") == 9 and "this measures nothing" in text
     assert "100.0% of 3 runs within every limit | Passed" in text
     assert "3 ideas over 3 inputs" in text
+    assert "by UniLink's own judge: 3 of 3" in text
 
 
 def test_scoring_reads_the_file_and_no_system(tmp_path):

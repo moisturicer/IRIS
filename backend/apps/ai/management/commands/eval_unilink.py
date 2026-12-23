@@ -3,7 +3,7 @@
     # what it would cost: sends nothing, and is what the command does unless told otherwise
     python manage.py eval_unilink --lock LOCK --cache DIR --side development \\
         --model VENDOR/MODEL --marker-model OTHER/MODEL --price NAME=IN,OUT ...
-    # the same, really run: admitted, and never past the call limit
+    # the same, really run: admitted, and stopped before any step that would pass the call limit
     ... --run --call-cap N --out RUN.jsonl          # and --resume RUN.jsonl after a crash
     # score a stored run: reads files and calls no model
     python manage.py eval_unilink --lock LOCK --cache DIR --score RUN.jsonl --report REPORT.md
@@ -37,12 +37,14 @@ from apps.ai.evaluation import unilink_sheets as sheets
 from apps.ai.evaluation import unilink_systems as systems
 from apps.ai.evaluation.runfile import git_commit, load_json, write_json
 from apps.ai.evaluation.unilink import ONE_PROMPT, SIMILARITY, SYSTEMS, UNILINK, MeasureError
-from apps.ai.management.commands.load_unilink_corpus import read_listings
+from apps.ai.management.commands.load_unilink_corpus import locked_corpus, outside_repository
 from apps.ai.management.commands.unilink_sheets import read_folder
 
 NEEDS_UNILINK = {runs.HIDDEN, runs.MARKS, runs.REPEAT, runs.SEARCH}
-#: What a freeze covers: UniLink's own code, and the two it is compared with.
-FROZEN_CODE = ("apps/ai/unilink", "apps/ai/evaluation/unilink_systems.py", "apps/ai/evaluation/unilink_run.py")
+#: What a freeze covers: the three systems, and the pass marks and scoring.
+FROZEN_CODE = ("apps/ai/unilink", "apps/ai/evaluation/unilink_systems.py", "apps/ai/evaluation/unilink_run.py",
+               "apps/ai/evaluation/unilink.py", "apps/ai/evaluation/stats.py",
+               "apps/ai/evaluation/unilink_sheets.py", "apps/ai/management/commands/eval_unilink.py")
 
 
 def frozen_digest() -> str:
@@ -50,7 +52,7 @@ def frozen_digest() -> str:
     found, base = hashlib.sha256(), Path(settings.BASE_DIR)
     for name in FROZEN_CODE:
         path = base / name
-        for file in [path] if path.is_file() else sorted(path.rglob("*.py")):
+        for file in [path] if path.is_file() else sorted(path.rglob("*.py")) if path.is_dir() else ():
             if "tests" not in file.parts:
                 found.update(file.relative_to(base).as_posix().encode())
                 found.update(file.read_bytes().replace(b"\r\n", b"\n"))
@@ -100,6 +102,8 @@ class Command(BaseCommand):
         parser.add_argument("--systems", default=",".join(SYSTEMS))
         parser.add_argument("--stages", default=",".join(runs.STAGES))
         parser.add_argument("--volunteer-ideas", metavar="FILE")
+        parser.add_argument("--inputs-each", type=int, metavar="N",
+                            help="Only the first N UK awards, US awards and ideas: 10 is the ticket's 30 test inputs.")
         parser.add_argument("--model", help="The strong model UniLink and the one prompt share.")
         parser.add_argument("--marker-model", help="Marks hidden needs. Another vendor's.")
         parser.add_argument("--embed-model", default="voyage-context-4")
@@ -119,6 +123,8 @@ class Command(BaseCommand):
         parser.add_argument("--lane", default="chat")
         parser.add_argument("--sheet", metavar="DIR", help="With --score: the folder unilink_sheets wrote for this run.")
         parser.add_argument("--ratings", nargs="+", default=[], metavar="FILE", help="The files raters sent back.")
+        parser.add_argument("--marks-sheet", metavar="DIR", help="The same for unilink_sheets --marks.")
+        parser.add_argument("--marks-ratings", nargs="+", default=[], metavar="FILE")
 
     def handle(self, *args, **options):
         self.options, self.cache = options, Path(options["cache"])
@@ -140,14 +146,12 @@ class Command(BaseCommand):
     # ── what is run ──
 
     def _read_inputs(self):
-        corpus = corpora.corpus_from_lock(self.lock, read_listings(self.cache))
-        problems = corpora.lock_problems(self.lock, corpus) + benchmarks.benchmark_problems(self.lock, self.cache)
-        if problems:
-            raise CommandError("the corpus does not match its lock: " + "; ".join(problems))
+        corpus = locked_corpus(self.lock, self.cache)
         side, ideas = self.options["side"], self.options["volunteer_ideas"]
         self.pool = [systems.Document(p.key, p.title, p.text, p.field) for p in corpus.projects]
         self.papers = [systems.Document(p.key, p.title, p.text, p.field) for p in corpus.papers]
-        self.inputs = runs.main_inputs(self.lock, corpus, side, load_json(ideas) if ideas else ())
+        self.inputs = runs.main_inputs(self.lock, corpus, side, load_json(ideas) if ideas else (),
+                                       self.options["inputs_each"])
         self.awards = runs.hidden_inputs(self.lock, corpus, side)
         volunteer = self.lock["inputs"][side]["volunteer"]
         self.waiting = []
@@ -196,12 +200,13 @@ class Command(BaseCommand):
         self.skipped = [s for s in self.stages if s in NEEDS_UNILINK and ours is None]
         on = [s for s in self.stages if s not in self.skipped]
 
-        self.cells, self.once, self.queries, self.questions = [], [], [], []
+        self.cells, self.steps, self.queries, self.questions = [], [], [], []
         if runs.MAIN in on:
             self.cells += runs.main_cells(chosen, self.inputs, self.pool, self.papers)
             # Every system shares one set of vectors. Only projects are read for what they offer.
-            self.once = built[SIMILARITY].planned_once([*self.pool, *self.papers])
-            self.once += ours.planned_once(self.pool) if ours else []
+            self._prepare(built[SIMILARITY], [*self.pool, *self.papers], vectors.batch)
+            if ours:
+                self._prepare(ours, self.pool, 1)
         if runs.HIDDEN in on:
             self.cells += runs.hidden_cells(ours, plan.gap_calls, self.awards)
             if runs.MARKS in on:
@@ -217,8 +222,21 @@ class Command(BaseCommand):
             self.questions = self._queries("scholarcatalyst")
             found = list(self._documents("scholarcatalyst", self.questions).values())
             pair = [s for s in chosen if s.name in (SIMILARITY, UNILINK)]
-            self.once += built[SIMILARITY].planned_once(found) if pair else []
+            if pair:
+                self._prepare(built[SIMILARITY], found, vectors.batch)
             self.cells += runs.paper_cells(pair, self._paper_calls, self.questions, found)
+
+    def _prepare(self, system, documents, size):
+        # A resumed run reads what the first try kept here.
+        folder = Path(self.options["resume"] or self.options["out"] or "unused").with_suffix(".work")
+        for start in range(0, len(documents), size):
+            some = documents[start:start + size]
+            self.steps.append(runs.Step(tuple(system.planned_once(some)),
+                                        lambda some=some: system.prepare(some, folder)))
+
+    @property
+    def once(self):
+        return [call for step in self.steps for call in step.planned]
 
     def _search_calls(self, query, documents):
         o = self.options
@@ -241,8 +259,10 @@ class Command(BaseCommand):
         from apps.ai.management.commands.eval_answer_quality import admission_limits, admitted_model
 
         admission_limits()
-        o = self.options
-        return (composition_root().embedder(),
+        o, embedder = self.options, composition_root().embedder()
+        if embedder.model_id != o["embed_model"]:
+            raise CommandError(f"--embed-model says {o['embed_model']}, but this deployment embeds with {embedder.model_id}")
+        return (embedder,
                 admitted_model(model=o["model"], max_tokens=2000, lane=o["lane"]),
                 admitted_model(model=o["marker_model"], max_tokens=200, lane=o["lane"]))
 
@@ -285,8 +305,9 @@ class Command(BaseCommand):
     def _pins(self):
         o = self.options
         ideas = o["volunteer_ideas"]
-        return {"side": o["side"], "lock": self.lock["digest"], "code": frozen_digest(), "commit": git_commit(),
-                "systems": self.names, "stages": self.stages, "providers": o["providers"],
+        return {"side": o["side"], "lock": self.lock["digest"], "code": frozen_digest(),
+                "systems": self.names, "stages": self.stages, "inputs_each": o["inputs_each"],
+                "providers": o["providers"],
                 "models": {"strong": o["model"], "marker": o["marker_model"], "embed": o["embed_model"],
                            "rerank": o["rerank_model"]},
                 "ideas": corpora.checksum("ideas", Path(ideas).read_text(encoding="utf-8")) if ideas else None}
@@ -298,8 +319,7 @@ class Command(BaseCommand):
         path = Path(o["resume"] or o["out"] or "")
         if not (o["resume"] or o["out"]):
             raise CommandError("a run needs --out, a new file outside the repository")
-        if path.resolve().is_relative_to(Path(settings.BASE_DIR).resolve().parent):
-            raise CommandError("the run file holds quotes: keep it outside the repository")
+        outside_repository(path)
         claim = self._test_checks(pins) if o["side"] == corpora.TEST else None
         real = o["providers"] == "real"
         if real:
@@ -310,18 +330,21 @@ class Command(BaseCommand):
         else:
             meter = LedgerMeter(settings.AI_ADMISSION_CAMPAIGN) if real else runs.Meter()
             run = runs.RunFile.start(
-                path, pins, run_id=uuid.uuid4().hex[:8], started=datetime.now(timezone.utc).isoformat(),
+                path, pins, commit=git_commit(), run_id=uuid.uuid4().hex[:8], started=datetime.now(timezone.utc).isoformat(),
                 cursor=getattr(meter, "cursor", 0), cells=[c.key for c in self.cells],
                 inputs=[i.key for i in self.inputs] if runs.MAIN in self.stages else [],
-                awards={a.key: a.country for a in self.awards} if runs.MARKS in self.stages and UNILINK in self.names else {},
+                awards={a.key: a.country for a in self.awards} if any(c.stage == runs.MARKS for c in self.cells) else {},
                 queries=[q.key for q in self.queries], questions=[q.key for q in self.questions], waiting=self.waiting)
         if claim:
             claim(run)
         self._notes()
         cells = [self._admitted(cell, run.header["run_id"]) for cell in self.cells] if real else self.cells
+        if runs.unfinished(run):
+            runs.prepare([self._admitted_step(s, run.header["run_id"]) for s in self.steps] if real else self.steps,
+                         run, meter, call_cap=o["call_cap"])
         runs.collect(cells, run, meter, call_cap=o["call_cap"], say=self.stdout.write)
-        left = runs.unfinished(run)
-        self.stdout.write(f"{len(run.results())} of {len(self.cells)} cells done, {meter.calls()} calls, "
+        left, done = runs.unfinished(run), run.results()
+        self.stdout.write(f"{sum(c.key in done for c in self.cells)} of {len(self.cells)} cells done, {meter.calls()} calls, "
                           f"US${meter.usd():.2f} -> {path}")
         if left:
             self.stdout.write(self.style.WARNING(f"{len(left)} cells failed once. Resume to try them again."))
@@ -334,6 +357,14 @@ class Command(BaseCommand):
             with scope.workload(self.options["lane"]), scope.run(scope.new_run(f"eval-unilink:{run_id}:{cell.key}")):
                 return cell.work(done)
         return replace(cell, work=work)
+
+    def _admitted_step(self, step, run_id):
+        from apps.ai.admission import scope
+
+        def work():
+            with scope.workload(self.options["lane"]), scope.run(scope.new_run(f"eval-unilink:{run_id}:{uuid.uuid4().hex}")):
+                step.work()
+        return replace(step, work=work)
 
     def _fits(self):
         from apps.ai.management.commands.eval_answer_quality import admission_limits, campaign_remaining
@@ -351,7 +382,19 @@ class Command(BaseCommand):
         pins = self._pins()
         return {"lock": pins["lock"], "code": pins["code"], "models": pins["models"]}
 
+    def _record(self) -> Path:
+        """Where the one test run is written down: beside the lock, whatever freeze it was made under."""
+        lock = Path(self.options["lock"])
+        return lock.with_name(lock.name.removesuffix(".json").removesuffix(".lock") + ".test-run.json")
+
+    def _refuse_a_second(self, run_id=None):
+        if self._record().exists():
+            ran = load_json(self._record())["run_id"]
+            if ran != run_id:
+                raise CommandError(f"the test set already ran as {ran}. It runs once.")
+
     def _freeze(self):
+        self._refuse_a_second()
         path = Path(self.options["freeze"])
         if path.exists():
             raise CommandError(f"{path} exists. A freeze is made once.")
@@ -360,7 +403,7 @@ class Command(BaseCommand):
         if self.options["side"] != corpora.TEST or self.waiting:
             raise CommandError("; ".join(self.waiting) or "freeze the test side: --side test")
         write_json(path, {**self._frozen_pins(), "commit": git_commit(),
-                          "frozen": datetime.now(timezone.utc).isoformat(), "test_run": None})
+                          "frozen": datetime.now(timezone.utc).isoformat()})
         self.stdout.write(f"froze the code, models and lock -> {path}")
 
     def _test_checks(self, pins):
@@ -370,18 +413,17 @@ class Command(BaseCommand):
             raise CommandError("the test set runs once, whole and for real: every system, every stage, no fakes")
         if not self.options["frozen"]:
             raise CommandError("the test set needs the --frozen file --freeze wrote")
-        path = Path(self.options["frozen"])
-        freeze, now = load_json(path), self._frozen_pins()
+        if not self.options["resume"]:
+            self._refuse_a_second()
+        freeze, now = load_json(self.options["frozen"]), self._frozen_pins()
         changed = [name for name in now if freeze.get(name) != now[name]]
         if changed:
             raise CommandError(f"changed since the freeze: {', '.join(changed)}")
-        if freeze["test_run"] and not self.options["resume"]:
-            raise CommandError(f"the test set already ran as {freeze['test_run']}. It runs once.")
 
         def claim(run):
-            if freeze["test_run"] not in (None, run.header["run_id"]):
-                raise CommandError(f"the test set already ran as {freeze['test_run']}. It runs once.")
-            write_json(path, {**freeze, "test_run": run.header["run_id"]})
+            self._refuse_a_second(run.header["run_id"])
+            write_json(self._record(), {"run_id": run.header["run_id"], "started": run.header["started"],
+                                        "lock": pins["lock"], "code": pins["code"]})
         return claim
 
     # ── scoring ──
@@ -391,11 +433,18 @@ class Command(BaseCommand):
         if run.header["pins"]["lock"] != self.lock["digest"]:
             raise CommandError("this run was made under another lock")
         picks = {q.key: q.right for q in benchmarks.scholarcatalyst(self.cache)} if run.header["questions"] else {}
-        people = None
+        people, notes = {}, ["Nobody has checked the model's hidden-need marks."] if run.header["awards"] else []
         if self.options["sheet"]:
             sheet, key, ratings = read_folder(self.options["sheet"], self.options["ratings"])
             people = sheets.results(key, sheet, ratings, run)
+        if self.options["marks_sheet"]:
+            _, key, ratings = read_folder(self.options["marks_sheet"], self.options["marks_ratings"])
+            people["marks"], note = sheets.marks_by_hand(key, ratings, run)
+            notes = [note]
+        if run.header["pins"]["code"] != frozen_digest():
+            notes.append("The scoring code or a system changed after this run was made.")
         scored, text = runs.report(run, picks, people)
+        text += "".join(f"\n{note}\n" for note in notes)
         if self.options["report"]:
             path = Path(self.options["report"])
             path.parent.mkdir(parents=True, exist_ok=True)

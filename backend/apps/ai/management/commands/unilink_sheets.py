@@ -20,14 +20,13 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.ai.evaluation import unilink_corpus as corpora
 from apps.ai.evaluation import unilink_run as runs
 from apps.ai.evaluation import unilink_sheets as sheets
 from apps.ai.evaluation.runfile import load_json, write_json
-from apps.ai.management.commands.load_unilink_corpus import read_listings
+from apps.ai.management.commands.load_unilink_corpus import locked_corpus, outside_repository
 
 #: The ticket's guess, per item.
 GUESS_SECONDS = (45, 75)
@@ -57,6 +56,7 @@ class Command(BaseCommand):
         parser.add_argument("--out", metavar="DIR", help="A new folder outside the repository.")
         parser.add_argument("--most", default="", metavar="KIND=N,...",
                             help="At most N items of a kind, drawn evenly over the inputs. Never teams.")
+        parser.add_argument("--all-marks", action="store_true", help="With --marks: every mark, not 40.")
         parser.add_argument("--apply-needs", action="store_true")
 
     def handle(self, *args, **options):
@@ -72,11 +72,7 @@ class Command(BaseCommand):
         if not (self.options["lock"] and self.options["cache"]):
             raise CommandError("this needs --lock and --cache")
         self.lock = load_json(self.options["lock"])
-        corpus = corpora.corpus_from_lock(self.lock, read_listings(Path(self.options["cache"])))
-        problems = corpora.lock_problems(self.lock, corpus)
-        if problems:
-            raise CommandError("the corpus does not match its lock: " + "; ".join(problems))
-        return corpus
+        return locked_corpus(self.lock, Path(self.options["cache"]))
 
     def _make(self):
         o = self.options
@@ -92,7 +88,8 @@ class Command(BaseCommand):
             raise CommandError("the run isn't finished: resume it first")
         side = run.header["pins"]["side"]
         if o["marks"]:
-            return sheets.marks_sheet(run, runs.hidden_inputs(self.lock, corpus, side))
+            return sheets.marks_sheet(run, runs.hidden_inputs(self.lock, corpus, side),
+                                      None if o["all_marks"] else 40)
         ideas = load_json(o["volunteer_ideas"]) if o["volunteer_ideas"] else ()
         inputs = {i.key: (i.title, i.text) for i in runs.main_inputs(self.lock, corpus, side, ideas)}
         documents = {d.key: (d.title, d.text) for d in (*corpus.projects, *corpus.papers)}
@@ -113,9 +110,7 @@ class Command(BaseCommand):
             raise CommandError("--raters takes codes such as R1,R2,R3, never names")
         if not self.options["out"]:
             raise CommandError("--out names the new folder")
-        out = Path(self.options["out"]).resolve()
-        if out.is_relative_to(Path(settings.BASE_DIR).resolve().parent):
-            raise CommandError("sheets hold award text and the key: keep them outside the repository")
+        out = outside_repository(self.options["out"])
         if (out / "key.json").exists():
             raise CommandError(f"{out} already holds a sheet")
         out.mkdir(parents=True, exist_ok=True)
@@ -152,10 +147,14 @@ class Command(BaseCommand):
 
     def _marks(self, key, ratings):
         found = sheets.marks_agreement(key, ratings)
+        if not found["of"]:
+            return
         self.stdout.write(f"people and the model agree on {found['agree']} of {found['of']} marks ({found['share']:.0%})" + (
-            "" if found["share"] >= 0.85 else ": below 85%, so people mark them all"))
+            "" if found["share"] >= sheets.GOOD_MARKS else ": below 85%, so people mark them all, with --all-marks"))
 
     def _apply_needs(self, key, ratings):
+        if set(entry["kind"] for entry in key["items"].values()) != {sheets.NEED}:
+            raise CommandError("--apply-needs reads a sheet made with --needs")
         if len(ratings) != 1:
             raise CommandError("--apply-needs takes one person's file at a time")
         (rater, rows), = ratings.items()

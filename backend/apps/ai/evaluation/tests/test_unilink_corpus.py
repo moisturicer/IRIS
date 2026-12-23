@@ -225,7 +225,7 @@ def test_a_researcher_on_both_sides_is_found_when_the_corpus_is_read_again(corpu
 
 
 def test_volunteer_ideas_are_placed_with_no_volunteer_on_both_sides(lock):
-    ideas = [{"key": f"idea:{i}", "volunteer": f"V{i // 2}", "title": f"Idea {i}", "text": "made up"}
+    ideas = [{"key": f"idea:{i}", "volunteer": f"V{i // 2}", "field": "ecology", "title": f"Idea {i}", "text": "made up"}
              for i in range(24)]
     placed = add_volunteer_ideas(lock, ideas)
     who = {row["key"]: row["volunteer"] for row in ideas}
@@ -240,6 +240,11 @@ def test_volunteer_ideas_are_placed_with_no_volunteer_on_both_sides(lock):
 
 def test_too_few_volunteer_ideas_are_refused(lock):
     with pytest.raises(CorpusError, match="volunteer"):
+        add_volunteer_ideas(lock, [{"key": "idea:1", "volunteer": "V1", "field": "ecology", "title": "t", "text": "x"}])
+
+
+def test_a_volunteer_idea_without_a_field_is_refused(lock):
+    with pytest.raises(CorpusError, match="idea:1: `field` must be one of"):
         add_volunteer_ideas(lock, [{"key": "idea:1", "volunteer": "V1", "title": "t", "text": "x"}])
 
 

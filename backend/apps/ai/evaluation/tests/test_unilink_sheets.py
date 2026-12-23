@@ -8,7 +8,7 @@ from django.conf import settings
 
 from apps.ai.evaluation import unilink_run as ur
 from apps.ai.evaluation import unilink_sheets as sheets
-from apps.ai.evaluation.unilink import SYSTEMS
+from apps.ai.evaluation.unilink import SYSTEMS, judge_against_people
 
 INPUTS = {f"i{i}": (f"Idea {i}", f"Text of idea {i}.") for i in range(3)}
 DOCUMENTS = {f"p{i}": (f"Project {i}", f"Text of project {i}.") for i in range(6)} | {"d1": ("Paper", "Text of a paper.")}
@@ -34,8 +34,8 @@ def answer(teams, *, unilink=False):
 
 @pytest.fixture
 def run(tmp_path):
-    pins = {"side": "development", "providers": "fake", "commit": "c" * 40, "systems": list(SYSTEMS)}
-    run = ur.RunFile.start(tmp_path / "r.jsonl", pins, run_id="r1", cells=[], inputs=list(INPUTS), awards={},
+    pins = {"side": "development", "providers": "fake", "systems": list(SYSTEMS)}
+    run = ur.RunFile.start(tmp_path / "r.jsonl", pins, run_id="r1", commit="c" * 40, cells=[], inputs=list(INPUTS), awards={},
                            queries=[], questions=[])
     for i in INPUTS:
         for system, row in (("similarity", answer(["p0", "p1"])), ("one_prompt", answer(["p1", "p2"])),
@@ -106,6 +106,27 @@ def test_the_majority_counts_and_everything_people_rate_reaches_the_measures(run
     assert text.count("Not measured") == 4
 
 
+def test_two_offers_from_one_project_are_rated_once_and_steady_verdicts_count_as_steady(run):
+    row = answer(["p1"], unilink=True)
+    row["verdicts"] = [{"gap": 0, "key": "p1", "offer": o, "coverage": c} for o, c in (("maps", "none"), ("levels", "full"))]
+    for i in INPUTS:
+        run.add({"key": f"main|unilink|{i}", "result": row, "usd": 0})
+        run.add({"key": f"repeat|{i}", "usd": 0, "result": {"verdicts": [
+            {**v, "again": "partial" if i == "i2" and v["offer"] == "maps" else v["coverage"]} for v in row["verdicts"]]}})
+    sheet, key = sheets.build(run, INPUTS, DOCUMENTS)
+    people = sheets.results(key, sheet, read(sheet, *[filled(sheet, r, yes) for r in ("R1", "R2", "R3")]), run)
+    assert people["reasons"] == {f"i{i}": [True] for i in range(3)}
+    assert set(people["judge"]["verdicts"].values()) == {"full"}
+    assert judge_against_people(**people["judge"])["changed_on_repeat"]["yes"] == 1
+
+
+def test_a_sheet_made_for_another_run_is_refused(run):
+    sheet, key = sheets.build(run, INPUTS, DOCUMENTS)
+    ratings = read(sheet, *[filled(sheet, r, yes) for r in ("R1", "R2", "R3")])
+    with pytest.raises(sheets.SheetError, match="another run"):
+        sheets.results({**key, "run": "r0"}, sheet, ratings, run)
+
+
 def test_results_need_three_raters_and_every_item(run):
     sheet, key = sheets.build(run, INPUTS, DOCUMENTS)
     two = [filled(sheet, r, yes) for r in ("R1", "R2")]
@@ -170,17 +191,52 @@ def test_times_are_reported_by_kind(run):
     assert found["mean"] == 50 and found["kinds"]["team"] == {"median": 50, "mean": 50, "answers": 12}
 
 
-def test_checking_the_models_marks_takes_two_people():
-    sheet = sheets._Sheet()
-    for i in range(4):
-        sheet.add("mark", f"a{i}", [("The thing", str(i)), ("The list", "x")], mark=f"found|a{i}", named=i < 2)
-    sheet, key = sheet.finish("Check the marks")
-    one = filled(sheet, "R1", yes)
-    two = filled(sheet, "R2", lambda item, name: "yes" if item["parts"][0]["text"] in "01" else "no")
-    # R1 agrees on two of four, R2 on all four.
-    assert sheets.marks_agreement(key, read(sheet, one, two)) == {"agree": 6, "of": 8, "share": 0.75}
+@pytest.fixture
+def marked(tmp_path):
+    """Four awards marked against the fixed list: two yes, one no, and one the model couldn't mark."""
+    def need(i):
+        item = ur.EvalInput(f"a{i}", "", "", "")
+        return ur.HiddenNeed(f"a{i}", "UK", "data", f"thing {i}", item, item)
+
+    run = ur.RunFile.start(tmp_path / "m.jsonl", {"side": "development", "systems": []}, run_id="r2", cells=[], inputs=[],
+                           awards={}, queries=[], questions=[])
+    for i in range(3):
+        run.add({"key": f"marks|fixed_list|a{i}", "usd": 0, "result": {"named": i < 2, "asked": True}})
+        run.add({"key": f"marks|found|a{i}", "usd": 0, "result": {"named": False, "asked": False}})
+    run.add({"key": "marks|fixed_list|a3", "error": "ValueError", "usd": 0})
+    return run, [need(i) for i in range(4)]
+
+
+def test_two_people_repeat_the_models_marks_and_make_the_ones_it_could_not(marked):
+    run, awards = marked
+    sheet, key = sheets.marks_sheet(run, awards)
+    # An empty list was never put to the model, so it isn't on the sheet.
+    assert sorted(i["parts"][0]["text"] for i in sheet["items"]) == [f"thing {i}" for i in range(4)]
+
+    def agrees(item, name):
+        return "no" if item["parts"][0]["text"] == "thing 2" else "yes"
+
+    ratings = read(sheet, filled(sheet, "R1", agrees), filled(sheet, "R2", agrees))
+    assert sheets.marks_agreement(key, ratings) == {"agree": 6, "of": 6, "share": 1.0}
+    assert sheets.marks_by_hand(key, ratings, run)[0] == {"fixed_list|a3": True}
     with pytest.raises(sheets.SheetError, match="two people"):
-        sheets.marks_agreement(key, read(sheet, one))
+        sheets.marks_agreement(key, read(sheet, filled(sheet, "R1", agrees)))
+
+
+def test_below_85_percent_people_mark_them_all(marked):
+    run, awards = marked
+
+    def differs(item, name):
+        return "no"
+
+    some, key = sheets.marks_sheet(run, awards, count=2)
+    with pytest.raises(sheets.SheetError, match="below 85%.*--all-marks"):
+        ratings = read(some, filled(some, "R1", differs), filled(some, "R2", differs))
+        sheets.marks_by_hand(key, ratings, run)
+    whole, key = sheets.marks_sheet(run, awards, count=None)
+    ratings = read(whole, filled(whole, "R1", differs), filled(whole, "R2", differs))
+    marks, note = sheets.marks_by_hand(key, ratings, run)
+    assert marks == {f"fixed_list|a{i}": False for i in range(4)} and "theirs are used" in note
 
 
 # ── the practice items in the repository ──
