@@ -284,6 +284,17 @@ class ExportContentTests(APITestCase):
         )
         self.assertIn("created_at", shared)
 
+    def test_unilink_ideas_are_the_persons_own(self):
+        from apps.ai.models import UniLinkSubmission
+
+        UniLinkSubmission.objects.create(owner=self.adviser, kind="text", title="Floods", text="We forecast floods.")
+        UniLinkSubmission.objects.create(owner=self.stranger, kind="text", title="Not theirs", text="Another idea.")
+        self.client.force_authenticate(self.adviser)
+
+        [idea] = self.export()["unilink_submissions"]
+        self.assertEqual((idea["title"], idea["text"], idea["proposal"], idea["state"]),
+                         ("Floods", "We forecast floods.", None, "queued"))
+
     def test_a_saved_call_no_longer_confirmed_is_listed_without_its_title(self):
         from apps.opportunities.models import SavedCall
         from apps.opportunities.tests import make_opportunity

@@ -32,9 +32,29 @@ from .queued import AskRun, AskRunAttempt, AskRunEvent
 from .admission import ProviderCampaign, ProviderReservation
 from .screening import ScreeningJudgment
 from .attachment import ChatAttachment
+from .unilink import (
+    Match,
+    MatchPair,
+    MatchRun,
+    PairNotice,
+    PaperLink,
+    ProfileItem,
+    ProfileItemEmbedding,
+    UniLinkSubmission,
+    WorkProfile,
+)
 
 __all__ = [
     "ChatAttachment",
+    "Match",
+    "MatchPair",
+    "MatchRun",
+    "PairNotice",
+    "PaperLink",
+    "ProfileItem",
+    "ProfileItemEmbedding",
+    "UniLinkSubmission",
+    "WorkProfile",
     "AskRun",
     "AskRunAttempt",
     "AskRunEvent",

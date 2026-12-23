@@ -24,6 +24,8 @@ from core.enums import (  # noqa: F401
     ExternalPublicationLevel,
     ExternalPublicationState,
     PipelineStatus,
+    ProposalVisibility,
+    RecordTypeName,
     RequestStatus,
     ReviewTextState,
     VersionCause,
@@ -249,6 +251,19 @@ class RecordManager(models.Manager):
             ))
         ).distinct()
 
+    def discoverable_proposals(self):
+        """
+        Proposals in review whose owner made them Discoverable (ADR-032 §8, IR-1453).
+
+        It grants a summary card, not a read: use it only with
+        `ProposalSummarySerializer`. Opening a Record is still `visible_to()`.
+        """
+        return self.get_queryset().filter(
+            record_type__name=RecordTypeName.PROPOSAL,
+            pipeline_status=PipelineStatus.IN_REVIEW,
+            proposal_visibility=ProposalVisibility.DISCOVERABLE,
+        )
+
     def owned_by(self, user):
         """
         The records `user` owns, as their own lists show them: every submitted
@@ -339,6 +354,13 @@ class Record(models.Model):
     pipeline_status = models.CharField(
         max_length=20, choices=PipelineStatus.choices,
         default=PipelineStatus.DRAFT, db_index=True
+    )
+
+    # Whether other users may find this Proposal while it is in review (ADR-032
+    # §8, IR-1453). It means nothing on any other type. Written only by
+    # `proposal_visibility.set_visibility`; no serializer can write it.
+    proposal_visibility = models.CharField(
+        max_length=12, choices=ProposalVisibility.choices, default=ProposalVisibility.PRIVATE,
     )
 
     # Resubmission history (IR-139). Both are maintained by
