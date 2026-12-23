@@ -54,6 +54,9 @@ class ClosedTaskSetTests:
             "summary",
             "describe_figure",
             "transcribe_formula",
+            "unilink_read",
+            "unilink_gaps",
+            "unilink_judge",
         ]
 
     def test_a_name_outside_the_set_is_an_error_not_a_default(self):

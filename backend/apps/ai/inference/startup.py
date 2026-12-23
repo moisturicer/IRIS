@@ -32,7 +32,10 @@ import os
 from dataclasses import dataclass
 from typing import Iterable, Mapping, Optional
 
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
+
+from apps.ai.admission.limits import Limits, NotConfigured, enforcing, read_limits
 
 from .profiles import (
     Profile,
@@ -42,7 +45,13 @@ from .profiles import (
     model_variables,
     profile_for,
 )
+from .providers import task_lane
 from .tasks import InferenceTask
+
+#: The tasks UniLink cannot run without (IR-1455).
+UNILINK_TASKS = (
+    InferenceTask.UNILINK_READ, InferenceTask.UNILINK_GAPS, InferenceTask.UNILINK_JUDGE,
+)
 
 #: The per-task suffixes a Profile reads. A variable shaped
 #: ``LLM_<SEGMENT>_<SUFFIX>`` is claiming to configure a task called SEGMENT.
@@ -56,6 +65,7 @@ PROFILE_SUFFIXES = (
     "PROVIDER_ONLY",
     "PROVIDER_PINS",
     "CONTEXT_WINDOWS",
+    "MAX_OUTPUT_TOKENS",
 )
 
 #: Segments that no longer configure anything, and what to do instead. A
@@ -227,6 +237,68 @@ def provider_pin_problems(profiles: Iterable[Profile]) -> tuple[str, ...]:
     )
 
 
+def unilink_problems(
+    *, enabled: bool, enforcing: bool, limits: Optional[Limits], unset_limits: str,
+    profiles: Iterable[Profile],
+) -> tuple[str, ...]:
+    """What UniLink still needs before it may be on (IR-1455, ADR-082).
+
+    ``profiles`` are the `UNILINK_TASKS` Profiles. ``limits`` is ``None`` when
+    some are unset, which ``unset_limits`` names. Off, nothing is needed.
+    """
+    if not enabled:
+        return ()
+    profiles = tuple(profiles)
+    problems = []
+    for profile in profiles:
+        prefix = profile.task.settings_prefix
+        needed = {
+            f"{prefix}_MODEL": profile.model,
+            f"{prefix}_API_KEY": profile.api_key,
+            f"{prefix}_MAX_OUTPUT_TOKENS": profile.max_output_tokens,
+            # Unpublished text goes only to hosts someone has checked.
+            f"{prefix}_PROVIDER_ONLY (or _PROVIDER_PINS)":
+                profile.provider_only or profile.model_provider_pins,
+        }
+        problems += [
+            f"AI_UNILINK_ENABLED is on but {name} is not set."
+            for name, value in needed.items() if not value
+        ]
+    if not enforcing:
+        problems.append(
+            "AI_UNILINK_ENABLED is on but AI_PROVIDER_ADMISSION is not 'enforce', "
+            "so nothing limits what UniLink spends."
+        )
+    elif limits is None:
+        problems.append(f"AI_UNILINK_ENABLED is on but these limits are not set: {unset_limits}.")
+    else:
+        # Admission refuses an unknown lane or an unpriced model on every call.
+        problems += [
+            f"AI_UNILINK_ENABLED is on but AI_ADMISSION_LANE_CONCURRENCY has no {lane!r} lane."
+            for lane in sorted({task_lane(profile.task) for profile in profiles} - set(limits.lanes))
+        ]
+        used = {model for profile in profiles for model in profile.models if model}
+        problems += [
+            f"AI_UNILINK_ENABLED is on but AI_ADMISSION_PRICES has no price for {model!r}."
+            for model in sorted(used - set(limits.prices))
+        ]
+    return tuple(problems)
+
+
+def _unilink_problems_now() -> tuple[str, ...]:
+    enabled = bool(getattr(settings, "AI_UNILINK_ENABLED", False))
+    limits, unset = None, ""
+    if enabled and enforcing():
+        try:
+            limits = read_limits()
+        except NotConfigured as exc:
+            unset = str(exc)
+    return unilink_problems(
+        enabled=enabled, enforcing=enforcing(), limits=limits, unset_limits=unset,
+        profiles=(profile_for(task) for task in UNILINK_TASKS),
+    )
+
+
 def inference_configuration_problems(
     *, names: Iterable[str], keys: Iterable[TaskKeyState]
 ) -> tuple[str, ...]:
@@ -318,6 +390,7 @@ def verify_inference_configuration() -> None:
         for name, value in sorted(environment.items())
         if (_task_segment(name) or "").lower() == "brief" and value.strip()
     )
+    problems += _unilink_problems_now()
     if problems:
         raise ImproperlyConfigured(
             "Inference configuration (IR-379):\n"

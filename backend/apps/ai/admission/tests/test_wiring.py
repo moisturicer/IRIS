@@ -188,6 +188,7 @@ def test_each_inference_task_has_a_lane():
     named = {
         "answer": "chat", "brief": "research", "resolve": "chat", "route": "chat",
         "plan": "research", "screen": "research", "summary": "overview",
+        "unilink_read": "unilink", "unilink_gaps": "unilink", "unilink_judge": "unilink",
     }
     lanes = {task.value: task_lane(task) for task in InferenceTask}
     assert {name: lanes[name] for name in named} == named
