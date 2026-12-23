@@ -187,7 +187,7 @@ class RecordViewSet(viewsets.ModelViewSet):
         # Naming the Contact person is an owner's alone (ADR-051 decision 27,
         # IR-801): RDCO, the Adviser and the offices have no say.
         if self.action in ("update", "partial_update", "submit", "destroy", "duplicate_matches",
-                           "acknowledge_duplicates", "contact_person"):
+                           "acknowledge_duplicates", "contact_person", "visibility"):
             return [IsAuthenticated(), IsRecordOwner()]
         if self.action == "embargo_set":
             return [IsAuthenticated(), MaySetEmbargo()]
@@ -548,6 +548,22 @@ class RecordViewSet(viewsets.ModelViewSet):
         record = self._paper_under_lock()
         body = request.data if isinstance(request.data, dict) else {}
         return Response(change_contact_person(record, body.get(OWNER_FIELD), actor=request.user))
+
+    @action(detail=True, methods=["put"], url_path="visibility", url_name="visibility")
+    @transaction.atomic
+    def visibility(self, request, pk=None):
+        """
+        PUT /records/<id>/visibility/  {"proposal_visibility": "private" | "discoverable"}
+
+        An owner lets other users find their Proposal, or stops that at once,
+        while it is in review (ADR-032 §8, IR-1453). 404 for a paper the caller
+        can't see, 403 for one they don't own, 400 for any other type or state.
+        """
+        from .proposal_visibility import FIELD, set_visibility
+
+        record = self._paper_under_lock()
+        body = request.data if isinstance(request.data, dict) else {}
+        return Response(set_visibility(record, body.get(FIELD), actor=request.user))
 
     @action(detail=True, methods=["post"], url_path="withdraw", url_name="withdraw")
     @transaction.atomic
