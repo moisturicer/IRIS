@@ -25,18 +25,22 @@ class Forgotten(APIView):
         return Response({"ok": True})
 
 
+class WrongOrder(APIView, UniLinkOffSwitch):
+    """`APIView.initial` runs instead, so the switch does nothing."""
+
+
 urlpatterns = [path("api/v1/ai/unilink/example/", Example.as_view())]
 
 
 def unguarded(patterns, prefix=""):
-    """UniLink routes whose view doesn't have the switch."""
+    """UniLink routes whose view doesn't run the switch."""
     found = []
     for pattern in patterns:
         route = prefix + str(pattern.pattern)
         if not isinstance(pattern, URLPattern):
             found += unguarded(pattern.url_patterns, route)
-        elif "unilink" in route and not issubclass(
-            getattr(pattern.callback, "cls", object), UniLinkOffSwitch
+        elif "unilink" in route and (
+            getattr(getattr(pattern.callback, "cls", None), "initial", None) is not UniLinkOffSwitch.initial
         ):
             found.append(route)
     return found
@@ -72,4 +76,6 @@ def test_a_shared_view_can_ask_the_switch():
 def test_every_unilink_route_has_the_switch():
     # Empty until IR-1454 adds the routes; this is what holds them to it.
     assert unguarded(get_resolver().url_patterns) == []
-    assert unguarded([path("ai/unilink/forgotten/", Forgotten.as_view())]) == ["ai/unilink/forgotten/"]
+    for view in (Forgotten, WrongOrder):
+        assert unguarded([path("ai/unilink/example/", view.as_view())]) == ["ai/unilink/example/"]
+    assert unguarded([path("ai/unilink/example/", Example.as_view())]) == []
