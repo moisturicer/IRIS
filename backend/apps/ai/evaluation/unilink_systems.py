@@ -16,6 +16,7 @@ import re
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field, replace
+from pathlib import Path
 from typing import Protocol
 
 from .unilink import COVERAGE, NONE, ONE_PROMPT, PAPER_DEPTH, SIMILARITY, SUGGESTIONS, UNILINK
@@ -125,6 +126,9 @@ class System(Protocol):
 
     def planned_once(self, documents: Sequence[Document]) -> list[PlannedCall]: ...
 
+    def prepare(self, documents: Sequence[Document], folder: Path) -> None:
+        """Do `planned_once`'s calls. Whatever is dear is kept in `folder` for a resumed run."""
+
     def answer(self, item: EvalInput, pool: Sequence[Document], papers: Sequence[Document]) -> Answer: ...
 
 
@@ -197,16 +201,22 @@ class Vectors:
 
     embedder: object
     held: dict[str, list[float]] = field(default_factory=dict)
+    asked: dict[str, list[float]] = field(default_factory=dict)
     batch: int = 64
 
-    def nearest(self, item: EvalInput, documents: Sequence[Document], limit: int) -> list[Document]:
+    def hold(self, documents: Sequence[Document]) -> None:
         missing = [d for d in documents if d.key not in self.held]
         for start in range(0, len(missing), self.batch):
             some = missing[start:start + self.batch]
             for one, vector in zip(some, self.embedder.embed_documents([text_of(d) for d in some])):
                 self.held[one.key] = vector
-        asked = self.embedder.embed_query(text_of(item))
-        score = {d.key: sum(a * b for a, b in zip(asked, self.held[d.key])) for d in documents}
+
+    def nearest(self, item: EvalInput, documents: Sequence[Document], limit: int) -> list[Document]:
+        self.hold(documents)
+        text = text_of(item)
+        if text not in self.asked:
+            self.asked[text] = self.embedder.embed_query(text)
+        score = {d.key: sum(a * b for a, b in zip(self.asked[text], self.held[d.key])) for d in documents}
         return sorted(documents, key=lambda d: (-score[d.key], d.key))[:limit]
 
 
@@ -223,6 +233,9 @@ class Similarity:
         size = self.vectors.batch
         return [PlannedCall(EMBED, self.model, tokens(*map(text_of, documents[i:i + size])))
                 for i in range(0, len(documents), size)]
+
+    def prepare(self, documents, folder):
+        self.vectors.hold(documents)
 
     def answer(self, item, pool, papers):
         started = time.monotonic()
@@ -284,11 +297,14 @@ class OnePrompt:
     def planned_once(self, documents):
         return []  # The vectors are similarity's.
 
+    def prepare(self, documents, folder):
+        """Nothing to do."""
+
     def answer(self, item, pool, papers):
         started = time.monotonic()
         teams = self.vectors.nearest(item, pool, NEAREST)
         close = self.vectors.nearest(item, papers, self.papers_shown)
-        reply = _json(self.llm.generate(ONE_PROMPT_SYSTEM, one_prompt(item, teams, close)))
+        reply = json_in(self.llm.generate(ONE_PROMPT_SYSTEM, one_prompt(item, teams, close)))
         gaps = tuple(FoundGap(_word(g, "type"), _word(g, "what"), _word(g, "quote"), _word(g, "question"))
                      for g in _objects(reply, "gaps") if _word(g, "what"))[:MAX_GAPS]
         offers = tuple(Offer(_word(o, "type"), _word(o, "what"), _word(o, "quote"))
@@ -311,7 +327,7 @@ def _numbered(reply, name, documents, gaps) -> tuple[Suggestion, ...]:
     return tuple(out)
 
 
-def _json(reply: str) -> dict:
+def json_in(reply: str) -> dict:
     """The reply's JSON object, or an empty answer: a broken reply is a real result."""
     start, end = reply.find("{"), reply.rfind("}")
     try:

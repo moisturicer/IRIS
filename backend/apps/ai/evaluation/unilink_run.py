@@ -16,13 +16,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .unilink import (
-    MeasureError, PASS_MARKS, SEARCH_ARMS, SEARCH_DEPTH, SIMILARITY, UNILINK, assess,
+    MeasureError, NONE, PASS_MARKS, SEARCH_ARMS, SEARCH_DEPTH, SIMILARITY, UNILINK, assess,
 )
 from .unilink_corpus import Corpus, checksum, clean_text, hide
-from .unilink_systems import CHAT, EvalInput, FoundGap, PlannedCall, run_input, tokens
+from .unilink_systems import CHAT, MAX_GAPS, EvalInput, FoundGap, PlannedCall, json_in, run_input, tokens
 
 SCHEMA = "unilink-run-1"
 MAIN, HIDDEN, MARKS, REPEAT, SEARCH, PAPERS = "main", "hidden", "marks", "repeat", "search", "papers"
+PREPARE = "prepare"
 STAGES = (MAIN, HIDDEN, MARKS, REPEAT, SEARCH, PAPERS)
 FOUND, FIXED_LIST, FALSE_ALARM = "found", "fixed_list", "false_alarm"
 TRIES = 2
@@ -78,7 +79,7 @@ def estimate(cells: Sequence[Cell], once: Sequence[PlannedCall],
              prices: Mapping[str, tuple[float, float]]) -> dict:
     """Calls, tokens and dollars by stage and model. A model without a price leaves the total unknown."""
     rows: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0])
-    planned = [("prepare", call) for call in once] + [(c.stage, call) for c in cells for call in c.planned]
+    planned = [(PREPARE, call) for call in once] + [(c.stage, call) for c in cells for call in c.planned]
     for stage, call in planned:
         row = rows[stage, call.model]
         row[0] += 1
@@ -188,6 +189,28 @@ class Meter:
         return 0.0
 
 
+@dataclass(frozen=True)
+class Step:
+    """Work every cell shares, done before the first of them."""
+
+    planned: tuple[PlannedCall, ...]
+    work: Callable[[], None]
+
+
+def prepare(steps: Sequence[Step], run: RunFile, meter: Meter, *, call_cap: int) -> None:
+    """Do the shared work, inside the same call limit. A resumed run repeats what wasn't kept."""
+    for step in steps:
+        if meter.calls() + len(step.planned) > call_cap:
+            raise CapReached(f"stopped while preparing: {meter.calls()} calls made, {len(step.planned)} planned, "
+                             f"limit {call_cap}. Resume with a higher limit.")
+        spent = meter.usd()
+        try:
+            step.work()
+        except Exception as exc:  # noqa: BLE001 - every system needs this, so nothing can go on without it
+            raise RunError(f"preparing failed with {type(exc).__name__}. Check the vendor, then resume.") from exc
+        run.add({"key": PREPARE, "result": {}, "usd": meter.usd() - spent})
+
+
 def collect(cells: Sequence[Cell], run: RunFile, meter: Meter, *, call_cap: int,
             say: Callable[[str], None] = lambda text: None) -> None:
     """Run what isn't done. A cell that failed twice stays failed and counts as a miss."""
@@ -216,20 +239,26 @@ def collect(cells: Sequence[Cell], run: RunFile, meter: Meter, *, call_cap: int,
 
 # ── the inputs ───────────────────────────────────────────────────────────────
 
-def main_inputs(lock: dict, corpus: Corpus, side: str, ideas: Sequence[dict] = ()) -> list[EvalInput]:
-    """The side's locked awards, and the volunteer ideas whose text was given."""
-    projects = {p.key: p for p in corpus.projects}
+def main_inputs(lock: dict, corpus: Corpus, side: str, ideas: Sequence[dict] = (),
+                each: int | None = None) -> list[EvalInput]:
+    """The side's locked awards, and the volunteer ideas whose text was given.
+
+    `each` keeps the first so many UK awards, US awards and ideas, in the lock's order.
+    """
+    projects, kinds = {p.key: p for p in corpus.projects}, defaultdict(list)
+    for key in lock["inputs"][side]["main"]:
+        kinds[projects[key].country].append(key)
     out = [EvalInput(key, projects[key].title, projects[key].text, projects[key].field, own=key)
-           for key in lock["inputs"][side]["main"]]
+           for keys in kinds.values() for key in keys[:each]]
     given = {row["key"]: row for row in ideas}
-    for row in lock["inputs"][side]["volunteer"]["ideas"]:
+    for row in lock["inputs"][side]["volunteer"]["ideas"][:each]:
         idea = given.get(row["key"])
         if idea is None:
             raise RunError(f"{row['key']} is locked but its text wasn't given")
         title, text = clean_text(idea["title"]), clean_text(idea["text"])
         if checksum(title, text) != row["sha256"]:
             raise RunError(f"{row['key']} changed since the lock")
-        out.append(EvalInput(row["key"], title, text, idea.get("field", "")))
+        out.append(EvalInput(row["key"], title, text, row["field"]))
     return out
 
 
@@ -258,7 +287,7 @@ def main_cells(systems, inputs, pool, papers) -> list[Cell]:
 
 def hidden_cells(finder, planned, awards: Sequence[HiddenNeed]) -> list[Cell]:
     def gaps(item):
-        return lambda done: {"gaps": [{"what": g.what, "question": g.question} for g in finder.find_gaps(item)]}
+        return lambda done: {"gaps": [{"what": g.what, "question": g.question} for g in finder.find_gaps(item)[:MAX_GAPS]]}
 
     return [Cell(HIDDEN, f"{variant}|{award.key}", tuple(planned(item)), gaps(item))
             for award in awards for variant, item in (("without", award.without), ("whole", award.whole))]
@@ -276,8 +305,7 @@ def mark_prompt(what: str, needs: Iterable[str]) -> str:
 
 
 def read_mark(reply: str) -> bool:
-    start, end = reply.find("{"), reply.rfind("}")
-    named = json.loads(reply[start:end + 1]).get("named") if start >= 0 else None
+    named = json_in(reply).get("named")
     if not isinstance(named, bool):
         raise ValueError("no mark in the reply")
     return named
@@ -295,9 +323,12 @@ def mark_cells(marker, model: str, awards: Sequence[HiddenNeed]) -> list[Cell]:
     """Whether each list names the thing taken out. The marker isn't told which list it reads."""
     def work(award, which):
         def mark(done):
+            if which == FALSE_ALARM and f"{HIDDEN}|whole|{award.key}" not in done:
+                return {"named": True, "asked": False}  # A failure never counts in UniLink's favour.
             needs = listed(done, award.key, which)
-            # An empty list names nothing: no call needed.
-            return {"named": bool(needs) and read_mark(marker.generate(MARK_SYSTEM, mark_prompt(award.what, needs)))}
+            if not needs:
+                return {"named": False, "asked": False}
+            return {"named": read_mark(marker.generate(MARK_SYSTEM, mark_prompt(award.what, needs))), "asked": True}
         return mark
 
     call = PlannedCall(CHAT, model, tokens(MARK_SYSTEM) + 250, 60)
@@ -378,12 +409,14 @@ def results(run: RunFile, picks: Mapping[str, Sequence[str]], people: Mapping | 
     """What `unilink.assess` needs, from the run and, when there are any, people's ratings.
 
     `picks` are ScholarCatalyst's author picks by question. `people` is
-    `unilink_sheets.results`' reading of the filled-in sheets.
+    `unilink_sheets.results`' reading of the filled-in sheets, and its `marks` are
+    people's own hidden-need marks, which replace the model's.
     """
     missing = unfinished(run)
     if missing:
         raise RunError(f"{len(missing)} cells never finished, e.g. {missing[0]}. Resume the run first.")
     out: dict = dict(people or {})
+    by_hand = out.pop("marks", {})
     given = answers(run)
     everything = run.results()
     if given:
@@ -395,11 +428,11 @@ def results(run: RunFile, picks: Mapping[str, Sequence[str]], people: Mapping | 
                         "usd": costs[f"{MAIN}|{UNILINK}|{key}"]} for key, row in given[UNILINK].items()]
     awards = run.header["awards"]
     if awards:
-        marks = by_stage(run, MARKS)
+        marks = {**{name: row["named"] for name, row in by_stage(run, MARKS).items()}, **by_hand}
         unmarked = [f"{w}|{k}" for k in awards for w in (FOUND, FIXED_LIST, FALSE_ALARM) if f"{w}|{k}" not in marks]
         if unmarked:
-            raise MeasureError(f"{len(unmarked)} hidden needs have no mark, e.g. {unmarked[0]}: people must mark them")
-        out["hidden"] = {key: {"country": country, **{w: marks[f"{w}|{key}"]["named"]
+            raise MeasureError(f"{len(unmarked)} hidden needs have no mark, e.g. {unmarked[0]}: people must mark them, with unilink_sheets --marks")
+        out["hidden"] = {key: {"country": country, **{w: marks[f"{w}|{key}"]
                                                       for w in (FOUND, FIXED_LIST, FALSE_ALARM)}}
                          for key, country in awards.items()}
     search = by_stage(run, SEARCH)
@@ -434,6 +467,13 @@ def more_to_consider(run: RunFile) -> dict:
     """Reported by itself: it has no pass mark and no one rates it."""
     rows = {key: len(row["more_to_consider"]) for key, row in answers(run).get(UNILINK, {}).items()}
     return {"inputs": len(rows), "with_any": sum(n > 0 for n in rows.values()), "ideas": sum(rows.values())}
+
+
+def gaps_with_an_offer(run: RunFile) -> dict:
+    """How many of UniLink's gaps some project fills, by its own judge. Below half, the pool is too small."""
+    found = [any(v["gap"] == i and v["coverage"] != NONE for v in row["verdicts"])
+             for row in answers(run).get(UNILINK, {}).values() for i in range(len(row["gaps"]))]
+    return {"gaps": len(found), "with_an_offer": sum(found)}
 
 
 _NAMES = {
@@ -484,7 +524,7 @@ def report(run: RunFile, picks, people=None) -> tuple[dict, str]:
     verdict = {True: "Passed", False: "**Failed**", None: "Not decided"}
     lines = [
         f"# UniLink evaluation: {pins['side']} set", "",
-        f"Run `{run.header['run_id']}` at commit `{pins['commit'][:12]}`, "
+        f"Run `{run.header['run_id']}` at commit `{run.header['commit'][:12]}`, "
         f"{'**fake providers: this measures nothing**' if pins['providers'] == 'fake' else 'paid providers'}. "
         "Public UK and US awards: never a finding about CIT-U research (ADR-023).", "",
         "| Measure | Result | Pass mark |", "|---|---|---|"]
@@ -492,14 +532,16 @@ def report(run: RunFile, picks, people=None) -> tuple[dict, str]:
         found = scored["measures"].get(name)
         lines.append(f"| {title} | {'Not measured' if found is None else _says(name, found)} | "
                      f"{'–' if found is None else verdict[found['passed']]} |")
-    more = more_to_consider(run)
+    more, filled = more_to_consider(run), gaps_with_an_offer(run)
     lines += ["", f"\"More to consider\" has no pass mark: {more['ideas']} ideas over {more['inputs']} inputs.", "",
+              f"Gaps that some project fills, by UniLink's own judge: {filled['with_an_offer']} of {filled['gaps']}. "
+              "If it's under half on the development side, grow the pool before the test run.", "",
               "## Secondary tests, Holm-corrected", "", "| Test | Difference | p | Corrected p |", "|---|---|---|---|"]
     lines += [f"| {name} | {row['difference']:.3f} | {row['p']:.4f} | {row['holm_p']:.4f} |"
               for name, row in scored["secondary_tests"].items()] or ["| None yet | | | |"]
     failed = run.failures()
     lines += ["", f"Cells that failed twice and count as misses: {len(failed)}. "
               f"Spent: US${sum(run.costs().values()):.2f}."]
-    return {**scored, "more_to_consider": more, "failed": sorted(failed), "pass_marks": PASS_MARKS}, "\n".join(lines) + "\n"
+    return {**scored, "more_to_consider": more, "gaps_with_an_offer": filled, "failed": sorted(failed), "pass_marks": PASS_MARKS}, "\n".join(lines) + "\n"
 
 

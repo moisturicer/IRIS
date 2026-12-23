@@ -124,6 +124,9 @@ class Whole(eval_unilink._Planned):
     def __init__(self):
         super().__init__(systems.UniLinkPlan("m", "e", "r"))
 
+    def prepare(self, documents, folder):
+        pass
+
     def answer(self, item, pool, papers):
         return systems.Answer()
 
@@ -144,7 +147,7 @@ def ready(cache, tmp_path, monkeypatch):
     """The made-up corpus with every idea placed and every need checked, by nobody real."""
     from apps.ai.evaluation import unilink_corpus as corpora
 
-    ideas = [{"key": f"idea:{i}", "volunteer": f"V{i}", "title": f"Made-up idea {i}", "text": "x"} for i in range(20)]
+    ideas = [{"key": f"idea:{i}", "volunteer": f"V{i}", "field": "ecology", "title": f"Made-up idea {i}", "text": "x"} for i in range(20)]
     lock = corpora.add_volunteer_ideas(json.loads((cache / "corpus.lock.json").read_text()), ideas)
     for side in lock["inputs"].values():
         for row in side["hidden"]:
@@ -158,6 +161,7 @@ def ready(cache, tmp_path, monkeypatch):
     monkeypatch.setattr(eval_unilink.Command, "_fits", lambda self: None)
     monkeypatch.setattr(eval_unilink, "LedgerMeter", lambda *a: runs.Meter())
     monkeypatch.setattr(runs, "collect", lambda *a, **k: None)
+    monkeypatch.setattr(runs, "prepare", lambda *a, **k: None)
 
     def go(**options):
         out = StringIO()
@@ -188,3 +192,10 @@ def test_the_test_set_runs_once_and_only_as_it_was_frozen(ready, tmp_path, setti
         ready(run=True, call_cap=9, frozen=frozen, out=str(tmp_path / "b.jsonl"))
     assert not (tmp_path / "b.jsonl").exists()
     ready(resume=str(tmp_path / "a.jsonl"), call_cap=9, frozen=frozen)
+
+    # A new freeze is no way round it, and neither is an older run's file.
+    with pytest.raises(CommandError, match="It runs once"):
+        ready(freeze=str(tmp_path / "second.json"))
+    (tmp_path / "lock.test-run.json").write_text('{"run_id": "another"}')
+    with pytest.raises(CommandError, match="already ran as another"):
+        ready(resume=str(tmp_path / "a.jsonl"), call_cap=9, frozen=frozen)
