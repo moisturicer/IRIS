@@ -55,6 +55,8 @@ PREFIXES = {
     ("agent-research-18", "research-15"): "6864b6f520d95e2bd02db71b9dce429328bae4c90a27f333df5aecbf9bd176a7",
     # Recorded when agent-research-19 was written (IR-1444); view_attachment is added when earlier images exist.
     ("agent-research-19", "research-16"): "973e09859c39c8601f3225b4a96edb76e8a0d76d934d6204effdb78302dd3d84",
+    # Recorded when agent-research-20 was written (IR-1448): research-16's tools, its own text.
+    ("agent-research-20", "research-16"): "1eaadf027b2d7909dc471d636d68524cf93bc3e4597612de52a6c5e54e623231",
 }
 #: The notes, prefixes and repair texts every research version sends, before the move.
 NOTES = "74d1d448eb110799d49624570b4ca686e8ddca28adf6cb0d53b647db008f27d2"
