@@ -7,7 +7,7 @@ import re
 from rest_framework import serializers
 
 from apps.ai.models import UniLinkSubmission
-from core.text_limits import FREE_TEXT_MAX_LENGTH, too_long, too_long_message
+from core.text_limits import too_long, too_long_message
 
 TITLE_MAX_LENGTH = 500
 EXCERPT_LENGTH = 200
