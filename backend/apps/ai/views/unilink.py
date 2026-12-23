@@ -8,7 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 
-from apps.ai.unilink import UniLinkOffSwitch, submissions
+from apps.ai.unilink import UniLinkOffSwitch, results, submissions
 from apps.ai.unilink.serializers import SubmissionDetailSerializer, SubmissionSerializer, SubmitSerializer
 
 NOT_A_PROPOSAL = "UniLink starts from a proposal. This is not one."
@@ -68,7 +68,8 @@ class SubmissionView(UniLinkOffSwitch, generics.GenericAPIView):
         return get_object_or_404(submissions.mine(self.request.user), pk=pk)
 
     def get(self, request, pk):
-        return Response(SubmissionDetailSerializer(self._mine(pk)).data)
+        submission = self._mine(pk)
+        return Response({**SubmissionDetailSerializer(submission).data, **results.of_submission(submission, request.user)})
 
     def delete(self, request, pk):
         """Everything found for it goes too, and a run in progress stops at its next step."""

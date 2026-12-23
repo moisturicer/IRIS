@@ -999,6 +999,22 @@ class RecordViewSet(viewsets.ModelViewSet):
             "results": [record_card(m.record, m.score) for m in related.matches],
         })
 
+    @action(detail=True, methods=["get"], url_path="build-on")
+    def build_on(self, request, pk=None):
+        """
+        GET /records/<id>/build-on/ -- UniLink's papers and Proposals (IR-1454).
+
+        On a Proposal, `papers` it could build on. On a paper, `proposals` that
+        could continue it, as summary cards. 404 while UniLink is off.
+        """
+        from apps.ai.unilink import require_enabled, results
+
+        require_enabled()
+        record = self.get_object()
+        if record.record_type and record.record_type.name == RecordTypeName.PROPOSAL:
+            return Response({"papers": results.papers_for(record, request.user)})
+        return Response({"proposals": results.proposals_building_on(record, request.user)})
+
     @action(detail=True, methods=["get"], url_path="related-research")
     def related_research(self, request, pk=None):
         """
