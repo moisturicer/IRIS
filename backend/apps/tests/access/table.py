@@ -150,6 +150,8 @@ RECORDS: dict[str, Entry | Shadowed] = {
         "POST": _case(READS_RECORD, kwargs=RECORD, data={}),
         "DELETE": _case(SIGNED_IN, kwargs=RECORD),
     }),
+    # Summary cards of Discoverable Proposals (ADR-032 §8, IR-1453).
+    "record-proposals": Entry({"GET": _case(SIGNED_IN)}),
     "record-mine": Entry({"GET": _case(SIGNED_IN)}),
 
     # -- one record ------------------------------------------------------
@@ -180,6 +182,11 @@ RECORDS: dict[str, Entry | Shadowed] = {
     # office, Adviser or RDCO does. An empty body is a 400 for the owner, so the
     # call changes nothing.
     "record-contact-person": Entry({"POST": _case(OWNER_ACTS, kwargs=RECORD, data={})}),
+    # ADR-032 §8 (IR-1453): an owner makes their Proposal Discoverable. `record`
+    # is a Thesis, so the owner gets a 400 and the call changes nothing.
+    "record-visibility": Entry({"PUT": _case(
+        OWNER_ACTS, kwargs=RECORD, data={"proposal_visibility": "discoverable"},
+    )}),
     "record-continue-as": Entry({"POST": _case(
         OWNER_ACTS, kwargs=RECORD, data={"record_type": Ref("record", "record_type_id")},
     )}),

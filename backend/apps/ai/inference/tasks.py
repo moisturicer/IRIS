@@ -21,6 +21,8 @@ class InferenceTask(Enum):
     ADR-056 §10), reached only through ``CompositionRoot.figure_describer``.
     ``TRANSCRIBE_FORMULA`` reads a Formula crop as LaTeX (IR-1102, ADR-067
     §Amendment), reached only through ``CompositionRoot.formula_transcriber``.
+    ``UNILINK_READ``, ``UNILINK_GAPS`` and ``UNILINK_JUDGE`` read a proposal,
+    find what it is missing and judge possible matches (IR-1455, ADR-082).
     """
 
     ANSWER = "answer"
@@ -32,6 +34,9 @@ class InferenceTask(Enum):
     SUMMARY = "summary"
     DESCRIBE_FIGURE = "describe_figure"
     TRANSCRIBE_FORMULA = "transcribe_formula"
+    UNILINK_READ = "unilink_read"
+    UNILINK_GAPS = "unilink_gaps"
+    UNILINK_JUDGE = "unilink_judge"
 
     @property
     def settings_prefix(self) -> str:

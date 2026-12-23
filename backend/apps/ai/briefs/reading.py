@@ -77,7 +77,7 @@ def reading_sections(title, sources, context_window, output_tokens, system=SYSTE
     return sections
 
 
-def _normalized(text):
+def normalized(text):
     return " ".join(text.split())
 
 
@@ -145,8 +145,8 @@ def verify_fields(reply, sources, stored_text, fields=FIELDS, metrics=False):
                     supporting = [
                         source for source in sources
                         if source.source_page == page
-                        and _normalized(quote) in _normalized(source.content)
-                        and _normalized(quote) in _normalized(stored_text[source.chunk_id])
+                        and normalized(quote) in normalized(source.content)
+                        and normalized(quote) in normalized(stored_text[source.chunk_id])
                     ]
                     if not supporting:
                         failed = True

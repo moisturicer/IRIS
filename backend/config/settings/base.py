@@ -785,6 +785,33 @@ LLM_TRANSCRIBE_FORMULA_REASONING = config(
 LLM_TRANSCRIBE_FORMULA_PROVIDER_ONLY = config("LLM_TRANSCRIBE_FORMULA_PROVIDER_ONLY", default="")
 LLM_TRANSCRIBE_FORMULA_PROVIDER_PINS = config("LLM_TRANSCRIBE_FORMULA_PROVIDER_PINS", default="")
 
+# UniLink's model tasks (IR-1455). Off until a model is set; all required once
+# IR-1453's AI_UNILINK_ENABLED is on.
+LLM_UNILINK_READ_VENDOR = config("LLM_UNILINK_READ_VENDOR", default="")
+LLM_UNILINK_READ_BASE_URL = config("LLM_UNILINK_READ_BASE_URL", default="")
+LLM_UNILINK_READ_API_KEY = config("LLM_UNILINK_READ_API_KEY", default="")
+LLM_UNILINK_READ_MODEL = config("LLM_UNILINK_READ_MODEL", default="")
+LLM_UNILINK_READ_FALLBACK_MODELS = config("LLM_UNILINK_READ_FALLBACK_MODELS", default="")
+LLM_UNILINK_READ_PROVIDER_ONLY = config("LLM_UNILINK_READ_PROVIDER_ONLY", default="")
+LLM_UNILINK_READ_PROVIDER_PINS = config("LLM_UNILINK_READ_PROVIDER_PINS", default="")
+LLM_UNILINK_READ_MAX_OUTPUT_TOKENS = config("LLM_UNILINK_READ_MAX_OUTPUT_TOKENS", default="")
+LLM_UNILINK_GAPS_VENDOR = config("LLM_UNILINK_GAPS_VENDOR", default="")
+LLM_UNILINK_GAPS_BASE_URL = config("LLM_UNILINK_GAPS_BASE_URL", default="")
+LLM_UNILINK_GAPS_API_KEY = config("LLM_UNILINK_GAPS_API_KEY", default="")
+LLM_UNILINK_GAPS_MODEL = config("LLM_UNILINK_GAPS_MODEL", default="")
+LLM_UNILINK_GAPS_FALLBACK_MODELS = config("LLM_UNILINK_GAPS_FALLBACK_MODELS", default="")
+LLM_UNILINK_GAPS_PROVIDER_ONLY = config("LLM_UNILINK_GAPS_PROVIDER_ONLY", default="")
+LLM_UNILINK_GAPS_PROVIDER_PINS = config("LLM_UNILINK_GAPS_PROVIDER_PINS", default="")
+LLM_UNILINK_GAPS_MAX_OUTPUT_TOKENS = config("LLM_UNILINK_GAPS_MAX_OUTPUT_TOKENS", default="")
+LLM_UNILINK_JUDGE_VENDOR = config("LLM_UNILINK_JUDGE_VENDOR", default="")
+LLM_UNILINK_JUDGE_BASE_URL = config("LLM_UNILINK_JUDGE_BASE_URL", default="")
+LLM_UNILINK_JUDGE_API_KEY = config("LLM_UNILINK_JUDGE_API_KEY", default="")
+LLM_UNILINK_JUDGE_MODEL = config("LLM_UNILINK_JUDGE_MODEL", default="")
+LLM_UNILINK_JUDGE_FALLBACK_MODELS = config("LLM_UNILINK_JUDGE_FALLBACK_MODELS", default="")
+LLM_UNILINK_JUDGE_PROVIDER_ONLY = config("LLM_UNILINK_JUDGE_PROVIDER_ONLY", default="")
+LLM_UNILINK_JUDGE_PROVIDER_PINS = config("LLM_UNILINK_JUDGE_PROVIDER_PINS", default="")
+LLM_UNILINK_JUDGE_MAX_OUTPUT_TOKENS = config("LLM_UNILINK_JUDGE_MAX_OUTPUT_TOKENS", default="")
+
 # ---- The verbatim history window (IR-449, ADR-026 §6) -------------------
 #
 # How much of a Conversation goes into the prompt verbatim. This was
@@ -990,6 +1017,9 @@ AI_OVERVIEW_CLAIM_TIMEOUT_SECONDS = config(
 # Full-paper briefs remain off pending acceptance of their proposed ADR.
 # Generation additionally requires enforced shared provider admission.
 AI_PAPER_BRIEFS_ENABLED = config("AI_PAPER_BRIEFS_ENABLED", default=False, cast=bool)
+# UniLink (IR-1452). Off, every UniLink route answers 404. Leave it off until
+# ADR-081 and ADR-082 are Accepted.
+AI_UNILINK_ENABLED = config("AI_UNILINK_ENABLED", default=False, cast=bool)
 # Approximate, and printed as approximate. Vendor pricing is not in this
 # repository's control, so this is a figure for deciding whether a run is
 # worth starting, never a quote. Voyage's contextualized-embedding list price
