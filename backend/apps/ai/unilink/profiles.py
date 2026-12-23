@@ -7,7 +7,6 @@ a new reading replaces the old one, and unchanged text is skipped.
 
 from __future__ import annotations
 
-import hashlib
 import logging
 from dataclasses import dataclass
 from datetime import timedelta
@@ -56,7 +55,7 @@ class Source:
 
     @property
     def text_hash(self) -> str:
-        return hashlib.sha256(f"{self.work.title}\n\n{self.work.text}".encode()).hexdigest()
+        return self.work.text_hash
 
     @property
     def calls(self) -> int:
@@ -114,7 +113,7 @@ def source_of(record_id: int) -> Optional[Source]:
     if subject is None:
         return None
     text = (record.abstract or "").strip() if subject == PROPOSAL else _paper_text(record)
-    return Source(record.pk, subject, Work(record.title, text)) if text else None
+    return Source(record.pk, subject, Work(record.title, text).without_emails()) if text else None
 
 
 def _paper_text(record: Record) -> str:
@@ -206,9 +205,7 @@ def _save(profile: WorkProfile, reading: Reading, items: list[ProfileItem], usag
         Record.objects.select_for_update().filter(pk=profile.proposal_id or profile.paper_id).first()
         if not allowed():
             raise StepFailed(READ_STEP, NO_LONGER_ALLOWED)
-        for position, item in enumerate(items):
-            item.profile, item.position = profile, position
-        ProfileItem.objects.bulk_create(items)
+        save_items(profile, items)
         profile.problem = reading.problem_plain
         profile.model_name = usage[READ_STEP]["model"][:100]
         profile.usage = usage
@@ -229,6 +226,12 @@ def _failed(profile: WorkProfile, reason: str, usage: dict) -> Result:
 
 
 # -- what is saved -------------------------------------------------------------
+
+
+def save_items(profile: WorkProfile, items: list[ProfileItem]) -> None:
+    for position, item in enumerate(items):
+        item.profile, item.position = profile, position
+    ProfileItem.objects.bulk_create(items)
 
 
 def offers_and_needs(analysis: Analysis) -> Iterator[ProfileItem]:

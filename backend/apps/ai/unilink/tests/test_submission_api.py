@@ -86,6 +86,8 @@ def test_an_idea_is_saved_and_handed_to_the_worker(owner, queued, django_capture
     "", "   ", "We want to forecast river floods.", "We want to forecast river floods",
     "Dr. Santos wants to forecast river floods, e.g. in Cebu.",
     "Floods. Rivers. Sensors.",
+    "We want to forecast river\nfloods in Cebu.",
+    "We study U.S. river floods.",
 ])
 def test_less_than_two_sentences_is_refused_and_says_so(owner, queued, text):
     response = submit(owner, text=text)
@@ -99,6 +101,10 @@ def test_less_than_two_sentences_is_refused_and_says_so(owner, queued, text):
     "we want to forecast floods. we will use sensors",
     "How do rivers flood? We will measure it!",
     "Forecast river floods in Cebu\nCheck them against water levels",
+    "We measure rain, wind, etc. We will forecast floods.",
+    "The local office said no. We will build a sensor.",
+    "Sensors answer within 50 ms. We need more of them.",
+    "We forecast floods.We need water levels.",
 ])
 def test_two_sentences_are_enough(owner, queued, text):
     assert submit(owner, text=text).status_code == 202
@@ -196,6 +202,13 @@ def test_office_staff_and_the_system_admin_are_strangers_too(owner, queued):
         assert client_for(make_user(f"{role}@iris.test", role)).get(detail(mine)).status_code == 404
 
 
+def test_a_draft_that_names_you_looks_missing(owner, stranger, queued):
+    draft = proposal(stranger)
+    Record.objects.filter(pk=draft.pk).update(pipeline_status=PipelineStatus.DRAFT, proposal_visibility="private")
+    RecordOwner.objects.create(record=draft, user=owner)
+    assert submit(owner, proposal=draft.pk).status_code == 404
+
+
 def test_signed_out_is_refused(queued):
     anyone = APIClient()
     assert anyone.post(reverse("ai-unilink-submissions"), {"text": IDEA}, format="json").status_code == 401
@@ -239,6 +252,17 @@ def test_over_the_limit_is_refused_and_reading_still_works(owner, stranger, queu
     assert submit(owner, title="3", text=IDEA).status_code == 429
     assert client_for(owner).get(reverse("ai-unilink-submissions")).status_code == 200
     assert submit(stranger, text=IDEA).status_code == 202
+
+
+def test_only_accepted_submissions_count(owner, queued, monkeypatch):
+    rates(monkeypatch, unilink_submission="1/day", unilink_submission_day="2/day")
+    submit(owner, text="One sentence only.")
+    assert submit(owner, text=IDEA).status_code == 202
+    for _ in range(3):
+        assert submit(owner, title="again", text=IDEA).status_code == 429
+    # The hourly refusals used none of the day's allowance.
+    rates(monkeypatch, unilink_submission="9/day", unilink_submission_day="2/day")
+    assert submit(owner, title="later", text=IDEA).status_code == 202
 
 
 def test_the_limits_are_ten_an_hour_and_a_daily_one(settings):

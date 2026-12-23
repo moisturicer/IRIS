@@ -29,11 +29,6 @@ class SubmissionListView(UniLinkOffSwitch, generics.ListAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = SubmissionSerializer
 
-    def get_throttles(self):
-        # Each submission is paid for; reading them isn't.
-        extra = [SubmissionThrottle(), SubmissionDayThrottle()] if self.request.method == "POST" else []
-        return [*super().get_throttles(), *extra]
-
     def get_queryset(self):
         return submissions.mine(self.request.user)
 
@@ -43,8 +38,15 @@ class SubmissionListView(UniLinkOffSwitch, generics.ListAPIView):
         fields = dict(sent.validated_data)
         if "proposal" in fields:
             fields["proposal"] = self._own_proposal(fields["proposal"])
+        self._count(request)
         submission = submissions.submit(request.user, **fields)
         return Response(SubmissionSerializer(submission).data, status=status.HTTP_202_ACCEPTED)
+
+    def _count(self, request):
+        """Count one submission. Here and not in ``throttle_classes``, so a refused one costs nothing."""
+        for throttle in (SubmissionThrottle(), SubmissionDayThrottle()):
+            if not throttle.allow_request(request, self):
+                self.throttled(request, throttle.wait())
 
     def _own_proposal(self, record_id):
         try:
@@ -71,6 +73,6 @@ class SubmissionView(UniLinkOffSwitch, generics.GenericAPIView):
         return Response(SubmissionDetailSerializer(self._mine(pk)).data)
 
     def delete(self, request, pk):
-        """Everything found for it goes too, and a run in progress stops at its next step."""
-        self._mine(pk).delete()
+        """Everything found for it goes too."""
+        submissions.delete(self._mine(pk))
         return Response(status=status.HTTP_204_NO_CONTENT)
