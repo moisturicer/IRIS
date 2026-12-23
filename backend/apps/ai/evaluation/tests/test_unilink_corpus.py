@@ -238,6 +238,18 @@ def test_volunteer_ideas_are_placed_with_no_volunteer_on_both_sides(lock):
         add_volunteer_ideas(placed, ideas)
 
 
+@pytest.mark.parametrize("said, need", [
+    ("expertise in theoretical computer science, and", "theoretical computer science"),
+    ("experts in spectroscopy will", "spectroscopy"),
+    ("expertise in this area to", None),
+    ("expertise in using supercomputers to", None),
+])
+def test_an_expertise_is_named_whole_or_not_at_all(said, need):
+    text = f"{'We study the weather. ' * 40}Our team will use {said} finish the work. {'It rains here. ' * 40}"
+    found = [n.what for n in propose_needs(Project("ukri:1", "Rain", text, "ecology", "UK", (), ())) if n.type == "expertise"]
+    assert found == ([need] if need else [])
+
+
 def test_too_few_volunteer_ideas_are_refused(lock):
     with pytest.raises(CorpusError, match="volunteer"):
         add_volunteer_ideas(lock, [{"key": "idea:1", "volunteer": "V1", "field": "ecology", "title": "t", "text": "x"}])
