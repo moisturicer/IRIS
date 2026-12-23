@@ -310,8 +310,11 @@ _NEEDS = {
     "channel": r"policy[- ]?makers|museum exhibits?|science cent(?:er|re)s?|public outreach|"
                r"(?:k-12|school) teachers|practitioners|charities|exhibitions?|"
                r"non-?governmental organi[sz]ations|citizen scien(?:ce|tists)",
-    "expertise": r"(?:(?<=expertise in )|(?<=experts in ))(?!using |order |the |a |an |two |three |both |all |various )"
-                 r"[a-z][a-z-]+(?: (?!and |or |to |of |for |in |with )[a-z][a-z-]+)?",
+    "expertise": r"(?:(?<=expertise in )|(?<=experts in ))(?!order |the |a |an |both |all |various |this |these |their |those |new |"
+                 r"(?!engineering)\w+ing |\w+ fields )"
+                 # A whole phrase or nothing: half of one names no field.
+                 r"[a-z][a-z-]{4,}(?: (?!(?:and|or|to|for|in|with|from|at|will|who|that)\b)[a-z][a-z-]+){0,3}"
+                 r"(?=[.,;:)]| (?:and|or|to|for|in|with|from|at|will|who|that)\b)",
 }
 _NEED_PATTERNS = {kind: re.compile(rf"(?<![\w-])(?:{pattern})(?![\w-])", re.I)
                   for kind, pattern in _NEEDS.items()}
