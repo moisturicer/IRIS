@@ -209,6 +209,17 @@ def generate_paper_brief(brief_id: int, claim: str):
     generate_brief(brief_id, claim)
 
 
+@shared_task(bind=True, max_retries=5)
+def build_work_profile(self, record_id: int):
+    """Read one open Proposal or published paper for UniLink (IR-1455)."""
+    from apps.ai.unilink.profiles import build
+
+    result = build(record_id)
+    if result.try_later and self.request.retries < self.max_retries:
+        raise self.retry(countdown=60 * 2 ** self.request.retries)
+    return {"record_id": record_id, "outcome": result.outcome.value, "reason": result.reason}
+
+
 @shared_task(bind=True, max_retries=3)
 def index_record(self, record_id: int, *, force: bool = False):
     """Both halves of one record's indexing, under one job (IR-282).
@@ -303,6 +314,9 @@ def _run_ingestion(self, extraction, force: bool) -> dict:
         from django.db import transaction
         pinned = str(extraction.source_revision) if extraction.source_revision else None
         ChunkSet.objects.filter(pk=outcome.chunk_set_id).update(source_revision=extraction.source_revision)
+        from apps.ai.unilink.profiles import queue_on_commit
+
+        queue_on_commit(outcome.record_id)
         transaction.on_commit(lambda: embed_chunk_set.delay(
             outcome.record_id, chunk_set_id=outcome.chunk_set_id, source_revision=pinned,
         ))

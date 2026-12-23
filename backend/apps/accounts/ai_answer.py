@@ -94,6 +94,7 @@ def include_papers(user: User, *, papers: str | None) -> list[int]:
     if papers != SCOPE_ALL:
         return []
     from apps.ai.tasks import send_to_ai_on_commit
+    from apps.ai.unilink.profiles import queue_on_commit
     from apps.records.models import Record
 
     ids = list(
@@ -106,6 +107,7 @@ def include_papers(user: User, *, papers: str | None) -> list[int]:
         Record.objects.filter(pk__in=ids).update(ai_consent=True)
     for record_id in ids:
         send_to_ai_on_commit(record_id)
+        queue_on_commit(record_id)  # the update() above sends no signal
     return ids
 
 
