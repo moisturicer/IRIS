@@ -14,13 +14,12 @@ from collections import Counter
 from typing import Any, Mapping, Optional, Sequence
 
 from .engines import mismatches
-from .stats import percentile
+from .stats import percentile, wilson
 
 ARMS = ("current", "fixed_synthesis", "controller", "runtime")
 #: `capability` compares a larger allowance on purpose and is never an architecture result (IR-740).
 MODES = ("architecture", "model", "capability")
 DEFAULT_MIN_EXAMPLES = 10
-Z = 1.96
 
 TARGET_LABEL = "proposed owner-review target — not an approved release gate"
 TARGETS = {"task_completion": 0.90, "claim_support": 0.95, "citation_support": 0.95,
@@ -45,16 +44,6 @@ FAKE_NOTE = ("fake providers: contract check only, never quality evidence")
 
 class ScoringError(ValueError):
     """The inputs cannot be scored honestly: say why."""
-
-
-def wilson(successes: int, total: int, z: float = Z) -> tuple[Optional[float], Optional[float]]:
-    if not total:
-        return (None, None)
-    p = successes / total
-    denom = 1 + z * z / total
-    centre = (p + z * z / (2 * total)) / denom
-    half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
-    return (max(0.0, centre - half), min(1.0, centre + half))
 
 
 def _frac(numerator: int, denominator: int) -> dict:
