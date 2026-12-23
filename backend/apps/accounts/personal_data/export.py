@@ -441,6 +441,24 @@ def saved_replies(user) -> list[dict]:
     ]
 
 
+def unilink_submissions(user) -> list[dict]:
+    """The ideas the person gave UniLink (IR-1453). One started from a Proposal names it."""
+    from apps.ai.models import UniLinkSubmission
+
+    rows = list(UniLinkSubmission.objects.filter(owner=user).order_by("created_at", "id"))
+    titles = _readable_titles(user, {row.proposal_id for row in rows if row.proposal_id})
+    return [
+        {
+            "title": row.title,
+            "text": row.text,
+            "proposal": _paper(row.proposal_id, titles) if row.proposal_id else None,
+            "state": row.state,
+            "created_at": row.created_at,
+        }
+        for row in rows
+    ]
+
+
 def viewed_marks(user) -> list[dict]:
     """The sections the person ticked as viewed in a review comparison (IR-877):
     which paper and Version, and the section's heading as the reader keyed it."""
@@ -898,6 +916,7 @@ SECTIONS: dict[str, Callable] = {
     "comment_reports": comment_reports,
     "discovery": discovery,
     "conversations": conversations,
+    "unilink_submissions": unilink_submissions,
     "download_requests": download_requests,
     "delete_requests": delete_requests,
     "notifications": notifications,

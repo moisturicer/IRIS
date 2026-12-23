@@ -70,6 +70,7 @@ INCLUDED: dict[str, str] = {
     "ai.Conversation": "conversations",
     "ai.Turn": "conversations",
     "ai.TurnCitation": "conversations",
+    "ai.UniLinkSubmission": "unilink_submissions",
     "records.DownloadRequest": "download_requests",
     "records.DeleteRequest": "delete_requests",
     "notifications.Notification": "notifications",
@@ -96,6 +97,10 @@ _CREDENTIAL = "A credential or the record of one: never exported (ADR-051 decisi
 _PAPER_DERIVED = (
     "Made by the system from a paper's text (an index, vector, extraction or summary). "
     "The paper's own details are exported, and this holds nothing the person wrote."
+)
+_UNILINK_DERIVED = (
+    "What the AI worked out from a UniLink idea or a paper, and the matches it found. "
+    "The idea the person typed is exported."
 )
 _AI_MECHANICS = (
     "Operational record of how an Ask IRIS answer was produced. What the person asked "
@@ -150,6 +155,14 @@ EXCLUDED: dict[str, str] = {
         "An image the person attached to an Ask IRIS question. Like the conversation it belongs to, which "
         "the AI runtime keeps, it is opened in Ask IRIS and is not in this download."
     ),
+    "ai.WorkProfile": _UNILINK_DERIVED,
+    "ai.ProfileItem": _UNILINK_DERIVED,
+    "ai.ProfileItemEmbedding": _UNILINK_DERIVED,
+    "ai.MatchRun": _UNILINK_DERIVED,
+    "ai.Match": _UNILINK_DERIVED,
+    "ai.MatchPair": _UNILINK_DERIVED,
+    "ai.PaperLink": _UNILINK_DERIVED,
+    "ai.PairNotice": "Which two Proposals were told about each other. The notice itself is exported.",
     "ai.ScreeningJudgment": (
         "A cache of the system's verdict on whether a paper fits a question, holding a quote "
         "from the paper rather than anything the person wrote."
