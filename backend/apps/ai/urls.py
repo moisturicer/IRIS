@@ -5,6 +5,7 @@ from .views.grants import (
     ReaderPathView, ReaderSessionGrantView, RunGrantRenewView, RunGrantView, RuntimeEdgeGrantView,
 )
 from .views.runtime_figures import RuntimeFigureListView, RuntimeFigureView
+from .views.unilink import SubmissionListView, SubmissionView
 
 from .views import (
     AIStatusView,
@@ -40,6 +41,8 @@ urlpatterns = [
          name="ai-runtime-figure"),
     path("attachments/", ChatAttachmentUploadView.as_view(), name="ai-attachments"),
     path("attachments/<uuid:pk>/", ChatAttachmentView.as_view(), name="ai-attachment"),
+    path("unilink/submissions/", SubmissionListView.as_view(), name="ai-unilink-submissions"),
+    path("unilink/submissions/<uuid:pk>/", SubmissionView.as_view(), name="ai-unilink-submission"),
     path("reader/", ReaderPathView.as_view(), name="ai-reader-path"),
     path("search/", RetiredAnswerView.as_view(), name="ai-search"),
     path("status/", AIStatusView.as_view(),       name="ai-status"),

@@ -1,0 +1,71 @@
+"""What the UniLink routes accept and return (IR-1454). Only the fields named here leave IRIS."""
+
+from __future__ import annotations
+
+import re
+
+from rest_framework import serializers
+
+from apps.ai.models import UniLinkSubmission
+from core.text_limits import FREE_TEXT_MAX_LENGTH, too_long, too_long_message
+
+TITLE_MAX_LENGTH = 500
+EXCERPT_LENGTH = 200
+
+ONE_OR_THE_OTHER = "Send your idea as text, or name one of your proposals, not both."
+TITLE_IS_THE_PROPOSALS = "A proposal keeps its own title."
+TOO_SHORT = "Write at least two sentences about your idea."
+
+#: A full stop here doesn't end a sentence.
+_ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|et al|etc|vs|cf|dr|mr|mrs|ms|prof|engr|fig|no)\.", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"[.!?]+[\"'”’)\]]*\s+|\n+")
+
+
+def sentences(text: str) -> int:
+    """How many sentences ``text`` has. One word alone isn't one."""
+    pieces = _SENTENCE_END.split(_ABBREVIATION.sub("", text))
+    return sum(len(piece.split()) > 1 for piece in pieces)
+
+
+class SubmitSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=TITLE_MAX_LENGTH, required=False, allow_blank=True)
+    text = serializers.CharField(required=False, allow_blank=True)
+    proposal = serializers.IntegerField(required=False, min_value=1)
+
+    def validate_text(self, text):
+        if too_long(text):
+            raise serializers.ValidationError(too_long_message("Your idea"))
+        if sentences(text) < 2:
+            raise serializers.ValidationError(TOO_SHORT)
+        return text
+
+    def validate(self, attrs):
+        if ("text" in attrs) == ("proposal" in attrs):
+            raise serializers.ValidationError({"detail": ONE_OR_THE_OTHER})
+        if "proposal" in attrs and attrs.get("title"):
+            raise serializers.ValidationError({"title": [TITLE_IS_THE_PROPOSALS]})
+        return attrs
+
+
+class SubmissionSerializer(serializers.ModelSerializer):
+    """One row of the list."""
+
+    proposal = serializers.SerializerMethodField()
+    excerpt = serializers.SerializerMethodField()
+
+    class Meta:
+        model = UniLinkSubmission
+        fields = ["id", "kind", "title", "excerpt", "proposal", "state", "reason", "created_at", "updated_at"]
+
+    def get_proposal(self, submission):
+        proposal = submission.proposal
+        return {"id": proposal.pk, "title": proposal.title} if proposal else None
+
+    def get_excerpt(self, submission) -> str:
+        text = " ".join(submission.text.split())
+        return text if len(text) <= EXCERPT_LENGTH else f"{text[:EXCERPT_LENGTH].rstrip()}…"
+
+
+class SubmissionDetailSerializer(SubmissionSerializer):
+    class Meta(SubmissionSerializer.Meta):
+        fields = ["id", "kind", "title", "text", "proposal", "state", "reason", "created_at", "updated_at"]

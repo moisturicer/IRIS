@@ -16,7 +16,7 @@ RATE_KEYS = (
     "API_THROTTLE_ANON_BURST", "API_THROTTLE_USER_BURST", "API_THROTTLE_AI_QUERY_BURST",
     "API_THROTTLE_LOGIN_BURST", "API_THROTTLE_REGISTER_BURST",
     "API_THROTTLE_COMMENT", "API_THROTTLE_COMMENT_BURST",
-    "API_THROTTLE_AI_ATTACHMENT",
+    "API_THROTTLE_AI_ATTACHMENT", "API_THROTTLE_UNILINK", "API_THROTTLE_UNILINK_DAY",
 )
 # Soft limits (IR-999): a per-minute burst and a daily backstop per budget.
 DEFAULT_RATES = {
@@ -29,6 +29,7 @@ DEFAULT_RATES = {
     "personal_data_export": "5/hour", "ai_runtime_edge": "10000/hour",
     "public_comment_burst": "10/minute", "public_comment": "200/day",
     "ai_attachment": "60/hour",
+    "unilink_submission": "10/hour", "unilink_submission_day": "30/day",
 }
 
 
@@ -70,6 +71,8 @@ def test_unset_rates_keep_existing_defaults_even_in_debug(debug, module):
     ("API_THROTTLE_COMMENT", "public_comment", "500/day"),
     ("API_THROTTLE_COMMENT_BURST", "public_comment_burst", "30/minute"),
     ("API_THROTTLE_AI_ATTACHMENT", "ai_attachment", "200/hour"),
+    ("API_THROTTLE_UNILINK", "unilink_submission", "50/hour"),
+    ("API_THROTTLE_UNILINK_DAY", "unilink_submission_day", "90/day"),
 ])
 @pytest.mark.parametrize("module", ["base", "development"])
 def test_each_rate_can_be_overridden_independently(key, scope, value, module):
