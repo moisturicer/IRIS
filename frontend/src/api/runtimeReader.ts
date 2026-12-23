@@ -82,7 +82,7 @@ export interface ReaderConversation {
       regions?: { page: number; left: number; top: number; right: number; bottom: number }[] }[];
     papers?: { title: string; record_id: number }[];
     created_at?: string;
-    /** What the runtime counted or read for this answer; `readCounts` picks out what the page draws (IR-1441). */
+    /** What the runtime counted or read for this answer; `readCounts` and `readStated` pick out what the page draws (IR-1441, IR-1450). */
     facts?: unknown }[];
 }
 

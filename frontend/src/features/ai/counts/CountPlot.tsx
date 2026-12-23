@@ -1,6 +1,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, Pie, PieChart, Tooltip, XAxis, YAxis } from "recharts";
 import type { CountRow } from "./breakdown";
 import { shareLabel } from "./breakdown";
+import { NameTick } from "./NameTick";
 import { sliceFill } from "./slices";
 
 const HEIGHT = 288;
@@ -41,15 +42,6 @@ function Readout({ active, payload, total, selectable }: {
       </p>
       {selectable && row.question && <p className="mt-0.5 text-label text-ink-quiet">Select to ask about these</p>}
     </div>
-  );
-}
-
-/** A group's name under its column, wrapped inside the column's own width. */
-function NameTick({ x = 0, y = 0, payload, band }: { x?: number; y?: number; payload?: { value: string }; band: number }) {
-  return (
-    <foreignObject x={Number(x) - band / 2} y={Number(y)} width={band} height={64}>
-      <div className="text-center text-label leading-4 text-ink-quiet [overflow-wrap:anywhere]">{payload?.value}</div>
-    </foreignObject>
   );
 }
 

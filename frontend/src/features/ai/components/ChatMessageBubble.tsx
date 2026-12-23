@@ -218,6 +218,7 @@ export function ChatMessageBubble({
             papers={message.papers}
             counts={message.counts}
             countedAt={message.countedAt}
+            stated={message.stated}
             className={ANSWER_MARKDOWN}
           />
         ) : null}

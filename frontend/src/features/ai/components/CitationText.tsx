@@ -9,10 +9,13 @@ import "katex/dist/katex.min.css";
 import type { ChatCitation } from "@/types/ai";
 import type { ExactCount } from "../counts/breakdown";
 import { CountChart } from "../counts/CountChart";
-import { COUNT_ELEMENT, remarkCounts } from "../counts/placeCounts";
+import { COUNT_ELEMENT, MAX_COUNTS, remarkCounts } from "../counts/placeCounts";
 import { AnswerFigure } from "../figures/AnswerFigure";
 import { FIGURE_ELEMENT, remarkFigures } from "../figures/placeFigures";
 import { RecordFiguresContext } from "../figures/recordFigures";
+import { VALUES_ELEMENT, remarkValues } from "../values/placeValues";
+import type { StatedValues } from "../values/statedValues";
+import { ValueChart } from "../values/ValueChart";
 import { hasCitationQuote, openCitationLabel, useCitationLink } from "@/lib/citedPage";
 import { CITATION_SCHEME, PENDING, remarkCitations } from "./citationMarks";
 import { remarkLimitMath } from "./mathLimit";
@@ -146,10 +149,28 @@ function PlacedCount({ "data-count": placed }: { "data-count"?: string }) {
   return count ? <CountChart count={count} countedAt={countedAt} /> : null;
 }
 
+/** The checked tables a placed chart is drawn from (IR-1450). */
+const AnswerValues = createContext<readonly StatedValues[]>([]);
+
+function PlacedValues({ "data-values": placed }: { "data-values"?: string }) {
+  const { citations } = useContext(AnswerCitations);
+  const data = useContext(AnswerValues)[Number(placed)];
+  if (!data) return null;
+  const cited = (marker: number) => citations.find((c) => c.marker === marker);
+  const papers = new Set(data.rows.flatMap((row) => row.citations).map((n) => cited(n)?.record_id).filter((id) => id !== undefined));
+  return (
+    <ValueChart data={data} papers={papers.size} cite={(marker) => {
+      const citation = cited(marker);
+      return citation ? <CitationChip key={marker} citation={citation} /> : null;
+    }} />
+  );
+}
+
 const NO_COUNTS: readonly ExactCount[] = [];
+const NO_VALUES: readonly StatedValues[] = [];
 
 /** The elements react-markdown is asked to draw that are not HTML. */
-const PLACED_COMPONENTS = { [FIGURE_ELEMENT]: PlacedFigure, [COUNT_ELEMENT]: PlacedCount } as object;
+const PLACED_COMPONENTS = { [FIGURE_ELEMENT]: PlacedFigure, [COUNT_ELEMENT]: PlacedCount, [VALUES_ELEMENT]: PlacedValues } as object;
 
 interface CitationTextProps {
   text: string;
@@ -163,10 +184,12 @@ interface CitationTextProps {
   /** Exact breakdowns behind the text, drawn under the block that names their groups. */
   counts?: readonly ExactCount[];
   countedAt?: string;
+  /** Tables of the text whose values were checked, each drawn as a chart with it or in its place. */
+  stated?: readonly StatedValues[];
   className?: string;
 }
 
-export function CitationText({ text, citations, streaming = false, pageMarkers = false, papers = [], counts = NO_COUNTS, countedAt, className }: CitationTextProps) {
+export function CitationText({ text, citations, streaming = false, pageMarkers = false, papers = [], counts = NO_COUNTS, countedAt, stated = NO_VALUES, className }: CitationTextProps) {
   const figures = useContext(RecordFiguresContext);
   const byMarker = new Map(citations.map((citation) => [citation.marker, citation]));
 
@@ -201,9 +224,11 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
   return (
     <AnswerCitations.Provider value={{ citations, titled: !pageMarkers }}>
     <AnswerCounts.Provider value={{ counts, countedAt }}>
+    <AnswerValues.Provider value={stated}>
     <div className={className}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkLimitMath, [remarkCitations, { streaming }], [remarkFigures, { citations, figures }], [remarkCounts, { counts }]]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkLimitMath, [remarkCitations, { streaming }], [remarkFigures, { citations, figures }], [remarkValues, { values: stated }],
+          [remarkCounts, { counts, most: Math.max(0, MAX_COUNTS - stated.length) }]]}
         rehypePlugins={[rehypeHighlight, rehypeKatex]}
         components={{
           ...PLACED_COMPONENTS,
@@ -222,6 +247,7 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
         {linkPapers(nestLists(breakLongRuns(text)), streaming ? [] : papers)}
       </ReactMarkdown>
     </div>
+    </AnswerValues.Provider>
     </AnswerCounts.Provider>
     </AnswerCitations.Provider>
   );

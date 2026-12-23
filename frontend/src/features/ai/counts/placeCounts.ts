@@ -29,7 +29,7 @@ export function namedGroups(text: string, values: readonly (string | number)[]):
 }
 
 /** A remark plugin: each count goes once, under the first top-level block that names two of its groups. */
-export function remarkCounts({ counts }: { counts: readonly ExactCount[] }) {
+export function remarkCounts({ counts, most = MAX_COUNTS }: { counts: readonly ExactCount[]; most?: number }) {
   return (tree: MdNode) => {
     if (!counts.length || !tree.children) return;
     const placed: number[] = [];
@@ -45,7 +45,7 @@ export function remarkCounts({ counts }: { counts: readonly ExactCount[] }) {
       const under: MdNode[] = [];
       for (const { index, count, stated } of about) {
         // Two counts by one field are two breakdowns only when the answer gives each its total.
-        if (placed.length >= MAX_COUNTS || (!stated && placed.some((p) => counts[p].group_by === count.group_by))) continue;
+        if (placed.length >= most || (!stated && placed.some((p) => counts[p].group_by === count.group_by))) continue;
         placed.push(index);
         under.push({ type: "irisCount", children: [], data: { hName: COUNT_ELEMENT, hProperties: { "data-count": String(index) } } });
       }

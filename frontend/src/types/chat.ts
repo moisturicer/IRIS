@@ -7,6 +7,7 @@
  * lets both surfaces render through the same `ChatMessageBubble`.
  */
 import type { ExactCount } from "@/features/ai/counts/breakdown";
+import type { StatedValues } from "@/features/ai/values/statedValues";
 import type { ChatCitation, SemanticSearchResult, AnswerListing, AnswerComparison } from "./ai";
 
 export type ChatRole = "user" | "assistant";
@@ -25,6 +26,8 @@ export interface ChatMessage {
   counts?: ExactCount[];
   /** When those were counted. */
   countedAt?: string;
+  /** Tables of this answer whose values the runtime found in the cited passages (IR-1450). */
+  stated?: StatedValues[];
   listing?: AnswerListing;
   comparison?: AnswerComparison;
   question?: string;
