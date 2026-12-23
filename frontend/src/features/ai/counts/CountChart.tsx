@@ -1,6 +1,5 @@
-import { Component, lazy, Suspense, useContext, useId, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useContext, useId, useMemo, useState } from "react";
 import { format, isValid, parseISO } from "date-fns";
-import { SELECTED_SEGMENT } from "@/components/ui/highlightRoles";
 import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 import { Select } from "@/components/ui/Select";
 import { SkeletonBlock } from "@/components/ui/Skeleton";
@@ -8,6 +7,7 @@ import { useElementWidth } from "@/hooks/useElementWidth";
 import { cn } from "@/lib/utils";
 import { AskAboutContext } from "./askAbout";
 import { breakdown, FEW, shareLabel, shownRows, type CountRow, type ExactCount, type RowOrder } from "./breakdown";
+import { PlotBoundary, Segments } from "./chartParts";
 import { sliceFill, slices } from "./slices";
 
 const CountPlot = lazy(() => import("./CountPlot"));
@@ -19,30 +19,6 @@ const VIEWS: readonly { value: View; label: string; icon: string }[] = [
   { value: "pie", label: "Pie", icon: "fa-chart-pie" },
   { value: "table", label: "Table", icon: "fa-table" },
 ];
-
-function Segments<T extends string>({ name, value, options, onChange }: {
-  name: string; value: T; options: readonly { value: T; label: string; icon?: string }[]; onChange: (value: T) => void;
-}) {
-  return (
-    <div role="group" aria-label={name} className="inline-flex rounded-control bg-disabled-surface p-0.5">
-      {options.map((option) => (
-        <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}
-          className={cn("inline-flex min-h-8 items-center justify-center gap-1.5 rounded-control px-2.5 text-small font-medium touch:min-h-11 touch:min-w-11",
-            COLOUR_TRANSITION, FOCUS_RING, value === option.value ? SELECTED_SEGMENT : "text-ink-quiet hover:bg-selected")}>
-          {option.icon && <i aria-hidden className={cn("fas text-label", option.icon)} />}
-          <span className={option.icon && "sr-only reading-split:not-sr-only"}>{option.label}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** The table stands in for a chart that could not be loaded or drawn. */
-class PlotBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
-}
 
 function CountTable({ rows, total, title, onSelect }: {
   rows: readonly CountRow[]; total: number; title: string; onSelect?: (row: CountRow) => void;
