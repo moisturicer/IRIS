@@ -255,6 +255,14 @@ def test_papers_to_build_on_leave_out_the_questions_own_paper(tmp_path):
     assert found["marks"] == {"q1": []}
 
 
+def test_papers_without_unilink_are_not_measured_and_not_failed(tmp_path):
+    fake = Fake("similarity", Meter())
+    cells = ur.paper_cells([fake], lambda s, q: [CALL], [Query("q1", "text", "f", "d1", ("d2",), ())], PAPERS)
+    run = start(tmp_path / "r.jsonl", cells, questions=["q1"], inputs=(), systems=["similarity"])
+    ur.collect(cells, run, ur.Meter(), call_cap=99)
+    assert "| Papers to build on | Not measured | – |" in ur.report(run, {"q1": ("d2",)})[1]
+
+
 def test_the_judge_is_asked_again_about_its_own_verdicts(tmp_path):
     meter = Meter()
     group = systems(meter)
