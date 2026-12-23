@@ -5,6 +5,7 @@ from .views import (
     PublicationEntryView, RecordViewSet, ResearchPerformanceView,
 )
 from . import views_reference
+from .views_proposals import ProposalListView
 
 router = DefaultRouter()
 router.register(r"", RecordViewSet, basename="record")
@@ -12,6 +13,7 @@ router.register(r"", RecordViewSet, basename="record")
 urlpatterns = [
     # Before the router, whose detail route would read "performance" as an id.
     path("performance/", ResearchPerformanceView.as_view(), name="research-performance"),
+    path("proposals/", ProposalListView.as_view(), name="record-proposals"),
     # "Also published in" entries and RDCO's check of them (IR-1387).
     path("publication-entries/", PublicationEntryQueueView.as_view(), name="publication-entries"),
     path("publication-entries/<int:pk>/", PublicationEntryView.as_view(), name="publication-entry"),

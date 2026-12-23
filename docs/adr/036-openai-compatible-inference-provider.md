@@ -294,3 +294,7 @@ disclosure gate that governs transmission)
 ## Amendment — 2026-11-09 (IR-996)
 
 No code requires a vendor no-training policy any more: the vendor's data terms are the developer's configuration choice. See [ADR-049](049-dedicated-ai-runtime-and-local-research.md) §Amendment — 2026-11-09 (IR-996).
+
+## Amendment proposed — 2026-12-24 (IR-1453). Not accepted
+
+[ADR-082](082-unilink-matches-needs-to-offers.md) would add three Inference tasks to the closed set, each with its own vendor, model and Profile: `UNILINK_READ`, `UNILINK_GAPS` and `UNILINK_JUDGE`. [ADR-081](081-unilink-reads-open-proposals.md) decision 10 would also require the companies behind them to host in the US or EU and not train on what they are sent. Until a person accepts both, the task set is unchanged.

@@ -290,6 +290,14 @@ def contact_person_changed(record, actor, *, previous, contact):
     )
 
 
+def proposal_visibility_set(record, actor, *, previous, value, consent):
+    """An owner made the Proposal Discoverable or private (ADR-032 §8, IR-1453)."""
+    _write(
+        AuditEvent.PROPOSAL_VISIBILITY_SET, actor, record,
+        previous=str(previous), visibility=str(value), consent_wording=consent,
+    )
+
+
 # --- document requests (ADR-022) -----------------------------------------------------
 
 def _items(items):
