@@ -33,8 +33,9 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/layout/AccountMenu.tsx": ["truncate"],
   // A Publish document description, whole through its More/Less control (IR-1383).
   "src/features/publish/DocumentsStep.tsx": ["line-clamp-2"],
-  // A figure's caption in an AI answer, whole through Show more (IR-293).
-  "src/features/ai/figures/AnswerFigure.tsx": ["line-clamp-3"],
+  // A figure's caption in an AI answer: whole through Show more in a chat answer
+  // (IR-293), on the paper's page from the AI Overview (IR-1451).
+  "src/features/ai/figures/AnswerFigure.tsx": ["line-clamp-2", "line-clamp-3"],
 };
 
 const SOURCES: Record<string, string> = Object.fromEntries(

@@ -139,7 +139,7 @@ describe("what the reader gets", () => {
     expect(screen.queryByRole("figure")).toBeNull();
   });
 
-  it("cuts a long caption until the reader asks for the rest", async () => {
+  it("cuts a long caption in a chat answer until the reader asks for the rest", async () => {
     // jsdom lays nothing out, so say the caption is taller than its three lines.
     vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(120);
     const long = `Figure 5. ${"A long caption. ".repeat(30)}`.trim();
@@ -159,7 +159,7 @@ describe("what the reader gets", () => {
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
   });
 
-  it("names the reader under the image, and draws nothing over it", async () => {
+  it("names the reader under the image in a chat answer, and draws nothing over it", async () => {
     useAuthStore.setState({ user: { first_name: "Ana", last_name: "Cruz", email: "ana@example.test" } as never });
     const { container } = answer("Accuracy rises (Fig. 5) [1].", [cite(1)]);
     const image = await screen.findByRole("img", { name: /^Figure from/ });
@@ -172,13 +172,45 @@ describe("what the reader gets", () => {
     expect(image).toHaveStyle({ width: "427px", height: "320px" });
   });
 
-  it("names no paper in the Overview, which is already on it", async () => {
-    answer("Accuracy rises (Fig. 5) [4].", [cite(4)], FIGURES, true);
+  it("has no blocking accessibility violations", async () => {
+    const { container } = answer("Accuracy rises (Fig. 5) [1].", [cite(1)]);
+    await shown(1);
+    await expectNoBlockingA11yViolations(container);
+  });
+});
+
+describe("in the AI Overview (IR-1451)", () => {
+  const overview = (caption = CAPTION) =>
+    answer("Accuracy rises (Fig. 5) [4].", [cite(4)], { 7: [{ id: 50, page: 4, caption }] }, true);
+
+  it("names no paper, since the page is already the paper's", async () => {
+    overview();
     expect(await screen.findByRole("img", { name: /^Figure from page 4/ })).toBeInTheDocument();
   });
 
+  it("shows a long caption's first sentence, with nothing to expand", async () => {
+    // Taller than its lines, which is what brings Show more in a chat answer.
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(120);
+    overview(`${CAPTION} ${"Bars show one standard error. ".repeat(30)}`);
+
+    expect(await screen.findByRole("figure", { name: CAPTION })).toBeInTheDocument();
+    expect(screen.queryByText(/standard error/)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    vi.restoreAllMocks();
+  });
+
+  it("does not name the reader, and still opens the paper at the figure's page", async () => {
+    useAuthStore.setState({ user: { first_name: "Ana", last_name: "Cruz", email: "ana@example.test" } as never });
+    overview();
+
+    expect(await screen.findByRole("link", { name: /Open the paper at this page/ })).toHaveAttribute("href", "/records/7?page=4");
+    expect(screen.getByText("Page 4")).toBeInTheDocument();
+    expect(screen.queryByText(/Viewed by|ana@example\.test/)).toBeNull();
+    useAuthStore.setState({ user: null });
+  });
+
   it("has no blocking accessibility violations", async () => {
-    const { container } = answer("Accuracy rises (Fig. 5) [1].", [cite(1)]);
+    const { container } = overview();
     await shown(1);
     await expectNoBlockingA11yViolations(container);
   });

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth.store";
 import type { ChatCitation } from "@/types/ai";
 import type { PaperFigure } from "./placeFigures";
+import { shortCaption } from "./shortCaption";
 
 const MAX_HEIGHT = 320;
 
@@ -41,13 +42,15 @@ function useFigureImage(record: number, figure: number) {
  * search is never displayed, nor read out (ADR-056 decision 10). A figure that
  * cannot be fetched or drawn leaves nothing behind.
  */
-export function AnswerFigure({ record, figure, title, citation }: {
+export function AnswerFigure({ record, figure, title, citation, compact = false }: {
   record: number;
   figure: PaperFigure;
   /** The paper's title, where the page does not already say it. */
   title?: string;
   /** The citation of this caption, when the answer cited it: it carries the highlight. */
   citation?: ChatCitation;
+  /** The AI Overview's form (IR-1451): the caption's first sentence, no reader line, nothing to expand. */
+  compact?: boolean;
 }) {
   const captionId = useId();
   const reader = useAuthStore((s) => s.user);
@@ -94,15 +97,17 @@ export function AnswerFigure({ record, figure, title, citation }: {
               style={size ?? { maxHeight: MAX_HEIGHT }}
             />
             {/* Who is looking, in a screenshot too; under the image, so it covers none of it. */}
-            {reader && (
+            {reader && !compact && (
               <span aria-hidden className="block break-words px-3 py-1.5 text-center text-2xs text-ink-quiet">
                 {readerWatermarkLine(reader)}
               </span>
             )}
           </Link>
           <figcaption className="mt-2 text-center text-small text-ink-quiet">
-            <span id={captionId} ref={caption} className={cn("break-words", expanded ? "block" : "line-clamp-3")}>{figure.caption}</span>
-            {(overflows || expanded) && (
+            <span id={captionId} ref={caption} className={cn("break-words", compact ? "line-clamp-2" : expanded ? "block" : "line-clamp-3")}>
+              {compact ? shortCaption(figure.caption) : figure.caption}
+            </span>
+            {!compact && (overflows || expanded) && (
               <button type="button" aria-expanded={expanded} aria-controls={captionId}
                 onClick={() => setExpanded((v) => !v)} className={cn("rounded-control font-medium text-accent hover:underline", FOCUS_RING)}>
                 {expanded ? "Show less" : "Show more"}

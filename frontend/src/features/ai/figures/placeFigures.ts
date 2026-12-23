@@ -29,7 +29,7 @@ export interface MdNode {
   data?: { hName: string; hProperties: Record<string, string> };
 }
 
-const NUMBER = String.raw`[a-z]?\d+(?:[.-]\d+)*`;
+export const NUMBER = String.raw`[a-z]?\d+(?:[.-]\d+)*`;
 /** "Fig. 5", "Figures 5, 6 and 7", but not another paper's kind of figure number. */
 const MENTION = new RegExp(
   String.raw`(?<!supplementary |supplemental |extended data )\bfig(?:ure|\.)?(s)?\.?\s*(${NUMBER})((?:\s*(?:,|&|and|,\s*and)\s*${NUMBER}(?![\w%]))*)`,

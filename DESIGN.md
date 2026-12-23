@@ -343,6 +343,7 @@ The record page is a container named `reading`, and the Overview column is its o
 - **A figure's caption in an AI answer** may be clamped to three lines, with a **Show more** button that shows the whole caption in place and becomes **Show less**. Added by IR-293 (decided by Jive Tyler Revalde, 2026-12-22): some printed captions run past 1,600 characters, and the answer around the figure has to stay readable.
   - Good: a long caption ends in `…` with Show more beneath it; a caption that fits has no button.
   - Bad: the clamp without Show more, or the same cut on the paper itself.
+  - **In the AI Overview** the caption is the figure's label and first sentence, clamped to two lines, with no button. Opening the figure goes to its page in the paper, where the whole caption is printed. Added by IR-1451 (asked for by Jive Tyler Revalde, 2026-12-23): the button and the long caption cluttered the summary.
 
 ## Elevation & Depth
 
