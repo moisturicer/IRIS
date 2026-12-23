@@ -100,6 +100,8 @@ class Profile:
     model_provider_pins: tuple[tuple[str, tuple[str, ...]], ...] = ()
     #: Operator-verified context windows, in tokens; absence means unknown.
     model_context_windows: tuple[tuple[str, int], ...] = ()
+    #: The most tokens one completion may use, Reasoning included.
+    max_output_tokens: Optional[int] = None
 
     @property
     def is_configured(self) -> bool:
@@ -182,6 +184,16 @@ def _model_context_windows(prefix: str) -> tuple[tuple[str, int], ...]:
             f"{name} must map model names to positive integer token counts"
         )
     return tuple(windows.items())
+
+
+def _max_output_tokens(prefix: str) -> Optional[int]:
+    name = f"{prefix}_MAX_OUTPUT_TOKENS"
+    raw = str(getattr(settings, name, "") or "").strip()
+    if not raw:
+        return None
+    if not raw.isdecimal() or int(raw) < 1:
+        raise ImproperlyConfigured(f"{name} must be a positive whole number of tokens")
+    return int(raw)
 
 
 #: The setting *names* a task inherits when its own are unset. Keys, not
@@ -348,5 +360,6 @@ def profile_for(task: Union[InferenceTask, str]) -> Profile:
         provider_only=_listed(f"{prefix}_PROVIDER_ONLY"),
         model_provider_pins=_model_provider_pins(prefix),
         model_context_windows=_model_context_windows(prefix),
+        max_output_tokens=_max_output_tokens(prefix),
         data_policy=DataPolicy.ZERO_RETENTION if task in _ZERO_RETENTION_TASKS else DataPolicy.NO_TRAINING,
     )
