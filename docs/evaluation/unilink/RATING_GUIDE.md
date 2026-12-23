@@ -83,7 +83,7 @@ It prints the agreement for each question, the time per item, and every item whe
 | 0.4 to 0.6 | Below the aim. Settle the disagreements, make this guide clearer, and report the number |
 | Below 0.4 | Rewrite the guide and practise again, on new items |
 
-If an item takes over 150 seconds on average, twice the guess, use 30 test inputs instead of 45.
+If an item takes over 150 seconds on average, twice the guess, use 30 test inputs instead of 45: add `--inputs-each 10` to the freeze and the run.
 
 **2. Check the hidden needs, before any run on them.** The loader picks them by rule, so a person has to accept each one. One person per side is enough.
 
@@ -101,6 +101,6 @@ python manage.py unilink_sheets --items RUN --lock LOCK --cache DIR --raters R1,
 python manage.py unilink_sheets --marks RUN --lock LOCK --cache DIR --raters R1,R2 --out MARKS
 ```
 
-The second line makes the 40 hidden-need marks that two people repeat. Below 85% agreement with the model, people mark them all.
+The second line makes the 40 hidden-need marks that two people repeat, and adds any the model couldn't make. Below 85% agreement with the model, people mark them all: make the sheet again with `--all-marks`.
 
-**4. Score.** `python manage.py eval_unilink --score RUN --lock LOCK --cache DIR --sheet DIR --ratings ratings-*.json --report REPORT.md`. It calls no model. Publish the report, good or bad.
+**4. Score.** `python manage.py eval_unilink --score RUN --lock LOCK --cache DIR --sheet DIR --ratings ratings-*.json --marks-sheet MARKS --marks-ratings marks/ratings-*.json --report REPORT.md`. It calls no model, and refuses a sheet made from another run. Publish the report, good or bad.

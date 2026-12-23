@@ -53,16 +53,19 @@ python manage.py eval_unilink --lock LOCK --cache DIR --score RUN.jsonl --report
 
 1. Change prompts on the development side only.
 2. When they are final, freeze: `eval_unilink --side test ... --freeze FREEZE.json`. It records the code, models and lock.
-3. Run once with `--side test --run --frozen FREEZE.json`. A second run is refused, and so is a run after the code, models or lock changed. Resuming the same run is allowed.
+   The code includes the pass marks and the scoring.
+3. Run once with `--side test --run --frozen FREEZE.json`. The run is recorded in `corpus-v1.test-run.json` beside the lock: **commit that file**. A second run is refused, even under a new freeze, and so is a run after the code, models or lock changed. Resuming the same run is allowed.
+
+If practice shows rating takes twice as long as planned, add `--inputs-each 10` to the freeze and the run. That is the ticket's 30 test inputs: 10 UK awards, 10 US awards and 10 ideas.
 
 It also refuses to start while a volunteer idea is missing or a hidden need was never checked by a person.
 
 ## Adding the volunteer ideas
 
-Twenty people outside the matching team each write a short project idea. Put them in a JSON file outside the repository, as a list of `{"key": "idea:1", "volunteer": "V1", "title": "...", "text": "..."}`. `volunteer` is a code, never a name. Then:
+Twenty people outside the matching team each write a short project idea. Put them in a JSON file outside the repository, as a list of `{"key": "idea:1", "volunteer": "V1", "field": "ecology", "title": "...", "text": "..."}`. `volunteer` is a code, never a name. `field` is one of the lock's 12, so projects from the idea's own field can be left out. Then:
 
 ```bash
 python manage.py load_unilink_corpus --cache DIR --lock LOCK --volunteer-ideas IDEAS.json
 ```
 
-It places five on the development side and fifteen on the test side, with no volunteer on both, and stores only checksums.
+It places five on the development side and fifteen on the test side, with no volunteer on both, and stores only the field and a checksum.
