@@ -166,7 +166,7 @@ def build(record_id: int) -> Result:
     try:
         if source.subject == PROPOSAL:
             analysis = read_and_find_gaps(source.work, **asked)
-            reading, items = analysis.reading, list(_offers_and_needs(analysis))
+            reading, items = analysis.reading, list(offers_and_needs(analysis))
         else:
             reading = read_only(source.work, **asked)
             items = list(_open_ends(reading))
@@ -219,7 +219,7 @@ def _cost(usage: dict) -> Optional[float]:
 # -- what is saved -------------------------------------------------------------
 
 
-def _offers_and_needs(analysis: Analysis) -> Iterator[ProfileItem]:
+def offers_and_needs(analysis: Analysis) -> Iterator[ProfileItem]:
     """Guesses go in "More to consider", for the Proposal's own owners only."""
     kind, section, found_by = ProfileItem.Kind, ProfileItem.Section, ProfileItem.FoundBy
     for offer in analysis.reading.offers:
