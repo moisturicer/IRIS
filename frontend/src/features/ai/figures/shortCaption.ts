@@ -1,7 +1,7 @@
 import { NUMBER } from "./placeFigures";
 
 /** "Figure 1.", "Fig. 2(b):", "FIG. C1": a label, not the caption's first sentence. */
-const LABEL = new RegExp(String.raw`^\W*(?:supplement\w* |extended data )?fig(?:ure|\.)?\s*${NUMBER}(?:\.?[a-z]\b)?(?:\([a-z]\))?\s*[.:|]?\s*`, "i");
+const LABEL = new RegExp(String.raw`^\W*(?:supplement\w* |extended data )?(?:fig(?:ure|\.)?|table)\s*${NUMBER}(?:\.?[a-z]\b)?(?:\([a-z]\))?\s*[.:|]?\s*`, "i");
 const SENTENCE_END = /[.!?]["'”’)\]]*\s+(?=["'“‘([]*\p{Lu}|\([a-z]\)\s)/gu;
 /** A full stop that ends a shortened word or an initial, not a sentence. */
 const SHORTENED = /(?:^|[\s(])(?:et al|e\.g|i\.e|cf|vs|approx|ca|figs?|eqs?|refs?|secs?|tabs?|nos?|dr|mrs?|ms|prof|st|\p{Lu}(?:\.\p{Lu})*)\.$/iu;

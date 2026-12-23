@@ -14,6 +14,7 @@ describe("shortCaption", () => {
     ["Fig. 4(b). Delay gate. Braces mark groups.", "Fig. 4(b). Delay gate."],
     ["Fig. 4 Implemented gate. It has one output.", "Fig. 4 Implemented gate."],
     ["Supplementary Figure S2. Reference plots. (A) Energy.", "Supplementary Figure S2. Reference plots."],
+    ["Table 2. Fit results. Errors are one sigma.", "Table 2. Fit results."],
     ["Figure 1. General view. (a) Architecture.", "Figure 1. General view."],
   ])("keeps the label and the sentence after it: %s", (caption, shown) => {
     expect(shortCaption(caption)).toBe(shown);
