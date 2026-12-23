@@ -7,7 +7,7 @@ from apps.ai.providers.openai_compatible import LLMUnavailable
 from apps.ai.unilink.formats import StepFailed
 from apps.ai.unilink.gaps import find_gaps
 from apps.ai.unilink.types import (
-    Backing, Importance, ItemType, QuotedItem, Reading, SimilarProject, Work,
+    Backing, FoundBy, Importance, ItemType, QuotedItem, Reading, SimilarProject, Work,
 )
 
 from .fakes import ScriptedModel
@@ -123,6 +123,14 @@ class MoreToConsiderTests:
         past, upkeep = report.more_to_consider
         assert (past.backing, past.seen_in, past.quote) == (Backing.SIMILAR_PROJECTS, (12, 40), GOAL)
         assert (upkeep.backing, upkeep.seen_in, upkeep.quote) == (Backing.GENERAL, (), None)
+
+    def test_each_idea_keeps_its_type_and_how_it_was_found(self):
+        untyped = {**PAST, "what": "A sponsor", "type": "money"}
+        report, _ = run(requirements({**LEVELS, "implied_by": "Not in the plan."}, usual=[PAST, untyped],
+                                     general=[UPKEEP]), edited())
+        assert [(idea.type, idea.found_by) for idea in report.more_to_consider] == [
+            (ItemType.DATA, FoundBy.IMPLIED), (ItemType.DATA, FoundBy.SIMILAR),
+            (None, FoundBy.GENERAL), (None, FoundBy.GENERAL)]
 
     def test_a_similar_project_that_was_never_sent_is_not_named(self):
         report, _ = run(requirements({**LEVELS, "seen_in": [12, 99]}, usual=[{**PAST, "seen_in": [99]}]),

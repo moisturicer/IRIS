@@ -40,7 +40,7 @@ class _Idea:
     quote: Optional[str] = None
     type: Optional[ItemType] = None
     seen_in: tuple[int, ...] = ()
-    found_by: FoundBy = FoundBy.IMPLIED
+    found_by: FoundBy = FoundBy.GENERAL
 
 
 def find_gaps(
@@ -125,9 +125,9 @@ def _proposed(reply: RequirementsReply, work: Work, reading: Reading, sent: set[
         if cover and not doubtful:
             continue
         kind = "gap" if quote and need.type and not doubtful else "general"
-        ideas.append(_Idea(kind, need.what, quote, need.type, seen(need.seen_in)))
+        ideas.append(_Idea(kind, need.what, quote, need.type, seen(need.seen_in), FoundBy.IMPLIED))
     ideas += [
-        _Idea("usual", need.what, quoted(need.relates_to), seen_in=seen(need.seen_in))
+        _Idea("usual", need.what, quoted(need.relates_to), need.type, seen(need.seen_in), FoundBy.SIMILAR)
         for need in reply.usual_needs
     ]
     ideas += [_Idea("general", need.what) for need in reply.general_needs]
@@ -168,7 +168,8 @@ def _chosen(ideas: list[_Idea], edit: EditReply) -> GapReport:
         ))
     main.sort(key=lambda gap: gap.importance is not Importance.CRITICAL)
     more = [
-        Consideration(gap.what, gap.question, gap.quote, gap.seen_in) for gap in main[MAX_MAIN_GAPS:]
+        Consideration(gap.what, gap.question, gap.type, gap.found_by, gap.quote, gap.seen_in)
+        for gap in main[MAX_MAIN_GAPS:]
     ] + more
     for edited in (*edit.usual, *edit.general):
         more += _considered(take(edited.sources), edited.question)
@@ -180,8 +181,9 @@ def _chosen(ideas: list[_Idea], edit: EditReply) -> GapReport:
 def _considered(merged: list[_Idea], question: str) -> list[Consideration]:
     if not merged:
         return []
+    lead = merged[0]
     return [Consideration(
-        merged[0].what, question or _question(merged[0]),
+        lead.what, question or _question(lead), lead.type, lead.found_by if lead.type else FoundBy.GENERAL,
         next((idea.quote for idea in merged if idea.quote), None), _seen(merged),
     )]
 

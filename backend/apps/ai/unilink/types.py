@@ -65,6 +65,7 @@ class UsualNeed:
     what: str
     relates_to: str
     seen_in: tuple[int, ...] = ()
+    type: Optional[ItemType] = None
 
 
 @dataclass(frozen=True)
@@ -141,6 +142,8 @@ class SimilarProject:
 class FoundBy(Enum):
     STATED = "stated"  # the authors say they lack it
     IMPLIED = "implied"  # the plan can't work without it
+    SIMILAR = "similar"  # similar projects usually need it
+    GENERAL = "general"  # most projects need it
 
 
 @dataclass(frozen=True)
@@ -171,6 +174,9 @@ class Consideration:
 
     what: str
     question: str
+    #: ``None`` only with `FoundBy.GENERAL`.
+    type: Optional[ItemType]
+    found_by: FoundBy
     quote: Optional[str] = None
     seen_in: tuple[int, ...] = ()
 
