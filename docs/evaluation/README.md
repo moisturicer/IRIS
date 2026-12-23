@@ -939,6 +939,16 @@ reference answers AI-checked, not human-checked.
 24 development and 16 held-out questions (`general-knowledge`, `follow-up-after-direct`)
 expect an answer but no passage. Whether they should carry a support figure is still open.
 
+## UniLink's evaluation (IR-1457)
+
+UniLink is measured apart from search and answers, on public UK and US awards. Its steps, licences, lock and rating guide are in [`unilink/`](unilink/README.md). Three commands, none of which spends anything unless told to run for real:
+
+| Command | What it does |
+|---|---|
+| `load_unilink_corpus` | Reads, checks and loads the test corpus into a database of its own |
+| `eval_unilink` | Prints an estimate; with `--run` and a call limit, runs it; with `--score`, scores a stored run without a model |
+| `unilink_sheets` | Makes blind rating sheets, and reads agreement and time back |
+
 ## What blocks a real number today
 
 - **The corpus has no Voyage vectors.** Every vector observed so far came from
