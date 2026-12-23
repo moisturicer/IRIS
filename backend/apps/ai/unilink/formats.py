@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Callable, Optional, TypeVar
+from contextlib import contextmanager
+from typing import Callable, Iterator, Optional, TypeVar
 
 from apps.ai.admission import errors, scope
 from apps.ai.admission.errors import AdmissionDenied
@@ -51,6 +52,18 @@ class _NoLongerAllowed(AdmissionDenied):
         super().__init__(NO_LONGER_ALLOWED)
 
 
+@contextmanager
+def sending_while(allowed: Callable[[], bool]) -> Iterator[None]:
+    """Refuse to send unless ``allowed()``, asked now and before every physical attempt."""
+    def check(_model=None) -> None:
+        if not allowed():
+            raise _NoLongerAllowed()
+
+    check()
+    with scope.before_send(check):
+        yield
+
+
 def ask(
     llm: LLMProvider,
     step: str,
@@ -65,17 +78,12 @@ def ask(
     ``allowed`` is asked before each call, and again by the provider just
     before every physical attempt, its own retries and fallbacks included.
     """
-    def check(_model=None) -> None:
-        if not allowed():
-            raise _NoLongerAllowed()
-
     for last_try in (False, True):
         try:
-            check()
-            with scope.before_send(check):
+            with sending_while(allowed):
                 reply = llm.generate(system, user)
         except AdmissionDenied as exc:
-            raise StepFailed(step, _denial(exc.reason)) from exc
+            raise StepFailed(step, denial(exc.reason)) from exc
         except (LLMUnavailable, CircuitOpen) as exc:
             raise StepFailed(step, MODEL_UNAVAILABLE) from exc
         try:
@@ -86,7 +94,8 @@ def ask(
     raise AssertionError("unreachable")
 
 
-def _denial(reason: str) -> str:
+def denial(reason: str) -> str:
+    """The step's reason for one admission refusal."""
     if reason == NO_LONGER_ALLOWED:
         return NO_LONGER_ALLOWED
     if reason in (errors.LANE_BUSY, errors.ACCOUNT_BUSY):
