@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import re
 from contextlib import contextmanager
-from typing import Callable, Iterator, Optional, TypeVar
+from typing import Callable, Collection, Iterator, Optional, TypeVar
 
 from apps.ai.admission import errors, scope
 from apps.ai.admission.errors import AdmissionDenied
@@ -19,8 +19,8 @@ from apps.ai.providers.ports import LLMProvider
 from apps.ai.resilience.circuit import CircuitOpen
 
 from .types import (
-    EditedGap, EditedIdea, EditReply, GeneralNeed, Importance, ItemType,
-    QuotedItem, ReadReply, Requirement, RequirementsReply, UsualNeed,
+    Coverage, EditedGap, EditedIdea, EditReply, GeneralNeed, Importance, ItemType,
+    QuotedItem, ReadReply, Requirement, RequirementsReply, UsualNeed, Verdict,
 )
 
 T = TypeVar("T")
@@ -103,7 +103,7 @@ def denial(reason: str) -> str:
     return SPENDING_REFUSED
 
 
-# -- the three replies --------------------------------------------------------
+# -- the replies --------------------------------------------------------------
 
 
 def parse_read(reply: str, *, need_problem: bool = True) -> ReadReply:
@@ -169,6 +169,24 @@ def parse_edit(reply: str) -> EditReply:
     )
 
 
+def parse_verdicts(reply: str, name: str, labels: Collection[str]) -> dict[str, Verdict]:
+    """Each label's verdict, unchecked. ``name`` is ``offer`` or ``need``.
+
+    A label rated twice gets nothing, because the reply contradicts itself, and one
+    left out is missing here. A reply that rates none of them is refused.
+    """
+    rated: dict[str, Verdict] = {}
+    entries = [item for item in _objects(_object(reply), "verdicts") if _known(item.get(name), labels)]
+    if not entries:
+        raise BadReply("no verdict for anything that was asked about")
+    for item in entries:
+        label = item[name]
+        rated[label] = Verdict() if label in rated else Verdict(
+            _coverage(item.get("coverage")), _text(item.get("need_quote")) or "", _text(item.get("offer_quote")) or "",
+            _text(item.get("reason")) or "", _text(item.get("concern")) or "")
+    return rated
+
+
 # -- the parts ----------------------------------------------------------------
 
 
@@ -221,6 +239,17 @@ def _item_type(value: object) -> Optional[ItemType]:
         return ItemType(value)
     except ValueError:
         return None
+
+
+def _coverage(value: object) -> Coverage:
+    try:
+        return Coverage(value)
+    except ValueError:
+        return Coverage.NONE
+
+
+def _known(label: object, labels: Collection[str]) -> bool:
+    return isinstance(label, str) and label in labels
 
 
 def _text(value: object) -> Optional[str]:
