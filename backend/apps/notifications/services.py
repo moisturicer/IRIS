@@ -1355,3 +1355,43 @@ def notify_publication_entry_declined(entry, *, declined_by):
             )
     except Exception:
         _log_failure("notify_publication_entry_declined", record=entry.record)
+
+
+PROPOSAL_MATCH = "Proposal Match"
+
+
+def tell_teams_of_match(one, other) -> bool:
+    """
+    Tell every owner of two open Proposals that the two may help each other
+    (ADR-082 decision 10, IR-1454). Each notice names the other Proposal and
+    its Contact person's name and email, and nothing the AI found.
+
+    Returns whether it was sent: ``False`` when either has no active Contact
+    person to name. Unlike the notices above it raises, so that the caller's
+    transaction keeps the notices and the pair's "told" row together.
+    """
+    notif_type = NotificationType.objects.get_or_create(name=PROPOSAL_MATCH)[0]
+    contacts = {record.pk: _contact_of(record) for record in (one, other)}
+    if None in contacts.values():
+        return False
+    for theirs, match in ((one, other), (other, one)):
+        contact = contacts[match.pk]
+        # Not `_name`, which falls back to an email address: only the Contact person's is shared.
+        names = [author.name for author in match.authors.all()] or [
+            link.user.get_full_name() for link in match.owners.select_related("user")]
+        by = f" by {', '.join(filter(None, names))}" if any(names) else ""
+        for link in theirs.owners.filter(user__is_active=True).select_related("user"):
+            Notification.objects.create(
+                # Their own Proposal: they can't open the other one.
+                recipient=link.user, record=theirs, notif_type=notif_type,
+                message=(
+                    f"Your proposal and '{match.title}'{by} may help each other. "
+                    f"Contact: {_name(contact)}, {contact.email}."
+                ),
+            )
+    return True
+
+
+def _contact_of(record):
+    link = record.owners.filter(is_primary=True, user__is_active=True).select_related("user").first()
+    return link.user if link else None

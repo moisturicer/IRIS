@@ -97,6 +97,21 @@ def test_a_rehearsal_runs_and_scores_without_a_vendor(cache, tmp_path):
     assert json.loads(report.with_suffix(".json").read_text())["pass_marks"]["offers_real"]["share"] == 0.8
 
 
+def test_a_rehearsals_sheet_reads_back_and_has_no_main_test_without_unilink(cache, tmp_path):
+    path, folder = tmp_path / "r.jsonl", tmp_path / "sheet"
+    run(cache, **REHEARSAL, stages="main", call_cap=1000, out=str(path))
+    call_command("unilink_sheets", items=str(path), lock=str(cache / "corpus.lock.json"), cache=str(cache),
+                 raters="R1,R2,R3", out=str(folder), stdout=StringIO())
+    sheet = json.loads((folder / "sheet.json").read_text(encoding="utf-8"))
+    files = []
+    for rater in ("R1", "R2", "R3"):
+        files.append(tmp_path / f"{rater}.json")
+        files[-1].write_text(json.dumps({"sheet_id": sheet["sheet_id"], "rater": rater, "answers": [
+            {"item": i["id"], "answer": {q["name"]: "yes" for q in i["questions"]}, "seconds": 9} for i in sheet["items"]]}))
+    with pytest.raises(CommandError, match="no UniLink answers"):
+        run(cache, score=str(path), sheet=str(folder), ratings=[str(f) for f in files])
+
+
 def test_a_resumed_run_must_be_the_same_run(cache, tmp_path):
     path = tmp_path / "r.jsonl"
     with pytest.raises(CommandError, match="stopped before"):

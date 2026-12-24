@@ -16,6 +16,10 @@ from apps.ai.unilink import formats, running
 from apps.ai.unilink.tests.fakes import ScriptedModel
 from apps.records.models import Record
 
+from .builders import offering
+from .test_matching import Judge
+from .test_papers import Labeller, paper
+from .test_search import Embedder, Reranker
 from .test_submission_api import IDEA, client_for, detail, proposal
 
 pytestmark = [pytest.mark.db_required, pytest.mark.django_db]
@@ -49,7 +53,7 @@ def idea(owner):
 
 def work(submission, *replies, model=None):
     model = model or ScriptedModel(*(replies or (READ, GAPS, EDIT)))
-    with use_composition_root(CompositionRoot(llm=model)):
+    with use_composition_root(CompositionRoot(llm=model, embedder=Embedder(), reranker=Reranker())):
         tasks.run_unilink_submission(str(submission.pk))
     submission.refresh_from_db()
     return model
@@ -69,7 +73,7 @@ class Meanwhile(ScriptedModel):
         return reply
 
 
-def test_an_idea_is_read_and_its_gaps_are_saved_before_matching(idea):
+def test_an_idea_is_read_and_its_gaps_are_saved(idea):
     work(idea)
     profile = idea.profiles.get()
     assert profile.state == "done"
@@ -78,8 +82,59 @@ def test_an_idea_is_read_and_its_gaps_are_saved_before_matching(idea):
         ("offer", "Flood forecast", "We want to forecast river floods."),
         ("need", "Observed water levels", LEVELS)]
     assert profile.items.filter(section="more").get().question == "Who will keep it running?"
-    # Matching arrives with IR-1456; until then the run says it was not done.
-    assert (idea.state, idea.reason) == ("failed", running.MATCHING_UNAVAILABLE)
+    assert (idea.state, idea.reason) == ("done", "")
+
+
+RECORDS = "We record hourly river levels at eight stations."
+GAUGES = "Gauge records for ten rivers are public."
+
+
+class Everything(ScriptedModel):
+    """Reads the idea, then judges the teams found, then labels the papers found."""
+
+    def __init__(self, papers=None):
+        super().__init__(READ, GAPS, EDIT)
+        self.judge = Judge(**{"River stations": "full"})
+        self.papers = papers or Labeller({"River gauges": ("builds_on", GAUGES)}, project_quote=LEVELS)
+
+    def generate(self, system, user):
+        if len(self.calls) < 3:
+            return super().generate(system, user)
+        self.calls.append((system, user))
+        return (self.papers if '"paper": "p1"' in user else self.judge).generate(system, user)
+
+
+@pytest.fixture
+def others():
+    """Another team's open Proposal, and a published paper."""
+    team = make_user("team@iris.test")
+    return offering("River stations", RECORDS, owners=[team]), paper("River gauges", GAUGES)
+
+
+def test_a_whole_run_finds_a_team_and_a_paper(idea, owner, others):
+    work(idea, model=Everything())
+    assert idea.state == "done"
+    body = client_for(owner).get(detail(idea.pk)).json()
+    match, = body["matches"]
+    assert match["proposal"]["title"] == "River stations"
+    assert match["pairs"][0]["your_quote"] == LEVELS and match["pairs"][0]["their_quote"] == RECORDS
+    link, = body["papers"]
+    assert (link["paper"]["title"], link["label"], link["paper_quote"]) == ("River gauges", "builds_on", GAUGES)
+
+
+def test_when_only_the_papers_fail_the_team_is_still_shown(idea, owner, others):
+    work(idea, model=Everything(papers=ScriptedModel(LLMUnavailable("down"))))
+    assert (idea.state, idea.reason) == ("failed", formats.MODEL_UNAVAILABLE)
+    body = client_for(owner).get(detail(idea.pk)).json()
+    assert len(body["gaps"]) == len(body["matches"]) == 1 and body["papers"] is None
+
+
+def test_deleting_it_while_a_team_is_judged_leaves_nothing(idea, owner, others):
+    model = Everything()
+    model.judge.during = lambda: client_for(owner).delete(detail(idea.pk))
+    with use_composition_root(CompositionRoot(llm=model, embedder=Embedder(), reranker=Reranker())):
+        tasks.run_unilink_submission(str(idea.pk))
+    assert not MatchRun.objects.exists() and not UniLinkSubmission.objects.exists()
 
 
 def test_no_email_address_is_sent(idea, owner):
@@ -103,7 +158,7 @@ def test_deleting_it_stops_the_run_at_its_next_step_and_leaves_nothing(idea, own
         assert client_for(owner).delete(detail(idea.pk)).status_code == 204
 
     model = Meanwhile(delete, during, READ, GAPS, EDIT)
-    with use_composition_root(CompositionRoot(llm=model)):
+    with use_composition_root(CompositionRoot(llm=model, embedder=Embedder(), reranker=Reranker())):
         tasks.run_unilink_submission(str(idea.pk))
     assert len(model.calls) == during
     for table in (UniLinkSubmission, WorkProfile, ProfileItem):

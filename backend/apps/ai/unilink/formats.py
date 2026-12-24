@@ -19,8 +19,8 @@ from apps.ai.providers.ports import LLMProvider
 from apps.ai.resilience.circuit import CircuitOpen
 
 from .types import (
-    Coverage, EditedGap, EditedIdea, EditReply, GeneralNeed, Importance, ItemType,
-    QuotedItem, ReadReply, Requirement, RequirementsReply, UsualNeed, Verdict,
+    Coverage, EditReply, EditedGap, EditedIdea, GeneralNeed, Importance, ItemType, Link,
+    QuotedItem, ReadReply, Relation, Requirement, RequirementsReply, UsualNeed, Verdict,
 )
 
 T = TypeVar("T")
@@ -187,6 +187,24 @@ def parse_verdicts(reply: str, name: str, labels: Collection[str]) -> dict[str, 
     return rated
 
 
+def parse_links(reply: str, labels: Collection[str]) -> dict[str, Link]:
+    """Each paper's label, unchecked. One left out, or labelled twice, has none.
+
+    An empty list is an answer: no paper is close.
+    """
+    entries = _objects(_object(reply), "links")
+    known = [item for item in entries if _known(item.get("paper"), labels)]
+    if entries and not known:
+        raise BadReply("no label for any paper that was asked about")
+    linked: dict[str, Link] = {}
+    for item in known:
+        label = item["paper"]
+        linked[label] = Link() if label in linked else Link(
+            _relation(item.get("label")), _text(item.get("project_quote")) or "",
+            _text(item.get("paper_quote")) or "", _text(item.get("reason")) or "")
+    return linked
+
+
 # -- the parts ----------------------------------------------------------------
 
 
@@ -246,6 +264,13 @@ def _coverage(value: object) -> Coverage:
         return Coverage(value)
     except ValueError:
         return Coverage.NONE
+
+
+def _relation(value: object) -> Relation:
+    try:
+        return Relation(value)
+    except ValueError:
+        return Relation.NONE
 
 
 def _known(label: object, labels: Collection[str]) -> bool:

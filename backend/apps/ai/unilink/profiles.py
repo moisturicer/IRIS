@@ -20,7 +20,7 @@ from django.utils import timezone
 from apps.ai.admission import scope
 from apps.ai.admission.limits import enforcing, read_limits
 from apps.ai.composition import composition_root
-from apps.ai.models import ChunkSet
+from apps.ai.models import ChunkSet, UniLinkSubmission
 from apps.ai.models.unilink import ProfileItem, StepState, WorkProfile
 from apps.ai.overview.assembly import whole_paper
 from apps.ai.policy import decision_for_proposal
@@ -43,6 +43,8 @@ PAPER = "paper"
 #: at most `LLM_TIMEOUT_SECONDS` (two minutes).
 CLAIM_TIMEOUT = timedelta(minutes=10)
 UNEXPECTED = "unexpected_error"
+#: A finished submission whose Proposal has been read again since.
+OUT_OF_DATE = "out_of_date"
 TOO_LONG = "too_long"
 
 
@@ -168,7 +170,9 @@ def build(record_id: int) -> Result:
         if source.too_long:
             return Result(Outcome.FAILED, TOO_LONG)
         # Quotes from an older text go now, even if this reading fails.
-        source.saved().delete()
+        if source.saved().delete()[0] and source.subject == PROPOSAL:
+            UniLinkSubmission.objects.filter(proposal_id=record_id, state=UniLinkSubmission.State.DONE).update(
+                state=UniLinkSubmission.State.FAILED, reason=OUT_OF_DATE, updated_at=timezone.now())
         profile = WorkProfile.objects.create(
             **{f"{source.subject}_id": record_id}, text_hash=source.text_hash,
             prompt_version=str(PROMPT_VERSION), state=StepState.RUNNING,

@@ -10,17 +10,20 @@ from __future__ import annotations
 
 import logging
 from datetime import timedelta
+from functools import partial
 
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.ai.admission import scope
 from apps.ai.models import MatchRun, UniLinkSubmission, WorkProfile
 from apps.ai.models.unilink import StepState
 
 from . import profiles
 from .formats import BUSY, NO_LONGER_ALLOWED, StepFailed
+from .matching import find_matches, link_papers, similar_projects
 from .prompts import PROMPT_VERSION
 from .reading import STEP as READ_STEP
 from .service import analyse
@@ -35,8 +38,6 @@ RUN_TIMEOUT = timedelta(minutes=30)
 QUEUE_TIMEOUT = timedelta(hours=3)
 
 TIMED_OUT = "timed_out"
-#: Until IR-1456 is merged: the gaps are shown, and no match was looked for.
-MATCHING_UNAVAILABLE = "matching_unavailable"
 
 
 def run(submission_id, *, last_try: bool = True) -> bool:
@@ -48,16 +49,20 @@ def run(submission_id, *, last_try: bool = True) -> bool:
         return True
     try:
         read = _read_proposal if submission.proposal_id else _read_text
-        read(submission)
+        profile = read(submission)
         if _advance(submission_id, State.EXTRACTING, State.MATCHING):
-            raise StepFailed("match", MATCHING_UNAVAILABLE)
+            _match(submission, profile)
+            _advance(submission_id, State.MATCHING, State.DONE)
     except StepFailed as exc:
         if exc.reason == BUSY and not last_try and _requeue(submission_id):
             return False
         _fail(submission_id, exc.reason)
     except Exception:
-        _fail(submission_id, profiles.UNEXPECTED)
-        raise
+        # Deleted while a step was saving: there is nothing left to fail.
+        if UniLinkSubmission.objects.filter(pk=submission_id).exists():
+            _fail(submission_id, profiles.UNEXPECTED)
+            raise
+        logger.info("UniLink submission %s was deleted while it ran", submission_id)
     return True
 
 
@@ -97,6 +102,12 @@ def _read_proposal(submission: UniLinkSubmission) -> WorkProfile:
         raise StepFailed(READ_STEP, NO_LONGER_ALLOWED)
     if result.outcome == profiles.Outcome.FAILED:
         raise StepFailed(READ_STEP, result.reason)
+    if result.outcome == profiles.Outcome.SAVED:
+        # Read here first, so the job that would have told other teams found it taken.
+        from apps.ai.tasks import index_work_profile, match_open_proposal
+
+        index_work_profile.delay(submission.proposal_id)
+        match_open_proposal.delay(submission.proposal_id)
     profile = WorkProfile.objects.filter(
         proposal_id=submission.proposal_id, state=StepState.DONE).order_by("-pk").first()
     if profile is None:
@@ -110,11 +121,11 @@ def _read_text(submission: UniLinkSubmission) -> WorkProfile:
         return saved
     usage: dict = {}
     work = Work(submission.title, submission.text).without_emails()
+    still_open, run_key = partial(_keep_alive, submission.pk), f"unilink-submission:{submission.pk}"
+    with scope.run(scope.new_run(run_key)):
+        similar = similar_projects(submission.owner, work.title, work.text, still_open=still_open)
     analysis = analyse(
-        submission.owner_id, work,
-        run_key=f"unilink-submission:{submission.pk}", usage=usage,
-        still_open=lambda: _keep_alive(submission.pk),
-    )
+        submission.owner_id, work, similar, run_key=run_key, usage=usage, still_open=still_open)
     with transaction.atomic():
         # Locked, so a delete at this moment leaves nothing behind.
         if not _open(submission.pk).select_for_update().first():
@@ -126,6 +137,19 @@ def _read_text(submission: UniLinkSubmission) -> WorkProfile:
         )
         profiles.save_items(profile, list(profiles.offers_and_needs(analysis)))
     return profile
+
+
+# -- matching ------------------------------------------------------------------
+
+
+def _match(submission: UniLinkSubmission, profile: WorkProfile) -> None:
+    """Find teams, then papers. If only the papers fail, the teams found are still shown."""
+    asked = {"user": submission.owner, "submission": submission,
+             "still_open": partial(_keep_alive, submission.pk)}
+    # A retry doesn't pay for the same search twice.
+    if not submission.runs.filter(profile=profile, state=StepState.DONE).exists():
+        find_matches(profile, **asked)
+    link_papers(profile, **asked)
 
 
 # -- ending what died ----------------------------------------------------------

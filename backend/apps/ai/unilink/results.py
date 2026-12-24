@@ -61,12 +61,14 @@ def papers_for(proposal: Record, user) -> list[dict]:
 
 def proposals_building_on(paper: Record, user) -> list[dict]:
     """Cards of the open Proposals that could continue ``paper``, newest first."""
-    links = PaperLink.objects.filter(paper=paper, label=PaperLink.Label.BUILDS_ON, proposal__isnull=False)
     if allowed_as(paper) != PAPER:
         return []
+    links = PaperLink.objects.filter(
+        paper=paper, label=PaperLink.Label.BUILDS_ON, proposal__isnull=False).select_related("proposal")
+    ids = [link.proposal_id for link in links if _still_said(link, paper)]
     return [
         {"proposal": _card(proposal)}
-        for proposal in _with_card(open_proposals(user).filter(pk__in=links.values("proposal")))
+        for proposal in _with_card(open_proposals(user).filter(pk__in=ids))
         .order_by("-created_at", "-pk")
     ]
 
@@ -131,14 +133,23 @@ def _matches(run: MatchRun, user) -> list[dict]:
     return shown
 
 
+def still_holds(match, proposal: Record) -> bool:
+    """Whether ``proposal``, the other team's, still says something it was matched on."""
+    return any(_pair(pair, proposal) for pair in match.pairs.select_related("need", "offer"))
+
+
+def _text_of(record: Record) -> Work:
+    """The same text that was read, so a quote with "[email]" in it still counts."""
+    return Work(record.title, record.abstract or "").without_emails()
+
+
 def _pair(pair: MatchPair, proposal: Record) -> Optional[dict]:
     """One need and offer, or ``None`` when the other team no longer says it."""
     they_offer = pair.direction == Direction.THEY_OFFER
     yours, theirs = (pair.need, pair.offer) if they_offer else (pair.offer, pair.need)
     your_quote, their_quote = (
         (pair.need_quote, pair.offer_quote) if they_offer else (pair.offer_quote, pair.need_quote))
-    # The same text that was read, so a quote with "[email]" in it still counts.
-    said = Work(proposal.title, proposal.abstract or "").without_emails()
+    said = _text_of(proposal)
     if theirs.section != Section.MAIN or not find_quote(their_quote, said.title, said.text):
         return None
     return {
@@ -154,7 +165,7 @@ def _pair(pair: MatchPair, proposal: Record) -> Optional[dict]:
 
 
 def _papers(links: Iterable[PaperLink], user, *, with_reason: bool) -> list[dict]:
-    links = list(links.all())
+    links = list(links.select_related("proposal"))
     readable = (
         research_records(user).select_related("record_type").prefetch_related("authors")
         .in_bulk([link.paper_id for link in links])
@@ -167,7 +178,21 @@ def _papers(links: Iterable[PaperLink], user, *, with_reason: bool) -> list[dict
         }
         for link in links
         if link.paper_id in readable and allowed_as(readable[link.paper_id]) == PAPER
+        and _still_said(link, readable[link.paper_id])
     ]
+
+
+def _still_said(link: PaperLink, paper: Record) -> bool:
+    """Whether the Proposal and the paper still say what the link quotes. A typed idea never changes."""
+    if link.project_quote and link.proposal:
+        project = _text_of(link.proposal)
+        if not find_quote(link.project_quote, project.title, project.text):
+            return False
+    if not link.paper_quote:
+        return True
+    said = _text_of(paper)
+    left_open = ProfileItem.objects.filter(profile__paper=paper, kind=Kind.OPEN_END).values_list("quote", flat=True)
+    return bool(find_quote(link.paper_quote, said.title, said.text, *left_open))
 
 
 def _paper(paper: Record) -> dict:

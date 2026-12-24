@@ -16,7 +16,7 @@ from typing import Optional
 
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db import transaction
-from django.db.models import F, FloatField, QuerySet, Value
+from django.db.models import F, FloatField, Q, QuerySet, Value
 from django.db.models.expressions import ExpressionWrapper
 from django.utils import timezone
 from pgvector.django import CosineDistance
@@ -33,6 +33,7 @@ from core.enums import PUBLICLY_VISIBLE_STATUSES
 
 from .formats import MODEL_UNAVAILABLE, NO_LONGER_ALLOWED, StepFailed, denial, sending_while
 from .quotes import find_quote
+from .types import Work
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,11 @@ MAX_QUERY_WORDS = 100
 def item_text(item: ProfileItem) -> str:
     """What an item is found by: what it is, and the sentence it came from."""
     return f"{item.text}\n{item.quote}"
+
+
+def own_words(record: Record) -> Work:
+    """A Record's title and abstract as they may be sent and quoted: with no email address."""
+    return Work(record.title, record.abstract or "").without_emails()
 
 
 def main_items(kind: str) -> QuerySet:
@@ -86,21 +92,27 @@ def index_profile(profile_id: int, *, embedder: Optional[EmbeddingProvider] = No
 
 
 def index_missing(records: QuerySet, limit: int = 20) -> None:
-    """Index these Proposals' readings that have none yet, as after an outage or a new space.
+    """Index these Proposals' or papers' readings that have none yet, as after an outage or a new space.
 
     Best effort: whatever is still missing is found by word.
     """
     space = _checked_space(composition_root().embedder())
     held = ProfileItemEmbedding.objects.filter(space=space).values("item_id")
+    ids = records.values("pk")
     waiting = ProfileItem.objects.filter(
-        section=ProfileItem.Section.MAIN, profile__state=StepState.DONE,
-        profile__proposal__in=records.values("pk")).exclude(pk__in=held)
-    for profile_id in waiting.order_by("profile_id").values_list("profile_id", flat=True).distinct()[:limit]:
+        Q(profile__proposal__in=ids) | Q(profile__paper__in=ids),
+        section=ProfileItem.Section.MAIN, profile__state=StepState.DONE).exclude(pk__in=held)
+    done = 0
+    for profile_id in waiting.order_by("profile_id").values_list("profile_id", flat=True).distinct():
+        if done == limit:
+            return
         try:
             index_profile(profile_id)
+            done += 1
         except StepFailed as exc:
+            # One that may not be sent costs nothing, so it doesn't use up the limit.
             if exc.reason != NO_LONGER_ALLOWED:
-                logger.warning("UniLink left some proposals without vectors: %s", exc.reason)
+                logger.warning("UniLink left some readings without vectors: %s", exc.reason)
                 return
 
 
@@ -124,8 +136,8 @@ def _may_be_sent(profile: WorkProfile, items: list[ProfileItem]) -> bool:
         return (record.pipeline_status in PUBLICLY_VISIBLE_STATUSES
                 and bool(composition_root().vendor_permits()(record)))
     # A sentence its owner has since removed isn't theirs to send any more.
-    return decision_for_proposal(record).allowed and all(
-        find_quote(item.quote, record.title, record.abstract) for item in items)
+    now = own_words(record)
+    return decision_for_proposal(record).allowed and all(find_quote(item.quote, now.title, now.text) for item in items)
 
 
 def _store(profile: WorkProfile, space, items: list[ProfileItem], vectors: list[list[float]]) -> int:
@@ -150,16 +162,21 @@ def _store(profile: WorkProfile, space, items: list[ProfileItem], vectors: list[
 # -- searching -----------------------------------------------------------------
 
 
+def any_word(text: str) -> Optional[SearchQuery]:
+    """A search for any of the first words of ``text``, or ``None`` if it has none."""
+    words = list(dict.fromkeys(re.findall(r"\w+", text.lower())))[:MAX_QUERY_WORDS]
+    return SearchQuery(" | ".join(words), search_type="raw", config=CONFIG) if words else None
+
+
 def by_words(items: QuerySet, text: str, limit: int) -> list[int]:
     """Ids of the ``items`` that share words with ``text``, best first.
 
     Any shared word counts. Asking for all of them, as Ask IRIS does, would find
     nothing: a need and the offer that fills it are written by different teams.
     """
-    words = list(dict.fromkeys(re.findall(r"\w+", text.lower())))[:MAX_QUERY_WORDS]
-    if not words:
+    query = any_word(text)
+    if query is None:
         return []
-    query = SearchQuery(" | ".join(words), search_type="raw", config=CONFIG)
     vector = SearchVector("text", "quote", config=CONFIG)
     return list(
         items.annotate(words=vector).filter(words=query)

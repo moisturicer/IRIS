@@ -378,6 +378,8 @@ CELERY_TASK_ROUTES = {
     "apps.ai.tasks.generate_paper_brief": {"queue": "embedding"},
     # IR-1454: UniLink reads an idea and finds its matches.
     "apps.ai.tasks.run_unilink_submission": {"queue": "embedding"},
+    "apps.ai.tasks.index_work_profile": {"queue": "embedding"},
+    "apps.ai.tasks.match_open_proposal": {"queue": "embedding"},
     # IR-1455: UniLink reads one open proposal or published paper.
     "apps.ai.tasks.build_work_profile": {"queue": "embedding"},
     # IR-466: its own concurrency-1 worker, apart from reader work.
@@ -427,6 +429,11 @@ CELERY_BEAT_SCHEDULE = {
     "stuck-unilink-runs": {
         "task": "apps.ai.tasks.expire_stuck_unilink_runs",
         "schedule": crontab(minute="*/10"),
+    },
+    # IR-1454: the safety net under forgetting a closed Proposal or paper at once.
+    "closed-unilink-records": {
+        "task": "apps.ai.tasks.forget_closed_unilink_records",
+        "schedule": crontab(minute="5-59/10"),
     },
     # ADR-045 §6 (IR-642): the safety net under on-commit enqueueing. It
     # re-enqueues recovery mail whose broker message was lost, schedules due

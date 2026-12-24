@@ -11,16 +11,15 @@ from dataclasses import dataclass, field, replace
 from functools import partial
 from typing import Callable, Optional, Sequence
 
-from apps.ai.admission.errors import AdmissionDenied
 from apps.ai.composition import composition_root
 from apps.ai.inference import InferenceTask
 from apps.ai.providers.openai_compatible import LLMUnavailable
 from apps.ai.providers.ports import LLMProvider
 
-from .formats import MODEL_UNAVAILABLE, StepFailed, ask, denial, parse_verdicts
+from .formats import MODEL_UNAVAILABLE, StepFailed, ask, parse_verdicts
 from .prompts import JUDGE_NEEDS_SYSTEM, JUDGE_OFFERS_SYSTEM, judge_prompt
 from .quotes import find_quote
-from .search import Found, OtherTeams, send_with_open
+from .search import Found, OtherTeams, ask_about
 from .types import Coverage, Verdict, Work
 
 STEP = "judge"
@@ -74,25 +73,18 @@ def judge(
     """
     rng = rng or random.Random()
     rate_them = partial(rate, asked, llm=llm, allowed=allowed, rng=rng)
-    first = _send(found, teams, allowed, rate_them)
+    first = ask_about(STEP, found, teams, allowed, rate_them)
     if not first:
         return []
     doubtful = [one.found for one in first if one.coverage is Coverage.PARTIAL]
     shown = first[0].judgements[0]["order"]
-    second = _send(doubtful, teams, allowed, partial(rate_them, not_in_order=shown))
+    second = ask_about(STEP, doubtful, teams, allowed, partial(rate_them, not_in_order=shown))
     again = {one.found.item_id: one for one in second}
     asked_twice = {one.item_id for one in doubtful}
     return [
         _lower(one, again[one.found.item_id]) if one.found.item_id in again else one
         for one in first if one.found.item_id not in asked_twice or one.found.item_id in again
     ]
-
-
-def _send(found: Sequence[Found], teams: OtherTeams, allowed: Callable[[], bool], rate_them) -> list[Judged]:
-    try:
-        return send_with_open(found, teams, allowed, rate_them)[1] or []
-    except AdmissionDenied as exc:
-        raise StepFailed(STEP, denial(exc.reason)) from exc
 
 
 def _lower(first: Judged, second: Judged) -> Judged:

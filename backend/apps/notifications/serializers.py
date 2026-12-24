@@ -9,6 +9,8 @@ from .models import Notification, TaskKind
 # infers a destination from a type's name or the viewer's role.
 CALL_REQUESTS_PAGE = "/rdco/call-requests"
 BOARD = "/opportunities"
+#: Discover, where the other team's summary card is. Its own page would be a 404 to them.
+DISCOVER = "/"
 MY_CALLS = "/opportunities/mine"
 TARGET_BY_TYPE = {
     services.CALL_CONFIRMED: BOARD,
@@ -17,6 +19,7 @@ TARGET_BY_TYPE = {
     # Deleted: the board, where a new one can be posted.
     services.CALL_REMOVED:        BOARD,
     services.CALL_REQUEST_LAPSED: BOARD,
+    services.PROPOSAL_MATCH: DISCOVER,
 }
 
 
@@ -25,7 +28,7 @@ class NotificationSerializer(serializers.ModelSerializer):
     record_title    = serializers.CharField(source="record.title", read_only=True, default=None)
     sender_name     = serializers.CharField(source="sender.get_full_name", read_only=True, default=None)
     is_read         = serializers.BooleanField(read_only=True, default=False)
-    # The page to open, for a notice that names no Record; null otherwise.
+    # The page to open instead of the Record; null to open the Record.
     target          = serializers.SerializerMethodField()
 
     class Meta:
