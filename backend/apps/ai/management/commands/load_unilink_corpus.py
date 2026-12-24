@@ -32,20 +32,15 @@ from pathlib import Path
 import httpx
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import connection, transaction
-from django.utils import timezone
+from django.db import transaction
 
-from apps.accounts.models import User
 from apps.ai.evaluation import unilink_benchmarks as benchmarks
 from apps.ai.evaluation import unilink_corpus as corpora
+from apps.ai.evaluation import unilink_database as database
 from apps.ai.evaluation import unilink_sources as sources
 from apps.ai.evaluation.runfile import load_json, write_json
-from apps.records.models import Classification, Record, RecordOwner, RecordType
+from apps.records.models import Classification, Record, RecordOwner
 from apps.records.services import update_search_vector
-from core.enums import PipelineStatus, RecordTypeName
-
-DATABASE_PREFIX = "iris_unilink_eval"
-OWNER = "unilink-eval@iris.test"
 
 
 def read_listings(cache: Path) -> list[corpora.Listing]:
@@ -213,9 +208,9 @@ class Command(BaseCommand):
         if dry_run:
             self.stdout.write("checked. Nothing loaded.")
             return
-        name = connection.settings_dict["NAME"]
-        if not str(name).startswith((DATABASE_PREFIX, f"test_{DATABASE_PREFIX}")):
-            raise CommandError(f"refusing to load into {name!r}: use a database named {DATABASE_PREFIX}…")
+        name = database.database_name()
+        if not database.is_evaluation_database():
+            raise CommandError(f"refusing to load into {name!r}: use a database named {database.DATABASE_PREFIX}…")
         if Record.objects.exists():
             raise CommandError(f"{name} already holds papers. Load into an empty database.")
         ids = self._create(corpus)
@@ -224,27 +219,13 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def _create(self, corpus) -> dict[str, int]:
-        owner, created = User.objects.get_or_create(
-            email=OWNER, defaults={"first_name": "UniLink", "last_name": "Evaluation", "is_verified": True})
-        if created:
-            owner.set_unusable_password()
-            owner.save(update_fields=["password"])
+        owner = database.account(database.OWNER, "Evaluation")
         areas = {key: Classification.objects.get_or_create(name=name)[0] for key, name in corpora.FIELDS.items()}
-        kinds = {kind: RecordType.objects.get_or_create(name=kind)[0]
-                 for kind in (RecordTypeName.PROPOSAL, RecordTypeName.THESIS_RESEARCH)}
-        now = timezone.now()
-
-        def record(row, kind, status):
-            return Record(
-                title=row.title, abstract=row.text, record_type=kinds[kind], classification=areas[row.field],
-                added_by=owner, pipeline_status=status, origin=Record.Origin.IMPORTED_REFERENCE,
-                ai_consent=True, is_embargoed=False, embargo_released_at=now, embargo_released_by=owner)
-
         rows = [*corpus.projects, *corpus.papers]
         # `bulk_create` sends no save signal, so nothing is queued for a paid read.
         made = Record.objects.bulk_create(
-            [record(p, RecordTypeName.PROPOSAL, PipelineStatus.IN_REVIEW) for p in corpus.projects]
-            + [record(p, RecordTypeName.THESIS_RESEARCH, PipelineStatus.PUBLISHED) for p in corpus.papers])
+            [database.project(p.title, p.text, owner, classification=areas[p.field]) for p in corpus.projects]
+            + [database.paper(p.title, p.text, owner, classification=areas[p.field]) for p in corpus.papers])
         RecordOwner.objects.bulk_create(RecordOwner(record=r, user=owner, is_primary=True) for r in made)
         for one in made:
             update_search_vector(one)

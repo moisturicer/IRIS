@@ -62,8 +62,12 @@ class SearchResult:
     words: tuple[int, ...] = ()
     meaning: tuple[int, ...] = ()
     merged: tuple[Found, ...] = ()
-    #: The ones to judge.
-    best: tuple[Found, ...] = ()
+    ranked: tuple[Found, ...] = ()
+
+    @property
+    def best(self) -> tuple[Found, ...]:
+        """The ones to judge."""
+        return self.ranked[:MAX_JUDGED]
 
 
 class OtherTeams:
@@ -182,8 +186,7 @@ class Searcher:
         by_word = by_words(items, words, MAX_CANDIDATES)
         near = self._near(items, meaning)
         merged = self._teams.load(fuse_by_rank((near, by_word), key=lambda pk: pk)[:MAX_CANDIDATES])
-        ranked = self._reranked(asked, merged)
-        return SearchResult(tuple(by_word), tuple(near), merged, ranked[:MAX_JUDGED])
+        return SearchResult(tuple(by_word), tuple(near), merged, self._reranked(asked, merged))
 
     def _near(self, items: QuerySet, text: str) -> list[int]:
         if self.meaning_failed or not items.exists():

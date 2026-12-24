@@ -5,8 +5,7 @@ import json
 import pytest
 
 from apps.ai.evaluation.unilink_systems import (
-    Answer, Document, EvalInput, FoundGap, OnePrompt, Similarity, Suggestion, SystemUnavailable,
-    Vectors, Verdict, run_input, unilink_system,
+    Answer, Document, EvalInput, FoundGap, OnePrompt, Similarity, Suggestion, Vectors, Verdict, run_input,
 )
 from apps.ai.providers.fakes import DeterministicEmbeddingProvider, ScriptedLLM
 
@@ -103,11 +102,6 @@ def test_a_summary_cannot_close_its_own_fence():
     run_input(system, ITEM, [sneaky], PAPERS)
     sent = system.llm.calls[0][1]
     assert sent.count("</text>") == sent.count("<text>") == 4
-
-
-def test_no_stand_in_runs_in_unilinks_place():
-    with pytest.raises(SystemUnavailable, match="IR-1455.*IR-1456"):
-        unilink_system()
 
 
 def test_gaps_are_capped():

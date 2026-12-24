@@ -7,10 +7,12 @@ import httpx
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
 
 from apps.ai.evaluation import unilink_run as runs
 from apps.ai.evaluation import unilink_systems as systems
 from apps.ai.evaluation.tests.unilink_made_up import write_benchmarks, write_listings
+from apps.ai.evaluation.unilink_rehearsal import RehearsalModel
 from apps.ai.management.commands import eval_unilink
 from apps.ai.providers import voyage
 
@@ -68,10 +70,57 @@ def test_the_marker_comes_from_another_vendor(cache):
         run(cache, marker_model="strong/smaller")
 
 
-def test_unilink_does_not_run_before_it_exists(cache, tmp_path):
-    with pytest.raises(CommandError, match="IR-1455.*IR-1456"):
-        run(cache, run=True, providers="fake", call_cap=9, out=str(tmp_path / "r.jsonl"))
+def test_unilink_runs_only_in_its_own_database(cache, tmp_path, db, monkeypatch):
+    asked = {"run": True, "providers": "fake", "call_cap": 9, "out": str(tmp_path / "r.jsonl")}
+    monkeypatch.setitem(connection.settings_dict, "NAME", "iris")
+    with pytest.raises(CommandError, match="refusing to run UniLink in 'iris'"):
+        run(cache, **asked)
     assert not (tmp_path / "r.jsonl").exists()
+
+
+def test_a_paid_run_must_name_the_models_the_deployment_uses(cache, tmp_path, settings, monkeypatch):
+    monkeypatch.setattr(eval_unilink.Command, "_providers", lambda self: (None, None, None))
+    asked = {"run": True, "stages": "main", "call_cap": 9, "out": str(tmp_path / "r.jsonl")}
+    settings.AI_UNILINK_ENABLED = False
+    with pytest.raises(CommandError, match="AI_UNILINK_ENABLED"):
+        run(cache, **asked)
+    settings.AI_UNILINK_ENABLED = True
+    monkeypatch.setitem(connection.settings_dict, "NAME", "iris")
+    for step in ("READ", "GAPS", "JUDGE"):
+        setattr(settings, f"LLM_UNILINK_{step}_MODEL", "strong/model")
+        setattr(settings, f"LLM_UNILINK_{step}_FALLBACK_MODELS", "")
+    settings.VOYAGE_RERANK_MODEL = "rerank-3"
+    with pytest.raises(CommandError, match="refusing to run UniLink in 'iris'"):  # Every model agrees, so it got further.
+        run(cache, **asked, rerank_model="rerank-3")
+    with pytest.raises(CommandError, match="this deployment uses rerank-3"):
+        run(cache, **asked, rerank_model="rerank-2")
+    settings.LLM_UNILINK_JUDGE_FALLBACK_MODELS = "cheap/model"
+    with pytest.raises(CommandError, match="LLM_UNILINK_JUDGE_MODEL and its fallbacks say strong/model, cheap/model"):
+        run(cache, **asked, rerank_model="rerank-3")
+
+
+def test_all_three_systems_rehearse_from_the_loaded_corpus_to_the_report(cache, tmp_path, db, monkeypatch):
+    monkeypatch.setitem(connection.settings_dict, "NAME", "test_iris_unilink_eval")
+    call_command("load_unilink_corpus", cache=str(cache), lock=str(cache / "corpus.lock.json"), stdout=StringIO())
+    read = eval_unilink.Command._read_inputs
+
+    def fewer(self):
+        read(self)
+        self.pool, self.papers = self.pool[::15], self.papers[::15]
+
+    monkeypatch.setattr(eval_unilink.Command, "_read_inputs", fewer)
+    path, report = tmp_path / "r.jsonl", tmp_path / "report.md"
+    said = run(cache, run=True, providers="fake", stages="main,hidden,marks,repeat", inputs_each=1, call_cap=9999, out=str(path))
+    assert "158 of 158 cells done" in said
+    stored = runs.RunFile.read(path)
+    texts = {json.loads(line)["key"]: json.loads(line)["text"] for line in (cache / "listings/all.jsonl").open()}
+    for key, row in runs.answers(stored)["unilink"].items():
+        assert len(row["teams"]) == 3 and len(row["papers"]) == 3 and row["outside"] == []
+        assert all(t["input_quote"] in texts[key] and t["their_quote"] in texts[t["key"]] for t in row["teams"])
+    assert all(row["verdicts"] for row in runs.by_stage(stored, runs.REPEAT).values())
+    call_command("eval_unilink", lock=str(cache / "corpus.lock.json"), cache=str(cache), score=str(path),
+                 report=str(report), stdout=StringIO())
+    assert "this measures nothing" in report.read_text(encoding="utf-8")
 
 
 def test_a_run_needs_a_call_limit_and_a_file_outside_the_repository(cache, settings):
@@ -136,11 +185,13 @@ def test_every_quote_in_a_rehearsal_is_really_in_its_text(cache, tmp_path):
 class Whole(eval_unilink._Planned):
     """A stand-in for UniLink, only to test the rules around the test run."""
 
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(systems.UniLinkPlan("m", "e", "r"))
 
-    def prepare(self, documents, folder):
+    def prepare(self, documents):
         pass
+
+    prepare_papers = prepare
 
     def answer(self, item, pool, papers):
         return systems.Answer()
@@ -170,9 +221,9 @@ def ready(cache, tmp_path, monkeypatch):
     lock["digest"] = corpora._digest(lock)
     (tmp_path / "ideas.json").write_text(json.dumps(ideas))
     (tmp_path / "lock.json").write_text(json.dumps(lock))
-    monkeypatch.setattr(systems, "unilink_system", Whole)
+    monkeypatch.setattr(eval_unilink.Command, "_unilink", Whole)
     monkeypatch.setattr(eval_unilink.Command, "_providers", lambda self: (
-        eval_unilink.FakeModel(), eval_unilink.FakeModel(), eval_unilink.FakeModel()))
+        RehearsalModel(), RehearsalModel(), RehearsalModel()))
     monkeypatch.setattr(eval_unilink.Command, "_fits", lambda self: None)
     monkeypatch.setattr(eval_unilink, "LedgerMeter", lambda *a: runs.Meter())
     monkeypatch.setattr(runs, "collect", lambda *a, **k: None)

@@ -2,7 +2,7 @@
 
 - **A, similarity:** the nearest projects by embedding. No gaps, no reasons.
 - **B, one prompt:** one model call that sees the 50 nearest projects.
-- **C, UniLink:** IR-1455's gap finding and IR-1456's matching, called and never copied.
+- **C, UniLink:** the product's own code, connected in `unilink_live.py`.
 
 Every system gets the same input and the same pool. `run_input` prepares the pool
 (never the input's own project, only other fields) and checks what comes back, so a
@@ -16,10 +16,9 @@ import re
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field, replace
-from pathlib import Path
 from typing import Protocol
 
-from .unilink import COVERAGE, NONE, ONE_PROMPT, PAPER_DEPTH, SIMILARITY, SUGGESTIONS, UNILINK
+from .unilink import COVERAGE, NONE, ONE_PROMPT, PAPER_DEPTH, SIMILARITY, SUGGESTIONS
 
 NEAREST = 50
 MAX_GAPS = 5
@@ -126,8 +125,8 @@ class System(Protocol):
 
     def planned_once(self, documents: Sequence[Document]) -> list[PlannedCall]: ...
 
-    def prepare(self, documents: Sequence[Document], folder: Path) -> None:
-        """Do `planned_once`'s calls. Whatever is dear is kept in `folder` for a resumed run."""
+    def prepare(self, documents: Sequence[Document]) -> dict | None:
+        """Do `planned_once`'s calls. What it returns is kept in the run file."""
 
     def answer(self, item: EvalInput, pool: Sequence[Document], papers: Sequence[Document]) -> Answer: ...
 
@@ -234,7 +233,7 @@ class Similarity:
         return [PlannedCall(EMBED, self.model, tokens(*map(text_of, documents[i:i + size])))
                 for i in range(0, len(documents), size)]
 
-    def prepare(self, documents, folder):
+    def prepare(self, documents):
         self.vectors.hold(documents)
 
     def answer(self, item, pool, papers):
@@ -297,7 +296,7 @@ class OnePrompt:
     def planned_once(self, documents):
         return []  # The vectors are similarity's.
 
-    def prepare(self, documents, folder):
+    def prepare(self, documents):
         """Nothing to do."""
 
     def answer(self, item, pool, papers):
@@ -351,34 +350,44 @@ def _word(row: dict, name: str) -> str:
 
 @dataclass
 class UniLinkPlan:
-    """What IR-1455 and IR-1456 say UniLink will call, for the estimate and nothing else."""
+    """The calls UniLink's own code would make, for the estimate and nothing else.
+
+    Sized from its prompts and limits: five needs and five offers searched, eight found
+    for each, and every pair doubted and so judged twice.
+    """
 
     model: str
     embed_model: str
     rerank_model: str
-    gaps: int = MAX_GAPS
+    searched: int = 2 * MAX_GAPS
 
-    def gap_calls(self, item) -> list[PlannedCall]:
+    def _query(self) -> PlannedCall:
+        return PlannedCall(EMBED, self.embed_model, 60)
+
+    def _read(self, item, similar: int) -> list[PlannedCall]:
         size = tokens(text_of(item))
         # Read, find gaps, edit.
-        return [PlannedCall(CHAT, self.model, size + more, 1500) for more in (700, 1700, 2500)]
+        return [PlannedCall(CHAT, self.model, size + more, 1500) for more in (300, 400 + similar, 1200)]
+
+    def gap_calls(self, item) -> list[PlannedCall]:
+        """Eight similar papers, up to 500 tokens each, go with an input's plan."""
+        return [PlannedCall(EMBED, self.embed_model, tokens(text_of(item))), *self._read(item, 8 * 500)]
+
+    def judge_calls(self, item) -> list[PlannedCall]:
+        """One need against eight whole projects, asked twice."""
+        return [PlannedCall(CHAT, self.model, 200 + tokens(text_of(item)) + 8 * 500, 1200)] * 2
+
+    def paper_calls(self, item) -> list[PlannedCall]:
+        size = tokens(text_of(item))
+        return [PlannedCall(EMBED, self.embed_model, size), PlannedCall(CHAT, self.model, 200 + size + 8 * 500, 1000)]
 
     def planned(self, item):
-        search = [PlannedCall(EMBED, self.embed_model, 60), PlannedCall(RERANK, self.rerank_model, 50 * 120)]
-        # Every gap's eight offers are judged once, and assumed partial, so judged again.
-        judged = [PlannedCall(CHAT, self.model, 1500, 1200)] * 2
-        return [*self.gap_calls(item), *(search + judged) * self.gaps, PlannedCall(CHAT, self.model, 4500, 1000)]
+        search = [self._query(), PlannedCall(RERANK, self.rerank_model, 50 * 120)]
+        return [*self.gap_calls(item), *(search + self.judge_calls(item)) * self.searched, *self.paper_calls(item)]
 
     def planned_once(self, documents):
-        return [PlannedCall(CHAT, self.model, tokens(text_of(d)) + 700, 1500) for d in documents]
+        """Every project is read like an input, but with no similar papers, and its items get vectors."""
+        return [call for d in documents for call in (*self._read(d, 0), PlannedCall(EMBED, self.embed_model, 600))]
 
-
-def unilink_system():
-    """UniLink itself: a `System` that is also a `GapFinder`, `Judge` and `Searcher`.
-
-    Not wired yet. Gap finding (IR-1455) is merged but matching (IR-1456) isn't, and a
-    stand-in here would measure something that isn't UniLink.
-    """
-    raise SystemUnavailable(
-        f"{UNILINK} can't run yet: gap finding (IR-1455) is merged, but matching (IR-1456) is not. "
-        "Connect both in apps/ai/evaluation/unilink_systems.py.")
+    def planned_papers(self, documents):
+        return [PlannedCall(EMBED, self.embed_model, tokens(text_of(d))) for d in documents]
