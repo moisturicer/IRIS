@@ -1,4 +1,4 @@
-"""Make an Embedding Space live, once it is verified -- or return to the one before
+"""Make an Embedding Space live once verified, or return to the one before
 (IR-282, IR-739).
 
     python manage.py promote_embedding_space --space 3 --check
@@ -8,20 +8,11 @@
     python manage.py promote_embedding_space --rollback
     python manage.py promote_embedding_space --reopen-rollback-target
 
-**Separate from the backfill on purpose.** Promotion is the decision that a
-space is ready to answer questions; folding it into the run that fills the
-space would make it a side effect of finishing, and "finishing" includes
-finishing badly. A space that goes active half-indexed answers confidently from
-the half it holds, and a chunk with no vector does not rank low -- it is simply
-not there, invisibly.
-
-So this verifies the whole Record-and-Passage pair (coverage, widths,
-query/document semantics, current revisions, index health), says every reason it
-refuses, and only then flips both levels in one transaction. ``--check`` and
-``--dry-run`` change nothing and call no vendor; ``--check`` always exits 0,
-``--dry-run`` exits non-zero when the move would be refused. Nothing promotes
-automatically, and running this is a deliberate operational act: it does not
-build a space (``backfill_embeddings --space``) and does not deploy anything.
+Separate from the backfill on purpose: a half-indexed space would answer
+confidently from the half it holds. It verifies Records and Passages together
+and flips both in one transaction. ``--check`` and ``--dry-run`` change nothing
+and call no vendor; only ``--dry-run`` exits non-zero when refused. It builds
+nothing (``backfill_embeddings --space``).
 """
 
 import json
@@ -173,8 +164,6 @@ class Command(BaseCommand):
         if any(not p["ok"] for p in probes.values()):
             raise CommandError("The reader probe reported a problem; see above.")
 
-    # -- output --------------------------------------------------------------
-
     def _write_shortfalls(self, space, show):
         shortfalls = records_missing_vectors(space.pk)
         if shortfalls:
@@ -231,10 +220,7 @@ class Command(BaseCommand):
                 self.stdout.write(f"      {failure}")
 
     def _write_readiness(self, space_id):
-        """Summary and dimension coverage beside the passage shortfall (IR-752).
-
-        Reporting only: the verification below is what activation enforces.
-        """
+        """Reporting only: the verification is what activation enforces."""
         from apps.ai.space_build import space_readiness
 
         r = space_readiness(space_id)

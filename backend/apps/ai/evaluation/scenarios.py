@@ -7,14 +7,11 @@ from defusedxml.common import DefusedXmlException
 # Fixed suites: an operator cannot turn an unrelated passing test into safety evidence.
 SUITES = {
     "access_and_recovery": ("deterministic_provider_contract", [
-        # Django's controller and research-lane suites went with its answer
-        # path (IR-957); the retired routes and replay are pinned here instead.
+        # Django's answer path is retired (IR-957); its routes are pinned here.
         "apps/ai/tests/test_django_answer_path_retired.py",
-        # The AI runtime's reader journal replay and Retry link (IR-726).
         "apps/ai/tests/test_ai_runtime_lifecycle_public.py",
     ]),
     "durability": ("postgres_independent_processes_scripted_provider", [
-        # The AI runtime's Stop, reconnect and Retry across worker races (IR-726).
         "apps/ai/tests/test_ai_runtime_lifecycle_db.py",
     ]),
 }
@@ -70,8 +67,7 @@ def browser_result(evidence=None):
             "passed": complete and all(check.get("passed") is True for check in checks.values()),
             "kind": "manual_browser", "operator": evidence["operator"],
             "git_commit": evidence["git_commit"],
-            # The reference itself stays private; only that one was recorded is kept, so the
-            # readiness gate can tell an attested check from a bare one.
+            # The reference stays private; only that one was recorded is kept.
             "checks": {key: {"status": value["status"], "passed": value.get("passed") is True,
                              "evidence_recorded": bool(value.get("evidence_ref"))}
                        for key, value in checks.items()}}

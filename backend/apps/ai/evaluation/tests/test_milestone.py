@@ -1,10 +1,5 @@
 """IR-550: scoring the first fixed-workflow milestone against pinned labels.
-
-Pure: no database and no vendor. Each measure has its own denominator and
-its own ground truth, and nothing is folded into one score. The labels are
-the fixed-workflow baseline fixture's; the observations are what a run's
-`done` events carried, keyed by fixture record key.
-"""
+Observations are what a run's `done` events carried."""
 
 import copy
 import json

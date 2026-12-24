@@ -1,14 +1,10 @@
-"""A raw result's pages for staff: confidence and watermark (IR-841).
-
-Kept here so no caller outside extraction reads a vendor's result shape.
-"""
+"""A raw result's pages for staff, so no caller reads a vendor's result shape."""
 
 # Provisional until IR-851's acceptance check picks a cut-off (ADR-056 decision 16).
 LOW_CONFIDENCE = 0.5
 
 
 def page_report(raw):
-    """One line per page, least confident first."""
     pages = (raw.get("metadata") or {}).get("pages") or []
 
     def line(page):

@@ -2,11 +2,8 @@
 
     python manage.py provider_campaign
 
-Prints the configured campaign's charged totals against its limits -- the
-core share and the whole ceiling -- and how many attempts are in flight per
-lane. Reads only; calls no vendor and reserves nothing. Charges include open
-reservations at their worst case and every attempt whose usage the vendor
-never reported, so the figure is an upper bound on the bill, not an estimate.
+Reads only. Charges include open and unreported attempts at their worst case,
+so the figure is an upper bound on the bill.
 """
 
 from django.core.management.base import BaseCommand, CommandError

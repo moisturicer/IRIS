@@ -1,10 +1,5 @@
-"""Where a run's commit comes from (IR-394).
-
-A results file is only reproducible if it says which code produced it. The
-command runs inside a container that has no git, so an environment variable
-the caller sets from the host has to win, and "unknown" has to remain the
-honest answer when nothing can say.
-"""
+"""Where a run's commit comes from: a caller's environment variable wins (the
+container has no git), else "unknown"."""
 
 import pytest
 

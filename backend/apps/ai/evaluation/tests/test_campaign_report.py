@@ -75,9 +75,6 @@ def refused(*args, **kwargs):
     return str(caught.value)
 
 
-# --- preflight -------------------------------------------------------------
-
-
 def test_a_matched_three_repetition_campaign_passes_counted_preflight():
     campaign = {"controller": reps("controller"), "current": reps("current")}
     assert preflight(SET, LOCK, campaign, mode="architecture", counted=True) == []
@@ -158,8 +155,6 @@ def test_model_mode_lets_models_differ_but_nothing_else():
     assert "architecture" in refused(SET, LOCK, mixed, mode="model", counted=False)
 
 
-# --- approvals -------------------------------------------------------------
-
 APPROVED = {key: {"reference": f"REF-{key}", "approved_by": "Owner Name", "date": "2026-10-20"}
             for key in ("funding", "provider_data_policy", "dataset_transmission")}
 
@@ -178,9 +173,6 @@ def test_a_paid_held_out_campaign_is_refused_until_every_approval_is_recorded():
     with pytest.raises(CampaignRefused, match="funding"):
         require_paid_held_out({k: v for k, v in APPROVED.items() if k != "funding"})
     require_paid_held_out(APPROVED)
-
-
-# --- spend -----------------------------------------------------------------
 
 
 def spend_run():
@@ -233,9 +225,6 @@ def test_spend_records_the_vendor_price_basis():
     assert out["price_basis"]["attempt_basis"] == ["admission"]
 
 
-# --- smoke -----------------------------------------------------------------
-
-
 def smoke_run(providers="real"):
     return run("controller", providers=providers, rows=[
         row("a0", "A01", conversation_id=1, turns=[turn(attempts=[
@@ -275,8 +264,6 @@ def test_smoke_runs_development_cases_only():
     with pytest.raises(CampaignRefused, match="development"):
         smoke_summary(held, case_cost_usd=1, campaign_cost_usd=1, planned_cases=1)
 
-
-# --- report ----------------------------------------------------------------
 
 DEV = [c["id"] for c in SET["conversations"] if c["split"] == "development"]
 PASSED = {name: {"status": "measured", "passed": True}
@@ -413,9 +400,6 @@ def test_markdown_shows_denominators_blocking_and_unmeasured():
     assert "BLOCKED" in text
     assert "not_measured" in text and "fixed_synthesis" in text
     assert "not CIT-U research" in text
-
-
-# --- review fixes ----------------------------------------------------------
 
 
 def test_a_breached_answer_is_not_a_success_in_cost_per_task():

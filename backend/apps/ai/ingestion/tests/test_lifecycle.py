@@ -1,11 +1,4 @@
-"""The ingestion lifecycle as a table, not as conditionals (IR-115 G).
-
-The question these tests exist to pin down is the one that would otherwise
-be answered inconsistently in three different views: *can a record be
-re-chunked after it has been approved and published?* Yes — chunking is an
-index concern, not a record-state concern — and this is the single place
-that says so.
-"""
+"""The ingestion lifecycle table. A published record can still be re-chunked."""
 
 import pytest
 
@@ -76,8 +69,6 @@ def test_an_allowed_transition_returns_the_target():
 
 
 def test_transitions_are_data_not_code():
-    """Every state is a key, so adding one is an edit to the table rather
-    than to a growing chain of conditionals."""
     assert set(ALLOWED_TRANSITIONS) == set(IngestionState)
     assert all(
         target in IngestionState
@@ -87,8 +78,7 @@ def test_transitions_are_data_not_code():
 
 
 def test_transitions_accept_plain_strings():
-    """The state is stored in a CharField; a value read back from the
-    database is a string, and the table must not care."""
+    """A value read back from the database is a plain string."""
     assert is_allowed_transition("chunked", "indexed")
     assert assert_transition("chunked", "indexed") is IngestionState.INDEXED
 
@@ -99,9 +89,6 @@ def test_an_unknown_state_is_rejected_rather_than_silently_disallowed():
 
 
 class TestStaleness:
-    """Stale is derived from the content hash, never from a timestamp and
-    never from a user action."""
-
     def test_a_matching_hash_leaves_an_indexed_document_indexed(self):
         assert (
             staleness_after(IngestionState.INDEXED, stored_hash="a", current_hash="a")

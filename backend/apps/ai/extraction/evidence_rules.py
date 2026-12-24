@@ -13,17 +13,15 @@ from apps.ai.extraction.numbering import outline_depths
 from apps.ai.extraction.shaping import FRONT_MATTER
 
 SECTION_LEVEL = 2
-# Decision 7, signal 5: top-level whatever their numbering or font.
+# Top-level whatever their numbering or font (ADR-067 decision 7).
 KNOWN_TOP = re.compile(
     r"^(chapter\s+\S+|introduction|acknowledge?ments?|references|bibliography|appendix|appendices)\b",
     re.IGNORECASE,
 )
-# A leading section number, "Chapter N" or "Appendix X", dropped to match a
-# bookmark or contents entry that omits it.
+# Dropped to match a bookmark or contents entry that omits the number.
 _NUMBER_PREFIX = re.compile(r"^((chapter|appendix)\s+\S+|\d+(\.\d+)*\.?|[A-Z]\.|[IVXLC]+\.)\s+", re.IGNORECASE)
 _CONTENTS_NUMBER = re.compile(r"^\d+(\.\d+)*$")
-# A printed page number alone: "12", "- 12 -", "Page 12", "Page 12 of 40", "xii".
-# Roman only in lower case, so a footer reading "DC" or "Mix" is not a number.
+# A printed page number alone. Roman only in lower case, so "DC" is not a number.
 _PRINTED = re.compile(
     r"^[-–—\s]*(?:[Pp]age\s+)?(\d{1,4}|[ivxlcdm]{1,7})(?:\s+of\s+\d+)?[-–—\s]*$",
 )
@@ -52,7 +50,6 @@ def _keys(text: str) -> set[str]:
     return {k for k in (key(text), key(stripped)) if k}
 
 
-# ---------------------------------------------------------------- headings
 def place_headings(elements: list, evidence: Optional[Mapping], parents: Mapping[str, str]) -> list:
     """Every heading's level and the signal that decided it, first answer wins."""
     evidence = usable(evidence) or {}
@@ -170,7 +167,6 @@ def _style(head, page):
     return None
 
 
-# ---------------------------------------------------------------- printed pages
 def printed_pages(elements, evidence: Optional[Mapping], pages) -> dict[int, str]:
     """Page labels, then PageNumber and Footer text, then gaps filled from the
     arabic sequence on either side (decision 6)."""
@@ -199,7 +195,6 @@ def _fill(printed, pages):
     return printed
 
 
-# ---------------------------------------------------------------- line boxes
 MATCHED, FALLBACK, NO_TEXT_LAYER = "matched", "fallback", "no_text_layer"
 
 

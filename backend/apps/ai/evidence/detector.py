@@ -1,21 +1,10 @@
-"""Detecting whether a question requires corpus evidence (IR-464).
+"""Detecting whether a question requires corpus evidence (IR-464, ADR-035 §5).
 
-ADR-035 §5. The detector runs on the **raw question and on the stored Resolved
-question, combined by OR**: a rewrite must never be able to weaken an evidence
-requirement, and the Resolved question is untrusted input -- it came from a
-resolver that reads prior assistant answers, which are retrieval-derived and
-may carry text injected into a Passage. Where the two disagree, the
-requirement stands.
+Runs on the raw and the Resolved question, combined by OR: a rewrite must never
+weaken a requirement, and the Resolved question is untrusted, since a resolver
+reads prior answers that may carry injected text.
 
-Three things this cannot do, by construction:
-
-- It cannot express a refusal. The outcomes are "evidence required" and "no
-  requirement detected"; the second is not a claim that nothing exists.
-- It cannot read a Record, a user or the disclosure gate. Visibility and
-  disclosure are the application's, applied inside retrieval (ADR-035 §6).
-- It cannot answer. Nothing consumes a `Verdict` yet.
-
-Pure apart from the rule set it is given: no Django, no database, no model.
+It cannot express a refusal, read a Record or user, or answer. Pure.
 """
 
 from __future__ import annotations
@@ -25,8 +14,7 @@ from typing import Any, Optional
 
 from .rules import REASON_CODES, SCOPE_RECORD, RuleSet, normalize
 
-#: Which text a hit came from. `scope` is the structural rule, which has no
-#: text behind it.
+#: `scope` is the structural rule, which has no text behind it.
 SOURCE_SCOPE = "scope"
 SOURCE_RAW = "raw"
 SOURCE_RESOLVED = "resolved"
@@ -49,12 +37,9 @@ class RuleHit:
 class Verdict:
     """Whether this question requires corpus evidence, and why.
 
-    `undetermined` is the fail-safe: unreadable question text yields a
-    requirement with no rule code, because the cheap error is a pointless
-    retrieval and the expensive one is answering without passages that were
-    needed (ADR-035 §3).
-
-    There is deliberately no field a consumer could read as "refuse".
+    `undetermined` is the fail-safe for unreadable text: a pointless retrieval
+    is cheaper than answering without passages (ADR-035 §3). No field can be
+    read as "refuse".
     """
 
     evidence_required: bool
@@ -95,21 +80,12 @@ def _lexical_hits(rule_set: RuleSet, text: str, source: str) -> tuple[RuleHit, .
 
 
 def _readable(text: Optional[str]) -> bool:
-    """Whether there is anything here for a rule to match.
-
-    Judged on the normalized form, not the raw string: "???" carries no word,
-    so the detector has nothing to go on and the unclear case must fail safe
-    to a requirement rather than read as "no requirement detected".
-    """
+    """Judged on the normalized form, so "???" fails safe to a requirement."""
     return bool(text) and bool(normalize(str(text)).strip())
 
 
 class EvidenceDetector:
-    """The deterministic half of the evidence decision.
-
-    Built from one `RuleSet`, which `config.active_rule_set()` reads at
-    startup. Stateless and reusable.
-    """
+    """The deterministic half of the evidence decision. Stateless."""
 
     def __init__(self, rule_set: RuleSet) -> None:
         self._rules = rule_set
@@ -125,11 +101,7 @@ class EvidenceDetector:
         resolved_question: Optional[str] = None,
         record_scoped: bool = False,
     ) -> Verdict:
-        """The requirement for one question, raw and Resolved combined by OR.
-
-        `record_scoped` is the Conversation's own binding to a Record, taken
-        from the request and never from anything a model emitted.
-        """
+        """``record_scoped`` comes from the request, never from a model."""
         hits: list[RuleHit] = []
         if record_scoped:
             hits.append(RuleHit(code=SCOPE_RECORD, source=SOURCE_SCOPE))
@@ -156,11 +128,7 @@ class EvidenceDetector:
     def detect_lane(
         self, question: Optional[str], *, source: str, record_scoped: bool = False
     ) -> Verdict:
-        """One lane on its own, for a report that keeps raw and Resolved apart.
-
-        The combined verdict is what a route would read; these two exist so an
-        over-fire or a miss can be attributed to the text it came from.
-        """
+        """One lane alone, so an over-fire or miss can be attributed."""
         if source == SOURCE_RAW:
             return self.detect(question, record_scoped=record_scoped)
         if source == SOURCE_RESOLVED:

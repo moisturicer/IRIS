@@ -1,9 +1,4 @@
-"""Tests for the shared greedy word-count packer.
-
-Both the fixed-window baseline and the structural cascade pack (text,
-element) pieces into windows under a token ceiling the same way; this is
-that one piece of shared logic, tested once.
-"""
+"""The shared greedy packer."""
 
 from apps.ai.chunking.document import PARAGRAPH, DocumentElement
 from apps.ai.chunking.packing import pack_pieces
@@ -32,7 +27,6 @@ def test_starts_a_new_window_when_the_ceiling_would_be_exceeded():
 
 
 def test_a_single_oversized_piece_gets_its_own_window():
-    """The packer never splits a piece itself — that is stages above it."""
     pieces = [_piece("one two three four five")]
     windows = pack_pieces(pieces, max_tokens=2)
     assert len(windows) == 1

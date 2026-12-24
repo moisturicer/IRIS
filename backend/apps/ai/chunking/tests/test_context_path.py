@@ -1,8 +1,4 @@
-"""Tests for the heading trail (IR-112).
-
-Every registered strategy attaches the trail itself, inside the target
-(IR-1050), so these run through ``build_chunker``.
-"""
+"""The heading trail (IR-112), run through ``build_chunker``."""
 
 from hypothesis import given, settings, strategies as st
 
@@ -24,11 +20,6 @@ def doc(*elements: DocumentElement, title: str = "A Thesis") -> NormalizedDocume
     return NormalizedDocument(title=title, elements=tuple(elements))
 
 
-# --------------------------------------------------------------------------
-# Composition with every registered strategy
-# --------------------------------------------------------------------------
-
-
 def test_composes_with_every_registered_strategy():
     document = doc(
         DocumentElement(kind=HEADING, text="3 Methodology", level=1),
@@ -42,11 +33,6 @@ def test_composes_with_every_registered_strategy():
         for chunk in result.chunks:
             assert chunk.text.startswith("A Thesis")
             assert chunk.context_path
-
-
-# --------------------------------------------------------------------------
-# Content: embedded text vs. displayed content
-# --------------------------------------------------------------------------
 
 
 def test_embedded_text_begins_with_the_context_path_but_content_does_not():
@@ -78,11 +64,8 @@ def test_embedded_text_begins_with_the_context_path_but_content_does_not():
 
 
 def test_a_repeated_table_header_does_not_desync_the_cursor():
-    """The structural cascade repeats a table's header row in every fragment
-    it splits that table into (IR-111). A cursor that naively advances by a
-    chunk's full word count over-counts on every fragment after the first,
-    racing ahead of the true document position — regression test for that.
-    """
+    """A repeated header must not make the position cursor over-count and race
+    ahead of the document."""
     document = doc(
         DocumentElement(kind=HEADING, text="1 Results", level=1),
         DocumentElement(kind=TABLE_HEADER, text="Col1 Col2 Col3 Col4"),
@@ -137,18 +120,7 @@ def test_context_path_participates_in_the_content_hash():
     assert hash_a != hash_b
 
 
-# --------------------------------------------------------------------------
-# Truncation from the middle
-# --------------------------------------------------------------------------
-
-
 def test_truncate_middle_keeps_title_and_nearest_section():
-    """12 was 6 before IR-287, when the budget was counted in words.
-
-    The path is the same, the intent is the same -- a budget that the full
-    four-segment path overruns and the title-plus-nearest pair fits -- and
-    the number moved because the unit did.
-    """
     path = ("Thesis Title", "1 Chapter One", "1.1 Section", "1.1.2 Subsection")
     truncated = _truncate_middle(path, max_tokens=12)
 
@@ -181,10 +153,6 @@ def test_context_path_never_exceeds_its_token_budget():
     for chunk in result.chunks:
         assert count_tokens(" > ".join(chunk.context_path)) <= 5
 
-
-# --------------------------------------------------------------------------
-# Properties from B (IR-110) still hold with the decorator applied
-# --------------------------------------------------------------------------
 
 _words = st.text(
     alphabet=st.characters(min_codepoint=97, max_codepoint=122),
@@ -230,15 +198,8 @@ def test_empty_chunkset_is_passed_through_unchanged():
 
 
 def test_a_folded_heading_keeps_the_path_of_the_section_it_folded_into():
-    """IR-241 folds a heading-only chunk forward, so a chunk can now span a
-    heading boundary — which no chunk could do before, because sectioning
-    split on every heading.
-
-    The merged chunk must carry the *child's* path. Taking the first word's
-    trail would hand it "3 Methodology" and silently drop "3.2 Sampling
-    Procedure", making the path less specific than before the fold — the
-    opposite of what the context path is for (IR-112).
-    """
+    """A folded chunk spans a heading boundary and must carry the child's path,
+    not the parent's (IR-241, IR-112)."""
     document = doc(
         DocumentElement(kind=HEADING, text="3 Methodology", level=1),
         DocumentElement(kind=HEADING, text="3.2 Sampling Procedure", level=2),
@@ -261,16 +222,9 @@ def test_a_folded_heading_keeps_the_path_of_the_section_it_folded_into():
 
 
 def test_a_fixed_window_chunk_ending_on_a_heading_keeps_its_own_sections_path():
-    """The fixed-window baseline knows nothing about headings — its own
-    docstring says so — so it will happily close a window on one.
-
-    Such a window is mostly the *previous* section's prose, and labelling it
-    with the trailing heading would put Introduction text under Methods. This
-    is why the rule is "first word that is not a heading" rather than simply
-    the chunk's last word: the last-word rule fixes IR-241's folded chunk and
-    silently breaks the strategy the cascade is measured against on the eval
-    set, which would confound that comparison.
-    """
+    """The fixed-window baseline can close a window on a heading. The path comes
+    from the first non-heading word, so that window is not filed under the next
+    section."""
     document = doc(
         DocumentElement(kind=HEADING, text="1 Intro", level=1),
         DocumentElement(kind=PARAGRAPH, text="alpha beta gamma delta epsilon"),

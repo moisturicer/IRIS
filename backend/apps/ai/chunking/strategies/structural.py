@@ -1,37 +1,18 @@
-"""Structure-aware splitting cascade — the strategy the fixed-window baseline
-(IR-110) is measured against on the eval set.
+"""Structure-aware splitting cascade.
 
-Five stages, each handling only what the one before it could not:
+Each stage handles only what the one before could not:
 
-1. emit a section as-is if it fits the target size
-2. split on heading boundaries (sectioning)
-3. split structurally: table rows/headers, list items, paragraphs
+1. emit a section as is if it fits the target
+2. split on heading boundaries
+3. split structurally: table rows, list items, paragraphs
 4. split on sentence boundaries
-5. hard split on grapheme clusters, backtracking to the nearest breakpoint
+5. hard split on grapheme clusters
 
-Two rules hold throughout: a table split across chunks repeats its header
-row in every fragment, and a list never splits mid-item. Short chunks merge
-with their next sibling within a heading section, and never across one.
-
-One narrow exception to "never across one", added by IR-241: a chunk holding
-*nothing but a heading* folds forward into the chunk that follows it. It is a
-label rather than a topic, so folding it into the section it labels does not
-put two topics in one vector. Two sections that both carry a body still never
-merge.
-
-Each section's heading trail is counted inside its budget (IR-1050), so the
-embedded text, trail included, stays within the target.
-
-A transcribed formula (IR-1102) is shown as LaTeX and embedded, with its
-description, only when ``index_formulas`` is on. With ``figure_passages``
-(IR-1054) each Figure leaves the text flow for a passage of its own that
-embeds its caption and description and shows only the caption.
-
-With ``sibling_merge_floor`` (IR-1147) a passage under the floor merges
-forward with the next section under the same parent heading (3.1 with 3.2,
-never 3 with 4), up to the target, and carries the parent's path; a short
-last section merges back. A Figure passage is never merged; a merge passes
-over it.
+A split table repeats its header row in every fragment, and a list never
+splits mid-item. Short chunks merge within a heading section and never across
+one, except that a heading-only chunk folds into the chunk it labels
+(IR-241) and, with ``sibling_merge_floor`` (IR-1147), a short passage merges
+with a sibling section under the same parent heading.
 """
 
 import hashlib
@@ -76,9 +57,6 @@ _JOINERS = Joiners(body=" ", content=" ")
 
 @register_chunker(STRATEGY_ID)
 class StructuralCascadeChunker:
-    """Splits a document along its structure before ever falling back to a
-    generic split. See the module docstring for the five-stage cascade."""
-
     def chunk(
         self, document: NormalizedDocument, options: ChunkingOptions
     ) -> ChunkSet:
@@ -129,11 +107,6 @@ def _fits(text: str, max_tokens: int) -> bool:
     )
 
 
-# --------------------------------------------------------------------------
-# Sectioning — stage 2, heading boundaries
-# --------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class _Section:
     elements: tuple[DocumentElement, ...]
@@ -159,11 +132,6 @@ def _sectionize(document: NormalizedDocument, options: ChunkingOptions) -> list[
         buffer.append(element)
     flush()
     return sections
-
-
-# --------------------------------------------------------------------------
-# One section: stage 1, then stage 3 structural splitting, then merging
-# --------------------------------------------------------------------------
 
 
 def _chunk_section(section: _Section, options: ChunkingOptions) -> list[Draft]:
@@ -195,7 +163,6 @@ def _chunk_section(section: _Section, options: ChunkingOptions) -> list[Draft]:
 
 
 def _transcribed(element: DocumentElement) -> bool:
-    """A formula read from its crop (IR-1102), not one the Extractor typed."""
     return element.kind == FORMULA and element.source_label == "Formula"
 
 
@@ -300,11 +267,6 @@ def _window_to_draft(window: list[Piece], section: _Section, options: ChunkingOp
     )
 
 
-# --------------------------------------------------------------------------
-# Prose and list runs — pool what fits, isolate what does not
-# --------------------------------------------------------------------------
-
-
 def _keyword(window: list[Piece], options: ChunkingOptions) -> str | None:
     """What the keyword index reads (IR-1102): a transcribed formula only when indexed."""
     if not any(_transcribed(e) for _, e in window):
@@ -344,11 +306,6 @@ def _pack_atoms(
     return windows
 
 
-# --------------------------------------------------------------------------
-# Table runs — pack rows under the header, repeating it in every fragment
-# --------------------------------------------------------------------------
-
-
 def _pack_table(
     elements: list[DocumentElement], max_tokens: int, ceiling: int
 ) -> list[list[Piece]]:
@@ -385,7 +342,6 @@ def _pack_table(
                 windows.append(header_pieces + [(fragment, row)])
             continue
 
-        # Counted as assembled, not summed (IR-287).
         window = [header_text, *(t for t, _ in current_rows), row.text]
         if current_rows and not assembled_fits(window, max_tokens):
             flush()

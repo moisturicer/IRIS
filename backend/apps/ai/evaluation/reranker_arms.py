@@ -334,11 +334,8 @@ class ArmRun:
 
 
 def _defects(set_name, question_id, passages, received) -> list[Defect]:
-    """Rule 4, on what the reranker was actually handed.
-
-    A passage today sent must reach every other arm unchanged unless that arm
-    is meant to change it. Arm A is meant to change every passage.
-    """
+    """Rule 4: a passage sent today must reach every arm unchanged unless the arm
+    is meant to change it. Arm A changes every passage."""
     found = []
     today = set(received.get(TODAY, ()))
     for arm, inputs in received.items():
@@ -365,10 +362,8 @@ def compare(
 ) -> ArmRun:
     """Rerank each question's shared candidates under every arm.
 
-    ``roots`` names the root each set retrieves through: the figure papers may
-    live in a trial chunk set. ``reranker`` None is the dry run: recall still
-    runs, so the inputs and the token estimate are real, but nothing is reranked.
-    ``recalls`` reuses an earlier run's recall, so a paid run embeds nothing again.
+    ``reranker`` None is the dry run: recall still runs, nothing is reranked.
+    ``recalls`` reuses an earlier run's recall, so a paid run embeds nothing.
     """
     arms = tuple(sorted(set(arms) | {TODAY}, key=READS.index))
     metered = MeteredReranker(reranker)

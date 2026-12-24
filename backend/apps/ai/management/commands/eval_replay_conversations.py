@@ -1,11 +1,7 @@
-"""Replay development cases through the dedicated AI runtime's reader edge.
+"""Replay development cases through the AI runtime's reader edge (IR-740).
 
-The cases go through the runtime's authenticated submit / progress / reopen
-routes at ``--runtime-url`` (IR-740). That service is not this process, so its
-provider mode and model are declared by the operator and recorded as declared.
-The run is ``arm: runtime`` with its own engine, transport and schema identity.
-Django's own arms (``current``, ``fixed_synthesis``, ``controller``) went with
-its answer path in IR-957.
+The runtime at ``--runtime-url`` is another process, so its provider mode and
+model are declared by the operator and recorded as declared.
 """
 
 from __future__ import annotations
@@ -104,7 +100,7 @@ class Command(BaseCommand):
         return self._runtime(options, data, selected, split)
 
     def _runtime(self, options, data, selected, split):
-        """Collect through the dedicated runtime's reader edge; see the module docstring."""
+        """Collect through the runtime's reader edge."""
         if options["run_deadline_seconds"] <= 0:
             raise CommandError("--run-deadline-seconds must be positive")
         caps = {"case_attempts": options["case_attempts"]}

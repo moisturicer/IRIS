@@ -1,14 +1,8 @@
-"""A simultaneous burst of questions through the dedicated runtime (IR-1007).
-
-IR-550's burst drives Django's retired `/ask/stream/`. This one submits every
-question to the runtime's run route at once, spread over several readers, each
-in a new Conversation, and follows each run to its end with the same collector
-the answer-quality run uses (`collect_case_runtime`).
+"""A simultaneous burst of questions through the runtime (IR-1007).
 
 Every submission stays in the denominator: a `503 busy` is `refused`, and a
 failed, timed-out or cancelled run is not an answer. Latency runs from
-submission, so queue wait counts. No latency objective is approved for the
-runtime, so the summary reports what was observed and claims no goal.
+submission. No latency objective is approved, so the summary claims none.
 """
 
 from __future__ import annotations

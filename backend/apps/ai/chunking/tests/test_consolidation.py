@@ -1,8 +1,5 @@
-"""Chunker consolidation (IR-1050): the production strategy under the contract,
-the trail inside the budget, a target with a safety ceiling, and section keys.
-
-Pure: no Django, no database.
-"""
+"""The production strategy under the contract: trail inside the budget, target
+with a safety ceiling, and section keys."""
 
 import ast
 import re

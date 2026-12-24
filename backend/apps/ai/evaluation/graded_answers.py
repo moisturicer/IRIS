@@ -70,9 +70,6 @@ def answer_set(graded: Mapping, part: str) -> dict:
             "cases": [_case(q) for q in graded["questions"] if q["split"] == part]}
 
 
-# -- grading -----------------------------------------------------------------------
-
-
 def family_problems(*, runtime_model: str, grader_model: str) -> list[str]:
     """ADR-079 §8: the answering model and IRIS's grader come from different vendors."""
     named = {"the answering model": runtime_model, "IRIS's grader": grader_model}
@@ -95,9 +92,6 @@ def score_case(case: Mapping, row, access: aq.Access, grade) -> dict:
     if case["expect"]["outcome"] == "clarify":
         score["support"] = None
     return score
-
-
-# -- the lock ------------------------------------------------------------------------
 
 
 _digest = aq._digest
@@ -144,9 +138,6 @@ def check_lock(graded: Mapping, graded_lock: Mapping, lock: Mapping, *,
     return problems
 
 
-# -- the dry-run estimate ---------------------------------------------------------------
-
-
 def _asked(row) -> int:
     return sum(t.get("action") != aq.COMPACT for t in row.get("turns") or ())
 
@@ -185,8 +176,6 @@ def estimate(cases, reference_rows, *, grader_input_tokens: int, grader_output_t
             "grader_tokens": {"input": grader_input_tokens, "output": grader_output_tokens},
             "notes": notes}
 
-
-# -- the run record and report ------------------------------------------------------------
 
 ENGINE = "agent"
 TICKET = "IR-1434"

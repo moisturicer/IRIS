@@ -1,10 +1,5 @@
-"""Contract tests for the chunker core.
-
-These run against *every* registered strategy. A strategy that cannot satisfy
-them is not a chunker, whatever else it does.
-
-Nothing here touches Django, a database, the network, or the clock.
-"""
+"""Contract tests run against every registered strategy. No Django, database,
+network or clock."""
 
 import subprocess
 import sys
@@ -25,10 +20,6 @@ from apps.ai.chunking import (
     registered_strategies,
 )
 from apps.ai.chunking.tokens import count_tokens
-
-# --------------------------------------------------------------------------
-# Fixtures and generators
-# --------------------------------------------------------------------------
 
 ALL_STRATEGIES = sorted(registered_strategies())
 
@@ -58,11 +49,6 @@ def strategy_id(request):
     return request.param
 
 
-# --------------------------------------------------------------------------
-# The port and the registry
-# --------------------------------------------------------------------------
-
-
 def test_at_least_one_strategy_is_registered():
     assert ALL_STRATEGIES, "no chunking strategy is registered"
 
@@ -89,8 +75,7 @@ def test_unknown_strategy_raises_and_names_the_known_ids():
 
 
 def test_unknown_strategy_does_not_fall_back_to_a_default():
-    """The gateway's provider wiring silently falls through to a mock adapter
-    on an unrecognised name. That failure mode is not repeated here."""
+    """A typo must raise, not fall through to a default."""
     with pytest.raises(UnknownChunkingStrategy):
         build_chunker(ChunkingOptions(strategy="typo-in-the-config"))
 
@@ -119,12 +104,7 @@ def test_page_sizes_are_carried_onto_the_chunkset(strategy_id):
 
 
 def test_the_port_performs_no_io(strategy_id):
-    """A chunker that opens a socket or reads the clock is not a pure function.
-
-    Guarding the socket module is enough to catch the class of mistake: any
-    network access inside chunking fails loudly rather than being discovered
-    in production.
-    """
+    """Guarding the socket module makes any network access fail loudly."""
     import socket as socket_module
 
     options = ChunkingOptions(strategy=strategy_id, max_tokens=20)
@@ -142,11 +122,6 @@ def test_the_port_performs_no_io(strategy_id):
         socket_module.socket = original
 
 
-# --------------------------------------------------------------------------
-# Value objects
-# --------------------------------------------------------------------------
-
-
 def test_chunks_are_immutable(strategy_id):
     options = ChunkingOptions(strategy=strategy_id, max_tokens=20)
     chunk = build_chunker(options).chunk(doc("alpha beta"), options).chunks[0]
@@ -159,11 +134,6 @@ def test_options_are_immutable():
     options = ChunkingOptions()
     with pytest.raises(Exception):
         options.max_tokens = 9999
-
-
-# --------------------------------------------------------------------------
-# Properties every strategy must satisfy
-# --------------------------------------------------------------------------
 
 
 @settings(max_examples=60)
@@ -193,13 +163,8 @@ def test_property_chunking_is_deterministic(strategy_id, document):
 @settings(max_examples=60)
 @given(document=_document)
 def test_property_no_content_is_lost(strategy_id, document):
-    """Concatenating every chunk's content in sequence order reproduces the
-    input, modulo whitespace.
-
-    Both reference implementations have exception handlers that return the
-    unchanged context on error, silently dropping a node. No example-based
-    test finds that; this one does.
-    """
+    """Concatenated chunk content reproduces the input, modulo whitespace, so a
+    silently swallowed node is caught."""
     options = ChunkingOptions(strategy=strategy_id, max_tokens=16)
     result = build_chunker(options).chunk(document, options)
 
@@ -227,17 +192,8 @@ def test_property_no_chunk_is_empty(strategy_id, document):
     assert all(c.content.strip() for c in result.chunks)
 
 
-# --------------------------------------------------------------------------
-# The content hash
-# --------------------------------------------------------------------------
-
-
 def test_hash_is_stable_across_processes():
-    """Determinism across runs is not enough: it must hold across processes.
-
-    A hash built on Python's built-in hash() passes an in-process test and
-    fails here, because PYTHONHASHSEED is randomised per process.
-    """
+    """A hash built on ``hash()`` passes in process and fails across processes."""
     script = textwrap.dedent(
         """
         import sys
@@ -317,16 +273,8 @@ def test_adjacent_chunks_cannot_collide_with_one_joined_chunk():
     assert chunkset_hash(split_one) != chunkset_hash(split_two)
 
 
-# --------------------------------------------------------------------------
-# Failure behaviour
-# --------------------------------------------------------------------------
-
-
 def test_an_error_inside_chunking_raises_rather_than_returning_partial_output(strategy_id):
-    """A strategy must not swallow an exception and return what it had so far.
-
-    That is the content-loss bug both reference implementations carry.
-    """
+    """A strategy must not swallow an exception and return partial output."""
 
     class Exploding(str):
         def split(self, *args, **kwargs):

@@ -1,47 +1,17 @@
-"""The ingestion pipeline: extraction in, active chunk set out (IR-116 H).
+"""The ingestion pipeline: extraction in, active chunk set out.
 
-Stages 3, 4 and 6 of the six in ``docs/chunker_architecture.md`` §4 —
-normalize, chunk, persist. Stage 5, embedding, is IR-108 and deliberately
-absent: what a re-chunk leaves to embed is reported on the outcome rather
-than spent here.
+Normalize, chunk, persist; embedding is not spent here. ``build_chunk_set`` is
+pure and ``ingest_extraction`` the Django half. The key is claimed before the
+document is read, so a retry storm costs one lookup. A failure marks the job
+``Failed`` and propagates; the chunk set swap is one transaction.
 
-Every piece this joins was built and tested on its own in A through G; this
-module is the first place they touch each other, and it is kept as thin as
-that job allows. It makes exactly three decisions:
+Two limitations:
 
-**Where the pure/impure line falls.** ``build_chunk_set`` is normalize-then-
-chunk and nothing else — no database, no settings, no clock — so the five
-thesis shapes are asserted against it directly. ``ingest_extraction`` is the
-Django half: claim a key, persist, complete.
-
-**That a duplicate returns before anything is spent.** The key is claimed
-before the document is read, so a Celery retry storm on an already-indexed
-extraction costs one indexed lookup.
-
-**That a failure is recorded, not swallowed.** Any stage raising leaves the
-job ``Failed`` carrying the message, and the exception propagates so the
-task's retry still sees it. There is no partial chunk set to clean up: the
-repository's swap is one transaction, so it either replaced the active set
-or did nothing.
-
-Two limitations, stated rather than left to be discovered.
-
-**The idempotency key does not include ``ChunkingOptions``.** It is
-``(record, extraction_hash, strategy_id, space)``, as the design specifies.
-So changing ``max_tokens`` produces a different chunk set under the same key,
-and a re-run would report itself a duplicate and skip. ``force=True`` is the
-way past that, and it is what this ticket's manual token-ceiling comparison
-uses.
-
-**A chunk set is per record, but uploads are per slot.** The partial unique
-index allows exactly one active chunk set per record, which assumes one
-document per record; IRIS lets a record carry an upload in every slot, each
-with its own extraction. Chunking whichever extraction finished last
-therefore replaces the previous one's chunks — an ethical clearance form can
-displace the thesis it belongs to. Nothing here works around that, because
-the fix is to key a chunk set on the upload rather than the record, and that
-is a schema decision ADR-013 has not taken. Until it does, ingestion is
-sound only for records whose substantive document is the one being uploaded.
+- The idempotency key omits ``ChunkingOptions``, so changing ``max_tokens``
+  reports a duplicate; ``force=True`` is the way past.
+- A chunk set is per record but uploads are per slot, so whichever extraction
+  finished last replaces the previous one's chunks. Fixing it needs a schema
+  decision ADR-013 has not taken.
 """
 
 from dataclasses import dataclass
@@ -62,23 +32,16 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 
 class IngestionError(Exception):
-    """Ingestion cannot proceed for this extraction.
-
-    Distinct from a chunking bug or a database failure: it means the input
-    is not there — an extraction that failed, or one predating the structured
-    extractor. Retrying does not help, and the task does not.
-    """
+    """The input is missing (failed or pre-structured extraction), so retrying
+    does not help."""
 
 
 @dataclass(frozen=True)
 class IngestionOutcome:
     """What one ingestion run did.
 
-    ``duplicate`` and ``unchanged`` both mean nothing was written, and they
-    are separate because they are different findings: ``duplicate`` is the
-    key saying this exact work already completed, ``unchanged`` is the
-    content hash saying the document chunks to what is already active. The
-    first costs one lookup; the second costs a chunking run.
+    ``duplicate``: the key says this work completed. ``unchanged``: it chunks
+    to the already active hash. Neither writes.
     """
 
     record_id: int
@@ -96,17 +59,11 @@ class IngestionOutcome:
 
 
 def default_chunking_options() -> ChunkingOptions:
-    """The options every ingestion run uses unless a caller overrides them.
-
-    Read from settings rather than hardcoded, because IR-116's exit criterion
-    is a person reading real chunks and *then* choosing the ceiling — which
-    makes the chosen value a deployment decision, not a code change.
-    """
+    """Options from settings, so the chosen ceiling is a deployment decision."""
     from django.conf import settings
 
     return ChunkingOptions(
-        # Blank means the domain's default rather than a second copy of the
-        # id in settings, which could drift from the registry unnoticed.
+        # Blank means the domain default, so the id is not duplicated here.
         strategy=settings.AI_CHUNK_STRATEGY or DEFAULT_STRATEGY,
         max_tokens=settings.AI_CHUNK_MAX_TOKENS,
         target_tokens=settings.AI_CHUNK_TARGET_TOKENS,
@@ -122,19 +79,13 @@ def default_chunking_options() -> ChunkingOptions:
 def build_chunk_set(
     document: NormalizedDocument, options: ChunkingOptions
 ) -> ChunkSet:
-    """Normalize ``document`` and chunk it with the registered strategy.
-
-    Pure and deterministic. Every strategy attaches each chunk's heading
-    trail itself, inside the target size (IR-1050).
-    """
+    """Normalize ``document`` and chunk it. Pure and deterministic."""
     options = _options_for_document(document, options)
     return build_chunker(options).chunk(normalize(document, options), options)
 
 
 def _options_for_document(document, options):
-    """One strategy for every extractor (IR-1054). The labeled override for
-    authoritative structure (IR-840) is gone with the labeled strategy, and an
-    evaluation baseline is refused rather than allowed to index papers."""
+    """One strategy for every extractor; an evaluation baseline is refused."""
     require_ingestion_strategy(options.strategy)
     return options
 
@@ -142,15 +93,8 @@ def _options_for_document(document, options):
 def _record_failure(extraction, error: Exception) -> Exception:
     """Write ``error`` onto the extraction row and return it, for raising.
 
-    IR-116 asks that "a failure at any stage records the failure against the
-    extraction". An ``IngestionJob`` carries the failure too, but only once
-    one exists — the two checks above run before a job can be keyed, and
-    without this a record would go unindexed with no durable trace anywhere.
-
-    ``status`` is deliberately untouched: extraction succeeded, and
-    overwriting its verdict with a chunking failure would make a document
-    that has perfectly good text look unextracted. A re-extraction clears the
-    field, which is the right lifetime for this message.
+    Some failures happen before a job can be keyed. ``status`` is left alone:
+    extraction itself succeeded.
     """
     extraction.error = f"chunking: {error}"
     extraction.save(update_fields=["error"])
@@ -164,12 +108,8 @@ def ingest_extraction(
     options: Optional[ChunkingOptions] = None,
     force: bool = False,
 ) -> IngestionOutcome:
-    """Chunk ``extraction`` and make the result the record's active chunk set.
-
-    ``extraction`` is a ``documents.PdfExtraction``; it is not imported or
-    type-annotated as one because ``apps.ai`` has no other reason to depend
-    on ``apps.documents`` and the dependency only ever runs the other way.
-    """
+    """Chunk ``extraction`` (a ``documents.PdfExtraction``) and make the result
+    the record's active chunk set."""
     from apps.ai.ingestion.jobs import claim_ingestion_job, complete_ingestion_job
     from apps.ai.ingestion.lifecycle import IngestionState
     from apps.ai.models import get_active_embedding_space

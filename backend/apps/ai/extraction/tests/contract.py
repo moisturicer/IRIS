@@ -1,10 +1,5 @@
-"""The contract every non-legacy Extractor honours (IR-838).
-
-Subclass ``ExtractorContract`` and implement its three hooks; pytest then
-runs the clauses against that adapter over the synthetic fixtures. The
-in-memory adapter runs it here, and IR-841 adds LlamaParse. Docling is
-legacy (ADR-056) and is not held to it.
-"""
+"""The contract every non-legacy Extractor honours (IR-838). Subclass
+``ExtractorContract`` and implement its hooks."""
 
 import pytest
 

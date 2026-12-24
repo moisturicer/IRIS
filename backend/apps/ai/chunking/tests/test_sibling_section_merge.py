@@ -262,8 +262,6 @@ def test_the_nested_document_merges_only_siblings():
     assert fig and fig[0].section_key == (TITLE, "2 Method", "2.2 Coding")
 
 
-# -- the strategy contract with the option on ---------------------------------
-
 _word = st.text(alphabet=st.characters(min_codepoint=97, max_codepoint=122), min_size=1, max_size=10)
 _paragraph = st.lists(_word, min_size=1, max_size=40).map(" ".join)
 _section = st.tuples(st.integers(1, 3), st.lists(_paragraph, min_size=0, max_size=3), st.booleans())

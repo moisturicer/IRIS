@@ -1,19 +1,9 @@
 """Route-label mode of the evidence decision (IR-481, ADR-035 §2, §3, §8).
 
-One plain `generate(system, user)` call. The model answers with exactly
-`{"route":"search"}` or `{"route":"answer"}` and nothing else. No tool is
-offered, so no hypothetical direct answer is ever written. The JSON key stays
-`route` for compatibility with the IR-462 spike; the concept is the Evidence
-route.
-
-The contract is carried by the prompt: the provider layer has no
-`response_format` support. Validation is therefore strict, and **everything
-except a clean label falls back to search**, each failure with its own code:
-`invalid_json`, `extra_text`, `unknown_label`, and the vendor codes
-`timeout`, `rate_limited` and `provider_failure` shared with tool mode.
-
-Only the label is read. Rejected text is not kept, and the result is the same
-`ModelDecision` tool mode produces, so one report covers both.
+One `generate` call answered with exactly `{"route":"search"}` or
+`{"route":"answer"}`; no tool, so no hypothetical answer is written. The
+provider layer has no `response_format`, so validation is strict and everything
+but a clean label falls back to search. Rejected text is not kept.
 """
 
 from __future__ import annotations
@@ -47,8 +37,7 @@ _LABELS = {
     LABEL_ANSWER: (ROUTE_DIRECT, REASON_ANSWERED_DIRECTLY),
 }
 
-#: Completion cap. The answer is about ten tokens; the rest is headroom for
-#: reasoning tokens, which count against the cap on the reasoning models.
+#: About ten tokens of answer; the rest is for reasoning tokens, which count.
 ROUTE_LABEL_MAX_TOKENS = 512
 
 ROUTE_LABEL_SYSTEM_PROMPT = (
@@ -100,8 +89,8 @@ def classify_label(raw: str) -> tuple[str, str]:
 
 
 def _holds_an_object(text: str) -> bool:
-    """Whether a JSON object starts somewhere in `text`: prose, a fence or a
-    second object around a label, rather than no JSON at all."""
+    """Whether prose, a fence or a second object surrounds a label, rather than
+    there being no JSON at all."""
     decoder = json.JSONDecoder()
     start = text.find("{")
     while start != -1:
@@ -114,12 +103,8 @@ def _holds_an_object(text: str) -> bool:
 
 
 class RouteLabelDecision:
-    """Asks the model for an Evidence route as a bare JSON label.
-
-    Built from a plain `LLMProvider` and nothing else: no tool, retriever,
-    user, record or database. `decide` has no parameter that could carry a
-    Passage, a recalled Turn or an assistant answer (§8).
-    """
+    """Asks the model for an Evidence route as a bare JSON label. `decide` cannot
+    be handed retrieved text (§8)."""
 
     def __init__(self, llm: LLMProvider) -> None:
         self._llm = llm

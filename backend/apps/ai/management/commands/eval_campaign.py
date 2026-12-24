@@ -1,4 +1,4 @@
-"""Plan and report comparable Ask IRIS evaluation campaigns (IR-609). Free: no DB, no vendor.
+"""Plan and report comparable evaluation campaigns (IR-609). Free: no DB, no vendor.
 
     python manage.py eval_campaign --smoke run.json --case-cost-usd 0.5 \\
         --campaign-cost-usd 50 --planned-cases 900
@@ -7,8 +7,7 @@
         --reviews reviews.json --approvals approvals.json --scenarios ir608.json \\
         [--label-review lr.json --packets p.json --counted] [--mode architecture|model|capability]
 
-Reads collected run files, named human reviews and IR-608 evidence. It
-collects nothing, calls no model and authorizes no spending or release.
+It authorizes no spending or release.
 """
 
 from django.core.management.base import BaseCommand, CommandError

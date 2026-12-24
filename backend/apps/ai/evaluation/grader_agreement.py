@@ -10,7 +10,7 @@ import math
 import random
 from typing import Callable, NamedTuple, Optional, Sequence
 
-from apps.ai.evaluation.answer_quality import FAMILIES
+from apps.ai.evaluation.answer_quality import FAMILIES, _pct
 from apps.ai.evaluation.two_graders import IRIS_PASS, NO_SUPPORT_OUTCOMES
 
 
@@ -66,8 +66,6 @@ def bootstrap_ci(items: Sequence, statistic: Callable[[Sequence], Optional[float
             "level": level, "resamples": resamples, "undefined": resamples - len(values),
             "seed": seed}
 
-
-# -- grader agreement (ADR-079 §3) ------------------------------------------------
 
 RAGAS_SCHEMA = "ragas-run-1"
 #: IRIS's measure and the Ragas metric ADR-079 §3 pairs with it.
@@ -158,9 +156,6 @@ def agreement(answer_run, ragas_run, *, resamples: int = 2000, seed: int = 0) ->
     return {"engine": ragas_run["engine"], "iris_pass_marks": marks,
             "pairs": [_pair(i, r, marks[i], ragas_marks[r], iris_rows, ragas_cases, skipped,
                             resamples=resamples, seed=seed) for i, r in PAIRS]}
-
-
-# -- the headline check (ADR-079 §11) ---------------------------------------------
 
 
 def iris_correctness(answer_run, engine: str) -> dict:
@@ -280,8 +275,6 @@ def headline_verdict(check) -> str:
             f"correctness measurably better ({rhos}; {span} and includes zero)")
 
 
-# -- the report ---------------------------------------------------------------------
-
 CAVEATS = (
     "Proxy corpus only: this checks the pipeline and is never a finding about CIT-U "
     "research (ADR-023).",
@@ -308,10 +301,6 @@ def _ci(ci) -> str:
 
 def _family(code) -> str:
     return f"{code} {FAMILIES[code]}" if code in FAMILIES else code
-
-
-def _pct(value) -> str:
-    return "n/a" if value is None else f"{value * 100:.1f}%"
 
 
 def _pair_lines(pair) -> list[str]:

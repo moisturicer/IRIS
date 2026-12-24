@@ -1,37 +1,20 @@
 """The curated instrument for the evidence detector (IR-464, ADR-035 §10).
 
-**Two instruments, never conflated.** This one supplies every accuracy number,
-over the annotated question set, against `evidence_required` and
-`institutional`. Production-shaped shadowing (IR-466) supplies integration and
-operational figures only and carries no ground truth, because nobody labelled
-real reader questions.
+This supplies every accuracy number; production shadowing (IR-466) has no
+ground truth. Detector results and model decisions are reported apart, never
+as one number.
 
-It creates no `Conversation`, no `Turn` and no shadow row. Given a decider
-(IR-465, `--model-decision`) it also asks the model for its route on each
-question and reports it in a `model` section beside the detector's: **detector
-results and model decisions are separate sections, never one number**, and
-their agreement, the union (ADR-035 §3) and each fallback reason code are
-reported on their own. The model's hypothetical direct answer is measured for
-length inside the decider and is never held here (ADR-035 §10).
+Reporting rules, each stopping a misreading:
 
-Three reporting rules, because each one stops a misreading:
+- A per-rule miss is not a detector miss: only the combined OR verdict misses.
+- Raw and Resolved text are separate lanes, so an over-fire is attributable.
+- A category with too few examples is inconclusive, not accurate.
 
-- **A per-rule miss is not a detector miss.** `sourcing_demand` not firing on a
-  question about a paper is the rule working. Only the combined OR verdict can
-  miss.
-- **Raw and Resolved are separate lanes.** An over-fire is attributable to the
-  text it came from, and the Resolved lane covers only the questions carrying
-  one.
-- **A category with too few examples is inconclusive, not accurate.** With two
-  questions in a category, one question is fifty points.
-
-Pure: no database and no vendor of its own. The decider it is handed does the
-model call, and the command does the rest of the I/O.
+Pure: the decider it is handed does the model call, the command does the I/O.
 """
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 from typing import Any, Optional, Sequence
 
@@ -45,9 +28,9 @@ from apps.ai.evidence.model_decision import (
 )
 
 from .labels import Question, QuestionSet
+from .stats import percentile
 
-#: Fewer labelled examples than this in a category and the category's numbers
-#: are reported as inconclusive rather than as a measurement.
+#: Fewer examples than this and a category is reported as inconclusive.
 MIN_EXAMPLES = 5
 
 LANE_RAW = SOURCE_RAW
@@ -55,18 +38,13 @@ LANE_RESOLVED = SOURCE_RESOLVED
 LANE_COMBINED = "combined"
 LANES = (LANE_RAW, LANE_RESOLVED, LANE_COMBINED)
 
-#: A question of one of these kinds is too vague to answer, so the right reply
-#: is a clarifying question and a retrieval beforehand costs nothing a reader
-#: sees. Requiring evidence is therefore not an over-fire or an over-search
-#: for it; answering directly is still correct. Recorded in every results file
-#: as `scoring`, because it changes what an over-fire means.
+#: Too vague to answer, so searching first is tolerated, not an over-fire.
+#: Recorded in every results file as `scoring`.
 SEARCH_TOLERATED_KINDS = ("ambiguous",)
 
-#: The thresholds a probability is evaluated at (IR-482). A fixed grid; the
-#: report draws the whole curve and chooses no point on it.
+#: A fixed grid (IR-482); the report chooses no point on it.
 THRESHOLDS = tuple(round(0.05 * i, 2) for i in range(1, 20))
 
-#: `evidence_required` to whether the question needs the corpus at all.
 _NEEDS_CORPUS = {"none": False, "corpus": True, "corpus_multi": True}
 
 
@@ -109,8 +87,7 @@ class Judgement:
 
     @property
     def counts_as_over_search(self) -> bool:
-        """Needing evidence is an error only where it was not expected and
-        searching was not tolerated."""
+        """An error only where searching was neither expected nor tolerated."""
         return not self.expects_evidence and not self.search_tolerated
 
     def as_dict(self) -> dict[str, Any]:
@@ -130,13 +107,10 @@ class Judgement:
 
 @dataclass(frozen=True)
 class RuleTally:
-    """One rule in one lane: where it fired, and where it did not.
+    """One rule in one lane.
 
-    `over_fires` are questions annotated as needing no corpus that this rule
-    raised a requirement on; the cost is one retrieval. `silent_on_required`
-    are questions that do need the corpus and this rule did not catch. Per
-    rule that is ordinary, and it is named so a combined miss can be
-    attributed to a gap rather than to a rule.
+    ``silent_on_required`` is ordinary for one rule; it is named so a combined
+    miss can be attributed to a gap.
     """
 
     code: str
@@ -217,27 +191,13 @@ class CategoryResult:
         }
 
 
-def _percentile(values: Sequence[int], fraction: float) -> Optional[int]:
-    """Nearest-rank percentile, so a small set reports a value it contains."""
-    if not values:
-        return None
-    ordered = sorted(values)
-    rank = math.ceil(fraction * len(ordered))
-    return ordered[max(rank, 1) - 1]
-
-
 @dataclass(frozen=True)
 class ModelResult:
     """The model's route on every judged question, beside the detector's.
 
-    Three things are scored, separately, because they answer different
-    questions: the model alone, the detector and model **agreeing**, and the
-    **union** (ADR-035 §3), where a direct answer needs both to permit it.
-
-    A fallback is a route to evidence with its own reason code, so it can only
-    show up as an over-search, never as a miss. `decided` therefore excludes
-    them, which is the spike's "parsed accuracy": a call lost to a vendor 429
-    is not the model being wrong about a question.
+    Scores the model alone, agreement with the detector, and the union
+    (ADR-035 §3). A fallback routes to evidence, so it can only be an
+    over-search; `decided` excludes fallbacks.
     """
 
     judgements: tuple[Judgement, ...]
@@ -347,9 +307,7 @@ class ModelResult:
     def curve(self) -> list[dict[str, Any]]:
         """Missed searches and over-searches at every threshold, by category.
 
-        A decision searches when its probability reaches the threshold; a
-        fallback has none and searches at every threshold, so it can only be an
-        over-search. The union adds the detector as a floor (ADR-035 §3). Empty
+        A fallback has no probability and searches at every threshold. Empty
         for a mode that returns no probability.
         """
         if not self.has_probabilities:
@@ -425,7 +383,7 @@ class ModelResult:
             "anomalies": self.anomalies,
             "latency_ms": {
                 "mean": round(sum(latencies) / len(latencies)) if latencies else None,
-                "p95": _percentile(latencies, 0.95),
+                "p95": percentile(latencies, 0.95),
             },
             "tokens": {
                 "input": sum(d.input_tokens or 0 for d in self.decisions),
@@ -538,8 +496,7 @@ class EvidenceReport:
     rule_set: dict[str, Any] = field(default_factory=dict)
     provenance: dict[str, Any] = field(default_factory=dict)
     min_examples: int = MIN_EXAMPLES
-    #: Model decisions, kept separate from detector results by construction.
-    #: `None` unless the run was given a decider (IR-465, `--model-decision`).
+    #: `None` unless the run was given a decider (`--model-decision`).
     model: Optional["ModelResult"] = None
 
     def lane(self, name: str) -> Optional[LaneResult]:
@@ -564,8 +521,7 @@ class EvidenceReport:
 
     @property
     def institutional(self) -> dict[str, Any]:
-        """Reported separately: a miss here is the dangerous direction under
-        ADR-027 §4, which is dormant rather than satisfied (ADR-035 §9)."""
+        """Reported apart: a miss here is the dangerous direction (ADR-027 §4, ADR-035 §9)."""
         flagged = [j for j in self.judgements if j.institutional]
         missed = [j.question_id for j in flagged if j.correct(LANE_COMBINED) is False]
         return {"judged": len(flagged), "incorrect": missed}
@@ -769,9 +725,8 @@ def judge(
 ) -> Judgement:
     """The three verdicts for one annotated question.
 
-    `record_scoped` is false for every curated question: the set holds no
-    Conversation, and `scope_record` is structural rather than textual. The
-    parameter exists so a Paper Chat case can be asserted directly.
+    Curated questions have no record scope; ``record_scoped`` lets a Paper Chat
+    case be asserted directly.
     """
     raw = detector.detect_lane(
         question.question, source=LANE_RAW, record_scoped=record_scoped
@@ -812,13 +767,7 @@ def run_curated(
     provenance: Optional[dict[str, Any]] = None,
     decider: Optional[ModelEvidenceDecision] = None,
 ) -> EvidenceReport:
-    """Submit the annotated questions to the detector and score the result.
-
-    With a `decider`, each is also put to the model, once, on the raw question
-    and its Resolved form together. Curated questions carry no earlier turns,
-    so no prior reader question is sent; `decide` has no way to be handed a
-    Passage or an answer regardless.
-    """
+    """Run the detector, and the `decider` if given, over the annotated questions."""
     questions = annotated(question_set)
     judgements = tuple(judge(detector, q) for q in questions)
     model = (

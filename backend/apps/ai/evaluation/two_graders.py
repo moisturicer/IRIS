@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Mapping, Sequence
 
 from apps.ai.evaluation import ragas_eval, stats
-from apps.ai.evaluation.answer_quality import ARMS, FAMILY_DROP
+from apps.ai.evaluation.answer_quality import ARMS, FAMILY_DROP, _EPSILON, _below, _pct
 from apps.ai.evaluation.conversation_scoring import wilson
 from apps.ai.evaluation.ragas_calls import LISTING_FAMILIES
 
@@ -20,7 +20,6 @@ PAIRS = {"correct": "factual_correctness", "supported": "faithfulness"}
 #: IRIS passes a case at grade "correct", and its support only when every claim is supported.
 IRIS_PASS = {"correct": 1.0, "supported": 1.0}
 _IRIS_FIELD = {"correct": "correctness", "supported": "support"}
-_EPSILON = 1e-9
 #: Outcomes with no claims to support: a refusal, and graded-v1's clarifying question.
 NO_SUPPORT_OUTCOMES = ("refuse", "clarify")
 
@@ -92,8 +91,6 @@ def figures(cases: Sequence[Mapping]) -> dict:
     return out
 
 
-# -- the bar --------------------------------------------------------------------
-
 ALPHA = 0.05
 
 
@@ -120,14 +117,6 @@ def compare(agent: Sequence[Mapping], django: Sequence[Mapping], measure: str) -
             "improvement": p is not None and p < ALPHA and low is not None and low > 0,
             "wins": sorted(cid for cid, a, d in pairs if a > d),
             "losses": sorted(cid for cid, a, d in pairs if a < d)}
-
-
-def _pct(value) -> str:
-    return "n/a" if value is None else f"{value * 100:.1f}%"
-
-
-def _below(agent, django, margin=0.0) -> bool:
-    return agent is not None and django is not None and agent < django - margin - _EPSILON
 
 
 def verdict(summaries: Mapping, conditions: Sequence[str] = ()) -> dict:

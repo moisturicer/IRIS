@@ -6,7 +6,6 @@ A label is kept only when both checkers give its grade; the rest are disagreemen
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -89,13 +88,8 @@ def request(item: Item) -> str:
     return json.dumps(body, ensure_ascii=False, indent=1)
 
 
-def _digest(value) -> str:
-    blob = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
-
-
 def prompt_digest() -> str:
-    return _digest({"version": PROMPT_VERSION, "system": SYSTEM})
+    return gs._digest({"version": PROMPT_VERSION, "system": SYSTEM})
 
 
 def record_digest(record: Mapping) -> str:
@@ -104,10 +98,10 @@ def record_digest(record: Mapping) -> str:
 
 def carry_over(old_items: Sequence[Item], old_record: Mapping, items: Sequence[Item]) -> dict:
     """Earlier grades for questions whose request is unchanged, keyed by their new ids."""
-    earlier = {_digest(request(i)): old_record["results"][i.question_id]
+    earlier = {gs._digest(request(i)): old_record["results"][i.question_id]
                for i in old_items if i.question_id in old_record.get("results", {})}
-    return {i.question_id: copy.deepcopy(earlier[_digest(request(i))])
-            for i in items if _digest(request(i)) in earlier}
+    return {i.question_id: copy.deepcopy(earlier[gs._digest(request(i))])
+            for i in items if gs._digest(request(i)) in earlier}
 
 
 def pairs(items: Sequence[Item], checkers: Sequence[str], *, done: Optional[Mapping] = None
@@ -144,7 +138,7 @@ def estimate(items: Sequence[Item], *, checkers: Sequence[str], prices: Mapping,
             "labels": sum(len(i.passages) for i in items if i.question_id in asked),
             "calls": len(todo), "max_output_tokens": max_output_tokens,
             "worst_case_usd": sum(r["worst_case_usd"] for r in by_checker.values()),
-            "by_checker": by_checker, "estimate_id": _digest(identity)[:16]}
+            "by_checker": by_checker, "estimate_id": gs._digest(identity)[:16]}
 
 
 def parse_grades(reply: str, n: int) -> list[int]:

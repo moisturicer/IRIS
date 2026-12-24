@@ -1,23 +1,13 @@
 """How a burst of Ask IRIS submissions is counted (IR-550).
 
-The pilot's soft goal is 95 successful final answers under 10 s per 100
-submissions, measured at 100 simultaneous distinct uncached questions, with
-the ordinary 30 s deadline as a hard limit (fixed-workflow pilot README §1).
+The goal is 95 successful final answers under 10 s per 100 simultaneous
+distinct uncached questions, with 30 s as a hard limit.
 
-**Every submission stays in the denominator.** A rejection, failure, timeout,
-cancellation or a stream that never finished is a submission that did not
-succeed, never one that is left out. Latency runs from the original
-submission, so queueing counts. A preview, an unavailable or partial answer,
-no results and an inconclusive listing are not generated completions.
-
-**Only one shape of burst is a capacity measurement**: real providers, a cold
-cache, simultaneous, and at least `MIN_BURST` distinct questions. A fake
-provider or a warm cache is a control, and anything smaller or sequential is
-unverified. A burst declared cold that reports any screening-cache hit is
-treated as warm. A throttled submission (429) is a rejection like `503 busy`. `plan_burst` refuses a burst whose worst case does not fit the
-campaign's spendable share, so the protected reserve is never planned into.
-
-Pure: no database and no network. A driver hands it what it observed.
+Every submission stays in the denominator, and latency runs from the original
+submission. Only real providers, a cold cache and at least `MIN_BURST`
+simultaneous distinct questions measure capacity. A cold burst that reports
+any screening-cache hit counts as warm, and a 429 is a rejection like `503
+busy`. Pure.
 """
 
 from __future__ import annotations
@@ -105,7 +95,7 @@ def classify_stream(status: int, events: Sequence[tuple[str, Mapping]]) -> str:
 
 
 def percentile(values: Sequence[int], fraction: float) -> Optional[int]:
-    """Nearest rank, so every reported figure is one a submission observed."""
+    """Nearest rank, so every figure is one a submission observed."""
     if not values:
         return None
     ordered = sorted(values)
@@ -157,10 +147,7 @@ def plan_burst(n: int, *, per_run: Mapping[str, Optional[int]],
                spendable: Mapping[str, int], charged: Mapping[str, int]) -> dict:
     """May ``n`` submissions start, at each run's worst case, before the reserve?
 
-    ``per_run`` is the per-run cap (a run cannot spend beyond it), ``spendable``
-    the campaign's share before its protected reserve, and ``charged`` what the
-    ledger already holds, open reservations included. A limit with no per-run
-    cap or no campaign ceiling cannot be bounded, so it blocks.
+    A limit with no per-run cap or campaign ceiling cannot be bounded, so it blocks.
     """
     blocking, needed, remaining = [], {}, {}
     for limit in LIMITS:

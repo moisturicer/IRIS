@@ -1,9 +1,5 @@
-"""IR-740: collecting the dedicated runtime through its submit / progress / reopen seam.
-
-Pure: a scripted seam stands in for the authenticated routes, so these prove the
-collector's contract (row shape, outcomes, usage, caps, identity) and nothing about
-a model. `test_ir740_runtime_collection_db.py` drives the real routes.
-"""
+"""IR-740: collecting the runtime through a scripted submit/progress/reopen seam.
+`test_ir740_runtime_collection_db.py` drives the real routes."""
 
 import itertools
 

@@ -172,7 +172,6 @@ def _p_text(p: float, se: float, permutations: int) -> str:
 
 
 def render(result: dict[str, Any]) -> str:
-    """The comparison as Markdown."""
     a, b = result["baseline"]["run"], result["candidate"]["run"]
     lines = [
         f"# Retrieval comparison: {a} vs {b}",

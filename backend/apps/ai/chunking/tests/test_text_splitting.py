@@ -1,7 +1,4 @@
-"""Tests for the pure text-splitting helpers the cascade's later stages use.
-
-Nothing here touches Django, a database, the network, or the clock.
-"""
+"""The pure text-splitting helpers of the cascade's later stages."""
 
 import unicodedata
 
@@ -14,10 +11,6 @@ from apps.ai.chunking.text_splitting import (
     split_into_token_groups,
 )
 from apps.ai.chunking.tokens import count_tokens
-
-# --------------------------------------------------------------------------
-# Sentence splitting
-# --------------------------------------------------------------------------
 
 
 def test_splits_on_sentence_terminators():
@@ -44,11 +37,6 @@ def test_empty_text_splits_to_no_sentences():
     assert split_into_sentences("   ") == []
 
 
-# --------------------------------------------------------------------------
-# Clause splitting
-# --------------------------------------------------------------------------
-
-
 def test_splits_on_clause_boundaries():
     text = "alpha, beta; gamma"
     assert split_into_clauses(text) == ["alpha,", "beta;", "gamma"]
@@ -63,13 +51,7 @@ def test_clause_splitting_loses_no_content():
     assert " ".join(split_into_clauses(text)) == text
 
 
-# --------------------------------------------------------------------------
-# Token-group splitting (the word-boundary guarantee, on a token budget)
-# --------------------------------------------------------------------------
-
-
 def test_no_group_exceeds_the_token_budget():
-    """The guarantee, stated in the unit it is now counted in (IR-287)."""
     text = " ".join("institutional disclosure clearance workflow".split() * 40)
 
     groups = split_into_token_groups(text, max_tokens=30)
@@ -79,8 +61,7 @@ def test_no_group_exceeds_the_token_budget():
 
 
 def test_groups_are_filled_greedily_rather_than_cut_at_a_word_count():
-    """A fixed words-per-group rule under-fills prose and over-fills dense
-    text; the budget is counted, so neither happens."""
+    """Groups fill to the token budget, not to a word count."""
     text = " ".join(f"w{i}" for i in range(60))
 
     groups = split_into_token_groups(text, max_tokens=20)
@@ -110,15 +91,9 @@ def test_token_group_of_a_single_word_returns_that_word():
 
 
 def test_a_word_larger_than_the_whole_budget_is_returned_alone():
-    """Severing it is the grapheme stage's job, not this one's."""
     assert split_into_token_groups("antidisestablishmentarianism", max_tokens=1) == [
         "antidisestablishmentarianism"
     ]
-
-
-# --------------------------------------------------------------------------
-# Grapheme-safe hard splitting — the ceiling's last resort
-# --------------------------------------------------------------------------
 
 
 def test_short_text_is_returned_as_a_single_piece():
@@ -134,12 +109,8 @@ def test_splits_long_text_into_chunks_near_the_budget():
 
 
 def test_never_splits_inside_a_combining_grapheme_cluster():
-    """A base character followed by combining marks must stay in one piece.
-
-    Composed with NFD so the diacritics are separate combining codepoints
-    rather than pre-composed — exactly the shape Filipino/Cebuano text with
-    heavy diacritics takes after normalization.
-    """
+    """Combining marks stay with their base. NFD makes them separate codepoints,
+    as heavy diacritics arrive after normalization."""
     base = "ñ"  # n + combining tilde, decomposed
     text = unicodedata.normalize("NFD", base * 30)
 
@@ -172,10 +143,7 @@ def test_grapheme_safe_split_never_loses_or_reorders_characters():
 def test_property_grapheme_safe_split_reconstructs_exactly(text, max_chars):
     pieces = grapheme_safe_split(text, max_chars=max_chars)
     assert "".join(pieces) == text
-    # A boundary must never separate a base character from a combining mark
-    # that followed it in the original text. A stray leading combining mark
-    # in the *input itself* (no base to attach to) is a malformed-input case
-    # the splitter cannot fix, so only pieces after the first are checked.
+    # A stray leading mark in the input itself cannot be fixed, so skip piece 0.
     for piece in pieces[1:]:
         if piece:
             assert not unicodedata.combining(piece[0])

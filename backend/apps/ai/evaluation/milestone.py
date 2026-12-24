@@ -1,26 +1,15 @@
 """Scoring the first fixed-workflow milestone against pinned labels (IR-550).
 
-The first milestone is the metadata count (IR-543), the presence listing
-(IR-546) and the topic-match count (IR-547). A milestone set is the
-fixed-workflow baseline fixture's format: records, the two populations, human
-relevance labels per topic, and one `contract` per case. An optional `split`
-names development and held-out cases and pins the held-out ones by digest.
-
-**Each measure owns its denominator and its ground truth**, and none is folded
-into another (pilot README §6):
+Each measure owns its denominator and ground truth (pilot README §6):
 
 - a metadata count is checked against its population's record keys, never
   against what the workflow returned;
-- candidate recall is owed every labelled-relevant Record the asker can see,
-  whether or not the workflow found it;
-- screening precision and recall are over assessed candidates with a
-  `relevant` or `not_relevant` label, and every other candidate is reported
-  outside both denominators;
-- answer quality exists only where a person reviewed it, and a model judge
-  is never interpreted here: the threshold for that is the owner's.
+- candidate recall is owed every labelled-relevant Record the asker can see;
+- screening precision and recall cover assessed candidates with a label; the
+  rest are reported outside both denominators;
+- answer quality exists only where a person reviewed it.
 
-Small public samples are exploratory and inconclusive, never CIT-U
-reliability evidence. Pure: no database and no file I/O.
+Small public samples are inconclusive, never CIT-U reliability evidence. Pure.
 """
 
 from __future__ import annotations
@@ -44,12 +33,10 @@ TIERS = ("synthetic", "proxy", CIT_U)
 INCLUDED, EXCLUDED, UNCERTAIN, UNASSESSED = "included", "excluded", "uncertain", "unassessed"
 JUDGED = (INCLUDED, EXCLUDED, UNCERTAIN)
 
-#: Prefix of a candidate the set holds no label for. It is reported, never
-#: treated as a breach or as relevant: the set simply says nothing about it.
+#: A candidate with no label: reported, never counted as breach or relevant.
 UNLABELLED = "unlabelled:"
 
-#: Named security and lifecycle scenarios, and the tests that assert them.
-#: A run observes none of these; the report says so rather than implying it.
+#: A run observes none of these; the report says so.
 SCENARIOS = (
     ("invisible records never appear",
      "apps/ai/tests/test_fixed_workflow_baseline_http.py::test_baseline_outcome_through_http_sse_and_replay"),
@@ -315,8 +302,7 @@ def _answer_quality(scored: Sequence[str], reviews: Sequence[Mapping]) -> dict:
 
 
 def _judge(judge: Sequence[Mapping], reviews: Sequence[Mapping], primary: Optional[str]) -> dict:
-    # Validated against an independent reviewer where one exists; otherwise
-    # against the exploratory reviewer, and the report says which.
+    # An independent reviewer where one exists, else the exploratory one.
     labelled = [r for r in reviews if r.get("answer_correct") is not None]
     independent = [r for r in labelled if r.get("independent")]
     rows = independent or [r for r in labelled if r["reviewer"] == primary]
@@ -379,7 +365,6 @@ def score(milestone: MilestoneSet, observations: Sequence[Observation], *, tier:
         "split": {"development": list(milestone.development), "held_out": list(milestone.held_out),
                   "lock_verified": milestone.lock_verified},
         **_measures(milestone, scored, by_case),
-        # Held-out figures on their own, never pooled into a development figure.
         "held_out": _measures(milestone, held_out, by_case) if held_out else None,
         "answer_quality": answers,
         "judge": _judge(judge, reviews, answers["primary_reviewer"]),

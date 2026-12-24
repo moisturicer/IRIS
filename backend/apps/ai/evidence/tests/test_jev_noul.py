@@ -1,11 +1,4 @@
-"""Jev Noul mode of the evidence decision (IR-482, ADR-035 §2, §3, §8).
-
-One noul question -- does answering require corpus evidence? -- asked of a
-state holding the question, the stored Resolved question (untrusted), up to
-five prior reader questions and a short versioned corpus description. Nothing
-retrieved. Every failure routes to evidence with its own code, and the
-probability is kept so a threshold curve can be drawn without choosing one.
-"""
+"""Jev Noul mode of the evidence decision (IR-482)."""
 
 from __future__ import annotations
 

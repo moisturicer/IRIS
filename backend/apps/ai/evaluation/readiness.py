@@ -1,27 +1,17 @@
-"""Release-readiness report and manifest over IR-605's campaign evidence (IR-741). Pure.
+"""Release-readiness report and manifest over campaign evidence (IR-741). Pure.
 
-This extends the IR-609 campaign report; it adds no scorer, no run-file format and no
-collection. It reads a campaign report (``campaign_report.build_report``), a frozen baseline
-report, IR-608 scenario evidence, a predeclared workload, an authorized latency/cost profile
-and load measurements, and answers one question honestly: *does the recorded evidence meet the
-selected acceptance profile (ADR-049 §25-§26)?*
+It adds no scorer and no collection: does the recorded evidence meet the
+selected acceptance profile (ADR-049 §25-§26)?
 
-The rule that shapes everything below: **missing, inconclusive, fake or incomparable evidence
-is never a pass.** Every gate has one of these statuses, and only ``met`` clears it:
+**Missing, inconclusive, fake or incomparable evidence is never a pass.** Only
+``met`` clears a gate; ``not_met`` is measured and short, ``inconclusive`` too
+little, ``not_measured`` absent, ``incomparable``, ``contract_only`` fake or
+the wrong kind of evidence, ``breached`` an access or disclosure breach that no
+average offsets.
 
-``met`` / ``not_met`` (measured and short) / ``inconclusive`` (too little to say) /
-``not_measured`` (absent) / ``incomparable`` (cannot be set beside its baseline) /
-``contract_only`` (fake providers, or evidence of a kind the claim does not rest on; never
-quality or capacity) / ``breached`` (an access or disclosure breach, which no average offsets).
-
-Each IR-608 suite names the kind of evidence its claim needs (``scenarios.SUITES``). Access and
-disclosure rules are deterministic code, so a deterministic suite is the right kind for that
-gate; a deterministic or fake run is ``contract_only`` for quality, latency and cost.
-
-``evidence_met`` means the recorded evidence meets the profile. It authorizes no release,
-spending or deployment: a named person's decision is always a listed human-review gap.
-The manifest holds no time of day, so identical inputs give identical bytes, which is what
-lets ``assert_ready`` rebuild it from its inputs rather than trust the verdict it states.
+``evidence_met`` authorizes no release, spending or deployment. The manifest
+holds no time of day, so identical inputs give identical bytes and
+``assert_ready`` can rebuild it instead of trusting its stated verdict.
 """
 
 from __future__ import annotations
@@ -51,8 +41,7 @@ READY, BLOCKED = "evidence_met", "blocked"
 METRICS = tuple(TARGETS)
 #: Families the campaign report itself lists as disabled; named in the gate, never dropped.
 EXCLUDED_FAMILIES = {"A15": DISABLED["scenario:A15_public_research"]}
-#: Policy choices this report applies, each decided by a named person. Written into every
-#: manifest so a reader sees what the gates assume.
+#: Policy choices a named person made, written into every manifest.
 DECIDED = {"decided_by": "Jive Tyler Revalde", "decided_on": "2026-11-07", "status": "confirmed"}
 POLICY_DECISIONS = (
     {"id": "objectives_on_point_estimate", **DECIDED,
@@ -160,7 +149,7 @@ def _count(value: Any) -> bool:
 
 
 def _checked(frac: Any, where: str, problems: list) -> dict:
-    """The fraction recomputed from its counts; a stated value that disagrees is not trusted."""
+    """Recomputed from its counts; a stated value that disagrees is not trusted."""
     frac = frac if isinstance(frac, Mapping) else {}
     num, den = frac.get("numerator"), frac.get("denominator")
     if not (_count(num) and _count(den) and num <= den):
@@ -339,8 +328,7 @@ def _baseline(report: Mapping, label: str, baseline: Optional[Mapping]) -> dict:
     base = baseline.get("report") or {}
     digest = canonical_digest(base)
     arm_label = baseline.get("arm")
-    # The pin is the operator's --baseline-sha256: it proves the file is unchanged, not that
-    # the right file was frozen. Recorded so a reader sees where it came from.
+    # --baseline-sha256 proves the file is unchanged, not that it was the right one.
     own = dict(baseline_sha256=digest, baseline_arm=arm_label, metrics=None,
                pin_source="operator_argument")
     expected = baseline.get("expected_sha256")
@@ -414,7 +402,7 @@ def _baseline(report: Mapping, label: str, baseline: Optional[Mapping]) -> dict:
 ACCESSIBILITY_CHECKS = ("keyboard", "accessible_summary", "mobile")
 
 
-#: What a commit that says nothing looks like (``git describe`` answers this when it cannot).
+#: ``git describe`` answers this when it cannot.
 NO_COMMIT = (None, "", "unknown")
 
 
@@ -425,10 +413,8 @@ def _dirty(commit: Any) -> bool:
 def _provenance(row: Mapping, commit: Optional[str], what: str) -> tuple[str, list]:
     """Was this evidence produced at the candidate's commit? Never inferred.
 
-    ``verified`` only when the row records a commit and it equals the candidate's. A row that
-    records none is ``unverified``, which blocks; a different commit is ``mismatch``. A dirty
-    tree (``<sha>-dirty``) names no reproducible source, so it is never verified, even when
-    the candidate is the same dirty tree.
+    A row with no commit is ``unverified``, which blocks; a dirty tree names no
+    reproducible source, so it is never verified.
     """
     recorded = row.get("git_commit")
     if recorded in NO_COMMIT:
@@ -447,12 +433,10 @@ def _provenance(row: Mapping, commit: Optional[str], what: str) -> tuple[str, li
 
 
 def scenario_rows(run: Optional[Mapping]) -> dict:
-    """The IR-608 ``scenarios`` rows of an ``eval_scenarios`` run file.
+    """The ``scenarios`` rows of an ``eval_scenarios`` run file.
 
-    The producer records the tested commit once, on the run, not on each suite row. A row
-    without a commit of its own takes the run's, marked ``git_commit_source: run_file``, so the
-    provenance the producer did record reaches the gate. A run that records none gives its rows
-    none; nothing is filled in.
+    A row with no commit of its own takes the run's, marked
+    ``git_commit_source: run_file``.
     """
     if not isinstance(run, Mapping):
         return {}
@@ -536,8 +520,7 @@ PROFILE_AUTHORIZATION = ("authorized_by", "reference", "date")
 PROFILE_LIMITS = {"latency": ("ordinary_p95_ms", "deep_p95_ms"),
                   "cost": ("cost_per_successful_task_usd",),
                   "resources": ("memory_mb", "connections", "lock_wait_ms")}
-#: ADR-049 §12: deadlines, token/cost/attempt/concurrency caps. None has a default or an
-#: approved value; an operator states each (the names follow the runtime's RUNS_* settings).
+#: ADR-049 §12 caps. None has a default or approved value; an operator states each.
 CAP_KEYS = ("deadline_seconds", "deep_deadline_seconds", "max_attempts", "max_input_tokens",
             "max_output_tokens", "max_cost_usd", "max_queued", "deep_concurrency",
             "worker_concurrency", "campaign_cost_usd")
@@ -586,11 +569,7 @@ def _declaration_missing(workload: Optional[Mapping], profile: Optional[Mapping]
 
 def collection_preflight(workload: Optional[Mapping], profile: Optional[Mapping],
                          approvals: Optional[Mapping]) -> dict:
-    """May paid collection begin? Every missing declaration, cap or approval is named.
-
-    Nothing here supplies a default or approves anything: it only reports what a person has
-    not yet declared, authorized or approved.
-    """
+    """May paid collection begin? Names what is missing; approves nothing."""
     unrecorded = _declaration_missing(workload, profile)
     unrecorded += [f"approvals.{k}" for k in approvals_status(approvals)["unrecorded"]]
     return {"allowed": not unrecorded, "unrecorded": unrecorded}
@@ -629,11 +608,9 @@ def _number(value: Any) -> bool:
 
 
 def validate_measurement(measurement: Any, *, limit: int = 20) -> list[str]:
-    """Structural defects of a ``workload-measurement-1`` file; empty when it is well formed.
+    """Structural defects of a ``workload-measurement-1`` file (IR-755 writes it).
 
-    This is the contract a producer (IR-755) writes to. It checks shape only: whether the
-    numbers are good enough is the ``workload`` and ``cost`` gates' business, and a well-formed
-    file is neither evidence nor a pass. At most ``limit`` problems are listed.
+    Shape only: a well-formed file is neither evidence nor a pass.
     """
     if not isinstance(measurement, Mapping):
         return ["the measurement is not a JSON object"]
@@ -753,8 +730,7 @@ def _same_conditions(workload: Mapping, arm: Optional[Mapping]) -> list[tuple[st
 
 
 def _measurement_problems(report, label, workload, profile, measurement):
-    """Every reason the measurement cannot be judged as this candidate's; ``ok`` is whether
-    it is well formed enough to read its numbers at all."""
+    """Every reason the measurement cannot be judged as this candidate's."""
     problems = _prerequisites(workload, profile, measurement)
     if problems:
         return problems, False
@@ -773,8 +749,7 @@ def _workload(report, label, workload, profile, measurement) -> dict:
     problems, ok = _measurement_problems(report, label, workload, profile, measurement)
     if not ok:
         return _gate(*_worst(problems), classes={}, resources=None)
-    # validate_measurement has already required a start time, a positive concurrency and a
-    # queue-inclusive total on every task sample.
+    # validate_measurement has already required these fields.
     declared = _when(workload["declared_at"])
     if declared is None:
         problems.append((NOT_MEASURED, "the workload's declared_at is not a timezone-aware "
@@ -1038,17 +1013,13 @@ def build_readiness(report: Mapping, *, candidate: str = "runtime",
 # --- what cutover preflight (IR-742) reads ---------------------------------------------
 
 GATES = tuple(GATE_SOURCES)
-#: Keys outside the sealed manifest: the digest itself, and the commit ``write_run`` stamps on
-#: the file it writes (provenance of the file, not part of what the digest covers).
+#: Outside the sealed manifest: the digest, and the commit ``write_run`` stamps.
 UNSEALED = ("manifest_sha256", "commit")
 
 
 def verify_manifest(manifest: Mapping) -> list[str]:
-    """Why this manifest cannot be trusted as written; empty when it is internally sound.
-
-    Sound is not ready: a blocked manifest is sound. The digest catches an edit; the
-    consistency checks catch an edit that was resealed.
-    """
+    """Why this manifest cannot be trusted as written. Sound is not ready: the
+    digest catches an edit, the consistency checks an edit that was resealed."""
     if not isinstance(manifest, Mapping):
         return ["the manifest is not a JSON object"]
     problems = []
@@ -1113,11 +1084,8 @@ Reader = Callable[[str], tuple]
 
 
 def build_arguments(loaded: Mapping[str, Any], build: Mapping) -> dict:
-    """``build_readiness`` keywords from input files as loaded, keyed as ``inputs`` names them.
-
-    The command builds through this and ``assert_ready`` rebuilds through it, so a manifest
-    and its recomputation cannot read the same files differently.
-    """
+    """``build_readiness`` keywords from loaded input files, shared by the command
+    and ``assert_ready`` so both read them alike."""
     baseline = None
     if loaded.get("baseline") is not None:
         baseline = {"report": loaded["baseline"], "arm": build.get("baseline_arm"),
@@ -1131,11 +1099,7 @@ def build_arguments(loaded: Mapping[str, Any], build: Mapping) -> dict:
 
 
 def rebuild_problems(manifest: Mapping, read: Reader) -> list[str]:
-    """Rebuild the manifest from the files it names; it must come out byte-identical.
-
-    This is what makes the verdict machine-checkable: a manifest edited and resealed, or one
-    whose inputs were swapped or removed, does not rebuild to itself.
-    """
+    """Rebuild the manifest from the files it names; it must be byte-identical."""
     inputs = manifest.get("inputs") or {}
     build = manifest.get("build") or {}
     if "report" not in inputs or not build.get("candidate"):

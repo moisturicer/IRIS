@@ -70,9 +70,6 @@ def _pool(data, *runs, k=10):
     return pl.plan(data, ranked, resolve, k=k)
 
 
-# -- what is pooled -----------------------------------------------------------
-
-
 def test_pooling_collects_exactly_the_unlabelled_top_ten_passages_across_configurations():
     data = _set(_q("q1", labelled=(1,)))
     first = _run("alpha", {"q1": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]})
@@ -148,9 +145,6 @@ def test_the_estimate_covers_the_passage_text_not_only_its_id():
         CHUNKS[2] = original
 
 
-# -- grading -----------------------------------------------------------------
-
-
 def _graded_record(data, pool, first, second):
     items = pl.items(data, pool)
     llms = {CHECKERS[0]: Scripted(*first), CHECKERS[1]: Scripted(*second)}
@@ -222,9 +216,6 @@ def test_a_pool_for_another_version_of_the_set_is_refused():
         pl.apply_pool(changed, record)
 
 
-# -- held out ----------------------------------------------------------------
-
-
 def test_re_scoring_after_pooling_never_changes_a_questions_part():
     data = _set(_q("q1", split="development"), _q("q2", split="held_out", labelled=(5,)),
                 _q("q3", split="held_out", labelled=(6,)))
@@ -274,9 +265,6 @@ def test_resuming_grades_only_the_calls_not_yet_made():
     items = pl.items(data, pool)
     todo = lc.pairs(items, CHECKERS, done=record)
     assert [(i.question_id, m) for i, m in todo] == [("q1", CHECKERS[1])]
-
-
-# -- distractor share ----------------------------------------------------------
 
 
 def test_the_distractor_share_is_graded_zero_over_graded_given_and_counts_the_rest_apart():

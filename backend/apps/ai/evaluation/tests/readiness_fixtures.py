@@ -1,9 +1,7 @@
-"""Synthetic inputs for IR-741's release-readiness tests. Pure; no database, no vendor.
+"""Synthetic inputs for the release-readiness tests.
 
-Everything here is hand-authored test data. A run labelled ``real`` below is a *fixture
-declaring itself real* so the gate's logic can be exercised; it is never measured evidence.
-Two families of ten supported development cases give each repetition ten reviewed cases per
-family, which is what a counted report needs, and every case has two agreeing human reviews.
+A run labelled ``real`` here is a fixture declaring itself real so the gates can
+be exercised; it is never measured evidence.
 """
 
 import copy
@@ -120,8 +118,6 @@ def frozen(report_):
     return copy.deepcopy(report_)
 
 
-# --- workload, profile and load measurements (all synthetic) ------------------------------
-
 WORKLOAD = {
     "declared_at": "2026-10-20T00:00:00+00:00", "declared_by": "Owner Name",
     "mix": {"ordinary": 40, "deep": 10, "ingestion": 5}, "concurrency": 8,
@@ -153,12 +149,9 @@ def sample(cls, i, *, outcome="success", cost=0.01, usage_reported=True, **extra
 
 
 def measurements(workload=WORKLOAD, **over):
-    """40 ordinary (the slowest three failed), 10 deep and 5 ingestion samples.
-
-    Hand-worked: ordinary p95 is the 38th of 40 total times = 1370 ms (a failed request, so
-    dropping failures would report 1350); deep p95 is the 10th of 10 = 29000 ms. Spend is
-    40 x $0.01 + 10 x $0.05 = $0.90 over 47 successes.
-    """
+    """Hand-worked: ordinary p95 is the 38th of 40 = 1370 ms (a failed request;
+    dropping failures would report 1350); deep p95 is 29000 ms; spend is $0.90
+    over 47 successes."""
     samples = ([sample("ordinary", i, outcome="failed" if i >= 37 else "success")
                 for i in range(40)]
                + [sample("deep", i, cost=0.05) for i in range(10)]

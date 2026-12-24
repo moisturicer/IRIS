@@ -84,9 +84,6 @@ def test_smoke_reports_spend_and_readiness(tmp_path):
     assert summary["ready"] is False
 
 
-# --- held-out freeze -------------------------------------------------------
-
-
 def test_held_out_opens_only_after_lock_rubric_and_thresholds_froze():
     with pytest.raises(CampaignRefused, match="locked_at"):
         require_frozen_for_held_out(SET, {**LOCK, "locked_at": None})

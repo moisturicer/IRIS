@@ -1,11 +1,7 @@
-"""Heading trails, their budget, and section keys (IR-1050).
+"""Heading trails, their budget, and section keys.
 
-Every chunk is embedded with its heading trail in front, e.g.
-``Thesis Title > 3 Methodology > 3.2 Sampling``, so the vector knows which
-paper and section a passage came from (IR-112). The trail is counted inside
-the target size, never added after packing.
-
-Pure apart from counting tokens (see ``tokens``).
+Each chunk is embedded with its heading trail in front; the trail counts
+inside the target size.
 """
 
 from .document import HEADING, DocumentElement
@@ -19,8 +15,6 @@ _TRUNCATION_MARKER = "..."
 
 
 class HeadingStack:
-    """The open headings at a point in the document, keyed by level."""
-
     def __init__(self, title: str):
         self._title = title.strip()
         self._stack: list[tuple[int, str]] = []
@@ -96,8 +90,7 @@ def bounded_trail(path: tuple[str, ...], options: ChunkingOptions) -> tuple[str,
 def trail_cost(trail: tuple[str, ...]) -> int:
     """Tokens the trail and its separator take from a chunk's budget.
 
-    Exact: a token never spans the blank line, so the embedded text costs
-    this plus the body's own count.
+    Exact: a token never spans the blank line.
     """
     if not trail:
         return 0

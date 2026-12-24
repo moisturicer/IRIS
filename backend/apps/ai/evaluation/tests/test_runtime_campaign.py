@@ -1,10 +1,4 @@
-"""IR-740: the runtime arm in IR-605's campaign preflight, spend and report. Pure.
-
-Old controller and lanes artifacts keep their readers and denominators; the
-tests in test_campaign_report.py still pin that. These add what the runtime
-needs: its own identity, effective-condition preflight and separate reports
-for a larger allowance and for models.
-"""
+"""IR-740: the runtime arm in the campaign preflight, spend and report. Pure."""
 
 import copy
 

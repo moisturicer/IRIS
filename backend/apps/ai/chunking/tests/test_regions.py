@@ -1,16 +1,5 @@
-"""Citation regions: the provenance half of IR-113.
-
-These are their own group because they are what makes a citation
-*verifiable* rather than merely named. A retrieved passage that cannot be
-pointed at in the source PDF is exactly the failure mode ADR-013 was written
-to remove, and a region that is silently dropped somewhere between the
-extractor and the chunk is indistinguishable from one that was never there.
-
-Every test here runs against every registered strategy, because carrying
-provenance is part of being a chunker, not a property of one strategy.
-
-Pure: no Django, no database, no network, no clock.
-"""
+"""Citation regions: a passage that cannot be pointed at in the PDF is not
+verifiable. Every test runs against every registered strategy."""
 
 import pytest
 
@@ -34,7 +23,6 @@ def strategy_id(request):
 
 
 def box(page: int, top: float = 100.0, *, height: float = 20.0) -> BoundingBox:
-    """A plain, non-degenerate rect on ``page``, top-left origin."""
     return BoundingBox(page=page, left=72.0, top=top, right=540.0, bottom=top + height)
 
 
@@ -55,11 +43,6 @@ def chunk_document(document, strategy_id, **kwargs):
     return build_chunker(options).chunk(document, options)
 
 
-# --------------------------------------------------------------------------
-# Every chunk is locatable
-# --------------------------------------------------------------------------
-
-
 def test_every_chunk_carries_at_least_one_region(strategy_id):
     document = build(
         DocumentElement(
@@ -78,8 +61,7 @@ def test_every_chunk_carries_at_least_one_region(strategy_id):
 
 
 def test_a_chunk_assembled_from_n_elements_carries_n_regions(strategy_id):
-    """The chunk holds one region per source element rather than one box
-    swallowing the whitespace between them."""
+    """One region per source element, not one box swallowing the whitespace."""
     elements = [
         para("Alpha one.", 1, 100.0),
         para("Beta two.", 1, 130.0),
@@ -111,8 +93,7 @@ def test_a_chunk_spanning_a_page_break_carries_regions_on_more_than_one_page(
 
 
 def test_a_repeated_element_contributes_one_region_not_several(strategy_id):
-    """A hard-split element yields several fragments in one chunk; the region
-    it occupies is still one rectangle, not the same box repeated."""
+    """Several fragments of one element still make one rectangle."""
     element = para("one two three four five six seven eight nine ten", 1, 100.0)
     document = build(element)
 
@@ -120,11 +101,6 @@ def test_a_repeated_element_contributes_one_region_not_several(strategy_id):
 
     assert len(result.chunks) == 1
     assert list(result.chunks[0].bboxes) == [element.bbox]
-
-
-# --------------------------------------------------------------------------
-# Degenerate rectangles
-# --------------------------------------------------------------------------
 
 
 def test_a_zero_area_rectangle_is_flagged_degenerate():
@@ -140,9 +116,7 @@ def test_an_ordinary_rectangle_is_not_degenerate():
 
 
 def test_a_degenerate_region_is_carried_through_rather_than_dropped(strategy_id):
-    """It is kept so the chunk still reports which page it came from — the
-    sentinel marking is what stops it being drawn (see the repository's
-    serialization), not deletion."""
+    """Kept so the chunk still knows its page; the sentinel stops it being drawn."""
     degenerate = BoundingBox(page=3, left=72.0, top=100.0, right=72.0, bottom=100.0)
     document = build(
         DocumentElement(kind=PARAGRAPH, text="A scanned line.", page=3, bboxes=(degenerate,))
@@ -151,11 +125,6 @@ def test_a_degenerate_region_is_carried_through_rather_than_dropped(strategy_id)
     result = chunk_document(document, strategy_id, max_tokens=512)
 
     assert result.chunks[0].bboxes == (degenerate,)
-
-
-# --------------------------------------------------------------------------
-# Element kinds
-# --------------------------------------------------------------------------
 
 
 def test_element_kinds_are_recorded_on_each_chunk(strategy_id):
@@ -171,15 +140,8 @@ def test_element_kinds_are_recorded_on_each_chunk(strategy_id):
     assert result.chunks[0].element_kinds == frozenset({HEADING, PARAGRAPH})
 
 
-# --------------------------------------------------------------------------
-# Coordinates must not invalidate vectors
-# --------------------------------------------------------------------------
-
-
 def test_the_content_hash_is_unchanged_when_only_coordinates_change(strategy_id):
-    """An extractor upgrade that shifts a rect by a fraction of a point
-    changes no meaning. If it changed the hash it would mark the whole corpus
-    stale and trigger a full re-embed."""
+    """A coordinate shift changes no meaning and must not re-embed the corpus."""
     text = "Ponds were sampled weekly across the dry season."
     original = build(para(text, 4, 110.0))
     shifted = build(
@@ -199,7 +161,6 @@ def test_the_content_hash_is_unchanged_when_only_coordinates_change(strategy_id)
 
 
 def test_the_content_hash_is_unchanged_when_only_page_numbers_change(strategy_id):
-    """Repagination is the same class of change as a coordinate shift."""
     text = "Dissolved oxygen was logged at dawn."
     first = chunk_document(build(para(text, 1, 100.0)), strategy_id, max_tokens=512)
     second = chunk_document(build(para(text, 12, 100.0)), strategy_id, max_tokens=512)
@@ -208,8 +169,7 @@ def test_the_content_hash_is_unchanged_when_only_page_numbers_change(strategy_id
 
 
 def test_chunkset_hash_ignores_regions_directly():
-    """Stated against the hash function itself, so the exclusion cannot be
-    lost by a strategy that happens not to populate regions."""
+    """Against the hash function itself, not only through a strategy."""
     from apps.ai.chunking import Chunk
 
     bare = Chunk(text="Some text.", content="Some text.", context_path=("A",), sequence=0, token_count=2)
@@ -228,8 +188,6 @@ def test_chunkset_hash_ignores_regions_directly():
 
 
 def test_page_sizes_are_stored_once_per_chunk_set_not_on_every_chunk(strategy_id):
-    """Converting a region to a percentage of the page needs the page size,
-    which is a property of the extraction and not of any one chunk."""
     document = NormalizedDocument(
         title="A Thesis",
         elements=(para("One.", 1, 100.0), para("Two.", 2, 100.0)),

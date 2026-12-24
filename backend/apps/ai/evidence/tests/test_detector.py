@@ -31,9 +31,6 @@ def detector():
     )
 
 
-# -- the OR rule -----------------------------------------------------------
-
-
 def test_a_rewrite_that_drops_a_sourcing_demand_still_yields_a_requirement(detector):
     verdict = detector.detect(
         "what is the evidence for that, with sources?",
@@ -56,8 +53,7 @@ def test_a_rewrite_that_drops_an_institution_name_still_yields_a_requirement(det
 
 
 def test_a_rewrite_that_introduces_a_requirement_also_yields_one(detector):
-    """The OR runs both ways: the Resolved question is the lane that catches a
-    follow-up whose raw text carries no repository vocabulary at all."""
+    """The Resolved lane catches a follow-up with no repository vocabulary."""
     verdict = detector.detect(
         "what exactly did they say about that?",
         resolved_question="what did the authors say about Pareto fronts?",
@@ -77,9 +73,6 @@ def test_neither_text_firing_yields_no_requirement(detector):
     assert verdict.undetermined is False
 
 
-# -- the structural rule ---------------------------------------------------
-
-
 def test_a_record_scoped_conversation_always_yields_scope_record(detector):
     verdict = detector.detect("what is the colour of the sky?", record_scoped=True)
     assert verdict.evidence_required
@@ -92,9 +85,6 @@ def test_scope_record_survives_an_unreadable_question(detector):
     assert verdict.evidence_required
     assert SCOPE_RECORD in verdict.codes
     assert verdict.undetermined is False
-
-
-# -- the fail-safe ---------------------------------------------------------
 
 
 @pytest.mark.parametrize("text", [None, "", "   ", "\n", "?", "...", "???"])
@@ -114,14 +104,8 @@ def test_an_unreadable_raw_question_with_a_readable_rewrite_is_not_undetermined(
     assert verdict.codes_from(SOURCE_RESOLVED) == (DOCUMENT_REFERENCE,)
 
 
-# -- what the detector cannot do -------------------------------------------
-
-
 def test_the_detector_cannot_express_a_refusal():
-    """A high-recall rule may add retrieval; it may never drive a refusal
-    (ADR-035 §5). There is no field on a `Verdict` a consumer could read as
-    one -- the outcomes are 'evidence required' and 'no requirement
-    detected', and the second is not a claim that nothing exists."""
+    """A rule may add retrieval, never drive a refusal (ADR-035 §5)."""
     fields = set(Verdict.__dataclass_fields__)
     assert fields == {"evidence_required", "hits", "rule_set_digest", "undetermined"}
     for name in fields:

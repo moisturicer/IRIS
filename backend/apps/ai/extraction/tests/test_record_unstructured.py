@@ -1,9 +1,4 @@
-"""The Unstructured spike recorder (IR-984).
-
-Driven through ``unstructured_vendor.Vendor``, an ``httpx.MockTransport`` that
-plays Transform, so the request is really built and the files really written.
-No vendor call.
-"""
+"""The Unstructured spike recorder (IR-984), over a mock transport."""
 
 import copy
 import json
