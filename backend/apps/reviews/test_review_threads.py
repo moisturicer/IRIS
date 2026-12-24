@@ -289,8 +289,7 @@ class DraftsTests(ThreadTestBase):
         self.assertEqual(ReviewComment.objects.get(pk=former["id"]).party, Party.ITSO)
         self.assertIn(reply["id"], self.ids(record, self.owner))
         self.assertIn(former["id"], self.ids(record, self.owner))
-        # Changed deliberately by IR-1226 (2026-11-19): a former reviewer still
-        # replies, but starts no new thread once their part is done.
+        # A former reviewer still replies, but starts no new thread (IR-1226).
         refused = self.comment(record, self.itso, "One more note.")
         self.assertEqual(refused.status_code, status.HTTP_403_FORBIDDEN, refused.data)
 
@@ -417,27 +416,16 @@ class WhatMustFixBlocksTests(ThreadTestBase):
         self.assertIn("Must fix", response.data["detail"])
 
     def test_an_office_s_open_must_fix_blocks_its_clear(self):
-        """
-        Changed deliberately by IR-1226 (2026-11-19): a finding ends the seat
-        as Clear does, so it waits on the office's own open Must fix too. It
-        was never held before (IR-874).
-        """
         record = self.itso_open()
         self.must_fix_sent(record, self.itso)
 
         clear = self.review(record, self.itso)
         self.assertEqual(clear.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("ITSO has 1 open Must fix thread", clear.data["detail"])
-        # Changed deliberately by IR-1413: offices no longer record findings
-        # (ADR-078 §6), so only Clear is held and only its flag is sent.
         flags = self.detail(record, self.itso)["office_review"]
         self.assertEqual(flags["clear_blocked"], clear.data["detail"])
         self.assertNotIn("finding_blocked", flags)
         self.assertIsNone(flags["blocked"])
-
-    # Changed deliberately by IR-1413: the two finding tests here (waits for
-    # the Must fix to be a Suggestion; refused when it would send one) are
-    # gone with findings themselves (ADR-078 §6). Clear's own versions stay.
 
     def test_a_revision_request_is_never_held_by_a_thread(self):
         record = self.itso_open()

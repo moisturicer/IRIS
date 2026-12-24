@@ -23,8 +23,7 @@ hands back to RDCO.
 
 **What closes an assignment.** Only three things: this module's completion
 rule (`_close_if_complete`), a Decision (`decisions`, which withdraws), and a
-soft delete (`withdrawal`). The legacy `shadow.sync()` reconciliation is
-retired (IR-274).
+soft delete (`withdrawal`).
 
 **Who may do what is not decided here.** Each act names the predicate from
 `core.permissions` it needs and raises `SeatRefused` (a 403) when it fails;

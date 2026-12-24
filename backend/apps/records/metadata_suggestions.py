@@ -24,9 +24,8 @@ completion year from the paper. A publication year is only a publication year.
 It imports the extraction package's serializer read-only and adds nothing to
 ``apps/ai``.
 
-LlamaExtract's readings (IR-846) ended with LlamaParse (IR-988, ADR-067):
-every Manuscript is read by the rules below, from its stored structure,
-including one LlamaParse read and not yet re-read.
+Every Manuscript is read from its stored structure, including one LlamaParse
+read and not yet re-read (ADR-067).
 """
 
 import os

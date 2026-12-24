@@ -5,8 +5,7 @@ ADR-021 §14 and `docs/workflow_routing_architecture.md` §8: `GET
 /records/<id>/tracker/` answers who holds a record, who has finished and how,
 who was never asked, where it was routed and what revisions were asked for --
 all from persisted rows. Record detail carries two of those answers,
-`workflow_state` and `current_holders`. (A third, `can_act`, answered for the
-retired fixed pipeline's review form and was deleted with it by IR-274.)
+`workflow_state` and `current_holders`.
 
 **Seam: the records API.** Submission, routing, office review and revision use
 the public endpoints. Document requests are covered by the shared fixture in

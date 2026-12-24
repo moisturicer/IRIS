@@ -74,9 +74,8 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
     """
     Parse a .xls or .xlsx spreadsheet and return (rows, errors).
     Uses pyexcel with its pyexcel-xls / pyexcel-xlsx plugins (see
-    requirements/base.txt). pyexcel is imported at module level, not caught
-    here: a missing dependency is a broken deployment, and reporting it as a
-    skipped row is what hid it until IR-315.
+    requirements/base.txt), imported at module level: a missing dependency is a
+    broken deployment, not a skipped row.
 
     Expected columns (header row 1 — case-insensitive):
       Title, Abstract, Year Accomplished, Year Completed,
@@ -126,7 +125,6 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
 
     rows_iter = iter(all_rows)
 
-    # --- Read and index the header row --------------------------------------
     try:
         raw_headers = next(rows_iter)
     except StopIteration:
@@ -138,7 +136,6 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
         if h is not None
     }
 
-    # --- Helper closures ----------------------------------------------------
     def get_col(row: tuple, name: str) -> str | None:
         idx = header_map.get(name.lower())
         if idx is None or idx >= len(row):
@@ -149,22 +146,19 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
     def parse_bool(val: str | None) -> bool:
         return str(val).strip().upper() in ("TRUE", "YES", "1", "Y") if val else False
 
-    # --- Parse data rows ----------------------------------------------------
     records: list[dict] = []
     errors:  list[str]  = []
 
     for row_num, row in enumerate(rows_iter, start=2):
-        # Stop on END OF RECORDS sentinel
         first_cell = row[0] if row else None
         if first_cell and str(first_cell).strip().upper() == "END OF RECORDS":
             break
 
-        # Skip blank rows
         if all(cell is None or str(cell).strip() == "" for cell in row):
             continue
 
         authors_raw = get_col(row, "authors") or ""
-        # Commas as before, or semicolons, which a CSV can hold unquoted (IR-1138).
+        # Semicolons too, which a CSV can hold unquoted.
         authors = [a.strip() for a in re.split(r"[;,]", authors_raw) if a.strip()]
 
         records.append({

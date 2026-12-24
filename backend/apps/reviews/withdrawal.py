@@ -1,11 +1,7 @@
 """
 Deleting a record ends its review (IR-274).
 
-The legacy `shadow.sync()` reconciled assignments from the old pipeline stage
-after every transition. A soft delete left no stage that anyone held, so the
-reconciliation withdrew everything as a side effect. IR-274 retires that
-module. The rule is stated here instead, and `lifecycle.apply()` calls it for
-a soft delete.
+`lifecycle.apply()` calls this for a soft delete.
 
 **Withdrawn, never completed.** Nobody finished their part, so every active
 assignment and every unfinished seat on it becomes `withdrawn`, and every open
@@ -13,10 +9,8 @@ revision request is closed as withdrawn by the person who deleted. A seat
 already `done` is history and stays. Clearances are untouched: a clearance
 records completed rounds only (ADR-032 §4 Amendment).
 
-**Open document requests are withdrawn too (IR-517).** They used to be left
-open, as the legacy reconciliation left them, which kept requests open against
-a record nobody can reach. They close as a Decision closes them, with
-`closed_at` and no `closed_by_decision`: there is no Decision to name.
+**Open document requests are withdrawn too (IR-517)**, as a Decision closes
+them, with `closed_at` and no `closed_by_decision`: there is none to name.
 
 `open_review_work()` reads what is about to be withdrawn, so the caller can tell
 the people whose work ends (IR-517) from the same rule that ends it.

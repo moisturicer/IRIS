@@ -1,11 +1,5 @@
 """
 Tests for apps.records.
-
-No pytest is configured for this repo (backend/requirements/development.txt
-says so explicitly) -- these use Django's own django.test.TestCase /
-rest_framework.test.APITestCase, which need no extra setup. Run with:
-
-    docker compose exec -T backend python manage.py test apps.records
 """
 from datetime import timedelta
 
@@ -88,12 +82,9 @@ class SubmitOwnershipTests(APITestCase):
 
     def test_staff_cannot_submit_someone_elses_draft(self):
         """
-        Reversed deliberately by IR-507 (ADR-032 §10 Amendment), not to make a
-        red test green: this asserted that office staff *could* submit a
-        student's draft, which recorded the staff member as the one who gave
-        the student's Data Privacy Act consent. Submission is an owner's alone.
-        Since IR-1227 a draft is its creator's alone, so RDCO cannot see it and
-        the refusal is the 404 of a missing record (ADR-009 decision 6).
+        Submission is an owner's alone (ADR-032 §10 Amendment, IR-507). A draft
+        is its creator's alone (IR-1227), so RDCO gets the 404 of a missing
+        record (ADR-009 decision 6).
         """
         self.client.force_authenticate(self.rdco)
         response = self._submit()
@@ -142,21 +133,10 @@ class SubmitOwnershipTests(APITestCase):
 
     def test_non_owner_non_staff_cannot_submit_someone_elses_draft(self):
         """
-        404, not 403, since IR-153.
-
-        The refusal this test exists to prove is unchanged -- a non-owner still
-        cannot move someone else's draft into the pipeline, which is what the
-        pipeline_status assertion below pins down. What changed is *which*
-        refusal: `RecordViewSet.get_queryset()` now filters by
-        `Record.objects.visible_to(user)`, so a draft this user cannot see is
-        already absent from the queryset by the time `get_object()` looks, and
-        DRF raises 404 before `IsRecordOwner` ever runs.
-
-        The 403 asserted here previously was the weaker answer: it confirmed
-        that a record with this id exists and is someone's draft. Deliberately
-        updated rather than worked around -- a non-owner acting on a record they
-        *can* see (a published one) still gets 403 from `IsRecordOwner`, so
-        both codes remain reachable and mean different things.
+        404, not 403 (IR-153): `get_queryset()` filters by `visible_to(user)`,
+        so another user's draft is absent before `IsRecordOwner` runs, and the
+        API never confirms it exists. A non-owner acting on a record they *can*
+        see still gets 403.
         """
         self.client.force_authenticate(self.other)
         response = self._submit()
@@ -197,8 +177,7 @@ class TagsPermissionTests(APITestCase):
         return self.client.patch(reverse("record-tags", args=[self.record.id]), data, format="json")
 
     def test_staff_can_set_tags(self):
-        # Changed deliberately (IR-1356): the IP kind is no longer set here; it
-        # comes from IP documents ITSO marks Filed (`test_ip_documents.py`).
+        # The IP kind comes from IP documents ITSO marks Filed (`test_ip_documents.py`).
         self.client.force_authenticate(self.ktto)
         response = self._patch_tags(is_ip=True)
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
@@ -513,15 +492,9 @@ class LongManuscriptFilenameTests(APITestCase):
 
 class RecordVisibilityTests(APITestCase):
     """
-    IR-153: `RecordViewSet.get_queryset()` filtered only on `list`, so every
-    other action ran against the unfiltered manager. `GET /records/<id>/`
-    therefore returned any record to any authenticated account -- including
-    unpublished drafts, their abstracts and their review history.
-
-    The fix is one predicate, `Record.objects.visible_to(user)`, applied on
-    every action. These tests pin down who it lets through and -- just as
-    importantly -- that a refusal is indistinguishable from a record that does
-    not exist, so the API never confirms someone else's draft is there.
+    IR-153: one predicate, `Record.objects.visible_to(user)`, on every action.
+    These pin who it lets through, and that a refusal is indistinguishable from
+    a missing record.
     """
 
     def setUp(self):
@@ -573,11 +546,7 @@ class RecordVisibilityTests(APITestCase):
         self.assertEqual(refused.data, missing.data)
 
     def test_assigned_adviser_cannot_retrieve_the_draft(self):
-        """
-        Reversed deliberately by IR-1227 (ADR-009 decision 6): a draft is its
-        creator's alone. The Adviser it names reads it from Submit on, when
-        their review begins.
-        """
+        """A draft is its creator's alone (IR-1227); its Adviser reads it from Submit on."""
         self.client.force_authenticate(self.adviser)
         self.assertEqual(self._get(self.draft).status_code, status.HTTP_404_NOT_FOUND)
 
@@ -588,10 +557,7 @@ class RecordVisibilityTests(APITestCase):
         self.assertEqual(self._get(self.draft).status_code, status.HTTP_404_NOT_FOUND)
 
     def test_office_staff_cannot_retrieve_a_draft(self):
-        """
-        Reversed deliberately by IR-1227 (ADR-009 decision 6): RDCO's intake
-        review starts at Submit, and a draft is its creator's alone until then.
-        """
+        """RDCO's review starts at Submit; a draft is its creator's alone until then (IR-1227)."""
         self.client.force_authenticate(self.rdco)
         self.assertEqual(self._get(self.draft).status_code, status.HTTP_404_NOT_FOUND)
 
@@ -633,14 +599,9 @@ class RecordVisibilityTests(APITestCase):
 
 class SubmitAsksNoConsentTests(APITestCase):
     """
-    Submitting asks for no consent and stamps none (ADR-054 decisions 1 and 17, IR-791).
-
-    Reversed deliberately, not to make red tests green. These tests used to pin
-    IR-226's per-paper consent: `submit/` refused without `dpa_accepted` and
-    stamped who and when. ADR-054 replaced that with the Contact person's answer,
-    copied onto the paper when its draft is created (`Record.ai_consent`), so
-    submitting has nothing to ask and the old stamp no longer counts. The stored
-    answer has its own suite in `test_ai_answer.py`.
+    Submitting asks for no consent and stamps none (ADR-054 decisions 1 and 17,
+    IR-791). The Contact person's answer is copied onto the paper when its draft
+    is created (`Record.ai_consent`); see `test_ai_answer.py`.
     """
 
     def setUp(self):
@@ -733,9 +694,7 @@ class ConsentSurvivesANewVersionTests(DecisionTestBase):
 
     Re-stamping on a new version would quietly replace "when the owner
     accepted the terms" with "when they last fixed a typo", which is the one
-    thing this timestamp exists to answer. Asked of the legacy
-    `resubmit_record()` until IR-274 deleted it; a revision is a new version
-    now (ADR-032 §5, IR-273).
+    thing this timestamp exists to answer.
     """
 
     def test_a_new_version_keeps_the_original_consent(self):

@@ -1,8 +1,7 @@
 """
 ADR-047 through the record API and real workflow services, as ADR-078
 changes it: the Adviser sends to the offices or straight to RDCO, and RDCO is
-last, deciding only once every office has cleared. Tests marked "Changed
-deliberately by IR-1413" asserted ADR-047's decide-at-any-time.
+last, deciding only once every office has cleared.
 """
 from datetime import timedelta
 from importlib import import_module
@@ -72,8 +71,6 @@ class ExecutiveReviewTests(APITestCase):
         self.assertEqual(options["suggested_offices"], ["itso"])
         self.assertNotIn("accept_route", self.detail(self.adviser)["capabilities"])
 
-    # Changed deliberately by IR-1413 (ADR-078 §1): the Adviser sends to the
-    # offices, and only to them or only to RDCO.
     def test_adviser_sends_to_offices_or_straight_to_rdco_never_both(self):
         both = self.post("accept-and-route", self.adviser, {"to": [{"party": "itso"}, {"party": "rdco"}], "reason": "IP"})
         self.assertEqual(both.status_code, 400)
@@ -100,8 +97,7 @@ class ExecutiveReviewTests(APITestCase):
         r = self.post("route", self.rdco, {"to": [{"party": "itso"}], "reason": "Again"})
         self.assertEqual(r.status_code, 400)
 
-    # Changed deliberately by IR-1413 (ADR-078 §3): RDCO no longer publishes
-    # while an office reviews; it decides once every office has cleared.
+    # RDCO decides once every office has cleared (ADR-078 §3).
     def test_rdco_decides_only_once_every_office_it_asked_has_cleared(self):
         from apps.reviews.models import RecordClearance
         self.send()
@@ -120,8 +116,8 @@ class ExecutiveReviewTests(APITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(RecordClearance.objects.get(record=self.record, office="itso").status, "cleared")
 
-    # Changed deliberately by IR-1413: an office still reviewing now blocks
-    # RDCO (ADR-078 §3), so the gone account is a second RDCO reviewer's.
+    # An office still reviewing blocks RDCO (ADR-078 §3), so the gone account is
+    # a second RDCO reviewer's.
     def test_rdco_can_close_a_review_whose_account_no_longer_exists(self):
         self.send()
         colleague = make_user("executive-rdco2@cit.edu", RoleName.RDCO)
@@ -146,8 +142,6 @@ class ExecutiveReviewTests(APITestCase):
         self.assertEqual(self.record.routing_events.count(), before)
         self.assertTrue(Notification.objects.filter(record=self.record, recipient=self.rdco, message__contains="ITSO finished").exists())
 
-    # Changed deliberately by IR-1413 (ADR-078 §3): RDCO can no longer
-    # override an office's open revision request; it waits for that office.
     def test_rdco_waits_for_an_office_whose_revision_request_is_open(self):
         self.send()
         self.post("route", self.rdco, {"to": [{"party": "ierc", "nominees": [self.ierc.pk]}], "reason": "Ethics"})

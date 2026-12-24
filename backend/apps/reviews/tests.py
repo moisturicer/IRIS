@@ -1,13 +1,7 @@
 """
 Who reviews a record, and which offices it reaches (rewritten for IR-274).
 
-**What this file used to pin.** It tested `reviews.services` -- the fixed
-pipeline's `approve_record`, `decline_record` and `submit_clearance` -- for two
-things: that ADR-018's requested-office flags decided which clearance rows
-intake created and where the record went next, and that an owner could not
-review their own record at intake. IR-274 deleted that service with the
-pipeline (ADR-032 §13). Both concerns survive, restated for the adviser-first
-model and asserted at the HTTP seam rather than against a service:
+Both rules are asserted at the HTTP seam:
 
 - **The flags route nothing by themselves** (ADR-032 §3). A submission enters
   at the Adviser whatever the author flagged, and an office gets a clearance

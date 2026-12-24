@@ -33,17 +33,11 @@ class UserSerializer(serializers.ModelSerializer):
             "is_office_coordinator",
             "college_name", "department_name", "course_name",
         ]
-        # `email` is read-only, and that is a security boundary rather than a
-        # nicety. It is USERNAME_FIELD -- the login identifier -- and the whole
-        # system leans on institutional identity for authorship, clearance
-        # attribution and citations. This endpoint (MeView) is a
-        # RetrieveUpdateAPIView open to any authenticated user, so while `email`
-        # was writable a student could PATCH their own address to any external
-        # mailbox and keep `is_verified: True`, moving the account off CIT-U
-        # identity entirely. Verified reproducible before the fix.
-        # `is_office_coordinator` is read-only for the same reason as `role`:
-        # coordinators assign other people's reviews (ADR-032 §4), so the grant
-        # is an administrator's, through `PATCH /users/<id>/coordinator/`.
+        # `email` is read-only as a security boundary: it is the login identifier,
+        # and a user who could PATCH it would move off CIT-U identity while still
+        # `is_verified`. `is_office_coordinator` is read-only like `role`: a
+        # coordinator assigns other people's reviews (ADR-032 §4), so only an
+        # administrator grants it, through `PATCH /users/<id>/coordinator/`.
         read_only_fields = [
             "email", "role", "is_staff", "is_superuser",
             "is_verified", "is_locked", "is_active", "consent_given", "date_joined",
@@ -258,11 +252,10 @@ class RegisterSerializer(serializers.ModelSerializer):
     last_name = RegistrationNameField("Last name")
     password         = serializers.CharField(write_only=True)
     confirm_password = serializers.CharField(write_only=True)
-    # ADR-054 decisions 1-3 (IR-789), replacing the single `consent_given`
-    # box: agreeing to the data-privacy agreement is what having an account
-    # requires; the Yes or No on AI is its own required answer, with no default
-    # on either side (`NoDefaultBoolean`), and No still gives a normal account.
-    # `notice_version` is the version the person was shown.
+    # ADR-054 decisions 1-3: agreeing to the data-privacy agreement is what having
+    # an account requires; the Yes or No on AI is its own required answer, with
+    # no default on either side (`NoDefaultBoolean`), and No still gives a normal
+    # account. `notice_version` is the version the person was shown.
     agree_dpa        = NoDefaultBoolean(write_only=True)
     ai_consent       = NoDefaultBoolean(write_only=True)
     notice_version   = serializers.IntegerField(write_only=True, min_value=1)

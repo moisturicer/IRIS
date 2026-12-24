@@ -102,7 +102,6 @@ class RegisterView(generics.CreateAPIView):
                 raise ValidationError({"email": [unverified.ALREADY_REGISTERED]})
             user = serializer.save()
 
-            # Create a RoleRequest so admins can approve/decline
             role_name = getattr(serializer, "_role_name", None)
             if role_name:
                 from .models import Role
@@ -112,14 +111,10 @@ class RegisterView(generics.CreateAPIView):
                 except Role.DoesNotExist:
                     pass  # Unknown role — skip silently
 
-            # IR-659: with the account, in its transaction. The account is the row's
-            # user, so no address is copied into metadata (as ADR-045's events).
+            # The account is the row's user, so no address goes in metadata (ADR-045).
             create_audit_event(AuditEvent.ACCOUNT_REGISTERED, user, metadata={"requested_role": role_name or None})
 
-            # The verification email goes the resend's way (ADR-045 §6, IR-643):
-            # an intent committed with the account, mailed by a worker after
-            # commit, under the same limits. A rollback leaves no intent and
-            # sends nothing.
+            # Mailed by a worker after commit, under the resend limits (ADR-045 §6).
             recovery_service.admit_request(RecoveryPurpose.EMAIL_VERIFICATION, user.email)
 
     def handle_exception(self, exc):
@@ -138,9 +133,8 @@ class LoginView(APIView):
     @transaction.atomic
     def post(self, request):
         from django.contrib.auth import authenticate
-        # A list, an object or a number used to reach the password hasher and
-        # answer 500 (IR-923). It is not a credential attempt, so it is refused
-        # before authenticate: not audited, and not counted towards the lock.
+        # Refused before authenticate: not a credential attempt, so it is
+        # neither audited nor counted towards the lock.
         malformed = Response(
             {"detail": "Email and password must be text."},
             status=status.HTTP_400_BAD_REQUEST,
@@ -151,11 +145,8 @@ class LoginView(APIView):
         password = request.data.get("password")
         if any(v is not None and not isinstance(v, str) for v in (email, password)):
             return malformed
-        # The Django request, not DRF's wrapper: axes marks a lockout by setting
-        # `axes_locked_out` on the request it is given, and its middleware reads
-        # it from the Django one. Through the wrapper the mark was lost, so a
-        # locked account was told "Invalid credentials." even with the right
-        # password, and no 429 was ever sent (IR-555).
+        # The Django request, not DRF's wrapper: axes sets `axes_locked_out` on
+        # the request it is given, and its middleware reads the Django one.
         user = authenticate(request._request, username=email, password=password)
         if user:
             # A password change or account lock may have committed since
@@ -181,12 +172,9 @@ class LoginView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        # A session the inactivity rule can end, its id inside both tokens (IR-166),
-        # minted under the account's row lock (ADR-045 §4). A reset holds the
-        # same lock, so this either finishes before it -- and the reset ends
-        # this session -- or runs after it and sees the password hash this
-        # request did not check, and refuses. It can never pair the old
-        # password with the new credential version.
+        # Minted under the account's row lock (ADR-045 §4), which a reset
+        # also holds, so the old password can never be paired with the new
+        # credential version.
         with transaction.atomic():
             locked = User.objects.select_for_update().get(pk=user.pk)
             if locked.password != user.password:
@@ -201,12 +189,10 @@ class LoginView(APIView):
             "access":  str(refresh.access_token),
             # The refresh token is only in the HttpOnly cookie (ADR-072).
             "remembered": session.remembered,
-            # The signed-in user's own payload, `review_access` included, so
-            # the landing after sign-in needs no second request (IR-415).
+            # The signed-in user's own payload, so the landing needs no second request.
             "user":    MeSerializer(user).data,
-            # ADR-054 (IR-789): true means every other request will be refused
-            # with `notice_acceptance_required` until the person answers, so the
-            # client shows the notice instead of loading the app.
+            # True: every other request is refused until the notice is answered
+            # (ADR-054), so the client shows it instead of loading the app.
             "notice_answer_required": requires_answer(user),
         })
         refresh_cookie.set_cookie(response, refresh, session)
@@ -740,8 +726,6 @@ class UserListView(generics.ListAPIView):
         )
         .order_by("-date_joined")
     )
-    # The default SearchFilter matches nothing until a view names its fields,
-    # so the Users page's search box listed everyone (IR-478).
     search_fields      = ["email", "first_name", "last_name"]
 
     def get_queryset(self):
@@ -945,7 +929,6 @@ class UnlockUserView(APIView):
         user.is_locked = False
         user.save(update_fields=["is_locked"])
 
-        # Clear django-axes brute-force attempt records for this email
         try:
             from axes.models import AccessAttempt
             AccessAttempt.objects.filter(username=user.email).delete()
@@ -1010,10 +993,8 @@ class CollegeListView(generics.ListAPIView):
 def _id_query_param(request, name):
     """The id in query parameter `name`, or None when it is absent or empty.
 
-    Only 1 to 18 plain ASCII digits are accepted (IR-923), which holds every
-    id a column can store. Anything else used to reach an integer lookup and
-    answer 500, on routes anyone can call signed out; past 4,300 digits even
-    int() refuses.
+    Only 1 to 18 ASCII digits are accepted, which holds every id a column can
+    store: anything else would answer 500 on routes open to signed-out callers.
     """
     value = request.query_params.get(name)
     if not value:

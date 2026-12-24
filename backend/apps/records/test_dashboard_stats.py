@@ -1,10 +1,7 @@
 """
 The owner's dashboard counts after the fixed pipeline's removal (IR-274).
 
-`pending_mine` drives the sidebar's workspace badge. It counted the five stage
-statuses, which IR-260 migrated to `in_review`, so from the cutover on it was 0
-for every owner. `declined_mine` counted the stored `declined`, which no record
-holds any more; a revision request is an open `ResubmissionRequest` now.
+`pending_mine` drives the sidebar's workspace badge.
 
 `needs_action_mine` (IR-534, spec Appendix D · B2) is what the sidebar's My
 Library dot reads: the owner's records whose derived `workflow_state` is

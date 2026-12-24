@@ -1,8 +1,5 @@
 """A paper's first page, as the small image beside a Discover row (IR-1241).
 
-Before this, each row downloaded the whole manuscript to draw page 1 in the
-browser, and every download wrote a `DOWNLOAD` audit event. Now:
-
 - **Same access as the paper.** The caller resolves the record through
   `visible_to` (`get_object()`); the file is `versions.served_manuscript`,
   the one this reader is shown. No new rule.

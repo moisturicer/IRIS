@@ -160,18 +160,17 @@ class RecordDetailSaysWhyItIsHeldBack(PublishUnlistedTestBase):
 
 class TheHistoryStaysTrue(PublishUnlistedTestBase):
     """
-    Option A of the IR-878 design session: once an Unlisted paper is published
-    later, RDCO's Decision still reads *kept unlisted*, and the later publish is
-    its own entry. Before IR-878 the history read the outcome from the status.
+    Once an Unlisted paper is published later, RDCO's Decision still reads
+    *kept unlisted*, and the later publish is its own entry (IR-878).
     """
 
     def unlisted_over_ierc(self):
         """
         RDCO kept it unlisted while IERC was still reviewing; then it is released.
 
-        Changed deliberately by IR-1413: ADR-078 §3 no longer lets RDCO decide
-        while an office reviews, but papers decided that way under ADR-047 carry
-        on (§7). So IERC's round is written as that Decision left it.
+        ADR-078 §3 no longer lets RDCO decide while an office reviews, but papers
+        decided that way under ADR-047 carry on (§7), so IERC's round is written
+        as that Decision left it.
         """
         from apps.reviews.models import RecordAssignment, Review
         from core.enums import AssignmentState

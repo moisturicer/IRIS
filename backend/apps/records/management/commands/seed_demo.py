@@ -2,30 +2,12 @@
 
     python manage.py seed_demo
 
-**This replaces four separate seeders**, which between them used two account
-namespaces and two passwords, and which had to be run in the right order by
-hand through `manage.py shell <`:
+Logins are `<role>@iris.test` at `IrisDemo123!`. `.test` is reserved (RFC 6761)
+and never delivered; `@cit.edu` office addresses are CIT-U's real mailboxes.
 
-    scripts/seed_demo_users.py       -> accounts (this file, phase 1)
-    scripts/seed_demo_records.py     -> the Discover catalogue (phase 3)
-    scripts/seed_demo_clearances.py  -> a record mid-clearance (phase 4)
-    accounts/.../seed_test_users.py  -> a second, `iris-*` account set at a
-                                        different password; deleted outright
-
-Logins are `<role>@iris.test` at `IrisDemo123!`. They were `<role>@cit.edu`
-until IR-1067, but those office addresses are CIT-U's real mailboxes, so a demo
-server's notifications reached the real offices. `.test` is reserved (RFC 6761)
-and never delivered; the `<role>@` part and the password are unchanged.
-
-**Everything goes through the real adviser-first services.**
-never an assignment to `pipeline_status`. That is the point rather than a
-style preference, and it is what the deleted scripts got wrong:
-`seed_demo_records.py` wrote `record.pipeline_status = "published"` directly,
-and `seed_demo_clearances.py` hand-built `Review` and `RecordClearance` rows and
-then backdated their timestamps *past the ORM* to fake a preserved clearance.
-Both produced states the workflow itself never produced, so neither proved
-anything about the workflow -- and a faked state drifts silently the moment the
-real routing changes.
+**Everything goes through the real adviser-first services**, never an
+assignment to `pipeline_status`: a faked state drifts silently when the real
+routing changes.
 
 **The two records that matter are the last two.**
 
@@ -35,11 +17,7 @@ IERC has asked for a revision, ITSO and KTTO have cleared. That is the demo you
 two survive.
 
 `[DEMO] Resubmitted, ITSO and KTTO preserved` has already been through it, so
-the paper view's "Preserved" badges render on arrival. This is what
-`seed_demo_clearances.py` was for -- except that script set `pipeline_status`
-and the clearance rows by hand and never set `last_resubmitted_at`, which is
-what `preserved` is actually derived from (IR-139). Here the badge is a
-consequence of a real resubmission, so it cannot disagree with the rule.
+the paper view's "Preserved" badges render on arrival.
 
 Idempotent: records are keyed by title and skipped if present. Accounts are
 re-saved every run, so **re-running resets the eleven passwords to the default**,
@@ -77,7 +55,6 @@ from apps.records.models import (
 )
 from core.enums import IpFiling, IpKind, Office, PipelineStatus, RecordTypeName, RoleName
 
-#: The convention that already existed, kept deliberately (see module docstring).
 PASSWORD = "IrisDemo123!"
 
 #: email, first, last, role
@@ -170,8 +147,6 @@ FLAGSHIP_TITLE = f"{_PREFIX} Declined by IERC, ITSO and KTTO preserved"
 RESUBMITTED_TITLE = f"{_PREFIX} Resubmitted, ITSO and KTTO preserved"
 NEW_MODEL_TITLE = f"{_PREFIX} Thesis at its Adviser, ready to accept and send on"
 IN_RDCO_POOL_TITLE = f"{_PREFIX} Thesis in RDCO's pool, Adviser suggests ITSO and IERC"
-#: IR-1413 (ADR-078) replaced "Project with IERC and KTTO still reviewing, RDCO
-#: can decide": RDCO now decides last, so that record can no longer be built.
 OFFICES_BEFORE_RDCO_TITLE = f"{_PREFIX} Project its Adviser sent to ITSO, IERC and KTTO, RDCO waits"
 AT_RDCO_TITLE = f"{_PREFIX} Thesis ITSO cleared, RDCO's turn to decide"
 PROPOSAL_AT_ADVISER_TITLE = f"{_PREFIX} Proposal at its Adviser, ready to accept or reject"
@@ -660,14 +635,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def _scenario_resubmitted_with_preserved_clearances(self, users):
-        """**The demo you look at.** The same case, already resubmitted.
-
-        Replaces `seed_demo_clearances.py`, which built this shape by hand and
-        backdated `Review.created_at` and `RecordClearance.updated_at` past the
-        ORM. It also never set `last_resubmitted_at` -- and that is what
-        `preserved` is derived from (IR-139), so the badge it advertised may not
-        have rendered at all. Here the resubmission is real, so the badge is a
-        consequence of the rule rather than an imitation of it.
+        """**The demo you look at.** The same case, already resubmitted, so the
+        "preserved" badges come from a real resubmission.
         """
         record = self._drive_to_ierc_decline(RESUBMITTED_TITLE, users)
         if not record:

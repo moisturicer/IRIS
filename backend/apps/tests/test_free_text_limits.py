@@ -92,8 +92,6 @@ class RevisionReasonLimitTests(RevisionTestBase):
 
 class OfficeCommentLimitTests(OfficeReviewTestBase):
 
-    # Changed deliberately by IR-1413: a clearance's comment, since offices no
-    # longer record findings (ADR-078 §6).
     def test_a_clearance_comment_over_the_limit_is_refused_and_nothing_written(self):
         record = self.routed(Party.IERC)
         seat = self.opened_seat(record, Party.IERC, self.ierc)
@@ -140,9 +138,6 @@ class DocumentRequestLimitTests(ItemDecisionBase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
         self.assertIn(LIMIT_MESSAGE, message_of(response))
         self.assertFalse(DocumentRequest.objects.filter(record=record).exists())
-
-    # The rejection-reason limit test went with the reject action
-    # (ADR-022 Amendment 10, IR-1338): nothing is rejected any more.
 
 
 class DeletionRejectionReasonLimitTests(DeletionBase):

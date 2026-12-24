@@ -114,11 +114,7 @@ NEW_PASSWORD = "Fresh-Kingfisher-739!"
 
 
 class PasswordChangeEndsEverySessionTests(AccountSessionTestBase):
-    """ADR-045 §4: a change shares the reset's primitive, so every session ends.
-
-    IR-646 originally spared the requesting device; these tests were revised
-    deliberately when IR-642 merged, because ADR-045 is the authority.
-    """
+    """ADR-045 §4: a change shares the reset's primitive, so every session ends."""
 
     def change_password(self, *, access=None, old_password=PASSWORD):
         return self.client.post(

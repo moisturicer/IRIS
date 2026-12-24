@@ -2,9 +2,7 @@
 Who is told when an owner deletes a record (IR-517, ADR-032 §10 Amendment of
 2026-10-11).
 
-Until IR-517 none of the owner's three deletes (IR-508) told anyone, and
-withdrawing a record from review left its document requests open. Settled with
-the project lead:
+Settled with the project lead:
 
 * **withdraw_submission:** each holder of an open seat is told their review is
   closed, in-app only, plus a clause when their party's document request is

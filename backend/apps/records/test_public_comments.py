@@ -137,7 +137,6 @@ class WritingAndReplyingTests(CommentTestBase):
     def test_each_comment_carries_who_when_and_whether_edited(self):
         made = self.posted(self.ana, "Hello.")
 
-        # IR-691 added `can_remove`, the moderators' offer.
         self.assertEqual(set(made), {"id", "author_name", "body", "created_at", "edited_at", "is_author",
                                      "author_photo_url", "can_edit", "can_report", "can_remove", "reply_to",
                                      "deletion_kind"})
@@ -222,7 +221,6 @@ class WritingAndReplyingTests(CommentTestBase):
         self.assertIn(keep["id"], [c["id"] for c in listed["comments"]])
 
     def test_report_is_offered_on_someone_else_s_comment_only(self):
-        # Changed deliberately by IR-691: reports exist now, so Report is offered.
         # Who may report, and the rest, is test_comment_reports.py's.
         self.posted(self.ana)
 

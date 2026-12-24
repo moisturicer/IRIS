@@ -184,7 +184,6 @@ class RecordUpload(models.Model):
 class UploadReview(models.Model):
     """
     A reviewer's comment + status change on a specific RecordUpload version.
-    Replaces CheckedUpload.
     """
     upload      = models.ForeignKey(RecordUpload, on_delete=models.CASCADE, related_name="reviews")
     reviewed_by = models.ForeignKey(

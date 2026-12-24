@@ -4,9 +4,6 @@
 it -- that `preserved` reaches the client and that `resubmission{}` reports
 what survived. The review-queue rows these tests also covered were replaced by
 My Reviews (IR-268), whose rows are tested in `test_my_reviews.py`.
-
-Run:
-    docker compose exec -T backend python manage.py test apps.reviews.test_clearance_payload
 """
 from django.utils import timezone
 from rest_framework.test import APITestCase

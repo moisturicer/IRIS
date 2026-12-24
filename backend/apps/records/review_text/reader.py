@@ -16,12 +16,6 @@ call ``read()`` directly.
 **Changing a rule is a new reader.** Stored text is never re-read in place
 (ADR-058 §1 point 5), so a change that can move a sentence, a heading or a
 region raises ``RULES_VERSION``. The reader's version is stored on every text.
-
-The rules come from the prototype (``prototype/pdf-version-comparison``),
-which passed 59 checks on a thesis-shaped paper, plus three added for IR-871:
-headings found by numbering or capitals as well as bold, table-of-contents
-lines never taken for headings, and warnings that say when sections may not
-have been found.
 """
 from __future__ import annotations
 
@@ -38,7 +32,7 @@ from collections import Counter, defaultdict
 RULES_VERSION = 2
 
 #: pdfplumber's default word gap (3 pt) is a 12 pt Times space, so a line that
-#: isn't justified came back as one word. Below a space's width (prototype finding 1).
+#: isn't justified came back as one word. Below a space's width.
 X_TOLERANCE = 1.5
 #: The top and bottom bands a column split leaves whole.
 MARGIN_FRACTION = 0.08
@@ -62,7 +56,7 @@ MAX_BLOCKS = 2
 # Words a line each side of a gutter that make a band's columns prose.
 PROSE_WORDS = 3
 #: How far right of its column's left edge a line starts to be a first-line
-#: indent. A journal's 17 pt indent was missed at the prototype's 20.
+#: indent. Journals indent as little as 17 pt.
 INDENT = 10
 FRONT_MATTER_KEY = "front-matter"
 #: The one section a paper is stored as when its sections can't be trusted.
@@ -73,8 +67,8 @@ UNREADABLE_SHARE = 0.2
 #: A font size this many points off the paragraph's starts a new one: a
 #: footnote, caption or block quote is never glued into a body sentence.
 SIZE_BREAK = 1.0
-#: A short line this many points larger than the body is a heading (sample21:
-#: 12 pt headings over a 10 pt body, in fonts not named bold).
+#: A short line this many points larger than the body is a heading, even in
+#: fonts not named bold.
 HEADING_SIZE = 1.5
 #: A line whose middle is within this share of its column's width from the
 #: column's middle is centred.
@@ -84,7 +78,7 @@ HEADING_MARK = re.compile(r"\d{1,2}(\.\d{1,2})*\.?|[IVXLC]{1,6}\.?|[A-Z]\.")
 #: A caption's next line, this many line gaps below it at most, carries it on.
 CAPTION_GAP = 1.6
 #: Words further apart than this many times the font size are a table's
-#: cells, not one heading (sample14's unruled header rows).
+#: cells, not one heading.
 CELL_GAP = 1.5
 # The widest tab after a heading's number, in font sizes: 19 to 26 pt measured.
 TAB_GAP = 4
@@ -164,9 +158,8 @@ def read(path, max_pages: int | None = None) -> dict:
                 pages.append(_read_page(page))
             _drop_running(pages)
             for p in pages:
-                # A counted page number leaves only once the columns are found,
-                # as they were found before it was dropped: sample19's tables
-                # under one read as columns without it.
+                # A counted page number leaves only once the columns are found, or
+                # a table under one reads as columns without it.
                 counted = p.pop("counted")
                 p["columns"] = [[w for w in column if id(w) not in counted]
                                 for column in _columns(p.pop("words"), p["width"], p["height"], p["margin"])]
@@ -273,10 +266,9 @@ def _visible(obj) -> bool:
 def _read_page(page) -> dict:
     number, width, height = page.page_number, float(page.width), float(page.height)
     # A character drawn twice in one place, same font and size, is read once:
-    # sample12 v3 prints a table twice over itself ("CONTROL CONTROL").
+    # a table printed twice over itself read as "CONTROL CONTROL".
     page = page.dedupe_chars()
-    # Nothing drawn wholly outside the page shows: sample12 left a chart's
-    # labels and a table below its bottom edge.
+    # Nothing drawn wholly outside the page shows, such as labels below its bottom edge.
     page = page.crop(page.bbox)
     words = page.extract_words(extra_attrs=["fontname", "size"], keep_blank_chars=False,
                                x_tolerance=X_TOLERANCE)
@@ -1119,9 +1111,8 @@ def _preload():
     import pdfplumber  # noqa: F401
     import pdfplumber.table  # noqa: F401
 
-    # `codecs.lookup` imports each codec's module. Decoding empty bytes would
-    # not: CPython takes a fast path that loads nothing, so a ToUnicode CMap
-    # (UTF-16BE) failed once confined, and its paper read as no text (IR-1005).
+    # `codecs.lookup` imports each codec's module; decoding empty bytes loads
+    # nothing, and a ToUnicode CMap (UTF-16BE) then fails once confined (IR-1005).
     import codecs
 
     for codec in ("latin-1", "utf-16", "utf-16be", "utf-16le", "ascii", "cp1252"):

@@ -1,26 +1,9 @@
 """Every routed queue has a worker, and every worker reports whether it is alive (IR-225).
 
-`iris-celery-extraction-1` crash-looped for nine hours on
-``ModuleNotFoundError: No module named 'debug_toolbar'`` while `docker ps`
-showed only ``Restarting``. `extract_pdf_text` routes to the `extraction`
-queue, so nothing consumed it and the whole document pipeline was silent --
-0 uploads, 0 extractions, 0 chunks, 0 embeddings.
-
-**Be honest about what a test can catch here.** The cause was a *stale image*:
-the three worker services share an identical build spec but were running three
-different image SHAs, one built before `django-debug-toolbar` was declared. No
-test running inside the `backend` container can observe what is installed
-inside the `celery-extraction` container -- they are separate images. Detecting
-that at runtime is the healthcheck's job, and `test_every_worker_declares_a_healthcheck`
-below exists to stop the healthcheck being dropped again, not to detect a stale
-image itself.
-
-What these tests *do* catch is the neighbouring defect, which is the one that
-made the outage invisible for so long: a queue that nothing consumes. IR-164
-fixed exactly that (tasks routed to queues no worker subscribed to) by editing
-two files that had no reason to agree with each other -- `CELERY_TASK_ROUTES`
-in settings, and the `-Q` flags in `docker-compose.yml`. Nothing kept them in
-step. This does.
+A routed queue with no consumer, or a crash-looping worker, silently stops the
+document pipeline (IR-164, IR-225). These tests keep `CELERY_TASK_ROUTES` and
+the compose file's `-Q` flags in step, and keep every worker's healthcheck. A
+stale worker image is beyond a test here; the healthcheck is what detects it.
 
 Static analysis of the compose file, deliberately: reading the YAML is what
 makes the check work in CI, where no stack is running.

@@ -1,11 +1,8 @@
 """
 IR-264: Proposals leave Discover and Ask IRIS.
 
-ADR-021 §13 narrows `PUBLICLY_VISIBLE_STATUSES` to `(PUBLISHED,)`. Before this
-change it also held `approved` and `completed`, and only a Proposal ever reaches
-those two -- so every approved or completed Proposal was part of the public
-catalogue: listed in Discover, openable by any account, and retrievable and
-citable by Ask IRIS.
+ADR-021 §13 narrows `PUBLICLY_VISIBLE_STATUSES` to `(PUBLISHED,)`, so an
+approved or completed Proposal is not in the public catalogue.
 
 **One predicate, so every surface is asserted.** The change is to the single
 visibility predicate (CLAUDE.md: "one predicate used everywhere, including RAG
@@ -15,16 +12,14 @@ those is checked here through its own endpoint rather than inferred from the
 Record list.
 
 **Deletion is decoupled, not narrowed.** `perform_destroy` and the
-`REQUEST_DELETE` edges used to branch on the public set. Narrowing it alone
-would let an owner soft-delete an approved Proposal with no review; they branch
-on `DELETE_REVIEW_STATUSES` instead, so deletion behaves exactly as before.
+`REQUEST_DELETE` edges branch on `DELETE_REVIEW_STATUSES`, not the public set,
+so an owner cannot soft-delete an approved Proposal without review.
 
 **Seam: the API** -- the records, Ask IRIS and dashboard endpoints.
 
-**Fixtures carry real chunks and vectors (added when this test met IR-283's
-chunk-based retrieval on merge).** Ask IRIS answers from indexed chunks now,
-not from a record's title and abstract by full-text search, so a record with
-no chunk set is invisible to every retrieval path regardless of who may read
+**Fixtures carry real chunks and vectors.** Ask IRIS answers from indexed
+chunks, so a record with no chunk set is invisible to every retrieval path
+regardless of who may read
 it -- that would make the assertions below true for the wrong reason. Every
 fixture, **including both Proposals**, gets a record vector and one chunk
 with its own vector, so what is actually being tested is the *visibility*

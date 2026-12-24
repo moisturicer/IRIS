@@ -332,9 +332,8 @@ class RefusalTests(RoutingTestBase):
         response = self.route(self.record, self.itso, [{"party": Party.KTTO}])
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN, response.data)
 
-    # Changed deliberately by IR-1413 (ADR-078 §1): the Adviser may now send
-    # to ITSO, IERC or KTTO, so only the Adviser itself, intake and nonsense
-    # stay outside its graph; mixing offices with RDCO is refused too.
+    # Only the Adviser itself, intake and nonsense are outside its graph, and
+    # mixing offices with RDCO is refused too (ADR-078 §1).
     def test_targets_outside_the_graph_are_refused(self):
         mixed = self.accept(self.record, [{"party": Party.ITSO}, {"party": Party.RDCO}])
         self.assertEqual(mixed.status_code, status.HTTP_400_BAD_REQUEST, mixed.data)
@@ -369,7 +368,7 @@ class RefusalTests(RoutingTestBase):
         )
 
     def test_a_record_not_in_review_is_refused(self):
-        """IR-274: this was asked of a record still holding a fixed-pipeline status. Those statuses are gone; the refusal they exercised -- a record not in review -- is asked of a published record instead."""
+        """A record not in review is refused."""
         legacy = self.make_record(requested_itso=True)
         legacy.pipeline_status = PipelineStatus.PUBLISHED
         legacy.save(update_fields=["pipeline_status"])
@@ -386,8 +385,7 @@ class RefusalTests(RoutingTestBase):
 
 class RoutingOptionsTests(RoutingTestBase):
 
-    # Changed deliberately by IR-1413 (ADR-078 §1): the Adviser's choices are
-    # the three specialist offices and RDCO, each with its members.
+    # ADR-078 §1: the three specialist offices and RDCO, each with its members.
     def test_the_adviser_sees_the_offices_and_rdco_with_their_members(self):
         record = self.new_model(requested_itso=True)
         self.client.force_authenticate(self.adviser)
@@ -397,8 +395,8 @@ class RoutingOptionsTests(RoutingTestBase):
         rdco = next(t for t in data["targets"] if t["party"] == Party.RDCO)
         self.assertEqual({m["id"] for m in rdco["members"]}, {self.rdco.pk})
 
-    # IR-1355: ITSO handles IP and patents; KTTO (and TBI, once built) handles
-    # commercialization. Changed from the IP flag pointing at KTTO.
+    # IR-1355: ITSO handles IP and patents; KTTO (and TBI, once built)
+    # commercialization.
     def test_the_ip_flag_points_at_itso_and_commercialization_at_ktto(self):
         record = self.new_model(is_ip=True, for_commercialization=True)
         self.accepted_to(record, Party.RDCO)

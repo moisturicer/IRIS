@@ -19,8 +19,7 @@ and that service's own checks and refusals stand:
 **Comment only** is a recorded review round with no outcome: it writes a
 `ReviewRound` and no `Review`, changes no Clearance and leaves the Seat open.
 
-**Document requests go with it** (ADR-022 Amendment 9, IR-1325, which
-replaces Amendment 8's documents inside *Request changes*). A reviewer asks
+**Document requests go with it** (ADR-022 Amendment 9). A reviewer asks
 for documents in the Documents tab, where each request waits as the
 caller's draft, like a draft thread. *Request changes* and *Comment only*
 send the caller's drafts for this Seat's party with the round, in this same

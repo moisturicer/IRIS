@@ -117,8 +117,6 @@ class OneActiveAssignmentPerPartyTests(TestCase):
     def test_different_parties_can_be_active_on_one_record_at_once(self):
         """
         Concurrent review: an Adviser and ITSO can hold a record together.
-        IR-274: RDCO replaces the retired Intake here, which may no longer be
-        active (`test_the_database_refuses_an_active_assignment_to_intake`).
         """
         for party in (Party.ADVISER, Party.ITSO, Party.IERC, Party.KTTO, Party.RDCO):
             self._assign(party)
@@ -234,10 +232,8 @@ class VocabularyIsAddedBesideTheOldTests(TestCase):
 
     def test_the_contract_step_removed_the_old_values(self):
         """
-        Inverted deliberately by IR-274, the contract step this test was
-        waiting for: it asserted the old values *stayed* until then. The fixed
-        pipeline's statuses and `rdco_intake` are gone; the decision and
-        clearance values that older rows still hold are kept as history.
+        The fixed pipeline's statuses and `rdco_intake` are gone; the decision
+        and clearance values older rows hold are kept as history.
         """
         self.assertNotIn("rdco_intake", ReviewStage.values)
         self.assertEqual(ReviewDecision.DECLINED, "declined")

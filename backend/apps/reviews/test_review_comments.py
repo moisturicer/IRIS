@@ -120,8 +120,8 @@ class WhoReadsTests(ReviewCommentTestBase):
         self.opened_seat(record, Party.ITSO, self.itso)
         self.cleared(record, self.itso)
 
-        # Changed deliberately by IR-1226 (2026-11-19): a finished reviewer
-        # still writes in Conversation, but starts no new thread.
+        # A finished reviewer still writes in Conversation, but starts no new
+        # thread (IR-1226).
         self.discussed(record, self.itso, "Cleared; see my note on §4.")
 
         self.assertEqual(self.listed(record, self.itso).status_code, status.HTTP_200_OK)

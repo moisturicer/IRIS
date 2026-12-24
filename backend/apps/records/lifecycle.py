@@ -1,14 +1,8 @@
 """
 The record-level workflow edges, and the resubmission policy (IR-136, ADR-002).
 
-**What is left after IR-274.** This module once held the fixed review pipeline:
-a `STAGES` node registry, ~30 review edges and the resolvers that routed a
-record from intake through the clearance stages to RDCO. ADR-032 retired that
-pipeline. Review is now assignments, seats and Decisions (`apps.reviews`), and
-a record in review is stored as `in_review` whoever holds it. IR-260 cut every
-record over and IR-274 deleted the table.
-
-What remains is what never depended on who reviews:
+Review itself is assignments, seats and Decisions (`apps.reviews`, ADR-032).
+What is here never depends on who reviews:
 
 - the **record-owned edges** -- requesting deletion of accepted work, soft
   deletion and restoring a record whose delete request was declined -- with
@@ -59,18 +53,12 @@ class WorkflowEvent(str, Enum):
 
 class ResubmissionPolicy(str, Enum):
     """
-    What a new version does to clearances already granted (IR-137, ADR-004).
+    What a new version does to clearances already granted (ADR-004).
 
-    Here rather than in `core.enums`: it is configuration of the instance,
-    never a value written to a column.
-
-    `CLEARANCE_AWARE` is ADR-003's contribution and production's default.
-    `RESTART_ALL` is the *comparison arm*, and it exists because counting
-    preserved clearances cannot produce a negative result -- given which office
-    asked for changes, the count is deterministically computable, so the claim
-    is only testable against IRIS running the other policy. ADR-004's
-    operational rule is hard: the comparison runs on a dedicated evaluation
-    instance, never on a customer's production one.
+    Instance configuration, never a column value, so not in `core.enums`.
+    `CLEARANCE_AWARE` is production's default (ADR-003). `RESTART_ALL` is the
+    evaluation's comparison arm: run it only on a dedicated evaluation
+    instance, never a customer's production one.
     """
 
     CLEARANCE_AWARE = "clearance_aware"
@@ -79,17 +67,9 @@ class ResubmissionPolicy(str, Enum):
     @classmethod
     def coerce(cls, value) -> "ResubmissionPolicy":
         """
-        One policy from configuration, or a refusal naming what was allowed.
-
-        **Case-insensitive on purpose.** ADR-004 and IR-137 both write the
-        values in upper case (`RESTART_ALL`), so the single most likely thing
-        an operator types is the spec's own spelling. Rejecting it would fail
-        the person who read the documentation correctly.
-
-        Everything else raises. The alternative -- treating an unrecognised
-        value as the default -- would run the evaluation instance on the
-        production arm and report nothing, which is the one failure this
-        setting cannot be allowed to have.
+        One policy from configuration, case-insensitive because ADR-004 writes
+        the values in upper case. Anything else raises: defaulting would run the
+        evaluation instance on the production arm and report nothing.
         """
         if isinstance(value, cls):
             return value
@@ -159,10 +139,8 @@ del _status
 #: What a newly created record starts as.
 INITIAL_STATUS = PipelineStatus.DRAFT
 
-#: Where the legacy Excel importer places records -- **straight to published,
-#: bypassing review entirely**. ADR-002 calls this "the Excel bypass" and asks
-#: that it become "a declared, auditable edge"; naming it here is that
-#: declaration. It is recorded, not endorsed.
+#: Where the legacy Excel importer places records: straight to published,
+#: bypassing review (ADR-002's declared "Excel bypass").
 LEGACY_IMPORT_STATUS = PipelineStatus.PUBLISHED
 
 
@@ -180,13 +158,10 @@ def load_table() -> dict:
 
 def resubmission_policy() -> ResubmissionPolicy:
     """
-    The active resubmission policy -- `WORKFLOW_TABLE`'s own key (ADR-004).
+    The active resubmission policy, `WORKFLOW_TABLE`'s own key (ADR-004).
 
-    **An unrecognised value raises rather than falling back**, and
-    `RecordsConfig.ready()` calls this at startup so it raises *there* -- before
-    a participant is mid-session -- rather than on the first new version. A
-    silent default would run the evaluation instance on the production arm,
-    and nothing in its output would say so.
+    `RecordsConfig.ready()` calls this so a bad value fails at startup, not on
+    the first new version.
     """
     override = getattr(settings, "WORKFLOW_TABLE", None) or {}
     return ResubmissionPolicy.coerce(
@@ -196,20 +171,12 @@ def resubmission_policy() -> ResubmissionPolicy:
 
 def clearance_reset_fields() -> dict:
     """
-    What resetting a clearance means, written once.
+    What resetting a clearance means, written once so the two resubmission arms
+    cannot drift.
 
-    Both resubmission arms apply exactly this, differing only in which rows they
-    apply it to. That is not tidiness: "the two arms differ in nothing but the
-    policy" is IR-137's acceptance criterion, and two copies of these fields is
-    precisely how one arm quietly acquires a different one.
-
-    **`updated_at` is set by hand because `.update()` bypasses `auto_now`.**
-    Without it a reset row keeps the timestamp of the moment it *cleared*, and
-    `clearance_state.clearance_payload` publishes that as the office's decision
-    time.
-
-    A function, not a module constant: `timezone.now()` in a constant would be
-    evaluated once at import.
+    `updated_at` is set by hand because `.update()` bypasses `auto_now`, and
+    that timestamp is published as the office's decision time. A function, not
+    a constant, so `timezone.now()` is not evaluated once at import.
     """
     return {
         "status": ClearanceStatus.PENDING,
@@ -299,11 +266,9 @@ def apply(record, event: WorkflowEvent, actor=None, *, restore_to=None, reason=N
     """
     Resolve and persist the record's next `pipeline_status`. Returns it.
 
-    **A soft delete also ends the record's review**: every active assignment,
-    its open seats and every open revision request are withdrawn in the same
-    transaction (`reviews.withdrawal`). Nobody finished, so nothing is closed
-    as *completed*. The legacy `shadow.sync()` did this as a side effect of
-    reconciling from the old stage; IR-274 states it as its own rule.
+    A soft delete also ends the record's review: active assignments, open seats
+    and open revision requests are withdrawn in the same transaction
+    (`reviews.withdrawal`), not closed as completed.
 
     `reason` is RDCO's, for a soft delete that is RDCO withdrawing a paper
     (IR-797); it reaches the withdrawal's audit event and nothing else.

@@ -1,13 +1,9 @@
 """
 RDCO's three acts on a paper in review (ADR-051 decision 10, IR-797).
 
-An account deletion waits until nobody is relying on the person (IR-785), and
-three things that block it could not be cleared before this:
-
-- **Replace the Adviser.** Nobody could. The Adviser party has no coordinator
-  who could withdraw a seat and seat someone else, as an office has.
-- **Add an owner.** `owner_emails` works on a draft only.
-- **Withdraw the paper.** Only its owner could, by deleting it.
+An account deletion waits until nobody is relying on the person (IR-785); these
+clear what would otherwise block it: replacing the Adviser, adding an owner and
+withdrawing the paper.
 
 Each works on any paper in review, deletion or not, and is RDCO's alone. This
 module holds **what each act does**; *who may ask* is `IsRDCO`, checked by the

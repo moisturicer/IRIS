@@ -12,13 +12,10 @@ field resolves through `Record.objects.visible_to(user)`, so an unreadable id
 fails the same field validation, with the same code and the same message, as an
 id no record has. A 403 here would be the oracle this ticket closes.
 
-**Delete requests no longer take a record id at all (IR-496).** IR-316 gated
-`POST /records/delete-requests/` and its PATCH; IR-496 retired both, because a
-request filed that way skipped the `request_delete` transition. The tests that
-asserted IR-316's gate are replaced, **deliberately**, by
-`DeleteRequestWriteRouteTests` below: every role gets a 405 and nothing is
-written. A delete request is raised by `DELETE /records/<id>/`; see
-`test_delete_request_queue.py`.
+**Delete requests take no record id (IR-496).** A request filed through a write
+route would skip the `request_delete` transition, so
+`DeleteRequestWriteRouteTests` pins a 405 for every role. A delete request is
+raised by `DELETE /records/<id>/`; see `test_delete_request_queue.py`.
 
 **Seam: the API.**
 """
@@ -159,10 +156,7 @@ class DownloadRequestVisibilityTests(RequestVisibilityFixtures):
 
 
 class DeleteRequestWriteRouteTests(RequestVisibilityFixtures):
-    """
-    The delete-request queue has no write routes (IR-496). Replaces IR-316's
-    create and PATCH tests on purpose: the routes they gated are gone.
-    """
+    """The delete-request queue has no write routes (IR-496)."""
 
     def every_role(self):
         return {

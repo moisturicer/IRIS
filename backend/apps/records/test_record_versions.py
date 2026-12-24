@@ -58,8 +58,6 @@ class SourceSafetyTests(SimpleTestCase):
     def test_no_source_deletes_a_manuscript_file(self):
         pattern = re.compile(r"(abstract_file|manuscript)\.delete\(|storage\.delete\(")
         apps_dir = Path(settings.BASE_DIR) / "apps"
-        # No exception since ADR-074's amendment of 2026-11-19 (IR-975)
-        # removed `scan_stored_uploads`, which moved a failing file to quarantine.
         offenders = [
             path.relative_to(apps_dir).as_posix()
             for path in apps_dir.rglob("*.py")

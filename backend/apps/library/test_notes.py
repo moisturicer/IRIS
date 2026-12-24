@@ -273,9 +273,8 @@ class VisibilityTests(NoteTestCase):
         Record.objects.filter(pk=record.pk).update(pipeline_status=PipelineStatus.PUBLISHED)
         self.assertEqual(self.client.get(note_url(record)).data["body"], "kept through revocation")
 
-    # Changed deliberately by IR-1326 (ADR-064 as amended 2026-11-24): a paper
-    # that isn't published takes no note, even its owner's. It had review
-    # comments instead; this test said an owner could keep a note on a draft.
+    # IR-1326 (ADR-064 as amended 2026-11-24): a paper that isn't published
+    # takes no note, not even its owner's.
     def test_an_unpublished_record_takes_no_note_even_its_owners(self):
         for status in (PipelineStatus.DRAFT, PipelineStatus.IN_REVIEW):
             draft = self.record(f"My {status} paper", status=status, owner=self.reader)

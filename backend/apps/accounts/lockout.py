@@ -8,9 +8,6 @@ There are two server locks, and they end differently:
   `AXES_COOLOFF_TIME`. Its reply is `too_many_attempts` with `unlock_at`.
 * **The manual lock** (`User.is_locked`, set by RDCO) never lifts on its own.
   `LoginView` answers it with `locked_by_admin` and no `unlock_at`.
-
-The client stopped inventing a duration for either: it counts down only to a
-time the server gave it.
 """
 from __future__ import annotations
 
