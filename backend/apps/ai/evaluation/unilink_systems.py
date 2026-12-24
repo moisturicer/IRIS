@@ -303,7 +303,10 @@ class OnePrompt:
         started = time.monotonic()
         teams = self.vectors.nearest(item, pool, NEAREST)
         close = self.vectors.nearest(item, papers, self.papers_shown)
-        reply = json_in(self.llm.generate(ONE_PROMPT_SYSTEM, one_prompt(item, teams, close)))
+        asked = one_prompt(item, teams, close)
+        # A broken reply is asked again once, as UniLink's steps do.
+        reply = json_in(self.llm.generate(ONE_PROMPT_SYSTEM, asked)) or json_in(
+            self.llm.generate(ONE_PROMPT_SYSTEM, asked))
         gaps = tuple(FoundGap(_word(g, "type"), _word(g, "what"), _word(g, "quote"), _word(g, "question"))
                      for g in _objects(reply, "gaps") if _word(g, "what"))[:MAX_GAPS]
         offers = tuple(Offer(_word(o, "type"), _word(o, "what"), _word(o, "quote"))

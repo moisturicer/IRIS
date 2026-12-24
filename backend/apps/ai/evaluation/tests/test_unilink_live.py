@@ -94,6 +94,30 @@ def test_a_whole_run_goes_through_the_product_and_comes_back_whole(unilink):
     assert not UniLinkSubmission.objects.exists()
 
 
+def test_a_team_is_tied_to_the_gap_it_fills(unilink, model, monkeypatch):
+    first, last = "We will forecast floods from rainfall.", "We need river level readings."
+    monkeypatch.setattr(model, "_gaps", lambda user: {"usual_needs": [], "general_needs": [], "requirements": [
+        {"type": "data", "what": what, "implied_by": quote, "covered_by": None, "seen_in": []}
+        for what, quote in (("Made-up first gap", first), ("Made-up second gap", last))]}, raising=False)
+    monkeypatch.setattr(model, "_edit", lambda user: {"usual": [], "general": [], "gaps": [
+        {"from": [n], "importance": "critical", "question": "?", "plain": "Made up", "ideal_offer": "Made up."}
+        for n in (0, 1)]}, raising=False)
+    judge = model._judge
+
+    def only_the_second(user):
+        reply = judge(user)
+        for verdict in reply["verdicts"] if "Made-up first gap" in user else ():
+            verdict["coverage"] = "none"
+        return reply
+
+    monkeypatch.setattr(model, "_judge", only_the_second, raising=False)
+    stored = run_input(unilink, ITEM, POOL, PAPERS)
+    assert [gap["quote"] for gap in stored["gaps"]] == [first, last]
+    filled = [team for team in stored["teams"] if team["gap"] is not None]
+    assert filled and all(team["gap"] == 1 and team["input_quote"] == last for team in filled)
+    assert {v["coverage"] for v in stored["verdicts"] if v["gap"] == 0} == {"none"}
+
+
 def test_a_project_it_was_not_given_never_reaches_the_model(unilink, model):
     model.sent.clear()
     run_input(unilink, ITEM, POOL, PAPERS[:1])
@@ -128,8 +152,10 @@ def test_the_same_offers_are_judged_again(unilink):
     by_key = {d.key: d for d in POOL}
     offers = [(v["offer"], by_key[v["key"]]) for v in stored["verdicts"]]
     [gap] = unilink.find_gaps(ITEM)
-    again = unilink.judge(ITEM, gap, offers)
-    assert len(again) == len(offers) == 3 and set(again) <= {"full", "partial", "none"}
+    # The rehearsal model rates by place, so the same first offer is "full" wherever it was put.
+    assert unilink.judge(ITEM, gap, offers) == [v["coverage"] for v in stored["verdicts"]]
+    turned = unilink.judge(ITEM, gap, offers[::-1])
+    assert sorted(turned) == ["full", "none", "partial"]
 
 
 def test_the_products_search_ranks_a_benchmarks_papers_and_leaves_nothing_behind(unilink):
@@ -176,20 +202,84 @@ def test_a_project_the_model_garbles_is_named_and_left_out(connect, model, monke
     system = connect()
     assert system.prepare(POOL) == {"unread": ["nsf:4"]}
     assert "nsf:4" not in {v["key"] for v in run_input(system, ITEM, POOL, PAPERS)["verdicts"]}
+    model.sent.clear()
+    assert connect().prepare(POOL) == {"unread": ["nsf:4"]} and model.sent == []  # Never paid for again.
 
 
-def test_a_run_whose_search_lost_its_vendor_is_a_failure_and_not_a_result(unilink, monkeypatch):
+@pytest.mark.parametrize("vendor, call", [(ScriptedReranker, "rerank"), (DeterministicEmbeddingProvider, "embed_query")])
+def test_a_run_whose_search_lost_its_vendor_is_a_failure_and_not_a_result(unilink, monkeypatch, vendor, call):
     from apps.ai.providers.errors import ErrorKind
     from apps.ai.providers.voyage import VoyageError
 
     def down(*args):
         raise VoyageError("down", kind=ErrorKind.NETWORK)
 
-    monkeypatch.setattr(ScriptedReranker, "rerank", down)
-    with pytest.raises(StepFailed):
+    monkeypatch.setattr(vendor, call, down)
+    with pytest.raises(StepFailed, match="model_unavailable"):
         run_input(unilink, ITEM, POOL, PAPERS)
-    with pytest.raises(StepFailed):
+    with pytest.raises(StepFailed, match="model_unavailable"):
         unilink.rank("river", PAPERS)
+    if call == "embed_query":  # Papers are searched for by meaning alone.
+        with pytest.raises(StepFailed, match="model_unavailable"):
+            unilink.find_gaps(ITEM)
+        with pytest.raises(StepFailed, match="model_unavailable"):
+            run_input(unilink, ITEM, [], PAPERS)
+
+
+def test_a_refused_payment_is_a_failure_too(unilink, monkeypatch):
+    from apps.ai.admission.errors import AdmissionDenied
+
+    def refused(*args):
+        raise AdmissionDenied("campaign_exhausted")
+
+    monkeypatch.setattr(DeterministicEmbeddingProvider, "embed_query", refused)
+    with pytest.raises(StepFailed, match="spending_refused"):
+        run_input(unilink, ITEM, [], PAPERS)
+
+
+def test_a_project_it_should_not_have_seen_is_counted(unilink, monkeypatch):
+    from apps.ai.evaluation import unilink_live
+
+    # As if hiding had failed: everything stays open.
+    shown = UniLink._show
+    monkeypatch.setattr(UniLink, "_show", lambda self, documents: shown(self, [*POOL, *PAPERS]) and [
+        self._ids[d.title, d.text] for d in documents])
+    stored = run_input(unilink, ITEM, POOL[2:], PAPERS)
+    assert stored["outside"] and all(key.startswith("record:") for key in stored["outside"])
+    assert unilink_live._Keys({1: "a"})[2] == "record:2"
+
+
+def test_teams_are_kept_when_only_the_papers_reply_is_garbled(unilink, model, monkeypatch):
+    monkeypatch.setattr(model, "_links", lambda user: {"papers": "none"}, raising=False)
+    stored = run_input(unilink, ITEM, POOL, PAPERS)
+    assert stored["teams"] and stored["papers"] == ()
+
+
+def test_two_runs_never_share_a_database(unilink, connect, monkeypatch):
+    from apps.ai.evaluation import unilink_live
+
+    other = connection.copy()
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_database()")
+        other.settings_dict["NAME"] = cursor.fetchone()[0]
+    try:
+        with other.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_lock(%s)", [unilink_live.LOCK + 1])
+        monkeypatch.setattr(unilink_live, "LOCK", unilink_live.LOCK + 1)
+        with pytest.raises(SystemUnavailable, match="another run is using"):
+            connect().prepare(POOL)
+    finally:
+        other.close()
+
+
+def test_a_rehearsals_paper_vectors_are_never_used_by_another_model(connect):
+    from apps.ai.models.embedding import RecordEmbedding
+
+    connect().prepare_papers(PAPERS)
+    with pytest.raises(SystemUnavailable, match="--read-again"):
+        connect("model b")
+    connect("model b", read_again=True).prepare_papers(PAPERS[:1])
+    assert RecordEmbedding.objects.count() == 1
 
 
 def test_it_refuses_any_other_database(connect, monkeypatch):
@@ -205,4 +295,5 @@ def test_a_missing_corpus_is_said_plainly(connect):
 
 
 def test_the_marker_names_who_made_the_readings(unilink, tmp_path):
-    assert json.loads((tmp_path / "test_iris_unilink_eval-readings.json").read_text()) == {"model": "model a"}
+    assert json.loads((tmp_path / "test_iris_unilink_eval-readings.json").read_text()) == {
+        "made_by": {"model": "model a"}, "unread": []}

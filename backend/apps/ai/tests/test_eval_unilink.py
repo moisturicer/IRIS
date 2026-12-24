@@ -79,7 +79,7 @@ def test_unilink_runs_only_in_its_own_database(cache, tmp_path, db, monkeypatch)
 
 
 def test_a_paid_run_must_name_the_models_the_deployment_uses(cache, tmp_path, settings, monkeypatch):
-    monkeypatch.setattr(eval_unilink.Command, "_providers", lambda self: (None, None, None))
+    monkeypatch.setattr(eval_unilink.Command, "_providers", lambda self: (self._same_models(), None, None))
     asked = {"run": True, "stages": "main", "call_cap": 9, "out": str(tmp_path / "r.jsonl")}
     settings.AI_UNILINK_ENABLED = False
     with pytest.raises(CommandError, match="AI_UNILINK_ENABLED"):
@@ -92,6 +92,11 @@ def test_a_paid_run_must_name_the_models_the_deployment_uses(cache, tmp_path, se
     settings.VOYAGE_RERANK_MODEL = "rerank-3"
     with pytest.raises(CommandError, match="refusing to run UniLink in 'iris'"):  # Every model agrees, so it got further.
         run(cache, **asked, rerank_model="rerank-3")
+    from apps.ai.inference import InferenceTask
+
+    command = eval_unilink.Command()
+    command.options, command.names = {"providers": "real"}, ["one_prompt", "unilink"]
+    assert command._settings()["unilink"][InferenceTask.UNILINK_JUDGE.value][1] == ["strong/model"]
     with pytest.raises(CommandError, match="this deployment uses rerank-3"):
         run(cache, **asked, rerank_model="rerank-2")
     settings.LLM_UNILINK_JUDGE_FALLBACK_MODELS = "cheap/model"

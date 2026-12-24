@@ -211,7 +211,7 @@ class Command(BaseCommand):
         name = database.database_name()
         if not database.is_evaluation_database():
             raise CommandError(f"refusing to load into {name!r}: use a database named {database.DATABASE_PREFIX}…")
-        if Record.objects.exists():
+        if Record.objects.with_deleted().exists():  # A run leaves them hidden.
             raise CommandError(f"{name} already holds papers. Load into an empty database.")
         ids = self._create(corpus)
         write_json(self.cache / f"{name}-records.json", {"lock": lock["digest"], "records": ids})

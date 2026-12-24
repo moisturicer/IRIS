@@ -9,15 +9,19 @@ filtering. That is why this only runs in the evaluation's own database.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from functools import wraps
 from pathlib import Path
 
+from django.db import connection
 from django.utils import timezone
 
-from apps.ai.composition import composition_root
+from apps.ai.admission.errors import AdmissionDenied
+from apps.ai.composition import composition_root, use_composition_root
 from apps.ai.indexing import embed_record_summary
+from apps.ai.models.embedding import RecordEmbedding, RecordSpaceEmbedding
 from apps.ai.models.unilink import MatchPair, PaperLink, ProfileItem, StepState, UniLinkSubmission, WorkProfile
 from apps.ai.unilink import profiles, running
-from apps.ai.unilink.formats import BAD_REPLY, MODEL_UNAVAILABLE, StepFailed
+from apps.ai.unilink.formats import BAD_REPLY, MODEL_UNAVAILABLE, StepFailed, denial
 from apps.ai.unilink.index import index_profile
 from apps.ai.unilink.judge import Asked, judge, judge_model
 from apps.ai.unilink.matching import similar_projects
@@ -36,7 +40,65 @@ from .unilink_systems import (
 )
 
 ASKER = "unilink-eval-asker@iris.test"
+SEARCH_CHECK = "search-check"
+#: Any number, the same in every run: one evaluation at a time in one database.
+LOCK = 1457
 Kind, Section, Direction = ProfileItem.Kind, ProfileItem.Section, MatchPair.Direction
+
+
+class _Stopping:
+    """A vendor whose failure ends the step.
+
+    The product goes on by keyword without its search vendor. Scoring that would score the outage.
+    """
+
+    def __init__(self, vendor, root):
+        self._vendor, self._root = vendor, root
+
+    def __getattr__(self, name):
+        found = getattr(self._vendor, name)
+        if not callable(found):
+            return found
+
+        def call(*args, **kwargs):
+            try:
+                return found(*args, **kwargs)
+            except AdmissionDenied as exc:
+                raise StepFailed("search", denial(exc.reason)) from exc
+            except Exception as exc:
+                if not self._root.vendor_unavailable(exc):
+                    raise
+                raise StepFailed("search", MODEL_UNAVAILABLE) from exc
+        return call
+
+
+class _StoppingRoot:
+    def __init__(self, root):
+        self._root = root
+
+    def __getattr__(self, name):
+        return getattr(self._root, name)
+
+    def embedder(self):
+        return _Stopping(self._root.embedder(), self._root)
+
+    def reranker(self):
+        return _Stopping(self._root.reranker(), self._root)
+
+
+def _stops_in_an_outage(method):
+    @wraps(method)
+    def wrapper(*args):
+        with use_composition_root(_StoppingRoot(composition_root())):
+            return method(*args)
+    return wrapper
+
+
+class _Keys(dict):
+    """Record ids as the evaluation's keys. A Record that wasn't given gets a name of its own, so it is counted."""
+
+    def __missing__(self, pk):
+        return f"record:{pk}"
 
 
 class UniLink:
@@ -53,8 +115,11 @@ class UniLink:
             raise SystemUnavailable(f"refusing to run UniLink in {name!r}: it hides and shows whole sets of papers. "
                                     f"Use the database load_unilink_corpus filled, {database.DATABASE_PREFIX}…")
         self._marker, self._made_by = Path(cache) / f"{name}-readings.json", dict(made_by)
-        self._stale = WorkProfile.objects.exists() and not (
-            self._marker.exists() and load_json(self._marker) == self._made_by)
+        kept = load_json(self._marker) if self._marker.exists() else {}
+        same = kept.get("made_by") == self._made_by
+        self._unread = set(kept["unread"]) if same else set()
+        # Vectors too: a rehearsal's are made up, and look like the real model's.
+        self._stale = not same and (WorkProfile.objects.exists() or RecordEmbedding.objects.exists())
         if self._stale and not read_again:
             raise SystemUnavailable(f"{name} holds readings made by another model or version of UniLink. Use a freshly "
                                     "loaded database, or pay to read every project again with --read-again.")
@@ -64,20 +129,25 @@ class UniLink:
 
     # ── the shared work ──
 
+    @_stops_in_an_outage
     def prepare(self, documents: Sequence[Document]) -> dict:
         """Read each project for its offers and needs, once. Returns the ones it couldn't read."""
-        unread = []
         for one in documents:
             pk = self._show([one])[0]
+            if one.key in self._unread:
+                continue  # Asking again would cost again, and could change the pool halfway.
             result = profiles.build(pk)
             if result.reason in (BAD_REPLY, profiles.TOO_LONG):
-                unread.append(one.key)  # As in the product: a project that can't be read is never matched.
+                # As in the product: a project that can't be read is never matched.
+                self._unread.add(one.key)
+                self._mark()
             elif result.outcome not in (profiles.Outcome.SAVED, profiles.Outcome.UNCHANGED):
                 raise StepFailed("read", result.reason or result.outcome.value)
             else:
                 index_profile(WorkProfile.objects.get(proposal=pk, state=StepState.DONE).pk)
-        return {"unread": unread}
+        return {"unread": [one.key for one in documents if one.key in self._unread]}
 
+    @_stops_in_an_outage
     def prepare_papers(self, documents: Sequence[Document]) -> dict:
         """Give each paper the vector IRIS gives a published paper."""
         for one in documents:
@@ -92,9 +162,10 @@ class UniLink:
 
     # ── the four things it is asked for ──
 
+    @_stops_in_an_outage
     def answer(self, item: EvalInput, pool: Sequence[Document], papers: Sequence[Document]) -> Answer:
         """A whole run for one input. With no projects to search, only the papers are looked for."""
-        keys = dict(zip(self._show([*pool, *papers]), [d.key for d in (*pool, *papers)]))
+        keys = _Keys(zip(self._show([*pool, *papers]), [d.key for d in (*pool, *papers)]))
         if not pool:
             return Answer(papers=self._closest(item, keys))
         started = timezone.now()
@@ -103,18 +174,22 @@ class UniLink:
         try:
             running.run(asked.pk)
             asked.refresh_from_db()
-            if asked.state != UniLinkSubmission.State.DONE:
+            # As in the product: if only the papers' reply is unusable, the teams found still count.
+            matched = asked.reason == BAD_REPLY and asked.runs.filter(state=StepState.DONE).exists()
+            if asked.state != UniLinkSubmission.State.DONE and not matched:
                 raise StepFailed("run", asked.reason)
             return _answer(asked, started, keys)
         finally:
             asked.delete()
 
+    @_stops_in_an_outage
     def find_gaps(self, item: EvalInput) -> tuple[FoundGap, ...]:
         self._show(self._papers)
         asker, work = self._asker(), Work(item.title, item.text).without_emails()
         report = analyse(asker.pk, work, similar_projects(asker, work.title, work.text)).report
         return tuple(FoundGap(gap.type.value, gap.what, gap.quote, gap.question) for gap in report.gaps)
 
+    @_stops_in_an_outage
     def judge(self, item: EvalInput, gap: FoundGap, offers: Sequence[tuple[str, Document]]) -> list[str]:
         shown = self._show([document for _, document in offers])
         ids = [ProfileItem.objects.filter(profile__proposal=pk, kind=Kind.OFFER, section=Section.MAIN, text=what)
@@ -125,6 +200,7 @@ class UniLink:
         coverage = {one.found.item_id: one.coverage.value for one in rated}
         return [coverage[pk] for pk in ids]
 
+    @_stops_in_an_outage
     def rank(self, query: str, documents: Sequence[Document]) -> dict[str, list[str]]:
         """The documents become one test project's offers, so the search that finds offers ranks them."""
         # Each paper is one long "sentence" of the project. One of a word or two can't be quoted, so it is never found.
@@ -134,14 +210,12 @@ class UniLink:
         holder = Record.objects.bulk_create([database.project(
             "Search check", "\n\n".join(said.values()), database.account(database.OWNER, "Evaluation"))])[0]
         try:
-            profile = WorkProfile.objects.create(proposal=holder, text_hash="search-check", state=StepState.DONE)
+            profile = WorkProfile.objects.create(proposal=holder, text_hash=SEARCH_CHECK, state=StepState.DONE)
             items = [ProfileItem(kind=Kind.OFFER, section=Section.MAIN, type="data", text="", quote=one,
                                  found_by=ProfileItem.FoundBy.STATED) for one in said.values()]
             profiles.save_items(profile, items)
             index_profile(profile.pk)
-            searcher = Searcher(self._teams(), allowed=_yes)
-            found = searcher.offers_for(ProfileItem(text=query))
-            _require_vendors(not searcher.meaning_failed, not searcher.reranking_failed)
+            found = Searcher(self._teams(), allowed=_yes).offers_for(ProfileItem(text=query))
         finally:
             holder.delete()
         keys = {item.pk: key for item, key in zip(items, said)}
@@ -152,13 +226,26 @@ class UniLink:
     # ── the database ──
 
     def _start(self) -> None:
-        """Once, before the first change: drop what an earlier run left half done or another model read."""
+        """Once, before the first change: drop what an earlier run left half done or another model made."""
+        with connection.cursor() as cursor:
+            # Held until this process ends.
+            cursor.execute("SELECT pg_try_advisory_lock(%s)", [LOCK])
+            if not cursor.fetchone()[0]:
+                raise SystemUnavailable(f"another run is using {database.database_name()}. Wait for it, or use "
+                                        "another database.")
         self._started = True
         UniLinkSubmission.objects.filter(owner__email=ASKER).delete()
         WorkProfile.objects.filter(state=StepState.RUNNING).delete()
+        holders = list(WorkProfile.objects.filter(text_hash=SEARCH_CHECK).values_list("proposal_id", flat=True))
+        for holder in Record.objects.with_deleted().filter(pk__in=holders):
+            holder.delete()
         if self._stale:
-            WorkProfile.objects.all().delete()
-        write_json(self._marker, self._made_by)
+            for made in (WorkProfile, RecordEmbedding, RecordSpaceEmbedding):
+                made.objects.all().delete()
+        self._mark()
+
+    def _mark(self) -> None:
+        write_json(self._marker, {"made_by": self._made_by, "unread": sorted(self._unread)})
 
     def _show(self, documents: Sequence[Document]) -> list[int]:
         """Hide every Record but these. Returns their ids, in order."""
@@ -194,17 +281,10 @@ def _yes() -> bool:
     return True
 
 
-def _require_vendors(meaning: bool, reranked: bool) -> None:
-    """The product goes on by keyword during an outage. Measuring that would measure the outage."""
-    if not (meaning and reranked):
-        raise StepFailed("search", MODEL_UNAVAILABLE)
-
-
 # ── reading what a run saved ─────────────────────────────────────────────────
 
 def _answer(asked: UniLinkSubmission, started, keys: Mapping[int, str]) -> Answer:
     profile, run = asked.profiles.get(), asked.runs.get()
-    _require_vendors(run.settings["searched_by_meaning"], run.settings["reranked"])
     items = list(profile.items.all())
     main = [one for one in items if one.section == Section.MAIN]
     needs = [one for one in main if one.kind == Kind.NEED]

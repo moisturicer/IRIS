@@ -46,7 +46,8 @@ from apps.ai.management.commands.unilink_sheets import read_folder
 NEEDS_UNILINK = {runs.HIDDEN, runs.MARKS, runs.REPEAT, runs.SEARCH}
 #: What a freeze covers: the three systems, and the pass marks and scoring.
 UNILINK_CODE = "apps/ai/unilink"
-FROZEN_CODE = (UNILINK_CODE, "apps/ai/evaluation/unilink_live.py",
+FROZEN_CODE = (UNILINK_CODE, "apps/ai/retrieval/fusion.py", "apps/ai/similarity.py", "apps/ai/indexing.py",
+               "apps/ai/evaluation/unilink_database.py", "apps/ai/evaluation/unilink_live.py",
                "apps/ai/evaluation/unilink_systems.py", "apps/ai/evaluation/unilink_run.py",
                "apps/ai/evaluation/unilink.py", "apps/ai/evaluation/stats.py",
                "apps/ai/evaluation/unilink_sheets.py", "apps/ai/management/commands/eval_unilink.py")
@@ -230,22 +231,18 @@ class Command(BaseCommand):
         from apps.ai.evaluation.unilink_live import UniLink
 
         o = self.options
-        if o["providers"] == "real":
-            self._same_models()
         return UniLink(plan, self.papers, cache=self.cache, read_again=o["read_again"], made_by={
             "code": frozen_digest([UNILINK_CODE]), "providers": o["providers"], "model": o["model"], "embed": o["embed_model"]})
 
     def _same_models(self):
         """UniLink uses the deployment's own settings, so they must name the models this run says it measures."""
-        from apps.ai.inference import InferenceTask, profile_for
-
         o = self.options
         if not settings.AI_UNILINK_ENABLED:
             raise CommandError("UniLink is switched off here. Set AI_UNILINK_ENABLED=True for this run.")
-        for task in (InferenceTask.UNILINK_READ, InferenceTask.UNILINK_GAPS, InferenceTask.UNILINK_JUDGE):
-            if profile_for(task).models != (o["model"],):
+        for task, profile in _unilink_profiles():
+            if profile.models != (o["model"],):
                 raise CommandError(f"--model says {o['model']}, but {task.settings_prefix}_MODEL and its fallbacks say "
-                                   f"{', '.join(filter(None, profile_for(task).models)) or 'nothing'}")
+                                   f"{', '.join(filter(None, profile.models)) or 'nothing'}")
         if settings.VOYAGE_RERANK_MODEL != o["rerank_model"]:
             raise CommandError(f"--rerank-model says {o['rerank_model']}, but this deployment uses {settings.VOYAGE_RERANK_MODEL}")
 
@@ -273,14 +270,20 @@ class Command(BaseCommand):
             self.vendors = _rehearsing(embedder, model)
             return embedder, model, model
         from apps.ai.composition import composition_root
+        from apps.ai.inference import InferenceTask
         from apps.ai.management.commands.eval_answer_quality import admission_limits, admitted_model
 
         admission_limits()
         o, embedder = self.options, composition_root().embedder()
         if embedder.model_id != o["embed_model"]:
             raise CommandError(f"--embed-model says {o['embed_model']}, but this deployment embeds with {embedder.model_id}")
-        return (embedder,
-                admitted_model(model=o["model"], max_tokens=2000, lane=o["lane"]),
+        if UNILINK in self.names:
+            # The same account, limits and retries as UniLink's, so only the method differs.
+            self._same_models()
+            strong = composition_root().llm_for(InferenceTask.UNILINK_JUDGE)
+        else:
+            strong = admitted_model(model=o["model"], max_tokens=2000, lane=o["lane"])
+        return (embedder, strong,
                 admitted_model(model=o["marker_model"], max_tokens=200, lane=o["lane"]))
 
     # ── the estimate ──
@@ -311,7 +314,7 @@ class Command(BaseCommand):
 
     def _notes(self):
         if UNILINK in self.names:
-            self.stdout.write("UniLink's calls are planned at their most: five needs and five offers searched, and every pair judged twice.")
+            self.stdout.write("UniLink's calls are planned at their fullest: five needs and five offers searched, and every pair judged twice. A garbled reply asked again is not counted.")
         for note in self.waiting:
             self.stdout.write(self.style.WARNING(note))
         if self.skipped:
@@ -326,8 +329,16 @@ class Command(BaseCommand):
                 "systems": self.names, "stages": self.stages, "inputs_each": o["inputs_each"],
                 "providers": o["providers"],
                 "models": {"strong": o["model"], "marker": o["marker_model"], "embed": o["embed_model"],
-                           "rerank": o["rerank_model"]},
+                           "rerank": o["rerank_model"], **self._settings()},
                 "ideas": corpora.checksum("ideas", Path(ideas).read_text(encoding="utf-8")) if ideas else None}
+
+    def _settings(self):
+        """What else shapes a real UniLink's replies. Never a key."""
+        if self.options["providers"] != "real" or UNILINK not in self.names:
+            return {}
+        return {"unilink": {task.value: [profile.vendor.value, list(profile.models), profile.max_output_tokens,
+                                         list(profile.provider_only), [[m, list(p)] for m, p in profile.model_provider_pins]]
+                            for task, profile in _unilink_profiles()}}
 
     def _run(self):
         o, pins = self.options, self._pins()
@@ -375,10 +386,10 @@ class Command(BaseCommand):
         """
         from apps.ai.admission import scope
 
-        if cell.key.startswith(f"{runs.MAIN}|{UNILINK}|"):
-            return cell
-
         def work(done):
+            if cell.key.startswith(f"{runs.MAIN}|{UNILINK}|"):
+                with scope.workload(self.options["lane"]):
+                    return cell.work(done)
             with scope.workload(self.options["lane"]), scope.run(scope.new_run(f"eval-unilink:{run_id}:{cell.key}")):
                 return cell.work(done)
         return replace(cell, work=work)
@@ -477,6 +488,13 @@ class Command(BaseCommand):
             path.write_text(text, encoding="utf-8", newline="\n")
             write_json(path.with_suffix(".json"), scored)
         self.stdout.write(text)
+
+
+def _unilink_profiles():
+    from apps.ai.inference import InferenceTask, profile_for
+
+    return [(task, profile_for(task))
+            for task in (InferenceTask.UNILINK_READ, InferenceTask.UNILINK_GAPS, InferenceTask.UNILINK_JUDGE)]
 
 
 @contextmanager

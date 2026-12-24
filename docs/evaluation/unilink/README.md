@@ -23,16 +23,18 @@ Each system gets the same inputs and the same 600 projects. An input's own proje
 | One prompt | One request to the same strong model, with the 50 closest projects in it |
 | UniLink | Reads the proposal, finds its gaps, then searches for each gap |
 
-UniLink here is the product's own code, not a copy. Each input is handed over as typed text, the way a person hands over an idea. All other test records are hidden while it runs, so UniLink's own access rules decide what it sees. Three things follow:
+UniLink here is the product's own code, not a copy. Each input is handed over as typed text, the way a person hands over an idea. All other test records are hidden while it runs, so UniLink's own access rules decide what it sees. Four things follow:
 
 - It runs only in the evaluation's own database, and refuses any other.
 - It reads all 600 projects once, before the first input. The readings stay in that database, so later runs with the same model and the same UniLink code don't pay for them again. A changed prompt or model needs `--read-again`, which pays again.
-- If the search vendor goes down, the product carries on by keyword. The evaluation stops that input instead, and tries it once more.
+- If the search vendor goes down, or the budget refuses a search, the product carries on by keyword. The evaluation stops that input instead, and tries it once more.
+- Only one run at a time can use the database. A second one refuses to start.
 
-Three things it can't show:
+Four things it can't show:
 
 - The test papers are titles and abstracts. In IRIS, UniLink also reads what a paper's full text leaves open, so its paper suggestions here have less to go on.
 - A paper of one or two words can't be quoted, so UniLink's search never finds it. That is the right paper for 5 of the 1,300 questions in CPR-Dataset.
+- For a user, UniLink first imagines the ideal offer for a gap and searches with that too. The search benchmark has no gaps, so it searches with the question alone and doesn't test that step.
 - UniLink suggests at most three papers to a person. The paper benchmark asks it for five, from the eight it judged.
 
 ## The steps
@@ -62,16 +64,16 @@ DB_NAME=iris_unilink_eval python manage.py eval_unilink ... --resume RUN.jsonl -
 python manage.py eval_unilink --lock LOCK --cache DIR --score RUN.jsonl --report REPORT.md
 ```
 
-A paid run that includes UniLink also needs `AI_UNILINK_ENABLED=True`, and `LLM_UNILINK_READ_MODEL`, `LLM_UNILINK_GAPS_MODEL` and `LLM_UNILINK_JUDGE_MODEL` set to the same model as `--model`, with no fallback. It refuses otherwise. Admission needs the `ingestion` lane beside the one `--lane` names.
+A paid run that includes UniLink also needs `AI_UNILINK_ENABLED=True`, and `LLM_UNILINK_READ_MODEL`, `LLM_UNILINK_GAPS_MODEL` and `LLM_UNILINK_JUDGE_MODEL` set to the same model as `--model`, with no fallback. It refuses otherwise. The one-prompt system then uses UniLink's judge settings, so both have the same account, output limit and retries. Admission needs the `ingestion` and `unilink` lanes beside the one `--lane` names.
 
-For scale, on 2026-12-24 the estimate was at most US$46 for the first development run and US$76 for the test run, with `claude-sonnet-5.6` as an example model. US$32 of each is reading the 600 projects, which is paid once if the model and code don't change. Nobody has approved a model.
+For scale, on 2026-12-24 the estimate was US$46 for the first development run and US$76 for the test run, with `claude-sonnet-5.6` as an example model. US$32 of each is reading the 600 projects, which is paid once if the model and code don't change. It plans UniLink at its fullest: ten searches for every input, and every pair judged twice. It doesn't count a garbled reply that is asked again, so a call limit can be passed by the few calls one input has left. Nobody has approved a model.
 
 A rehearsal measures nothing, and its report says so. Use another database for it than the paid run's: a run never uses another model's readings, and dropping paid ones means paying again.
 
 ## The test set runs once
 
 1. Change prompts on the development side only.
-2. When they are final, freeze: `eval_unilink --side test ... --freeze FREEZE.json`. It records the code, models and lock.
+2. When they are final, freeze: `eval_unilink --side test ... --freeze FREEZE.json`. It records the code, the models and their settings, and the lock.
    The code includes the pass marks and the scoring.
 3. Run once with `--side test --run --frozen FREEZE.json`. The run is recorded in `corpus-v1.test-run.json` beside the lock: **commit that file**. A second run is refused, even under a new freeze, and so is a run after the code, models or lock changed. Resuming the same run is allowed.
 

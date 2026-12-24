@@ -80,6 +80,13 @@ def one_prompt(text):
     return OnePrompt(vectors(), ScriptedLLM(text), "vendor/model", "embedder")
 
 
+def test_one_prompt_gets_a_second_try_after_a_broken_reply_and_no_third(monkeypatch):
+    replies = ["Sorry,", "no.", reply()]
+    asked = []
+    monkeypatch.setattr(ScriptedLLM, "generate", lambda self, system, user: asked.append(user) or replies.pop(0))
+    assert run_input(one_prompt(""), ITEM, POOL, PAPERS)["teams"] == () and len(asked) == 2
+
+
 def test_one_prompt_makes_one_call_and_ignores_numbers_it_was_not_given():
     system = one_prompt(f"Here you are:\n```json\n{reply()}\n```")
     stored = run_input(system, ITEM, POOL, PAPERS)
