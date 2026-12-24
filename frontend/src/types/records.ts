@@ -347,20 +347,6 @@ export interface ReportedComment {
  * yet. IR-797 adds RDCO's three acts on a paper in review, `replace_adviser`,
  * `add_owner` and `withdraw_paper`, which Paper View offers (IR-798).
  */
-export type ProposalVisibility = "private" | "discoverable";
-
-/** All a stranger is told about a Discoverable Proposal (ADR-032 §8). Never add a file, version, review or contact field. */
-export interface ProposalSummary {
-  id: number;
-  title: string;
-  abstract: string;
-  classification_name: string | null;
-  authors: string[];
-  pipeline_status: string;
-  /** Says it isn't approved research. Shown on every card, in the server's words. */
-  status_label: string;
-}
-
 export type Capability =
   | "open_review"
   | "request_document"
@@ -535,6 +521,20 @@ export interface RecordIpRelease {
 export interface IpReleaseResult {
   marked:   boolean;
   released: boolean;
+}
+
+export type ProposalVisibility = "private" | "discoverable";
+
+/** All a stranger is told about a Discoverable Proposal (ADR-032 §8). Never add a file, version, review or contact field. */
+export interface ProposalSummary {
+  id: number;
+  title: string;
+  abstract: string;
+  classification_name: string | null;
+  authors: string[];
+  pipeline_status: string;
+  /** Says it isn't approved research. Shown on every card, in the server's words. */
+  status_label: string;
 }
 
 export interface RecordDetail extends RecordListItem {

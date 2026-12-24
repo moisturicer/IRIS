@@ -299,6 +299,9 @@ describe("Discoverable", () => {
     await save();
     expect(await screen.findByRole("alert")).toHaveTextContent("Your details were saved, but who can find this proposal wasn't changed.");
     expect(onSaved).not.toHaveBeenCalled();
+    // Closing now still puts the saved details on the page.
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onSaved).toHaveBeenCalledTimes(1);
   });
 
   it("isn't offered where the server doesn't offer it", async () => {

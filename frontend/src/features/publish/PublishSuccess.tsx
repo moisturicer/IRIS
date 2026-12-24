@@ -80,7 +80,7 @@ export function PublishSuccess({ recordId, holders, adviserName, isProposal, dis
         </p>
         {discoverable === "on" && <p className="mt-1">Other IRIS users can find this proposal now. You can stop that on its page.</p>}
         {discoverable === "failed" && (
-          <p role="alert" className="mt-1 text-accent">We couldn't make it Discoverable, so it's private. You can try again on its page.</p>
+          <p role="alert" className="mt-1 text-accent">We couldn't make it Discoverable. You can check and try again on its page.</p>
         )}
       </div>
       <div className="mt-section-lg flex flex-wrap justify-center gap-3">

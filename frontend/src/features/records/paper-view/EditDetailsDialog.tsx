@@ -104,6 +104,10 @@ export function EditDetailsDialog({ record, selfId, onClose, onSaved }: EditDeta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt]);
 
+  // Set when only the details were stored, so closing still shows them on the page.
+  const [stored, setStored] = useState<RecordDetail | null>(null);
+  const close = () => (stored ? onSaved(stored) : onClose());
+
   async function save(values: MetadataValues) {
     setSaving(true);
     setFailure(null);
@@ -114,6 +118,7 @@ export function EditDetailsDialog({ record, selfId, onClose, onSaved }: EditDeta
           await recordsApi.setVisibility(record.id, discoverable ? "discoverable" : "private");
         } catch {
           setFailure({ message: "Your details were saved, but who can find this proposal wasn't changed. Try again.", fields: {}, network: false });
+          setStored(await recordsApi.detail(record.id).then(({ data }) => data, () => null));
           return;
         }
       }
@@ -137,14 +142,14 @@ export function EditDetailsDialog({ record, selfId, onClose, onSaved }: EditDeta
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={close}
       title="Edit details"
       displayTitle
       sheet
       size="lg"
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <button type="button" onClick={onClose} className={cn(PILL_SECONDARY, FOCUS_RING)}>
+          <button type="button" onClick={close} className={cn(PILL_SECONDARY, FOCUS_RING)}>
             Cancel
           </button>
           {/* In the pinned footer, outside the form, so it submits by hand. */}

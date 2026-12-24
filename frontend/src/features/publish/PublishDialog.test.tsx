@@ -2502,7 +2502,7 @@ describe("the Discoverable choice", () => {
     await reviewDraft();
     await userEvent.click(await box());
     await submitIt();
-    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't make it Discoverable, so it's private.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't make it Discoverable.");
     expect(screen.getByRole("link", { name: "Open paper" })).toBeInTheDocument();
   });
 
