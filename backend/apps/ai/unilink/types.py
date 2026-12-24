@@ -191,3 +191,25 @@ class Consideration:
 class GapReport:
     gaps: tuple[Gap, ...] = ()
     more_to_consider: tuple[Consideration, ...] = ()
+
+
+# -- judging one need against an offer (IR-1456) ------------------------------
+
+
+class Coverage(Enum):
+    """How far an offer fills a need."""
+
+    FULL = "full"
+    PARTIAL = "partial"
+    NONE = "none"
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """One rating. Never full or partial without a quote really in each text."""
+
+    coverage: Coverage = Coverage.NONE
+    need_quote: str = ""
+    offer_quote: str = ""
+    reason: str = ""
+    concern: str = ""

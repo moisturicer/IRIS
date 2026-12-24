@@ -10,6 +10,7 @@ The callers choose which items may be searched. Nothing here checks who may read
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 from typing import Optional
 
@@ -30,8 +31,10 @@ from apps.ai.providers.ports import EmbeddingProvider
 from apps.records.models import Record
 from core.enums import PUBLICLY_VISIBLE_STATUSES
 
-from .formats import MODEL_UNAVAILABLE, StepFailed, denial, sending_while
+from .formats import MODEL_UNAVAILABLE, NO_LONGER_ALLOWED, StepFailed, denial, sending_while
 from .quotes import find_quote
+
+logger = logging.getLogger(__name__)
 
 STEP = "index"
 CONFIG = "english"
@@ -80,6 +83,25 @@ def index_profile(profile_id: int, *, embedder: Optional[EmbeddingProvider] = No
             raise
         raise StepFailed(STEP, MODEL_UNAVAILABLE) from exc
     return _store(profile, space, items, vectors)
+
+
+def index_missing(records: QuerySet, limit: int = 20) -> None:
+    """Index these Proposals' readings that have none yet, as after an outage or a new space.
+
+    Best effort: whatever is still missing is found by word.
+    """
+    space = _checked_space(composition_root().embedder())
+    held = ProfileItemEmbedding.objects.filter(space=space).values("item_id")
+    waiting = ProfileItem.objects.filter(
+        section=ProfileItem.Section.MAIN, profile__state=StepState.DONE,
+        profile__proposal__in=records.values("pk")).exclude(pk__in=held)
+    for profile_id in waiting.order_by("profile_id").values_list("profile_id", flat=True).distinct()[:limit]:
+        try:
+            index_profile(profile_id)
+        except StepFailed as exc:
+            if exc.reason != NO_LONGER_ALLOWED:
+                logger.warning("UniLink left some proposals without vectors: %s", exc.reason)
+                return
 
 
 def _without_a_vector(profile: WorkProfile, space) -> list[ProfileItem]:
