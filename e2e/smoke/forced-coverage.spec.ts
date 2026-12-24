@@ -1,11 +1,8 @@
 // IR-907: the forced-state tests cannot fall behind docs/ui-ux/17-ui-states-matrix.md.
 //
-// The matrix is a document, and (IR-906 said so) nothing failed when a surface
-// dropped a state. This reads it: every cell that is not marked N/A needs a test
-// that forces that state (support/matrix-proofs.ts says which), a cell marked N/A
-// has none, and a row or column the table gains that the proofs do not know fails
-// here instead of going unproved. The e2e suite is the one place allowed to read
-// across stacks (CODING_STANDARDS X1), as dialog-coverage.spec.ts does.
+// Every cell of the matrix not marked N/A needs a test that forces that state
+// (support/matrix-proofs.ts says which), a cell marked N/A has none, and a new row or
+// column fails here. The e2e suite may read across stacks (CODING_STANDARDS X1).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";

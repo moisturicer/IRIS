@@ -1,22 +1,15 @@
 // Writes e2e/.env.e2e: the one environment file the IR-631 stack reads, both
 // for Compose interpolation (DB_*) and as every Django service's env_file.
 //
-// Why generated rather than committed: production settings refuse to start
-// without SECRET_KEY, a recovery HMAC key and a Fernet key, and CLAUDE.md
-// forbids committing secrets -- even throwaway ones, because a committed key
-// gets copied into a real .env sooner or later. Each run gets fresh random
-// values instead. The stack is synthetic and torn down after the run.
-//
-// Why a separate file rather than backend/.env: a developer's backend/.env
-// carries DEBUG=True and, often, real Voyage/LLM keys. The pinned run must use
-// production settings and must not spend credits by accident, so it never
-// reads that file. Provider keys for a later, approved Ask IRIS run go in
-// e2e/.env.e2e.local (gitignored), which is appended when present.
+// Generated, not committed: production settings need real-looking secrets, and even
+// a throwaway committed key gets copied. Separate from backend/.env, which carries
+// DEBUG=True and often real provider keys that the run must not spend on. Keys for
+// an approved Ask IRIS run go in e2e/.env.e2e.local (gitignored), appended if present.
 //
 //   node e2e/scripts/make-env.mjs [--port 8090] [--force]
 //
-// Idempotent: an existing e2e/.env.e2e is kept unless --force, so a stack
-// whose database was created with one password is not handed another.
+// An existing e2e/.env.e2e is kept unless --force: the database keeps the
+// password it was created with.
 
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

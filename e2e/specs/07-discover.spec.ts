@@ -1,15 +1,10 @@
-// AC6 (the part that needs no Ask IRIS) · Discover and reading: a reader finds
+// AC6 (the part that needs no Ask IRIS) — Discover and reading: a reader finds
 // published research by search and filters, opens a paper, and opens its
 // manuscript at `?page=N` on that page. IR-902.
 //
-// Nothing here calls Ask IRIS, an embedding model or any paid provider: Discover's
-// search is the catalogue's own text search (`?q=` -> the list endpoint's
-// `search`), its filters are query parameters, and the reader draws the PDF in
-// the browser. Records are created and published by the spec itself, the short
-// way ADR-047 allows (`publishViaRdco`); spec 01 covers the full routing.
-//
-// The reader is a signed-in student with no tie to either paper, the same
-// standing as any other member of the institution.
+// Nothing here calls Ask IRIS, an embedding model or any paid provider. The spec
+// publishes its own Records the short way ADR-047 allows (`publishViaRdco`); spec 01
+// covers the full routing. The reader is a student with no tie to either paper.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { API, as, ok, signInBrowser, type Client } from "../support/api";
 import { uniqueTitle } from "../support/accounts";

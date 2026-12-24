@@ -1,16 +1,11 @@
-// IR-908 (routes): axe in a real browser on every routed screen.
+// IR-908 (routes): axe in a real browser on every routed screen, WCAG 2.x A and AA,
+// contrast included.
 //
-// One test per entry in support/screens.ts, the catalogue the viewport matrix
-// also uses and viewport-coverage.spec.ts holds equal to the router, so a new
-// route cannot ship without being scanned here. WCAG 2.x A and AA, contrast
-// included (jsdom cannot check it; this is a real browser). A serious or
-// critical finding fails that screen's test with the rule, the node and the
-// reason; each screen is its own test so one defect does not hide the others.
-//
-// Scanned once per screen, at the desktop width: colour contrast and the
-// accessible tree do not change with the window. Reflow at narrow widths is
-// the viewport matrix's job (IR-910). The states a screen can be left in and
-// the dialogs it opens are scanned by axe-states.spec.ts and axe-dialogs.spec.ts.
+// One test per entry in support/screens.ts, which viewport-coverage.spec.ts holds
+// equal to the router, so a new route cannot ship unscanned. Scanned at the desktop
+// width only: contrast and the accessible tree do not change with the window, and
+// reflow is the viewport matrix's job (IR-910). States and dialogs are scanned by
+// axe-states.spec.ts and axe-dialogs.spec.ts.
 import { axeScan } from "../support/a11y";
 import { expect, test } from "./support/mock-api";
 import { expectNotCrashed, openScreen, settle } from "./support/open-screen";

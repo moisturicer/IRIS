@@ -1,7 +1,7 @@
 """What answers a run (IR-722). Called with no database transaction open.
 
-Only a deterministic executor exists: it proves the run contract, never
-paid capacity or answer quality. `tools` is `ai.research.tools.ResearchTools`.
+The deterministic executor here only proves the run contract; `ai.agent.executor`
+answers readers. `tools` is `ai.research.tools.ResearchTools`.
 """
 
 from __future__ import annotations

@@ -1,15 +1,7 @@
 """Wire shapes for the AI gateway.
 
-**No Django here.** This is a standalone FastAPI service with its own
-`requirements.txt`, and Django is not in it -- these three lines
-
-    from django.db.models.enums import StrEnum
-    from django.db.models import TextChoices
-
-made the module unimportable, which is one of the reasons `ai-gateway` never
-booted (IR-156). A gateway that imports Django would also quietly re-open
-ADR-014's precondition 4, since the next step from `TextChoices` is a model,
-and a model is a second path to the database that Django is supposed to own.
+Never import Django here: it is not installed in this service, and a model would be a
+second path to the database Django owns (ADR-014 precondition 4).
 """
 
 from datetime import datetime
@@ -28,10 +20,6 @@ class DOCUMENT_STATUS(str, Enum):
     FAILED = "failed"
 
 
-# --- the chat/embed contract -------------------------------------------------
-# `api/chat.py` has always imported these four; they were never defined, so the
-# router failed at import even once the service layer existed (IR-156).
-
 class AskRequest(BaseModel):
     """A question put to the gateway by Django -- never by a browser."""
 
@@ -41,9 +29,7 @@ class AskRequest(BaseModel):
 class AskResponse(BaseModel):
     query: str
     answer: str
-    #: Empty until retrieval moves behind the gateway. It stays in the shape
-    #: because an answer without its sources is the thing ADR-008 forbids, and
-    #: a caller should never have to guess whether the field will appear.
+    #: Always present, though empty: an answer never hides that it has no sources (ADR-008).
     sources: List[str] = []
 
 
