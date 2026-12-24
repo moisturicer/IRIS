@@ -96,10 +96,15 @@ def index_missing(records: QuerySet, limit: int = 20) -> None:
     waiting = ProfileItem.objects.filter(
         Q(profile__proposal__in=ids) | Q(profile__paper__in=ids),
         section=ProfileItem.Section.MAIN, profile__state=StepState.DONE).exclude(pk__in=held)
-    for profile_id in waiting.order_by("profile_id").values_list("profile_id", flat=True).distinct()[:limit]:
+    done = 0
+    for profile_id in waiting.order_by("profile_id").values_list("profile_id", flat=True).distinct():
+        if done == limit:
+            return
         try:
             index_profile(profile_id)
+            done += 1
         except StepFailed as exc:
+            # One that may not be sent costs nothing, so it doesn't use up the limit.
             if exc.reason != NO_LONGER_ALLOWED:
                 logger.warning("UniLink left some readings without vectors: %s", exc.reason)
                 return
