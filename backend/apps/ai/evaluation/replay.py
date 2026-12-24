@@ -306,19 +306,6 @@ def git_commit() -> str:
     return current_commit()
 
 
-class ResearchDiagnostics:
-    """Private research-run rows for one evaluation Conversation (IR-512 telemetry)."""
-
-    def for_conversation(self, conversation_id) -> list[dict]:
-        from apps.ai.models.research import ResearchRun
-
-        runs = ResearchRun.objects.filter(conversation_id=conversation_id).order_by(
-            "created_at", "id").prefetch_related("steps")
-        return [{"id": str(r.pk), "status": r.status, "stop_reason": r.stop_reason,
-                 "steps": [{"kind": s.kind, "tool": s.tool, "status": s.status}
-                           for s in r.steps.all()]} for r in runs]
-
-
 class CampaignAttempts:
     """Accounting cursor for one campaign, which must be dedicated to this run
     or unrelated work would be attributed to it."""

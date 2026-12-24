@@ -10,7 +10,7 @@ import math
 import random
 from typing import Callable, NamedTuple, Optional, Sequence
 
-from apps.ai.evaluation.answer_quality import FAMILIES
+from apps.ai.evaluation.answer_quality import FAMILIES, _pct
 from apps.ai.evaluation.two_graders import IRIS_PASS, NO_SUPPORT_OUTCOMES
 
 
@@ -301,10 +301,6 @@ def _ci(ci) -> str:
 
 def _family(code) -> str:
     return f"{code} {FAMILIES[code]}" if code in FAMILIES else code
-
-
-def _pct(value) -> str:
-    return "n/a" if value is None else f"{value * 100:.1f}%"
 
 
 def _pair_lines(pair) -> list[str]:

@@ -30,9 +30,8 @@ REASON_CODES: tuple[str, ...] = (
     AGGREGATE_SHAPE,
 )
 
-#: Restricted material is protected by `visible_to(user)` and the disclosure
-#: gate, never by a word list (ADR-035 §5).
-NO_RESTRICTED_RULE = True
+# Restricted material is protected by `visible_to(user)` and the disclosure
+# gate, never by a word list (ADR-035 §5).
 
 # The generic English terms are in code; only institution and Area terms are
 # deployment settings (ADR-035 §Per-instance).

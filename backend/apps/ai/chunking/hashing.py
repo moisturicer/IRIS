@@ -15,9 +15,6 @@ _SEPARATOR = b"\x1f"
 # PINNED: changing this re-flips every stored chunk set once, so it is a
 # deliberate release event. token_count and display metadata are left out on
 # purpose: they move without any change of meaning.
-_HASHED_FIELDS = ("text", "sequence", "context_path")
-
-
 def chunkset_hash(chunks: Iterable[Chunk]) -> str:
     digest = hashlib.sha256()
     for chunk in chunks:

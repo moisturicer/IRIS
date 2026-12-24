@@ -306,15 +306,6 @@ class EvalReport:
 
     # -- the operator's view ------------------------------------------------
 
-    def summary_line(self) -> str:
-        return (
-            f"{self.config.label:<16} "
-            f"recall@{self.k}={self.retrieval_recall:.3f}  "
-            f"final-set={self.final_set_recall:.3f}  "
-            f"(micro {self.micro_retrieval_recall:.3f}/"
-            f"{self.micro_final_set_recall:.3f})"
-        )
-
     def render(self) -> str:
         lines = [
             f"Question set: {self.question_set.name} "

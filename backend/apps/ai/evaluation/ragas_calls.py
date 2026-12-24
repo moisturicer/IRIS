@@ -18,8 +18,6 @@ MODES = ("json", "json_schema", "tools", "md_json")
 #: What each mode puts on the chat-completions wire (instructor's documented behaviour).
 EXPECTED_WIRE = {"json": "response_format:json_object", "json_schema": "response_format:json_schema",
                  "tools": "tools", "md_json": "plain"}
-#: Model calls one case costs per metric when nothing is retried (Ragas 0.4.4 source).
-CALLS_PER_CASE = {"faithfulness": 2, "factual_correctness": 4, "context_recall": 1}
 #: The two metrics ADR-079 §3 pairs with IRIS's grader.
 PAIRED = ("faithfulness", "factual_correctness")
 #: Run data policies that hold only proxy-corpus text (ADR-079 §5).

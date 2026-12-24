@@ -19,10 +19,7 @@ writes a `chain` result file, never an `evidence` one.
 Nothing consumes a verdict: production routing is out of scope (ADR-035 §11).
 """
 
-import hashlib
 import json
-import os
-import subprocess
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
@@ -31,6 +28,7 @@ from django.utils import timezone
 from apps.ai.evaluation import QuestionSetError, load_question_set
 from apps.ai.evaluation import chain as chained
 from apps.ai.evaluation.evidence import MIN_EXAMPLES, annotated, judge, run_curated
+from apps.ai.evaluation.runfile import file_digest, git_commit
 from apps.ai.evidence import (
     active_rule_set,
     institution_terms,
@@ -49,14 +47,13 @@ from apps.ai.evidence.route_label import (
     route_label_digest,
 )
 from apps.ai.inference import InferenceTask, Vendor, profile_for
+from apps.ai.management.commands.eval_retrieval import DEFAULT_OUT
 from apps.ai.providers.openrouter_decisions import (
     DECISIONS_URL,
     PINNED_MODEL,
     OpenRouterDecisionsAdapter,
 )
 from apps.ai.providers.tool_calling import ToolCallingLLM
-
-DEFAULT_OUT = Path("docs") / "evaluation" / "runs"
 
 #: A run with more fallbacks than this is reported alone, never pooled.
 FALLBACK_POOLING_LIMIT = chained.FALLBACK_POOLING_LIMIT
@@ -101,32 +98,6 @@ def _openrouter_decision_model():
         "task is at OpenRouter with one. Set e.g. LLM_SUMMARY_VENDOR=openrouter "
         "and LLM_SUMMARY_API_KEY (a Groq key is never sent to OpenRouter)."
     )
-
-
-def _git_commit() -> str:
-    """``IRIS_GIT_COMMIT`` wins, since the container has no git."""
-    given = os.environ.get("IRIS_GIT_COMMIT", "").strip()
-    if given:
-        return given
-    try:
-        return (
-            subprocess.run(
-                ["git", "describe", "--always", "--dirty"],
-                capture_output=True,
-                text=True,
-                timeout=5,
-            ).stdout.strip()
-            or "unknown"
-        )
-    except Exception:
-        return "unknown"
-
-
-def _digest(path) -> str:
-    try:
-        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    except OSError:
-        return "unknown"
 
 
 class Command(BaseCommand):
@@ -318,9 +289,9 @@ class Command(BaseCommand):
             min_examples=options["min_examples"],
             decider=decider,
             provenance={
-                "git_commit": _git_commit(),
+                "git_commit": git_commit(),
                 "question_set_path": question_set.source,
-                "question_set_sha256": _digest(question_set.source),
+                "question_set_sha256": file_digest(question_set.source),
                 "rule_set_digest": rule_set.digest,
                 "institution_terms": len(institution_terms()),
                 # Recorded as absent, so files with and without a model run compare.
@@ -401,7 +372,7 @@ class Command(BaseCommand):
                 raise CommandError(
                     f"{path}: not an eval_evidence result file ({type(exc).__name__}: {exc})"
                 )
-            sources.append({"decider": name, "path": path, "sha256": _digest(path)})
+            sources.append({"decider": name, "path": path, "sha256": file_digest(path)})
 
         questions = annotated(question_set)
         if not questions:
@@ -506,9 +477,9 @@ class Command(BaseCommand):
                 bands=bands,
                 ablations=ablations,
                 provenance={
-                    "git_commit": _git_commit(),
+                    "git_commit": git_commit(),
                     "question_set_path": question_set.source,
-                    "question_set_sha256": _digest(question_set.source),
+                    "question_set_sha256": file_digest(question_set.source),
                     "rule_set_digest": rule_set.digest,
                     "stored_runs": sources,
                     "live_deciders": deciders_used,

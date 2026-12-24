@@ -8,7 +8,6 @@ Needs the runtime's RUNS_* settings and the `ai` package importable. A run with
 a paid provider needs `--approved-by`. Manual only, never CI.
 """
 
-from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
@@ -22,8 +21,7 @@ from apps.ai.evaluation import (
 )
 from apps.ai.evaluation import runtime_retrieval as harness
 from apps.ai.evaluation.runfile import file_digest, git_commit
-
-DEFAULT_OUT = Path("docs") / "evaluation" / "runs"
+from apps.ai.management.commands.eval_retrieval import DEFAULT_OUT
 
 
 class Command(BaseCommand):

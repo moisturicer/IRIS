@@ -16,7 +16,6 @@ Reporting rules, each stopping a misreading:
 
 from __future__ import annotations
 
-import math
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Optional, Sequence
@@ -30,6 +29,7 @@ from apps.ai.evidence.model_decision import (
 from apps.ai.evidence.rules import SCOPE_RECORD
 
 from .evidence import SEARCH_TOLERATED_KINDS, THRESHOLDS, Judgement
+from .stats import percentile
 
 #: A replicate with more fallbacks than this is reported alone, never pooled.
 FALLBACK_POOLING_LIMIT = 0.05
@@ -431,7 +431,6 @@ ARMS = (
     ARM_JEV_FAILURE,
     ARM_CONTROL,
 )
-ARMS_BY_NAME = {arm.name: arm for arm in ARMS}
 
 
 def available_arms(runs: Mapping[str, Sequence[DeciderRun]]) -> list[Arm]:
@@ -508,13 +507,6 @@ def route_arm(
 # -- scoring ----------------------------------------------------------------
 
 
-def _percentile(values: Sequence[int], fraction: float) -> Optional[int]:
-    if not values:
-        return None
-    ordered = sorted(values)
-    return ordered[max(math.ceil(fraction * len(ordered)), 1) - 1]
-
-
 def _by_kind(ids: Sequence[str], kinds: Mapping[str, str]) -> dict[str, int]:
     counts = Counter(kinds.get(i, "unspecified") for i in ids)
     return dict(sorted(counts.items()))
@@ -572,7 +564,7 @@ class ReplicateScore:
             "calls": {"first": self.first_calls, "second": self.second_calls},
             "latency_ms": {
                 "mean": round(sum(self.latencies_ms) / calls) if self.latencies_ms else None,
-                "p95": _percentile(self.latencies_ms, 0.95),
+                "p95": percentile(self.latencies_ms, 0.95),
             },
             "cost_usd": {
                 "total": round(self.cost_usd, 6),
@@ -844,7 +836,7 @@ def decider_health(run: DeciderRun) -> dict[str, Any]:
         "reported_alone": run.reported_alone,
         "latency_ms": {
             "mean": round(sum(latencies) / n) if n else None,
-            "p95": _percentile(latencies, 0.95),
+            "p95": percentile(latencies, 0.95),
         },
         "cost_usd": {
             "total": round(sum(known), 6),

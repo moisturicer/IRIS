@@ -120,25 +120,6 @@ def prompt_digest() -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def estimated_request_tokens(
-    question: str,
-    *,
-    resolved_question: Optional[str] = None,
-    prior_reader_questions: Sequence[str] = (),
-) -> int:
-    """The decision request's prompt size, estimated as history does."""
-    from apps.ai.history import estimate_tokens
-
-    return estimate_tokens(
-        SYSTEM_PROMPT
-        + build_user_message(
-            question,
-            resolved_question=resolved_question,
-            prior_reader_questions=prior_reader_questions,
-        )
-    )
-
-
 @dataclass(frozen=True)
 class ModelDecision:
     """What the model decided and how.

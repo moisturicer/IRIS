@@ -15,7 +15,6 @@ Pure: the decider it is handed does the model call, the command does the I/O.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 from typing import Any, Optional, Sequence
 
@@ -29,6 +28,7 @@ from apps.ai.evidence.model_decision import (
 )
 
 from .labels import Question, QuestionSet
+from .stats import percentile
 
 #: Fewer examples than this and a category is reported as inconclusive.
 MIN_EXAMPLES = 5
@@ -189,15 +189,6 @@ class CategoryResult:
             "inconclusive": self.inconclusive,
             "min_examples": self.min_examples,
         }
-
-
-def _percentile(values: Sequence[int], fraction: float) -> Optional[int]:
-    """Nearest-rank percentile, so a small set reports a value it contains."""
-    if not values:
-        return None
-    ordered = sorted(values)
-    rank = math.ceil(fraction * len(ordered))
-    return ordered[max(rank, 1) - 1]
 
 
 @dataclass(frozen=True)
@@ -392,7 +383,7 @@ class ModelResult:
             "anomalies": self.anomalies,
             "latency_ms": {
                 "mean": round(sum(latencies) / len(latencies)) if latencies else None,
-                "p95": _percentile(latencies, 0.95),
+                "p95": percentile(latencies, 0.95),
             },
             "tokens": {
                 "input": sum(d.input_tokens or 0 for d in self.decisions),

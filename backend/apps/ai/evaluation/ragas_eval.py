@@ -5,8 +5,6 @@ Pure: imports no Ragas, so CI tests it without ``requirements/evaluation.txt``.
 
 from __future__ import annotations
 
-import hashlib
-import json
 import math
 from collections import defaultdict
 from typing import Mapping, Sequence
@@ -29,11 +27,6 @@ STEPS = {"faithfulness": ("faithfulness:statements", "faithfulness:verdicts"),
                                  "factual:claims(reference)", "factual:verdicts(vs answer)"),
          # One call, unmeasured: priced as the faithfulness check, which carries the same passages.
          "context_recall": ("faithfulness:verdicts",)}
-
-
-def _digest(value) -> str:
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False)
-                          .encode("utf-8")).hexdigest()
 
 
 def _mark_problem(name, mark) -> str | None:
@@ -66,7 +59,7 @@ def make_lock(*, ragas_version: str, grader_model: str, prompt_sha256: str,
             "pass_marks": {name: float(pass_marks[name]) for name in GRADED},
             "structured_output": structured_output, "max_tokens": max_tokens,
             "reasks": 1, "sdk_retries": 2, "prompt_sha256": prompt_sha256}
-    lock["lock_sha256"] = _digest(lock)
+    lock["lock_sha256"] = aq._digest(lock)
     return lock
 
 
@@ -76,7 +69,7 @@ def metric_names(lock: Mapping) -> tuple[str, ...]:
 
 def lock_intact(lock: Mapping) -> bool:
     body = {k: v for k, v in lock.items() if k != "lock_sha256"}
-    return lock.get("schema") == LOCK_SCHEMA and lock.get("lock_sha256") == _digest(body)
+    return lock.get("schema") == LOCK_SCHEMA and lock.get("lock_sha256") == aq._digest(body)
 
 
 def check_lock(lock: Mapping, *, ragas_version: str, grader_model: str,
@@ -167,10 +160,6 @@ def summarize(judged: Sequence[Mapping], lock: Mapping) -> dict:
             "families": {f: _measures(by_family[f], lock) for f in sorted(by_family)}}
 
 
-def _pct(value) -> str:
-    return "n/a" if value is None else f"{value * 100:.1f}%"
-
-
 def _num(value) -> str:
     return "n/a" if value is None else f"{value:.3f}"
 
@@ -192,13 +181,13 @@ def render_markdown(report: Mapping) -> str:
     lines += [header, "|" + "---|" * (len(names) + len(graded) + 4)]
     for label, m in (("overall", summary["overall"]), *summary["families"].items()):
         name = label if label == "overall" else f"{label} {aq.FAMILIES.get(label, '')}".strip()
-        lines.append(f"| {name} | {m['cases']} | {m['ragas_pass']} ({_pct(m['ragas_pass_rate'])}) | "
+        lines.append(f"| {name} | {m['cases']} | {m['ragas_pass']} ({aq._pct(m['ragas_pass_rate'])}) | "
                      + " | ".join(_num(m["mean"][n]) for n in names) + " | "
-                     + " | ".join(_pct(m["pass_rate"][n]) for n in graded)
+                     + " | ".join(aq._pct(m["pass_rate"][n]) for n in graded)
                      + f" | {m['grading_failures']} |")
     low, high = summary["overall"]["ragas_pass_wilson"]
     if low is not None:
-        lines += ["", f"Overall Ragas pass rate 95% Wilson interval: {_pct(low)}–{_pct(high)}."]
+        lines += ["", f"Overall Ragas pass rate 95% Wilson interval: {aq._pct(low)}–{aq._pct(high)}."]
     lines += ["", "A metric that failed or returned no score is not a pass, so cases whose "
               "grading failed stay in every pass rate's denominator."]
     failed = [c for c in report.get("cases") or () if c.get("errors")]
