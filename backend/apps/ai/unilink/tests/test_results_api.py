@@ -46,7 +46,7 @@ def item(profile, kind, text, quote, *, section="main", found_by="stated", **fie
 
 def paper(title="River gauges of Cebu", **fields):
     record = Record.objects.create(
-        title=title, abstract="A public paper.", pipeline_status=PipelineStatus.PUBLISHED, year_accomplished=2024,
+        title=title, abstract="A public paper. Gauge records are public.", pipeline_status=PipelineStatus.PUBLISHED, year_accomplished=2024,
         record_type=RecordType.objects.get_or_create(name=RecordTypeName.THESIS_RESEARCH)[0], **fields)
     Author.objects.create(record=record, name="Lina Cruz")
     return released_for_ai(record)
@@ -230,6 +230,13 @@ def test_a_paper_lists_open_proposals_as_cards_only(continued, owner):
     card, = body["proposals"]
     assert list(card) == ["proposal"] and card["proposal"]["title"] == "River stations"
     assert SECRET not in json.dumps(body) and FORECAST not in json.dumps({**card["proposal"], "abstract": ""})
+
+
+@pytest.mark.parametrize("changed", ["proposal", "paper"])
+def test_a_quote_that_was_taken_out_takes_the_link_with_it(continued, owner, other, changed):
+    Record.objects.filter(pk=getattr(continued, changed).pk).update(abstract="Something else now.")
+    assert build_on(owner, continued.paper).json() == {"proposals": []}
+    assert build_on(other, continued.proposal).json() == {"papers": []}
 
 
 def test_a_related_paper_is_not_one_to_build_on(continued, owner, other):

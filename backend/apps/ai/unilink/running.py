@@ -62,6 +62,7 @@ def run(submission_id, *, last_try: bool = True) -> bool:
         if UniLinkSubmission.objects.filter(pk=submission_id).exists():
             _fail(submission_id, profiles.UNEXPECTED)
             raise
+        logger.info("UniLink submission %s was deleted while it ran", submission_id)
     return True
 
 
@@ -101,6 +102,11 @@ def _read_proposal(submission: UniLinkSubmission) -> WorkProfile:
         raise StepFailed(READ_STEP, NO_LONGER_ALLOWED)
     if result.outcome == profiles.Outcome.FAILED:
         raise StepFailed(READ_STEP, result.reason)
+    if result.outcome == profiles.Outcome.SAVED:
+        # Read here first, so the job that would have told other teams found it taken.
+        from apps.ai.tasks import match_open_proposal
+
+        match_open_proposal.delay(submission.proposal_id)
     profile = WorkProfile.objects.filter(
         proposal_id=submission.proposal_id, state=StepState.DONE).order_by("-pk").first()
     if profile is None:

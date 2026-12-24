@@ -3,15 +3,17 @@
 Real rows and scripted vendors.
 """
 
+from datetime import timedelta
 from threading import Barrier, Thread
 
 import pytest
 from celery.exceptions import Retry
 from django.db import connection
+from django.utils import timezone
 
 from apps.ai import tasks
 from apps.ai.composition import CompositionRoot, use_composition_root
-from apps.ai.models import Match, MatchRun, PairNotice, UniLinkSubmission
+from apps.ai.models import Match, MatchPair, MatchRun, PairNotice, UniLinkSubmission
 from apps.ai.providers.openai_compatible import LLMUnavailable
 from apps.ai.tests.corpus import make_user
 from apps.ai.unilink import opening
@@ -120,6 +122,28 @@ def test_a_newcomer_hears_of_three_teams_at_most(flood, ana):
     assert told.count() >= 1
 
 
+def test_a_new_text_does_not_buy_three_more(flood, ana):
+    for number in range(6):
+        stations(make_user(f"team{number}@iris.test"), title=f"Stations {number}")
+    for round_ in (range(3), range(3, 6)):
+        flood.proposal_profiles.all().delete()
+        add_item(profile_of(proposal=flood), "need", "Observed water levels", PLAN, ideal_offer=LEVELS)
+        opened(flood, Judge(**{f"Stations {number}": "full" for number in round_}))
+    assert PairNotice.objects.count() <= 3
+
+
+def test_nobody_is_told_of_a_match_the_other_team_no_longer_states(flood, ben):
+    river = stations(ben)
+    opened_run = MatchRun.objects.create(profile=flood.proposal_profiles.get(), state="done")
+    match = Match.objects.create(run=opened_run, proposal=river, rank=1)
+    MatchPair.objects.create(
+        match=match, need=flood.proposal_profiles.get().items.get(), offer=river.proposal_profiles.get().items.get(),
+        direction="they_offer", verdict="full", need_quote=PLAN, offer_quote=LEVELS)
+    Record.objects.filter(pk=river.pk).update(abstract="We changed our plan.")
+    opened(flood, ScriptedModel())
+    assert not Notification.objects.exists() and not PairNotice.objects.exists()
+
+
 def test_a_pair_is_told_once_whatever_happens_next(flood, ben):
     river = stations(ben)
     opened(flood)
@@ -169,7 +193,8 @@ def test_a_failed_notice_leaves_the_pair_untold_so_it_is_tried_again(flood, ben,
         return real(**fields)
 
     monkeypatch.setattr(Notification.objects, "create", fail)
-    opened(flood)
+    with pytest.raises(Retry):
+        opened(flood)
     assert not Notification.objects.exists() and not PairNotice.objects.exists()
     monkeypatch.setattr(Notification.objects, "create", real)
     opened(flood, ScriptedModel())
@@ -228,6 +253,66 @@ def test_a_proposal_that_was_read_is_matched_next(flood, jobs, monkeypatch):
         assert jobs == [("match", flood.pk)] * queued
 
 
+def test_one_read_for_its_owners_own_search_is_matched_too(flood, ana, jobs, monkeypatch):
+    from apps.ai.unilink import running
+    from apps.ai.unilink.profiles import Outcome, Result
+
+    monkeypatch.setattr("apps.ai.unilink.profiles.build", lambda pk: Result(Outcome.SAVED))
+    monkeypatch.setattr(running, "_match", lambda submission, profile: None)
+    mine = UniLinkSubmission.objects.create(owner=ana, kind="proposal", proposal=flood)
+    running.run(mine.pk)
+    assert jobs == [("match", flood.pk)]
+
+
+def stopped(record, *, state="failed", noted=None):
+    run = MatchRun.objects.create(
+        profile=record.proposal_profiles.get(), state=state, settings=noted or {},
+        reason="timed_out" if state == "failed" else "")
+    MatchRun.objects.filter(pk=run.pk).update(updated_at=timezone.now() - timedelta(hours=1))
+
+
+@pytest.mark.parametrize("state, noted, again", [
+    ("failed", {}, 1), ("done", {}, 1), ("done", {"papers_linked": True}, 1),
+    ("done", {"finished": True}, 0), ("failed", {"tries": 4}, 0),
+])
+def test_matching_that_stopped_partway_is_picked_up(flood, jobs, state, noted, again):
+    stopped(flood, state=state, noted=noted)
+    tasks.expire_stuck_unilink_runs()
+    assert jobs == [("match", flood.pk)] * again
+    tasks.expire_stuck_unilink_runs()  # and left alone for a while
+    assert jobs == [("match", flood.pk)] * again
+
+
+def test_a_proposal_only_read_is_not_matched_by_the_clean_up(flood, jobs):
+    tasks.expire_stuck_unilink_runs()
+    assert jobs == []
+
+
+def test_a_second_job_does_not_pay_for_a_search_already_going(flood, ben):
+    stations(ben)
+    seen = []
+    first = Judge(during=lambda: seen.append(_other_worker(flood.pk)), **{"River stations": "full"})
+    opened(flood, first)
+    assert seen and not any(seen)
+
+
+def _other_worker(record_id):
+    """Whether a second worker, on its own connection, would get to match it."""
+    got = []
+
+    def attempt():
+        try:
+            with opening._alone(record_id) as alone:
+                got.append(alone)
+        finally:
+            connection.close()
+
+    worker = Thread(target=attempt)
+    worker.start()
+    worker.join()
+    return got[0]
+
+
 def test_nothing_runs_while_unilink_is_off(flood, ben, settings):
     settings.AI_UNILINK_ENABLED = False
     stations(ben)
@@ -242,9 +327,14 @@ def test_nothing_runs_while_unilink_is_off(flood, ben, settings):
 def test_two_proposals_opening_at_the_same_moment_tell_each_team_once():
     ana, ben = make_user("ana@iris.test"), make_user("ben@iris.test")
     one, two = open_proposal("One", PLAN, owners=[ana]), open_proposal("Two", LEVELS, owners=[ben])
-    for mine, other in ((one, two), (two, one)):
-        run = MatchRun.objects.create(profile=profile_of(proposal=mine), state="done")
-        Match.objects.create(run=run, proposal=other, rank=1)
+    need = add_item(profile_of(proposal=one), "need", "Water levels", PLAN)
+    offer = add_item(profile_of(proposal=two), "offer", "Water levels", LEVELS)
+    for mine, other, direction in ((one, two, "they_offer"), (two, one, "they_need")):
+        run = MatchRun.objects.create(
+            profile=mine.proposal_profiles.get(), state="done", settings={"papers_linked": True})
+        MatchPair.objects.create(
+            match=Match.objects.create(run=run, proposal=other, rank=1), need=need, offer=offer,
+            direction=direction, verdict="full", need_quote=PLAN, offer_quote=LEVELS)
     start = Barrier(2)
 
     def tell(record):
