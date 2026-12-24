@@ -198,10 +198,10 @@ vi.mock("@/api/records", () => ({
     publicComments:   vi.fn(() => Promise.resolve({ data: { comments: [], count: 0 } })),
     incrementAccess:  vi.fn(() => Promise.resolve({ data: {} })),
     similar:          vi.fn(() => Promise.resolve({ data: { results: [] } })),
-    // The Novelty check loads itself; its behaviour is
-    // `RelatedPublishedResearch.test.tsx`'s. Here only its placement is.
     // UniLink is off here; `BuildOn.test.tsx` has it on.
     buildOn:          vi.fn(() => Promise.reject(new Error("not under test"))),
+    // The Novelty check loads itself; its behaviour is
+    // `RelatedPublishedResearch.test.tsx`'s. Here only its placement is.
     relatedResearch:  vi.fn(() => Promise.resolve({ data: { checked: true, results: [], threshold: 0.7 } })),
     // The tracker panel loads itself; it has its own test file (IR-258).
     tracker:          vi.fn(() => Promise.reject(new Error("not under test"))),

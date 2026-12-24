@@ -13,7 +13,13 @@ import { isReaderFacing } from "./readerFacing";
 import { isProposal } from "@/features/publish/draft";
 import { AlsoPublishedIn } from "./AlsoPublishedIn";
 import { PapersToBuildOn, ProposalsBuildingOn } from "./BuildOn";
-import { useBuildOn } from "./useBuildOn";
+import { useBuildOn, type BuildOnState } from "./useBuildOn";
+
+/** The papers listed under "Papers to build on", or null until that is known. */
+function idsShownAbove(state: BuildOnState): number[] | null {
+  if (state.kind === "checking" || state.kind === "loading") return null;
+  return state.kind === "ready" ? state.papers.map(({ paper }) => paper.id) : [];
+}
 
 interface OverviewSectionProps {
   record: RecordDetail;
@@ -97,14 +103,14 @@ export function OverviewSection({
         }}
       />
 
-      {!readerFacing && <PapersToBuildOn state={buildOn} userIsOwner={userIsOwner} />}
+      {!readerFacing && <PapersToBuildOn state={buildOn} userIsOwner={userIsOwner} embargoed={record.embargo?.state === "active"} />}
 
       {/* The Novelty check (IR-312): the owner's own Proposal only,
           per ADR-029's 2026-09-26 amendment, item 9. */}
       {userIsOwner && record.record_type_name === "Proposal" && (
         <RelatedPublishedResearch
           recordId={record.id}
-          shownAbove={buildOn.kind === "loading" ? null : buildOn.kind === "ready" ? buildOn.papers.map(({ paper }) => paper.id) : undefined}
+          shownAbove={idsShownAbove(buildOn)}
         />
       )}
 

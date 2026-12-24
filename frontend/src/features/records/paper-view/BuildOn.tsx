@@ -6,8 +6,10 @@ import { SectionHeading } from "./headings";
 import type { BuildOnState } from "./useBuildOn";
 
 /** On an open Proposal: up to three published papers it could build on (ADR-082 §11, IR-1459). */
-export function PapersToBuildOn({ state, userIsOwner }: { state: BuildOnState; userIsOwner: boolean }) {
-  if (state.kind === "none") return null;
+export function PapersToBuildOn({ state, userIsOwner, embargoed }: { state: BuildOnState; userIsOwner: boolean; embargoed: boolean }) {
+  if (state.kind === "none" || state.kind === "checking") return null;
+  // Only an owner knows whether it is open, so only they are told why nothing is here.
+  if (!userIsOwner && (state.kind !== "ready" || state.papers.length === 0)) return null;
   return (
     <section aria-labelledby="papers-to-build-on">
       <SectionHeading id="papers-to-build-on">Papers to build on</SectionHeading>
@@ -21,7 +23,11 @@ export function PapersToBuildOn({ state, userIsOwner }: { state: BuildOnState; u
         </div>
       )}
       {state.kind === "ready" && state.papers.length === 0 && (
-        <p className="text-body text-ink-quiet">No published paper to build on has been found yet.</p>
+        <p className="text-body text-ink-quiet">
+          {embargoed
+            ? "IRIS looks for papers to build on after your Adviser or RDCO releases this proposal's embargo."
+            : "No published paper to build on has been found yet."}
+        </p>
       )}
       {state.kind === "ready" && state.papers.length > 0 && (
         <>

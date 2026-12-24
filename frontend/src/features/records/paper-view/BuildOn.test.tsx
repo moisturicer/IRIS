@@ -23,6 +23,9 @@ const PROPOSAL = {
 } as unknown as RecordDetail;
 const PAPER = { ...PROPOSAL, record_type_name: "Thesis/Research", pipeline_status: "published", workflow_state: "published", proposal_visibility: "private" } as RecordDetail;
 
+/** Only an owner is told whether it is Discoverable (`records/serializers.py`). */
+const SEEN_BY_REVIEWER = { ...PROPOSAL, proposal_visibility: null } as RecordDetail;
+
 const answer = (data: unknown) => vi.mocked(recordsApi.buildOn).mockResolvedValue({ data } as never);
 const novelty = (...results: { id: number; title: string; score: number }[]) =>
   vi.mocked(recordsApi.relatedResearch).mockResolvedValue({ data: { checked: true, results, threshold: 0.7 } } as never);
@@ -59,9 +62,22 @@ describe("on an open proposal", () => {
 
   it("doesn't tell a reviewer that they wrote the proposal's sentence", async () => {
     answer({ papers: [makePaper({ reason: "" })] });
-    show(PROPOSAL, false);
+    show(SEEN_BY_REVIEWER, false);
     expect(await screen.findByText("The proposal says")).toBeInTheDocument();
     expect(screen.queryByText("You wrote")).not.toBeInTheDocument();
+  });
+
+  it("shows a reviewer nothing when there are none, as the proposal may be private", async () => {
+    answer({ papers: [] });
+    show(SEEN_BY_REVIEWER, false);
+    await waitFor(() => expect(recordsApi.buildOn).toHaveBeenCalledWith(7));
+    await waitFor(() => expect(screen.queryByText(TO_BUILD_ON)).not.toBeInTheDocument());
+  });
+
+  it("says what comes first while the proposal is embargoed", async () => {
+    answer({ papers: [] });
+    show({ ...PROPOSAL, embargo: { state: "active", until: null } });
+    expect(await screen.findByText(/after your Adviser or RDCO releases this proposal's embargo/)).toBeInTheDocument();
   });
 
   it("says so when no paper is close", async () => {

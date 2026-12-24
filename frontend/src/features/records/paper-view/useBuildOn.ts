@@ -18,13 +18,15 @@ interface BuildOnAnswer {
 export type BuildOnState =
   /** UniLink is off, or this record is neither: nothing is asked and nothing is shown. */
   | { kind: "none" }
+  /** Whether UniLink is on isn't known yet. */
+  | { kind: "checking" }
   | { kind: "loading" }
   | { kind: "failed"; retry: () => void }
   | ({ kind: "ready" } & BuildOnAnswer);
 
-/** Whether a Proposal is open to others, which is when UniLink may read it (ADR-032 §8). */
-const isOpenProposal = (record: RecordDetail) =>
-  record.record_type_name === "Proposal" && record.proposal_visibility === "discoverable" && record.pipeline_status === "in_review";
+/** Whether a Proposal may be open to others (ADR-032 §8). Only its owners are told; for anyone else the server answers. */
+const mayBeOpen = (record: RecordDetail) =>
+  record.record_type_name === "Proposal" && record.proposal_visibility !== "private" && record.pipeline_status === "in_review";
 
 const list = <T,>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : []);
 
@@ -32,7 +34,7 @@ const list = <T,>(value: T[] | undefined): T[] => (Array.isArray(value) ? value 
 export function useBuildOn(record: RecordDetail): BuildOnState {
   const availability = useUniLinkStore((state) => state.availability);
   const check = useUniLinkStore((state) => state.check);
-  const applies = isOpenProposal(record) || isReaderFacing(record);
+  const applies = mayBeOpen(record) || isReaderFacing(record);
   const wanted = applies && availability === "on";
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export function useBuildOn(record: RecordDetail): BuildOnState {
     }
   }, [record.id, wanted]);
 
+  if (applies && (availability === "unknown" || availability === "checking")) return { kind: "checking" };
   if (!wanted) return { kind: "none" };
   if (read.status === "loading") return { kind: "loading" };
   if (read.status !== "ready") return { kind: "failed", retry: read.retry };
