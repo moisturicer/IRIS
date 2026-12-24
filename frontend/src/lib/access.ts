@@ -127,6 +127,8 @@ interface ScreenDef {
      * Narrows the role like `needsReviewAccess`, never the route.
      */
     needsCoordinator?: true;
+    /** Shown only while UniLink is switched on (IR-1458, `unilink.store.ts`). */
+    needsUniLink?: true;
   };
 }
 
@@ -142,6 +144,10 @@ export const SCREEN_ACCESS = {
                    nav: { label: "Discover", icon: "fa-compass", section: "Main" } },
   ai:            { path: "/ai",            roles: EVERYONE,
                    nav: { label: "Ask IRIS", icon: ASK_IRIS_ICON, section: "Main", onlyFor: RESEARCH_ROLES } },
+  // What a project is missing and who has it (ADR-082). Off by default: the
+  // sidebar lists it, and `UniLinkRoute` opens it, only while the server has it on.
+  unilink:       { path: "/unilink",       roles: EVERYONE,
+                   nav: { label: "UniLink", icon: "fa-link", section: "Main", onlyFor: RESEARCH_ROLES, needsUniLink: true } },
   library:       { path: "/records/mine",  roles: EVERYONE,
                    nav: { label: "My Library", icon: "fa-bookmark", section: "Main", onlyFor: RESEARCH_ROLES } },
   // A link of its own with the unread count, for every role. It replaced the
@@ -286,6 +292,11 @@ export function pathFor(key: ScreenKey): string {
   return SCREEN_ACCESS[key].path;
 }
 
+/** `/unilink/<id>`: one of your own submissions. */
+export function submissionPath(id: string): string {
+  return `${SCREEN_ACCESS.unilink.path}/${id}`;
+}
+
 /** `/people/<id>`: where a person's name leads. */
 export function personPath(id: number): string {
   return SCREEN_ACCESS.person.path.replace(":id", String(id));
@@ -353,16 +364,18 @@ export interface NavReviewAccess {
 export function navFor(
   role: RoleName | null | undefined,
   reviewAccess?: NavReviewAccess | null,
+  uniLinkOn = false,
 ): NavEntry[] {
   if (!role) return [];
   const entries = ALL_SCREENS.flatMap((key) => {
     const def = SCREEN_ACCESS[key];
     if (!("nav" in def) || !def.nav) return [];
     if (!canAccess(role, key)) return [];
-    const { onlyFor, needsReviewAccess, needsCoordinator, ...item } = def.nav as NonNullable<ScreenDef["nav"]>;
+    const { onlyFor, needsReviewAccess, needsCoordinator, needsUniLink, ...item } = def.nav as NonNullable<ScreenDef["nav"]>;
     if (onlyFor && !onlyFor.includes(role)) return [];
     if (needsReviewAccess && !hasReviewWork(reviewAccess)) return [];
     if (needsCoordinator && !isCoordinator(reviewAccess)) return [];
+    if (needsUniLink && !uniLinkOn) return [];
     const section = item.section === "Role" ? ROLE_SECTION[role] ?? "Main" : item.section;
     return [{ key, to: def.path, ...item, section } as NavEntry];
   });

@@ -11,14 +11,17 @@ import { cn } from "@/lib/utils";
 import { ASK_PATH } from "@/lib/askHandoff";
 import { COLOUR_TRANSITION } from "@/components/ui/interaction";
 import { useNotificationsStore } from "@/store/notifications.store";
+import { useUniLinkStore } from "@/store/unilink.store";
 import { AccountMenu } from "./AccountMenu";
-import { ASK_IRIS_ICON, navFor, canAccess, NAV_SECTION_ORDER, type NavEntry, type NavSectionName } from "@/lib/access";
+import { ASK_IRIS_ICON, navFor, canAccess, pathFor, NAV_SECTION_ORDER, type NavEntry, type NavSectionName } from "@/lib/access";
 import { AskIrisGlyph, IrisMark, IrisWordmark } from "@/components/brand/IrisBrand";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { isRail, useSidebarMode } from "@/lib/layout";
 import { landingPathFor } from "@/lib/landing";
 import { SHELL_HERE } from "@/components/ui/highlightRoles";
 import { preloadScreen } from "@/router/lazyScreens";
+
+const UNILINK_PATH = pathFor("unilink");
 
 interface NavItem {
   to:     string;
@@ -50,8 +53,9 @@ function NavItemLink({ item, collapsed, onNavigate, nested }: { item: NavItem; c
       <Tooltip label={item.label} disabled={!collapsed} className="block">
       <NavLink
         to={item.to}
-        // Ask IRIS stays current on its conversation addresses (IR-548).
-        end={item.to !== ASK_PATH}
+        // Ask IRIS stays current on its conversation addresses (IR-548), and
+        // UniLink on a submission's.
+        end={item.to !== ASK_PATH && item.to !== UNILINK_PATH}
         onClick={onNavigate}
         // Screens load on demand (IR-1248): start this one's download when the
         // link is pointed at or reached by keyboard, so the click finds it here.
@@ -286,7 +290,11 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
 
   // Every nav decision comes from lib/access.ts, the same map the router gates
   // on, and My Reviews from the same `review_access` flag its route reads.
-  const nav = navFor(roleName as Parameters<typeof navFor>[0], user?.review_access);
+  // UniLink's entry waits for the server to say it is on (IR-1458).
+  const uniLink = useUniLinkStore((s) => s.availability);
+  const checkUniLink = useUniLinkStore((s) => s.check);
+  useEffect(() => { void checkUniLink(); }, [checkUniLink, pathname]);
+  const nav = navFor(roleName as Parameters<typeof navFor>[0], user?.review_access, uniLink === "on");
   // The mark goes where signing in goes (IR-534). Named "IRIS home", not
   // "IRIS, go to Discover": a name holding a page action's words ("Go to
   // Discover" on the not-found screen) would be a second match for it.
