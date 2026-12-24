@@ -16,9 +16,8 @@ interface DiscoverTabsProps {
 }
 
 /**
- * Discover's content tabs (spec §4.3): Research, and Proposals once the
- * Discoverable backend exists (IR-421 adds that tab here, with its own
- * `ResearchCard` content).
+ * Discover's content tabs (spec §4.3): Research, and Proposals while any is
+ * open (`DiscoverProposals`, IR-1459).
  *
  * Tabs are for a real split of content only, so with a single tab no tab bar
  * is drawn at all: an empty or lone tab would be furniture, and a Proposals

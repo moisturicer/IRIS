@@ -38,6 +38,7 @@ import { DiscoverOrderSelect } from "./DiscoverOrderSelect";
 import { DiscoverResultCard } from "./DiscoverResultCard";
 import { DiscoverResultsHeader } from "./DiscoverResultsHeader";
 import { DiscoverPeopleResults } from "./DiscoverPeopleResults";
+import { DiscoverProposals } from "./DiscoverProposals";
 import { DiscoverSearchComposer } from "./DiscoverSearchComposer";
 import { DiscoverTabs } from "./DiscoverTabs";
 import { PaperCiteModal } from "./PaperCiteModal";
@@ -178,6 +179,16 @@ export default function DiscoverPage() {
   }, [query.q]);
 
   const [tab, setTab] = useState("research");
+  // Whether any Proposal is open, whatever is searched for: with none there is
+  // no tab. A failed read leaves Discover as it was.
+  const [hasProposals, setHasProposals] = useState(false);
+  useEffect(() => {
+    let current = true;
+    recordsApi.proposals({ page_size: 1 })
+      .then(({ data }) => { if (current) setHasProposals(data.count > 0); })
+      .catch(() => undefined);
+    return () => { current = false; };
+  }, []);
   const [discoverView, setDiscoverView] = useState<"papers" | "people">("papers");
   const [columns, setColumns] = useState<ColumnCount>(readColumns);
   const chooseColumns = (value: ColumnCount) => {
@@ -834,7 +845,14 @@ export default function DiscoverPage() {
       </div>
 
       <DiscoverTabs
-        tabs={[{ id: "research", label: "Research", content: research }]}
+        tabs={[
+          { id: "research", label: "Research", content: research },
+          ...(hasProposals ? [{
+            id: "proposals",
+            label: "Proposals",
+            content: <DiscoverProposals query={activeQuery} areas={classifications} onClearSearch={() => setSearchInput("")} />,
+          }] : []),
+        ]}
         active={tab}
         onSelect={setTab}
       />
