@@ -1,11 +1,6 @@
 /**
- * The review pane's Changes tab (ADR-058 §3 as amended 2026-11-08, IR-873):
- * what changed between two Versions, section by section, with the earlier
- * threads under their section and each change one click from its place in
- * the paper.
- *
- * Everything shown is what the server sent. No state, message or warning
- * names how a Version's text was read.
+ * The review pane's Changes tab (ADR-058 §3, IR-873). Everything shown is what the server sent: nothing names
+ * how a Version's text was read.
  */
 import { Fragment, useEffect, useId, useState } from "react";
 

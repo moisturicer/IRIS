@@ -9,17 +9,9 @@ import { ResearchOriginBadge } from "@/components/shared/ResearchOriginBadge";
 
 interface SourceContextPanelProps {
   open:       boolean;
-  /**
-   * The question of the answer these passages belong to: the selected one,
-   * which is the latest until the reader picks another (IR-562). `null`
-   * before anything has been answered.
-   */
+  /** The question of the answer these passages belong to (IR-562); `null` before anything is answered. */
   question?:  string | null;
-  /**
-   * The Passages the selected reply cited, in marker order. A reopened
-   * Conversation's reply (IR-298) carries only the pointer — record, chunk,
-   * page — until IR-299 re-resolves the quote and title at read time.
-   */
+  /** The Passages the selected reply cited, in marker order. */
   citations:  ChatCitation[];
   /** The Record cards those Passages came from, as the answer returned them. */
   sources:    SemanticSearchResult[];
@@ -27,21 +19,8 @@ interface SourceContextPanelProps {
 }
 
 /**
- * What the selected answer was grounded in: the quote, the page, and whose
- * work it is. It names the answer it describes, so it can never be read as
- * evidence for a different one (IR-562).
- *
- * **Nothing is fetched here any more (IR-284).** The panel used to request one
- * `RecordDetail` per citation, which meant a spinner, an N+1 and a card that
- * could disagree with the answer it sat beside. The ask response now carries
- * the Passages and the Record cards together, so this renders what it was
- * handed.
- *
- * A Passage is shown before its record card, deliberately: the quote is the
- * evidence, and the card is who said it.
- *
- * Lightened for IR-329: flat list rows, not bordered cards -- chips in the
- * answer text carry citation detail now, this is just a reference list.
+ * What the selected answer was grounded in; it names that answer so it is never read as evidence for another (IR-562).
+ * Nothing is fetched here: the ask response carries Passages and Record cards together (IR-284).
  */
 export function SourceContextPanel({ open, question = null, citations, sources, onClose }: SourceContextPanelProps) {
   return (

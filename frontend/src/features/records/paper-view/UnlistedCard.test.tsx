@@ -1,10 +1,4 @@
-/**
- * RDCO publishes an Unlisted paper later (ADR-047 §10, IR-878).
- *
- * The card follows the server: it appears only when `publish_unlisted` is
- * offered, and while the embargo holds, Publish stays visible but disabled,
- * with the server's reason. Every query goes through the accessible tree.
- */
+/** RDCO publishes an Unlisted paper later (ADR-047 §10, IR-878). */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";

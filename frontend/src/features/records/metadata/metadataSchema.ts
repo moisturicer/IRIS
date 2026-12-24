@@ -1,16 +1,6 @@
 /**
- * A record's metadata, as `MetadataForm` edits it (IR-408; spec §4.4 step 2).
- *
- * One schema for every place metadata is edited: Publish's Details step and
- * Paper View's *Edit details* dialog (IR-411). The older `recordFormSchema`
- * went with `EditRecordPage`.
- *
- * Two rules differ from that older schema, both from ADR-032 §1:
- *
- * - **The adviser is required for every type.** Every record enters with its
- *   Adviser; the old schema required one only for a Proposal.
- * - **The adviser is never the author.** Nobody reviews their own submission.
- *   The server will refuse it too (IR-260); this is the client's half.
+ * A record's metadata as `MetadataForm` edits it, for Publish and *Edit details* (IR-408, IR-411).
+ * The Adviser is required for every type and is never the author (ADR-032 §1, IR-260).
  */
 import { z } from "zod";
 
@@ -20,12 +10,8 @@ export const ADVISER_REQUIRED = "Choose your adviser.";
 export const ADVISER_IS_SELF = "You can't be your own adviser. Choose another faculty member.";
 
 /**
- * The schema, given who is signed in, since the adviser rule depends on it.
- *
- * Once a record is `submitted` its Adviser is fixed (IR-507): shown, never
- * sent, so it is not validated either. A legacy record can be awaiting its
- * owner's revision with no Adviser recorded, and requiring one there blocked
- * Save with no field to fix and no message shown.
+ * The schema depends on who is signed in (the adviser rule). Once submitted the Adviser is fixed (IR-507):
+ * shown, never sent, not validated, or a legacy record with none would block Save.
  */
 export function metadataSchema(
   selfId: number | null,
@@ -147,11 +133,8 @@ export const HINTS: ReadonlyArray<{
 export const FIXED_ONCE_SUBMITTED = ["adviser", "is_ip", "requires_ethics_review", "for_commercialization"] as const;
 
 /**
- * The PATCH body for these values.
- *
- * The hints are sent as hints and nothing more: `requested_itso/ierc/ktto`
- * are never written here. Under ADR-032 the author picks no office; the
- * Adviser routes. Decided with the project lead on 2026-10-06 (IR-408).
+ * The hints are sent only as hints; `requested_itso/ierc/ktto` are never written here,
+ * since the Adviser routes (ADR-032, IR-408).
  */
 export function metadataPayload(
   values: MetadataValues,

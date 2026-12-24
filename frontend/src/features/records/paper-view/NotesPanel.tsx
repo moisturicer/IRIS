@@ -41,10 +41,8 @@ interface NotesPanelProps {
 }
 
 /**
- * The reader's private note on this paper (IR-580, ADR-064): one focused
- * editor in the place Ask IRIS has, never a grid of cards. Autosave says
- * Saving, Saved or Could not save, and a note changed on another device shows
- * both texts and waits for the reader to choose.
+ * The reader's private note on this paper (IR-580, ADR-064), in the place Ask IRIS has. A note changed on
+ * another device shows both texts and waits for the reader to choose.
  */
 export function NotesPanel({ record, note, highlights, onOpenHighlight, canOpenVersion, onClose, onBackToPaper, onOpenAsk, panelRef, modal, style, resize, className }: NotesPanelProps) {
   const headingId = useId();
@@ -114,10 +112,8 @@ export function NotesPanel({ record, note, highlights, onOpenHighlight, canOpenV
 }
 
 /**
- * The passages the reader saved from this paper (IR-583, ADR-065): source text,
- * shown apart from their own note. A highlight made on an earlier version says
- * so in words and is never drawn on the paper now shown; it opens only in the
- * version that still holds its bytes, and only where the reader may open that.
+ * The passages the reader saved (IR-583, ADR-065). A highlight made on an earlier version says so, is never
+ * drawn on the current paper, and opens only in the version that holds its bytes.
  */
 function HighlightsSection({ highlights, onOpen, canOpenVersion }: {
   highlights: ReadingHighlightsState;
@@ -154,11 +150,7 @@ function HighlightsSection({ highlights, onOpen, canOpenVersion }: {
   );
 }
 
-/**
- * One saved passage, drawn like a cited passage in Ask IRIS's sources: the
- * highlight's own colour as its marker, the quote in the reading face, and
- * the page it opens at. The whole row opens it; Remove sits beside it.
- */
+/** One saved passage, drawn like a cited passage in Ask IRIS's sources; the whole row opens it. */
 function HighlightItem({ highlight: h, onOpen, canOpenVersion, removeFailed, onRemove }: {
   highlight: ReadableHighlight;
   onOpen: (highlight: ReadableHighlight) => void;

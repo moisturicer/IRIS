@@ -1,10 +1,6 @@
 /**
- * The Review workspace's guided tour (IR-997).
- *
- * Tested through the rendered workspace, as a reviewer meets it: the first-visit
- * offer, the steps, Next / Previous / Skip, starting again, and keyboard focus.
- * jsdom has no layout, so where a step *sits* on the page is not asserted here;
- * which steps exist, what they say and what they leave untouched is.
+ * The Review workspace tour (IR-997), through the rendered workspace. jsdom has no layout, so where a step
+ * sits is not asserted.
  */
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router-dom";
@@ -424,7 +420,7 @@ describe("leaving the tour (IR-997)", () => {
 });
 
 describe("each role's own actions (IR-1396)", () => {
-  // Changed deliberately by IR-1413 (ADR-078): the Adviser's step is now *Accept & send*.
+  // The Adviser's step is *Accept & send* (ADR-078).
   const ACTION_STEPS = ["Accept & send", "Clear or request changes", "Accept & publish", "Request documents", "Request review"];
   const actionSteps = (titles: string[]) => titles.filter((t) => ACTION_STEPS.includes(t));
 
@@ -437,7 +433,7 @@ describe("each role's own actions (IR-1396)", () => {
     expect(titles.indexOf("Accept & send")).toBe(titles.indexOf("Your part") + 1);
   });
 
-  // Changed deliberately by IR-1413: the office step is "Clear or request changes" (ADR-078 §6).
+  // The office step is "Clear or request changes" (ADR-078 §6).
   it("tells an office reviewer how to clear for their office, and where to request documents", async () => {
     const user = userEvent.setup();
     openWorkspace({ caps: ["comment_review", "finish_review", "office_review", "request_document"], office: "ITSO" });

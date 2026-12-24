@@ -1,10 +1,6 @@
 /**
- * The reader reaches a screen only through `lazyReader`'s dynamic import (IR-1247).
- *
- * `PaperPdfReader` carries pdf.js, the largest dependency in the app. A value
- * import of it anywhere else pulls pdf.js into whatever chunk that file is in,
- * and when that file is reachable from every page (as Publish's preview was),
- * every visitor downloads it. A type-only import is erased and stays allowed.
+ * `PaperPdfReader` carries pdf.js, so a value import outside `lazyReader` would put it in every visitor's
+ * bundle (IR-1247). A type-only import is erased and allowed.
  */
 import { describe, expect, it } from "vitest";
 

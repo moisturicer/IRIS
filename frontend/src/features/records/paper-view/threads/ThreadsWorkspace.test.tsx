@@ -1,13 +1,4 @@
-/**
- * Threads in the reviewer's workspace (IR-875): the reader's Comment opens
- * the composer in the Threads tab, a pin opens its thread, Readiness's
- * `show_threads` shows a party's threads, the tab counts what is open, and
- * the footer finishes the review instead of offering each verdict apart.
- *
- * The reader is a stand-in that reads the same context the PDF reader does,
- * so the wiring is tested without pdf.js; the PDF reader's own use of it is
- * `passage`'s and `readerAnnotations`' to answer for.
- */
+/** Threads in the reviewer's workspace (IR-875), with a stand-in reader so the wiring is tested without pdf.js. */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -179,9 +170,7 @@ describe("threads in the review workspace", () => {
     expect(footer.queryByRole("button", { name: "Open review" })).toBeNull();
   });
 
-  // IR-1336 replaces "asks a seat not yet opened to open it" (the footer's
-  // Open review): a review not yet started is covered by a grey layer whose
-  // one control is Start review, and nothing under it can be reached.
+  // A review not yet started is covered by a layer whose one control is Start review (IR-1336).
   describe("a review not yet started", () => {
     const assigned = { ...record, my_seats: [{ ...record.my_seats[0], state: "assigned" }] } as RecordDetail;
     const unopened = new Set<Capability>(["open_review", "comment_review", "finish_review", "office_review"]);
@@ -258,8 +247,7 @@ describe("threads in the review workspace", () => {
     });
   });
 
-  // Changed deliberately by IR-1413: an office has no verdict button of its own
-  // any more (its Clear is only in Finish review), so a revision request stands in.
+  // An office has no verdict button of its own, so a revision request stands in (IR-1413).
   it("keeps the verdict buttons where finish_review is not granted", async () => {
     openWorkspace(["request_revision"]);
     expect(await screen.findByRole("button", { name: "Request Revision…" })).toBeInTheDocument();
@@ -294,7 +282,7 @@ describe("the response to reviewers when a reviewer looks again (IR-876)", () =>
     expect(letter).toHaveTextContent("Addressed: Section 3.2 names it.");
   });
 
-  // Changed on purpose by IR-1203: a reviewer opens on Documents, and an older letter leaves them there.
+  // A reviewer opens on Documents, and an older letter leaves them there (IR-1203).
   it("stays on the tab the reviewer opens on when the letter is an older Version's", async () => {
     api.responseLetters.mockResolvedValue({ data: [LETTER(1)] });
     openWorkspace();

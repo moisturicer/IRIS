@@ -1,15 +1,6 @@
 /**
- * Choose an adviser by typing part of their name (IR-408; spec §4.4 step 2).
- *
- * A native `<select>` lists every adviser at CIT-U in one column with no way
- * to search, so this is the ARIA 1.2 combobox pattern instead: a text input
- * owning a listbox, arrow keys to move, Enter to choose, Escape to close.
- *
- * **The signed-in user is listed but cannot be chosen** when they are an
- * adviser themselves (ADR-032 §1: nobody reviews their own submission). The
- * option says why, rather than silently leaving them out, so a faculty author
- * looking for their own name learns the rule instead of thinking the list is
- * broken.
+ * Choose an adviser by typing part of their name (IR-408), an ARIA 1.2 combobox since a `<select>` cannot be
+ * searched. The signed-in user is listed but cannot be chosen, with the reason, so they learn the rule (ADR-032 §1).
  */
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 

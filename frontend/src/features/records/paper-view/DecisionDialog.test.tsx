@@ -1,9 +1,6 @@
 /**
- * The three Decisions (IR-270, ADR-047 §5): *Accept & publish* and *Keep
- * unlisted* by RDCO alone, and *Reject*, with IR-143's two carried criteria -- a stale
- * submit shows a notice, keeps the typed comment and never decides into the
- * changed record, and closing the dialog to read a document loses nothing.
- * Every query goes through the accessible tree, by role and accessible name.
+ * The three Decisions (IR-270, ADR-047 §5), with IR-143's criteria: a stale submit keeps the comment and
+ * never decides into the changed record, and closing the dialog loses nothing.
  */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -130,8 +127,7 @@ describe("DecisionDialog", () => {
     );
   });
 
-  // IR-878 (ADR-047 §10): Unlisted is no longer terminal, so the dialog says
-  // how it is published later instead of "not yet possible in IRIS".
+  // Unlisted is not terminal (IR-878), so the dialog says how it is published later.
   it("says RDCO can publish an unlisted record later, once released", async () => {
     const { onDone } = open("keep_unlisted", RDCO);
 
@@ -344,10 +340,8 @@ describe("an embargo at RDCO's Decision", () => {
     }
   });
 
-  // The server refuses the outcome before it checks the token, so an embargo set
-  // while the dialog was open comes back as a 400 with the embargo reason and no
-  // fresh `decision` (`decide()` in apps/reviews/decisions.py). It used to mock a
-  // 409 here, which the server never sends for this case.
+  // The server refuses the outcome before checking the token, so this is a 400 with the embargo reason
+  // and no fresh `decision` (`decide()` in apps/reviews/decisions.py), never a 409.
   it("shows the embargo reason when an embargo set meanwhile refuses the publish", async () => {
     decide.mockRejectedValueOnce({
       response: {

@@ -2,12 +2,7 @@ import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 import { cn } from "@/lib/utils";
 import { STARTER_KINDS } from "./askStarters";
 
-/**
- * Questions to start from (IR-1306): an index of what Ask IRIS answers well.
- * Each is a row with its kind above the question, two to a row once the
- * box has room, divided by hairlines rather than boxed as cards. Hovering
- * washes it in the binding maroon and draws the arrow in from the margin.
- */
+/** Starter questions as an index, not cards: rows divided by hairlines (IR-1306). */
 export function StarterQuestions({
   questions,
   onChoose,

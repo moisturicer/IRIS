@@ -1,8 +1,6 @@
 /**
  * Values a paper states, checked by the AI runtime against the cited passages (IR-1449, IR-1450).
- *
- * They come from the answer's own table. `readStated` keeps only what this page
- * can draw in full; anything else stays the table it was.
+ * `readStated` keeps only what this page can draw in full; anything else stays the table it was.
  */
 export interface StatedRow {
   label: string;

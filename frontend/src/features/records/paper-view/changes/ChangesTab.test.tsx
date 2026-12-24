@@ -1,9 +1,4 @@
-/**
- * The Changes tab (ADR-058 §3 as amended 2026-11-08, IR-873): what it shows
- * for each state the server sends, how it marks a change, where *Show in
- * paper* goes, and the threads it lists under a section. Every query goes
- * through the accessible tree; no wording names how a text was read.
- */
+/** The Changes tab (ADR-058 §3, IR-873). No wording names how a text was read. */
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

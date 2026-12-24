@@ -1,15 +1,6 @@
 /**
- * Paper View's Overview reflows at 360 CSS px (IR-921; WCAG 1.4.10).
- *
- * jsdom has no layout, so it cannot measure a horizontal scrollbar. The real
- * check is the Core journeys' `a11y.reflow360` (e2e/support/a11y.ts), which
- * screens 01 and 05 run in a browser. What these cases hold is the cause that
- * check found: three rows that could not shrink below their content, because a
- * native select is as wide as its longest option and a flex or table child
- * defaults to `min-width: auto`. These are class-string assertions, so they pin
- * the fix, not the outcome: a refactor that shrinks the row another way will
- * fail them and should update them, and only the journeys' browser check says
- * the page really stopped scrolling.
+ * Paper View's Overview reflows at 360 CSS px (IR-921, WCAG 1.4.10). jsdom has no layout, so these
+ * class-string assertions pin the fix, not the outcome; `a11y.reflow360` in e2e checks the page.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -72,8 +63,7 @@ describe("the governance ledger", () => {
 describe("the routing tracker", () => {
   beforeEach(() => tracker.mockReset());
 
-  // Changed deliberately by IR-1264: the rail no longer lists reviewers by name
-  // (Review's Details tab does), so a long name cannot widen it at all.
+  // The rail lists no reviewers by name (IR-1264), so a long name cannot widen it.
   it("keeps a reviewer's long name out of the rail, so it cannot widen it", async () => {
     const party = {
       party: "ierc", label: "IERC", state: "active", state_label: "Active", started: true,

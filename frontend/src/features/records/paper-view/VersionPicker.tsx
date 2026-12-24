@@ -5,18 +5,9 @@ import { cn, formatDate } from "@/lib/utils";
 import type { RecordVersion } from "@/types/records";
 
 /**
- * The header's version picker (IR-416; ADR-032 §5, spec §4.6/§4.11).
- *
- * Rendered whenever the record has a version, v1 alone included, so every
- * paper's header looks alike (IR-1214). `versions` must not be empty: the
- * caller draws nothing without one, and passes only what the server sent --
- * `versions` is null to a viewer who may not read the review (IR-479), so a
- * reader of a published paper never sees this.
- *
- * A native `<select>`: it is a single choice from a short list, and the
- * platform's control is the one every keyboard and screen reader already
- * knows. The newest version is the current paper; choosing it clears the
- * choice rather than naming it, so a link to the paper stays the paper.
+ * The header's version picker (IR-416, ADR-032 §5), shown even for v1 alone (IR-1214). The caller passes only
+ * what the server sent: `versions` is null to a viewer who may not read the review (IR-479).
+ * The newest version is the current paper, so choosing it clears the choice and a link to the paper stays one.
  */
 export function VersionPicker({
   versions,

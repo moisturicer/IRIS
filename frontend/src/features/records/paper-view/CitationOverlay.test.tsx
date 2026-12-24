@@ -1,16 +1,6 @@
 /**
- * The rectangles a citation highlights, drawn over a rendered page (IR-334,
- * IR-335). Positioning is the property under test: a region's box must sit
- * at exactly the fraction of the page it was given, so it stays aligned with
- * the text under it whatever the page is rendered at.
- *
- * **Every box is `aria-hidden`, deliberately** -- a highlight is a visual cue
- * for a sighted reader scanning the rendered page; a screen reader cannot
- * read a `<canvas>` at all, so there is nothing here for it to announce. That
- * means there is no accessible-tree query for "is a box drawn, and where" --
- * these assertions scope into the `[aria-hidden]` wrapper by attribute
- * rather than a class or a test id, which is the narrowest query available
- * for content the accessible tree does not represent at all.
+ * The rectangles a citation highlights (IR-334, IR-335): each sits at exactly the fraction of the page given.
+ * The boxes are `aria-hidden`, so queries scope to that wrapper.
  */
 import { describe, expect, it } from "vitest";
 
@@ -29,10 +19,7 @@ describe("the citation highlight overlay", () => {
     const regions: Region[] = [{ page: 4, left: 0.1, top: 0.2, right: 0.6, bottom: 0.3 }];
     const { container } = render(<CitationOverlay regions={regions} />);
 
-    // `parseFloat`, not exact string equality: `(0.3 - 0.2) * 100` is
-    // `9.999999999999998` in IEEE 754, a real property of the arithmetic
-    // rather than a bug -- the wire already rounds to six decimals, so this
-    // is sub-pixel noise no reader could see.
+    // `(0.3 - 0.2) * 100` is `9.999999999999998`, so compare with `parseFloat`, not strings.
     const [box] = boxes(container);
     expect(parseFloat(box.style.left)).toBeCloseTo(10);
     expect(parseFloat(box.style.top)).toBeCloseTo(20);

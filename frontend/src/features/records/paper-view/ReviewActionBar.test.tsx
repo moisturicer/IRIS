@@ -1,13 +1,6 @@
 /**
- * The Review section's action bar (IR-412; spec §4.7).
- *
- * Its buttons come from the capabilities adapter only: an action the viewer
- * was not granted is absent, one that is granted but blocked is disabled and
- * says why, and an action that ends the review asks first. Each ADR-032
- * action (IR-261, 269–273) arrives as one more entry in `REVIEW_ACTIONS`,
- * with its own dialog, and the bar itself does not change -- which these
- * tests show by handing it actions it has never seen, and by the real
- * *Request documents* entry. Every query goes through the accessible tree.
+ * The action bar (IR-412): an ungranted action is absent, a blocked one disabled with its reason, a terminal
+ * one asks first. The bar knows no action by name, shown by handing it ones it has never seen.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -256,9 +249,7 @@ describe("the real actions (REVIEW_ACTIONS)", () => {
     expect(onChanged).toHaveBeenCalledOnce();
   });
 
-  // Changed deliberately by IR-1413 (ADR-078): the Adviser's action is now *Accept & send*.
-  // ADR-047: the Adviser's filled action is Accept & send; an office
-  // keeps Request documents filled, with Request review beside it.
+  // The Adviser's filled action is Accept & send; an office keeps Request documents filled (ADR-047, ADR-078).
   it("orders the routing actions so each viewer's primary is the right one", async () => {
     const { unmount } = renderBar(["send_to_rdco", "request_document"]);
     let bar = screen.getByRole("toolbar", { name: "Review actions" });

@@ -1,9 +1,6 @@
 /**
- * Publish, step 1: what this is, and the manuscript itself (spec §4.4).
- *
- * The manuscript is the only document asked for (decision 2). Reviewers ask
- * for anything else later through document requests, so there is no slot
- * checklist here.
+ * Publish, step 1: the type and the manuscript. Only the manuscript is asked for;
+ * reviewers request anything else later (spec §4.4).
  */
 import { useEffect, useRef, useState } from "react";
 
@@ -72,9 +69,8 @@ export function ManuscriptStep({ recordTypes, typeId, onTypeChange, upload, onFi
   const [replacing, setReplacing] = useState(false);
   const uploading = upload.status === "uploading";
 
-  // The dropzone (and its progress bar, which held focus) unmounts the moment
-  // an upload finishes, which would drop a keyboard user to <body>. Catch focus
-  // on the finished file's own action instead, one Tab from Continue.
+  // The dropzone, which held focus, unmounts when an upload finishes. Focus the finished file's action,
+  // so a keyboard user is not dropped to <body>.
   const replaceRef = useRef<HTMLButtonElement>(null);
   const wasUploading = useRef(false);
   useEffect(() => {
@@ -226,11 +222,7 @@ export function ManuscriptStep({ recordTypes, typeId, onTypeChange, upload, onFi
   );
 }
 
-/**
- * What each record type needs, and its Templates (ADR-063 decision 7, IR-974).
- * A new tab, so leaving to read it never closes Publish; once a type is chosen,
- * straight to its section. The Documents step shows it too (IR-973).
- */
+/** What each record type needs, and its Templates (ADR-063, IR-974). A new tab, so reading it never closes Publish. */
 export function GuidelinesLink({ typeName }: { typeName: string | null }) {
   return (
     <p className="mt-3 text-small text-ink-quiet">

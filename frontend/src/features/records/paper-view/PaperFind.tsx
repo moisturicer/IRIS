@@ -35,14 +35,8 @@ function statusText(status: FindStatus): string {
 }
 
 /**
- * Find in this paper (IR-353): a search of the open PDF's own text, in the
- * reader's toolbar. Not the header's search, which looks across records;
- * this one's label, placeholder and place in the reader all say "this
- * paper".
- *
- * Keyboard as in a browser's find: Enter for the next match, Shift+Enter
- * for the previous, Esc to close. The ref is the textbox, which the reader
- * focuses when find opens.
+ * Find in this paper (IR-353): the open PDF's own text, not the header's search across records.
+ * Enter and Shift+Enter step, Esc closes. The ref is the textbox, which the reader focuses on open.
  */
 export const PaperFind = forwardRef<HTMLInputElement, PaperFindProps>(function PaperFind(
   { query, status, onQueryChange, onNext, onPrevious, onClose },

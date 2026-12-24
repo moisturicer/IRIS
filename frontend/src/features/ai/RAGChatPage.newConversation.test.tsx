@@ -1,11 +1,4 @@
-/**
- * One New conversation control on screen at a time, and Ask IRIS saying
- * "conversation" everywhere (IR-1234).
- *
- * The page is rendered through its routes, with requests answered at the axios
- * adapter, and its width is whatever the stubbed `ResizeObserver` reports, as
- * `PaperViewPage.test.tsx` does for the Paper layouts.
- */
+/** One New conversation control on screen at a time, and "conversation" everywhere (IR-1234). */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
 import { Route, Routes, useLocation } from "react-router-dom";

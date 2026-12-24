@@ -2,11 +2,7 @@ import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { MAX_SCALE, MIN_SCALE } from "./readerGeometry";
 
-/**
- * Zoom out, the percentage, zoom in and fit to width: the same four controls
- * in the PDF reader and the image reader (IR-1203), so a change to one is a
- * change to both.
- */
+/** Zoom out, percentage, zoom in and fit to width, shared by the PDF and image readers (IR-1203). */
 export function ZoomControls({
   scale,
   ready,

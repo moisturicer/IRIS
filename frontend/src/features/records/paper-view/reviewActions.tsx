@@ -1,30 +1,7 @@
 /**
- * The Review section's actions (IR-412; spec §4.7) -- the slot every ADR-032
- * review act plugs into.
- *
- * **Adding an action is adding an entry to `REVIEW_ACTIONS`**, and nothing
- * else: the bar (`ReviewActionBar`) renders one button per entry whose
- * capability the adapter grants, so an entry the viewer was not granted is
- * never shown. Route (IR-261), the Decisions
- * (IR-270, IR-271) and revision against a version (IR-272) each
- * add one here, with their own dialog; their held frontend criteria are met
- * in this bar, not on a separate screen.
- *
- * Two kinds:
- *
- * - **`dialog`** -- the action collects something first (who to route to, a
- *   a revision's reasons, a decision's comment or reason -- the three
- *   Decisions are dialogs, not `ConfirmDialog`s, because each takes text and
- *   must survive a stale record, IR-270). Its `Dialog` is mounted when the
- *   button is pressed and reports back through `onDone` with the outcome to
- *   announce.
- * - **`terminal`** -- the action takes something back with nothing to type
- *   (withdrawing a revision request, IR-272). The bar puts it last and asks
- *   through `ConfirmDialog` first, stating the consequence (ui-ux/16 §4
- *   copy), then calls `run`.
- *
- * `blockedReason` keeps a granted action on the bar but disabled, saying why
- * -- for a condition the server reports but the viewer cannot act past yet.
+ * The Review section's actions (IR-412). Adding an action is adding an entry to `REVIEW_ACTIONS`: the bar shows
+ * one button per granted entry. A `dialog` action collects something first and survives a stale record (IR-270);
+ * a `terminal` one asks through `ConfirmDialog`, then calls `run`. `blockedReason` keeps a granted action disabled.
  */
 import type { ComponentType } from "react";
 
@@ -197,16 +174,9 @@ export const VERDICT_CAPABILITIES: readonly Capability[] = [
 ];
 
 /**
- * Order matters: the bar fills its first granted action. A Proposal's Adviser
- * has *Accept* as primary (IR-271). RDCO's primary on a Thesis or Project is
- * *Accept & publish*, then *Keep unlisted*; the Adviser's is *Accept & send*
- * (to the offices or straight to RDCO, ADR-078), since only RDCO publishes.
- * An office reviewer clears only from *Finish review* (IR-1413: the separate
- * *Clear* and *Record finding* dialogs are gone, and offices no longer record
- * findings, ADR-078 §6); beside it are *Request Revision*, *Request documents*,
- * *Add reviewer* and *Request review*. *Reject* is the last of the dialogs. A
- * reviewer whose party has already asked for a revision is offered *Withdraw
- * revision request* instead, last of all.
+ * Order matters: the bar fills its first granted action (IR-271, ADR-078). *Request Revision* and *Request
+ * documents* sit beside an office's review, *Reject* is the last dialog, and *Withdraw revision request* replaces
+ * the request once the party has asked.
  */
 export const REVIEW_ACTIONS: readonly ReviewAction[] = [
   {
@@ -300,13 +270,8 @@ export const ADD_COLLEAGUE: readonly ReviewAction[] = REVIEW_ACTIONS.filter((a) 
   .map((a) => ({ ...a, label: "Add a colleague…" }));
 
 /**
- * What a reviewer's footer may offer. With *Finish review* granted every
- * verdict goes through it, so the drafts go with it (ADR-032 §7, IR-875);
- * `ReviewFooterActions` draws one *Finish review…* for them. Three acts are
- * not here: *Request review* and *Add a colleague*, which are the Reviewers
- * list's in Details (IR-685, IR-1340), and *Request documents*, which is the
- * Documents tab's, beside the requests it makes (ADR-032 §7 as amended
- * 2026-11-21, IR-1254).
+ * What a reviewer's footer may offer. Verdicts go through *Finish review* so drafts go with them (IR-875).
+ * *Request review*, *Add a colleague* and *Request documents* live in their tabs (IR-685, IR-1340, IR-1254).
  */
 export const REVIEWER_FOOTER_ACTIONS: readonly ReviewAction[] =
   REVIEW_ACTIONS.filter((a) => !["route", "add_reviewer", "request_document"].includes(a.capability));

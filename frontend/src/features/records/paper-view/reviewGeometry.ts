@@ -1,10 +1,6 @@
 /**
- * The Review workspace's geometry (IR-1094; spec §4.8). The workspace lays
- * itself out by its own width, not the window's: paper and pane side by side,
- * then a drawer; one tab may open on the right where there is room.
- *
- * CSS and React must agree on the drawer's breakpoint, so both read it here:
- * `reviewWorkspace.css` states it as a container query and a test keeps them equal.
+ * The Review workspace's geometry (IR-1094), laid out by its own width. CSS in `reviewWorkspace.css` must use
+ * the same drawer breakpoint; a test keeps them equal.
  */
 
 /** Narrower than this the pane is a drawer over the paper, with *Back to paper*. */

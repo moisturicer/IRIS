@@ -1,25 +1,7 @@
 /**
- * A citation landing in the Review section (IR-412, IR-477; spec Appendix K, IR-354).
- *
- * The Review section reuses `PaperPdfReader`, so a citation lands
- * by the reader's own rule (`citationLandingDelta`). What the Review section
- * adds is what could cover the passage once it lands: at `lg` the review pane
- * beside the reader, and below `lg` the action bar stuck to the bottom of
- * the screen. These check, with IR-354's helper and the reader's own band
- * (`windowReadingBand`), that the landed passage clears the header and that
- * pane or bar alike.
- *
- * Below `lg` the author's Review tab gives the reader its bar's measured
- * height (`bottomInset`, IR-477; spec Appendix K, amended), so the reader's
- * band stops above the bar rather than at the bottom of the window. These
- * cases are arithmetic on the section's measured geometry, not a rendered
- * layout, which jsdom cannot measure (spec §5). The browser check at
- * 360×740 with a passage taller than 350px is IR-477's own acceptance
- * criterion, recorded on its PR.
- *
- * The bar's height is measured in a browser (IR-412's PR): one row of 44px
- * controls is 60px tall at 768px wide; at 360px the controls wrap to two
- * rows, 112px (headless Chrome, 2026-10-07).
+ * A citation landing in the Review section (IR-412, IR-477, IR-354): the passage clears the header and the
+ * pane or bar that could cover it. Arithmetic on measured geometry, since jsdom has no layout.
+ * The 60px and 112px bar heights were measured in headless Chrome.
  */
 import { describe, expect, it } from "vitest";
 

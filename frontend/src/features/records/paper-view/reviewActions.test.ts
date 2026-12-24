@@ -1,10 +1,6 @@
 /**
- * Which assignment *Add reviewer* adds to (IR-418).
- *
- * The server offers `add_reviewer` to anyone holding an open seat on an active
- * office assignment, RDCO's included (`seats.add_reviewer_assignment`). RDCO
- * carries no `office_review` block, so the dialog reads the seat instead; these
- * rows pin that it picks the seat the server would.
+ * Which assignment *Add reviewer* adds to (IR-418): the seat the server would pick. RDCO has no
+ * `office_review` block, so the dialog reads the seat.
  */
 import { describe, expect, it } from "vitest";
 

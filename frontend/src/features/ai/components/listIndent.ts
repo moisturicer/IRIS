@@ -1,12 +1,6 @@
 /**
- * Nests a model's under-indented lists the way it meant them (IR-1306).
- *
- * Markdown nests a line under a list item only when it is indented to that
- * item's text: three spaces under "1. ", four under "10. ". Models usually
- * indent by two, so a sub-list under a numbered item came out as a separate
- * list, the numbering restarted, and continuation lines fell out of their item.
- * Any line indented past an open item's marker is moved to that item's text
- * column; everything else, and fenced code, is left exactly as written.
+ * Nests a model's under-indented lists (IR-1306): a line indented past an open item's marker moves to that
+ * item's text column. Fenced code is left as written.
  */
 const ITEM = /^( *)([-*+]|\d{1,9}[.)])( {1,4}|$)(.*)$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;

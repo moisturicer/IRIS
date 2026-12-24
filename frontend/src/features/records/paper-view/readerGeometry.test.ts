@@ -1,10 +1,4 @@
-/**
- * The arithmetic behind the contained reader (IR-352): what zoom fits a page
- * to its pane, and where the reader is, so a zoom change can put them back.
- *
- * Pure functions, so they are tested here without a DOM; jsdom has no layout,
- * and the component tests can only check that the reader uses them.
- */
+/** The contained reader's pure arithmetic (IR-352): fit-to-width and keeping the reader's place. */
 import { describe, expect, it } from "vitest";
 
 import {
@@ -210,11 +204,7 @@ describe("regionInView (IR-353)", () => {
   });
 });
 
-/**
- * Which pages carry a canvas and a text layer (IR-565). Every other page is
- * an empty box of its measured size, so a 120-page thesis paints a handful of
- * pages rather than all of them.
- */
+/** Which pages carry a canvas and a text layer (IR-565). */
 describe("liveWindow", () => {
   it("is the pages in view and two either side", () => {
     expect(liveWindow(50, 51, 100, [])).toEqual([48, 49, 50, 51, 52, 53]);

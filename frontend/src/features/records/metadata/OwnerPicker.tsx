@@ -1,15 +1,7 @@
 /**
- * Add a paper's co-owners by name (IR-1386).
- *
- * Type part of a name; matching students show with their photo on the left,
- * their name and department; Enter or a click adds one as a tag, and the tag's
- * ✕ removes it. It is the ARIA 1.2 combobox pattern `AdviserCombobox` uses,
- * over Discover's people search (IR-697), so it finds exactly the people
- * Discover would show and never an address. Only students are offered; the
- * Adviser is never offered, and someone already added shows greyed out.
- *
- * `mode="many"` keeps a list of tags (Publish); `mode="one"` hands each choice
- * straight to `onPick` (RDCO's Add owner).
+ * Add co-owners by name (IR-1386), as `AdviserCombobox` does, over Discover's people search (IR-697),
+ * so it never finds an address. Only students are offered, never the Adviser.
+ * `mode="many"` keeps tags (Publish); `mode="one"` hands each choice to `onPick` (RDCO).
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 

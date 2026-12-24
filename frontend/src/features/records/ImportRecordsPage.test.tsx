@@ -1,7 +1,4 @@
-/**
- * Import Records' buttons (IR-1088): both are the one Button, and Generate says
- * what it is waiting for.
- */
+/** Import Records' buttons (IR-1088): Generate says what it is waiting for. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { recordsApi } from "@/api/records";

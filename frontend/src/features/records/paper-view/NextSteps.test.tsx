@@ -1,10 +1,4 @@
-/**
- * The owner's *Your next steps* (IR-1401), which replaced the Overview's
- * Revision requested box and the Action required panel (whose tests moved
- * here: who asked, their words as text, each item's status, Templates,
- * refused uploads, withdrawn requests and a failed read). Every query goes
- * through the accessible tree, by role and accessible name.
- */
+/** The owner's *Your next steps* (IR-1401). */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

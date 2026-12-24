@@ -1,12 +1,8 @@
 import type { PublicComment } from "@/types/records";
 
 /**
- * How the public comments of a paper are laid out as threads (IR-1024).
- *
- * The API stores `reply_to`, which can point at any comment, so the data is a
- * tree of any depth. The page shows two levels, like Facebook: a top-level
- * comment and everything beneath it in order. A reply to a reply keeps its
- * `reply_to` and is shown in the same thread with the name of who it answers.
+ * Public comments as threads (IR-1024). `reply_to` can form any depth; the page shows two levels, and a reply
+ * to a reply stays in the thread with the name of who it answers.
  */
 
 /** A thread with more replies than this starts collapsed. */

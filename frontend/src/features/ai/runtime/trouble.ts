@@ -2,12 +2,8 @@ import { isAxiosError } from "axios";
 import { ProtocolMismatch, RELOAD_TO_RECONNECT } from "@/api/runtimeReader";
 
 /**
- * Why a request to the Ask IRIS runtime failed, in the groups the reader tells apart.
- *
- * `session`, `reload` and `busy` describe the whole connection, not one request, so
- * when the chat and the conversation list both hit one of them it is said once, in
- * the chat (IR-1238). `missing` is about one conversation, `conflict` about its
- * revision; `refused` and `unreachable` are the rest.
+ * Why a runtime request failed, as the reader tells it apart. `session`, `reload` and `busy` speak for the whole
+ * connection, so when the chat and the list both hit one it is said once, in the chat (IR-1238).
  */
 export type TroubleKind = "session" | "reload" | "busy" | "missing" | "refused" | "conflict" | "unavailable" | "unreachable";
 

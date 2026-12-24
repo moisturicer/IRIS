@@ -1,15 +1,6 @@
 /**
- * An Unlisted paper on Paper View, and RDCO's act that publishes it later
- * (ADR-047 §10, IR-878).
- *
- * Unlisted is a Thesis/Research or Project RDCO accepted and kept out of
- * Discover, for example ahead of a patent filing. Any RDCO member may publish
- * it once its embargo is released; a person ends an embargo on purpose, so
- * publishing never releases one itself.
- *
- * The card follows the server alone: it shows when `publish_unlisted` is
- * offered, and while the embargo holds, *Publish to Discover* stays disabled
- * with the server's reason beside it, so RDCO sees what to do first.
+ * An Unlisted paper and RDCO's act that publishes it (ADR-047 §10, IR-878). Shown when `publish_unlisted` is
+ * offered; while the embargo holds, publishing stays disabled with the server's reason, never releasing it.
  */
 import { useId, useState } from "react";
 

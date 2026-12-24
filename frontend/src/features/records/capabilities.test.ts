@@ -1,14 +1,7 @@
 /**
- * The capabilities adapter, as a table (IR-411; spec §4.8, §5 Seam 1).
- *
- * Each row is a Record detail payload and a viewer, and the exact sections the
- * adapter must answer. The expected sets are written out by hand from the spec
- * and ADR-032, not recomputed the way the adapter computes them, so a wrong
- * rule shows up as a wrong row.
- *
- * **Capabilities are the server's since IR-418**, and the adapter passes them
- * through: which ones each role gets in each state is pinned at the REST seam
- * by `apps/records/test_capabilities.py`, against the endpoints themselves.
+ * The capabilities adapter as a table (IR-411). Expected sets are written by hand from the spec and ADR-032,
+ * not recomputed as the adapter does. Which capabilities each role gets is pinned by
+ * `apps/records/test_capabilities.py`.
  */
 import { describe, expect, it } from "vitest";
 
@@ -122,8 +115,7 @@ interface Row {
   sections: PaperSection[];
 }
 
-// Changed on purpose by IR-879 (ADR-032 §10, 2026-11-04): a participant's
-// sections are Overview · Review, where their reader is; Paper is a reader's only.
+// A participant's sections are Overview · Review (IR-879); Paper is a reader's only.
 const ROWS: Row[] = [
   {
     name: "a reader of a published paper may cite it, and nothing else",
@@ -180,8 +172,7 @@ const ROWS: Row[] = [
     sections: ["overview", "review"],
   },
   {
-    // Changed on purpose by IR-1339: a published paper reached by a plain
-    // address reads as it does to anyone, its owner included.
+    // A published paper reached by a plain address reads as it does to anyone (IR-1339).
     name: "a published record's details are not editable by its owner",
     record: record(),
     viewer: owner,

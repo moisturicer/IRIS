@@ -14,7 +14,6 @@ interface CopyButtonProps {
   className?: string;
 }
 
-/** An icon that copies `text`, confirming with a check. */
 export function CopyButton({ text, label, className }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 

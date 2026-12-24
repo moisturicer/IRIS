@@ -1,21 +1,8 @@
 /**
- * The mark drawn over each page the paper reader shows (IR-1128, ADR-048
- * decision 1 as amended): a faint diagonal "PROPERTY OF / CIT-U / DO NOT
- * DISTRIBUTE" (IR-1198) and a line naming the
- * signed-in reader, so a screenshot or a print from the reader carries both.
- *
- * Drawn in the browser, over the page, so it costs the server nothing. It is
- * not a control: the PDF the reader fetched is still unmarked, and a reader
- * who saves it with browser tools gets a copy without the mark (ADR-048,
- * Consequences). A saved copy is marked on the server (`watermark.py`).
- *
- * Kept out of everything a reader does with the page: it takes no pointer
- * events, cannot be selected, lives outside pdf.js's text layer (so the
- * reader's find, selection and highlights see only the paper), and is hidden
- * from assistive technology, which reads the paper, not the mark.
- *
- * The letters are the download copy's (`apps/records/watermark.py`), stroked
- * lines and arcs with flat ends, so the two marks look the same.
+ * The mark drawn over each page the reader shows (IR-1128, IR-1198, ADR-048), so a screenshot or print carries
+ * it. The fetched PDF is still unmarked; a saved copy is marked on the server. It takes no pointer events, is not
+ * selectable, stays outside pdf.js's text layer and is hidden from assistive technology.
+ * Letters match the download copy's (`apps/records/watermark.py`).
  */
 import { useId } from "react";
 

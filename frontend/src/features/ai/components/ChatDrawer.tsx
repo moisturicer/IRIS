@@ -5,11 +5,9 @@ import { cn } from "@/lib/utils";
 interface ChatDrawerProps {
   /** The drawer's name, its heading and its accessible name. */
   title:       string;
-  /** One line under the heading saying what the drawer holds. */
   description?: string;
   /** Which edge it comes from: history on the start side, sources on the end. */
   side:        "start" | "end";
-  /** The close control's accessible name. */
   closeLabel:  string;
   onClose:     () => void;
   /** The control that opened it, recorded on activation: focus goes back there. */
@@ -18,15 +16,8 @@ interface ChatDrawerProps {
 }
 
 /**
- * History or sources over the answer when the page is too narrow to hold
- * them beside it (IR-570). A dialog, because the answer behind it waits: the
- * page marks the rest inert, focus moves in, Tab stays inside, Escape or the
- * scrim closes it, and focus returns to the button that opened it.
- *
- * Drawn as the Paper view's drawer is (IR-569): the `overlay` role, one soft
- * shadow towards the answer and a `stone-900/25` scrim, no card around it.
- * Mounted only while open, so its entrance is the one `panel-in` motion,
- * from the edge it belongs to.
+ * History or sources as a dialog over the answer on a narrow page (IR-570): the rest is inert, focus is trapped,
+ * Escape or the scrim closes it, and focus returns to its button. Mounted only while open.
  */
 export function ChatDrawer({ title, description, side, closeLabel, onClose, returnTo, children }: ChatDrawerProps) {
   const panelRef = useRef<HTMLDivElement>(null);

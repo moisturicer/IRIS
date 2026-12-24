@@ -1,12 +1,6 @@
 /**
- * Private notes in the reading workspace (IR-580, ADR-064).
- *
- * What this pins: an empty note says who can read it; autosave announces
- * Saving, then Saved, and a failure never shows Saved and never clears the
- * draft; a revision conflict keeps both texts, pauses autosave and makes the
- * reader choose; a note that could not be loaded cannot be overwritten; and
- * leaving with an unsaved draft asks first. Every query goes through the
- * accessible tree.
+ * Private notes (IR-580, ADR-064): a failure never shows Saved or clears the draft, a conflict keeps both
+ * texts and pauses autosave, an unloaded note cannot be overwritten, and leaving unsaved asks first.
  */
 import userEvent from "@testing-library/user-event";
 import { act } from "@testing-library/react";

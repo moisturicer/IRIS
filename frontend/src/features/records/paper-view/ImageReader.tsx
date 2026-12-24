@@ -16,15 +16,8 @@ type ReadState =
   | { status: "ready"; url: string };
 
 /**
- * A PNG or JPG supporting document in Review's reader (IR-1203), in the PDF
- * reader's frame where it fills the workspace's reading side: a toolbar with
- * zoom, fit to width and the caller's download, over a scroll area on stone,
- * with the reader's watermark over the image (IR-1128). There is no find,
- * page count or selection: an image has no text.
- *
- * Its bytes come through the documents app's view route, so every read is
- * permission-checked and audited (IR-1200). They are let go when it closes or
- * moves to another document, and a read it no longer needs makes none.
+ * A PNG or JPG supporting document in Review's reader (IR-1203), with the watermark (IR-1128). Bytes come
+ * through the documents view route, so every read is permission-checked and audited (IR-1200).
  */
 export function ImageReader({
   document: shown,

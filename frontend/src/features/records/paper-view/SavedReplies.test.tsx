@@ -1,8 +1,4 @@
-/**
- * Saved replies (ADR-032 §7 Conveniences, IR-877): a person's own texts,
- * inserted into a comment box. Inserting only adds text, so whatever is
- * selected in the box stays. Every query goes through the accessible tree.
- */
+/** Saved replies (IR-877): inserting only adds text, so a selection in the box stays. */
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

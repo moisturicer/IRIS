@@ -1,15 +1,7 @@
 /**
- * A paper's IP filing on Paper View (IR-1356, ADR-077): each IP document the
- * paper's type asks for, and where its application stands.
- *
- * Shown to whoever reads the paper's documents (`read_ip_documents`): its
- * owners, its Adviser and the offices. ITSO (`set_ip_status`) moves a sent
- * document through For Application, Reviewed, Filed, Approved or Disapproved;
- * a document with no file sent can't take a status. The public sees none of
- * this, only the kinds Filed or Approved, as the paper's IP label.
- *
- *   GET /records/<id>/ip-documents/
- *   PUT /records/<id>/ip-documents/<slot>/ {state}
+ * A paper's IP documents and where each application stands (IR-1356, ADR-077). Shown to whoever reads the
+ * paper's documents (`read_ip_documents`); ITSO (`set_ip_status`) moves a sent one on. The public sees only
+ * the kinds Filed or Approved, as the paper's IP label.
  */
 import { useCallback, useEffect, useId, useState } from "react";
 

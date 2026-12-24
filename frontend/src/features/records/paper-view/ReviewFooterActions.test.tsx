@@ -1,12 +1,6 @@
 /**
- * The Review pane footer's actions (IR-1139): the prototype's merge box -- a
- * "More review actions" menu, at most one secondary pill and one filled
- * primary. Every control is a granted capability; a held one is disabled with
- * the server's reason. Where *Finish review* is granted, every reviewer,
- * RDCO included, finishes with one *Finish review…* and chooses the verdict
- * in it (IR-1340, changed deliberately from RDCO's own verdict buttons). Add
- * a colleague is in Details → Reviewers, not here. Every query goes through
- * the accessible tree.
+ * The pane footer's actions (IR-1139). Every control is a granted capability; a held one is disabled with
+ * the server's reason.
  */
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -66,8 +60,7 @@ const openMenu = async () => {
 };
 
 describe("ReviewFooterActions", () => {
-  // Changed deliberately by IR-1340: RDCO had Accept & publish, Keep unlisted,
-  // and Request changes and Reject in the menu. They are chosen in the dialog now.
+  // RDCO's verdicts are chosen in the dialog (IR-1340).
   it("gives RDCO one Finish review, which opens the dialog with no verdict chosen", async () => {
     const { onFinish } = renderFooter(RDCO);
 
@@ -101,8 +94,7 @@ describe("ReviewFooterActions", () => {
     expect(screen.queryByRole("button", { name: "Release embargo…" })).not.toBeInTheDocument();
   });
 
-  // Changed deliberately by IR-1254: Request documents left the menu for the Documents tab.
-  // Changed deliberately by IR-1340: Add a colleague left the menu for Details → Reviewers.
+  // Request documents is the Documents tab's (IR-1254), Add a colleague is in Details → Reviewers (IR-1340).
   it("gives an office reviewer one Finish review, and no colleague in a menu", async () => {
     const { onFinish } = renderFooter(OFFICE);
 
@@ -137,7 +129,7 @@ describe("ReviewFooterActions", () => {
   });
 
   it("keeps Open review or Claim as the primary and puts every granted act in the menu", async () => {
-    // Changed deliberately by IR-1254: Withdraw revision request stands in for Request documents.
+    // Withdraw revision request stands in for Request documents (IR-1254).
     renderFooter(["withdraw_revision"], {
       finishing: false, lead: <button type="button">Open review</button>,
     });
@@ -146,7 +138,6 @@ describe("ReviewFooterActions", () => {
     const menu = await openMenu();
     expect(menu.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Withdraw revision request"]);
 
-    // Moved here by IR-1340 from the office test, whose menu is gone.
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "More review actions" })).toHaveFocus();

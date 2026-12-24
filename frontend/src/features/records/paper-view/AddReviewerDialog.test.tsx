@@ -1,7 +1,4 @@
-/**
- * *Add reviewer* (IR-269, ADR-032 §4): a seat holder brings in a colleague
- * from their own office. Every query goes through the accessible tree.
- */
+/** *Add reviewer* (IR-269, ADR-032 §4): a seat holder brings in a colleague from their own office. */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

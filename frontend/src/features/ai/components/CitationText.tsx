@@ -23,15 +23,8 @@ import { nestLists } from "./listIndent";
 import { breakLongRuns } from "./runLimit";
 
 /**
- * An answer's text with citation markers rendered as inline chips (IR-329).
- *
- * The trick: turn `[1]` into a link in the `iris-citation:` scheme once the
- * markdown is parsed (`remarkCitations`), then intercept that scheme in a
- * custom `a` renderer -- a link is already inline, unlike splitting across
- * several `<ReactMarkdown>` calls.
- *
- * While streaming, markers may still be raw/unparsed (lenticular, multi-
- * number); `parse_citations` only canonicalizes to `[n]` once the stream ends.
+ * An answer's text with citation markers as inline chips (IR-329). Each marker becomes an `iris-citation:` link
+ * once the markdown is parsed, and a custom `a` renderer draws the chip.
  */
 
 /** A paper named in «guillemets» that the reader can open. */
@@ -62,19 +55,8 @@ function CitationPlaceholder() {
   );
 }
 
-/**
- * A resolved citation, as a small clickable pill sitting inline in the text.
- *
- * `page` is the AI Overview's form (IR-434, IR-569): its marker is a page
- * number, so it reads as one -- "p8", at the size of the type around it -- the
- * way a reader would cite a page, instead of an 8px digit in a dot.
- */
-/**
- * One citation mark for chat and the AI Overview alike (IR-1306): a small
- * superscript in Binding Maroon, like a reference in a printed paper, with no
- * fill. Pointer or focus underlines it on a faint maroon wash. "p12" in the
- * Overview, a number in chat.
- */
+/** `page` is the AI Overview's form: the marker is a page number and reads as "p8" (IR-434). */
+/** A superscript in Binding Maroon, the same in chat and the AI Overview (IR-1306). */
 const CITATION_CHIP =
   "relative mx-px rounded-control px-0.5 align-super text-[0.68em] font-semibold leading-none tabular-nums " +
   "text-accent no-underline decoration-accent/50 underline-offset-2 " +
@@ -89,11 +71,8 @@ function CitationChip({ citation, page = false }: { citation: ChatCitation; page
   return (
     <Link
       to={to}
-      // The citation itself, regions included -- so the paper view can draw
-      // the highlight without a second fetch (IR-335). See
-      // `citationNavigationState`'s own doc for the graceful fallback. Inside
-      // Paper Chat it also says so, which keeps the conversation (IR-355),
-      // and the answer it came from rides in the address (IR-578).
+      // Regions ride along so the paper view can highlight with no second fetch (IR-335).
+      // Inside Paper Chat the link also keeps the conversation (IR-355, IR-578).
       state={state}
       title={label}
       aria-label={label}
@@ -105,8 +84,8 @@ function CitationChip({ citation, page = false }: { citation: ChatCitation; page
 }
 
 /**
- * An outside address, shown as text and never clickable (IR-1172): paper text can
- * steer the model into writing a link that carries the reader's words off-site.
+ * An outside address is shown as text, never clickable (IR-1172): paper text can steer the model
+ * into writing a link that carries the reader's words off-site.
  */
 function ExternalAddress({ href, children }: { href: string; children?: ReactNode }) {
   const label = Children.toArray(children).filter((c) => typeof c === "string").join("");
@@ -169,13 +148,12 @@ function PlacedValues({ "data-values": placed }: { "data-values"?: string }) {
 const NO_COUNTS: readonly ExactCount[] = [];
 const NO_VALUES: readonly StatedValues[] = [];
 
-/** The elements react-markdown is asked to draw that are not HTML. */
 const PLACED_COMPONENTS = { [FIGURE_ELEMENT]: PlacedFigure, [COUNT_ELEMENT]: PlacedCount, [VALUES_ELEMENT]: PlacedValues } as object;
 
 interface CitationTextProps {
   text: string;
   citations: ChatCitation[];
-  /** True while this message is still streaming in -- see the module doc. */
+  /** True while this message is still streaming in. */
   streaming?: boolean;
   /** Markers are page numbers (the AI Overview): show them as "p8". */
   pageMarkers?: boolean;
@@ -194,9 +172,8 @@ export function CitationText({ text, citations, streaming = false, pageMarkers =
   const byMarker = new Map(citations.map((citation) => [citation.marker, citation]));
 
   function CitationLink({ href, children }: ComponentPropsWithoutRef<"a">) {
-    // `react-markdown` blanks a link whose scheme it refuses (`javascript:`,
-    // `data:`, ...). An `<a href="">` would still be a live link back to this
-    // page in a new tab, so the words stay and the link goes (IR-917).
+    // `react-markdown` blanks a refused scheme (`javascript:`, `data:`), and `<a href="">` would still be
+    // a live link to this page, so only the words stay (IR-917).
     if (!href) return <span>{children}</span>;
 
     if (href.startsWith(PAPER_SCHEME)) {

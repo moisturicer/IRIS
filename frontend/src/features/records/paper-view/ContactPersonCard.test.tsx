@@ -1,11 +1,4 @@
-/**
- * Paper View's Contact person card (ADR-051 decision 27, IR-803).
- *
- * Any owner names another owner the Contact person, who gets the review emails.
- * The card comes from `capabilities` and compares no role names. A failed save
- * shows the server's own words and goes back to the choice before it. Every
- * query goes through the accessible tree.
- */
+/** The Contact person card (ADR-051 decision 27, IR-803). A failed save goes back to the choice before it. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";
@@ -192,10 +185,8 @@ describe("accessibility", () => {
 });
 
 /*
- * jsdom computes no layout, so a 360 px render is the same tree as any other
- * (see reflow360.test.tsx): a native select is as wide as its longest option
- * unless it may shrink, and a long name must wrap rather than widen the rail.
- * These pin those causes; the Core journeys' browser check measures the page.
+ * jsdom computes no layout, so these pin the causes of a phone overflow: a native select that cannot
+ * shrink and a name that cannot wrap. The Core journeys measure the page.
  */
 describe("at 360 px", () => {
   const LONG = "Maria-Concepcion Villanueva-Santos-Hernandez de la Cruz-Abellana";

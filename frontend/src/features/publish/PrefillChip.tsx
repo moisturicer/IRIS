@@ -1,20 +1,6 @@
 /**
- * What sits under a field Publish can fill in from the manuscript (IR-409;
- * IR-833).
- *
- * `PrefillChip` offers a value the author has to accept: authors, keywords
- * and publication year always, and a title or abstract that was not filled in
- * — because the field holds the author's own words, or the value is too long.
- * `AutofilledNote` marks a value that *was* filled in, with Undo.
- *
- * Both say where the text came from: "Found on page N" when the server knows
- * the page, "Found in your PDF" when it does not, and the PDF's own words when
- * LlamaExtract cited them (IR-846). *Show in PDF* turns the preview to that
- * page and highlights the lines. A confidence is never shown as a number: a
- * value the server marks `low_confidence` says "Check this", and an
- * unmeasured one says nothing (ADR-008). Over a field the author typed in, the
- * action reads *Replace with suggestion*, so the choice to discard their own
- * words is spelled out.
+ * What sits under a field Publish can fill from the manuscript (IR-409, IR-833): `PrefillChip` offers a value
+ * the author must accept, `AutofilledNote` marks one filled in, with Undo. A confidence is never shown as a number (ADR-008).
  */
 import { FOCUS_RING } from "@/components/ui/interaction";
 import { PILL_SECONDARY } from "@/components/ui/pillStyles";

@@ -18,12 +18,8 @@ interface AssignReviewerDialogProps {
 }
 
 /**
- * A coordinator seats a member of their own office on an unclaimed record
- * (ADR-032 §4, IR-268).
- *
- * The list is the server's (`GET /assignments/<id>/assign/`), offered only to
- * a coordinator of that office. Someone already reviewing is listed but cannot
- * be chosen, so the list still shows who is on it.
+ * A coordinator seats a member of their own office on an unclaimed record (ADR-032 §4, IR-268).
+ * Someone already reviewing is listed but cannot be chosen.
  */
 export function AssignReviewerDialog({
   assignmentId, recordTitle, onClose, onAssigned, viewerId,

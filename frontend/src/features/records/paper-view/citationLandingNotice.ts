@@ -1,11 +1,6 @@
 import type { CitationResolution } from "./useCitationReference";
 
-/**
- * What a reader is told about where a citation landed, when it is not
- * simply the passage, highlighted (IR-578). Every case says what is and is
- * not marked, so nothing reads as a guess. Moved out of the page unchanged
- * (IR-1271).
- */
+/** What a reader is told about a citation that is not simply highlighted (IR-578), saying what is and is not marked. */
 export function citationLandingNotice(
   resolution: CitationResolution,
   pageContext: boolean,

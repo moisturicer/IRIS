@@ -1,9 +1,4 @@
-/**
- * "Also published in" on Paper View (IR-1387, ADR-076). Readers see approved
- * entries with links; owners also see where theirs stand and add, change or
- * remove them. Who may act comes from `capabilities`. Every query goes through
- * the accessible tree.
- */
+/** "Also published in" (IR-1387, ADR-076). Who may act comes from `capabilities`. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";

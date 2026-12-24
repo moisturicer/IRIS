@@ -1,16 +1,7 @@
 /**
- * RDCO's controls on a paper in review (ADR-051 decision 10, IR-798; the
- * endpoints are IR-797): replace the Adviser, add an owner, withdraw.
- *
- * They clear what blocks an account deletion, so they are offered on any paper
- * in review. Every control comes from `capabilities` (`replace_adviser`,
- * `add_owner`, `withdraw_paper`), so the card compares no role names, and the
- * server re-checks each act under the paper's lock.
- *
- * Each act asks first, in a dialog that says who will be told and what ends.
- * A refusal (someone else acted first, the review moved on) shows the server's
- * words and reloads the record, and the words stay on the card even when the
- * reload takes the offer away.
+ * RDCO's controls on a paper in review (ADR-051 decision 10, IR-798): replace the Adviser, add an owner,
+ * withdraw. They clear what blocks an account deletion. Each act asks first; a refusal shows the server's words
+ * and reloads the record, and the words stay even when the reload takes the offer away.
  */
 import { useEffect, useId, useState, type ReactNode } from "react";
 
@@ -223,8 +214,6 @@ function useAct() {
   return { busy, setBusy, error, setError };
 }
 
-// --- replace the Adviser -------------------------------------------------------------
-
 interface ReplaceAdviserDialogProps {
   record: Paper;
   onCancel: () => void;
@@ -339,8 +328,6 @@ function ReplaceAdviserDialog({ record, onCancel, onDone, onRefused }: ReplaceAd
   );
 }
 
-// --- add an owner --------------------------------------------------------------------
-
 interface AddOwnerDialogProps {
   record: Paper;
   onCancel: () => void;
@@ -405,8 +392,6 @@ function AddOwnerDialog({ record, onCancel, onDone, onRefused }: AddOwnerDialogP
     </ActDialog>
   );
 }
-
-// --- withdraw the paper --------------------------------------------------------------
 
 interface WithdrawDialogProps {
   recordId: number;

@@ -1,17 +1,6 @@
 /**
- * The record bar (IR-569, IR-1092).
- *
- * On a phone Back and the section control share one 56 px row (audit RES-03:
- * the chrome used to take a fifth of the screen), with every control 44 px.
- * jsdom has no layout and does not read the `reading` container, so what is
- * checked is what the markup commits to: no wrapping, the 56 px row, the
- * controls' size classes, and that nothing a screen reader needs goes with the
- * visual labels the phone drops. The 390 / 360 px look is the by-hand check on
- * the PR.
- *
- * Elements are found by role and accessible name; the class assertions then
- * read their markup (`parentElement`, the label `span`), because there is no
- * accessible way to ask how big a control is drawn.
+ * The record bar on a phone (IR-569, IR-1092). jsdom has no layout, so the class assertions read the markup
+ * reached by role and name; the 360 px look is a by-hand check.
  */
 import { describe, expect, it, vi } from "vitest";
 

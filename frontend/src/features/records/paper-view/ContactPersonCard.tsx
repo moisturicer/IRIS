@@ -1,13 +1,6 @@
 /**
- * The paper's Contact person on Paper View (ADR-051 decision 27, IR-803).
- *
- * Any owner names another owner of the paper its Contact person, who gets the
- * review emails from then on (IR-801's `contact-person/`). The card comes from
- * `capabilities`, so it compares no role names.
- *
- * Choosing an owner doesn't save: a separate button does. Arrowing through a
- * closed native select fires a change on some platforms, and every save tells
- * two people in-app, so one keypress must not send one.
+ * The paper's Contact person, who gets its review emails (ADR-051 decision 27, IR-803). Picking doesn't save:
+ * arrowing a closed native select fires a change on some platforms, and every save notifies two people.
  */
 import { useEffect, useId, useState } from "react";
 

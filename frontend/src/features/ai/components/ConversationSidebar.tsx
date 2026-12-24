@@ -63,12 +63,7 @@ interface ConversationSidebarProps {
   onResize:         (width: number) => void;
 }
 
-/**
- * The history search box (IR-1257): a fill and the field outline at rest,
- * since on the pane's stone-50 it vanished. Like every other search box in
- * IRIS (My submissions, a Saved folder), hovering changes nothing and typing
- * shows only in the outline: a brand border and ring, the fill unchanged.
- */
+/** A fill and field outline at rest, or the box vanishes on the pane's stone-50 (IR-1257). Hover changes nothing. */
 const SEARCH_BOX =
   "flex min-h-10 w-full min-w-0 cursor-text items-center gap-3 rounded-control border border-field bg-selected/60 px-3 text-body text-ink " +
   "focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 " + COLOUR_TRANSITION;
@@ -81,10 +76,8 @@ const ICON_BUTTON =
   "hover:bg-selected/60 hover:text-ink " + COLOUR_TRANSITION + " " + FOCUS_RING;
 
 /**
- * The one toggle for the conversations pane (IR-1233): a left-panel icon at the
- * pane's top-left, in the same place open or closed, so a reader never hunts for
- * it and focus stays on it through the change. On a phone the same button sits in
- * the chat header and opens the pane as a dialog (`asDialog`).
+ * The one toggle for the conversations pane (IR-1233), in the same place open or closed so focus stays on it.
+ * On a phone it opens the pane as a dialog (`asDialog`).
  */
 export function ConversationsToggle({ id, open, onClick, controls, asDialog = false }: {
   /** Where a guided tour points at it (IR-1342). */
@@ -99,23 +92,20 @@ export function ConversationsToggle({ id, open, onClick, controls, asDialog = fa
     <button id={id} type="button" onClick={onClick} aria-label={label} aria-expanded={open}
       aria-controls={controls} aria-haspopup={asDialog ? "dialog" : undefined}
       className={cn(ICON_BUTTON, asDialog && "size-11")}>
-      {/* The pane sits on the left, so the panel glyph faces it. */}
       <PanelLeftIcon className="size-5" />
     </button>
   </Tooltip>;
 }
 
 /**
- * The pane pushes the chat over, never covers it. Open it is the toggle and
- * New conversation over Search, Pinned and Recents; closed it narrows to a strip of the
- * toggle, a New conversation icon and a Search icon. The list keeps its own width while
- * the column animates, so it slides rather than reflows.
+ * The pane pushes the chat over, never covers it. Closed, it narrows to a strip. The list keeps its own width
+ * while the column animates, so it slides rather than reflows.
  */
 export function ConversationSidebar({
   conversations, activeId, open, search, id, searchRef, onDelete, onRename, onNewConversation, onSearch, onToggle, width, onResize,
 }: ConversationSidebarProps) {
-  // A drag must follow the pointer, so the width eases only while the pane opens or closes.
-  // Decided while rendering, so the render that changes the width already carries the transition.
+  // Ease the width only while opening or closing, since a drag must follow the pointer.
+  // Decided during render, so the render that changes the width already carries the transition.
   const [easing, setEasing] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) { setWasOpen(open); setEasing(true); }
@@ -201,11 +191,7 @@ function SidebarResizer({ width, onChange }: { width: number; onChange: (width: 
   />;
 }
 
-/**
- * Search (IR-1161), Pinned and Recents, each Conversation a link to its own
- * address with Pin, Rename (IR-1160) and Delete. Beside the answer on a wide
- * page, and in the history drawer on a phone (IR-570).
- */
+/** Search (IR-1161), Pinned and Recents: beside the answer on a wide page, in a drawer on a phone (IR-570). */
 export function ConversationHistoryList({
   conversations, activeId, search, onDelete, onRename, onNewConversation, searchRef: givenRef,
 }: {
@@ -363,11 +349,8 @@ function HistoryRow({ entry, updatedAt, active, pinned, onPin, onRename, onDelet
     { key: "delete", label: "Delete", danger: true, onSelect: onDelete },
   ];
 
-  // One line, ending in "…" when it doesn't fit: the seventh cut DESIGN.md's Full Text
-  // Rule allows (IR-1253). The whole title stays the link's accessible name, shows in a
-  // tooltip on hover and keyboard focus while it is cut (a `title` alone would not show
-  // on focus), and the conversation shows it. Never wrapping is what keeps the row's
-  // height still when the ⋯ menu appears on hover; wrapped, a long title reflowed.
+  // One line ending in "…": the seventh cut of the Full Text Rule (IR-1253). The whole title stays the accessible name
+  // and shows in a tooltip on hover and focus. Not wrapping keeps the row's height still when the ⋯ menu appears.
   return <li ref={rowRef} onMouseEnter={measure} onFocus={measure}
     className={cn("group relative flex items-center rounded-control",
       active ? HERE : cn("text-ink", MAROON_HOVER))}>
@@ -389,11 +372,7 @@ function HistoryRow({ entry, updatedAt, active, pinned, onPin, onRename, onDelet
   </li>;
 }
 
-/**
- * Starts a new conversation (IR-1306): a quiet row under the search box, above
- * Pinned, laid out like the conversations it starts. It is the list's own action,
- * so it is not a filled button; the maroon wash on hover is the one the rows share.
- */
+/** A quiet row, not a filled button: it is the list's own action (IR-1306). */
 export function NewConversationButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick}
