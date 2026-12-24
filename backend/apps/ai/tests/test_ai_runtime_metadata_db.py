@@ -363,9 +363,7 @@ def conversation_of(client, holder, dsn, grant, reader_key):
 
 def test_two_readers_name_a_paper_count_an_area_and_get_a_sample_from_the_same_published_papers(
         api, runtime):
-    """Before IR-1252 each reader got their own population; the owner's draft was
-    theirs alone. Now only published papers reach the AI, and every reader may
-    read those, so both readers get the same answer."""
+    """Only published papers reach the AI (IR-1252), so both readers get the same answer."""
     client, holder = api
     owner, other = make_user("demo-owner@cit.edu"), make_user("demo-other@cit.edu")
     hydrology = area("Hydrology")

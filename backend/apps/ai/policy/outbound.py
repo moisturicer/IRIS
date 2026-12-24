@@ -1,8 +1,6 @@
-"""The outbound guard: rechecked before every physical provider attempt (IR-720).
-
-Reading permission is not transmission permission. Each attempt rechecks the
-reader's current access, scope, the source revision read, disclosure and the
-recipient's provider policy. Content already sent cannot be recalled.
+"""The outbound guard, rechecked before every physical provider attempt: access,
+scope, source revision, disclosure and provider policy. Sent content cannot be
+recalled.
 """
 
 from __future__ import annotations
@@ -51,7 +49,7 @@ class Dependency:
 
 
 def configured_provider_permits(model: Optional[str]) -> bool:
-    """Only a model IRIS's configuration names; its data terms are the developer's choice (IR-996)."""
+    """Only a model IRIS's configuration names."""
     from django.conf import settings
     from django.core.exceptions import ImproperlyConfigured
 

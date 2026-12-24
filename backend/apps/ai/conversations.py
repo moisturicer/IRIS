@@ -1,17 +1,8 @@
-"""Reading a stored Turn back safely (IR-295, IR-299).
+"""Reading a stored Turn back safely (Django writes none now).
 
-Django stopped writing Turns in IR-957; the AI runtime keeps its own
-Conversations. What remains is reading the Turns Django wrote.
-
-Reading is where the security lives. A stored citation is a pointer, so
-reopening a transcript re-resolves each one now, against two things that may
-have changed since it was written: whether the reader may still see the
-Record (`visible_to(user)`), and whether the chunk it pointed at is still
-live (re-chunking tombstones a chunk rather than deleting it, IR-115). A
-citation into a Record the reader lost access to is dropped outright --
-existence must not leak. A citation whose chunk was tombstoned degrades to a
-record-level pointer instead: the Record is still there to link to, but the
-text it once pointed at may no longer represent it.
+A stored citation is a pointer, re-resolved on each read: one into a Record the
+reader can no longer see is dropped, and one whose chunk was tombstoned degrades
+to a record-level pointer.
 """
 from __future__ import annotations
 
@@ -33,12 +24,8 @@ from apps.ai.grants.reads import research_records
 logger = logging.getLogger(__name__)
 
 def turns_for_reader(conversation: Conversation, user, *, public: bool = False) -> list[dict]:
-    """The conversation's Turns, every citation re-resolved against ``user``.
-
-    Two queries for the whole transcript, not one pair per citation: which
-    cited Records the reader may still see, and which cited chunks are still
-    live. Everything else -- dropping an invisible citation, degrading a
-    tombstoned one -- is a lookup into those two results.
+    """The Conversation's Turns, citations re-resolved against `user`, in two queries for
+    the whole transcript.
     """
     return _for_reader(
         list(conversation.turns.prefetch_related("citations")), user, public=public
@@ -46,17 +33,13 @@ def turns_for_reader(conversation: Conversation, user, *, public: bool = False) 
 
 
 def turn_for_reader(turn: Turn, user, *, public: bool = False) -> dict:
-    """One Turn, re-resolved exactly as a reopened transcript would show it.
-
-    What a queued run's replayed `done` is built from (IR-544), so a reader
-    who reconnects gets the permissions of now, not of when it was written.
-    """
+    """One Turn as a reopened transcript shows it, with the permissions of now."""
     turn = Turn.objects.prefetch_related("citations").get(pk=turn.pk)
     return _for_reader([turn], user, public=public)[0]
 
 
 def _for_reader(turns: list, user, *, public: bool = False) -> list[dict]:
-    """``public`` (IR-595) projects bodies through `apps.ai.public`; stored data is kept."""
+    """`public` projects bodies through `apps.ai.public`."""
     all_citations = [
         citation for turn in turns for citation in turn.citations.all()
     ]
@@ -86,13 +69,10 @@ def _for_reader(turns: list, user, *, public: bool = False) -> list[dict]:
             deleted_at__isnull=True,
             chunk_set__is_active=True,
         )
-        # `page_sizes` lives on the chunk set, and regions are useless
-        # without it (IR-334).
+        # Regions are useless without the chunk set's `page_sizes`.
         .select_related("chunk_set")
-        # Exactly the fields `_resolve_citation` reads. Deferred, not
-        # excluded -- accessing anything else here fires a silent
-        # per-instance query, so a field this helper starts reading must be
-        # added here too.
+        # Exactly what `_resolve_citation` reads: any other field fires a silent query per
+        # row, so add it here.
         .only("content", "source_page", "context_path", "bboxes",
               "chunk_set__page_sizes")
     }
@@ -111,12 +91,9 @@ def _for_reader(turns: list, user, *, public: bool = False) -> list[dict]:
             "degraded": turn.degraded,
             "widened": turn.widened,
             "had_reasoning": turn.had_reasoning,
-            # The working behind the answer (IR-381), for the collapsed panel
-            # the transcript reopens with. `None` rather than `""` so a client
-            # need not distinguish "no reasoning" from an empty string.
+            # `None` rather than `""` when there is no reasoning.
             "reasoning": turn.reasoning or None,
-            # Kept alongside `state == "partial"` for clients that render the
-            # fragment with a notice (IR-328/329, IR-458).
+            # For clients that show the fragment with a notice.
             "partial": turn.state == PARTIAL,
             "created_at": turn.created_at,
             "citations": [
@@ -153,8 +130,8 @@ def _for_reader(turns: list, user, *, public: bool = False) -> list[dict]:
                 body.pop("comparison", None)
                 body.pop("listing", None)
                 continue
-            # A degraded historical pointer proves access, not the version
-            # that supported the analysis. Never revive its derived summary.
+            # A degraded pointer proves access, not the version behind the analysis, so never
+            # revive its summary.
             current = all(c.chunk_id in live_chunks for c in turn.citations.all())
             summary = public_protocol.summary_for(turn, len(body["citations"])) if current else None
             if summary:
@@ -166,12 +143,8 @@ def _for_reader(turns: list, user, *, public: bool = False) -> list[dict]:
 def _resolve_citation(citation, visible_titles, live_chunks) -> Optional[dict]:
     """One stored citation, re-resolved against what the reader may see now.
 
-    ``None`` when the Record is no longer visible -- existence must not leak,
-    so this is indistinguishable from a citation that was never stored at
-    all. A record-level pointer (no ``text``, no ``record_title``) when the
-    Record is visible but the chunk it pointed at was removed or superseded
-    by a re-chunk: the text it once quoted may no longer represent the record, so
-    showing it would be a stale quote rather than a re-resolved one.
+    None when the Record is not visible: existence must not leak. A record-level
+    pointer when the chunk was removed or superseded, to avoid a stale quote.
     """
     if citation.record_id not in visible_titles:
         return None
@@ -200,13 +173,13 @@ def _resolve_citation(citation, visible_titles, live_chunks) -> Optional[dict]:
 
 
 def _listing_answer(body: dict, turn, records) -> dict:
-    """A candidate listing's answer is its wording, rebuilt so it counts only what this reader sees."""
+    """A listing's wording, rebuilt so it counts only what this reader sees."""
     if "candidates" not in turn.listing:
         return body
     from apps.ai.stored_listing import reader_view
 
     wording = reader_view(turn.listing, records)["wording"]
-    # The sentence is `answer` when something matched and `message` when not.
+    # The sentence is `answer` when something matched, `message` when not.
     return {key: wording if value == turn.answer else value for key, value in body.items()}
 
 

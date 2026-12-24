@@ -1,12 +1,6 @@
-"""The decision table behind what may leave the deployment (IR-127, ADR-052).
+"""The decision table behind what may leave the deployment (ADR-015, ADR-052).
 
-Pure, and deliberately so: this is the gate ADR-015 puts in front of every
-outbound call to a commercial AI vendor, and a gate whose tests need a
-database, a network or a clock is a gate nobody runs.
-
-The policy reads a paper's embargo *state* and never a date (ADR-052 §9), so
-there is no boundary to test here. That a passed date stays refused is asserted
-against real rows in ``test_embargo_rows.py``.
+Pure. The policy reads an embargo's state, never a date.
 """
 
 import pytest
@@ -35,9 +29,7 @@ class EmbargoStateTests:
 
     @pytest.mark.parametrize("value", ["", "expired", "none", "unknown", None])
     def test_a_state_the_policy_does_not_know_refuses(self, value):
-        """Fails closed. ADR-052 replaced "expired", IR-882 removed "none" and
-        "unknown", and a value that reaches this gate by mistake must never read
-        as permission."""
+        """Fails closed: a stale or unknown state must never read as permission."""
         decision = may_disclose(_inputs(embargo=value))
         assert decision.allowed is False
         assert decision.reasons == (Reason.EMBARGO_UNKNOWN,)
@@ -147,8 +139,7 @@ class DecisionValueTests:
 
 
 class IndependentInputTests:
-    """ADR-015 names three inputs. The point of keeping them separate is that
-    a caller cannot collapse them into one flag and lose a case."""
+    """Separate inputs, so none can be collapsed into one flag and lost."""
 
     @pytest.mark.parametrize(
         "overrides",

@@ -1,18 +1,8 @@
-"""A question answered by a worker rather than the request (IR-544, ADR-040).
+"""A question answered by a worker rather than the request (ADR-040).
 
-Three tables. `AskRun` is the owned run: who asked, in which Conversation,
-the validated request, its original deadline and its one terminal outcome.
-`AskRunAttempt` is one worker's go at it -- a redelivered message gets a new
-attempt, and `AskRun.current_attempt` is the fencing token: only the attempt
-it names may append to the journal or finish the run. `AskRunEvent` is the
-ordered public journal a reader replays from a cursor.
-
-Kept apart from `ResearchRun` on purpose: that table is the planner's private
-telemetry and exists only on the research lane, while any lane can be queued.
-An attempt links to the `ResearchRun` its planner wrote instead.
-
-Everything cascades from the Conversation, so deleting one deletes its runs
-and journal, and a run whose Conversation is gone cannot write a Turn.
+`AskRunAttempt` is one worker's go; `AskRun.current_attempt` is the fencing token:
+only it may append or finish. `AskRunEvent` is the ordered public journal. All
+cascade from the Conversation, so a deleted one cannot gain a Turn.
 """
 
 import uuid
@@ -23,7 +13,7 @@ from django.db import models
 
 QUEUED = "queued"
 RUNNING = "running"
-#: Terminal states. `succeeded` and `partial` carry a Turn; the other two do not.
+# Terminal states; only `succeeded` and `partial` carry a Turn.
 SUCCEEDED = "succeeded"
 PARTIAL = "partial"
 FAILED = "failed"
@@ -31,10 +21,7 @@ EXPIRED = "expired"
 #: The asker stopped it (IR-548). No Turn, and nothing written after.
 CANCELLED = "cancelled"
 TERMINAL_STATES = frozenset({SUCCEEDED, PARTIAL, FAILED, EXPIRED, CANCELLED})
-#: Ended without an answer, so the asker may retry it. Not `partial`: that
-#: run already wrote its fragment as a Turn, and a retry would add a second
-#: Turn for the same question. The reader asks again instead.
-RETRYABLE_STATES = frozenset({FAILED, EXPIRED, CANCELLED})
+
 
 _RUN_STATES = [
     (s, s.title()) for s in (QUEUED, RUNNING, SUCCEEDED, PARTIAL, FAILED, EXPIRED, CANCELLED)
@@ -43,7 +30,7 @@ _RUN_STATES = [
 
 class AskRunQuerySet(models.QuerySet):
     def owned_by(self, user):
-        """The whole privacy rule: a run is reachable only by its asker."""
+        """The privacy rule: a run is reachable only by its asker."""
         return self.filter(user=user)
 
 
@@ -116,7 +103,7 @@ class AskRunAttempt(models.Model):
 
 
 class AskRunEvent(models.Model):
-    """One public event. Names, codes, counts and answer text; never reasoning."""
+    """One public event: names, codes, counts and answer text; never reasoning."""
 
     run = models.ForeignKey(AskRun, on_delete=models.CASCADE, related_name="events")
     sequence = models.PositiveIntegerField()

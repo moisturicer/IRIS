@@ -1,8 +1,4 @@
-"""The one-sentence hook written with the Overview (IR-604).
-
-The hook rides on the Overview's completion, so the whole paper is sent once.
-It is optional: a missing, blank or over-long hook is no hook.
-"""
+"""The one-sentence hook written with the Overview, on the same completion. Optional."""
 
 from __future__ import annotations
 

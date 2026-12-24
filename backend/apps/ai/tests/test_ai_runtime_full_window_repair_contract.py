@@ -1,9 +1,4 @@
-"""A draft that fails a check when no repair fits the window still reaches the reader (ADR-049 §15, §17).
-
-Taken from seven cross-paper questions of the 2026-12-23 development run: each
-ended `context_exhausted` after its draft was written, because the repair
-request did not fit. A recording model scripts every reply.
-"""
+"""A draft that fails a check when no repair fits the window still reaches the reader (ADR-049 §15, §17)."""
 
 import dataclasses
 import sys

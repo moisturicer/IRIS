@@ -1,27 +1,8 @@
 """One adapter for every vendor that speaks the OpenAI chat format (ADR-036).
 
-Groq, OpenRouter, OpenAI, Together, Fireworks, vLLM and Ollama differ in a base
-URL, an API key and a model string. **Adapters key on the protocol, not the
-vendor**: one adapter per vendor would be five near-identical files that drift,
-where this makes switching Groq for OpenRouter a `.env` change with no new code.
-
-Groq in development, OpenRouter in production, per ADR-036.
-
-**Where they differ, a dialect says so** (IR-382, `dialects.py`). Extra request
-fields, the attribute a reasoning token arrives on, and the citation markers
-the models behind a vendor habitually emit are one collaborator's knowledge,
-injected here. The transport below -- the HTTP call, the error classification,
-the streaming loop -- is written once and names no vendor.
-
-**No silent fall-through.** An absent key raises rather than degrading to a
-mock or a local model -- the failure mode ADR-036 records the previous
-`if/else` provider factory for, and the same rule the chunker registry applies
-to an unknown strategy id.
-
-Carries no retries, rate limiting or circuit breaking. Those compose around the
-port in `apps/ai/resilience/` (IR-132), for the same reason the Voyage adapter
-carries none: an adapter that retries internally cannot be tested for the
-failure it hides.
+Keyed on the protocol, not the vendor; differences live in `dialects.py`. An
+absent key raises rather than degrading to a mock or a local model. No retries or
+breaking here: those compose around the port in `apps/ai/resilience/`.
 """
 
 from __future__ import annotations
@@ -53,15 +34,8 @@ from .tool_calling import (
 class LLMUnavailable(RuntimeError):
     """The model could not answer.
 
-    One exception type for every vendor failure -- a Groq 429, an OpenRouter
-    timeout, a malformed response -- so the resilience stack has one thing to
-    catch and the domain never learns a vendor's exception hierarchy. This is
-    the anti-corruption boundary; vendor quirks stop here.
-
-    ``kind`` adds *why*, without widening that boundary (IR-320): every
-    existing catch site still just catches ``LLMUnavailable``, and a caller
-    that wants to branch on the reason reads ``.kind`` rather than the vendor
-    exception this type replaced.
+    One exception for every vendor failure, so callers never learn a vendor's
+    hierarchy. `kind` says why.
     """
 
     def __init__(self, message: str, kind: ErrorKind = ErrorKind.UNKNOWN) -> None:
@@ -72,8 +46,8 @@ class LLMUnavailable(RuntimeError):
 class DeadlineExceeded(LLMUnavailable):
     """The run's own deadline passed, before or during a call.
 
-    Kind `timeout`, but the caller's budget ran out, not the vendor: retry,
-    model fallback and the circuit breaker all leave it alone.
+    Kind `timeout`, but not the vendor's fault: retry, fallback and the breaker leave
+    it alone.
     """
 
     counts_against_circuit = False
@@ -83,28 +57,15 @@ class DeadlineExceeded(LLMUnavailable):
 
 
 def is_configured() -> bool:
-    """Whether this adapter has what it needs to reach a vendor.
-
-    Here rather than on ``LLMProvider``: the port transports a prompt and
-    nothing else, and asking every implementation "are you configured?" would
-    oblige a fake to answer a question about a vendor account it does not
-    have. Here rather than read off ``settings`` by a caller, because *which*
-    setting configures this adapter is the adapter's own knowledge — and a
-    caller holding a second copy of it is how a status endpoint ends up
-    reporting "generative" against a key the adapter never reads.
+    """Whether this adapter has what it needs to reach a vendor; which setting that is,
+    only the adapter knows.
     """
     return bool(getattr(settings, "LLM_API_KEY", ""))
 
 
 def _classify(exc: Exception) -> ClassifiedError:
-    """Classify a raw failure from ``client.chat.completions.create`` (IR-320).
-
-    The ``openai`` SDK is the client for every vendor this adapter reaches
-    (ADR-036), so its exception hierarchy -- not a per-vendor one -- is the
-    first thing read: it already carries the HTTP status apart from a
-    malformed response. Only a failure the SDK does not model (a raw
-    ``RuntimeError`` a test double raises, or a connection error the SDK
-    itself did not wrap) falls through to the message heuristic.
+    """Classify a raw client failure, from the SDK's exception hierarchy first and the
+    message only as a fallback.
     """
     import openai
 
@@ -154,8 +115,7 @@ def _wire(message: Message) -> dict[str, Any]:
 
 
 def _report(response) -> None:
-    """Hand the vendor's own usage figures to provider admission (IR-545).
-    A response without them leaves the attempt charged at its reservation."""
+    """Report usage to admission; without it the attempt stays charged at its reservation."""
     usage = getattr(response, "usage", None)
     prompt = getattr(usage, "prompt_tokens", None)
     completion = getattr(usage, "completion_tokens", None)
@@ -189,10 +149,8 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
         bounded_attempts: bool = False,
     ) -> None:
         self._max_tokens = max_tokens
-        # IR-545: under provider admission every physical attempt must be one
-        # IRIS admitted and every output bounded. The SDK's own retries are
-        # attempts nobody admitted, so they are switched off, and the
-        # completion cap is sent on tool calls as well.
+        # Under admission every attempt must be admitted and bounded, so the SDK's own
+        # retries are off and tool calls carry the cap too.
         self._bounded_attempts = bounded_attempts
         self._timeout_seconds = timeout_seconds
         self._base_url = base_url
@@ -201,15 +159,10 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
         self._client = client
         self._temperature = temperature
         self._reasoning_effort = reasoning_effort
-        # Only ever set for a vendor whose dialect resolves a model list
-        # itself (IR-385); for every other vendor the list is walked a layer
-        # up, by `FallbackLLMProvider`, one request per model.
+        # Set only for a vendor whose dialect resolves a model list itself; otherwise
+        # `FallbackLLMProvider` walks it.
         self._fallback_models = tuple(fallback_models)
-        # Groq's, when nobody said otherwise -- which is what this adapter
-        # sent unconditionally before dialects existed (IR-382).
         self.dialect: VendorDialect = dialect or DEFAULT_DIALECT
-
-    # -- configuration ------------------------------------------------------
 
     @property
     def model(self) -> str:
@@ -217,13 +170,7 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
 
     @property
     def models(self) -> tuple[str, ...]:
-        """The ordered model list to offer a dialect, or nothing.
-
-        Empty unless this adapter was given fallback models: one model is not
-        a fallback list, and offering it would put a multi-model field on
-        every request that has nothing to fall back to. Same vendor account
-        throughout when it is non-empty (ADR-008 §Amendment).
-        """
+        """The model list to offer a dialect; empty unless there are fallbacks."""
         if not self._fallback_models:
             return ()
         return (self.model, *self._fallback_models)
@@ -252,11 +199,8 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
         return {field: self._max_tokens}
 
     def _resolved_reasoning_effort(self) -> str:
-        """The effort to send, or `""` to send no reasoning configuration.
-
-        `None` means "nothing said here", so the flat setting applies; an
-        explicit `""` is a caller switching reasoning off for this adapter,
-        which is how a Profile with hidden Reasoning is built (IR-380).
+        """The effort to send, or `""` for none. `None` falls back to the flat setting; an
+        explicit `""` switches reasoning off.
         """
         if self._reasoning_effort is not None:
             return self._reasoning_effort
@@ -275,10 +219,8 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
         }
 
     def _call_timeout(self, explicit: Optional[float] = None) -> float:
-        """The timeout for one vendor call, capped by the run's deadline.
-
-        Raises a `timeout` failure, without calling, once the deadline has
-        passed (IR-511).
+        """The timeout for one vendor call, capped by the run's deadline; raises without
+        calling once it has passed.
         """
         if explicit is None:
             explicit = self._timeout_seconds
@@ -316,8 +258,6 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
             **extra,
         )
 
-    # -- the port -----------------------------------------------------------
-
     def generate(self, system: str, user: str) -> str:
         return self.dialect.normalize_citation_markers(self._complete([
             {"role": "system", "content": system},
@@ -335,9 +275,7 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
 
     def _complete(self, messages: list) -> str:
         timeout = self._call_timeout()
-        # An injected client is already configured -- it is how the request
-        # shaping is tested without an account. Only the real one needs a key,
-        # and `_build_client` is where that is demanded.
+        # Only the real client needs a key; an injected one is already configured.
         client = self._client or self._build_client()
 
         extra = self.dialect.request_extras(
@@ -369,22 +307,15 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
 
         content = getattr(choices[0].message, "content", None)
         if not content or not content.strip():
-            # An empty string would render as an answer with no content and no
-            # indication that anything went wrong.
+            # An empty string would render as an empty answer with no sign of failure.
             raise LLMUnavailable("the model returned an empty message")
         return content
 
     def stream(self, system: str, user: str) -> Iterator[StreamDelta]:
-        """Genuine streaming (IR-325), for a model reachable behind this
-        adapter's vendor account.
+        """Streaming for a model behind this account.
 
-        What a request carries beyond the common fields, and which attribute
-        a reasoning token arrives on, are the dialect's to say (IR-382). The
-        loop itself -- opening the stream, classifying a failure, refusing an
-        empty response -- is written once and knows no vendor.
-
-        The timeout bounds each read; a run's deadline is also checked between
-        chunks, so a stream that keeps trickling still stops in time.
+        The timeout bounds each read; the run's deadline is also checked between chunks,
+        so a trickling stream still stops in time.
         """
         timeout = self._call_timeout()
         client = self._client or self._build_client()
@@ -396,8 +327,8 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
         extra.update(self._cap())
 
         if self._bounded_attempts:
-            # Without this an OpenAI-format stream reports no usage at all,
-            # and every streamed answer is charged its worst case (IR-545).
+            # Without this a stream reports no usage and every streamed answer is charged its
+            # worst case.
             extra["stream_options"] = {"include_usage": True}
         try:
             mark_sent(model=self.model)
@@ -456,10 +387,7 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
         *,
         timeout_seconds: Optional[float] = None,
     ) -> ToolCompletion:
-        """One buffered call with `tools` on offer (IR-465, ADR-035 §2).
-
-        Exactly the two-message conversation `converse_with_tools` sends.
-        """
+        """One buffered call with `tools` on offer (ADR-035)."""
         return self.converse_with_tools(
             [SystemMessage(system), UserMessage(user)],
             tools,
@@ -475,11 +403,8 @@ class OpenAICompatibleAdapter(ToolCallingLLM, ImageDescribingLLM):
     ) -> ToolCompletion:
         """One buffered call continuing `messages`, with `tools` on offer.
 
-        Buffered, never streamed: the evidence decision and the planner read
-        the completion whole. The reasoning configuration is the same
-        `generate` sends. Nothing is normalised and nothing is refused for
-        being empty: an empty or malformed completion is the caller's to
-        classify, so it comes back as data. Only a transport failure raises.
+        Nothing is normalised or refused for being empty: that is the caller's to
+        classify. Only a transport failure raises.
         """
         timeout = self._call_timeout(timeout_seconds)
         client = self._client or self._build_client()

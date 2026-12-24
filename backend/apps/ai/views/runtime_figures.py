@@ -1,10 +1,9 @@
-"""A paper's Figures for the AI runtime, which holds no manuscript files (IR-1440, ADR-049).
+"""A paper's Figures for the AI runtime, which holds no manuscript files (ADR-049).
 
-Each call proves two things: the service secret says the runtime is calling,
-and the reader's own grant, checked by PostgreSQL, says for whom. Reader,
-consent, embargo and Manuscript revision are then decided again on every call,
-so access withdrawn mid-answer stops the next one. Every refusal is the 404 of
-a missing Figure. The stored machine description is never sent.
+Each call proves the runtime (service secret) and the reader (their grant, checked
+by PostgreSQL). Access, consent, embargo and revision are decided again every
+call, and every refusal is the 404 of a missing Figure. The stored machine
+description is never sent.
 """
 
 import base64

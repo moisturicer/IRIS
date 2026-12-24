@@ -1,11 +1,5 @@
-"""Shared limits hold across independent processes (IR-545).
-
-Each probe is a separate Python interpreter with its own Django, its own
-connections and no memory shared with this one -- what two Celery workers or
-two replicas are to each other. They start at the same instant and contend
-for the same campaign row in the real test database. A process-local counter
-would let each of them spend the whole limit; the totals below show they
-spent it once between them.
+"""Shared limits hold across independent processes: separate interpreters, as two
+workers or replicas are, contending for one campaign row.
 """
 
 import json

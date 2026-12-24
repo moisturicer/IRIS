@@ -1,20 +1,6 @@
-"""Chunk and record embedding through the provider port (IR-281, ADR-024).
-
-Two things are asserted here that nothing else can assert.
-
-**That the vendor is not called when it need not be.** Every guard in
-``apps.ai.indexing`` runs *before* the call, and the only way to show a call
-did not happen is to count calls on a provider that records them — a fake
-that embeds honestly and keeps a tally, not a mock asserting a sequence.
-
-**That vectors land under the active Embedding Space, keyed by chunk and
-space together.** Which is a database fact, so these need a live Postgres and
-``db_required`` skips them cleanly where there is none.
-
-The request *shaping* — that chunks reach the wire grouped by document, at
-the contextualized endpoint — is asserted next door in
-``apps/ai/providers/tests/test_voyage_adapter.py`` against an injected
-transport, with no network and no vendor account.
+"""Chunk and record embedding through the provider port (IR-281, ADR-024): the
+vendor is not called when it need not be, and vectors land keyed by chunk and
+space together.
 """
 
 import pytest
@@ -43,12 +29,7 @@ pytestmark = [pytest.mark.db_required, pytest.mark.django_db]
 
 
 class _CountingEmbedder(DeterministicEmbeddingProvider):
-    """A real embedder that remembers how often it was asked.
-
-    Counting *calls* and *chunks* separately, because the two answer
-    different questions: whether a run spent anything at all, and whether it
-    spent more than it had to.
-    """
+    """Counts calls and chunks: whether a run spent anything, and whether more than it had to."""
 
     def __init__(self, dimensions=VECTOR_COLUMN_DIMENSIONS):
         super().__init__(dimensions=dimensions)
@@ -70,12 +51,7 @@ class _CountingEmbedder(DeterministicEmbeddingProvider):
 
 @pytest.fixture(autouse=True)
 def _one_active_space():
-    """Exactly one active space, at the width the columns actually hold.
-
-    Migration 0003 seeds one on every fresh test database; these tests want
-    a row they can name, so the seeded one is replaced rather than worked
-    around.
-    """
+    """Exactly one active space, at the column width, replacing the one migration 0003 seeds."""
     EmbeddingSpace.objects.all().delete()
     return EmbeddingSpace.objects.create(
         model_id="voyage-context-4",
@@ -141,9 +117,7 @@ class ChunkEmbeddingTests:
         assert all(len(row.embedding) == VECTOR_COLUMN_DIMENSIONS for row in rows)
 
     def test_the_chunks_reach_the_provider_as_one_document_in_reading_order(self):
-        """Grouping is the contract (ADR-015): a contextualized embedder that
-        is handed loose chunks returns vectors that have lost the context the
-        model was chosen for, and look completely normal."""
+        """Grouping is the contract (ADR-015): loose chunks lose their context and look normal."""
         record = _disclosable_record()
         _with_chunks(record, "first", "second", "third")
         provider = _CountingEmbedder()
@@ -206,9 +180,7 @@ class IdempotencyTests:
         assert ChunkEmbedding.objects.filter(chunk__record=record).count() == 2
 
     def test_a_re_chunk_pays_only_for_the_chunks_whose_text_changed(self):
-        """The unchanged-text skip has one definition, not two: a surviving
-        chunk's vector is carried across by the repository, and "already has
-        a row in this space" is what this reads."""
+        """The unchanged-text skip reads whether a chunk already has a row in this space."""
         record = _disclosable_record()
         _with_chunks(record, "alpha", "beta")
         embed_active_chunk_set(record.id, provider=_CountingEmbedder())
@@ -244,9 +216,7 @@ class IdempotencyTests:
 
 class SpaceConsistencyTests:
     def test_a_provider_of_the_wrong_width_is_refused_before_the_vendor_call(self):
-        """The mistake this catches writes a vector the column *accepts* and
-        that means something else — the kind that returns plausible rankings
-        forever."""
+        """The column would accept it, and the rankings would look plausible forever."""
         from django.core.exceptions import ImproperlyConfigured
 
         record = _disclosable_record()
@@ -293,9 +263,7 @@ class SpaceConsistencyTests:
 
 
 class DisclosureGateTests:
-    """Embedding sends the document's own words to a commercial vendor, so it
-    sits behind the same gate as reranking and answer generation (ADR-015
-    §Security Impact)."""
+    """Embedding sends the document's words to a vendor: same gate as reranking and answers (ADR-015)."""
 
     def test_a_record_the_policy_refuses_is_never_sent(self):
         record = _disclosable_record()
@@ -312,8 +280,7 @@ class DisclosureGateTests:
         assert not ChunkEmbedding.objects.filter(chunk__record=record).exists()
 
     def test_a_record_nobody_has_released_is_refused(self):
-        """ADR-052 §3 as amended for IR-882. Every paper starts embargoed and only a
-        release lets it be sent. It should fail loudly the day someone changes that."""
+        """Every paper starts embargoed and only a release lets it be sent (ADR-052 §3, IR-882)."""
         record = Record.objects.create(
             title="A thesis",
             abstract="An abstract.",
@@ -332,8 +299,7 @@ class DisclosureGateTests:
 
 class RecordSummaryTests:
     def test_a_record_summary_is_embedded_in_process_with_no_gateway(self, space):
-        """ADR-024. The gateway call this replaces posted to a route that was
-        never registered, at an endpoint that returns no vector field."""
+        """ADR-024: embedded in-process, never through the gateway."""
         record = _disclosable_record(title="Pond sampling", abstract="Weekly.")
         provider = _CountingEmbedder()
 
@@ -379,9 +345,7 @@ class RecordSummaryTests:
 
 
 class LongDocumentWindowTests:
-    """IR-423. A paper over voyage-context-4's 32k-token window used to be sent
-    as one document and rejected with a 400, so it got no vectors at all. It is
-    now presented as consecutive windows, each its own document."""
+    """A paper over the 32k-token window is sent as consecutive windows, each a document (IR-423)."""
 
     def _long_record(self, chunks=60, words=700):
         record = _disclosable_record()
@@ -419,9 +383,7 @@ class LongDocumentWindowTests:
         assert rows.values("chunk_id").distinct().count() == 60
 
     def test_vectors_stay_attached_to_the_right_chunk_across_windows(self, space):
-        """Order is the whole invariant: vectors are matched positionally, so a
-        window boundary that shifted one would attach a vector to the wrong
-        passage and look completely normal."""
+        """Vectors are matched positionally, so a shifted window boundary would misattach them."""
         record = self._long_record()
         provider = _CountingEmbedder()
 

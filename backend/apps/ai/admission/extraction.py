@@ -1,8 +1,7 @@
-"""Admission around an Extractor that leaves campus (IR-850, ADR-041, ADR-056 §6).
+"""Admission around an Extractor that leaves campus (ADR-041).
 
-One read is one attempt: refused unless admission enforces, reserved at pages x
-the price per page, gated again just before sending, and settled to
-the pages reported or kept at the reservation, at Unstructured's price (IR-983).
+One read is one attempt: reserved at pages x price per page, gated again just
+before sending, settled to the pages reported or kept at the reservation.
 """
 
 from __future__ import annotations

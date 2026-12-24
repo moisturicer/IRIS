@@ -1,9 +1,4 @@
-"""Mapping a Record onto the policy's three inputs (IR-127).
-
-Tested against stubs rather than the ORM: the mapping is the interesting part
-and it is pure, so making these database tests would buy nothing and cost the
-ability to run them anywhere. Real rows are in ``test_embargo_rows.py``.
-"""
+"""Mapping a Record onto the policy's inputs, against stubs; real rows are elsewhere."""
 
 import pytest
 
@@ -36,9 +31,7 @@ class RecordAdapterTests:
 
     @pytest.mark.parametrize(("stored", "given"), [(True, True), (False, False), (None, False)])
     def test_consent_is_the_answer_the_paper_keeps(self, stored, given):
-        """`Record.ai_consent` (ADR-054 decisions 9-10, IR-791), replacing the
-        per-paper stamp `Record.dpa_accepted` deliberately. Only True is consent:
-        a No and no stored answer are both refused."""
+        """`ai_consent`, not `dpa_accepted`: only True is consent."""
         assert inputs_for_record(_Record(ai_consent=stored)).consent_given is given
 
     @pytest.mark.parametrize("state", list(EmbargoState))

@@ -1,11 +1,7 @@
-"""Unstructured reads of the corpus for IR-1054, before the IR-988 cutover.
+"""Unstructured reads of the corpus for evaluation, building trial chunk sets.
 
-Each read replaces the paper's stored extraction, so trial chunk sets
-(`apps.ai.trials`) can be built from it with extractor ``unstructured``.
-The live chunk set is left alone. Meant for a database copy: on a shared
-dev database it would leave live chunks pointing at a replaced read.
-
-Shaping is re-run with IRIS's own PDF evidence (IR-1053, IR-1057).
+Each read replaces the paper's stored extraction while the live chunk set stays,
+so use a database copy.
 """
 
 from __future__ import annotations
@@ -17,7 +13,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
-#: ADR-067's IR-984 amendment: $0.015 a page for hi_res. An estimate only.
+# $0.015 a page for hi_res (ADR-067). An estimate only.
 USD_PER_PAGE = Decimal("0.015")
 
 ALREADY_READ = "already read by Unstructured"
@@ -129,8 +125,9 @@ def store_media(
     load: Callable = _manuscript_bytes,
     crop: Callable = _crop,
 ) -> dict[int, tuple[int, int]]:
-    """``(figures, formulas)`` stored for each paper already read by Unstructured,
-    from its stored read and PDF. Nothing is sent to Unstructured."""
+    """`(figures, formulas)` stored for each paper already read by Unstructured. Nothing
+    is sent to Unstructured.
+    """
     from apps.ai.extraction import document_from_json
     from apps.documents.models import DocumentKind, PdfExtraction
 

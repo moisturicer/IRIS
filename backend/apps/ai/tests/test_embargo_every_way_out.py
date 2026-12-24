@@ -1,15 +1,9 @@
-"""
-The embargo decides what leaves, on every path to a vendor (ADR-052, IR-811).
+"""The embargo decides what leaves, on every path to a vendor (ADR-052, IR-811).
 
-These run the shipped gate on real rows: no test here injects `permits`, because
-one that did could pass with the gate disconnected. A fake vendor stands at each
-exit and records what reached it, so "refused" means the text never arrived.
-
-Paths: indexing and the AI Overview. Django's chat answer path, with its
-reranker and answering model, is retired (IR-957); the AI runtime's own gate
-is tested in `ai/`. Later classes hold test data to the same gate, now IR-317's
-bypass is gone (IR-815), and the acts that change an embargo after submission,
-old chat answers included (IR-812).
+These run the shipped gate on real rows: a test that injected `permits` could
+pass with the gate disconnected. A fake vendor records what reached it.
+Django's paths are indexing and the AI Overview; the AI runtime's gate is
+tested in `ai/`.
 """
 
 import importlib.util
@@ -316,10 +310,8 @@ class TestTheBypassIsGone:
         assert "disclosure_bypass" not in response.json()
 
     def test_a_line_left_in_someones_env_opens_nothing(self, embedder, space):
-        """A `.env` from before this change still says it. It must do nothing.
-
-        Read off the default root, because the bypass worked by installing one at
-        startup, and a test that installed its own would never see that.
+        """A `.env` line left from before IR-815 must do nothing. Read off the default
+        root, because the bypass installed one at startup.
         """
         record = _paper(embedder, space, {})
 

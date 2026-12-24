@@ -1,13 +1,6 @@
-"""Deterministic stand-ins for the vendor ports (IR-128).
+"""Deterministic stand-ins for the vendor ports: real implementations, not mocks.
 
-Real implementations, not mock objects. A mock asserts that a call *sequence*
-happened; these produce genuine output from genuine input, so a test fails
-when the contract changes rather than when an incidental call order does.
-
-Nothing here touches a network, so the whole query lane is testable without a
-vendor account -- which matters because the retrieval tests in IR-129 are the
-security tests, and a security test that only runs where a paid API key is
-configured is a security test that does not run.
+No network, so the retrieval security tests run without a paid key.
 """
 
 from __future__ import annotations
@@ -29,35 +22,21 @@ from .tool_calling import (
 )
 
 
-#: Reserved dimension carrying the document/query marker. Reproducing
-#: Voyage's asymmetry matters (ADR-015 rule 3), but a fake whose asymmetry
-#: *destroys* similarity cannot stand in for one: retrieval tests would have
-#: no closest passage to find. A small marker on one axis keeps
-#: `embed_documents(x) != embed_query(x)` assertable while leaving cosine
-#: similarity dominated by the shared tokens.
+# The dimension carrying the document/query marker: enough to keep the two
+# embeddings different (ADR-015 rule 3) without destroying similarity.
 _MARKER_DIMENSION = 0
 _MARKER_WEIGHT = 0.05
 
 
 def _feature_vector(text: str, dimensions: int, marker: float, salt: str = "") -> list[float]:
-    """A hashed bag-of-words vector.
-
-    Feature hashing rather than a random draw, so the fake behaves like an
-    embedder in the one way the tests depend on: **text that shares words
-    lands close together**. That is what lets retrieval, ranking and reranking
-    be tested end to end with no vendor account -- and IR-129's tests are the
-    security tests, so they must run everywhere.
-
-    Deterministic across runs and processes: the same text always produces the
-    same vector, which is the property the contract suite asserts and the one
-    that makes a cached vector testable.
+    """A hashed bag-of-words vector: deterministic across processes, and texts sharing
+    words land close together.
     """
     values = [0.0] * dimensions
     for token in text.lower().split():
         digest = hashlib.sha256((salt + token).encode("utf-8")).digest()
         index = int.from_bytes(digest[:4], "big") % dimensions
-        # Sign from a second byte, so unrelated tokens can cancel rather than
-        # only ever accumulating towards one corner of the space.
+        # Sign from a second byte, so unrelated tokens can cancel.
         values[index] += 1.0 if digest[4] % 2 else -1.0
 
     values[_MARKER_DIMENSION] += marker
@@ -67,13 +46,8 @@ def _feature_vector(text: str, dimensions: int, marker: float, salt: str = "") -
 
 
 class DeterministicEmbeddingProvider(EmbeddingProvider):
-    """Embeds by hashing. Same text, same vector, forever.
-
-    Documents and queries carry opposite markers, so the asymmetry ADR-015
-    rule 3 exists to protect is *reproduced* rather than papered over: a test
-    that accidentally embeds a query with the document method gets different
-    numbers here, exactly as it would against Voyage -- while text that
-    shares words still lands close, so ranking is testable.
+    """Embeds by hashing. Documents and queries carry opposite markers, so embedding a
+    query as a document shows, as it would with Voyage.
     """
 
     def __init__(self, dimensions: int = 1024, model_id: Optional[str] = None) -> None:
@@ -90,8 +64,7 @@ class DeterministicEmbeddingProvider(EmbeddingProvider):
 
     @property
     def _salt(self) -> str:
-        # A named identity lands in its own region of the space (IR-752), so
-        # two identities can be told apart in a test. Unnamed stays as it was.
+        # A named identity lands in its own region, so two can be told apart in a test.
         return f"{self._model_id}:" if self._model_id else ""
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
@@ -102,17 +75,8 @@ class DeterministicEmbeddingProvider(EmbeddingProvider):
     def embed_document_chunks(
         self, documents: Sequence[Sequence[str]]
     ) -> list[list[list[float]]]:
-        """Contextualized in shape, not in effect.
-
-        A chunk's vector here depends on its own text alone, because a
-        hashed bag of words has nowhere to put a document's context. That is
-        the one place this fake is *not* a behavioural substitute for Voyage,
-        and it is stated rather than hidden: a test asserting that context
-        changes a vector cannot be written against this, and a test asserting
-        the grouping reaches the wire belongs in the adapter's own suite.
-
-        The shape it does reproduce faithfully — one list per document, in
-        order — is what every caller downstream actually depends on.
+        """Contextualized in shape, not in effect: a vector depends on its own chunk only,
+        so this cannot test that context changes a vector.
         """
         return [self.embed_documents(document) for document in documents]
 
@@ -144,18 +108,12 @@ class ScriptedReranker(Reranker):
             )
             for i, text in enumerate(candidates)
         ]
-        # Stable on ties: equal scores keep input order, so the output is
-        # deterministic rather than dependent on sort implementation.
+        # Ties keep input order.
         return sorted(scored, key=lambda c: (-c.score, c.index))
 
 
 class ScriptedLLM(LLMProvider):
-    """A deterministic stand-in for an inference vendor.
-
-    Echoes a citation marker back so the citation-parsing tests in
-    `apps/ai/answers/` have something realistic to parse, and so the whole
-    answer path is exercisable with no key and no network.
-    """
+    """Echoes a citation marker back, so the whole answer path runs with no key."""
 
     def __init__(
         self,
@@ -163,10 +121,7 @@ class ScriptedLLM(LLMProvider):
         stream_deltas: Optional[Sequence[StreamDelta]] = None,
     ):
         self._reply = reply
-        # ``None`` means "no script" -- `stream()` then falls through to the
-        # port's own default, which wraps `generate()` as a single delta.
-        # Given explicitly (IR-326), it lets a streaming test assert on
-        # multiple `TextDelta` events without a vendor account.
+        # None falls through to the port's default `stream()`.
         self._stream_deltas = stream_deltas
         self.calls: list[tuple[str, str]] = []
 
@@ -184,8 +139,7 @@ class ScriptedLLM(LLMProvider):
 
 @dataclass(frozen=True)
 class ToolRequest:
-    """One `complete_with_tools` call as it was actually sent, for a test to
-    assert on -- including what it did **not** carry."""
+    """One `complete_with_tools` call as it was sent."""
 
     system: str
     user: str
@@ -202,8 +156,7 @@ class ConversationRequest:
     timeout_seconds: Optional[float]
 
 
-#: What a scripted tool-calling provider hands back for one call: a completion,
-#: an exception to raise, or a function of the request producing either.
+# A scripted step: a completion, an exception, or a function of the request.
 ToolScriptStep = Union[ToolCompletion, BaseException]
 ToolScript = Union[
     Sequence[ToolScriptStep], Callable[[ToolRequest], ToolScriptStep]
@@ -211,16 +164,8 @@ ToolScript = Union[
 
 
 class ScriptedToolCallingLLM(ScriptedLLM, ToolCallingLLM):
-    """A scripted stand-in that can also carry a tool-calling decision.
-
-    A sequence is consumed one step per call and **raises when exhausted**,
-    rather than repeating its last step: a test that makes more calls than it
-    scripted has a bug, and a silent repeat would hide it. A callable is for a
-    run over many questions, where the reply depends on the question.
-
-    Every shape the evidence decision has to survive is one constructor away
-    (`calling`, `answering`, `empty`, `calling_twice`, ...), so a test names
-    the case instead of assembling the dataclass.
+    """A scripted tool-calling provider. A sequence raises when exhausted rather than
+    repeating, which would hide an extra call.
     """
 
     def __init__(self, script: ToolScript = (), **kwargs) -> None:
@@ -249,8 +194,7 @@ class ScriptedToolCallingLLM(ScriptedLLM, ToolCallingLLM):
         *,
         timeout_seconds: Optional[float] = None,
     ) -> ToolCompletion:
-        """Shares the script with `complete_with_tools`; a callable script
-        receives a `ToolRequest` whose `user` is the last user message."""
+        """Shares the script; a callable script gets the last user message as `user`."""
         self.conversation_requests.append(
             ConversationRequest(tuple(messages), tuple(tools), timeout_seconds)
         )
@@ -274,8 +218,6 @@ class ScriptedToolCallingLLM(ScriptedLLM, ToolCallingLLM):
         if isinstance(step, BaseException):
             raise step
         return step
-
-    # -- named shapes -------------------------------------------------------
 
     @staticmethod
     def calling(

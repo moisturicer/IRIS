@@ -1,7 +1,4 @@
-"""Tables under the research-read policy (IR-718, ADR-049 §5).
-
-`ai/0035` puts one SELECT policy on each.
-"""
+"""Tables under the research-read policy (ADR-049); `ai/0035` puts one SELECT policy on each."""
 
 from __future__ import annotations
 

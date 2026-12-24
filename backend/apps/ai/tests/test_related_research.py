@@ -1,17 +1,7 @@
-"""The Novelty check: a Proposal's owner sees related published research (IR-312).
+"""The Novelty check: a Proposal's owner sees related published research (IR-312,
+ADR-029 §2 as amended), recomputed on every view.
 
-ADR-029 §2 and its 2026-09-26 amendment, item 9. A Proposal is compared
-against **published** work, and its owner sees the close matches on their own
-Proposal as "Related published research", recomputed on every view (§6) --
-not a notification, which the amendment replaced.
-
-It needs no consent of any kind: it reads only what the public catalogue
-already shows, so it discloses nothing. The test that says so uses published
-records with no DPA stamp and no Discoverable setting, because neither is
-consulted.
-
-Driven at the HTTP boundary with the deterministic fake embedder, as
-`test_similarity.py` is: no vendor account.
+It reads only the public catalogue, so it needs no consent.
 """
 
 from unittest import mock

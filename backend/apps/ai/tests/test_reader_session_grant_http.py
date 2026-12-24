@@ -48,7 +48,7 @@ def test_the_session_reads_what_the_reader_may_read(grant_keys, client_for):
     # IR-719 deliberately replaces IR-722's "reads no Record": local tools read under it.
     reader = make_user("session-grant-reads@cit.edu")
     other = make_user("session-grant-reads-other@cit.edu")
-    # Released and consented: the AI runtime reads only what may reach the AI (IR-1252).
+    # No `LLM_SUMMARY_MODEL` switches the overview off; it never falls through to `answer` (ADR-036).
     public = released_for_ai(Record.objects.create(title="Public paper",
                                                    pipeline_status=PipelineStatus.PUBLISHED))
     draft = Record.objects.create(title="Someone's draft", pipeline_status=PipelineStatus.DRAFT)

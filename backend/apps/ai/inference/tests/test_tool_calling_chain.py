@@ -1,13 +1,7 @@
-"""Every provider on the `answer` chain carries the tool-calling port (IR-465).
+"""Every provider on the `answer` chain carries the tool-calling port.
 
-The whole reason `ToolCallingLLM` is abstract: the retrying, circuit-breaking,
-fallback and completion-logging providers each implement the existing methods
-explicitly, so a defaulted new method would be bypassed by all of them. This
-walks the chain a real `CompositionRoot` builds for the `answer` task, rather
-than a list somebody remembered to keep up to date, so a fifth decorator added
-later is covered the day it appears.
-
-No vendor account and no network: `openai.OpenAI` is replaced by a recorder.
+It walks the chain a real `CompositionRoot` builds, so a new decorator is covered
+the day it appears.
 """
 
 from __future__ import annotations

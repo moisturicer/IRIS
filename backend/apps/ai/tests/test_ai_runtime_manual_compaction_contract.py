@@ -1,11 +1,7 @@
-"""Compact a Conversation on the reader's request (IR-754, ADR-049 §19).
+"""Compacting on the reader's request (IR-754, ADR-049 §19): its own run, one summary and
+no answer, through IR-734's summarizer and commit.
 
-The manual action is its own run: the executor with the recording provider and
-IR-728's in-memory research stand-in. It must reuse IR-734's summarizer, handoff
-and commit rather than add a second one, ask one summary and no answer, and
-leave the preceding context alone whenever the handoff is not committed. A
-deterministic provider proves the contract, never a vendor's summary quality.
-PostgreSQL, fencing and the run's admission are `test_ai_runtime_manual_compaction_db.py`'s.
+PostgreSQL is `test_ai_runtime_manual_compaction_db.py`'s.
 """
 
 import dataclasses

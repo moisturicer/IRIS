@@ -1,13 +1,7 @@
-"""Admission around one chat-model adapter (IR-545, ADR-041).
+"""Admission around one chat-model adapter (ADR-041).
 
-Sits *inside* `RetryingLLMProvider` and `FallbackLLMProvider`, directly on the
-adapter, so every physical attempt is admitted on its own: the first try, the
-retry, and each fallback model. The adapter has the SDK's own retries turned
-off under enforcement (`bounded_attempts`), so no attempt happens out of sight.
-
-A refusal raises `AdmissionDenied`, which the decorators above neither retry
-nor fail over on, and which the answer paths turn into their explicit
-unavailable state with whatever sources they hold.
+Inside the retry and fallback decorators, so every physical attempt is admitted.
+A refusal raises `AdmissionDenied`, which they neither retry nor fail over on.
 """
 
 from __future__ import annotations
@@ -31,7 +25,6 @@ from . import scope
 from .ledger import Request, admit, estimate_tokens, provider_attempt
 from .limits import enforcing
 
-#: What an attempt is charged to when no workload names a lane.
 DEFAULT_LANE = "chat"
 
 
@@ -88,16 +81,14 @@ class AdmittedLLMProvider(LLMProvider, ToolCallingLLM, ImageDescribingLLM):
             return
         ticket = admit(self._request((system, user)))
         usage = scope.AttemptUsage()
-        # The usage scope is entered around each pull, not across the yields:
-        # under ASGI the next pull may run in another thread.
+        # Entered around each pull, not across the yields: the next may run on another
+        # thread.
         deltas = scope.stepwise(
             self._adapter.stream(system, user), lambda: scope.attempt_usage(usage)
         )
         try:
-            # The lease is the read timeout plus a grace period. Renewing once
-            # half the grace has passed keeps at least a whole read timeout
-            # of lease ahead of every delta, so a slow but healthy read never
-            # outlives it. With no grace, every delta renews.
+            # The lease is the read timeout plus grace; renewing after half the grace keeps a
+            # whole read timeout ahead of every delta.
             every = ticket.grace_seconds / 2
             renewed = self._clock()
             for delta in deltas:
@@ -106,9 +97,8 @@ class AdmittedLLMProvider(LLMProvider, ToolCallingLLM, ImageDescribingLLM):
                     renewed = self._clock()
                 yield delta
         finally:
-            # Close the vendor stream first, so it is over before its slot is
-            # given back. A stream closed early -- the reader left, the
-            # deadline passed -- is settled at whatever was reported so far.
+            # Close the vendor stream before its slot is returned; one closed early settles at
+            # what was reported.
             deltas.close()
             ticket.settle(usage)
 

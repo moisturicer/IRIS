@@ -12,11 +12,7 @@ from apps.ai.grants.reads import research_records
 
 
 class AIOverviewThrottle(UserRateThrottle):
-    """
-    A cached read and its polling, not a paid question: it must not draw on
-    `ai_query`, which bounds Ask IRIS. Opening sixty records used to lock a
-    reader out of both (IR-569). Generation stays one claim per record.
-    """
+    """A cached read and its polling must not draw on `ai_query`, which bounds Ask IRIS."""
 
     scope = "ai_overview"
 

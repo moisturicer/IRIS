@@ -65,7 +65,7 @@ class ChatAttachmentView(APIView):
     def delete(self, request, pk):
         """Only while unsent: a sent image goes with its conversation."""
         mine = ChatAttachment.objects.filter(owner=request.user, pk=pk)
-        # One statement, so a question sent at the same moment keeps its image or loses it whole.
+        # One statement, so a concurrent send keeps the image or loses it whole.
         deleted, _ = mine.filter(conversation_id__isnull=True).delete()
         if deleted:
             return Response(status=status.HTTP_204_NO_CONTENT)

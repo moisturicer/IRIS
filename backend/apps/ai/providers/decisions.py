@@ -1,9 +1,5 @@
-"""The decision-model port (IR-482).
-
-A decision model answers named typed questions about a state and returns
-probabilities, never text. It is not an `LLMProvider` (nothing here generates)
-and not an ADR-036 Inference task, so it has its own small port rather than a
-widened one. Today it serves the evidence-decision evaluation only.
+"""The decision-model port: typed questions in, probabilities out, never text.
+Used by the evidence-decision evaluation only.
 """
 
 from __future__ import annotations
@@ -44,7 +40,7 @@ class NoulQuestion:
 
 
 class DecisionModel(ABC):
-    """Abstract on purpose: no default body for a decorator to bypass."""
+    """Abstract, with no default body for a decorator to bypass."""
 
     @abstractmethod
     def noul(
@@ -61,7 +57,7 @@ class DecisionModel(ABC):
         self, state: Any, *, questions: Mapping[str, NoulQuestion],
         timeout_seconds: Optional[float] = None,
     ) -> Mapping[str, NoulAnswer]:
-        """Score named questions. The default supports providers with one question per call."""
+        """Score named questions, one call each by default."""
         return {
             name: self.noul(
                 state, instructions=question.instructions,

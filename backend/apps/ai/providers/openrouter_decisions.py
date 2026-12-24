@@ -1,15 +1,7 @@
-"""OpenRouter Decisions API adapter, pinned to Jev (IR-482, ADR-036 amendment).
+"""OpenRouter Decisions API adapter, pinned to a named Jev release (ADR-036) so a
+run is reproducible.
 
-`POST https://openrouter.ai/api/alpha/decisions` -- the path says alpha, and it
-is not the OpenAI-style chat endpoint, so `OpenAICompatibleAdapter` cannot
-reach it. IR-514 uses it only when the separate routing approval switch is on.
-
-The model is pinned to a named release and the `~...-latest` alias is refused,
-so a run is reproducible. The response's own `model` (the dated build actually
-served) is returned for the run file.
-
-Retention, training and rate-limit terms are **not stated** in OpenRouter's
-docs for this endpoint. Unverified; see the ADR-036 amendment.
+Retention, training and rate-limit terms of this alpha endpoint are unverified.
 """
 
 from __future__ import annotations
@@ -33,7 +25,7 @@ DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
 PINNED_MODEL = "typesafe/jev-1.13"
 QUESTION_NAME = "needs_corpus"
 DEFAULT_TIMEOUT_SECONDS = 15.0
-#: vendor/name-<version>: ends in a version number, so no alias matches.
+# Ends in a version number, so no `latest` alias matches.
 _PINNED = re.compile(r"[\w.]+/[\w.]+-\d[\w.]*")
 
 
@@ -109,7 +101,7 @@ class OpenRouterDecisionsAdapter(DecisionModel):
         self, state: Any, *, questions: Mapping[str, NoulQuestion],
         timeout_seconds: Optional[float] = None,
     ) -> Mapping[str, NoulAnswer]:
-        """Ask all named questions together, retrying singly if the API rejects the shape."""
+        """Ask all questions together, retrying singly if the API rejects the shape."""
         if not questions:
             raise ValueError("at least one decision question is required")
         payload = {
@@ -130,8 +122,7 @@ class OpenRouterDecisionsAdapter(DecisionModel):
         try:
             response = self._post(payload, timeout)
         except AdmissionDenied as exc:
-            # Refused before sending (IR-545): the router falls back, as it
-            # does for any decision it cannot get.
+            # Refused before sending: the router falls back.
             raise DecisionUnavailable(str(exc), ErrorKind.RATE_LIMIT) from exc
         except httpx.TimeoutException as exc:
             raise DecisionUnavailable("decision call timed out", ErrorKind.TIMEOUT) from exc
@@ -155,11 +146,7 @@ class OpenRouterDecisionsAdapter(DecisionModel):
         return parsed
 
     def _post(self, payload: dict, timeout: float) -> httpx.Response:
-        """One physical attempt, admitted under provider admission (IR-545).
-
-        A decision has no completion to cap; it is charged its input tokens,
-        or the vendor's own reported cost when it gives one.
-        """
+        """One admitted attempt, charged input tokens or the vendor's reported cost."""
         import json
 
         from apps.ai.admission.ledger import (

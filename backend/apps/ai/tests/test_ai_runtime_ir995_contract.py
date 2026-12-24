@@ -1,7 +1,4 @@
-"""A missed name does not end a run; Paper Chat names its paper; two repairs (IR-995).
-
-Since IR-996 nothing is checked at send time, so search results reach the model whole.
-"""
+"""A missed name does not end a run; Paper Chat names its paper; two repairs (IR-995)."""
 
 import dataclasses
 import json

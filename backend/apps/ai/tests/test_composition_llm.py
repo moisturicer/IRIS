@@ -29,9 +29,8 @@ class DefaultWiringTests:
     def test_a_task_llm_is_wrapped_in_resilience(self, settings):
         settings.LLM_API_KEY = "k"
         provider = CompositionRoot().llm_for(InferenceTask.ANSWER)
-        # `llm_for` wraps the resilient provider in `CompletionLoggingLLMProvider`
-        # (IR-387) -- the completion-record decorator, not a second layer of
-        # resilience -- so the breaker/retry stack is one level in.
+        # `llm_for` wraps the resilient provider in the completion-record decorator
+        # (IR-387), so the breaker and retry stack is one level in.
         assert isinstance(provider, CompletionLoggingLLMProvider)
         assert isinstance(provider._provider, CircuitBreakingLLMProvider)  # noqa: SLF001
 
@@ -45,9 +44,7 @@ class DefaultWiringTests:
     def test_the_flat_settings_can_no_longer_configure_a_second_vendor(
         self, settings
     ):
-        """IR-385 deleted `LLM_FALLBACK_*`. Setting it configures nothing --
-        `manage.py check` refuses startup instead (`inference/tests/
-        test_startup.py`), so there is no live seam left for it to reach."""
+        """`manage.py check` refuses startup on `LLM_FALLBACK_*` (`inference/tests/test_startup.py`)."""
         settings.LLM_API_KEY = "k1"
 
         provider = CompositionRoot().llm_for(InferenceTask.ANSWER)
@@ -57,11 +54,7 @@ class DefaultWiringTests:
 
 class BreakerPersistenceTests:
     def test_circuit_state_survives_a_fresh_composition_root(self, settings):
-        """`composition_root()` returns a brand-new `CompositionRoot()` on
-        every call when nothing is installed (see its own docstring) -- a
-        per-instance breaker would reset every request and could never trip.
-        Two independently built roots for the same configuration must share
-        one breaker."""
+        """`composition_root()` builds a new root per call, so two roots must share one breaker."""
         settings.LLM_API_KEY = "k"
         settings.LLM_BASE_URL = "https://example.test/v1"
         settings.LLM_MODEL = "m"

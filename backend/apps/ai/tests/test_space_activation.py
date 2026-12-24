@@ -1,21 +1,7 @@
-"""Promoting a verified Embedding Space, and rolling back to the one before
-(IR-739, ADR-049 §23, ADR-015).
+"""Promoting a verified Embedding Space, and rolling back (IR-739, ADR-049 §23,
+ADR-015), with two deterministic identities on real PostgreSQL.
 
-Two deterministic embedding identities stand in for an old and a new model. The
-old one is active and serves readers; the new one is built beside it (IR-752).
-What is demonstrated, on a real PostgreSQL with no vendor:
-
-* promotion refuses an incomplete, mis-shaped, stale or unhealthy space, naming
-  every reason, and changes nothing when it does;
-* a complete space goes live as a Record-and-Passage pair: the readers' summary
-  stage and passage stage move together, and a reader whose query model is not
-  the live space's finds nothing rather than something from the wrong space;
-* the previous space is kept, rollback returns to it, and neither move can
-  surface a source that has since been deleted, hidden or tombstoned;
-* a rollback target that fell behind is refused until it is reopened and built.
-
-The races and the failed-activation transaction run on independent connections
-in ``test_space_activation_races_db.py``.
+Races and the failed activation are in `test_space_activation_races_db.py`.
 """
 
 import uuid
@@ -147,9 +133,7 @@ class RefusalTests:
         rec = record("Flood study")
         index_active(rec)
         build(pending, NEW)
-        # The column is vector(1024); a narrower vector cannot be stored, so the
-        # check is exercised through the space row, which claims a width that
-        # its stored vectors do not have.
+        # A narrower vector can't be stored in vector(1024), so the space row claims a wrong width.
         EmbeddingSpace.objects.filter(pk=pending.pk).update(dimensions=512)
         pending.refresh_from_db()
 
@@ -435,8 +419,7 @@ class RollbackTests:
 
 
 class RevokedSourcesStayRevokedTests:
-    """Rollback restores vectors, not access: every reader still applies the
-    visibility predicate, the active chunk set and tombstones to what it returns."""
+    """Rollback restores vectors, not access."""
 
     def _scene(self, reader):
         keep = record("Kept paper", chunks=("rainfall flooding network",))

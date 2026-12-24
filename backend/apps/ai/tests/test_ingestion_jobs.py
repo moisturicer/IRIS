@@ -173,9 +173,7 @@ class TestStaleness:
         assert job.state == IngestionState.INDEXED
 
     def test_nothing_outside_the_hash_comparison_can_set_stale(self, record, space):
-        """Stale is derived, never asked for. The transition table is the
-        enforcement: no state other than Indexed reaches it, and
-        refresh_staleness is the only caller in the tree."""
+        """Stale is derived: only Indexed reaches it, through `refresh_staleness`."""
         job = _claim(record, space).job
 
         with pytest.raises(IllegalTransition):

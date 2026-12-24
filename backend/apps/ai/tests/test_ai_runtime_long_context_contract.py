@@ -1,12 +1,7 @@
-"""Long-context continuity across compactions and incompatible native state (IR-736, ADR-049 §19, §20).
+"""Long-context continuity across compactions and incompatible native state (IR-736).
 
-Cross-feature integration over the executor with the recording provider and
-the in-memory research stand-ins of IR-728, IR-733 and IR-735. The feature
-tests are IR-732 to IR-735's; this proves they hold together. A deterministic
-provider proves contracts, never a vendor's summary quality or paid capacity.
-Nothing here claims a database permission, lease or race: handoff storage,
-recovery and manual compaction against PostgreSQL belong to the IR-734,
-IR-735 and IR-754 DB suites.
+A recording provider and in-memory research: contracts only, no database
+permission, lease or race.
 """
 
 import dataclasses

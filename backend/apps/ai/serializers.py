@@ -1,8 +1,5 @@
-"""Wire shapes for the AI app's ORM-backed resources.
-
-The retrieval responses are not here — they are built from domain values in
-`apps/ai/presentation.py`, which has no model behind it. This module is for
-the things that *are* rows.
+"""Wire shapes for the AI app's ORM rows. Retrieval responses are built in
+`presentation.py`.
 """
 
 from rest_framework import serializers
@@ -26,10 +23,8 @@ class EmbeddingJobSerializer(serializers.ModelSerializer):
 
 
 class ConversationSerializer(serializers.ModelSerializer):
-    """One conversation, without its Turns — the shape a sidebar lists.
-
-    ``record``'s queryset is narrowed to what the caller may read, so naming
-    a hidden draft is refused exactly as a missing record is.
+    """One conversation without its Turns. `record`'s queryset is narrowed to what the
+    caller may read, so naming a hidden draft is refused like a missing record.
     """
 
     record = serializers.PrimaryKeyRelatedField(
@@ -63,15 +58,12 @@ class ConversationSerializer(serializers.ModelSerializer):
 
 
 class ConversationDetailSerializer(ConversationSerializer):
-    """The same conversation with its transcript.
-
-    `turns_for_reader` re-checks every stored citation against the reader's
-    visibility now rather than when it was written (ADR-019).
+    """The conversation with its transcript, every citation rechecked against the
+    reader's visibility now.
     """
 
     turns = serializers.SerializerMethodField()
-    #: The latest queued run while no Turn shows for it (IR-548), so a reader
-    #: opening the Conversation can follow it again or retry it.
+    # The latest queued run while no Turn shows for it, so a reader can follow or retry it.
     latest_run = serializers.SerializerMethodField()
 
     class Meta(ConversationSerializer.Meta):

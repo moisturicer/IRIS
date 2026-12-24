@@ -1,15 +1,6 @@
-"""Indexing a corpus without an accident, and promoting only what is ready
-(IR-282).
-
-Four things the ticket asks to be demonstrated rather than asserted in a
-docstring: the ceiling refuses, an interrupted run resumes, an unchanged
-chunk is not paid for twice, and an incomplete Embedding Space cannot go
-live.
-
-Every test runs against the deterministic fake and a real Postgres. There is
-no corpus yet (IR-278) and no vendor account is needed, which is the point:
-a spend guard that only runs where a paid key is configured is a spend guard
-that does not run.
+"""Indexing a corpus without an accident, and promoting only what is ready (IR-282):
+the ceiling refuses, a run resumes, unchanged chunks are not re-paid, and an
+incomplete space cannot go live.
 """
 
 import pytest
@@ -67,12 +58,7 @@ def space(_one_active_space):
 
 @pytest.fixture(autouse=True)
 def _deterministic_provider(monkeypatch):
-    """No vendor, ever, from a command's own composition.
-
-    The commands build their provider through ``build_embedding_provider``;
-    patching that one function is what keeps a test from needing a key, and
-    is why that function exists rather than a module-level instance.
-    """
+    """No vendor, ever: commands build their provider through `build_embedding_provider`."""
     monkeypatch.setattr(
         "apps.ai.indexing.build_embedding_provider",
         lambda: DeterministicEmbeddingProvider(dimensions=VECTOR_COLUMN_DIMENSIONS),
@@ -165,9 +151,7 @@ class TokenCeilingTests:
 
 class ResumeAndIdempotencyTests:
     def test_a_run_interrupted_partway_resumes_where_it_stopped(self, space):
-        """No checkpoint file: what the run embeds is recomputed from the
-        database each time, so the resume is a property of the query rather
-        than of bookkeeping that could itself be lost in the crash."""
+        """What a run embeds is recomputed from the database, so resuming needs no checkpoint file."""
         first = _record(title="First", chunks=("alpha", "beta"))
         second = _record(title="Second", chunks=("gamma", "delta"))
 
@@ -224,10 +208,9 @@ class ResumeAndIdempotencyTests:
 
 
 class SummaryBackfillTests:
-    """Stage 1 ranks records on `RecordEmbedding` before stage 2 ranks chunks
-    within them, so a record with complete chunks and no summary vector is
-    invisible to retrieval — and a plan keyed on pending chunks alone would
-    never walk it again."""
+    """A record with chunks but no summary vector is invisible to stage 1, and a plan
+    keyed on pending chunks alone would never walk it again.
+    """
 
     def test_a_record_whose_chunks_are_done_but_summary_is_missing_is_still_walked(
         self, space
@@ -249,8 +232,7 @@ class SummaryBackfillTests:
         assert RecordEmbedding.objects.filter(record=record).exists()
 
     def test_a_record_with_no_chunks_is_not_owed_a_summary(self, space):
-        """Otherwise every one of the 4,910 placeholders walks straight back
-        into the run the stub skip exists to keep them out of."""
+        """Otherwise every placeholder walks back into the run the stub skip keeps it out of."""
         record = Record.objects.create(title="Nothing uploaded")
 
         plan = plan_records(
@@ -284,8 +266,7 @@ class DurableFailureTests:
     def test_an_inline_failure_is_written_down_not_only_printed(
         self, space, monkeypatch
     ):
-        """A terminal that is then closed is not a record of anything, and
-        IR-282 asks that a failed per-record job say why."""
+        """A failed per-record job must say why somewhere that outlives the terminal (IR-282)."""
         bad = _record(title="Bad", chunks=("explode",))
 
         monkeypatch.setattr(
@@ -310,10 +291,7 @@ class DurableFailureTests:
 
 class StubUploadTests:
     def test_a_record_whose_only_document_is_a_placeholder_is_named_as_such(self, space):
-        """The 4,910 stubs are skipped by construction — they never extracted,
-        so there is no chunk set. The point of this is that the report *says
-        so*: five thousand silently absent records look exactly like a broken
-        run."""
+        """Stubs never extracted, so they are skipped; the report must say so, or it looks broken."""
         from django.core.files.uploadedfile import SimpleUploadedFile
 
         from apps.documents.models import RecordUpload, UploadSlot
@@ -375,9 +353,7 @@ class PromotionTests:
         assert pending.state == EmbeddingSpaceState.PENDING
 
     def test_a_partly_filled_space_is_still_refused(self, pending):
-        """The dangerous case is not an empty space — someone would notice
-        that. It is one that is nearly complete and ranks confidently over
-        the part it holds."""
+        """A nearly complete space would rank confidently over the part it holds."""
         record = _record(chunks=("alpha", "beta"))
         embed_active_chunk_set(
             record.id, provider=_CountingEmbedder(), space_id=pending.id
@@ -390,10 +366,7 @@ class PromotionTests:
     def test_a_complete_space_promotes_and_retires_the_previous_one(
         self, space, pending
     ):
-        # IR-739: a space is complete only when its Record summary vectors AND
-        # its Passage vectors are there, so the build (both) replaces the
-        # passage-only fill this test used, and the query provider that would
-        # serve the space must name its model.
+        # IR-739: a space needs Record summary AND Passage vectors, and a provider naming its model.
         from django.db import connection
 
         from apps.ai.models.embedding import RecordSpaceEmbedding
@@ -451,8 +424,7 @@ class PromotionTests:
         assert pending.state == EmbeddingSpaceState.PENDING
 
     def test_a_retired_space_cannot_be_promoted_back(self):
-        """`indexing._checked_space` already refuses to *write* to a retired
-        space; the two would otherwise disagree about the same row."""
+        """`indexing._checked_space` already refuses to write to a retired space."""
         retired = EmbeddingSpace.objects.create(
             model_id="old-model",
             dimensions=VECTOR_COLUMN_DIMENSIONS,

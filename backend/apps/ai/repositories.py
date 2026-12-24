@@ -1,19 +1,8 @@
-"""ChunkRepository: two implementations of one contract (IR-89 F, IR-115 G).
+"""`ChunkRepository`: in-memory and Django implementations of one contract, run by
+`apps/ai/tests/test_chunk_repository_contract.py`.
 
-``InMemoryChunkRepository`` is a real implementation, not a mock — it makes
-retrieval logic testable without standing up Postgres, and everything that
-builds on top of a repository (starting with IR-108's query path) can be
-developed and tested against it. ``DjangoChunkRepository`` is what actually
-runs in production. The contract suite in
-``apps/ai/tests/test_chunk_repository_contract.py`` runs identically
-against both; if they diverge, one of them is wrong.
-
-This module is the only place ``apps.ai.chunking``'s pure value objects
-(``Chunk``, ``ChunkSet``, ``ChunkingOptions``) meet Django. The chunking
-package itself stays pure — no Django import, no I/O — so this is
-deliberately the seam, not an incidental one. The *decision* a re-chunk
-turns on lives there too, in ``chunking.diff``; what is here is only the
-persistence of that decision.
+The only place the pure `apps.ai.chunking` values meet Django; the re-chunk diff
+itself lives in `chunking.diff`.
 """
 
 from dataclasses import dataclass
@@ -34,9 +23,7 @@ from apps.ai.chunking.document import BoundingBox
 
 @dataclass(frozen=True)
 class PersistedChunkSet:
-    """A chunk set as returned by a repository: the pure domain value plus
-    the identifiers a repository is responsible for, which ``ChunkSet``
-    itself has no reason to carry."""
+    """A chunk set plus the identifiers a repository owns."""
 
     id: object  # an int for DjangoChunkRepository; opaque otherwise
     record_id: int
@@ -45,28 +32,16 @@ class PersistedChunkSet:
 
     @property
     def chunk_count(self) -> int:
-        """How many chunks it holds, without the caller walking
-        ``.chunk_set.chunks`` — a chain that reads as a typo."""
         return len(self.chunk_set.chunks)
 
 
 @dataclass(frozen=True)
 class RechunkOutcome:
-    """What a re-chunk did, and — the part callers act on — what it left to
-    pay for.
+    """What a re-chunk did, and what it left to pay for.
 
-    ``to_embed`` is the caller's work order: the chunks whose text did not
-    exist in the superseded set. ``reused`` counts the rest, whose vectors a
-    repository that stores vectors will have carried across. A caller that
-    embeds ``chunk_set`` wholesale instead of ``to_embed`` is spending the
-    token budget for nothing, which is the mistake this type exists to make
-    visible.
-
-    These counts are the *diff*, not an inventory of the vector table: a
-    previous set that was chunked but never embedded leaves reused chunks
-    with no vector to carry. The embedding stage is where that is caught,
-    because "has a vector" is a question about a specific embedding space
-    and a repository is not scoped to one.
+    Embed `to_embed`, not `chunk_set`: `reused` chunks carry their vectors across.
+    The counts are a text diff, so a reused chunk of a never-embedded set still has no
+    vector; the embedding stage catches that.
     """
 
     chunk_set: PersistedChunkSet
@@ -77,32 +52,25 @@ class RechunkOutcome:
 
     @property
     def to_embed_count(self) -> int:
-        """How many chunks the caller has left to embed — a work order,
-        not a tally of work done."""
         return len(self.to_embed)
 
 
 class ChunkRepository(Protocol):
-    """Three methods: a chunk set is written whole, the active one is read
-    whole, and a re-chunk swaps it. Chunks are never inserted, updated or
-    deleted individually — see ``ChunkSet``'s docstring for why."""
+    """A chunk set is written, read and swapped whole, never chunk by chunk."""
 
     def rechunk(
         self, *, record_id: int, extraction_hash: str, chunk_set: ChunkSet
     ) -> RechunkOutcome:
-        """Make ``chunk_set`` the active chunk set for ``record_id``.
+        """Make `chunk_set` the active chunk set for `record_id`.
 
-        A no-op when the incoming content hash matches the active one: zero
-        writes, and nothing for the caller to embed. Otherwise the previous
-        set is deactivated and the new one inserted in a single transaction,
-        so a concurrent reader observes exactly one active set throughout.
+        No writes if the content hash matches. Otherwise the swap is one transaction, so
+        a concurrent reader sees exactly one active set.
         """
 
     def save(
         self, *, record_id: int, extraction_hash: str, chunk_set: ChunkSet
     ) -> PersistedChunkSet:
-        """``rechunk`` without the cost report, for callers that only want
-        the chunk set persisted."""
+        """`rechunk` without the cost report."""
 
     def get_active(self, record_id: int) -> Optional[PersistedChunkSet]:
         """The active chunk set for ``record_id``, or ``None`` if there is
@@ -110,12 +78,7 @@ class ChunkRepository(Protocol):
 
 
 def _unchanged_outcome(previous: PersistedChunkSet) -> RechunkOutcome:
-    """The outcome of a re-chunk that turned out to be a re-run.
-
-    Shared by both repositories rather than written out twice, because the
-    zero-writes claim is the one behaviour the contract suite most needs to
-    be identical on either side of the seam.
-    """
+    """The outcome of a re-chunk that turned out to be a re-run; both repositories share it."""
     return RechunkOutcome(
         chunk_set=previous,
         unchanged=True,
@@ -144,7 +107,7 @@ def _deserialize_options(data: dict) -> ChunkingOptions:
     return ChunkingOptions(
         strategy=data["strategy"],
         max_tokens=data["max_tokens"],
-        # Rows before IR-1050 had one number, used as the packing size.
+        # Rows written before the target/ceiling split hold one number, the packing size.
         target_tokens=data["target_tokens"] if "target_tokens" in data else data["max_tokens"],
         min_tokens=data.get("min_tokens"),
         context_path_max_tokens=data.get("context_path_max_tokens", 64),
@@ -159,11 +122,8 @@ def _deserialize_options(data: dict) -> ChunkingOptions:
 def serialize_regions(bboxes: tuple[BoundingBox, ...]) -> list[dict[str, Any]]:
     """Regions as stored JSON.
 
-    A degenerate rect — zero-area, or inverted by a bad scan — is kept
-    rather than dropped, because it still says which page the passage came
-    from, and carries ``degenerate: true`` so the citation overlay skips
-    drawing it. Dropping it would lose the page; drawing it would paint an
-    invisible, unclickable box and tell the reader nothing.
+    A degenerate rect is kept, flagged, because it still says which page the passage
+    came from; the overlay skips drawing it.
     """
     rows: list[dict[str, Any]] = []
     for b in bboxes:
@@ -181,10 +141,7 @@ def serialize_regions(bboxes: tuple[BoundingBox, ...]) -> list[dict[str, Any]]:
 
 
 def deserialize_regions(rows: list[dict[str, Any]]) -> tuple[BoundingBox, ...]:
-    """The inverse. ``degenerate`` is derived from the rect itself, so it is
-    dropped on the way in rather than stored on the value object — two
-    sources for one fact is how they come to disagree. Rows written before
-    the flag existed simply do not carry the key."""
+    """The inverse. `degenerate` is derived from the rect, so it is not read back."""
     return tuple(
         BoundingBox(
             page=row["page"],
@@ -224,7 +181,7 @@ def chunk_rows(db_chunk_set, record_id: int, chunk_set: ChunkSet) -> list:
 
 
 def _serialize_page_sizes(page_sizes) -> dict:
-    # JSON object keys are strings — mirrors apps.ai.extraction.serialization.
+    # JSON object keys are strings.
     return {str(page): list(size) for page, size in page_sizes.items()}
 
 
@@ -233,14 +190,7 @@ def _deserialize_page_sizes(data: dict) -> dict:
 
 
 class InMemoryChunkRepository:
-    """A dict keyed by record id, holding the same swap semantics as the
-    Django one: the previous set is superseded rather than forgotten, so the
-    diff a re-chunk reports is the same on both sides of the contract.
-
-    It carries no vectors, because nothing in memory embeds anything — the
-    counts it reports are the plan, and the Django implementation is where
-    that plan turns into rows.
-    """
+    """The Django swap semantics over a dict, superseded sets kept. Holds no vectors."""
 
     def __init__(self) -> None:
         self._by_record: dict[int, PersistedChunkSet] = {}
@@ -286,20 +236,9 @@ class InMemoryChunkRepository:
 class DjangoChunkRepository:
     """The production implementation: an atomic swap, not a replace.
 
-    A re-chunk deactivates the previous chunk set and inserts the new one
-    inside one transaction. The order matters — the partial unique index
-    ``one_active_chunk_set_per_record`` is checked per statement, so the
-    deactivate has to land before the insert; and the transaction is what
-    means a concurrent reader observes exactly one active set and never two
-    or zero.
-
-    The superseded set is **kept**. IR-89 F deleted it outright and its
-    docstring said this ticket was where that would be revisited: keeping it
-    is what makes ``text_hash`` a reusable vector rather than a column
-    nothing reads. A chunk whose text survives into the new set has its
-    vectors copied across; a chunk whose text does not is tombstoned with
-    ``deleted_at`` rather than removed, so "this content left the corpus"
-    stays answerable after the fact.
+    Deactivate before insert: `one_active_chunk_set_per_record` is checked per
+    statement. The superseded set is kept so unchanged text keeps its vectors;
+    chunks whose text left are tombstoned with `deleted_at`.
     """
 
     def rechunk(
@@ -310,28 +249,19 @@ class DjangoChunkRepository:
         from apps.ai.models.chunk import DocumentChunk as DocumentChunkModel
         from apps.records.models import Record
 
-        # This first read is deliberately outside the transaction opened
-        # below: the no-op path must not write, and it must not take a row
-        # lock either — an idempotent re-run of a 3,000-document backfill
-        # would otherwise serialise on rows it never touches.
+        # Read outside the transaction: the no-op path must neither write nor lock, or a
+        # backfill re-run would serialise on rows it never touches.
         previous_row, previous = self._load_active(record_id)
         if self._diff_against(previous, chunk_set).unchanged:
             self._fill_section_keys(previous_row, chunk_set)
             return _unchanged_outcome(previous)
 
         with transaction.atomic():
-            # Two workers re-chunking one record would otherwise both diff
-            # against the same superseded set and both insert an active row,
-            # and the loser would surface the partial unique index as an
-            # IntegrityError. The record row is the lock because a first
-            # chunking has no chunk set row to take one on. It is acquired
-            # here rather than around the read above so the no-op path stays
-            # lock-free, which is the whole point of that read.
+            # Two workers would otherwise both insert an active row. Lock the record row, as a
+            # first chunking has no chunk set row to lock.
             Record.objects.select_for_update().filter(pk=record_id).first()
 
-            # Re-read under the lock: a swap that committed while this call
-            # was diffing is now the set to supersede, and if it wrote the
-            # same content this call is a no-op after all.
+            # Re-read under the lock: another swap may have committed meanwhile.
             previous_row, previous = self._load_active(record_id)
             diff = self._diff_against(previous, chunk_set)
             if diff.unchanged:
@@ -394,8 +324,6 @@ class DjangoChunkRepository:
             return None
         return self._to_value(db_chunk_set)
 
-    # -- internals -------------------------------------------------------
-
     @classmethod
     def _load_active(cls, record_id: int):
         """The active chunk set row and its value, or ``(None, None)``."""
@@ -450,15 +378,8 @@ class DjangoChunkRepository:
     def _carry_vectors_over(*, previous_row, new_rows, embedding_model) -> int:
         """Copy every vector whose text survived into the new chunk set.
 
-        Copied rather than repointed: the superseded chunk keeps its own
-        vector, so the old set stays a complete, self-consistent record of
-        what was indexed rather than a half-stripped one.
-
-        Returns the number of *chunks* given a carried-over vector, not the
-        number of vectors — a chunk embedded under two spaces is one chunk
-        the caller no longer has to pay for. That count is not what
-        ``RechunkOutcome.reused`` reports: reuse is a fact about text, and
-        the two differ whenever the superseded set was never embedded.
+        Copied, not repointed, so the superseded set stays complete. Returns the number of
+        chunks given a vector, not the number of vectors.
         """
         if previous_row is None:
             return 0
@@ -487,10 +408,8 @@ class DjangoChunkRepository:
 
     @staticmethod
     def _fill_section_keys(previous_row, chunk_set: ChunkSet) -> None:
-        """Refresh stored section keys on an unchanged re-chunk.
-
-        The key is not hashed, so a missing or stale one would never be
-        rewritten otherwise. Writes only rows whose key differs.
+        """Refresh stored section keys on an unchanged re-chunk: the key is not hashed, so
+        nothing else would rewrite it.
         """
         from apps.ai.models.chunk import DocumentChunk as DocumentChunkModel
 
@@ -509,12 +428,8 @@ class DjangoChunkRepository:
 
     @staticmethod
     def _tombstone_removed(*, previous_row, removed_hashes, chunk_model) -> int:
-        """Soft-delete the superseded chunks whose text left the document.
-
-        Only the ones that left: a chunk whose text carried over is still in
-        the corpus under the new set, and tombstoning it would make
-        ``deleted_at`` mean "superseded" instead of "gone", which is the
-        distinction the column exists to record.
+        """Soft-delete superseded chunks whose text left the document, so `deleted_at` means
+        gone and not merely superseded.
         """
         if previous_row is None or not removed_hashes:
             return 0

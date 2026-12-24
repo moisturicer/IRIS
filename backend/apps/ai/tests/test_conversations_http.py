@@ -1,17 +1,7 @@
-"""Conversations through the HTTP boundary (IR-295).
+"""Conversations through the HTTP boundary (IR-295), on deterministic fakes.
 
-The primary seam, the same one `test_ask_http.py` uses and for the same
-reason: what a caller observes is a response. Whether a Turn was stored,
-whether it comes back tomorrow, and — the part that matters most here —
-whether anybody but the owner can reach it.
-
-**The privacy assertions are the point of this file.** A Conversation is
-private to its owner *including staff*, which is the opposite of the default
-everywhere else in IRIS, so it is asserted against a staff caller explicitly
-rather than left to follow from "scoped to request.user".
-
-Driven with the deterministic provider fakes through the composition root, so
-none of it needs a vendor account.
+**The privacy assertions are the point:** a Conversation is private to its
+owner, staff included, unlike everything else in IRIS.
 """
 
 import pytest
@@ -143,18 +133,14 @@ class StartingAConversationTests:
 
 
 class CitationReResolutionTests:
-    """A stored citation is a pointer (record, chunk, page). Reopening a
-    transcript re-resolves it against the reader's *current* visibility and
-    the chunk's *current* liveness, rather than replaying whatever was true
-    when the Turn was written."""
+    """A stored citation is a pointer, re-resolved on reopen against the reader's
+    *current* visibility and the chunk's *current* liveness.
+    """
 
     def test_a_citation_whose_chunk_was_tombstoned_by_rechunking_degrades_to_a_record_level_link(
         self, embedder, space, client_for
     ):
-        """Re-chunking tombstones a chunk (`deleted_at`) rather than deleting
-        the row (IR-115) -- so the pointer still resolves, but to content that
-        no longer represents the record. Showing a reader that stale text
-        would be worse than showing them nothing to quote at all."""
+        """A tombstoned chunk's pointer still resolves, but to stale text that must not be quoted (IR-115)."""
         from django.utils import timezone
 
         from apps.ai.models import DocumentChunk, TurnCitation
@@ -184,12 +170,9 @@ class CitationReResolutionTests:
     def test_rereading_a_conversation_costs_the_same_regardless_of_citation_count(
         self, embedder, space, client_for
     ):
-        """Re-resolution reads two batched queries for the whole transcript
-        (which records are visible, which chunks are live) -- never one pair
-        per citation. Asserted by comparing query counts across a growing
-        transcript rather than pinning an exact number, so this stays
-        meaningful however many queries auth/session middleware happens to
-        cost on a given day."""
+        """Two batched queries per transcript, never one pair per citation: compares counts
+        across a growing transcript rather than pinning a number.
+        """
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
 
@@ -270,9 +253,9 @@ class PrivacyTests:
 
     @pytest.mark.parametrize("role", [ROLE_KTTO, ROLE_IERC, ROLE_ADVISER])
     def test_staff_cannot_read_someone_elses_conversation(self, client_for, role):
-        """Deliberately the opposite of the rest of IRIS. A transcript records
-        what someone asked about confidential IP; staff seeing the Records is
-        not staff seeing the questions."""
+        """A transcript records what someone asked about confidential IP; staff seeing
+        Records is not staff seeing questions.
+        """
         owner = make_user("owner@cit.edu")
         staff = make_user(f"{role}@cit.edu", role_name=role)
         conversation_id = start(client_for(owner)).json()["id"]
@@ -284,8 +267,7 @@ class PrivacyTests:
     def test_a_django_superuser_cannot_read_someone_elses_conversation(
         self, client_for
     ):
-        """The other meaning of "staff". `is_superuser` opens the Django admin;
-        it does not open a transcript."""
+        """`is_superuser` opens the Django admin, not a transcript."""
         owner = make_user("owner@cit.edu")
         superuser = make_user("root@cit.edu", role_name=None)
         superuser.is_staff = superuser.is_superuser = True
@@ -339,8 +321,7 @@ class LifecycleTests:
     def test_a_conversation_cannot_be_re_scoped_to_another_record(
         self, embedder, space, client_for
     ):
-        """Rename is what IR-295 asks for. Re-scoping would change which
-        Record's deletion takes the transcript with it."""
+        """Re-scoping would change which Record's deletion takes the transcript with it."""
         reader = make_user("reader@cit.edu")
         first = make_record(title="Flood Prediction", text=FLOOD_TEXT,
                             embedder=embedder, space=space)
@@ -398,10 +379,7 @@ class LifecycleTests:
         assert Conversation.objects.filter(pk=unscoped).exists()
 
     def test_a_two_year_old_conversation_is_still_there(self, client_for):
-        """There is no automatic expiry and nothing may add one (IR-294
-        §Privacy). Asserted against the clock rather than against the source,
-        because what a user is promised is that it is still there — not that
-        no module mentions retention."""
+        """No automatic expiry, and nothing may add one (IR-294 §Privacy)."""
         from datetime import timedelta
 
         from django.utils import timezone

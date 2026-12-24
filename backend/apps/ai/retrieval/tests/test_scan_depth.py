@@ -1,11 +1,4 @@
-"""`scan_depth` restores `hnsw.ef_search` rather than leaking it (IR-469).
-
-`transaction.atomic()` is only a savepoint inside the outer transaction every
-`django_db` test already runs in, so `set_config(..., true)` outlives the
-`with scan_depth():` block unless something puts the prior value back.
-`apps/ai/index_health.py::_planner` hit the identical leak for planner flags
-(IR-442); this is the same fix applied to `scan_depth`.
-"""
+"""`scan_depth` restores `hnsw.ef_search` instead of leaking it into the outer transaction."""
 
 import pytest
 from django.db import connection

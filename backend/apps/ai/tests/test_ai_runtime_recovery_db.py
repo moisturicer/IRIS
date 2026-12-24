@@ -1,17 +1,7 @@
 """A replacement worker resumes an interrupted investigation, on real PostgreSQL (IR-724, ADR-049 §12, §14).
 
-The first worker is an independent process (`ai.tests.agent_worker`) built
-from settings, killed outright at one point of a step; its replacement is
-built the same way in-process, so its requests can be read. Restricted
-runtime login and Django-issued grants throughout.
-
-IR-725's guard withholds every request carrying a tool result from a paid
-provider, so an admitted run never sends after a completed step. Resuming
-and continuing to an answer is therefore proven unadmitted (`unadmitted`);
-the real ledger and guard prove what a takeover keeps at the step-1 kill
-point, and that an admitted run resumed today is withheld at its next
-request. The recording vendor proves the contract, never paid capacity;
-every bound and limit here is a test value.
+The first worker is an independent process (`ai.tests.agent_worker`) killed at
+one point of a step; its replacement runs in-process so its requests can be read.
 """
 
 import asyncio

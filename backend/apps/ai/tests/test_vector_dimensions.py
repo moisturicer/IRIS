@@ -1,21 +1,5 @@
-"""The vector columns and the active EmbeddingSpace agree (IR-280).
-
-This is the regression guard for a whole class of bug rather than for one
-defect. A dimension mismatch between what a column stores and what the
-active space says produced it does not raise anywhere: pgvector rejects the
-*write*, and where a write does land, a query across two dimensionalities
-returns rows, ranked plausibly, and wrong.
-
-Before IR-280 there were three disagreeing declarations of one number —
-``vector(1536)`` frozen into two migrations, ``AI_EMBEDDING_DIMENSIONS``
-defaulting to 1536 in settings, and ``VOYAGE_EMBED_DIMENSIONS`` at 1024 for
-the provider actually in scope (ADR-015). ``voyage-context-4`` offers 2048,
-1024, 512 and 256; 1536 is not among them, so every write of a real vector
-would have failed.
-
-These tests read the **live database column**, not the model's declaration,
-because the model reading the right constant is exactly the thing that was
-already true and still produced the wrong column.
+"""The live vector columns and the active EmbeddingSpace agree (IR-280): a mismatch
+can rank plausibly and wrong, so read the database column, not the model field.
 """
 
 import pytest
@@ -38,12 +22,7 @@ VECTOR_COLUMNS = [
 
 
 def column_dimensions(model, column: str) -> int:
-    """The dimension Postgres itself reports for a vector column.
-
-    Read through ``format_type``, which renders the type modifier as
-    ``vector(1024)``, rather than by trusting the Django field: the field
-    and the column disagreeing is the defect under test.
-    """
+    """Read through `format_type`, not the Django field: their disagreeing is the defect."""
     with connection.cursor() as cursor:
         cursor.execute(
             """
@@ -76,8 +55,7 @@ def test_every_vector_column_matches_what_the_model_declares(model, column):
 
 
 def test_the_active_space_is_the_provider_in_scope():
-    """ADR-015: Voyage, always, at its 1024-dimension default. A space naming
-    a model IRIS does not call is a space no vector can be written under."""
+    """ADR-015: Voyage at 1024 dimensions; no vector can be written under another model's space."""
     active = get_active_embedding_space()
     assert active.model_id == "voyage-context-4"
     assert active.dimensions == 1024

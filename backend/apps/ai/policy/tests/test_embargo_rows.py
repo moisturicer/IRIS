@@ -1,8 +1,5 @@
-"""The gate's verdict on real `Record` rows (ADR-052 §3, §9, IR-811, IR-882).
-
-`test_disclosure_policy.py` proves the table on values. These prove what a row
-actually holds reaches that table: above all that a new paper, with nothing
-stamped, is embargoed (IR-882), and that a passed date opens nothing.
+"""The gate's verdict on real `Record` rows: a new paper is embargoed and a passed
+date opens nothing (ADR-052).
 """
 
 from datetime import timedelta

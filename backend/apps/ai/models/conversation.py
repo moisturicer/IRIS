@@ -1,21 +1,8 @@
-"""Conversations and the Turns they hold (IR-295, ADR-019).
+"""Conversations and the Turns they hold (ADR-019).
 
-Three tables replacing two field-less `pass` classes from migration 0001.
-One Conversation model serves both chat surfaces (ADR-019); the divergences
-from that ADR - `Turn` rather than `ChatMessage`, and `visible_to(user)`
-rather than `publicly_visible()` - are recorded in ADR-019 itself.
-
-A `TurnCitation` is a pointer: record, chunk, page, and no passage text.
-Text frozen into a transcript outlives the permission that allowed it.
-`chunk` is nullable because re-chunking replaces a record's chunk set.
-
-No retention field and no expiry - a Conversation lives until its owner
-deletes it (IR-294 Privacy).
-
-`TurnEmbedding` (IR-297) stores a Turn's vectors. Keyed by turn, space and
-`kind` together -- two rows per Turn per space since IR-447: the question's
-vector, which is the one retrieval already computed, and the answer's, which
-is a real vendor call. ADR-026 §7 as amended.
+A `TurnCitation` is a pointer with no passage text: text frozen into a transcript
+outlives the permission that allowed it. A Conversation lives until its owner
+deletes it.
 """
 from django.conf import settings
 from django.db import models
@@ -25,8 +12,6 @@ from apps.ai.answers.citations import GENERATED, NO_SOURCES, PARTIAL, UNAVAILABL
 
 from .embedding_space import VECTOR_COLUMN_DIMENSIONS
 
-#: `Turn.state`'s allowed values, from the same constants `record_turn`
-#: already writes (migration 0013).
 _STATE_CHOICES = [
     (GENERATED, "Generated"),
     (NO_SOURCES, "No sources"),
@@ -35,39 +20,19 @@ _STATE_CHOICES = [
 ]
 
 
-#: The only `Turn.state` whose text a model may be shown (IR-448, ADR-026 §13).
-#:
-#: A Turn that failed (`unavailable` -- no model was reachable, ADR-008) or
-#: that refused (`no_sources` -- nothing readable was found) holds an
-#: *explanation* in `answer`, not an answer. `partial` holds a fragment: the
-#: stream died before its `Done` (IR-328), so the text stops mid-sentence.
-#:
-#: None of the three carries content a later question could need, and leaving
-#: one in the prompt is actively harmful: a refusal shown as a prior answer is
-#: a demonstration of refusing, and the rewriter of ADR-026 §1 is asked to
-#: resolve a follow-up against text that says nothing about the subject.
-#: ADR-026 §13 rejected mitigating that, because excluding it is cheaper.
-#:
-#: **This filters the model's view only.** `conversations.turns_for_reader` is
-#: deliberately not filtered -- a reader who could not see their own failed
-#: question would be more confused, not less. The asymmetry is the decision.
+# The only `Turn.state` whose text a model may be shown (ADR-026).
+#
+# A failed or refused Turn holds an explanation, and a partial one a fragment; a
+# refusal shown as a prior answer teaches refusing. This filters the model's view
+# only: a reader still sees every Turn.
 MODEL_HISTORY_STATES = frozenset({GENERATED})
 
 
 def model_history_q(prefix: str = "") -> models.Q:
-    """The IR-448 predicate itself, once, for any path reaching a `Turn`.
+    """The model-history predicate, once, so every path reaching a `Turn` agrees.
 
-    ``prefix`` is the relation to traverse first -- ``""`` on a `Turn`
-    queryset, ``"turn__"`` on a `TurnEmbedding` one. A `Q` rather than a
-    second `filter(state__in=...)` per call site because the two paths this
-    gates (`views.chatbot._recent_turns` and
-    `memory.ConversationMemory.recall`) must not be able to drift: adding a
-    state here changes both or neither.
-
-    A `Q` rather than a subquery on purpose, too. ``turn__in=Turn.objects
-    .in_model_history()`` would read as the stronger reuse and would make
-    Postgres semi-join the whole `Turn` table to answer a question about one
-    Conversation's rows.
+    `prefix` is the relation to traverse first. A `Q` rather than a subquery, which
+    would semi-join the whole `Turn` table.
     """
     # Missing JSON keys must be admitted explicitly: SQL NOT(NULL) is NULL.
     # Aggregate Turns lack full permission provenance for model-history reuse.
@@ -78,30 +43,18 @@ def model_history_q(prefix: str = "") -> models.Q:
 
 
 class TurnQuerySet(models.QuerySet):
-    """Turns, with the IR-448 predicate reachable.
-
-    A queryset method rather than a free function because both callers reach
-    Turns through the ORM, so the predicate rides on the query.
-    """
-
     def in_model_history(self):
         """Turns whose text may go into a prompt. See `MODEL_HISTORY_STATES`."""
         return self.filter(model_history_q())
 
 
 class TurnEmbeddingQuerySet(models.QuerySet):
-    """Vectors of Turns, with the same one predicate reachable (IR-448)."""
-
     def in_model_history(self):
         """Rows whose Turn may be recalled into a prompt."""
         return self.filter(model_history_q("turn__"))
 
 
-#: What a `TurnEmbedding` is a vector *of* (IR-447, ADR-026 §7 as amended).
-#:
-#: Strings rather than an enum for the reason `_STATE_CHOICES` takes the same
-#: shape: these are stored values, and a name is what is wanted when reading a
-#: row back.
+# What a `TurnEmbedding` is a vector of.
 TURN_QUESTION_VECTOR = "question"
 TURN_ANSWER_VECTOR = "answer"
 
@@ -110,9 +63,7 @@ _VECTOR_KIND_CHOICES = [
     (TURN_ANSWER_VECTOR, "Answer"),
 ]
 
-#: How many vectors one Turn can hold in one space. `apps.ai.memory` reads
-#: this to bound the rows it must scan to find N *distinct* Turns, so a third
-#: kind added above widens that scan instead of silently truncating recall.
+# Rows one Turn can hold per space, which bounds the scan for N distinct Turns.
 VECTORS_PER_TURN = len(_VECTOR_KIND_CHOICES)
 
 
@@ -127,10 +78,10 @@ class ConversationManager(models.Manager):
 
 
 class Conversation(models.Model):
-    """One person's line of enquiry, optionally about one Record.
+    """One person's line of enquiry, optionally about one Record (Paper Chat).
 
-    `record` is what makes it a Paper Chat conversation, and it cascades:
-    nothing about a withdrawn paper outlives the paper.
+    The cascade from `record` is deliberate: nothing about a withdrawn paper outlives
+    it.
     """
 
     user = models.ForeignKey(
@@ -169,41 +120,12 @@ class Conversation(models.Model):
 class Turn(models.Model):
     """One question and the answer it produced.
 
-    `state` is the wire's name for how the answer came out — generative, no
-    results, the model was unreachable, or `partial` (IR-328, the stream
-    never reached a `Done`) — stored rather than re-derived, because "no
-    answer was written" and "the answer was empty" are different facts and
-    a reopened transcript must not present the second as the first.
-
-    `resolved_question` is blank unless resolution actually ran and changed
-    something (IR-296, ADR-026) — skipped on the first Turn, skipped when the
-    question carries no back-reference, and left blank on a failed model call,
-    all three of which retrieve on `question` as written. Stored rather than
-    re-derived because a wrong resolution silently changed what was asked, so
-    it must be inspectable on replay rather than mysterious.
-
-    `widened` is true only when this Turn belonged to a Record-scoped
-    Conversation and the caller explicitly asked to search all papers instead
-    (IR-298, ADR-026 §9). False for every Turn in an unscoped Conversation,
-    since there was never a narrower scope to widen from. Stored rather than
-    inferred from the citations a Turn happens to carry, because a widened
-    question that still matched nothing outside its own paper would otherwise
-    look identical to one that was never widened at all.
-
-    `reasoning` is the model's working, stored (IR-381) with the same
-    lifetime as the Turn: no expiry of its own, gone when the Conversation is
-    deleted. A separate column from `answer` because the two are separate
-    channels and must stay that way -- nothing here was scanned for citation
-    markers, and nothing here is an answer a reader may quote. Blank whenever
-    no reasoning arrived, which includes every Turn from the non-streaming
-    path and every task whose Profile has reasoning off.
-
-    `had_reasoning` is the structural fact IR-327 stored while the text was
-    still discarded: whether the model produced any reasoning at all, over
-    the streaming path's dedicated channel or leaked into the text channel
-    and caught there. Redundant now, and kept: a Turn written before IR-381
-    has the flag and no text, so the flag is what keeps those apart from a
-    Turn that never reasoned.
+    `state` is stored, not re-derived: "no answer was written" and "the answer was
+    empty" are different facts. `resolved_question` is blank unless resolution changed
+    the question, kept so a wrong rewrite can be inspected. `widened` means a
+    Record-scoped Conversation was asked to search all papers. `reasoning` is stored
+    apart from `answer`, is never quotable, and is deleted with the Conversation.
+    `had_reasoning` also marks old Turns that have the flag but no text.
     """
 
     conversation = models.ForeignKey(
@@ -217,8 +139,7 @@ class Turn(models.Model):
     widened = models.BooleanField(default=False)
     had_reasoning = models.BooleanField(default=False)
     reasoning = models.TextField(blank=True)
-    #: The validated display summary (IR-595): never evidence, never raw
-    #: reasoning. Same lifetime as the Turn; blank when none was safe.
+    # The validated display summary: never evidence or raw reasoning.
     reasoning_summary = models.TextField(blank=True)
     #: Where it came from: "<engine>/<answer prompt version>".
     reasoning_summary_source = models.CharField(max_length=60, blank=True)
@@ -243,10 +164,9 @@ class Turn(models.Model):
 
 
 class ChatSubmission(models.Model):
-    """A committed claim before any paid work (IR-561). Never auto-reclaimed.
-
-    An interrupted process may already have called a vendor. Keeping the claim
-    prevents a transport retry from paying twice, even when no Turn was saved.
+    """A committed claim before any paid work. Never auto-reclaimed: an interrupted
+    process may already have paid a vendor, and keeping the claim stops a retry paying
+    twice.
     """
 
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="submissions")
@@ -264,10 +184,9 @@ class ChatSubmission(models.Model):
 
 
 class ConversationState(models.Model):
-    """What the reader was shown and chose, one revision per delivered Turn (IR-592).
+    """What the reader was shown and chose, one revision per delivered Turn.
 
-    Record ids only, never titles or text; every read rechecks visibility.
-    Cascades with its Conversation, so it has no lifetime of its own.
+    Record ids only; every read rechecks visibility.
     """
 
     RECORDED = "recorded"
@@ -299,10 +218,7 @@ class ConversationState(models.Model):
 
 
 class TurnCitation(models.Model):
-    """Where one citation in a stored answer pointed. No text, deliberately.
-
-    `marker` is the number the answer text cites by.
-    """
+    """Where one citation in a stored answer pointed. No text, deliberately."""
 
     turn = models.ForeignKey(
         Turn, on_delete=models.CASCADE, related_name="citations"
@@ -330,34 +246,18 @@ class TurnCitation(models.Model):
 class TurnEmbedding(models.Model):
     """One vector of one Turn, under one embedding space.
 
-    Two rows per Turn per space since IR-447 (ADR-026 §7 as amended), and
-    `kind` is which is which:
+    `question` is the retrieval vector, stored free. `answer` is a separate vendor
+    call, so a Turn can be found by a fact its question never named.
 
-    * ``question`` -- the vector `TwoStageRetriever` already computed to
-      search the corpus, stored rather than discarded. Free.
-    * ``answer`` -- the Turn's answer text, embedded on its own. A real
-      vendor call on every Turn that has an answer.
-
-    The second exists because indexing the question alone cannot find a Turn
-    whose *answer* states a fact its question never named. The Turn is still
-    returned whole; `apps.ai.memory` ranks both kinds in one list and either
-    one can reach it.
-
-    **Both kinds are embedded with `embed_query`**, answers included. That
-    looks like an ADR-015 rule 3 violation and is not: recall is a single
-    ``ORDER BY distance``, and storing answers as documents would put two
-    non-comparable distance scales in it. The note under rule 3 records the
-    choice, and ADR-026 names the two-ranked-list fallback should it measure
-    badly.
+    Both use `embed_query`, answers included: recall is one `ORDER BY distance`, and
+    document vectors would put two incomparable scales in it (ADR-026).
     """
 
     turn = models.ForeignKey(Turn, on_delete=models.CASCADE, related_name="embeddings")
     space = models.ForeignKey(
         "ai.EmbeddingSpace", on_delete=models.CASCADE, related_name="turn_embeddings"
     )
-    #: Defaults to ``question`` so every row written before IR-447 -- all of
-    #: which were question vectors -- keeps its meaning without a data
-    #: migration.
+    # Rows written before `kind` existed were all question vectors.
     kind = models.CharField(
         max_length=20, choices=_VECTOR_KIND_CHOICES, default=TURN_QUESTION_VECTOR
     )

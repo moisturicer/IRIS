@@ -1,26 +1,8 @@
-"""Degradation survives the whole decorator stack (IR-279).
+"""Degradation survives the whole decorator stack: ADR-008 promises the reader is
+told, and a decorator once dropped the flag.
 
-ADR-008 promises that when the vendor is unreachable, Ask IRIS answers from
-full-text search **and tells the reader it did**. That promise did not hold.
-The flag rode on a ``list`` subclass; ``RerankingRetriever`` built an ordinary
-list from those results, and the subclass — with the flag on it — was gone
-before anything downstream could read it. The answer service's check was
-therefore false whenever a decorator sat in the stack, which is always.
-
-So the test that matters is not "the degrading retriever sets a flag". It is
-**"a vendor failure injected at the bottom is still visible at the top"**,
-asserted through the real chain rather than on one link of it.
-
-The second half of this module is the guard against it happening again: every
-decorator in the package is enumerated and required to carry the flag, and a
-new decorator that is not enumerated fails the test rather than silently
-joining the stack.
-
-**What that guard does not cover, stated rather than assumed.** It sees
-``Retriever`` subclasses defined under `apps/ai/retrieval/`. A decorator
-defined in another package, or one that implements the port by duck-typing
-rather than by subclassing, is invisible to it. It catches the realistic
-case — someone adds a decorator next to the two that exist — and no more.
+Every `Retriever` in `apps/ai/retrieval/` is enumerated, so a new decorator fails
+until listed. One elsewhere, or duck-typed, is not seen.
 """
 
 import importlib
@@ -67,12 +49,7 @@ def a_chunk(chunk_id: int = 1) -> RetrievedChunk:
 
 
 class _Failing(Retriever):
-    """A vendor that is out. The failure is injected through the port rather
-    than by patching a call, because what is under test is the result.
-
-    Defaults to an open circuit; a test that cares about a specific
-    classified failure (IR-320) passes its own exception instead.
-    """
+    """A vendor that is out, failing through the port. Defaults to an open circuit."""
 
     def __init__(self, exception: Optional[BaseException] = None):
         self._exception = exception or CircuitOpen("the vendor is out")
@@ -97,19 +74,8 @@ _DEGRADED_FALLBACK = RetrievalResult(
 def full_stack(
     inner: Retriever, fallback: Retriever = None, degrade_on=None
 ) -> Retriever:
-    """The stack as it is composed today: reranking wrapped around
-    degradation. Reranking is the decorator that dropped the flag, so a test
-    that stops below it tests nothing.
-
-    ``degrade_on`` defaults to ``DegradableRetriever``'s own default; a test
-    exercising the composition root's kind-aware policy (IR-320) passes
-    ``composition._vendor_failures()`` instead.
-
-    Note what this ordering means and what this ticket does not change: the
-    reranker sits *outside* the degradable wrapper, so a reranking vendor
-    outage propagates as an exception rather than degrading, even though the
-    ticket's framing says "the embedding **or reranking** vendor". Whether
-    the composition root should wrap the other way is IR-283's to decide.
+    """The stack as composed: reranking around degradation, so a reranking outage
+    propagates rather than degrading.
     """
     kwargs = {} if degrade_on is None else {"degrade_on": degrade_on}
     return RerankingRetriever(
@@ -155,8 +121,7 @@ def make_record(title, owner, texts):
 
 
 def test_a_vendor_failure_at_the_bottom_is_still_marked_degraded_at_the_top(reader):
-    """The whole chain, the real fallback, real rows. Nothing is faked below
-    the seam except the outage itself."""
+    """Nothing is faked below the seam except the outage."""
     make_record("A Thesis", reader, ["weekly pond sampling"])
 
     result = full_stack(_Failing(), fallback=FullTextRetriever()).retrieve(
@@ -180,9 +145,6 @@ def test_a_healthy_vendor_is_not_marked_degraded():
 
 
 def test_the_mode_and_space_a_retriever_reported_survive_the_stack():
-    """The value has room for retrieval mode and the active space so later
-    evaluation work can tell the two paths apart. Room is worth nothing if a
-    decorator drops it, so it is carried by the same rule as the flag."""
     healthy = _Fixed(
         RetrievalResult(passages=(a_chunk(),), mode=VECTOR, embedding_space_id=7)
     )
@@ -198,10 +160,7 @@ def test_the_mode_and_space_a_retriever_reported_survive_the_stack():
 
 
 def test_an_auth_failure_does_not_degrade(reader):
-    """A bad key fails identically against full-text search too -- degrading
-    past it would hide a configuration mistake behind a worse answer instead
-    of surfacing it, exercised through the composition root's actual policy
-    rather than a bare `DegradableRetriever`."""
+    """A bad key would fail full-text search too; degrading would hide it."""
     from apps.ai.composition import _vendor_failures
     from apps.ai.providers.errors import ErrorKind
     from apps.ai.providers.voyage import VoyageError
@@ -214,9 +173,6 @@ def test_an_auth_failure_does_not_degrade(reader):
 
 @pytest.mark.parametrize("kind_name", ["RATE_LIMIT", "NETWORK", "TIMEOUT"])
 def test_a_reachability_failure_degrades(reader, kind_name):
-    """A rate limit, a dropped connection, or a slow vendor all mean the same
-    thing a `CircuitOpen`/`RateLimited` already means: try full-text search
-    and say so."""
     from apps.ai.composition import _vendor_failures
     from apps.ai.providers.errors import ErrorKind
     from apps.ai.providers.voyage import VoyageError
@@ -243,20 +199,13 @@ DECORATORS = {
     "RerankingRetriever": lambda inner: RerankingRetriever(
         inner, reranker=NoOpReranker(), policy_enabled=False
     ),
-    # Given a degraded inner result this one passes it straight through
-    # rather than fusing (IR-395): the inner result already *is* full-text
-    # search, so a second keyword query would add a query and no candidates.
-    # It still has to arrive at the top carrying the flag, which is what the
-    # contract below asserts.
+    # Passes a degraded result straight through, and must still carry the flag.
     "KeywordFusionRetriever": lambda inner: KeywordFusionRetriever(
         inner, keyword=_Fixed(RetrievalResult())
     ),
 }
 
-#: Retrievers that are sources rather than decorators — they query the
-#: database and originate a result instead of passing one along. Membership
-#: is not taken on trust: `test_nothing_in_sources_is_really_a_decorator`
-#: checks it, so "add it to SOURCES" cannot be used to silence the guard.
+# Sources originate a result. Checked by `test_nothing_in_sources_is_really_a_decorator`.
 SOURCES = {"FullTextRetriever", "TwoStageRetriever"}
 
 #: What a decorator calls the retriever it wraps. Used to tell a source from
@@ -265,11 +214,7 @@ _WRAPPED_PARAMETERS = {"inner", "primary", "retriever", "wrapped"}
 
 
 def retriever_classes() -> dict:
-    """Every concrete ``Retriever`` defined in the retrieval package.
-
-    ``walk_packages`` rather than ``iter_modules``: a decorator added in a
-    subpackage would be invisible to the non-recursive walk.
-    """
+    """`walk_packages`, so a decorator in a subpackage is seen."""
     found = {}
     for info in pkgutil.walk_packages(
         retrieval_package.__path__, prefix=f"{retrieval_package.__name__}."
@@ -307,10 +252,7 @@ def test_every_decorator_is_covered_by_the_contract_below():
 
 @pytest.mark.parametrize("name", sorted(SOURCES))
 def test_nothing_in_sources_is_really_a_decorator(name):
-    """Without this, the guard above has a one-word escape hatch: filing a new
-    decorator under `SOURCES` would silence it while asserting nothing about
-    the flag. A source originates a result, so it takes no retriever to wrap.
-    """
+    """A source takes no retriever to wrap, so filing a decorator here cannot silence the guard."""
     cls = retriever_classes()[name]
     assert wrapped_parameter(cls) is None, (
         f"{name} takes a retriever to wrap, so it is a decorator and must "
