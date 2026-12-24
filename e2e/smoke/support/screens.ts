@@ -209,7 +209,8 @@ const UNILINK_FOUND = {
     other_field: true,
     proposal: {
       id: 40, title: "Scour around bridge piers during the rainy season", abstract: "A study of bridges in flood season.",
-      classification_name: "Civil Engineering", authors: ["Ben Sample", "Cora Sample"],
+      classification_name: "Civil Engineering", authors: ["Ben Sample", "Cora Sample"], pipeline_status: "in_review",
+      status_label: "Proposal · In development — not institutionally approved research",
     },
     pairs: [
       {

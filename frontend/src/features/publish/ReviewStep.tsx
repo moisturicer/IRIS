@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import type { ApiFailure } from "./draft";
 import type { ManuscriptMatch } from "@/api/records";
 import { Link } from "react-router-dom";
+import { DiscoverableField } from "@/features/records/DiscoverableField";
 import { usePublishHref } from "./publishLink";
 
 /** The server's names for the fields the Details step edits. */
@@ -66,6 +67,15 @@ interface ReviewStepProps {
   onEditDetails:    () => void;
   onEditDocuments:  () => void;
   onEditHints:      () => void;
+  /** The owner's Discoverable choice, for a Proposal only (ADR-032 §8, IR-1459). */
+  discoverable?:    DiscoverableChoice;
+}
+
+export interface DiscoverableChoice {
+  checked:  boolean;
+  onChange: (checked: boolean) => void;
+  /** The server's own words; null when they couldn't be read, and then nothing can be agreed to. */
+  consent:  string | "loading" | null;
 }
 
 export function ReviewStep({
@@ -84,6 +94,7 @@ export function ReviewStep({
   onEditDetails,
   onEditDocuments,
   onEditHints,
+  discoverable,
 }: ReviewStepProps) {
   const publishHref = usePublishHref();
   return (
@@ -139,6 +150,20 @@ export function ReviewStep({
           {summary.hints.length > 0 ? summary.hints.join("; ") : "Nothing flagged"}
         </Row>
       </Group>
+
+      {discoverable && (
+        <section aria-labelledby="publish-review-visibility" className="rounded-card border border-divider p-card-compact">
+          <h3 id="publish-review-visibility" className="text-heading font-semibold text-ink">Who can find it</h3>
+          <p className="mb-3 mt-1 text-small text-ink-quiet">Optional. Your review is the same either way, and you can change this while it's in review.</p>
+          {discoverable.consent === "loading" ? (
+            <p role="status" className="text-small text-ink-quiet">Checking…</p>
+          ) : discoverable.consent ? (
+            <DiscoverableField checked={discoverable.checked} onChange={discoverable.onChange} consent={discoverable.consent} />
+          ) : (
+            <p className="text-small text-ink-quiet">This choice couldn't be loaded. You can make it on the proposal's page after you submit.</p>
+          )}
+        </section>
+      )}
 
       {exactMatches.length > 0 && <section role="alert" className="rounded-card border border-field bg-surface p-4">
         <h3 className="font-semibold">Identical manuscript</h3>

@@ -17,6 +17,7 @@ import { renderScreen, screen, userEvent, waitFor, within } from "@/test/render"
 import { ROLES } from "@/lib/constants";
 import type { RecordDetail } from "@/types/records";
 
+import { CONSENT_TEXT } from "../consentFixture";
 import { EditDetailsDialog } from "./EditDetailsDialog";
 
 vi.mock("@/api/records", () => ({
@@ -25,6 +26,7 @@ vi.mock("@/api/records", () => ({
     pscedList: vi.fn(),
     update: vi.fn(),
     detail: vi.fn(),
+    setVisibility: vi.fn(),
   },
 }));
 vi.mock("@/api/accounts", () => ({ accountsApi: { listAdvisers: vi.fn() } }));
@@ -53,6 +55,7 @@ const saved = {
   for_commercialization: false,
   pipeline_status: "draft",
   workflow_state: "draft",
+  capabilities: ["edit_details"],
 } as unknown as RecordDetail;
 
 beforeEach(() => {
@@ -67,8 +70,8 @@ beforeEach(() => {
 
 afterEach(() => vi.clearAllMocks());
 
-function renderDialog(onSaved = vi.fn(), onClose = vi.fn()) {
-  renderScreen(<EditDetailsDialog record={saved} selfId={OWNER_ID} onSaved={onSaved} onClose={onClose} />);
+function renderDialog(onSaved = vi.fn(), onClose = vi.fn(), record = saved) {
+  renderScreen(<EditDetailsDialog record={record} selfId={OWNER_ID} onSaved={onSaved} onClose={onClose} />);
   return { onSaved, onClose };
 }
 
@@ -257,5 +260,53 @@ describe("Edit details while a revision is asked for", () => {
     await within(dialog).findByRole("textbox", { name: /Title/ });
 
     await expectNoBlockingA11yViolations(document.body);
+  });
+});
+
+/** A Proposal's owner chooses who can find it (ADR-032 §8, IR-1459). */
+describe("Discoverable", () => {
+  const proposal = {
+    ...saved, record_type: "Proposal", record_type_name: "Proposal", pipeline_status: "in_review", workflow_state: "awaiting_resubmission",
+    capabilities: ["edit_details", "set_visibility"], proposal_visibility: "private", visibility_consent: CONSENT_TEXT,
+  } as unknown as RecordDetail;
+  const box = () => screen.findByRole("checkbox", { name: "Make this proposal Discoverable" });
+  const save = () => userEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+  it("is off by default, says exactly what is shared, and is stored with Save", async () => {
+    const { onSaved } = renderDialog(undefined, undefined, proposal);
+    expect(await box()).not.toBeChecked();
+    expect(await box()).toHaveAccessibleDescription(CONSENT_TEXT);
+    await userEvent.click(await box());
+    expect(recordsApi.setVisibility).not.toHaveBeenCalled();
+    await save();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(recordsApi.setVisibility).toHaveBeenCalledWith(9, "discoverable");
+    expect(vi.mocked(recordsApi.update).mock.calls[0][1]).not.toHaveProperty("proposal_visibility");
+  });
+
+  it("sends nothing about it when it wasn't changed", async () => {
+    const { onSaved } = renderDialog(undefined, undefined, proposal);
+    await box();
+    await save();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(recordsApi.setVisibility).not.toHaveBeenCalled();
+  });
+
+  it("says so when the details were saved and this wasn't", async () => {
+    vi.mocked(recordsApi.setVisibility).mockRejectedValueOnce({ response: { status: 500, data: {} } });
+    const { onSaved } = renderDialog(undefined, undefined, { ...proposal, proposal_visibility: "discoverable" });
+    await userEvent.click(await box());
+    await save();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your details were saved, but who can find this proposal wasn't changed.");
+    expect(onSaved).not.toHaveBeenCalled();
+    // Closing now still puts the saved details on the page.
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it("isn't offered where the server doesn't offer it", async () => {
+    renderDialog(undefined, undefined, { ...proposal, capabilities: ["edit_details"] });
+    await screen.findByRole("textbox", { name: /Title/ });
+    expect(screen.queryByRole("checkbox", { name: /Discoverable/ })).not.toBeInTheDocument();
   });
 });

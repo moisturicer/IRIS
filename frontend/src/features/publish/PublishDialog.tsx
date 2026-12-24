@@ -235,7 +235,7 @@ type Phase =
   | { kind: "notFound" }
   | { kind: "notDraft"; recordId: number }
   | { kind: "form" }
-  | { kind: "success"; recordId: number; holders: TrackerHolder[] | null; adviserName: string | null };
+  | { kind: "success"; recordId: number; holders: TrackerHolder[] | null; adviserName: string | null; discoverable?: "on" | "failed" };
 
 interface Lists {
   recordTypes:     RecordType[];
@@ -363,6 +363,17 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
       : Promise.resolve(null)),
     [draftId, step, isProposalRecord],
   );
+
+  // Discoverable (IR-1459): a Proposal's owner may agree to it here. The server
+  // takes it only once the Proposal is in review, so it is sent after Submit.
+  const [discoverable, setDiscoverable] = useState(false);
+  const consentRead = useApiRead(
+    () => (draftId != null && step === 4 && isProposalRecord
+      ? recordsApi.detail(draftId).then((r) => r.data.visibility_consent ?? null)
+      : Promise.resolve(null)),
+    [draftId, step, isProposalRecord],
+  );
+  const consent = consentRead.status === "loading" ? "loading" as const : consentRead.data ?? null;
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -813,6 +824,11 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
       return;
     }
 
+    let shared: "on" | "failed" | undefined;
+    if (isProposalRecord && discoverable) {
+      shared = await recordsApi.setVisibility(id, "discoverable").then(() => "on" as const, () => "failed" as const);
+    }
+
     let holders: TrackerHolder[] | null = null;
     let holderAdviser: string | null = null;
     try {
@@ -828,7 +844,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
     setSubmitting(false);
     const headline = successHeadline(holders, holderAdviser);
     setAnnouncement(headline.startsWith("Sent") ? `Submitted. ${headline}.` : `${headline}.`);
-    setPhase({ kind: "success", recordId: id, holders, adviserName: holderAdviser });
+    setPhase({ kind: "success", recordId: id, holders, adviserName: holderAdviser, discoverable: shared });
   }
 
   /* ── Closing ─────────────────────────────────────────────────────────── */
@@ -1140,6 +1156,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
           holders={phase.holders}
           adviserName={phase.adviserName}
           isProposal={isProposal(typeName)}
+          discoverable={phase.discoverable}
           onPublishAnother={onRestart}
         />
       )}
@@ -1263,6 +1280,7 @@ function PublishFlow({ initialTarget, user, onDraftCreated, onClose, onRestart }
                 setMoreOpen(true);
                 goTo(2);
               }}
+              discoverable={isProposalRecord ? { checked: discoverable, onChange: setDiscoverable, consent } : undefined}
             />
           )}
           </div>

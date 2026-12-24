@@ -7,7 +7,7 @@
  * by the caller, so the card never fetches, never decides what a viewer may
  * do, and never words a status: that wording comes from the server.
  *
- * The title is the card's one link. It is stretched over the whole card, so
+ * The title is the card's one link, or its one button (`onOpen`). It is stretched over the whole card, so
  * the card is a single large target without an `onClick` on the article.
  * Only `status` and `actions` sit above that link, so **only they may hold
  * controls**. Everything else is text: a link put in the byline or summary
@@ -21,7 +21,9 @@ import { cn } from "@/lib/utils";
 
 interface ResearchCardProps {
   /** Where the title leads: the record's Paper View. */
-  href:      string;
+  href?:     string;
+  /** For a record with no page this reader may open: the title is a button that calls it, in place of `href`. */
+  onOpen?:   () => void;
   title:     string;
   /** The title as shown, when it carries markup such as search highlights; `title` stays its name. */
   titleContent?: ReactNode;
@@ -65,6 +67,7 @@ interface ResearchCardProps {
 
 export function ResearchCard({
   href,
+  onOpen,
   title,
   titleContent,
   layout = "list",
@@ -85,6 +88,12 @@ export function ResearchCard({
   const titleId = useId();
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const grid = layout === "grid";
+  const titleClass = cn(
+    "rounded-control hover:text-attention",
+    COLOUR_TRANSITION,
+    STRETCHED_FOCUS_RING,
+    "after:absolute after:inset-0 after:rounded-card after:content-['']",
+  );
   const hasFooter = Boolean(footer || actions);
   const footerContent = <>
     {footer && <div className="flex flex-wrap items-center gap-4 text-small text-ink-quiet">{footer}</div>}
@@ -106,17 +115,13 @@ export function ResearchCard({
         grid ? "text-title break-words" : compact ? "text-title" : "text-title md:text-display",
       )}
     >
-      <Link
-        to={href}
-        className={cn(
-          "rounded-control hover:text-attention",
-          COLOUR_TRANSITION,
-          STRETCHED_FOCUS_RING,
-          "after:absolute after:inset-0 after:rounded-card after:content-['']",
-        )}
-      >
-        {titleContent ?? title}
-      </Link>
+      {href ? (
+        <Link to={href} className={titleClass}>{titleContent ?? title}</Link>
+      ) : (
+        <button type="button" aria-haspopup="dialog" onClick={onOpen} className={cn(titleClass, "max-w-full break-words text-left")}>
+          {titleContent ?? title}
+        </button>
+      )}
     </Heading>
 
     {byline && <p className="mt-1 break-words text-small font-medium text-attention">{byline}</p>}

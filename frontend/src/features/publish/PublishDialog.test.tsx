@@ -16,6 +16,8 @@ import { act, fireEvent, renderScreen, screen, userEvent, waitFor, within } from
 import { ROLES } from "@/lib/constants";
 import { useAuthStore } from "@/store/auth.store";
 
+import { CONSENT_TEXT } from "@/features/records/consentFixture";
+
 import { PublishDialog } from "./PublishDialog";
 
 /** Where the router is, read by role and name. */
@@ -39,6 +41,7 @@ vi.mock("@/api/records", () => ({
     retryExtraction: vi.fn(),
     duplicateMatches: vi.fn(),
     acknowledgeDuplicates: vi.fn(),
+    setVisibility: vi.fn(),
   },
 }));
 
@@ -2446,5 +2449,71 @@ describe("every paper starts embargoed (ADR-052 as amended for IR-882)", () => {
 
     await waitFor(() => expect(recordsApi.metadataSuggestions).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByRole("textbox", { name: /^(Title|Proposal title|Project title|Research title)/ })).toHaveValue("A found title that is long enough"));
+  });
+});
+
+/** A Proposal's owner may let other users find it, at Review (ADR-032 §8, IR-1459). */
+describe("the Discoverable choice", () => {
+  const box = () => screen.findByRole("checkbox", { name: "Make this proposal Discoverable" });
+  const submitIt = () => userEvent.click(screen.getByRole("button", { name: "Submit for review" }));
+
+  async function reviewDraft(over: Record<string, unknown> = {}) {
+    vi.mocked(recordsApi.detail).mockResolvedValue({ data: draftDetail({
+      ...COMPLETE, record_type: "Proposal", proposal_visibility: "private", visibility_consent: CONSENT_TEXT, ...over,
+    }) } as never);
+    const view = renderScreen(<PublishDialog />, { route: "/?publish=42" });
+    await screen.findByRole("button", { name: "Submit for review" });
+    return view;
+  }
+
+  it("is off by default and says, word for word, what is shared", async () => {
+    const { container } = await reviewDraft();
+    expect(await box()).not.toBeChecked();
+    expect(await box()).toHaveAccessibleDescription(
+      "Other IRIS users can see your title, abstract and names, and IRIS's AI will compare your proposal with other open "
+      + "proposals to suggest collaborators, and IRIS will share your proposal's contact person's email with the owners of a similar open proposal.",
+    );
+    await expectNoBlockingA11yViolations(container);
+  });
+
+  it("sends nothing about it when it is left off", async () => {
+    await reviewDraft();
+    await box();
+    await submitIt();
+    await screen.findByRole("link", { name: "Open paper" });
+    expect(recordsApi.setVisibility).not.toHaveBeenCalled();
+    expect(screen.queryByText(/find this proposal/)).not.toBeInTheDocument();
+  });
+
+  it("is stored once the Proposal is in review, not before", async () => {
+    vi.mocked(recordsApi.setVisibility).mockResolvedValue({ data: { proposal_visibility: "discoverable" } } as never);
+    await reviewDraft();
+    await userEvent.click(await box());
+    expect(recordsApi.setVisibility).not.toHaveBeenCalled();
+    await submitIt();
+    expect(await screen.findByText(/Other IRIS users can find this proposal now/)).toBeInTheDocument();
+    expect(recordsApi.setVisibility).toHaveBeenCalledWith(42, "discoverable");
+    expect(vi.mocked(recordsApi.submit).mock.invocationCallOrder[0])
+      .toBeLessThan(vi.mocked(recordsApi.setVisibility).mock.invocationCallOrder[0]);
+  });
+
+  it("says the Proposal was submitted but is still private when storing it fails", async () => {
+    vi.mocked(recordsApi.setVisibility).mockRejectedValue({ response: { status: 500, data: {} } });
+    await reviewDraft();
+    await userEvent.click(await box());
+    await submitIt();
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't make it Discoverable.");
+    expect(screen.getByRole("link", { name: "Open paper" })).toBeInTheDocument();
+  });
+
+  it("can't be agreed to when its text didn't arrive", async () => {
+    await reviewDraft({ visibility_consent: null });
+    expect(await screen.findByText(/This choice couldn't be loaded/)).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("isn't offered on a Thesis", async () => {
+    await reviewDraft({ record_type: "Thesis / Research" });
+    expect(screen.queryByRole("region", { name: "Who can find it" })).not.toBeInTheDocument();
   });
 });

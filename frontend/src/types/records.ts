@@ -523,6 +523,20 @@ export interface IpReleaseResult {
   released: boolean;
 }
 
+export type ProposalVisibility = "private" | "discoverable";
+
+/** All a stranger is told about a Discoverable Proposal (ADR-032 §8). Never add a file, version, review or contact field. */
+export interface ProposalSummary {
+  id: number;
+  title: string;
+  abstract: string;
+  classification_name: string | null;
+  authors: string[];
+  pipeline_status: string;
+  /** Says it isn't approved research. Shown on every card, in the server's words. */
+  status_label: string;
+}
+
 export interface RecordDetail extends RecordListItem {
   /** Moved by each detail save; name it to make a save conditional (IR-833). */
   details_revision?: number | null;
@@ -530,6 +544,10 @@ export interface RecordDetail extends RecordListItem {
   metadata_sources?: MetadataSources | null;
   /** Added in IR-686; absent only when using an older API. */
   paper_details?: PaperDetails;
+  /** Whether other users can find this Proposal (ADR-032 §8); null to anyone but its owners, and on every other type. */
+  proposal_visibility?: ProposalVisibility | null;
+  /** What Discoverable shares, word for word: shown beside the control, never reworded. Null as above. */
+  visibility_consent?: string | null;
   /** Null for anyone but the owners, the Adviser and office staff (ADR-052 §18). */
   embargo?: RecordEmbargo | null;
   /** Null for an unmarked paper, and to the same viewers as `embargo`. */

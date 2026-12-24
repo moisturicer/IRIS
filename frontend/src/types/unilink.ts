@@ -1,4 +1,5 @@
 /** UniLink's answers (IR-1454, `apps/ai/unilink/serializers.py`). */
+import type { ProposalSummary } from "./records";
 
 /** `matching` means the gaps are ready and the teams are not. */
 export type SubmissionState = "queued" | "extracting" | "matching" | "done" | "failed";
@@ -54,7 +55,7 @@ export interface MatchPair {
 
 export interface Match {
   other_field: boolean;
-  proposal: { id: number; title: string; abstract: string; classification_name: string | null; authors: string[] };
+  proposal: ProposalSummary;
   pairs: MatchPair[];
 }
 
