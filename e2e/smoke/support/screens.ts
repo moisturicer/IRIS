@@ -184,6 +184,14 @@ const REPORTED_COMMENT = {
   notes: ["It names a student."], first_reported_at: when("11-14"),
 };
 
+/** A UniLink submission (IR-1454) whose search stopped. Made up. */
+const UNILINK_ROW = {
+  id: "11111111-1111-4111-8111-111111111111", kind: "text", proposal: null, state: "failed", reason: "model_unavailable",
+  title: "Forecasting river floods a day ahead for barangays downstream of small, ungauged watersheds",
+  excerpt: "We want to forecast river floods a day ahead. We will validate the forecast against observed water levels.",
+  created_at: when("12-20"), updated_at: when("12-20"),
+};
+
 /** One open call, so the board draws its filters as it does with data. */
 export const OPPORTUNITY = {
   id: 1, opportunity_type: "conference", type_display: "Conference",
@@ -605,6 +613,27 @@ export const SCREENS: Screen[] = [
     mocks: wrap("Student"),
     heading: "Settings",
     primary: (p) => p.getByRole("button", { name: "Save" }), primaryLabel: "Save",
+  },
+  {
+    // UniLink switched on (IR-1458): your proposals and past submissions, with long titles.
+    id: "unilink", path: "/unilink", route: "/unilink", role: "Student",
+    mocks: wrap("Student", (api) => {
+      api.on("GET", "/ai/unilink/submissions/", { count: 1, next: null, previous: null, results: [UNILINK_ROW] });
+      api.on("GET", "/records/mine/", [{
+        id: 12, title: UNILINK_ROW.title, record_type_name: "Proposal", authors: [], pipeline_status: "in_review",
+      }]);
+    }),
+    heading: "UniLink",
+    primary: (p) => p.getByRole("button", { name: "Find gaps and partners" }), primaryLabel: "Find gaps and partners",
+  },
+  {
+    id: "unilink-submission", path: `/unilink/${UNILINK_ROW.id}`, route: "/unilink/:id", role: "Student",
+    mocks: wrap("Student", (api) => {
+      api.on("GET", "/ai/unilink/submissions/", { count: 1, next: null, previous: null, results: [UNILINK_ROW] });
+      api.on("GET", `/ai/unilink/submissions/${UNILINK_ROW.id}/`, { ...UNILINK_ROW, text: UNILINK_ROW.excerpt });
+    }),
+    heading: UNILINK_ROW.title,
+    primary: (p) => p.getByRole("button", { name: "Search again" }), primaryLabel: "Search again",
   },
   {
     // Another person's Profile (IR-700), read from the draft IR-696 contract.

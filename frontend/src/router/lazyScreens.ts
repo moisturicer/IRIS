@@ -73,6 +73,8 @@ export const NotificationsPage = screen(() => import("@/features/notifications/N
 export const SettingsPage = screen(() => import("@/features/settings/SettingsPage"), pathFor("settings"));
 export const ProfilePage = screen(() => import("@/features/profile/ProfilePage"), pathFor("profile"));
 export const PersonProfilePage = screen(() => import("@/features/profile/PersonProfilePage"));
+export const UniLinkPage = screen(() => import("@/features/unilink/UniLinkPage"), pathFor("unilink"));
+export const UniLinkSubmissionPage = screen(() => import("@/features/unilink/SubmissionPage"));
 export const GuidelinesPage = screen(() => import("@/features/guidelines/GuidelinesPage"), pathFor("guidelines"));
 export const RAGChatPage = screen(() => import("@/features/ai/RAGChatPage"), pathFor("ai"));
 export const PaperViewPage = screen(() => import("@/features/records/paper-view/PaperViewPage"));

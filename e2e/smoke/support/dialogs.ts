@@ -342,6 +342,12 @@ export const DIALOGS: DialogCase[] = [
     dialog: anyDialog,
   },
   {
+    id: "delete a UniLink submission", screen: "unilink",
+    sources: ["features/unilink/DeleteSubmission.tsx", "components/shared/ConfirmDialog.tsx"],
+    open: async (page) => { await page.getByRole("button", { name: /^Delete Forecasting river floods/ }).click(); },
+    dialog: anyDialog,
+  },
+  {
     id: "lock or unlock an account", screen: "rdco-users", sources: ["features/accounts/UserListPage.tsx", "components/shared/ConfirmDialog.tsx"],
     open: fromRowMenu(/^(Lock|Unlock)/), dialog: anyDialog,
   },
