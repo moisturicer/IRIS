@@ -88,7 +88,7 @@ Not an authority for engineering work.
 | Project plan | [`SPMP.md`](SPMP.md), [`SPMP-v2.md`](SPMP-v2.md), [`SPMP-v3.md`](SPMP-v3.md) |
 | Traceability matrix and inventory | [`RTM-v2.md`](RTM-v2.md), [`RTM-v3.md`](RTM-v3.md), [`REQ-INVENTORY-v2.md`](REQ-INVENTORY-v2.md), [`REQ-INVENTORY-v3.md`](REQ-INVENTORY-v3.md) |
 | Figures | `diagrams/` |
-| Google Doc | [IRIS Software Engineering](https://docs.google.com/document/d/11x7HHxNPOQNLI91OU1QJ-aPWFKvK1yDwb4p-PaFHVcE/edit?tab=t.u68103bjod0t), the team's software engineering documents, including SDD 1.0 |
+| Google Doc | [IRIS Software Engineering](https://docs.google.com/document/d/11x7HHxNPOQNLI91OU1QJ-aPWFKvK1yDwb4p-PaFHVcE/edit?usp=sharing), the team's software engineering documents |
 
 ### Agents
 | Document | Owns |
