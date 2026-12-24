@@ -200,6 +200,11 @@ const UNILINK_FOUND = {
     plain: "Real measurements of how high the river was.", question: "Where will the observed water levels come from?",
   }],
   offers: [{ id: 9, type: "data", text: "Rainfall records", quote: "We already run twelve rain gauges." }],
+  more: Array.from({ length: 7 }, (_, i) => ({
+    id: 20 + i, kind: i === 1 ? "offer" : "need", type: "", text: "A trained forecasting model",
+    quote: i === 1 ? "We want to forecast river floods a day ahead." : "", question: "Who will look after it once the project ends?",
+    found_by: ["similar", "likely"][i] ?? "general", seen_in: i === 0 ? [{ id: 70, title: "Short-range flood nowcasting" }] : [],
+  })),
   matches: [{
     other_field: true,
     proposal: {

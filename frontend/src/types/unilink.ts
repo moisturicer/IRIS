@@ -66,11 +66,25 @@ export interface PaperFound {
   paper: { id: number; title: string; authors: string[]; year: number | null };
 }
 
+/** A looser idea: never matched on, and never shown to another team (ADR-082 decision 4). */
+export interface Consideration {
+  id: number;
+  kind: "need" | "offer";
+  /** May be empty. */
+  type: string;
+  text: string;
+  quote: string;
+  question: string;
+  found_by: string;
+  seen_in: { id: number; title: string }[];
+}
+
 /** Each list is `null` until it is ready, and empty when nothing was found. */
 export interface Submission extends SubmissionBase {
   text: string;
   gaps: Gap[] | null;
   offers: Offer[] | null;
+  more: Consideration[] | null;
   matches: Match[] | null;
   papers: PaperFound[] | null;
 }
