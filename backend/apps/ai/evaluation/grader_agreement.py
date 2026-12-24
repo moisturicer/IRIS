@@ -67,8 +67,6 @@ def bootstrap_ci(items: Sequence, statistic: Callable[[Sequence], Optional[float
             "seed": seed}
 
 
-# -- grader agreement (ADR-079 §3) ------------------------------------------------
-
 RAGAS_SCHEMA = "ragas-run-1"
 #: IRIS's measure and the Ragas metric ADR-079 §3 pairs with it.
 PAIRS = (("support", "faithfulness"), ("correctness", "factual_correctness"))
@@ -158,9 +156,6 @@ def agreement(answer_run, ragas_run, *, resamples: int = 2000, seed: int = 0) ->
     return {"engine": ragas_run["engine"], "iris_pass_marks": marks,
             "pairs": [_pair(i, r, marks[i], ragas_marks[r], iris_rows, ragas_cases, skipped,
                             resamples=resamples, seed=seed) for i, r in PAIRS]}
-
-
-# -- the headline check (ADR-079 §11) ---------------------------------------------
 
 
 def iris_correctness(answer_run, engine: str) -> dict:
@@ -279,8 +274,6 @@ def headline_verdict(check) -> str:
     return (f"stands but is not confirmed on these {n} questions: neither measure tracked "
             f"correctness measurably better ({rhos}; {span} and includes zero)")
 
-
-# -- the report ---------------------------------------------------------------------
 
 CAVEATS = (
     "Proxy corpus only: this checks the pipeline and is never a finding about CIT-U "

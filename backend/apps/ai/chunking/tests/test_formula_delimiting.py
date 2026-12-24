@@ -1,8 +1,5 @@
-"""A formula is delimited in a chunk's reader-facing content (IR-427).
-
-`text` is what the vector was computed from and must not move, so nothing
-here may re-embed a stored chunk.
-"""
+"""A formula is delimited in reader-facing content. ``text`` must not move, so
+nothing here may re-embed a stored chunk."""
 
 import pytest
 

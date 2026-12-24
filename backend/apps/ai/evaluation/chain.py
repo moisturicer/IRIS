@@ -1,28 +1,17 @@
-"""Scoring the proposed evidence-decision chain offline (IR-486, ADR-035).
+"""Scoring the evidence-decision chain offline (IR-486, ADR-035).
 
-The chain (IR-484): hard rules and the detector short-circuit to a search; Jev
-scores what is left; a high or uncertain score searches; a low score is put to
-an LLM route label, and only both agreeing permits a direct answer; a Jev
-failure leaves the LLM to decide alone. This module replays that chain over
-decider runs that already exist (stored run files) or that the command just
-collected, and scores every arm on the same facts.
+Hard rules and the detector short-circuit to a search; Jev scores the rest; a
+high or uncertain score searches; a low score needs an LLM route label to
+agree before answering directly; a Jev failure leaves the LLM to decide alone.
 
-**Nothing here chooses an operating point.** Bands are two parameters the
-caller passes in; the report draws the curve and sets none.
-
-Pure: no database, no file I/O, and no vendor of its own. Deciders are
-handed in, so a deterministic fake exercises every arm.
+The caller passes the cutoffs: nothing here chooses an operating point. Pure.
 
 Reporting rules, each stopping a misreading:
 
-- **Missed searches come first.** A direct answer to a question that needed the
-  corpus is the expensive error; an extra search is a cost.
-- **Ambiguous questions are reported apart.** A search on one is tolerated, so
-  it is neither a miss nor an over-search.
-- **A replicate over 5% fallbacks is reported alone** and left out of every
-  pooled figure (stable and flaky misses, mean rates).
-- **A simulated Jev failure is not a measured one.** The forced-failure arm
-  says so, and its fallback rate is not the vendor's.
+- Missed searches come first: they are the expensive error.
+- Ambiguous questions are reported apart; a search on one is tolerated.
+- A replicate over 5% fallbacks is reported alone and left out of pooled figures.
+- A simulated Jev failure is labelled as such, not as a measured one.
 """
 
 from __future__ import annotations
@@ -56,15 +45,13 @@ DECISION_MODES = {
     DECIDER_TOOL: "tools",
 }
 
-#: Detector reason codes that are structural, not lexical. Only
-#: `scope_record` is one (ADR-035 §5).
+# Structural, not lexical: only `scope_record` is (ADR-035 §5).
 STRUCTURAL_CODES = (SCOPE_RECORD,)
 
 SEARCH = "search"
 DIRECT = "direct"
 
-# Chain reason codes. Each route carries exactly one, so a report can count
-# why a question went where it did.
+# Each route carries exactly one, so a report can count why.
 R_STRUCTURAL = "structural_rule"
 R_DETECTOR = "detector_rule"
 R_DETECTOR_SILENT = "detector_silent"
@@ -79,8 +66,7 @@ R_BOTH_PERMIT = "both_permit_direct"
 R_FIRST_FAILED = "first_failed"
 R_JEV_FAILED_LLM_SEARCH = "jev_failed_llm_search"
 R_JEV_FAILED_LLM_FAILED = "jev_failed_llm_failed"
-#: The owner-decided single-opinion path (IR-484): its own code so every such
-#: direct answer is countable and cappable.
+#: Its own code so single-opinion direct answers can be counted (IR-484).
 R_LLM_ALONE_DIRECT = "llm_alone_after_jev_failure"
 R_NO_SIGNAL = "signal_missing"
 
@@ -96,9 +82,8 @@ class ChainError(ValueError):
 
 @dataclass(frozen=True)
 class Bands:
-    """Two cutoffs on Jev's probability. Below `direct_cutoff` is a direct
-    candidate; from `search_cutoff` up is a search; between is **uncertain**
-    and also searches. Equal cutoffs leave the uncertain band empty."""
+    """Two cutoffs on Jev's probability: below `direct_cutoff` is a direct
+    candidate, from `search_cutoff` up a search, between uncertain (searches)."""
 
     search_cutoff: float
     direct_cutoff: float
@@ -142,8 +127,7 @@ class Facts:
 
 
 def facts_from_judgement(judgement: Judgement, *, lane: str = "combined") -> Facts:
-    """`lane` is the detector input ablation: raw question only, or raw and
-    Resolved together."""
+    """`lane="combined"` gives the detector the Resolved question too."""
     verdict = judgement.verdict(lane)
     if verdict is None:
         raise ChainError(
@@ -161,9 +145,8 @@ def facts_from_judgement(judgement: Judgement, *, lane: str = "combined") -> Fac
 
 
 def facts_from_run_rows(rows: Sequence[Mapping[str, Any]]) -> list[Facts]:
-    """Facts from a stored run's `per_question` rows. A stored row records the
-    combined detector verdict but not which code fired, so none is structural
-    (curated questions carry no Conversation, hence no record scope)."""
+    """Facts from stored rows, which do not record the rule that fired, so none
+    is structural (curated questions have no record scope)."""
     return [
         Facts(
             question_id=row["id"],
@@ -310,8 +293,7 @@ def _outcome(facts, route, reason, first=None, second=None, *, alone=False) -> O
 
 
 def _first_searches(first: ModelDecision, bands: Bands) -> tuple[bool, str]:
-    """Whether the first decider sends the question to a search, and why. A
-    probability uses the bands; a plain route uses the route."""
+    """Whether the first decider searches, and why."""
     if first.probability is None:
         return first.evidence_required, R_FIRST_SEARCH
     if first.probability >= bands.search_cutoff:
@@ -332,11 +314,9 @@ def chain(
 ) -> Outcome:
     """The two-stage chain for one question.
 
-    `first` is Jev (or, in the no-new-vendor control, the route label) and
-    `second` is the LLM confirmer. The detector and structural rules decide
-    before either is consulted, and **a model can only ever move a question
-    toward a search**: no branch below turns a rule's search into a direct
-    answer.
+    `first` is Jev or the route label, `second` the LLM confirmer. A model can
+    only ever move a question toward a search, never turn a rule's search into
+    a direct answer.
     """
     if facts.structural_fires:
         return _outcome(facts, SEARCH, R_STRUCTURAL)
@@ -385,8 +365,7 @@ def _detector_only(facts: Facts) -> Outcome:
 
 
 def _jev_only(facts: Facts, first: Optional[ModelDecision], bands: Bands) -> Outcome:
-    """Detector, then Jev's score alone: no confirmer, so Jev's permit is the
-    whole decision. A failed Jev searches."""
+    """Detector, then Jev's score alone. A failed Jev searches."""
     early = _detector_only(facts)
     if early.route == SEARCH:
         return early
@@ -715,9 +694,8 @@ def _rescue(
     bands: Bands,
     replicate: int,
 ) -> dict[str, Any]:
-    """For the questions that needed the corpus and Jev would have let
-    through (a direct candidate), whether the LLM confirmer searched them, and
-    which ones both let through."""
+    """For corpus questions Jev would have let through, whether the LLM
+    confirmer searched them."""
     jev, llm = runs[DECIDER_JEV][replicate], runs[DECIDER_LABEL][replicate]
     through, rescued, shared = [], [], []
     for f in facts:
@@ -799,9 +777,8 @@ def jev_curve(
 
 
 def calibration(facts: Sequence[Facts], run: DeciderRun) -> dict[str, Any]:
-    """Reliability curve and Brier score of Jev's probability against what the
-    question needed. Ambiguous questions have no ground truth and are left
-    out; so are calls that returned no probability."""
+    """Reliability curve and Brier score of Jev's probability. Ambiguous
+    questions and calls with no probability are left out."""
     by_id = {f.question_id: f for f in facts}
     points = []
     for qid, d in run.decisions.items():
@@ -888,8 +865,7 @@ RESCUE_CUTOFFS = (0.2, 0.3, 0.5)
 
 
 def mean_probabilities(jev_runs: Sequence[DeciderRun]) -> dict[str, float]:
-    """Mean probability per question over runs. A question that any run failed
-    to score has no mean and is left out rather than averaged over fewer."""
+    """A question any run failed to score has no mean and is left out."""
     if not jev_runs:
         return {}
     out = {}
@@ -941,9 +917,7 @@ def rescue_table(
     tool_runs: Sequence[DeciderRun],
     cutoffs: Sequence[float] = RESCUE_CUTOFFS,
 ) -> list[dict[str, Any]]:
-    """Would a second model rescue Jev's misses (proposal 12 §4.2)? Majority
-    route over the runs, for the evidence-required questions whose mean Jev
-    probability sat below the cutoff."""
+    """Would a second model rescue Jev's misses (proposal 12 §4.2)?"""
     means = mean_probabilities(jev_runs)
     rows = []
     for cutoff in cutoffs:
@@ -1115,9 +1089,8 @@ class ChainReport:
 def validate_runs(
     facts: Sequence[Facts], runs: Mapping[str, Sequence[DeciderRun]]
 ) -> None:
-    """Every run must answer exactly the questions being scored: a stored run
-    from a different set would otherwise be scored on the overlap and read as
-    a result."""
+    """Every run must answer exactly the questions scored, or an overlap would
+    be read as a result."""
     wanted = {f.question_id for f in facts}
     for decider_runs in runs.values():
         for run in decider_runs:
@@ -1207,8 +1180,7 @@ def collect_run(
 ) -> DeciderRun:
     """One pass of a decider over the annotated questions.
 
-    `use_resolved=False` is the raw-question-only ablation: the Resolved
-    question is simply not sent. Curated questions carry no earlier turns.
+    `use_resolved=False` is the raw-question-only ablation.
     """
     decisions = {
         q.id: decider.decide(

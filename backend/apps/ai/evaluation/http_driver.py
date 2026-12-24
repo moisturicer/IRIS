@@ -1,13 +1,7 @@
-"""Submitting questions to a running Ask IRIS over its public HTTP boundary (IR-550).
+"""Submitting a burst to a running Ask IRIS over HTTP (IR-550).
 
-A burst sends every question at once with one shared monotonic clock, reads
-each SSE stream to its end, and classifies what the reader finally received
-(`capacity.classify_stream`). A transport error or client timeout is a
-submission that did not succeed, never one that is dropped.
-
-`sanitize_done` is what a published run file keeps of a `done` event: states,
-figures and Record keys. Answer text, quotes, titles, reasoning and router
-probabilities are left behind.
+A transport error or timeout counts as a failed submission, never a dropped
+one. `sanitize_done` keeps no answer text, quotes, titles or reasoning.
 """
 
 from __future__ import annotations
@@ -22,8 +16,7 @@ import httpx
 from .capacity import DEADLINE_MS, Submission, classify_stream
 from .milestone import UNLABELLED
 
-#: The client waits a little past the server's own deadline, so a server that
-#: overruns it is observed as late rather than cut off by the client.
+#: Past the server's deadline, so an overrun is observed as late, not cut off.
 CLIENT_TIMEOUT_S = DEADLINE_MS / 1000 + 15
 
 _LISTING_KEYS = ("completeness", "wording", "count", "coverage", "topic_count", "observed")
@@ -54,8 +47,7 @@ async def _submit(client: httpx.AsyncClient, path: str, payload: dict,
                   clock: Callable[[], float], start: float):
     submitted = round((clock() - start) * 1000)
     try:
-        # One bound on the whole exchange: httpx's own timeout is per read, and
-        # a stream that keeps sending keepalives would never trip it.
+        # httpx's timeout is per read, so keepalives would never trip it.
         response = await asyncio.wait_for(client.post(path, json=payload), CLIENT_TIMEOUT_S)
         events = parse_sse(response.text) if response.status_code == 200 else []
         outcome = classify_stream(response.status_code, events)

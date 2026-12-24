@@ -1,10 +1,4 @@
-"""The label format, and the property it exists for (IR-133 / IR-394).
-
-No database and no vendor: a label is matched against text, so the whole format
-is testable with a fixture and an assertion. The re-chunking test is the reason
-the format is a quote rather than a chunk id, and it is the one test here that
-would fail if that choice were reversed.
-"""
+"""The label format. No database and no vendor."""
 
 import pytest
 
@@ -30,9 +24,6 @@ class _Passage:
 
 
 QUOTE = "the document stopped moving and nobody noticed that it had"
-
-
-# -- normalization ------------------------------------------------------------
 
 
 def test_a_line_break_inside_a_quote_still_matches():
@@ -61,9 +52,6 @@ def test_a_record_id_label_matches_by_id():
     label = Label(record=7, quote="rainfall gauge data to predict flooding")
     assert label.matches(_Passage(7, "Whatever the title is", "rainfall gauge data to predict flooding"))
     assert not label.matches(_Passage(8, "Whatever the title is", "rainfall gauge data to predict flooding"))
-
-
-# -- the loader refuses a set that would score noise --------------------------
 
 
 def _set(**question):
@@ -139,9 +127,6 @@ def test_a_valid_set_parses_into_values():
     assert question_set.questions[0].expected[0].page == 3
 
 
-# -- the reason the format is a quote -----------------------------------------
-
-
 def _chunk_at(max_tokens: int):
     options = ChunkingOptions(max_tokens=max_tokens)
     return build_chunker(options).chunk(prose_document(), options)
@@ -170,9 +155,6 @@ def test_the_ceilings_in_that_test_really_do_rechunk_the_document():
     """
     counts = {n: len(_chunk_at(n).chunks) for n in (200, 400, 700)}
     assert len(set(counts.values())) == 3, counts
-
-
-# -- labelling in progress ----------------------------------------------------
 
 
 def _template(filled: bool):

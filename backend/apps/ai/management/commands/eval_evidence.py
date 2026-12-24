@@ -3,37 +3,20 @@
     python manage.py eval_evidence --questions docs/evaluation/proxy_starter.json
     python manage.py eval_evidence --questions ... --min-examples 10 --no-write
 
-The curated instrument of ADR-035 §10 — the one that supplies accuracy numbers.
-It reads the questions carrying `evidence_required` / `expected_outcome` /
-`institutional`, submits each to the detector on the raw text, on the Resolved
-text, and on the two combined by OR, and reports over-fires and misses **per
-reason code, per lane**.
+The curated instrument of ADR-035 §10. It reports over-fires and misses per
+reason code on the raw text, the Resolved text and both combined by OR. By
+default it calls no model and reads no database.
 
-**By default it costs nothing and touches nothing.** No model call, no vendor
-call, no database read, and no `Conversation`, `Turn` or shadow row — so unlike
-`eval_retrieval` it is safe to run on any checkout, and it needs no `--user`
-because nothing here is filtered by visibility.
+`--model-decision` (IR-465) also puts each question to the `answer` model and
+reports its route in a separate section. It spends credits, so it is manual and
+never CI.
 
-**`--model-decision` is the exception (IR-465).** It puts each question to the
-`answer` model as one tool-offering call and reports the model's route beside
-the detector's, in its own section: agreement, the union, and each fallback
-reason code. It spends vendor credits, so it is manual and never CI, like
-`eval_retrieval`. It still reads no record and creates no `Conversation`,
-`Turn` or shadow row, and the model's hypothetical direct answers are measured
-for length and discarded (ADR-035 §10).
+`--chain` (IR-486) scores the whole proposed decision chain over stored result
+files (`--from-run jev=PATH`, free) or fresh runs (`--live jev,label,tool`,
+spends credits). Both cutoffs are required: it chooses no operating point. It
+writes a `chain` result file, never an `evidence` one.
 
-**`--chain` (IR-486) scores the whole proposed decision chain** (IR-484):
-structural rules, the detector, Jev with two cutoffs, an LLM route-label
-confirmation of every direct candidate, and the Jev-failure path where the LLM
-decides alone, beside the single-decider arms. It replays stored
-`--model-decision` result files (`--from-run jev=PATH`, repeatable) or collects
-fresh runs (`--live jev,label,tool`, which spends credits). Stored replay costs
-nothing, reads no database and calls no vendor. It writes a `chain` result file,
-never an `evidence` one, so `report_evidence_pilot` does not read it, and it
-chooses no operating point: both cutoffs are required.
-
-**Nothing consumes a verdict.** Neither half is wired into the answer path:
-production routing is out of scope for ADR-035 (§11).
+Nothing consumes a verdict: production routing is out of scope (ADR-035 §11).
 """
 
 import hashlib
@@ -100,7 +83,6 @@ JEV_APPROVAL = {
 
 
 def _declared_tier(path) -> str:
-    """The tier the file itself declares; a missing one is not assumed proxy."""
     try:
         return str(json.loads(Path(path).read_text(encoding="utf-8")).get("tier") or "")
     except (OSError, ValueError, AttributeError):
@@ -108,11 +90,8 @@ def _declared_tier(path) -> str:
 
 
 def _openrouter_decision_model():
-    """The Decisions adapter, on the key of a task already at OpenRouter.
-
-    No new setting: the first Inference task whose Profile is at OpenRouter and
-    carries a key lends it. Another vendor's key is never sent here.
-    """
+    """The Decisions adapter, borrowing the key of an Inference task already at
+    OpenRouter. Another vendor's key is never sent here."""
     for task in InferenceTask:
         profile = profile_for(task)
         if profile.vendor is Vendor.OPENROUTER and profile.api_key:
@@ -125,8 +104,7 @@ def _openrouter_decision_model():
 
 
 def _git_commit() -> str:
-    """The commit this run's code came from. ``IRIS_GIT_COMMIT`` wins, since
-    the container has no git; the same convention as `eval_retrieval`."""
+    """``IRIS_GIT_COMMIT`` wins, since the container has no git."""
     given = os.environ.get("IRIS_GIT_COMMIT", "").strip()
     if given:
         return given
@@ -345,8 +323,7 @@ class Command(BaseCommand):
                 "question_set_sha256": _digest(question_set.source),
                 "rule_set_digest": rule_set.digest,
                 "institution_terms": len(institution_terms()),
-                # Recorded as absent rather than omitted, so a results file
-                # without a model run can still be compared with one that has.
+                # Recorded as absent, so files with and without a model run compare.
                 "model_decision": bool(decider),
                 "model": (
                     PINNED_MODEL if jev_mode else "answer task" if decider else None
@@ -611,18 +588,13 @@ class Command(BaseCommand):
         }[name]()
 
     def _decider(self, mode: str = "tools", max_tokens: int = 0):
-        """The decision over the `answer` task, refused when nothing is
-        configured rather than scored as a column of fallbacks.
-
-        A run with no model would report every question as a fallback to
-        evidence: a plausible-looking number measuring nothing.
-        """
+        """The `answer` task's decider, refused when unconfigured: a run of
+        fallbacks would measure nothing."""
         if mode == "jev-noul":
             # Never builds the composition root: nothing here is the answer path.
             return JevNoulDecision(_openrouter_decision_model())
         label_mode = mode == "route-label"
-        # Imported here so that a run without the flag never reaches it, and a
-        # test that makes the root explode can prove that.
+        # Imported here so a run without the flag never reaches it.
         from apps.ai.composition import composition_root
 
         root = composition_root()
@@ -644,9 +616,8 @@ class Command(BaseCommand):
         return ModelEvidenceDecision(llm)
 
     def _capped_llm(self, root, max_tokens: int):
-        """The `answer` Profile's model with a completion cap, on its own
-        breaker so a run never opens the reader's. An injected provider (a test
-        fake) is used as it is."""
+        """The `answer` model, capped, on its own breaker so a run never opens
+        the reader's."""
         injected = getattr(root, "_llm", None)
         if injected is not None:
             return injected
@@ -659,7 +630,7 @@ class Command(BaseCommand):
         )
 
     def _widen_stream_encoding(self):
-        """A Windows console defaults to cp1252 and the report holds a §."""
+        """A cp1252 console cannot print a §."""
         for stream in (self.stdout, self.stderr):
             reconfigure = getattr(getattr(stream, "_out", None), "reconfigure", None)
             if reconfigure is None:

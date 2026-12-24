@@ -4,28 +4,12 @@
     python manage.py backfill_embeddings                # run it inline
     python manage.py backfill_embeddings --queue        # hand it to workers
 
-Shaped like `inspect_chunks` and `seed_demo` next door: a plan an operator
-reads, then a run they choose.
+Indexing is metered, so the estimate is printed before anything is sent and a
+token ceiling refuses to start past it.
 
-**Dry run first is not a suggestion.** Indexing is metered per token and the
-chunk token budget is known to undercount by roughly 44% (IR-243), so a
-misconfigured chunk size is a live way to spend real money on a mistake. The
-estimate is printed before anything is sent, and a hard ceiling refuses to
-start when it is exceeded.
-
-**Resumable and idempotent, by construction rather than by a checkpoint
-file.** What the run embeds is "active chunks with no vector in this space",
-recomputed each time, so a crash at record 3,000 resumes at record 3,000 and
-a re-run of a finished corpus costs one query per record and no vendor call.
-A chunk whose text survived a re-chunk already carries its vector across, so
-unchanged text is skipped for free.
-
-**The 4,910 placeholder uploads are skipped by construction.** Their whole
-content is sixteen bytes of `%PDF-1.7 fake bytes`; they never extracted, so
-they have no chunk set and there is nothing to embed. They are *counted and
-named* in the report rather than merely absent, because five thousand
-silently missing records is indistinguishable from a broken run. Nothing here
-deletes them — that is a separate decision with a separate blast radius.
+Resumable and idempotent: it embeds active chunks with no vector in the space,
+recomputed each time. Records that never extracted have nothing to embed; they
+are counted and named, never deleted.
 """
 
 from django.core.management.base import BaseCommand, CommandError
@@ -103,9 +87,8 @@ class Command(BaseCommand):
             get_active_embedding_space,
         )
 
-        # Before anything is counted, let alone sent: a plan costed against a
-        # space the columns cannot hold is a plan for a run that would fail
-        # on its first write.
+        # Checked before anything is counted or sent: a space the columns cannot
+        # hold would fail on its first write.
         assert_embedding_space_consistent(VECTOR_COLUMN_DIMENSIONS, context="indexing")
         space = self._target_space(options["space_id"], get_active_embedding_space)
 
@@ -170,8 +153,6 @@ class Command(BaseCommand):
             plan, force=options["force"], space_id=options["space_id"]
         )
 
-    # -- output ----------------------------------------------------------
-
     def _write_plan(self, plan):
         self.stdout.write(
             self.style.MIGRATE_HEADING(
@@ -235,22 +216,13 @@ class Command(BaseCommand):
         return space
 
     def _run_inline(self, plan, *, force: bool, space_id=None):
-        """Embed record by record in this process, recording every failure.
-
-        One record's failure does not abandon the rest: a corpus run that
-        stops on the first bad row leaves an operator re-running the whole
-        thing to find the second one. Everything that failed is listed at the
-        end and stays pending, so the next run picks it up.
-        """
+        """Embed record by record; one failure does not abandon the rest."""
         from apps.ai.indexing import embed_active_chunk_set, embed_record_summary
         from apps.ai.models import EmbeddingJob
 
         report = RunReport()
         for item in plan.to_embed:
-            # A job row per record, on the inline path as much as the queued
-            # one. Printing a failure to a terminal that is then closed is
-            # not a record of it, and IR-282 asks that a failed per-record
-            # job say why — which has to outlive the process that saw it.
+            # The failure must outlive this process.
             job = EmbeddingJob.objects.create(record_id=item.record_id, status="running")
             try:
                 if space_id is None:
@@ -281,11 +253,8 @@ class Command(BaseCommand):
         self._write_report(report)
 
     def _build_pending(self, plan, space):
-        """Hand the planned records to the pending-space build (IR-752).
-
-        The build recomputes what is owed itself, so a re-run after any stop
-        sends only the remainder; the plan above was the bill, this is the run.
-        """
+        """Hand the planned records to the pending-space build, which recomputes
+        what is owed, so a re-run sends only the remainder."""
         from apps.ai.space_build import BuildRefused, build_pending_space
 
         try:

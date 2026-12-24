@@ -1,9 +1,7 @@
-"""IR-741: the release-readiness report and its manifest. Pure; synthetic fixtures only.
+"""IR-741: the release-readiness report and manifest. Synthetic fixtures only.
 
-A passing fixture here proves the gate's logic, never that any runtime is ready: its runs
-declare themselves ``real`` so the checks can be exercised, and nothing in this file is
-measured evidence. The tests that matter most are the ones where evidence is missing,
-breached, unknown or incomparable and the manifest must come out blocked.
+The tests that matter most are the ones where evidence is missing, breached,
+unknown or incomparable and the manifest must come out blocked.
 """
 
 import copy

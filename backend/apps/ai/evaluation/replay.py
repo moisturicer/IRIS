@@ -1,8 +1,7 @@
-"""Collect development conversations through the authenticated reader protocol.
+"""Collect development conversations through the reader protocol.
 
-The collector owns no retrieval or permission logic. Every answer and reopened
-Turn is read from the same endpoints a reader uses. The optional admission
-ledger supplies private physical-attempt diagnostics in a dedicated campaign.
+The collector owns no retrieval or permission logic; every answer is read from
+the endpoints a reader uses.
 """
 
 from __future__ import annotations
@@ -24,8 +23,7 @@ CONVERSATIONS = "/api/v1/ai/conversations/"
 ASK_STREAM = "/api/v1/ai/ask/stream/"
 SCHEMA_VERSION = 1
 STOP_OUTCOMES = frozenset({"timeout", "cancellation", "cap_stop", "failure", "empty"})
-#: A compaction turn (IR-956): the runtime condensed the Conversation, or this
-#: engine has no compaction and the turn passed with nothing sent.
+#: Also set when this engine has no compaction and nothing was sent.
 COMPACTED = "compacted"
 NOT_SUPPORTED = "not_supported"
 TURN_OK = frozenset({"answered", COMPACTED, NOT_SUPPORTED})
@@ -45,7 +43,6 @@ _OUTAGE_STOPS = frozenset({"ready", "no_progress", "planner_unavailable"})
 
 
 def research_stage(runs: list[dict]) -> dict:
-    """Where a turn's research ended, from its private run rows alone."""
     if not runs:
         return {"stage": NOT_TRACED}
     steps = [s for r in runs for s in r["steps"]]
@@ -223,11 +220,10 @@ def collect_run(reader, cases: list[Mapping], *, set_id: str, set_digests: Mappi
                 diagnostics=None, clock=time.monotonic, split="development",
                 faults=None, case_collector=None, protocol=PUBLIC_PROTOCOL, identity=None,
                 runtime=None) -> dict:
-    """One scorer-readable run; only supplied, approved manifest fields enter it.
+    """One scorer-readable run; only approved manifest fields enter it.
 
-    ``case_collector`` replaces `collect_case` for an engine with its own seam (IR-740),
-    and ``protocol``, ``identity`` and ``runtime`` record that engine's wire protocol,
-    explicit identity and operator-declared facts. The defaults are the Django path.
+    ``case_collector`` replaces `collect_case` for another engine, with its own
+    ``protocol``, ``identity`` and ``runtime``.
     """
     collect = case_collector or collect_case
     run_id = str(uuid.uuid4())
@@ -324,12 +320,8 @@ class ResearchDiagnostics:
 
 
 class CampaignAttempts:
-    """Private accounting cursor for one dedicated admission campaign.
-
-    Collection is sequential. The campaign must be dedicated to this run;
-    otherwise unrelated work could enter the cursor interval and attribution
-    would be invalid.
-    """
+    """Accounting cursor for one campaign, which must be dedicated to this run
+    or unrelated work would be attributed to it."""
 
     def __init__(self, campaign_key: str):
         if not campaign_key:
@@ -367,11 +359,8 @@ class CampaignAttempts:
 
 
 class RuntimeAttempts(CampaignAttempts):
-    """The runtime's own physical attempts, found by the run that made them (IR-725).
-
-    The runtime stamps every attempt with ``airun:<run id>`` and ``owner = 'ai'``, so a
-    run's attempts are exact without a cursor; the campaign should still be dedicated.
-    """
+    """The runtime's attempts, found by the run that made them (IR-725), so no
+    cursor is needed."""
 
     def for_run(self, run_id) -> list[dict]:
         key = f"airun:{uuid.UUID(str(run_id)).hex}"

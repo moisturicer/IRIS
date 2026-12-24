@@ -1,8 +1,7 @@
-"""Keep a table's supplied cells when splitting its row grid (IR-840).
+"""Keep a table's supplied cells when splitting its row grid.
 
-Fragments repeat the header and clip row spans to the selected rows. A cell
-that started before a fragment is continued in its original column, for
-display only; the embedding text still comes from the original row grid.
+Fragments repeat the header and clip row spans, for display only; the embedded
+text still comes from the original row grid.
 """
 
 from dataclasses import dataclass, field, replace

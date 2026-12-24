@@ -1,15 +1,9 @@
-"""Measure the search readers use: the AI runtime's `hybrid_search` (IR-1433, ADR-079 §12).
+"""Measure the search readers use: the runtime's `hybrid_search` (IR-1433).
 
-Each question is one AI-runtime run, admitted under a Django-issued reader
-grant and executed on the worker's own path (`RunService.execute`), so the
-search reads under the runtime login and the reader's grant exactly as it does
-for a reader. The run's executor is `SearchProbe`: one `hybrid_search` with the
-agent's default limit and no filters, then the run ends `unavailable`, so no
-Turn is written, and its Conversation is deleted as a reader deletes one.
-
-Scoring is the Django harness's own `_outcome`, so the measures and the run
-file are `eval_retrieval`'s. The ranked list is the readable rows before
-selection; the final set is what the tool hands the agent.
+Each question is one run on the worker's own path, so it reads under the
+runtime login and the reader's grant. The run searches once, ends
+``unavailable`` (no Turn) and its Conversation is deleted. Scoring is the
+Django harness's `_outcome`.
 """
 
 from __future__ import annotations

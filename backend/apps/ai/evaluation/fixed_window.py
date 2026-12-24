@@ -1,13 +1,8 @@
-"""The simplest strategy that satisfies the contract.
+"""The evaluation baseline (ADR-067 decision 12), never the production strategy.
 
-The evaluation baseline (ADR-067 decision 12), never the production strategy.
-It packs elements into windows under the target size and hard-splits any
-single element that will not fit. It knows nothing about tables or lists,
-and its windows may cross a heading.
-
-A window is labelled with the trail of its first piece that is not a heading
-(what the chunk is about), or of its last heading when it holds only
-headings. The trail is counted inside the target (IR-1050).
+It ignores tables and lists, and its windows may cross a heading. A window
+takes the trail of its first non-heading piece, or of its last heading when it
+holds only headings.
 """
 
 from apps.ai.chunking.assembly import Draft, body_budget, finalize
@@ -28,8 +23,6 @@ _Piece = tuple[str, DocumentElement, tuple[str, ...], tuple[str, ...]]
 
 @register_chunker(STRATEGY_ID, evaluation_only=True)
 class FixedWindowChunker:
-    """Packs consecutive elements into windows under the target size."""
-
     def chunk(
         self, document: NormalizedDocument, options: ChunkingOptions
     ) -> ChunkSet:
@@ -64,7 +57,6 @@ def _pieces(document: NormalizedDocument, options: ChunkingOptions) -> list[_Pie
             if count_tokens(group) <= budget:
                 pieces.append((group, element, trail, key))
                 continue
-            # A token is never shorter than a character, so this fits.
             for fragment in grapheme_safe_split(group, max_chars=budget):
                 pieces.append((fragment, element, trail, key))
     return pieces

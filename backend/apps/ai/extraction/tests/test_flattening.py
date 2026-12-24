@@ -1,9 +1,5 @@
-"""The FTS string derived from the structured document (IR-107).
-
-``Record.search_vector`` is a working GIN index built over text shaped by
-these rules. These tests pin the rules so a future extraction change cannot
-alter search behaviour without someone saying so out loud.
-"""
+"""The search string derived from the document; ``Record.search_vector`` is
+built on these rules."""
 
 from apps.ai.chunking.document import (
     HEADING,
@@ -65,8 +61,7 @@ def test_non_indexable_characters_become_spaces():
 
 
 def test_accented_and_non_ascii_words_survive():
-    """``\\w`` is Unicode-aware, and the corpus is bilingual — stripping
-    non-ASCII would silently drop Cebuano and every accented author name."""
+    """The corpus is bilingual: stripping non-ASCII would drop Cebuano words."""
     assert clean_text("Café tilapia sa Cebu") == "Café tilapia sa Cebu"
 
 
@@ -75,8 +70,7 @@ def test_an_empty_document_flattens_to_an_empty_string():
 
 
 def test_flattening_does_not_alter_the_element_text_itself():
-    """Element text is what gets embedded; these rules are for a text index
-    that is not its consumer."""
+    """These rules are for the text index, not the embedded text."""
     document = _document("Feed conversion @ 1.6 [ratio]")
 
     flatten_for_search(document)

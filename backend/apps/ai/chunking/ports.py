@@ -1,12 +1,4 @@
-"""The chunker port.
-
-Two arguments, one return value, over an implementation of several hundred
-lines. That ratio is what makes it a deep module.
-
-It is **synchronous and pure**: the document arrives already extracted, and
-chunking is CPU work. Making it ``async`` would advertise an I/O seam that
-does not exist. Callers that need it off the event loop move it themselves.
-"""
+"""The chunker port: synchronous and pure, since the document arrives extracted."""
 
 from typing import Protocol, runtime_checkable
 
@@ -19,13 +11,7 @@ class ChunkingError(Exception):
 
 
 class UnknownChunkingStrategy(ChunkingError):
-    """Raised when a strategy id is not registered.
-
-    It raises rather than falling back to a default. The gateway's provider
-    wiring silently resolves an unrecognised name to a mock adapter, which
-    turns a typo into wrong output instead of an error; that failure mode is
-    not repeated here.
-    """
+    """An unregistered strategy id. It raises rather than falling back to a default."""
 
     def __init__(self, strategy: str, known: list[str]):
         self.strategy = strategy
@@ -51,10 +37,8 @@ class EvaluationOnlyStrategy(ChunkingError):
 class Chunker(Protocol):
     """Turns a normalized document into a ChunkSet.
 
-    Pure with respect to I/O: no network, no database, no clock, no
-    randomness. Deterministic: the same document and options always produce
-    the same ChunkSet, including its content hash, across runs and across
-    processes.
+    No I/O, clock or randomness: the same document and options give the same
+    ChunkSet and hash across processes.
     """
 
     def chunk(

@@ -4,15 +4,9 @@
         --reader a@cit.edu --reader b@cit.edu ... \\
         --runtime-gateway http://127.0.0.1:8956 --providers real --cache cold
 
-Each question opens its own Conversation as one of the ``--reader`` accounts,
-in turn, through the gateway with the edge's grant made in-process (as
-``eval_answer_quality --runtime-gateway`` does). ``--deep-share`` of them are
-deep runs. Every submission counts (`runtime_burst.summarize`), and the run
-file records the campaign spend charged during the burst.
-
-``--providers real`` needs provider admission enforcing: admission refuses any
-attempt past the campaign's spendable share, so a burst cannot overspend, and
-an attempt it refuses is a failed submission in the denominator.
+Each question opens its own Conversation as one ``--reader`` in turn, with the
+edge's grant made in-process. ``--providers real`` needs admission enforcing,
+so a burst cannot overspend; a refused attempt stays in the denominator.
 """
 
 import json
@@ -87,11 +81,11 @@ class Command(BaseCommand):
         client = httpx.Client(base_url=options["runtime_gateway"], timeout=60.0,
                               limits=httpx.Limits(max_connections=n + 10))
 
-        # The edge is Django: at most EDGE_WORKERS grants at once, each returning its connection.
+        # The edge is Django: at most EDGE_WORKERS grants at once.
         edge = threading.BoundedSemaphore(EDGE_WORKERS)
 
         def seam_for(index):
-            # One reader client per submission: the in-process test client is not shared by threads.
+            # The in-process test client is not shared by threads.
             fetch = _grant_fetcher(_Reader(users[index]))
 
             def granted(record_id):

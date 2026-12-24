@@ -1,10 +1,7 @@
 """Which Extractor runs (IR-838).
 
-``EXTRACTION_BACKEND`` and ``UNSTRUCTURED_*`` are read here and
-nowhere else, so no caller learns which vendor reads its PDFs.
-Unstructured is the only Extractor (ADR-067, IR-988).
-``use_extractor`` mirrors ``use_composition_root``: a test installs an
-adapter for one block instead of monkeypatching a builder.
+``EXTRACTION_BACKEND`` and ``UNSTRUCTURED_*`` are read only here, so no caller
+learns which vendor reads its PDFs (ADR-067).
 """
 
 from contextlib import contextmanager
@@ -70,7 +67,6 @@ class UnconfiguredExtractor:
 
 
 def selected_backend() -> str:
-    """The configured backend's name, for admission's price (IR-983)."""
     return str(settings.EXTRACTION_BACKEND or "").strip().lower()
 
 
@@ -83,11 +79,8 @@ def _verify_backend() -> None:
 
 
 def verify_extraction_configuration() -> None:
-    """Refuse to start on a bad configuration (the IR-379 posture).
-
-    Development starts without an Unstructured account (IR-843); its reads
-    then fail as unavailable.
-    """
+    """Refuse to start on a bad configuration. Development starts without an
+    Unstructured account; its reads then fail as unavailable."""
     _verify_backend()
     if not settings.DEBUG:
         _verify_unstructured()
@@ -115,7 +108,6 @@ def current_extractor() -> StructuredExtractor:
 
 @contextmanager
 def use_extractor(adapter: StructuredExtractor):
-    """Install ``adapter`` for the duration of the block."""
     global _installed
     previous = _installed
     _installed = adapter

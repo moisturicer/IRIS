@@ -1,16 +1,8 @@
-"""The five rules a question's evidence requirement is detected by (IR-464).
+"""The five rules detecting a question's evidence requirement (ADR-035 §5).
 
-ADR-035 §5: five rules emitting five reason codes, so an error is attributable
-per rule rather than in aggregate. Four are lexical and leaky; `scope_record`
-is structural and reliable.
-
-**This is defense in depth, not a classifier.** It misses paraphrases and it
-over-fires. A rule may add retrieval; it may never drive a refusal, which is
-why nothing here can express one -- the only outcomes are "evidence required"
-and "no requirement detected".
-
-Pure: no Django, no settings, no database. The institution and Area terms are
-passed in by `config.py`, which reads them at startup.
+Four are lexical and leaky; `scope_record` is structural. A rule may add
+retrieval but never drive a refusal. Pure: institution and Area terms are
+passed in.
 """
 
 from __future__ import annotations
@@ -21,8 +13,7 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Any, Optional
 
-#: The structural rule. A Conversation bound to a Record is Paper Chat, and
-#: every question in it is about that document.
+#: A Conversation bound to a Record is Paper Chat.
 SCOPE_RECORD = "scope_record"
 
 INSTITUTION_TERM = "institution_term"
@@ -30,8 +21,7 @@ DOCUMENT_REFERENCE = "document_reference"
 SOURCING_DEMAND = "sourcing_demand"
 AGGREGATE_SHAPE = "aggregate_shape"
 
-#: Every reason code, in the order ADR-035 §5 lists them. A report iterates
-#: this so a rule that never fires still appears with a zero.
+#: In ADR-035 §5's order; reports iterate it so a silent rule shows zero.
 REASON_CODES: tuple[str, ...] = (
     SCOPE_RECORD,
     INSTITUTION_TERM,
@@ -40,8 +30,7 @@ REASON_CODES: tuple[str, ...] = (
     AGGREGATE_SHAPE,
 )
 
-#: Deliberately absent: a restricted-evidence rule. Restricted material is
-#: protected by `Record.objects.visible_to(user)` and ADR-015's disclosure
+#: Restricted material is protected by `visible_to(user)` and the disclosure
 #: gate, never by a word list (ADR-035 §5).
 NO_RESTRICTED_RULE = True
 
@@ -86,13 +75,8 @@ _PUNCTUATION_TO_SPACE = {
 
 
 def normalize(text: str) -> str:
-    """One normalization for the question and the terms alike.
-
-    Unicode-folded, casefolded, every non-alphanumeric character turned into a
-    space, whitespace collapsed, and padded with a space at each end -- so a
-    term is matched as a whole phrase by plain containment, with no regex and
-    no word-boundary edge cases. "CIT-U", "CIT U" and "cit–u" fold together.
-    """
+    """One normalization for question and terms: casefolded, punctuation to
+    spaces, space-padded so plain containment matches whole phrases."""
     folded = unicodedata.normalize("NFKC", str(text)).casefold()
     spaced = folded.translate(_PUNCTUATION_TO_SPACE)
     return f" {' '.join(spaced.split())} "
@@ -123,11 +107,7 @@ class LexicalRule:
 
 @dataclass(frozen=True)
 class RuleSet:
-    """The complete active rule set: four lexical rules plus `scope_record`.
-
-    `digest` covers all of it, generic English terms included, so changing one
-    word changes the digest a run records.
-    """
+    """The active rule set. `digest` covers it all, English terms included."""
 
     rules: tuple[LexicalRule, ...]
 

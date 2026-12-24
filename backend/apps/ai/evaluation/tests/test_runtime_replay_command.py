@@ -1,8 +1,4 @@
-"""IR-740: `eval_replay_conversations --runtime-url` writes a runtime run in IR-606's file.
-
-The runtime's reader edge is a scripted seam, so this proves the command's wiring,
-manifest and labels. It makes no network call and spends nothing.
-"""
+"""IR-740: `eval_replay_conversations --runtime-url`, on a scripted seam."""
 
 import json
 

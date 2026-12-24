@@ -27,9 +27,6 @@ def _pair(tmp_path, baseline=None, candidate=None):
     return ["--baseline", str(a), "--candidate", str(b)]
 
 
-# -- refusals -----------------------------------------------------------------
-
-
 @pytest.mark.parametrize("changed, says", [
     ({"sha": "b" * 64}, "question set"),
     ({"user": "other@cit.edu"}, "retrieved_as"),
@@ -83,9 +80,6 @@ def test_refuses_an_unknown_measure(tmp_path):
     with pytest.raises(CommandError, match="precision@10"):
         call_command("eval_compare", *_pair(tmp_path), "--measures", "precision@10",
                      "--out", str(tmp_path))
-
-
-# -- the comparison (needs ranx for the randomization test) --------------------
 
 
 def test_reports_wins_losses_ties_ci_and_p_per_measure(tmp_path):

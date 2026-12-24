@@ -1,14 +1,6 @@
-"""Retrieval evaluation: recall@10 over a labelled question set (IR-133).
+"""Retrieval evaluation: recall@10 over a labelled question set (ADR-023).
 
-ADR-023 is the decision this package implements, as amended by IR-391: two
-tiers never conflated, labels that survive re-chunking, two measures per run,
-one change at a time, and a manual command rather than CI.
-
-`labels` is the question-set format, `harness` is a run, `report` is what a run
-produces, `techniques` is ADR-033 §5's switches a run can move,
-`validation` is the pre-flight a labeller uses, and `evidence` is IR-464's
-curated instrument for the evidence detector. Only `validation` touches the
-database outside a run.
+Run by manual commands, never CI.
 """
 
 from .evidence import (

@@ -16,7 +16,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
-#: A quote is matched as overlapping windows, so a line break or hyphen does not hide it.
+#: A quote matches as overlapping windows, so a hyphen or line break does not hide it.
 _WINDOW, _STEP, _ON_PAGE = 24, 6, 0.5
 
 

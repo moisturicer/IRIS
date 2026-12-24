@@ -238,8 +238,6 @@ def test_a_token_minted_late_in_a_session_is_not_already_expired():
     assert token["exp"] > datetime_to_epoch(aware_utcnow())
 
 
-# -- IR-1432: the two-grader verdict ----------------------------------------------
-
 RUNS = Path(__file__).resolve().parents[5] / "docs/evaluation/runs"
 STORED = sorted(RUNS.glob("*IR-956-answer-quality-*.json"))
 LOCK_FILE = SET.with_name("answer-quality-v2.lock.json")

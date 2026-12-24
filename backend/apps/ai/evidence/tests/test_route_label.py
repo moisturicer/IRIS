@@ -1,10 +1,4 @@
-"""Route-label mode of the evidence decision (IR-481, ADR-035 §2, §3, §8).
-
-The model returns `{"route":"search"}` or `{"route":"answer"}` through the
-plain `generate(system, user)` call. Every other shape is a fallback to
-evidence with its own reason code; the request carries no retrieved text; and
-nothing beyond the label is read.
-"""
+"""Route-label mode of the evidence decision (IR-481)."""
 
 from __future__ import annotations
 

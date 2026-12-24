@@ -1,20 +1,11 @@
-"""The chunk, the chunk set, and the options that produced them.
-
-All three are frozen. A chunk is a *value*, not an entity with a lifecycle:
-re-chunking produces a new ``ChunkSet`` rather than mutating chunks, which
-removes "was this embedded before or after the edit?" as a possible bug.
-
-Pure: no Django, no I/O, no clock, no randomness.
-"""
+"""The chunk, the chunk set and their options, all frozen."""
 
 from dataclasses import dataclass, field
 from typing import Mapping
 
 from .document import BoundingBox
 
-# Kept as a plain string literal, not an import of
-# strategies.structural.STRATEGY_ID: that module imports this one for its
-# value objects, and importing back would be circular.
+# A literal, because importing strategies.structural here would be circular.
 DEFAULT_STRATEGY = "structural-markdown-v1"
 
 # ADR-067 decision 14: the packer aims for the target; nothing may exceed the
@@ -27,11 +18,8 @@ DEFAULT_MAX_TOKENS = 2000
 class Chunk:
     """One retrievable unit of a document.
 
-    ``text`` and ``content`` are stored separately on purpose. ``text`` is the
-    exact string handed to the embedding model and must never change, because
-    the vector was computed from it. ``content`` is what a citation shows a
-    reader. Deriving either from the other at read time is how text and
-    vectors silently diverge the day someone changes a separator.
+    ``text`` is exactly what was embedded and must never change; ``content`` is
+    what a citation shows. Neither is derived from the other at read time.
     """
 
     text: str
@@ -50,16 +38,11 @@ class Chunk:
 
 @dataclass(frozen=True)
 class ChunkingOptions:
-    """The strategy's parameters, as data.
+    """The strategy's parameters, in ``voyage-context-4`` tokens.
 
-    Two sizes (ADR-067 decision 14): ``target_tokens`` is what packing and
-    splitting aim for; ``max_tokens`` is the safety ceiling no embedded chunk
-    text, heading trail included, may exceed. Only content a strategy keeps
-    whole can land between them. Unset, the target is 700 or the ceiling,
-    whichever is smaller.
-
-    Every ``*_tokens`` field is counted in real ``voyage-context-4`` tokens
-    (IR-287).
+    Packing aims for ``target_tokens``; ``max_tokens`` is the ceiling no chunk,
+    trail included, may pass (ADR-067 decision 14). An unset target is 700 or
+    the ceiling, whichever is smaller.
     """
 
     strategy: str = DEFAULT_STRATEGY
@@ -106,12 +89,9 @@ class ChunkingOptions:
 
     @property
     def effective_min_tokens(self) -> int:
-        """The floor below which a chunk is merged with its next sibling.
+        """The floor below which a chunk merges with its next sibling.
 
-        Derived from the target when not set explicitly, rather than
-        defaulting to a constant. A fixed default is a footgun: it silently
-        exceeds any small window a caller chooses, and the resulting error is
-        about a value the caller never supplied.
+        Derived from the target, since a fixed default could exceed a small window.
         """
         if self.min_tokens is not None:
             return self.min_tokens
@@ -121,13 +101,7 @@ class ChunkingOptions:
 
 @dataclass(frozen=True)
 class ChunkSet:
-    """One chunking of one document.
-
-    It exists so that "the chunks of this document" is a single value you can
-    hash, compare, and replace atomically. Without it, re-chunking is a
-    partial-update problem: delete some rows, insert others, and hope nothing
-    reads the table mid-flight.
-    """
+    """One chunking of one document, so it can be hashed and replaced atomically."""
 
     chunks: tuple[Chunk, ...]
     strategy_id: str

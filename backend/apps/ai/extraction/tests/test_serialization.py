@@ -1,9 +1,5 @@
-"""Round-tripping the structured document through JSON (IR-107).
-
-``PdfExtraction.structure`` is the chunker's input. If a document does not
-survive the trip through ``jsonb`` intact, chunking runs on something other
-than what was extracted — and nothing downstream would notice.
-"""
+"""Round-tripping the document through JSON: a loss would silently change what
+is chunked."""
 
 import json
 
@@ -47,8 +43,7 @@ def test_a_document_survives_the_round_trip_unchanged():
 
 
 def test_page_sizes_come_back_keyed_by_int():
-    """JSON object keys are strings. Without the conversion every page lookup
-    downstream misses silently."""
+    """Without conversion every page lookup silently misses."""
     restored = document_from_json(document_to_json(_document()))
 
     assert restored.page_sizes == {12: (612.0, 792.0)}
@@ -87,11 +82,6 @@ def test_an_unknown_kind_round_trips_untouched():
     assert document_from_json(document_to_json(document)) == document
 
 
-# ---------------------------------------------------------------------------
-# The extraction hash
-# ---------------------------------------------------------------------------
-
-
 def test_the_extraction_hash_is_stable_across_calls():
     assert extraction_hash(_document()) == extraction_hash(_document())
 
@@ -107,10 +97,7 @@ def test_changed_text_changes_the_extraction_hash():
 
 
 def test_a_moved_region_changes_the_extraction_hash():
-    """Unlike ``chunkset_hash``, this one covers coordinates: an extractor
-    upgrade that moves every box has to invalidate chunk sets built on the
-    old ones, or citations point at coordinates the document no longer has.
-    """
+    """Unlike ``chunkset_hash``, this covers coordinates."""
     original = _document()
     shifted = NormalizedDocument(
         title=original.title,

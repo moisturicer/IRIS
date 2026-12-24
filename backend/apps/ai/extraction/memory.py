@@ -1,11 +1,7 @@
-"""An Extractor that answers from memory (IR-838).
+"""An in-memory Extractor for tests (IR-838).
 
-Returns a given document or raises a given error, so a test exercises the
-task and the contract suite with no container. A callable result decides per
-call, for a test whose answer depends on the bytes it was given.
-
-``leaves_campus=True`` stands in for an off-campus vendor (IR-850): it is then
-gated and admitted, and reports ``usage``.
+A callable result decides per call. ``leaves_campus=True`` stands in for an
+off-campus vendor: gated, admitted and reporting ``usage``.
 """
 
 from typing import Any, Callable, Mapping, Optional, Union

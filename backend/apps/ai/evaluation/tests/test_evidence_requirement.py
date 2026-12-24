@@ -145,9 +145,7 @@ def test_the_set_separates_scored_questions_from_those_with_no_passages():
 
 
 def test_the_retrieval_harness_imports_no_model_path():
-    """The harness calls no model, so a run spends no generation credit and
-    works where none is configured. Asserted on the source, as the no-gateway
-    test is."""
+    """Asserted on the source: a run must work with no model configured."""
     from pathlib import Path
 
     import apps.ai.evaluation as package
@@ -157,9 +155,6 @@ def test_the_retrieval_harness_imports_no_model_path():
         source = path.read_text(encoding="utf-8")
         for name in forbidden:
             assert name not in source, f"{path.name} reaches a model via {name!r}"
-
-
-# -- resolved_question (IR-464) -------------------------------------------
 
 
 def test_the_loader_reads_a_resolved_question():

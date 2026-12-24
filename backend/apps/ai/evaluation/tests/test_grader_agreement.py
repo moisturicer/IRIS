@@ -47,8 +47,6 @@ def test_bootstrap_ci_counts_undefined_resamples_and_gives_none_when_all_are():
                   "seed": 0}
 
 
-# -- grader agreement -----------------------------------------------------------
-
 def _iris(cid, family, correctness, support, outcome="answer", grade_missing=False):
     return {"id": cid, "family": family, "expected_outcome": outcome,
             "correctness": correctness, "support": support, "grade_missing": grade_missing}
@@ -166,8 +164,6 @@ def test_binding_refuses_a_file_that_is_not_a_ragas_run():
                                              "source_run_file_sha256": "f"}) == [
         "the Ragas file is not a ragas-run-1 report"]
 
-
-# -- headline check (ADR-079 §11) -------------------------------------------------
 
 def _question(qid, fsr, ndcg):
     q = {"question_id": qid, "final_set_recall": fsr}

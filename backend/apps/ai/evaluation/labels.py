@@ -1,18 +1,8 @@
-"""What a question's expected answer is labelled as (IR-133 / IR-394).
+"""The expected-answer label: a record, a page and a short quote (IR-133, ADR-023).
 
-A label is **a record, a page and a short quote** — never a chunk id.
-`apps/ai/repositories.py` replaces a `ChunkSet` wholesale when a document is
-re-chunked, so chunk-id labels would stop matching the moment the token
-ceiling or the strategy changed, which are exactly the things the harness
-exists to evaluate. A quote survives re-chunking, and is also what a human
-labeller can read off a PDF (ADR-023 §Amendment).
-
-**A hit is record identity plus quote containment.** The page is recorded and
-reported, never scored: a chunk can span a page boundary and re-chunking moves
-page attribution around, so requiring it would fail labels that are correct.
-
-Pure: no Django, no database, no vendor. A label can be matched against any
-text, which is what lets the re-chunking test run without either.
+Never a chunk id, which re-chunking would break. A hit is record identity plus
+quote containment; the page is reported, not scored, because chunks span
+pages. Pure.
 """
 
 from __future__ import annotations
@@ -24,14 +14,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Optional, Sequence
 
-#: A quote shorter than this is rejected by the loader. A two-word quote
-#: matches half the corpus, and the resulting recall number would be noise
-#: dressed as a measurement.
+#: A two-word quote matches half the corpus.
 MIN_QUOTE_WORDS = 4
 MIN_QUOTE_CHARS = 20
 
-#: Longer than this and the quote is likely to straddle a chunk boundary,
-#: which makes the label fail for a reason that is not about retrieval.
+#: A longer quote is likely to straddle a chunk boundary.
 MAX_QUOTE_WORDS = 30
 
 #: A figure label hits a passage box on its page at this IoU (IR-1125).
@@ -48,11 +35,8 @@ class QuestionSetError(ValueError):
 def normalize(text: str) -> str:
     """The one normalization both sides of a match go through.
 
-    Unicode-folded, lowercased, curly quotes straightened, soft hyphens
-    dropped and every whitespace run collapsed — so a quote typed from a PDF
-    still matches text a line break fell inside of. Deliberately no further
-    than that: stripping punctuation or stemming would start matching passages
-    that do not contain the quote.
+    Deliberately stops short of stripping punctuation or stemming, which would
+    match passages that do not contain the quote.
     """
     folded = unicodedata.normalize("NFKC", text).replace("­", "")
     return _WHITESPACE.sub(" ", folded.translate(_QUOTES).casefold()).strip()
@@ -89,10 +73,7 @@ class Box:
 class Label:
     """One passage a question should retrieve.
 
-    ``record`` is a title or a record id. A title is what a committed question
-    set should carry: ids differ between one developer's database and the
-    next, and `load_corpus` is idempotent by title, so the title is the part
-    that travels.
+    Committed sets name ``record`` by title, since ids differ between databases.
     """
 
     record: str | int
@@ -107,7 +88,6 @@ class Label:
 
     @property
     def display(self) -> str:
-        """How a report names this label."""
         if self.region is None:
             return self.quote
         box = self.region
@@ -144,11 +124,10 @@ class Label:
         return data
 
 
-#: Does answering this need the corpus at all? (IR-463)
+#: Does answering this need the corpus at all?
 EVIDENCE_REQUIRED = ("none", "corpus", "corpus_multi")
 
-#: What the reader should get. Separate from `evidence_required` so that
-#: "decline" is never mistaken for a retrieval route.
+#: Separate from `evidence_required` so "decline" is never a retrieval route.
 EXPECTED_OUTCOMES = ("answer", "clarify", "decline-no-evidence", "decline-restricted")
 _DECLINES = ("decline-no-evidence", "decline-restricted")
 
@@ -162,13 +141,9 @@ class Question:
     evidence_required: Optional[str] = None
     expected_outcome: Optional[str] = None
     institutional: Optional[bool] = None
-    #: The question as a resolver would have rewritten it, where the raw text
-    #: only means something after a preceding turn (IR-464). Optional: the
-    #: evidence detector runs on raw and Resolved text and ORs the two, so a
-    #: set that supplies neither still measures the raw lane.
+    #: The question as a resolver would rewrite it (IR-464). Optional.
     resolved_question: Optional[str] = None
-    #: The one Record this question is asked inside, as Paper Chat asks it
-    #: (IR-1052). A title or id, named the way its labels name it.
+    #: The one Record a Paper Chat question is asked inside (IR-1052).
     scope_record: Optional[str | int] = None
 
     @property
@@ -183,10 +158,8 @@ class Question:
 
     @property
     def unanswerable(self) -> bool:
-        """The corpus does not hold the answer, so retrieval should give the
-        model nothing (IR-454). Not a general-knowledge question, which has no
-        passages either and must be answered, and not `decline-restricted`,
-        which is about who may read a Record rather than what the corpus holds."""
+        """The corpus does not hold the answer (IR-454): not general knowledge,
+        and not `decline-restricted`, which is about access."""
         return (
             not self.expected
             and self.evidence_required in ("corpus", "corpus_multi")
@@ -233,9 +206,7 @@ class QuestionSet:
 
     @property
     def scored(self) -> tuple[Question, ...]:
-        """The questions a recall measure can score. One with no expected
-        passage has nothing to recall, and averaging it in as 0.0 would pull
-        every recall figure down for a reason that is not retrieval."""
+        """Questions recall can score; an empty label would count as 0.0."""
         return tuple(q for q in self.questions if q.expected)
 
     @property
@@ -245,8 +216,7 @@ class QuestionSet:
 
     @property
     def unanswerable(self) -> tuple[Question, ...]:
-        """The questions the correct-refusal measure scores (IR-454). Disjoint
-        from `scored`, so neither measure can leak into the other."""
+        """Scored for correct refusal (IR-454); disjoint from `scored`."""
         return tuple(q for q in self.questions if q.unanswerable)
 
     def as_dict(self) -> dict[str, Any]:
@@ -265,8 +235,7 @@ class QuestionSet:
         }
 
 
-#: A question whose text is this is an unfilled slot in a template, not a
-#: question. Named so a half-labelled set fails loudly instead of scoring 0.
+#: An unfilled template slot, rejected so a half-labelled set fails loudly.
 PLACEHOLDER = "TODO"
 
 
@@ -293,15 +262,8 @@ def parse_question_set(
 ) -> QuestionSet:
     """Build a `QuestionSet` from the JSON shape, refusing a bad one.
 
-    Validation is strict on purpose: every defect it catches — an empty
-    question, a one-word quote, an unfilled template slot — would otherwise
-    surface as a recall number that looks like a retrieval result.
-
-    ``drop_incomplete`` is for labelling in progress: a question still holding
-    a ``TODO`` is dropped and named rather than refused, so twelve labelled
-    questions out of twenty can be measured today. A *malformed* question —
-    a quote too short, a duplicate id — is still refused, because that is a
-    mistake rather than unfinished work.
+    ``drop_incomplete`` drops and names questions still holding ``TODO``; a
+    malformed question is still refused.
     """
     if not isinstance(data, dict):
         raise QuestionSetError("a question set is a JSON object")
@@ -435,9 +397,7 @@ def _read_region(raw_label: dict, where: str) -> Optional[Box]:
 def _read_evidence_fields(raw: dict, where: str):
     """`kind`, `evidence_required`, `expected_outcome`, `institutional`.
 
-    The first and last are free-standing; the middle two are declared together
-    or not at all, because one without the other leaves a question that says
-    what it needs but not what should happen (or the reverse).
+    The middle two are declared together or not at all.
     """
     kind = raw.get("kind")
     if kind is not None and (not isinstance(kind, str) or not kind.strip()):
@@ -468,12 +428,7 @@ def _read_evidence_fields(raw: dict, where: str):
 
 
 def _read_resolved_question(raw: dict, where: str) -> Optional[str]:
-    """``resolved_question``: what a resolver would have rewritten this into.
-
-    Only meaningful for a question whose raw text depends on a preceding turn
-    -- the two follow-up kinds. Validated as a non-empty string so a blank
-    does not read as "resolution produced nothing".
-    """
+    """``resolved_question``, only meaningful for the follow-up kinds."""
     value = raw.get("resolved_question")
     if value is None:
         return None

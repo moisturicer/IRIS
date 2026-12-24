@@ -1,22 +1,8 @@
-"""The flattened string full-text search indexes.
+"""The flattened string full-text search indexes, derived from the structured
+document so the two cannot drift.
 
-Derived from the structured document rather than returned alongside it. The
-old extraction chain returned one string and nothing else; now that structure
-is the primary output, deriving the string from it is what keeps
-``PdfExtraction.extracted_text`` and ``PdfExtraction.structure`` describing
-the same document forever, instead of only until someone changes one path.
-
-The cleaning rules are carried over unchanged from the ``_clean_text`` helper
-that lived in ``apps.documents.tasks``, deliberately: ``Record.search_vector``
-is a working GIN index over text shaped by these rules, and changing them
-here would silently change search behaviour under cover of an extraction
-ticket.
-
-Note what this does **not** touch: ``DocumentElement.text``. That is what
-gets embedded, and these rules would strip characters out of a vector's input
-for the benefit of a text index that is not its consumer.
-
-Pure: no Django, no I/O, no clock.
+Do not change the cleaning rules casually: ``Record.search_vector`` indexes
+text shaped by them. ``DocumentElement.text``, which is embedded, is untouched.
 """
 
 import re
@@ -24,8 +10,7 @@ import re
 from apps.ai.chunking.document import NormalizedDocument
 from apps.ai.extraction.formulas import without_formulas
 
-# Lines shorter than this are page furniture — a folio, a rule, a stray
-# glyph — not content worth indexing.
+# Shorter lines are page furniture.
 _MIN_LINE_LENGTH = 3
 
 _PAGE_NUMBER_LINE = re.compile(r"\d+")
@@ -34,7 +19,6 @@ _WHITESPACE_RUN = re.compile(r"\s+")
 
 
 def flatten_for_search(document: NormalizedDocument) -> str:
-    """Return the document as one cleaned line of text, for FTS indexing."""
     if document.structure_is_authoritative:
         return " ".join(" ".join(
             without_formulas(element.text)
@@ -45,11 +29,7 @@ def flatten_for_search(document: NormalizedDocument) -> str:
 
 
 def clean_text(raw: str) -> str:
-    """Normalise raw text for storage and FTS indexing.
-
-    Drops sub-three-character and pure-digit lines, strips characters the
-    text index has no use for, and collapses whitespace.
-    """
+    """Normalise raw text for storage and full-text indexing."""
     kept = []
     for line in raw.splitlines():
         stripped = line.strip()

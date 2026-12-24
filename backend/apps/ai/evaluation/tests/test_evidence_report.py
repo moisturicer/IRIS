@@ -50,9 +50,6 @@ def question_set(*questions, name="t"):
     return parse_question_set({"name": name, "questions": list(questions)})
 
 
-# -- what gets judged ------------------------------------------------------
-
-
 def test_only_annotated_questions_are_judged(detector):
     given = question_set(
         question("q1", "what did the paper find?", "corpus", kind="mechanism"),
@@ -77,9 +74,6 @@ def test_a_question_set_with_no_annotation_produces_no_judgement(detector):
         {"id": "q1", "question": "x", "expected": [{"record": "A", "quote": QUOTE}]}
     )
     assert run_curated(detector, given).judgements == ()
-
-
-# -- over-fires and misses, per rule and per lane --------------------------
 
 
 def test_an_over_fire_is_attributed_to_the_rule_that_caused_it(detector):
@@ -161,9 +155,6 @@ def test_an_undetermined_verdict_is_reported_as_such(detector):
     assert combined.rules[0].fired == ()
 
 
-# -- categories and the institutional column -------------------------------
-
-
 def test_a_category_with_too_few_examples_is_inconclusive(detector):
     report = run_curated(
         detector,
@@ -210,17 +201,11 @@ def test_institutional_questions_are_reported_separately(detector):
     assert report.institutional == {"judged": 1, "incorrect": ["inst"]}
 
 
-# -- the scope rule --------------------------------------------------------
-
-
 def test_a_record_scoped_question_always_carries_scope_record(detector):
     given = question_set(question("q1", "what is the colour of the sky?", "none"))
     judgement = judge(detector, annotated(given)[0], record_scoped=True)
     assert judgement.combined.evidence_required
     assert SCOPE_RECORD in judgement.combined.codes
-
-
-# -- what the report keeps apart -------------------------------------------
 
 
 def test_model_decisions_are_a_separate_section_and_are_empty(detector):

@@ -1,8 +1,4 @@
-"""Draft chunks, short-chunk merging and final assembly (IR-1050).
-
-Every strategy builds ``Draft``s (a body without its trail), and this module
-merges, numbers, decorates and checks them the same way for all of them.
-"""
+"""Draft chunks, short-chunk merging and final assembly, shared by every strategy."""
 
 from dataclasses import dataclass, field, replace
 from typing import Callable

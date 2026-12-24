@@ -1,8 +1,7 @@
-"""Figures from Unstructured's ``image_base64`` (IR-987, ADR-067 decision 10).
+"""Figures from Unstructured's ``image_base64`` (IR-987).
 
-The ``figures`` recording found no Image on its vector-drawn shapes, so these
-tests add Image elements in the shape the amended spike recorded (ADR-067,
-2026-11-14 amendment §4). The recording itself is not edited.
+The recording found no Image on vector shapes, so these tests add Image
+elements in the spike's recorded shape. The recording itself is not edited.
 """
 
 import base64

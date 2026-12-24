@@ -1,9 +1,4 @@
-"""Idempotency keys (IR-115 G).
-
-A duplicate delivery from Celery must find the key already claimed and
-return. Without it, a retry storm during a provider timeout spends the
-token budget several times over on identical work.
-"""
+"""Idempotency keys: a duplicate Celery delivery must not pay twice."""
 
 from apps.ai.ingestion import ingestion_job_key
 
@@ -15,9 +10,7 @@ def test_the_same_inputs_produce_the_same_key():
 
 
 def test_the_key_is_stable_across_processes():
-    """Pinned digest: a key derived from ``hash()`` would be randomised per
-    process, so a duplicate delivery landing on a different worker would
-    miss and pay for the work twice."""
+    """Pinned digest: the key must not vary per process."""
     key = ingestion_job_key(
         record_id=7, extraction_hash="e1", strategy_id="s1", space_id=3
     )
@@ -42,8 +35,7 @@ def test_every_component_changes_the_key():
 
 
 def test_components_cannot_bleed_into_one_another():
-    """Concatenating the parts without a separator would make
-    ("ab", "c") and ("a", "bc") the same job."""
+    """Without a separator ("ab", "c") and ("a", "bc") are one job."""
     assert ingestion_job_key(
         record_id=1, extraction_hash="ab", strategy_id="c", space_id=1
     ) != ingestion_job_key(

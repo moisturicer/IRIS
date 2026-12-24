@@ -1,93 +1,38 @@
 """Outline numbering: the depth a heading's own number claims (IR-314).
 
-Read by the evidence rules (IR-1057), as LlamaParse shaping did (IR-859): an extractor's
-heading level is unreliable, and the document's own numbering is the best
-signal of nesting. Reading it used to mean dotted decimals and nothing else,
-which is the CIT-U thesis convention but not the scientific-paper one:
-
-    I. INTRODUCTION
-       A. Transition Path Sampling
-       E. The GenAIMMD algorithm
-          Self-consistency loop
-
-Roman numerals for sections, letters for subsections, unnumbered
-sub-subsections. None of those matched, so every heading reported "no
-depth" and the whole paper flattened to a depth-2 path — all 717 chunks of
-the 20-record corpus.
-
-**Why a whole-document pass rather than a per-heading function:** ``I``,
-``V``, ``X``, ``L``, ``C``, ``D`` and ``M`` are simultaneously letters and
-roman numerals. ``C. Committors`` between ``B. AIMMD`` and ``D. Shooting``
-is plainly a subsection; the same string opening a paper is plainly section
-100. Nothing in the heading itself tells them apart — only the sequence
-does, so the sequence is what this module reads.
-
-Pure: no Django, no I/O, no clock, no randomness.
+Read by the evidence rules, since an extractor's heading level is unreliable.
+``I``, ``V``, ``X``, ``L``, ``C``, ``D`` and ``M`` are both letters and roman
+numerals, so only the sequence of headings can tell them apart. Pure.
 """
 
 import re
 from typing import Optional, Sequence
 
-#: A dotted-decimal section number: ``3``, ``3.2``, ``2.1.1``, with an
-#: optional trailing dot, then whitespace and actual words.
-#:
-#: The trailing ``\s+\S`` matters. Without it ``1,000 Samples`` matches its
-#: leading ``1`` and a heading about a sample size is read as a top-level
-#: section; requiring the separator to be whitespace rejects it, because a
-#: comma is not a dot. A bare number with no text after it is not an outline
-#: entry either, and is rejected the same way.
+#: ``3``, ``3.2``, ``2.1.1``. The trailing ``\s+\S`` rejects ``1,000 Samples``.
 DECIMAL_SECTION_NUMBER = re.compile(r"^(\d+(?:\.\d+)*)\.?\s+\S")
 
-#: A roman numeral opening a heading, closed by a dot or parenthesis. The
-#: alternation is the strict form — ``IIII`` and ``VX`` are not numerals —
-#: so a word that merely begins with roman letters ("MIX Design") cannot be
-#: read as one: ``MIX`` matches ``M`` but then meets ``I``, not a separator.
-#:
-#: The leading lookahead is load-bearing: every group in the alternation is
-#: optional, so without it the pattern matches the *empty* numeral and a
-#: heading opening with bare punctuation — ". Foo" — reads as section one.
+#: Strict form, so "MIX Design" is not a numeral. The lookahead is load-bearing:
+#: every group is optional, so without it ". Foo" reads as section one.
 _ROMAN_SECTION = re.compile(
     r"^(?=[MDCLXVI])"
     r"(M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))[.)]\s+\S"
 )
 
-#: A single capital letter opening a heading, closed by a dot or parenthesis.
-#: The separator is what keeps "A Contributions" — a word — unnumbered.
+#: The separator keeps "A Contributions" unnumbered.
 _LETTER_SECTION = re.compile(r"^([A-Z])[.)]\s+\S")
 
-#: The depth a lettered subsection claims when no numbered section is open —
-#: still a subsection of *something*, just of nothing this document names.
+#: Depth of a lettered subsection with no numbered section open.
 _UNPARENTED_LETTER_DEPTH = 2
 
 
 def outline_depths(headings: Sequence[str]) -> list[Optional[int]]:
-    """The depth each heading's own numbering claims, in document order.
+    """The depth each heading's numbering claims, ``None`` if it has none.
 
-    ``None`` for a heading that carries no number — front matter
-    ("Abstract"), an unnumbered sub-subsection ("Self-consistency loop"),
-    or a document that numbers nothing at all. Placing those is the
-    caller's job (shaping, IR-859), and it needs to know which headings are
-    numbered in order to do it.
-
-    Takes the whole sequence because neither of the two new styles can be
-    read from a heading alone. An ambiguous single letter needs the run it
-    does or does not continue, and a letter's *depth* is relative — ``A.``
-    is one level below whatever numbered section is open, which is depth 2
-    under ``I.`` and depth 3 under ``3.2``. The state carried across
-    headings is exactly that: the open numbered section's depth, and the
-    last lettered subsection under it.
-
-    **Known false positive, inherited rather than introduced:** a decimal
-    measurement is lexically identical to a section number, so "3.5 kg of
-    Feed" still reads as depth 2 (IR-242). Nothing here makes that more
-    likely — the two new styles both require a separator a measurement does
-    not have.
+    A letter's depth is relative to the open numbered section. Known false
+    positive (IR-242): "3.5 kg of Feed" reads as depth 2.
     """
     depths: list[Optional[int]] = []
-    # The numbered section a lettered subsection would hang off, and the
-    # last letter seen under it. Any new numbered heading opens a fresh
-    # scope and so clears the run — subsections restart at `A.` under `3.2`
-    # just as they do under `3.`
+    # A new numbered heading clears the letter run: subsections restart at `A.`.
     open_section_depth = 0
     last_letter: Optional[str] = None
 
@@ -104,9 +49,7 @@ def outline_depths(headings: Sequence[str]) -> list[Optional[int]]:
         letter = _LETTER_SECTION.match(text)
         roman = _ROMAN_SECTION.match(text)
 
-        # The precedence rule, in one expression: a letter wins unless it is
-        # also a roman numeral, and even then it wins if it is continuing an
-        # open lettered run.
+        # A letter wins unless it is also a numeral, unless it continues a run.
         if letter is not None and (
             roman is None or _continues_letter_run(letter.group(1), last_letter)
         ):
@@ -129,13 +72,10 @@ def outline_depths(headings: Sequence[str]) -> list[Optional[int]]:
 
 
 def _continues_letter_run(letter: str, last_letter: Optional[str]) -> bool:
-    """Whether this letter is the next one in an open lettered run.
+    """Whether this is the next letter in an open run.
 
-    Checked *before* the roman test, so that the six letters which are also
-    numerals are read as subsections when the document is plainly still
-    lettering: ``A``, ``B``, then ``C`` is a subsection, while ``C`` with no
-    run open is section 100. A run has to be consecutive to count — ``B.``
-    followed by ``I.`` is a new section, not subsection nine.
+    Checked before the roman test: ``C`` after ``B`` is a subsection, ``C``
+    with no run open is section 100.
     """
     if last_letter is None:
         return False

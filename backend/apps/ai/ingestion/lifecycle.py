@@ -6,18 +6,9 @@
                                         ↓
                                      Failed   (reachable from anywhere)
 
-The table exists to answer one question in one place that would otherwise
-be answered inconsistently in three: **can a record be re-chunked after it
-has been approved and published?** Yes. Chunking is an index concern, not a
-record-state concern — a published record's ``pipeline_status`` and its
-ingestion state are independent, and nothing here consults the former.
-
-``Stale`` is set only by comparing content hashes — never by a timestamp
-and never by a user action. An idempotent re-run of the pipeline on
-identical input bumps a timestamp without any semantic change, so a
-timestamp would mark the whole corpus stale for nothing.
-
-Pure: no Django, no I/O, no clock, no randomness.
+A published record can be re-chunked: ingestion state is independent of record
+state. ``Stale`` is set only by comparing content hashes, never by a timestamp
+or a user. Pure.
 """
 
 from enum import Enum
@@ -26,11 +17,7 @@ from typing import Mapping, Union
 
 
 class IngestionState(str, Enum):
-    """Where a record is in the ingestion pipeline.
-
-    ``str``-valued so a state round-trips through a ``CharField`` and a
-    Celery message body without a conversion at either end.
-    """
+    """``str``-valued, so it round-trips through a ``CharField`` and Celery."""
 
     UPLOADED = "uploaded"
     EXTRACTED = "extracted"
@@ -46,10 +33,8 @@ class IngestionState(str, Enum):
 StateLike = Union[IngestionState, str]
 
 
-# Self-loops are permitted where the pipeline needs them: Extracted →
-# Extracted for an idempotent re-extract, Indexed → Indexed for a re-push.
-# Failed is appended to every row below rather than written out per state,
-# so "reachable from anywhere" stays true when a state is added.
+# Self-loops allow an idempotent re-extract or re-push. Failed is appended to
+# every row below.
 _TRANSITIONS: dict[IngestionState, set[IngestionState]] = {
     IngestionState.UPLOADED: {IngestionState.EXTRACTED},
     IngestionState.EXTRACTED: {IngestionState.EXTRACTED, IngestionState.CHUNKED},
@@ -60,8 +45,7 @@ _TRANSITIONS: dict[IngestionState, set[IngestionState]] = {
         IngestionState.STALE,
     },
     IngestionState.STALE: {IngestionState.CHUNKED},
-    # A failed run is retried from the top of the pipeline, not resumed
-    # mid-way: whatever partial state it left is not to be trusted.
+    # Retried from the top: partial state is not trusted.
     IngestionState.FAILED: {IngestionState.EXTRACTED},
 }
 
@@ -89,12 +73,7 @@ def _coerce(state: StateLike) -> IngestionState:
 
 
 def is_allowed_transition(source: StateLike, target: StateLike) -> bool:
-    """Whether ``source`` → ``target`` is in the table.
-
-    An unrecognised state is not a transition anyone can make, so it is
-    ``False`` rather than an error — ``assert_transition`` is the one that
-    raises, and it says which half was wrong.
-    """
+    """Whether the transition is in the table; an unknown state is ``False``."""
     try:
         return _coerce(target) in ALLOWED_TRANSITIONS[_coerce(source)]
     except IllegalTransition:
@@ -102,12 +81,7 @@ def is_allowed_transition(source: StateLike, target: StateLike) -> bool:
 
 
 def assert_transition(source: StateLike, target: StateLike) -> IngestionState:
-    """Return ``target`` as an :class:`IngestionState`, or raise.
-
-    Returning the coerced target rather than ``None`` is what lets a caller
-    write ``job.state = assert_transition(job.state, INDEXED)`` and have the
-    check be structurally impossible to forget.
-    """
+    """Return ``target`` as an :class:`IngestionState`, or raise."""
     source_state = _coerce(source)
     target_state = _coerce(target)
     if target_state not in ALLOWED_TRANSITIONS[source_state]:
@@ -121,12 +95,7 @@ def assert_transition(source: StateLike, target: StateLike) -> IngestionState:
 def staleness_after(
     state: StateLike, *, stored_hash: str, current_hash: str
 ) -> IngestionState:
-    """The state ``state`` becomes given a fresh content hash.
-
-    The only path to ``Stale`` in the codebase. It is a comparison of two
-    hashes and nothing else — no clock is read, and no argument is offered
-    by which a user could ask for a document to be marked stale.
-    """
+    """The state after a fresh content hash; the only path to ``Stale``."""
     current = _coerce(state)
     if current is not IngestionState.INDEXED:
         return current

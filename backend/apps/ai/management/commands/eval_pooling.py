@@ -84,8 +84,6 @@ class Command(BaseCommand):
             return self._distractor(data, options, reader)
         return self._pool(data, path, options, reader)
 
-    # -- pool ----------------------------------------------------------------------
-
     def _pool(self, data, path, options, reader):
         checkers, answer_model = options["checker"], options["answer_model"]
         if not answer_model or not options["prices"]:
@@ -167,8 +165,6 @@ class Command(BaseCommand):
                           f"withheld to keep the parts apart -> {options['out']}. "
                           "Validate it, then write its lock; no question changed part. "
                           f"Labels {gs.AI_CHECKED_NOTE}")
-
-    # -- distractor share -----------------------------------------------------------
 
     def _distractor(self, data, options, reader):
         resolve = chunk_resolver(reader)

@@ -1,14 +1,6 @@
-"""Structured extraction (IR-107, ADR-056).
-
-The stage between an uploaded PDF and the chunker. It produces the
-``NormalizedDocument`` that ``apps.ai.chunking`` consumes, and the flattened
-string full-text search indexes — derived from that same document, so the two
-cannot disagree.
-
-Everything here except the vendor clients and ``selection`` is pure. The
-modules that do I/O are the ones named after the vendor, which is the shape the
-rest of the AI work already uses.
-"""
+"""Structured extraction (ADR-056): from an uploaded PDF to the
+``NormalizedDocument`` the chunker consumes and the search string derived from
+it. Pure apart from the vendor clients and ``selection``."""
 
 from .flattening import flatten_for_search
 from .hashing import extraction_hash
@@ -30,7 +22,6 @@ from .ports import (
 from .serialization import document_from_json, document_to_json, read_document
 
 __all__ = [
-    # port
     "StructuredExtractor",
     "ExtractedDocument",
     "ExtractionError",
@@ -42,13 +33,10 @@ __all__ = [
     "Provenance",
     "Usage",
     "FigureImage",
-    # selection
     "current_extractor",
     "use_extractor",
     "verify_extraction_configuration",
-    # adapters
     "InMemoryExtractor",
-    # persistence and derivation
     "document_to_json",
     "document_from_json",
     "read_document",

@@ -1,28 +1,8 @@
-"""``NormalizedDocument`` to JSON and back.
+"""``NormalizedDocument`` to ``jsonb`` and back; round-tripping is the contract.
 
-The structured document is persisted as ``jsonb`` on ``PdfExtraction``
-because it is read whole, by one consumer, and never queried field by field —
-the same reasoning the design applies to a chunk's regions. A side table of
-elements would add a join to every chunking run and buy nothing.
-
-Round-tripping is the contract: ``document_from_json(document_to_json(d))``
-must equal ``d``. Two things make that non-trivial and are handled here
-rather than left to a caller to remember.
-
-**JSON object keys are strings.** ``page_sizes`` is keyed by ``int``, so the
-naive round trip returns ``{"1": ...}`` where ``{1: ...}`` went in, and every
-page lookup afterwards silently misses.
-
-**Optional fields are omitted, not written as null.** A thesis is thousands
-of elements; writing four nulls each is a measurable fraction of the blob for
-no information.
-
-``version`` is written so a later format change is detectable rather than
-merely wrong. Nothing reads it yet — that is deliberate, and it is a marker,
-not a feature: the alternative is discovering the need for it on the day the
-format changes, with a table full of unversioned rows.
-
-Pure: no Django, no I/O, no clock.
+JSON keys are strings, so ``page_sizes`` is converted back to ``int`` keys.
+Unset optional fields are omitted. ``version`` marks the format for a future
+change; nothing reads it yet. Pure.
 """
 
 from typing import Any, Mapping
@@ -33,16 +13,12 @@ FORMAT_VERSION = 1
 
 
 def read_document(structure):
-    """The stored structure as a document, or ``None`` when there is none.
-
-    A LlamaParse Extraction is read from its stored structure too: its raw
-    result is kept but no longer re-shaped (IR-988, ADR-067).
-    """
+    """The stored structure as a document, or ``None``. Old LlamaParse reads are
+    read from their structure too (IR-988)."""
     return document_from_json(structure) if structure else None
 
 
 def document_to_json(document: NormalizedDocument) -> dict[str, Any]:
-    """Return ``document`` as a JSON-serializable dict."""
     out = {
         "version": FORMAT_VERSION,
         "title": document.title,
@@ -61,7 +37,6 @@ def document_to_json(document: NormalizedDocument) -> dict[str, Any]:
 
 
 def document_from_json(data: Mapping[str, Any]) -> NormalizedDocument:
-    """Rebuild a ``NormalizedDocument`` from ``document_to_json`` output."""
     return NormalizedDocument(
         title=data.get("title") or "",
         elements=tuple(_element_from_json(e) for e in data.get("elements") or []),
@@ -81,11 +56,8 @@ def _element_to_json(element: DocumentElement) -> dict[str, Any]:
         out["level"] = element.level
     if element.page is not None:
         out["page"] = element.page
-    # An extractor emits at most one region per element, so the single-box
-    # `bbox` key stays the wire format and every document written so far
-    # still reads back unchanged. `bboxes` appears only for an element that
-    # genuinely occupies several rectangles — which normalization can
-    # produce by rejoining a word hyphenated across a page break.
+    # `bbox` stays the wire format for one region so old documents read back;
+    # `bboxes` appears only for several.
     if len(element.bboxes) == 1:
         out["bbox"] = _bbox_to_json(element.bboxes[0])
     elif element.bboxes:
@@ -103,12 +75,8 @@ def _element_to_json(element: DocumentElement) -> dict[str, Any]:
 
 
 def _bbox_to_json(bbox: BoundingBox) -> dict[str, Any]:
-    # {page, rect} — the extraction's own wire format. Note this is NOT the
-    # shape a chunk's stored regions use: ``repositories.serialize_regions``
-    # writes four flat keys plus a ``degenerate`` flag. Two formats for one
-    # value object is a wart, but they are written by different tickets into
-    # different columns and unifying them would rewrite stored rows, so it
-    # is recorded here rather than reconciled silently.
+    # Not the shape of a chunk's stored regions (``serialize_regions``);
+    # unifying them would rewrite stored rows.
     return {
         "page": bbox.page,
         "rect": [bbox.left, bbox.top, bbox.right, bbox.bottom],

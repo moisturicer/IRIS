@@ -1,9 +1,6 @@
-"""Shape a stored Unstructured result without I/O (ADR-067 decision 8, IR-986).
+"""Shape a stored Unstructured result without I/O (ADR-067 decision 8).
 
-Heading depth, printed page numbers and line-level citation boxes read IRIS's
-own PDF evidence when it is given (IR-1057, ``evidence_rules``).
-``Address`` and ``EmailAddress`` are never emitted; they stay only in the
-stored raw result.
+``Address`` and ``EmailAddress`` are never emitted; they stay in the raw result.
 """
 
 import re
@@ -219,8 +216,8 @@ def _numbered_captions(elements):
 
 
 def _against(element, image):
-    """Directly above or below the image, within ``_CAPTION_GAP``. An element whose
-    middle is inside the image's box is part of the picture."""
+    """Directly above or below, within ``_CAPTION_GAP``; an element centred
+    inside the image is part of the picture."""
     if element.page != image.page or not element.bboxes or not image.bboxes:
         return False
     box = image.bboxes[-1]  # a bound caption's boxes come first

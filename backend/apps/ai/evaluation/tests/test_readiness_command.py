@@ -1,8 +1,5 @@
-"""IR-741: eval_readiness, the operator surface over the readiness manifest.
-
-Free: no database, no vendor, no network. Synthetic fixtures only, so a ``evidence_met``
-manifest here proves the command's plumbing, never that any runtime is ready.
-"""
+"""IR-741: eval_readiness. Synthetic fixtures only, so ``evidence_met`` here
+proves plumbing, never that any runtime is ready."""
 
 import json
 from pathlib import Path

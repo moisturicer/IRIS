@@ -1,7 +1,4 @@
-"""Shaping rules shared by the Extractor's shaping and the evidence rules.
-
-LlamaParse's shaping lived here until the cutover deleted it (IR-988, ADR-067).
-"""
+"""Shaping rules shared by the Extractor's shaping and the evidence rules."""
 
 import re
 from dataclasses import replace

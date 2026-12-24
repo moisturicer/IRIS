@@ -92,8 +92,6 @@ def figures(cases: Sequence[Mapping]) -> dict:
     return out
 
 
-# -- the bar --------------------------------------------------------------------
-
 ALPHA = 0.05
 
 

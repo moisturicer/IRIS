@@ -1,15 +1,12 @@
-"""Cut the corpus over to Unstructured, with the bill shown first (IR-988, ADR-067).
+"""Cut the corpus over to Unstructured, with the bill shown first (ADR-067).
 
     python manage.py reextract_manuscripts --dry-run
     python manage.py reextract_manuscripts --max-cost 25 [--record N ...]
     python manage.py reextract_manuscripts --rollback [--record N ...]
 
-A run queues each permitted paper's read on the `extraction` queue; the gate
-and admission apply to every read. Re-chunking swaps atomically once a read
-lands, and then `backfill_embeddings` embeds only the changed chunks.
-
-Resumable and idempotent: a paper already read or in flight is skipped, a
-failed one is read again. No ceiling has a default, so a real run must state one.
+Queues each permitted paper's read; the gate and admission apply to each. Run
+`backfill_embeddings` after. Resumable: a paper read or in flight is skipped, a
+failed one is read again. A real run must state a ceiling.
 """
 
 from decimal import Decimal, InvalidOperation

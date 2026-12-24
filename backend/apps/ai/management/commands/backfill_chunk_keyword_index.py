@@ -1,13 +1,10 @@
-"""Fill the chunk keyword index for chunks that have none (IR-393).
+"""Fill the chunk keyword index for chunks that have none.
 
     python manage.py backfill_chunk_keyword_index --dry-run   # how many are short
     python manage.py backfill_chunk_keyword_index             # fill them
 
-Migration `0015` fills the table once and the trigger keeps it current, so a
-healthy deployment has nothing to do here; this is for a table restored from
-an older dump, or a fill interrupted partway. Resumable and idempotent the
-way `backfill_embeddings` is -- by recomputing what is short, not by a
-checkpoint.
+Only needed after restoring an older dump or an interrupted fill; migration
+`0015` and its trigger keep the table current. Idempotent.
 """
 
 from django.core.management.base import BaseCommand

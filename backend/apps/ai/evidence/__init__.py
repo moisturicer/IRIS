@@ -1,9 +1,7 @@
 """The deterministic half of the evidence decision (IR-464, ADR-035 §5).
 
-Five rules over question text emitting five reason codes, run on the raw and
-Resolved questions and combined by OR. Nothing in a live path consumes it:
-IR-957 retired the shadow pilot (IR-466) with Django's answer path. The
-curated instrument that measures it lives in `apps.ai.evaluation.evidence`.
+Nothing in a live path consumes it since IR-957; the instrument that measures
+it is `apps.ai.evaluation.evidence`.
 """
 
 from .config import (

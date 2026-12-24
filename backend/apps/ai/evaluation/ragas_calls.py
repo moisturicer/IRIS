@@ -14,7 +14,6 @@ from typing import Mapping, Sequence
 
 from apps.ai.evaluation import answer_quality as aq
 
-#: instructor's structured-output modes, as ``llm_factory(mode=...)`` takes them.
 MODES = ("json", "json_schema", "tools", "md_json")
 #: What each mode puts on the chat-completions wire (instructor's documented behaviour).
 EXPECTED_WIRE = {"json": "response_format:json_object", "json_schema": "response_format:json_schema",
@@ -57,7 +56,7 @@ def _usage(response) -> dict:
 
 
 class CallMeter:
-    """An ``httpx2`` transport that counts, caps and records every request it forwards.
+    """An ``httpx2`` transport that counts, caps and records every request.
 
     Scoring is sequential: ``label`` names the metric call in flight.
     """

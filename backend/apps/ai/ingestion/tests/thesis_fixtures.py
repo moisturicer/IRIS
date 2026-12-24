@@ -1,19 +1,7 @@
-"""Five thesis shapes, as documents rather than PDFs (IR-116 H).
+"""Five thesis shapes as ``NormalizedDocument`` values, not PDFs.
 
-The acceptance criteria name five fixture documents: a text-layer thesis, a
-scanned one, one heavy with tables, one with a long bibliography, and one in
-mixed English and Cebuano. They are built here as ``NormalizedDocument``
-values, not as PDF files, for the reason the whole chunker is pure — the
-pipeline's behaviour on each shape is decidable without a Docling container,
-a database or a fixture binary in the repository.
-
-That is not a substitute for the manual run on real submissions, which is
-the ticket's actual exit criterion and cannot be automated. These fixtures
-answer "does the pipeline handle this shape without dropping or emptying a
-chunk"; a person reading fifty real chunks answers "is the output any good".
-
-Every element carries a page, because "every chunk maps back to a page" is
-one of the properties the pipeline is asserted on.
+They check the pipeline neither drops nor empties a chunk, not that the output
+is good. Every element carries a page.
 """
 
 from apps.ai.chunking.document import (
@@ -46,10 +34,6 @@ def _element(kind: str, text: str, page: int, *, level=None, top: float = 100.0)
 def _pages(count: int) -> dict[int, tuple[float, float]]:
     return {page: PAGE_SIZE for page in range(1, count + 1)}
 
-
-# ---------------------------------------------------------------------------
-# 1 · A text-layer thesis — the ordinary case
-# ---------------------------------------------------------------------------
 
 _METHODOLOGY = (
     "Samples were collected weekly from twelve ponds across three barangays "
@@ -85,12 +69,7 @@ TEXT_LAYER_THESIS = NormalizedDocument(
 )
 
 
-# ---------------------------------------------------------------------------
-# 2 · A scanned thesis — running headers and footers the normalizer removes
-# ---------------------------------------------------------------------------
-#
-# The stray folios and split word stay as content: their repairs went with
-# Docling (IR-843).
+# The stray folios and split word stay as content (IR-843).
 
 SCANNED_THESIS = NormalizedDocument(
     title="Water Quality Monitoring in Coastal Barangays",
@@ -113,10 +92,6 @@ SCANNED_THESIS = NormalizedDocument(
 )
 
 
-# ---------------------------------------------------------------------------
-# 3 · Table-heavy — forty rows under one header
-# ---------------------------------------------------------------------------
-
 TABLE_HEAVY_THESIS = NormalizedDocument(
     title="Growth Performance Across Forty Sampling Stations",
     elements=(
@@ -136,10 +111,6 @@ TABLE_HEAVY_THESIS = NormalizedDocument(
     page_sizes=_pages(24),
 )
 
-
-# ---------------------------------------------------------------------------
-# 4 · A long bibliography — 10-20% of a thesis by tokens, and pure noise
-# ---------------------------------------------------------------------------
 
 _REFERENCES = tuple(
     _element(
@@ -167,13 +138,7 @@ BIBLIOGRAPHY_THESIS = NormalizedDocument(
 )
 
 
-# ---------------------------------------------------------------------------
-# 5 · Mixed English and Cebuano — combining marks that must not be split
-# ---------------------------------------------------------------------------
-#
-# The interview quotes are written with decomposed combining marks (U+0303,
-# U+0301) rather than precomposed characters, because that is the form a
-# grapheme-level split can break and a precomposed one cannot.
+# Decomposed combining marks (U+0303, U+0301), which a grapheme split can break.
 
 _CEBUANO = (
     "Ang mga mananagat sa barangay nag-ingon nga ang anĩ sa isda "

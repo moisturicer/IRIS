@@ -3,13 +3,11 @@
     python manage.py check_vector_index
     python manage.py check_vector_index --titles --user staff@cit.edu
 
-The default compares each index against an exact scan and calls no vendor, so
-it is free to run after any corpus load. `--titles` asks the real retrieval
-stack about every publicly visible paper by name, at one query embedding per
-record, so it is opt-in and never belongs in CI.
+The default compares each index with an exact scan and calls no vendor.
+`--titles` asks the real retrieval stack about each publicly visible paper, at
+one query embedding per record, so it is opt-in and never CI.
 
-A command rather than a test: what is measured is one database's index, and a
-test asserting health would pass on an empty test database.
+A command, not a test: it measures one database's index.
 """
 
 from django.core.management.base import BaseCommand, CommandError
@@ -87,15 +85,13 @@ class Command(BaseCommand):
         )
 
         if options["space_id"] is None:
-            # Record vectors carry no space column -- one per record -- so no
-            # space filter, which is how stage 1 queries them too.
+            # Record vectors have no space column, as stage 1 queries them.
             record_check = measure_index_recall(
                 RecordEmbedding, k=options["k"], probes=options["probes"],
                 seed=options["seed"], label="embedding_hnsw_idx",
             )
         else:
-            # The space-keyed table has the space column the legacy one lacks,
-            # so a pending space is checked on its own rows only (IR-752).
+            # Space-keyed, so a pending space is checked on its own rows (IR-752).
             record_check = measure_index_recall(
                 RecordSpaceEmbedding, space_id=space.pk, k=options["k"],
                 probes=options["probes"], seed=options["seed"],
@@ -129,8 +125,7 @@ class Command(BaseCommand):
             else:
                 self.stdout.write(self.style.SUCCESS(line))
             if not result.used_index:
-                # Without this the figure above is the index compared with
-                # itself, which is 1.000 whatever the index is doing.
+                # Otherwise the figure is the index compared with itself.
                 self.stdout.write(
                     self.style.WARNING(
                         "      the planner read no HNSW index here, so this "
