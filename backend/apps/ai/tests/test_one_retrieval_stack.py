@@ -1,19 +1,7 @@
-"""One retrieval stack, and one visibility predicate (IR-285).
+"""One retrieval stack, and one visibility predicate (IR-285): two definitions of
+who-can-see-what drift (ADR-014), so the second stays deleted.
 
-`apps/ai/services/` held a second, record-level retrieval path: full-text
-search over `Record.search_vector`, filtered by `publicly_visible()`. It was
-narrower than the `visible_to(user)` predicate the rest of IRIS applies, so it
-withheld rather than leaked — but two definitions of who-can-see-what drift,
-and ADR-014 rejected keeping both for exactly that reason.
-
-Deleting it is the easy half. The hard half is that it stays deleted: the way
-this regresses is someone reaching for the familiar `publicly_visible()` in a
-new retrieval module, or restoring a deleted file from git history because a
-docstring still mentions it. Both are cheap to catch here and expensive to
-notice in review.
-
-No database and no Django settings — it reads files, like
-`test_indexing_does_not_use_the_gateway.py`.
+No database and no Django settings: it reads files.
 """
 
 import ast
@@ -54,12 +42,8 @@ def test_the_superseded_record_level_stack_is_gone():
 
 
 def test_no_retrieval_path_uses_the_narrower_visibility_predicate():
-    """`publicly_visible()` is the Discover catalogue's rule, not retrieval's.
-
-    It stays in `apps/records/` — a public catalogue listing only published
-    work is exactly what it is for. What must not come back is a *retrieval*
-    result governed by it, because then what an answer cites depends on which
-    of two predicates the code path happened to use.
+    """`publicly_visible()` is the Discover catalogue's rule, not retrieval's: it stays
+    in `apps/records/` and must not govern a retrieval result.
     """
     offenders = [
         path.relative_to(APPS_AI).as_posix()
@@ -73,13 +57,8 @@ def test_no_retrieval_path_uses_the_narrower_visibility_predicate():
 
 
 def test_related_works_still_ranks_through_the_one_predicate():
-    """The caller this ticket migrated, guarded where it lives.
-
-    `RecordViewSet.similar` was the last retrieval path on the narrower rule,
-    and it sits in `apps/records/` — outside everything the check above scans.
-    Scanning that whole app for `publicly_visible` would be wrong rather than
-    thorough: it is the Discover catalogue's predicate and belongs there. So
-    this looks at the one method, which is the one that regressed before.
+    """`RecordViewSet.similar` sits in `apps/records/`, outside the scan above, so this
+    looks at that one method.
     """
     views = APPS_AI.parent / "records" / "views.py"
     tree = ast.parse(views.read_text(encoding="utf-8"))
@@ -95,19 +74,10 @@ def test_related_works_still_ranks_through_the_one_predicate():
 
 
 def _references_publicly_visible(path: pathlib.Path) -> bool:
-    """Whether this module reaches for the name in *code*, not in prose.
+    """Whether this module uses the name in *code*, not in prose: parsed rather than
+    grepped, so docstrings explaining the removal don't trip it.
 
-    Parsed rather than grepped, and that distinction is the whole reason this
-    helper exists: every module that had the second predicate removed now
-    carries a docstring explaining why it is not there, and a text search
-    cannot tell an explanation from a use — it would fail on the very comments
-    that make the decision survivable.
-
-    It matches an attribute access, so `Record.objects.publicly_visible()` and
-    a bare `qs.publicly_visible` both trip it, which is intended: a reference
-    is a use waiting to happen. It would *not* catch `from ... import
-    publicly_visible`, because that is not how a queryset method is reached
-    and pretending otherwise would suggest a completeness this does not have.
+    It matches attribute access only, not `from ... import publicly_visible`.
     """
     tree = ast.parse(path.read_text(encoding="utf-8"))
     return any(

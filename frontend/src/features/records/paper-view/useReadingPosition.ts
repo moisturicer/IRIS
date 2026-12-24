@@ -42,17 +42,8 @@ function nextFrame(callback: () => void): () => void {
 }
 
 /**
- * Where the reader is in the paper, and keeping them there (IR-352).
- *
- * Tracks the page under the toolbar as either scroller moves -- the pane at
- * when contained, the window otherwise -- and returns its number for
- * "Page n / N". When the zoom changes, or the workspace crosses into or out of
- * the contained layout (which swaps the scroller), it puts the same point of
- * the same page back under the toolbar before the browser paints. So it does
- * when a page loads at a size other than the one estimated for it (IR-565).
- *
- * The last page in view is what, with the current one, decides which pages
- * the reader paints (`liveWindow`).
+ * Where the reader is in the paper, and keeping them there (IR-352): after a zoom, a swap of scroller or a page
+ * taking its real size (IR-565), the same point goes back under the toolbar before paint.
  */
 export function useReadingPosition({
   ready,

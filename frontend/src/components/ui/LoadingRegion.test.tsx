@@ -1,11 +1,6 @@
 /**
- * A loader draws its placeholder shapes only once a load has taken 400 ms
- * (IR-1314). A fast answer, and above all an empty one, then goes straight to
- * its content or empty state and never flashes the shape of rows it won't have.
- *
- * The shapes are decoration, `aria-hidden`, so they have no role or name to
- * query by; these tests count what sits inside the `aria-hidden` wrapper, as
- * `CitationOverlay.test.tsx` does for its boxes. The label is queried by role.
+ * Placeholder shapes appear only after 400 ms (IR-1314), so a fast or empty answer never flashes them.
+ * The shapes are `aria-hidden`, so tests count what sits inside the wrapper.
  */
 import { act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +16,6 @@ afterEach(() => vi.useRealTimers());
 
 const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 
-/** The shapes drawn inside the status region's `aria-hidden` wrapper. */
 const shapes = () => screen.getByRole("status").querySelectorAll("[aria-hidden='true'] > *").length;
 
 describe.each([

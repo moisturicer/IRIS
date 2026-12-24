@@ -7,7 +7,6 @@ import { AUDIT_EVENT_LABELS } from "@/types/audit";
 
 vi.mock("@/api/audit", () => ({ auditApi: { list: vi.fn(), exportCsv: vi.fn(), eventTypes: vi.fn() } }));
 
-/** What GET /audit/event-types/ returns (IR-913): the server's own types and labels. */
 const serverTypes = Object.entries(AUDIT_EVENT_LABELS).map(([type, label]) => ({ type, label }));
 
 function respondWithTypes(types: { type: string; label: string }[]) {
@@ -37,8 +36,7 @@ it("shows labelled workflow details and grouped filters with the API actor name"
   for (const header of within(table).getAllByRole("columnheader")) {
     expect(header).toHaveAttribute("scope", "col");
   }
-  // Every type the server lists is a filter option with that value. The test no
-  // longer reads backend source (IR-913), so a new backend type cannot fail it.
+  // The test reads no backend source (IR-913), so a new backend type cannot fail it.
   expect(serverTypes.length).toBeGreaterThan(30);
   for (const { type, label } of serverTypes) {
     expect(screen.getByRole("option", { name: label })).toHaveValue(type);
@@ -46,7 +44,6 @@ it("shows labelled workflow details and grouped filters with the API actor name"
   await expectNoBlockingA11yViolations(container);
 });
 
-// IR-1313: the Event type box is one width, before and after the types arrive.
 it("keeps the Event type filter one width and names the chosen type on hover", async () => {
   renderScreen(<AuditLogPage />);
   const select = screen.getByRole("combobox", { name: "Event type" });
@@ -79,8 +76,7 @@ it("does not offer a type the server no longer lists, even though the frontend s
   expect(screen.queryByRole("option", { name: "PIN Generated" })).not.toBeInTheDocument();
 });
 
-// IR-972: an old link to the Notices page brings the System Admin here,
-// filtered to Notice publications, so the address carries the filter.
+// IR-972: an old link to the Notices page lands here, filtered to Notice publications.
 it("opens filtered to the event type the address names, and never reads the unfiltered log first", async () => {
   renderScreen(<AuditLogPage />, { route: "/admin/audit?event_type=NOTICE_PUBLISHED" });
 
@@ -120,13 +116,11 @@ it("shows the log without type options, and says so, when the types cannot be lo
   expect(await screen.findByText(/event types could not be loaded/i)).toBeInTheDocument();
   const select = screen.getByRole("combobox", { name: "Event type" });
   expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["All events"]);
-  // The page still works: the log loaded, and the other filters are there.
   expect(screen.getByRole("button", { name: "Filter" })).toBeEnabled();
 });
 
 it("treats a types response that is not a list like a failed request, and still shows the log", async () => {
-  // The shape of an answer is the server's to keep, and the page must not crash on a
-  // wrong one: the router tests answer every GET with a paginated object (IR-913 CI).
+  // A wrong shape must not crash the page: the router tests answer every GET with a paginated object (IR-913).
   vi.mocked(auditApi.eventTypes).mockResolvedValue({ data: { count: 0, results: [] } } as unknown as Awaited<ReturnType<typeof auditApi.eventTypes>>);
   renderScreen(<AuditLogPage />);
 
@@ -214,7 +208,6 @@ it("downloads the CSV returned by the API", async () => {
   expect(click.mock.instances[0]).toHaveAttribute("download", "iris-audit.csv");
 });
 
-// IR-1351 (ADR-073 amendment 2026-11-28): read again when the tab is shown.
 const shownAgain = () => act(() => { window.dispatchEvent(new Event("focus")); });
 
 it("shows events written meanwhile when the tab is shown again, with the same filters and page", async () => {

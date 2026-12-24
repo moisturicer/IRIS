@@ -1,20 +1,13 @@
-"""Measure the AI runtime's search against a labelled question set (IR-1433, ADR-079 §12).
+"""Measure the AI runtime's search against a labelled question set (IR-1433).
 
     python manage.py eval_runtime_retrieval --questions docs/evaluation/proxy_starter.json --dry-run
     python manage.py eval_runtime_retrieval --questions ... --user staff@cit.edu
     python manage.py eval_runtime_retrieval --questions ... --user staff@cit.edu --approved-by "A. Name"
 
-Each question runs as one AI-runtime run on the worker's own path, searching
-with `hybrid_search` as the named reader. The runtime's RUNS_* settings must be
-set, and the `ai` package importable (run from a checkout that holds ai/).
-
-`--dry-run` resolves labels and prints the query-embedding cost; it builds no
-runtime and calls no vendor. A run with a paid provider configured (Voyage
-embedding or reranking) needs `--approved-by`, recorded in the run file.
-Manual only, never CI. Results go to `docs/evaluation/runs/`.
+Needs the runtime's RUNS_* settings and the `ai` package importable. A run with
+a paid provider needs `--approved-by`. Manual only, never CI.
 """
 
-from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
@@ -28,8 +21,7 @@ from apps.ai.evaluation import (
 )
 from apps.ai.evaluation import runtime_retrieval as harness
 from apps.ai.evaluation.runfile import file_digest, git_commit
-
-DEFAULT_OUT = Path("docs") / "evaluation" / "runs"
+from apps.ai.management.commands.eval_retrieval import DEFAULT_OUT
 
 
 class Command(BaseCommand):

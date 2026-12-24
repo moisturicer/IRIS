@@ -25,21 +25,14 @@ interface DiscoverResultCardProps {
   onNotInterested?: () => void;
 }
 
-/** What a For you reason says. A chosen Area is named; a saved one deliberately is not. */
+/** A chosen Area is named; a saved one deliberately is not. */
 function reasonLabel(reason: ForYouItem["reason"]): string {
   if (reason.kind === "selected_area" && reason.area) return `Because you chose ${reason.area}`;
   if (reason.kind === "saved_area") return "Same Area as a paper you saved";
   return "Latest research";
 }
 
-/**
- * A Discover result: `ResearchCard` filled from the list payload (IR-407,
- * spec §4.3 and §4.12).
- *
- * It shows only what `RecordListItem` carries. The list payload has no college,
- * so the card names none rather than guessing one; citation and download
- * counts do not exist, so views are the only figure.
- */
+/** It shows only what `RecordListItem` carries, so no college, citation or download counts (IR-407). */
 export function DiscoverResultCard({ record, searchHighlight, onCite, reason, row = false, onNotInterested }: DiscoverResultCardProps) {
   const abstract = record.abstract?.trim() ?? "";
 

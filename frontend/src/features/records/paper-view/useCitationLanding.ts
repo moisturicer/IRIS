@@ -29,27 +29,16 @@ export interface CitationLanding {
 }
 
 /**
- * Landing on Paper View from a citation (IR-1269, moved out of the page
- * unchanged): which page to open at, the passage to draw, and the way back
- * to the answer it was followed from.
- *
- * `openPaperChat` opens this page's Paper Chat panel, the way back to an
- * answer Paper Chat gave.
+ * Landing on Paper View from a citation (IR-1269): which page to open at, the passage to draw, and the way back
+ * to the answer. `openPaperChat` opens this page's Paper Chat panel.
  */
 export function useCitationLanding(id: string | undefined, openPaperChat: () => void): CitationLanding {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const location = useLocation();
 
-  // A citation links here with `?page=` (IR-284), so acting on it lands on
-  // the page that supports the claim rather than the paper's first. The
-  // rules for reading that number live in `lib/citedPage`, testable without
-  // standing up this screen.
-  //
-  // The answer it was followed from rides in the address as ids (IR-578).
-  // A citation this page load carried is used as it is; any other -- after a
-  // reload, from a restored tab -- is re-resolved through the reader's own
-  // Conversation, and the page it reads now wins over the address's.
+  // A citation links here with `?page=` (IR-284); `lib/citedPage` reads it. One this load carried is used as is,
+  // any other (a reload, a restored tab) is re-resolved through the reader's own Conversation, whose page wins (IR-578).
   const reference = answerReference(searchParams);
   const carried = trustedCitation(location.state, reference);
   const resolution = useCitationReference(carried ? null : reference, id ? Number(id) : null);
@@ -80,12 +69,8 @@ export function useCitationLanding(id: string | undefined, openPaperChat: () => 
         }
       : undefined;
 
-  // A citation carries the exact chunk it points at as router `state`
-  // (IR-335), so the reader draws its highlight with no second fetch. A
-  // navigation this link did not originate -- a typed URL, a refresh, a
-  // bookmark -- carries no state, and the reader still opens at `openAtPage`
-  // with nothing to highlight, which is the same graceful case a passage
-  // with no recovered regions already is.
+  // A citation carries its chunk as router `state` (IR-335). A typed URL or refresh carries none, and the reader
+  // still opens at `openAtPage` with nothing to highlight.
   const navCitation = carried ?? (resolution.status === "passage" ? resolution.citation : null);
   // The Overview cites a page as a whole: only that page is marked (IR-578).
   const pageContext = landedAsPageContext(searchParams, location.state);

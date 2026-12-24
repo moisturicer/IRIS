@@ -7,7 +7,6 @@ interface TooltipProps {
   label: string;
   /** Show nothing: the label is already on screen, or the control is open. */
   disabled?: boolean;
-  /** Classes for the wrapper, e.g. `block` to wrap a full-width link. */
   className?: string;
   /**
    * A key that does the same thing, drawn after the label as a key cap
@@ -18,15 +17,9 @@ interface TooltipProps {
 }
 
 /**
- * A label beside a control whose own text is hidden, such as an icon rail
- * button (IR-1086).
- *
- * Shown on hover and on keyboard focus, hidden again on leave, blur or Escape
- * (WCAG 1.4.13: dismissable, and hoverable -- the tip is drawn flush against
- * the control, so the pointer can cross onto it). It is a visual aid only: it
- * is not an `aria-describedby`, so a screen reader that already reads the
- * control's name does not hear it twice. It is drawn in a portal at the
- * control's right edge, because the rail's nav scrolls and would clip it.
+ * A label beside a control whose text is hidden, such as an icon rail button (IR-1086). Shown on hover
+ * and keyboard focus, dismissable and hoverable (WCAG 1.4.13). Visual only: no `aria-describedby`, or the
+ * name is heard twice. Portalled, because the rail's nav scrolls and would clip it.
  */
 export function Tooltip({ label, disabled = false, className, shortcut, children }: TooltipProps) {
   const [hovered, setHovered] = useState(false);
@@ -48,8 +41,7 @@ export function Tooltip({ label, disabled = false, className, shortcut, children
     setAnchor({ top: rect.top + rect.height / 2, left: rect.right });
   }, [open]);
 
-  // The tip is placed once, when it opens. A scroll or a resize would leave it
-  // beside the wrong place, so either one closes it instead.
+  // Placed once, on open, so a scroll or resize closes it.
   useEffect(() => {
     if (!open) return;
     const close = () => setDismissed(true);

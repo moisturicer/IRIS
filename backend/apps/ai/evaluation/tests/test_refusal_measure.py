@@ -1,14 +1,5 @@
-"""The correct-refusal measure and the false-refusal guard (IR-454).
-
-No database and no vendor: a report is a value built from outcomes, so the two
-new numbers are testable with outcomes typed out by hand. The end-to-end half,
-through a real `run`, is in `apps/ai/tests/test_eval_harness.py`.
-
-Why this exists: both recall measures can only go down when a precision
-technique (ADR-033 §3's relevance cut-off, §4's cap and budget) removes a
-passage. Without a question the corpus cannot answer, a run can show what a
-floor costs and never what it buys.
-"""
+"""The correct-refusal measure and the false-refusal guard (IR-454). The
+end-to-end half is in `apps/ai/tests/test_eval_harness.py`."""
 
 from apps.ai.evaluation.labels import parse_question_set
 from apps.ai.evaluation.report import EvalReport, QuestionOutcome, RunConfig, compare
@@ -87,9 +78,6 @@ def _report(outcomes=(), refusals=(), config=None):
     )
 
 
-# -- which questions are unanswerable ----------------------------------------
-
-
 def test_only_a_corpus_question_that_should_be_declined_for_want_of_evidence_is_unanswerable():
     """A general-knowledge question also has no passages, and must be answered;
     a restricted one is a visibility question, not a corpus gap (IR-463)."""
@@ -98,9 +86,6 @@ def test_only_a_corpus_question_that_should_be_declined_for_want_of_evidence_is_
 
 def test_the_question_set_reports_how_many_unanswerable_questions_it_holds():
     assert SET.as_dict()["unanswerable"] == 1
-
-
-# -- the correct-refusal measure ----------------------------------------------
 
 
 def test_correct_refusal_is_the_share_of_unanswerable_questions_given_no_passage():
@@ -127,9 +112,6 @@ def test_unanswerable_questions_given_passages_are_named():
         refusals=[_unanswerable("refused", final=0), _unanswerable("leaked", final=2)]
     )
     assert report.missed_refusals == ("leaked",)
-
-
-# -- never blended -------------------------------------------------------------
 
 
 def test_the_refusal_measure_moves_neither_recall_measure():
@@ -169,9 +151,6 @@ def test_the_results_file_keeps_each_unanswerable_question_apart_from_the_scored
     assert data["refusals"][0]["refused"] is True
 
 
-# -- the false-refusal guard ---------------------------------------------------
-
-
 def test_an_answerable_question_given_no_passage_is_a_false_refusal_named_by_id():
     report = _report(
         outcomes=[
@@ -185,8 +164,7 @@ def test_an_answerable_question_given_no_passage_is_a_false_refusal_named_by_id(
 
 
 def test_a_question_given_passages_that_miss_its_label_is_a_miss_not_a_false_refusal():
-    """Recall already counts that one. A false refusal is the reader-invisible
-    case: the model was given nothing at all (ADR-033 §Risk)."""
+    """A false refusal is being given nothing at all, not missing a label."""
     report = _report(outcomes=[_answerable("wrong-passages", final=6, hits=0)])
     assert report.false_refusals == ()
 
@@ -200,9 +178,6 @@ def test_the_rendered_report_names_every_false_refusal_and_the_refusal_measure()
     assert "0.500" in text
     assert "q07" in text
     assert "q56" in text
-
-
-# -- one run, both numbers -----------------------------------------------------
 
 
 def test_the_comparison_shows_recall_and_refusal_side_by_side_per_configuration():

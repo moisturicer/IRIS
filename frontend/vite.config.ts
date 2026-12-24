@@ -11,19 +11,13 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // Docker bind mounts on Windows/macOS don't deliver inotify events, so the
-    // dev server never sees host edits. Opt into polling there via the env var
-    // set in docker-compose.yml; native `npm run dev` keeps native watching.
+    // Docker bind mounts on Windows/macOS send no inotify events, so docker-compose.yml opts into polling.
     watch: process.env.VITE_USE_POLLING
       ? { usePolling: true, interval: 300 }
       : undefined,
     proxy: {
-      // Ask IRIS talks to the AI runtime through the nginx edge, which checks
-      // the reader's grant with Django and adds the gateway secret (IR-957).
-      // Django has no such routes, so Vite hands them to the edge instead of
-      // answering 404 (IR-1240). Keys match by prefix in insertion order, so
-      // this one stays above "/api". The edge sends everything else under
-      // /api to Django, never back here, so there is no proxy loop.
+      // The AI runtime sits behind the nginx edge, which adds the grant check and gateway secret (IR-957,
+      // IR-1240). Keys match by prefix in insertion order, so this stays above "/api".
       "/api/v1/ai/runtime": {
         target: process.env.VITE_RUNTIME_PROXY_TARGET ?? "http://localhost:8080",
         // Same reason as "/api" below: the edge builds the grant check's Host

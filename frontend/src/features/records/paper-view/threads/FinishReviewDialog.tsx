@@ -58,16 +58,9 @@ const DONE_WORDS: Record<Exclude<ReviewVerdict, "send_to_rdco">, string> = {
 
 
 /**
- * *Finish review* (ADR-032 §7, 2026-11-04; IR-875): the summary, then a
- * verdict, sent with the viewer's drafts in one act -- their draft comments
- * and the document requests they drafted in the Documents tab (ADR-022
- * Amendment 9, IR-1325). Only *Request changes* and *Comment only* send
- * document requests; every other verdict waits until they are removed. The verdicts are
- * `verdictOptions`' -- *Comment only* and what the capabilities grant -- and
- * one that is held says why. A Decision lists what it closes, the open
- * threads among them, and needs the summary as its reason while a *Must fix*
- * is open; its token is the server's, and a 409 brings the fresh one back so
- * the next press decides into the record as it now is.
+ * *Finish review* (ADR-032 §7, IR-875): a summary and a verdict, sent with the viewer's drafts in one act.
+ * Only *Request changes* and *Comment only* send drafted document requests (IR-1325). A Decision needs the summary
+ * as its reason while a *Must fix* is open; on a 409 the fresh token comes back for the next press.
  */
 export function FinishReviewDialog({ record, can, drafts, sent = [], initialVerdict, onClose, onDone, onSendToRdco }: FinishReviewDialogProps) {
   const ids = useId();

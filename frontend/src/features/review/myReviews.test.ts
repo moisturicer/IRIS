@@ -1,8 +1,4 @@
-/**
- * My Reviews' own small rules (IR-268): the URL contract and how a row is
- * worded. Kept out of the page so they are tested without a DOM, as
- * `queueFilters` was before it.
- */
+/** My Reviews' URL contract and row wording (IR-268), tested without a DOM. */
 import { describe, expect, it } from "vitest";
 
 import type { MyReviewsRow } from "@/types/reviews";

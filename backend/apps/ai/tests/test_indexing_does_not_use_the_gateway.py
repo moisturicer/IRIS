@@ -1,15 +1,7 @@
-"""ADR-024's deployment promise, asserted rather than trusted (IR-281).
+"""ADR-024: indexing never goes through the gateway, so a Celery worker needs no
+second container (IR-281).
 
-The gateway call this replaces posted to `/api/v1/ai/internal/embed/`, a
-route the gateway never registered, at an endpoint whose response carries no
-vector field — three independent breakages that went unnoticed for months
-precisely because nothing on this path had ever produced a vector.
-
-Keeping it out is therefore a test, not a comment: a Celery worker must not
-need a second container alive to index, and the way that regresses is one
-`import httpx` and one settings read in a task nobody looks at again.
-
-No database and no Django settings — it reads files.
+No database and no Django settings: it reads files.
 """
 
 import pathlib

@@ -7,13 +7,8 @@ import { cn } from "@/lib/utils";
 type PersonRole = "Author" | "Adviser";
 
 /**
- * An author or the Adviser in the byline, each in their own pill (IR-1264): an
- * initials disc, then the name. An author's disc is maroon; the Adviser's is
- * white with a stone ring and the name is followed by "· Adviser", so the two
- * tell apart without a label in front. The role stays in the accessible name,
- * so a screen reader still hears "Ana Reyes, Author". A profile link is
- * rendered only when the API allows it; otherwise the name is plain text that
- * says it has no public profile.
+ * An author or the Adviser in the byline (IR-1264). The role stays in the accessible name. A profile link is
+ * rendered only when the API allows it.
  */
 export function PersonChip({ id, name, role, hasProfile = false }: {
   id?: number;

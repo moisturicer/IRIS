@@ -126,8 +126,6 @@ class Command(BaseCommand):
                 raise CommandError(f"the set no longer matches its lock: {', '.join(problems)}")
             self.stdout.write("the set matches its lock")
 
-    # -- validate -----------------------------------------------------------------
-
     def _validate(self, data, *, offline):
         report = gs.validate_set(data)
         errors = list(report["errors"])
@@ -150,8 +148,6 @@ class Command(BaseCommand):
             raise CommandError(f"{len(errors)} problems:\n  " + "\n  ".join(errors))
         self.stdout.write("valid" + (" (labels not resolved: --offline)" if offline else
                                      "; every label resolves against this database"))
-
-    # -- label check ----------------------------------------------------------------
 
     def _check_labels(self, data, path, options):
         checkers, answer_model = options["checker"], options["answer_model"]

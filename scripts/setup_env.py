@@ -2,27 +2,16 @@
 
 Run from anywhere:  python scripts/setup_env.py
 
-IR-154 made the database credential a required, un-defaulted value and gave
-Docker Compose its own repo-root `.env` to interpolate from. That is the right
-shape, but it breaks two things for anyone with an existing checkout, and both
-failures are worth automating away rather than documenting and hoping:
+Docker Compose reads the database credential from a repo-root `.env` and stops
+without one (IR-154). That file is derived from `backend/.env` when one exists,
+because `postgres_data` keeps the credentials it was created with: fresh ones
+would fail with a "password authentication failed" that does not say why. Only a
+fresh checkout gets generated values.
 
-1. `docker compose up` now stops with "required variable DB_NAME is missing"
-   until a repo-root `.env` exists. That file is new, so nobody has one.
-2. Worse, writing *fresh* credentials into it breaks an existing
-   `postgres_data` volume. `POSTGRES_*` is read only on first init, so the
-   volume keeps the credentials it was built with and the new ones simply fail
-   authentication -- with a "password authentication failed" that says nothing
-   about why.
-
-So the root `.env` is derived from `backend/.env` when one exists: the values
-then match the volume that is already on disk, and (2) cannot happen. Only a
-genuinely fresh checkout gets generated values.
-
-Never overwrites a file that exists, with one exception: an existing
-backend/.env that lacks ADR-045's recovery secrets has them added, because
-Django refuses to start without them. A key that already has a value is never
-changed. Safe to run repeatedly.
+Never overwrites a file that exists, with one exception: a backend/.env that
+lacks ADR-045's recovery secrets has them added, because Django refuses to start
+without them. A key that already has a value is never changed. Safe to run
+repeatedly.
 """
 
 from __future__ import annotations

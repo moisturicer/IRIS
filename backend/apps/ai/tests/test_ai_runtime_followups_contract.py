@@ -1,8 +1,4 @@
-"""Follow-ups, exact counts and listings reach the model (IR-994, ADR-049).
-
-Since IR-996 nothing is checked at send time: the recording provider sees the
-request exactly as built.
-"""
+"""Follow-ups, exact counts and listings reach the model whole (IR-994)."""
 
 import dataclasses
 import json

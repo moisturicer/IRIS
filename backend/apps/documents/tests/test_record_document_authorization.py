@@ -505,11 +505,6 @@ class RecordFileRemovalAuthorizationTests(APITestCase):
                 self.assertSurvives(orphan, self._remove(orphan))
 
     def test_rdco_can_remove_its_own_file_while_it_holds_the_record(self):
-        """
-        IR-274: this asked the same of RDCO at intake as well, while RDCO
-        staffed the retired intake party. Nobody staffs intake now, so only the
-        RDCO assignment is left to ask about.
-        """
         from apps.reviews.models import RecordAssignment
         from core.enums import Party
 
@@ -553,11 +548,6 @@ class RecordFileRemovalAuthorizationTests(APITestCase):
         self.assertTrue(response.data["can_remove"])
 
     def test_rdco_attaching_stores_rdco(self):
-        """
-        IR-274: this asked it of RDCO at intake, where RDCO staffed a second
-        party and had to be told to file as `rdco`. Intake is retired and
-        nobody staffs it, so RDCO holds only `rdco`.
-        """
         from apps.reviews.models import RecordAssignment
         from core.enums import Party
 

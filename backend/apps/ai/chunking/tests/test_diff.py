@@ -1,9 +1,4 @@
-"""Incremental re-chunking, at the level where it is decidable (IR-115 G).
-
-A re-chunk is a diff, not a rewrite. These tests pin the classification
-that decides how much of the token budget a re-chunk costs: everything
-matched by ``text_hash`` is a vector that does not have to be bought again.
-"""
+"""Incremental re-chunking: anything matched by ``text_hash`` keeps its vector."""
 
 from apps.ai.chunking import Chunk, ChunkingOptions, ChunkSet, chunkset_hash, diff_chunk_sets
 
@@ -58,9 +53,8 @@ def test_a_chunk_that_leaves_the_document_is_reported_as_removed():
 
 
 def test_a_chunk_that_only_moves_keeps_its_vector():
-    """Sequence is part of the *set* hash but not of a chunk's text hash: a
-    paragraph that shifts down by one because something was inserted above
-    it is the same string, and re-embedding it would buy nothing."""
+    """Sequence is in the set hash but not a chunk's text hash, so a shifted
+    paragraph is not re-embedded."""
     previous = _set("alpha", "beta")
 
     diff = diff_chunk_sets(previous=previous, incoming=_set("new", "alpha", "beta"))
@@ -71,9 +65,7 @@ def test_a_chunk_that_only_moves_keeps_its_vector():
 
 
 def test_a_duplicated_chunk_reuses_the_same_vector_twice():
-    """Two chunks with identical text share one hash. Both must be marked
-    reusable — treating the second as new would spend budget on a vector
-    the first already paid for."""
+    """Both duplicates must be marked reusable."""
     previous = _set("alpha")
 
     diff = diff_chunk_sets(previous=previous, incoming=_set("alpha", "alpha"))

@@ -1,15 +1,8 @@
-"""The gateway serves nobody without the shared service secret (IR-156).
+"""The gateway serves nobody without the shared service secret (IR-156, ADR-014 precondition 1).
 
-ADR-014 precondition 1. This is the whole of the gateway's authentication: it
-holds a provider API key, and ADR-014 is explicit that an unauthenticated
-service holding a vendor credential is not a partial deployment — there is no
-middle state.
-
-The suite also pins the two things easiest to get wrong when adding auth:
 `/health` must stay open, because Compose needs it before any secret is
-exchanged; and an *unconfigured* secret must fail closed, because a gateway
-that starts with no secret and serves everything looks healthy while being the
-exact deployment the precondition forbids.
+exchanged. An unset secret must fail closed, because a gateway serving
+everything looks healthy.
 """
 
 import importlib
@@ -24,9 +17,7 @@ HEADER = "x-iris-service-secret"
 def _client(monkeypatch, secret: str | None):
     """Rebuild the app with a given configured secret.
 
-    `settings` is module-level and read at import, so the module is reloaded
-    rather than mutated — patching the object in place would leave the next
-    test observing this one's value.
+    `settings` is read at import, so the module is reloaded; patching it would leak into the next test.
     """
     import ai.infrastructure.settings as settings_module
 

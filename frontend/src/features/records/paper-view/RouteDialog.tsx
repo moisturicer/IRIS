@@ -36,18 +36,9 @@ interface Choice {
 type AcceptPath = "offices" | "rdco";
 
 /**
- * Accept & send, or request another office's review (ADR-047 §1–§3, ADR-078).
- *
- * The offices, their members and the author's hints come from the server
- * (`route-options`), which also decides who may route at all. The Adviser
- * first chooses a path: the specialist offices that need to review it, or
- * straight to RDCO. Never both, and nothing is chosen for them (IR-1413): RDCO
- * reviews last, once every office has cleared it. An office's request ticks
- * nothing, even where the author flagged an office. An office that already
- * holds the record can only gain a nominee, so its picker has no "leave in pool".
- *
- * Adding a colleague from your own office is a different act (ADR-032 §4) and
- * is not here.
+ * Accept & send, or request another office's review (ADR-047, ADR-078). Offices, members and hints come from
+ * `route-options`, which also decides who may route. The Adviser chooses offices or RDCO, never both and nothing
+ * for them (IR-1413). An office already holding the record can only gain a nominee.
  */
 export function RouteDialog({ recordId, mode, onClose, onRouted, send, initialReason = "" }: RouteDialogProps) {
   const ids = useId();

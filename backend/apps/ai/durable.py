@@ -1,18 +1,9 @@
-"""Django's queued Ask IRIS questions, read-only since IR-957.
+"""Django's queued Ask IRIS questions, read-only: the AI runtime answers now
+(ADR-049).
 
-IR-544 (ADR-040) queued a question as an owned `AskRun` with a fenced worker
-and a replayable journal. Django no longer answers (ADR-049 §27): the AI
-runtime does. What stays is what a reader needs for the runs asked before the
-switch:
-
-- `follow` replays a run's public journal from a cursor, re-checking
-  permissions on every read, exactly as before;
-- `cancel` ends an unfinished run;
-- `retire` ends a run nothing will answer now as `failed`, reason `retired`,
-  with its one terminal event, so no follower waits on it.
-
-Migration `0044_retire_django_ask_runs` retires every run still queued or
-running when the switch is deployed.
+Kept for runs asked before the switch: `follow` replays a run's journal,
+rechecking permissions on every read; `cancel` ends an unfinished run; `retire`
+ends one nothing will answer, so no follower waits on it.
 """
 
 from __future__ import annotations
@@ -30,15 +21,14 @@ from apps.ai.models import AskRun, AskRunAttempt, AskRunEvent, Conversation, Tur
 from apps.ai.models.queued import CANCELLED, EXPIRED, FAILED, PARTIAL, SUCCEEDED
 from apps.ai.grants.reads import research_records
 
-#: The routing fields a reader acts on. The router's per-lane probabilities
-#: are a provider's output, not application activity, and stay out.
+# Routing fields a reader acts on; per-lane probabilities stay out.
 PUBLIC_ROUTING_FIELDS = (
     "lane", "suggested_lane", "stage", "reason", "injection_flagged", "planner_allowed",
     "override", "override_applied", "allowed_overrides",
 )
 
-#: A comment line every few seconds while nothing happens. Parsers skip it,
-#: proxies see traffic, and a follower whose reader left notices on the write.
+# A comment line while nothing happens: parsers skip it, proxies see traffic, and a
+# departed reader is noticed on the write.
 HEARTBEAT_SECONDS = 5.0
 
 _BATCH = 100
@@ -49,12 +39,11 @@ def public_routing(routing: dict) -> dict:
 
 
 def cancel(run_id, user):
-    """End the asker's unfinished run as `cancelled`. Returns the run as it
-    now stands -- already terminal, it is unchanged -- or ``None`` when it is
-    not the asker's or is gone.
+    """End the asker's unfinished run as `cancelled`; None when it is not theirs.
 
-    Takes the Conversation's lock and then the run's, the order a finishing
-    attempt takes, so a cancel and a final Turn cannot both commit."""
+    Locks the Conversation then the run, the order a finishing attempt takes, so a
+    cancel and a final Turn cannot both commit.
+    """
     with transaction.atomic():
         run = _lock_owned(run_id, user)
         if run is not None and not run.is_terminal:
@@ -65,9 +54,9 @@ def cancel(run_id, user):
 
 
 def _lock_owned(run_id, user):
-    """``user``'s run, locked after its Conversation -- the order a finishing
-    attempt takes -- or ``None`` when it is not theirs or is gone. Inside the
-    caller's transaction."""
+    """`user`'s run, locked after its Conversation, or None. Inside the caller's
+    transaction.
+    """
     conversation_id = (
         AskRun.objects.owned_by(user).filter(pk=run_id).values_list("conversation_id", flat=True).first()
     )
@@ -78,12 +67,9 @@ def _lock_owned(run_id, user):
 
 
 def latest_run_for_reader(conversation):
-    """The Conversation's latest run while it has no Turn to show for it:
-    unfinished, or ended without an answer. ``None`` once its Turn is in the
-    transcript, or once a later Turn answered the Conversation anyway -- an
-    old stopped run is then history, not something to retry. What a reader
-    opening the Conversation needs to follow the run again, or to see that it
-    stopped and retry it."""
+    """The Conversation's latest run while it has no Turn to show for it, so a reader
+    can follow it again or see that it stopped.
+    """
     run = conversation.ask_runs.order_by("-created_at").first()
     if run is None or run.state in (SUCCEEDED, PARTIAL):
         return None
@@ -100,7 +86,6 @@ def latest_run_for_reader(conversation):
 
 
 def _append(run: AskRun, attempt, name: str, data: dict) -> None:
-    """Add one event to a run this transaction has locked or just created."""
     run.last_sequence += 1
     AskRun.objects.filter(pk=run.pk).update(last_sequence=run.last_sequence)
     AskRunEvent.objects.create(
@@ -109,7 +94,7 @@ def _append(run: AskRun, attempt, name: str, data: dict) -> None:
 
 
 def _end(run: AskRun, state: str, reason: str, *, attempt=None, turn=None, event=None) -> None:
-    """Make ``run`` terminal and journal its one terminal event. Locked caller."""
+    """Make `run` terminal and journal its one terminal event. Locked caller."""
     now = timezone.now()
     if run.current_attempt_id is not None:
         AskRunAttempt.objects.filter(pk=run.current_attempt_id).update(
@@ -126,7 +111,7 @@ RETIRED = "retired"
 
 
 def retire(run_id) -> None:
-    """End a run Django will never answer now (IR-957). A terminal run is left alone."""
+    """End a run Django will never answer. A terminal run is left alone."""
     with transaction.atomic():
         run = AskRun.objects.select_for_update().filter(pk=run_id).first()
         if run is not None and not run.is_terminal:
@@ -134,9 +119,9 @@ def retire(run_id) -> None:
 
 
 def _expire_overdue(run: AskRun) -> bool:
-    """End a locked run nobody is finishing -- its dispatch was lost, or every
-    worker that took it died -- fencing out any attempt that later wakes.
-    True when the run is (now) over."""
+    """End a locked run nobody is finishing, fencing out any attempt that later wakes.
+    True when the run is over.
+    """
     if run.is_terminal:
         return True
     if timezone.now() < run.deadline_at + timedelta(seconds=settings.AI_DURABLE_ASK_STALE_SECONDS):
@@ -153,13 +138,8 @@ def expire_if_overdue(run_id) -> None:
 
 
 def follow(run_id, user, after: int = 0, *, public=False, sleep=time.sleep, clock=time.monotonic):
-    """SSE frames for every event after ``after``, then the live tail, until
-    the run's terminal event has been sent. Ends quietly if the run stops
-    being the reader's -- deleted with its Conversation, for instance.
-
-    ``public`` (IR-595) sends the `apps.ai.public` protocol instead.
-
-    Reads only. Closing this generator touches nothing in the run.
+    """SSE frames for every event after `after`, then the live tail, until the terminal
+    event. Reads only; ends quietly if the run stops being the reader's.
     """
     cursor = after
     projector = public_protocol.StreamProjector(_seed_activity(run_id, after)) if public else None
@@ -191,7 +171,6 @@ def follow(run_id, user, after: int = 0, *, public=False, sleep=time.sleep, cloc
 
 
 def _seed_activity(run_id, after: int):
-    """The activity a reader reconnecting after ``after`` already holds."""
     if after <= 0:
         return None
     names = AskRunEvent.objects.filter(run_id=run_id, sequence__lte=after).order_by(
@@ -200,8 +179,9 @@ def _seed_activity(run_id, after: int):
 
 
 def _public_frames(event: AskRunEvent, user, projector):
-    """Public frames for one journal event. Only the last carries the event's
-    `id:`, so a reader who dropped between two frames replays both."""
+    """Public frames for one journal event. Only the last carries `id:`, so a drop
+    between two frames replays both.
+    """
     name, data = _payload(event, user, public=True)
     frames = projector.feed(name, data)
     for position, (frame_name, frame_data) in enumerate(frames):
@@ -226,7 +206,7 @@ def _payload(event: AskRunEvent, user, *, public=False):
     elif event.name == "done":
         data = done_for_reader(event, user, public=public)
         if data is None:
-            # The Turn is gone; the run is still over, and must say so.
+            # The Turn is gone; the run is still over and must say so.
             return "run_failed", {
                 "run_id": str(event.run_id), "state": FAILED, "reason": "unavailable",
             }
@@ -242,8 +222,7 @@ def _visible_ids(user, ids) -> set:
 
 
 def _visible_candidates(user, data: dict) -> dict:
-    """A candidate event as it reads now: only Records the reader may see, and
-    their current titles. One that is not visible is simply absent (IR-546)."""
+    """A candidate event as it reads now: only Records the reader may see, current titles."""
     rows = data["candidates"]
     titles = dict(
         research_records(user)

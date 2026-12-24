@@ -1,9 +1,4 @@
-/**
- * *Request Revision* (IR-272, ADR-032 §5), with IR-143's two carried
- * criteria: a refusal keeps the typed reason beside the server's, and
- * closing the dialog to read a document loses nothing. Every query goes
- * through the accessible tree, by role and accessible name.
- */
+/** *Request Revision* (IR-272): a refusal keeps the typed reason, and closing the dialog loses nothing (IR-143). */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

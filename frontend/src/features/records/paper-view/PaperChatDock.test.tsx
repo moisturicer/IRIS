@@ -1,7 +1,4 @@
-/**
- * Paper Chat on the AI runtime (IR-957): Django's Paper Chat is retired, so
- * the panel is the runtime reader scoped to the paper it opened on.
- */
+/** Paper Chat is the runtime reader scoped to the paper it opened on (IR-957). */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { render, screen, waitFor } from "@testing-library/react";

@@ -1,7 +1,6 @@
 import { TONES, type Tone } from "@/components/ui/statusTones";
 import type { Opportunity, OpportunityInput, OpportunityType } from "@/types/opportunities";
 
-/** Every type, in the order the board and the form list them, with its glyph. */
 export const OPPORTUNITY_TYPES: { id: OpportunityType; label: string; icon: string }[] = [
   { id: "conference",   label: "Conference",   icon: "fa-microphone-lines"      },
   { id: "congress",     label: "Congress",     icon: "fa-people-group"          },
@@ -15,25 +14,15 @@ export function typeMeta(type: OpportunityType) {
   return OPPORTUNITY_TYPES.find((t) => t.id === type) ?? OPPORTUNITY_TYPES[0];
 }
 
-/** Whether the server says submissions have closed (ADR-050 decision 6). */
 export function papersClosed(o: Pick<Opportunity, "papers_state">): boolean {
   return o.papers_state === "closed";
 }
 
-/** A Journal or Book Chapter has no event, so no start or end date (ADR-050 decision 4). */
 export function hasEvent(type: OpportunityType | ""): boolean {
   return type !== "journal" && type !== "book_chapter";
 }
 
-/**
- * The board's sections, in reading order (IR-530).
- *
- * The page answers one question -- "what can I still apply to, and by when"
- * -- so it is grouped by how soon each call closes rather than laid out as a
- * grid the reader has to scan and sort in their head. A Call whose papers
- * are closed stays in a last section while its event is still to come; it
- * leaves the board when it is Over (ADR-050 decision 7).
- */
+/** Grouped by how soon each call closes (IR-530). A closed Call stays in a last section until it is Over. */
 export type DeadlineGroup = "week" | "month" | "later" | "closed";
 
 export const DEADLINE_GROUPS: { id: DeadlineGroup; title: string }[] = [
@@ -51,13 +40,7 @@ export function deadlineGroup(o: Opportunity): DeadlineGroup {
   return "later";
 }
 
-/**
- * The countdown chip: a word and a tone, never a colour alone.
- *
- * The palette has no red or amber (01-design-system §0), so urgency uses the
- * four tones by meaning: a week or less is `attention` (act now), three weeks
- * or less is `active`, anything further off and anything closed is `quiet`.
- */
+/** The palette has no red or amber, so urgency uses the tones by meaning. */
 export function countdown(o: Opportunity): { label: string; tone: Tone; className: string } {
   const closed = papersClosed(o);
   const tone: Tone = closed || o.days_left > 21 ? "quiet" : o.days_left <= 7 ? "attention" : "active";
@@ -69,15 +52,10 @@ export function countdown(o: Opportunity): { label: string; tone: Tone; classNam
   return { label, tone, className: TONES[tone] };
 }
 
-/**
- * The event tag: shown only while the event runs (IR-764). "Upcoming" says
- * nothing the dates don't, and an Over Call has left the board.
- */
 export function eventTag(o: Opportunity): string | null {
   return o.event_state === "happening" ? o.event_label : null;
 }
 
-/** The event's dates in words; one date for a one-day event; null with none. */
 export function eventDates(o: Pick<Opportunity, "start_date" | "end_date">): string | null {
   if (!o.start_date) return null;
   const start = formatDueDate(o.start_date);
@@ -85,7 +63,6 @@ export function eventDates(o: Pick<Opportunity, "start_date" | "end_date">): str
   return `${start} to ${formatDueDate(o.end_date)}`;
 }
 
-/** Every Area named on the board, once each, for the Area filter. */
 export function areaNames(items: readonly Opportunity[]): string[] {
   return [...new Set(items.flatMap((o) => o.area_names ?? []))].sort((a, b) => a.localeCompare(b));
 }
@@ -101,7 +78,7 @@ export function formatDueDate(iso: string): string {
   return d.toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
 }
 
-/** The date block's three lines. Null for a date the server should never send. */
+/** Null for a date the server should never send. */
 export function dateParts(iso: string): { month: string; day: string; weekday: string } | null {
   const d = parseDay(iso);
   if (!d) return null;
@@ -112,7 +89,6 @@ export function dateParts(iso: string): { month: string; day: string; weekday: s
   };
 }
 
-/** Case-insensitive match across the fields a reader would actually search. */
 export function matchesQuery(o: Opportunity, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
@@ -120,22 +96,12 @@ export function matchesQuery(o: Opportunity, query: string): boolean {
     .some((field) => (field ?? "").toLowerCase().includes(q));
 }
 
-/**
- * Soonest paper deadline first, then oldest post.
- *
- * Featured never moves a Call, not even among Calls due the same day: it adds
- * a star and a label and nothing else (ADR-050 decision 12). Applied after
- * every load, add and edit, so the board is always in the order a reload
- * would show.
- */
+/** Featured never moves a Call (ADR-050 decision 12). Applied after every load, add and edit. */
 export function byBoardOrder(a: Opportunity, b: Opportunity): number {
   if (a.due_date !== b.due_date) return a.due_date < b.due_date ? -1 : 1;
   return a.id - b.id;
 }
 
-// ---- The post / edit form ------------------------------------------------
-
-/** The form's own state: every field a string, a flag or the chosen Area ids. */
 export interface OpportunityDraft {
   opportunity_type: OpportunityType | "";
   title:            string;
@@ -165,10 +131,8 @@ export const EMPTY_DRAFT: OpportunityDraft = {
 };
 
 /**
- * The draft with its type changed. A Journal or Book Chapter fills an empty
- * location with "Online", which the poster can change (ADR-050 decision 4); a
- * typed location is never replaced. Its event dates stay in the draft, hidden,
- * so switching back restores what was typed; `inputFrom` never sends them.
+ * An empty location fills with "Online" for eventless types (ADR-050 decision 4). Hidden event dates stay
+ * in the draft, so switching back restores them; `inputFrom` never sends them.
  */
 export function withType(d: OpportunityDraft, type: OpportunityType): OpportunityDraft {
   if (hasEvent(type)) return { ...d, opportunity_type: type };
@@ -194,11 +158,7 @@ export function draftFrom(o: Opportunity): OpportunityDraft {
 export type DraftField = keyof OpportunityDraft;
 export type DraftErrors = Partial<Record<DraftField, string>>;
 
-/**
- * What the browser can say before the server does: that a required field is
- * empty. It checks no date (ADR-050 decision 5) and leaves the link's form to
- * the server, whose rejection comes back through `serverErrors` on its field.
- */
+/** Only required fields: no date check (ADR-050 decision 5), and the link's form is the server's. */
 export function checkDraft(d: OpportunityDraft): DraftErrors {
   const errors: DraftErrors = {};
   if (!d.opportunity_type) errors.opportunity_type = "Choose what kind of call this is.";
@@ -231,11 +191,8 @@ export function inputFrom(d: OpportunityDraft): OpportunityInput {
 const DRAFT_FIELDS = new Set<string>(Object.keys(EMPTY_DRAFT));
 
 /**
- * A DRF 400 body split into field errors and one form-level sentence.
- *
- * DRF sends `{field: ["message", ...]}`, plus `non_field_errors` or `detail`
- * for anything not tied to a field. A field the form does not show is folded
- * into the form-level sentence rather than dropped, so no rejection is silent.
+ * A DRF 400 body split into field errors and one form sentence. An unshown field folds into the sentence,
+ * so no rejection is silent.
  */
 export function serverErrors(body: unknown): { fields: DraftErrors; form: string | null } {
   const fields: DraftErrors = {};

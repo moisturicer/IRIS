@@ -1,10 +1,6 @@
 /**
- * The prefill's polling (IR-409; IR-833).
- *
- * Driven with fake timers, so the backoff and the two-minute foreground budget
- * are asserted as calls made, not as time waited. IR-833 replaced IR-409's
- * 2 s / 5 s / 90 s schedule, after which a long paper silently offered
- * nothing, with a backoff that ends in `stalled` and *Check again*.
+ * The prefill's polling (IR-409, IR-833), driven with fake timers so the backoff and the two-minute budget
+ * are asserted as calls made.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";

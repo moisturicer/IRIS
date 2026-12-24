@@ -1,11 +1,7 @@
-"""How a chunk's citation regions are written to and read from storage
-(IR-113).
+"""How a chunk's citation regions are written to and read from storage (IR-113).
 
-Split out from the repository contract suite deliberately. The contract
-suite says what a *repository* guarantees, and "a degenerate rect carries a
-flag" is not that — it is a property of the stored JSON, read later by the
-citation overlay. Asserting it through the repository would have meant
-adding an introspection method to the port for no production caller.
+Outside the repository contract suite: the flag is a property of the stored JSON,
+and asserting it there would need an introspection method on the port.
 """
 
 from apps.ai.chunking.document import BoundingBox
@@ -24,10 +20,7 @@ def test_an_ordinary_region_is_stored_without_a_flag():
 
 
 def test_a_zero_area_region_is_stored_flagged():
-    """A scanned page can yield a collapsed rect. Drawing it would put an
-    invisible, unclickable box on the page and tell the reader nothing; the
-    flag is what lets the overlay skip it deliberately rather than by
-    accident."""
+    """A collapsed rect would draw an invisible, unclickable box; the flag lets the overlay skip it."""
     assert serialize_regions((ZERO_AREA,))[0]["degenerate"] is True
 
 

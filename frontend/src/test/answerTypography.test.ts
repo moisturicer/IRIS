@@ -9,9 +9,7 @@ import {
   OVERVIEW_MARKDOWN,
 } from "@/features/ai/components/answerLayout";
 
-// jsdom computes no CSS, so a component test cannot see a `prose` class that
-// emits nothing, nor a rule a later modifier overrides (IR-450, IR-451).
-// These compile the real config and read the cascade.
+// jsdom computes no CSS, so these compile the real config and read the cascade (IR-450, IR-451).
 
 const sources = import.meta.glob(
   [
@@ -56,8 +54,7 @@ async function rulesFor(className: string): Promise<Rule[]> {
   return rules;
 }
 
-/** The value that actually applies: the last rule to set it wins, since every
- *  typography selector is wrapped in `:where()` and so has zero specificity. */
+/** The last rule wins: every typography selector is in `:where()`, so has zero specificity. */
 function effective(rules: Rule[], element: string, property: string): string | undefined {
   const matching = rules.filter(
     (rule) => rule.selector.includes(`:where(${element})`) && property in rule.declarations,
@@ -138,9 +135,7 @@ describe("answer markdown typography", () => {
   });
 
   it("keeps every heading inside the AI Overview above body text and under its own 22 px one (IR-1306)", async () => {
-    // IR-1089 set them all at 17 px, which read smaller than the 16 px body in
-    // Garamond. IR-1306 gives them a ladder from 21 px down to 17 px (in em, on
-    // 16 px text), still under the 22 px "AI Overview" (`text-section`).
+    // The IR-1306 heading ladder, 21 px down to 17 px, under the 22 px "AI Overview" (`text-section`).
     const rules = await rulesFor(OVERVIEW_MARKDOWN);
     const sizes = ["h1", "h2", "h3", "h4"].map(h => Number(/([\d.]+)em/.exec(effective(rules, h, "font-size") ?? "")?.[1]) * 16);
     expect(sizes).toEqual([21, 19, 18, 17]);

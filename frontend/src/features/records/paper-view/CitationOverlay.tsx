@@ -1,18 +1,8 @@
 import type { Region } from "@/types/ai";
 
 /**
- * The rectangles a citation highlights, drawn over one rendered PDF page
- * (IR-334, IR-335).
- *
- * Positioned entirely in percentages of the page's own container — never
- * pixels — so a highlight stays aligned with the text under it at any zoom
- * without this component knowing the current scale at all: the container it
- * sits in (the page's canvas wrapper) already scales, and a percentage of a
- * scaled box scales with it for free.
- *
- * Renders nothing for an empty `regions` list, which is the honest state for
- * a passage extraction recovered no rectangle for — the page still opens,
- * nothing is drawn on it (see `apps/ai/regions.py`'s withholding rules).
+ * Citation rectangles over a rendered page (IR-334, IR-335), positioned in percentages so they scale with
+ * the page at any zoom. Empty `regions` draws nothing: extraction recovered no rectangle.
  */
 /**
  * How the landing is drawn: a citation is outlined in maroon and flashes; the

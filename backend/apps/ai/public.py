@@ -1,7 +1,5 @@
-"""The public reader protocol (IR-595, ADR-042 §6): `protocol=public-1`.
-
-One allowlist for live SSE, queued replay, `/ask/` and transcripts. A field
-not named here is never sent, at any depth.
+"""The public reader protocol, `protocol=public-1` (ADR-042): one allowlist for live
+SSE, replay and transcripts. A field not named here is never sent, at any depth.
 """
 
 from __future__ import annotations
@@ -169,7 +167,7 @@ def summary_for(turn, resolved_citations: int) -> Optional[str]:
 
 
 class StreamProjector:
-    """Internal events to public frames; `seed` is the activity a reconnecting reader holds."""
+    """Internal events to public frames; `seed` is what a reconnecting reader holds."""
 
     def __init__(self, seed: Optional[str] = None) -> None:
         self.state = seed

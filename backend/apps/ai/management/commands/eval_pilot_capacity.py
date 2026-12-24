@@ -4,28 +4,18 @@
         --base-url http://localhost:8000 --questions burst.json --n 100 \\
         --providers fake --cache cold --user reader@cit.edu
 
-Sends ``--n`` distinct questions from ``--questions`` (a JSON list of
-strings) to ``/api/v1/ai/ask/stream/`` at once, and reports the share
-generated within 10 s of the original submission over **every** submission
-(`capacity.summarize`). Only ``--providers real --cache cold`` with at least
-100 distinct questions can measure capacity; anything else is a control or
-unverified, and the run file says which.
+Only ``--providers real --cache cold`` with at least 100 distinct questions can
+measure capacity; the run file says which. ``--providers`` and ``--cache``
+declare how the server was configured; a cold burst with cache hits counts as
+warm.
 
-``--user`` names the account whose JWT is in ``IRIS_EVAL_TOKEN``. Each
-question then gets its own new Conversation of that user, so a server with
-``AI_DURABLE_ASK`` on queues it and the measured latency includes the queue.
-Without ``--user`` the questions are one-off and answered inline. Which path
-ran is read from the streams (`run_queued`), not declared.
+``--user`` names the account whose JWT is in ``IRIS_EVAL_TOKEN``; each question
+then gets its own Conversation and is queued where ``AI_DURABLE_ASK`` is on.
+One identity is throttled (``ai_query``, 60/hour), and raising that for a real
+burst is the deployment owner's call.
 
-One identity is throttled (``ai_query``, 60/hour); a throttled submission is
-a rejection and stays in the denominator. A real 100-submission burst needs
-that limit raised for the evaluation, which is the deployment owner's call.
-
-``--providers real`` first plans the burst against the shared provider
-campaign at each run's per-run cap. If it does not fit before the protected
-reserve, nothing is sent: the run file records the plan and capacity stays
-unverified. ``--providers`` and ``--cache`` declare how the server was
-configured; a ``cold`` burst that reports any cache hit is counted as warm.
+``--providers real`` first plans the burst against the provider campaign and
+sends nothing if it does not fit before the reserve.
 """
 
 import asyncio

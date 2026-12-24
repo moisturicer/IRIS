@@ -1,9 +1,6 @@
 /**
- * One card for a research record (IR-405; spec §4.12). It will replace four
- * renderings: Discover's card, My Library's rows, My Workspace's case card and
- * the review queue's rows. It shows what the caller gives it. It fetches
- * nothing, decides nothing about permissions, and words no status itself:
- * status wording always comes from the server.
+ * One card for a research record (IR-405; spec §4.12). It fetches nothing, decides nothing about
+ * permissions, and words no status itself: status wording comes from the server.
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -90,9 +87,7 @@ describe("ResearchCard", () => {
     await userEvent.tab();
     expect(within(card).getByRole("button", { name: "Cite" })).toHaveFocus();
 
-    // The ring is drawn by the link's stretched ::after, which covers the card;
-    // the title's own text no longer carries a second ring. jsdom cannot paint,
-    // so this checks the classes that do.
+    // The ring is drawn by the link's stretched ::after. jsdom cannot paint, so check the classes.
     expect(title.className).toContain("focus-visible:after:ring-2");
     expect(title.className).toContain("after:inset-0");
     expect(title.className).not.toMatch(/(^|\s)focus-visible:ring-2/);

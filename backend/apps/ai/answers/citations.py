@@ -1,16 +1,7 @@
-"""Numbering sources into a prompt, and parsing the markers back (IR-131).
+"""Numbering sources into a prompt, and parsing the markers back.
 
-Pure: no vendor, no database, no clock. This is where the correctness of a
-citation lives, so it is the part that must be testable without an account.
-
-Two halves that have to agree:
-
-* **assembly** numbers the retrieved chunks and writes them into the prompt;
-* **parsing** maps the markers in the model's reply back to the chunk, record
-  and page each one came from.
-
-A marker that does not resolve is **dropped**, never rendered. A citation
-pointing at nothing is worse than no citation: it looks like evidence.
+Pure: no vendor, database or clock. A marker that does not resolve is dropped,
+never rendered: a citation pointing at nothing looks like evidence.
 """
 
 from __future__ import annotations
@@ -28,25 +19,12 @@ from apps.ai.retrieval.ports import RetrievedChunk
 if TYPE_CHECKING:
     from apps.ai.models import Turn
 
-#: The marker grammar lives in `apps/ai/citation_markers.py`, shared with the
-#: dialect that normalises a vendor's variants before parsing runs (IR-382).
-#: Aliased rather than re-declared: both were the same three-branch pattern,
-#: widened twice after live failures, and two copies is two places for the
-#: next widening to reach only one of.
-#:
-#: Still matched here, not only normalised upstream: this is the net for any
-#: provider reached without a dialect, and where the parser's own correctness
-#: is tested. `keep` re-emits `[n]`, so whatever comes in, what a reader sees
-#: is canonical.
+# Matched here as well as normalised upstream: this is the net for a provider
+# reached without a dialect.
 _MARKER = MARKER
 
-#: **This instruction is noise reduction, not enforcement.** It already said
-#: "cite as [1], [2]" when the model emitted `【1】` (IR-131), and again when it
-#: emitted `【1†L1-L5】` (2026-09-20). A prompt is a nudge; the model's trained
-#: habits win often enough that the parser below, and the telemetry in
-#: `answers/service.py`, are what actually hold the line. Tightening the
-#: wording here is worth a little -- it costs nothing and may lower the rate --
-#: but it is never grounds for narrowing `_MARKER` back down.
+# The prompt only lowers the rate of odd markers; the parser enforces them, so
+# never narrow `_MARKER` on the strength of this wording.
 GROUNDING_RULES = (
     "You are IRIS, the research assistant for Cebu Institute of Technology - "
     "University.\n"
@@ -61,11 +39,8 @@ GROUNDING_RULES = (
     "Never invent a title, author, finding or number. Be concise and factual."
 )
 
-#: Presentation rules, kept apart from grounding: a broken grounding rule is a
-#: fabrication, a broken presentation rule is an ugly answer. Thresholds, not
-#: taste, so a one-line answer gets no heading. The no-image rule stays until
-#: figure cropping exists (IR-293 "Figures appear in Ask IRIS answers"); a
-#: nudge only -- `strip_images` is what holds the line.
+# Kept apart from grounding: breaking these gives an ugly answer, not a fabricated
+# one. `strip_images`, not the prompt, is what enforces the no-image rule.
 PRESENTATION_RULES = (
     "Format your answer as GitHub-flavoured Markdown.\n"
     "Use short paragraphs. Use a '## ' heading only when the answer covers two "
@@ -91,17 +66,8 @@ SYSTEM_PROMPT = GROUNDING_RULES + "\n" + PRESENTATION_RULES
 class Citation:
     """One resolved citation: what the marker pointed at.
 
-    Carries the **quoted text** as well as the ids (IR-284). A citation whose
-    whole content is a record id asks a reader to go and find the sentence
-    themselves in a fifty-page PDF, which is the verifiability chunk-level
-    retrieval was built for and did not deliver. The text is already in hand
-    here -- it is the chunk that was put in the prompt -- so resolving it
-    later would be a second query and a second chance to resolve it wrongly.
-
-    ``text`` is the chunk's ``content``, never its ``text``: ``content`` is
-    the reader-facing form, and ``text`` is what the vector was computed from.
-    Quoting the latter would show a reader a normalized string that is not
-    quite what the paper says.
+    `text` is the chunk's `content`, never its `text`: the latter is the normalized
+    string the vector was computed from, not quite what the paper says.
     """
 
     marker: int
@@ -111,25 +77,16 @@ class Citation:
     source_page: int | None
     text: str
     context_path: tuple[str, ...]
-    #: The rectangles a viewer highlights on that page (IR-334), already
-    #: normalized to fractions of the page. Empty when extraction recovered
-    #: none -- the page still opens, nothing is drawn on it.
+    # Rectangles to highlight on the page, as fractions of it; empty when none were recovered.
     regions: tuple[Region, ...] = ()
 
 
-#: What produced this answer. Strings rather than an enum for the reason
-#: `apps/ai/retrieval/ports.py` gives for its retrieval modes: this crosses
-#: into an API response and a log line, where a name is what is wanted.
-#:
-#: The distinction the wire needs and the text cannot carry. A caller must be
-#: able to tell "a model wrote this" from "no model was reachable" and from
-#: "nothing was found", and comparing the text against a constant to find out
-#: is a coupling that breaks the first time the wording is improved.
+# What produced this answer: a model, no reachable model, or nothing found.
 GENERATED = "generated"
 NO_SOURCES = "no_sources"
 UNAVAILABLE = "unavailable"
 
-#: A stream ended before its `Done` was reached (IR-328) -- cause-agnostic.
+# A stream ended before its `Done`.
 PARTIAL = "partial"
 
 
@@ -140,63 +97,38 @@ class GroundedAnswer:
     degraded: bool = False
     state: str = GENERATED
 
-    #: The passages the answer was grounded in -- every one that went into
-    #: the prompt, not only the ones the model cited. Carried on the answer
-    #: because ADR-008 requires that a vendor failure still returns sources:
-    #: retrieval worked, so a reader gets passages to read themselves rather
-    #: than a sentence nobody wrote. An answer that dropped them would leave
-    #: the caller nothing to show.
+    # Every passage put in the prompt, not only cited ones: ADR-008 requires a vendor
+    # failure to still return sources.
     sources: tuple[RetrievedChunk, ...] = ()
 
-    #: The vector used to search the corpus, and its space (IR-297) -- so
-    #: `record_turn` can store it as the Turn's memory vector at no extra cost.
+    # The query vector and its space, stored as the Turn's memory vector at no extra cost.
     query_vector: Optional[Sequence[float]] = None
     embedding_space_id: Optional[int] = None
 
-    #: Which model actually produced ``text`` (IR-321) -- ``None`` whenever no
-    #: model was reached at all (``NO_SOURCES``, ``UNAVAILABLE``). Read off
-    #: the `LLMProvider` after a successful call rather than assumed from
-    #: configuration, because `FallbackLLMProvider` can answer with a
-    #: different model than the one configured first -- a silent switch is
-    #: exactly the confound ADR-023's recall measurement cannot survive
-    #: undetected.
+    # The model that actually answered, which fallback can make differ from the
+    # configured one (ADR-023). None when no model was reached.
     model: Optional[str] = None
 
-    #: Whether the model produced any reasoning while answering (IR-327) --
-    #: a structural fact. Redundant now that `reasoning` carries the text
-    #: (IR-381), and kept because a stored Turn written before then has the
-    #: flag and no text. Always ``False`` from ``answer()``: only
-    #: ``answer_stream()`` requests a reasoning channel at all.
+    # Kept for Turns stored before reasoning text was, which have the flag only.
     had_reasoning: bool = False
 
-    #: The reasoning the model produced, as it arrived (IR-381). Accumulated
-    #: on its own channel and never joined into ``text``: nothing here is
-    #: scanned for citation markers, and nothing here is part of the answer a
-    #: reader may quote. Stored alongside the Turn with the same lifetime, so
-    #: reopening a transcript can show the working that produced it. Empty
-    #: from ``answer()``, which requests no reasoning channel, and empty for
-    #: any task whose Profile has reasoning switched off.
+    # Never joined into `text`: it is not scanned for markers and is not part of the
+    # quotable answer.
     reasoning: str = ""
 
-    #: A validated analytical summary from the answer itself (IR-594, spec
-    #: §6.2). Never evidence and never raw reasoning; "" when unsafe or absent.
+    # A validated summary from the answer itself; never evidence or raw reasoning.
     reasoning_summary: str = ""
 
     #: Where the summary came from (engine and answer prompt version); "" with none.
     reasoning_summary_source: str = ""
 
-    #: Validation reason codes left after composing, plus "repaired" when the
-    #: one repair was spent. Codes only, never content (IR-594).
+    # Validation reason codes only, never content.
     validation: tuple[str, ...] = ()
 
     @property
     def is_grounded(self) -> bool:
-        """Whether the answer actually cited anything.
-
-        An uncited answer is not necessarily wrong -- "the sources do not cover
-        this" is the correct response to an unanswerable question -- but a
-        caller should be able to tell the two apart before presenting it as
-        evidence.
+        """Whether the answer cited anything, so a caller can tell an uncited answer apart
+        before presenting it as evidence.
         """
         return bool(self.citations)
 
@@ -207,21 +139,10 @@ def build_prompt(
     history: Sequence["Turn"] = (),
     recalled: Sequence["Turn"] = (),
 ) -> str:
-    """The user turn: the conversation so far, the question, then the
-    numbered sources.
+    """The user turn: conversation so far, the question, then the numbered sources.
 
-    ``history`` is the Conversation's recent Turns, verbatim. ``recalled``
-    is what memory found further back (IR-297) -- included in full, never
-    summarised.
-
-    Numbered from 1 in the order given, deterministically, because the model is
-    told to cite by those numbers and parsing maps them straight back by index.
-    A shuffled or reused numbering would silently attach the wrong citation to
-    the right sentence.
-
-    Each source carries its context path, so the model can see which section a
-    passage came from -- the same trail that disambiguates two theses with an
-    identically titled section (IR-112).
+    Sources are numbered from 1 in the order given, because parsing maps markers back
+    by index; a reshuffle would attach the wrong citation.
     """
     lines: list[str] = []
     if history or recalled:
@@ -244,8 +165,8 @@ def build_prompt(
     return "\n".join(lines).strip()
 
 
-#: Markdown image syntax, inline and reference style. The leading `!` keeps it
-#: off citation markers. Raw `<img>` is not matched: the renderer shows it as text.
+# The leading `!` keeps this off citation markers. Raw `<img>` is shown as text by
+# the renderer.
 _IMAGE = re.compile(
     r"!\[[^\]\n]*\](?:\((?P<address>[^)\n]*)\)|\[[^\]\n]*\])"
 )
@@ -257,13 +178,10 @@ def images_in(answer: str) -> tuple[str, ...]:
 
 
 def strip_images(answer: str, *, handed: Collection[str] = ()) -> str:
-    """``answer`` without Markdown images, alt text included, except an
-    inline image whose address IRIS ``handed`` the model.
+    """`answer` without Markdown images, alt text included, except an inline image
+    whose address IRIS `handed` the model (ADR-056).
 
-    The rule is "no image the system did not hand you" (ADR-056 §12, IR-845):
-    any other image is an invented URL that reads as a figure that failed to
-    load. Nothing hands an address over until IR-293, so every caller strips
-    them all.
+    Any other image is an invented URL that reads as a figure that failed to load.
     """
     def kept(match: re.Match) -> str:
         return match.group(0) if match.group("address") in handed else ""
@@ -274,21 +192,12 @@ def strip_images(answer: str, *, handed: Collection[str] = ()) -> str:
 def parse_citations(
     answer: str, chunks: Sequence[RetrievedChunk]
 ) -> tuple[str, tuple[Citation, ...]]:
-    """Resolve the markers in ``answer`` against the chunks it was given.
+    """Resolve the markers in `answer` against the chunks it was given.
 
-    Returns the answer text and the citations that resolved, in first-mention
-    order and without duplicates -- a model citing [1] four times means one
-    source, not four.
-
-    **A marker outside the supplied range is dropped from the text.** Models
-    invent [7] when handed four sources, and rendering it would show a reader
-    a citation that points at nothing, which reads as evidence. Dropping it
-    leaves the sentence, which is still supported by whatever else it cites.
-
-    Markdown images are dropped too (see `strip_images`), here so every caller
-    is covered: answers, streams and the AI Overview.
+    Citations come in first-mention order without duplicates. A marker outside the
+    supplied range is dropped from the text, and so are Markdown images.
     """
-    # Before markers are read, so a marker in alt text cannot resolve and strand.
+    # Images first, so a marker in alt text cannot resolve and strand.
     answer = normalize_math(strip_images(answer))
 
     resolved: list[Citation] = []
@@ -325,58 +234,30 @@ def parse_citations(
 
 
 def tidy_dropped_markers(cleaned: str) -> str:
-    """Dropping a marker can leave a doubled space or a space before a full
-    stop; tidy those rather than shipping the seam."""
+    """Tidy the doubled space or space before a full stop a dropped marker leaves."""
     cleaned = re.sub(r" {2,}", " ", cleaned)
     return re.sub(r"\s+([.,;:])", r"\1", cleaned).strip()
 
 
-#: A **deliberately loose** net for things that look like a citation attempt.
-#:
-#: This is not a second resolver and must never become one. `_MARKER` decides
-#: what is a citation; this decides what *tried* to be one and failed, so a
-#: format the model drifts to next is visible in a log line instead of waiting
-#: for someone to read a transcript by hand -- which is how both previous
-#: drifts were actually caught.
-#:
-#: Wider than `_MARKER` on purpose: any common opening bracket, a small number,
-#: optionally a separator and a run of anything, any common closing bracket.
-#: Mismatched pairs match here and not there, which is the point.
-#:
-#: **Two limits, stated rather than discovered.** The number must lead, so
-#: `[ref:1]` is invisible to this; and a bare parenthesised number `(1)` will
-#: match, so prose can trip it. Both are tolerable because this never fires on
-#: its own -- `answers/service.py` only consults it once a genuine anomaly is
-#: already established, where a false positive costs a noisy log line and a
-#: false negative costs nothing that was not already lost.
-#: Two details learned by getting them wrong first, both worth keeping:
-#:
-#: The run after the separator excludes **opening** brackets as well as
-#: closing ones. With only closers excluded, `Yes (1) and <2>.` matched once,
-#: as `(1) and <2>` -- one marker's suffix reaching across the prose to
-#: swallow the next, which is the same mistake `citation_markers.SUFFIX` was
-#: corrected for. A suffix must not be able to reach past where the next
-#: marker starts.
-#:
-#: The bound is far looser than `SUFFIX`'s 64 **on purpose**. A marker whose
-#: suffix is too long for `_MARKER` is precisely a case this needs to report,
-#: so a bound at or below the strict one would go blind exactly where it is
-#: most needed.
+# A deliberately loose net for citation attempts `_MARKER` missed, for logging
+# only; never a second resolver.
+#
+# The number must lead (`[ref:1]` is missed) and prose `(1)` matches, so it is
+# consulted only once an anomaly is already established.
+#
+# The run after the separator excludes opening brackets too, so one marker's suffix
+# cannot swallow the next. The bound is far looser than `SUFFIX`'s on purpose: an
+# over-long suffix is exactly what needs reporting.
 _POSSIBLE_MARKER = re.compile(
     r"[\[\(【［<]\s*\d{1,3}(?:[^\s\w][^\[\]\(\)【】［］<>\n]{0,400})?[\]\)】］>]"
 )
 
 
 def unresolved_marker_candidates(answer: str) -> tuple[str, ...]:
-    """Citation-shaped substrings of ``answer`` that ``_MARKER`` did not match.
+    """Citation-shaped substrings of `answer` that `_MARKER` did not match.
 
-    Pure, like everything else here: it reports, it does not log and it does
-    not decide anything. The caller owns what to do about a non-empty result.
-
-    Overlap with a real match is computed by span rather than by re-matching
-    the cleaned text, because a resolved marker is rewritten to canonical
-    ``[n]`` -- which this pattern would happily match again and report as a
-    failure, turning every healthy answer into an alert.
+    Overlap is computed by span, because a resolved marker rewritten to `[n]` would
+    match again.
     """
     resolved_spans = [m.span() for m in _MARKER.finditer(answer)]
 

@@ -79,7 +79,7 @@ from django.utils import timezone
 from apps.audit import workflow as audit
 from apps.records.embargo import state_payload as embargo_payload
 from apps.records.lifecycle import follows_research_rules, type_name_of
-from apps.records.versions import latest_version
+from apps.records.versions import latest_version, restore_submitted_manuscript
 from core.enums import (
     OPEN_SEAT_STATES,
     PUBLICLY_VISIBLE_STATUSES,
@@ -578,8 +578,6 @@ def decide(record, actor, *, outcome, comment="", token=None, thread_count=0) ->
         request.save(update_fields=["state", "resolved_at", "resolved_by", "closed_by_decision"])
         audit.revision_request_withdrawn(request, actor, closed_by=audit.BY_DECISION)
     if closed_revisions:
-        from apps.records.versions import restore_submitted_manuscript
-
         restore_submitted_manuscript(record)
 
     # Every open thread closes, named by the Decision and its reason (ADR-032

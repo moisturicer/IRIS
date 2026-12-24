@@ -1,7 +1,4 @@
-/**
- * No Ask IRIS string names the institution (IR-1090, IR-768): the institution is
- * a property of the deployment, so copy that does not need it stays neutral.
- */
+/** No Ask IRIS string names the institution (IR-1090, IR-768). */
 import { describe, expect, it } from "vitest";
 
 import { INSTITUTION } from "@/config/institution";

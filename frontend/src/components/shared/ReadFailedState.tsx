@@ -25,9 +25,8 @@ interface ReadFailedStateProps {
 }
 
 /**
- * A framed section that did not load (IR-906): interrupted, with a Retry, when
- * the request timed out; otherwise a failure with Try again. One component so a
- * screen cannot show one of the two and forget the other.
+ * A framed section that did not load (IR-906): interrupted with Retry on a timeout, else a failure with
+ * Try again. One component so a screen cannot forget either.
  */
 export function ReadFailedState({ interrupted, what, title, message, lead, error, onRetry }: ReadFailedStateProps) {
   if (interrupted) return <InterruptedState framed what={what} onRetry={onRetry} />;

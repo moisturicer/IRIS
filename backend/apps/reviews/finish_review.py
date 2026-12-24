@@ -19,8 +19,7 @@ and that service's own checks and refusals stand:
 **Comment only** is a recorded review round with no outcome: it writes a
 `ReviewRound` and no `Review`, changes no Clearance and leaves the Seat open.
 
-**Document requests go with it** (ADR-022 Amendment 9, IR-1325, which
-replaces Amendment 8's documents inside *Request changes*). A reviewer asks
+**Document requests go with it** (ADR-022 Amendment 9). A reviewer asks
 for documents in the Documents tab, where each request waits as the
 caller's draft, like a draft thread. *Request changes* and *Comment only*
 send the caller's drafts for this Seat's party with the round, in this same
@@ -65,7 +64,7 @@ from core.permissions import may_read_review
 from core.text_limits import too_long, too_long_message
 
 from . import decisions, mentions, office_review, revisions, routing, seats
-from .models import ReviewComment, ReviewerSeat, ReviewRound
+from .models import ReviewComment, ReviewerSeat, ReviewRound, Review
 
 #: Verdicts that send the caller's draft document requests (ADR-022 Amendment 9).
 SENDS_DOCUMENT_REQUESTS = (ReviewVerdict.REQUEST_REVISION, ReviewVerdict.COMMENT_ONLY)
@@ -100,7 +99,6 @@ def _take_verdict(record, actor, verdict, summary, *, to, suggested_offices, tok
     wrote. Routing and office review return no Review, so theirs is the one
     this act wrote under the record lock: newer than any row that was there.
     """
-    from .models import Review
 
     before = Review.objects.filter(record=record).order_by("-pk").values_list("pk", flat=True).first() or 0
     if verdict == ReviewVerdict.REQUEST_REVISION:

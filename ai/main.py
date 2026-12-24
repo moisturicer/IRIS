@@ -1,23 +1,8 @@
 """IRIS AI Gateway (ADR-014, ADR-017).
 
-Two of ADR-014's five preconditions are enforced in this file, and both are
-absences rather than features (IR-156):
-
-**No CORS.** There used to be a `CORSMiddleware` here allowing
-`http://localhost:5173` with `allow_credentials=True`. A browser is not a
-client of this service — Django is. CORS exists to let a browser call an
-origin it did not come from, so configuring it here states the opposite of the
-architecture, and `allow_credentials` with a wildcard method/header set is how
-a service reachable from a page becomes a service *used* by one.
-
-**No unauthenticated request is served.** Every request must carry the shared
-service secret. This is the whole of the gateway's authentication: it holds a
-provider API key, and an unauthenticated service holding a vendor credential is
-not a partial deployment — ADR-014 says there is no middle state.
-
-The gateway also publishes no port (see both Compose files) so it is reachable
-only on the Compose network. Auth is not a substitute for that; it is the
-second layer, for when the first is misconfigured.
+Two of ADR-014's preconditions hold here as absences: no CORS, because Django
+is the only client and a browser never is; and no request served without the
+shared service secret, because the gateway holds a provider key.
 """
 
 import hmac
@@ -33,10 +18,8 @@ app = FastAPI(
     version="1.0.0",
 )
 
-#: Paths served without the service secret. Deliberately only the health check:
-#: Compose needs it before any secret is exchanged, and it reveals nothing but
-#: liveness. `/` is NOT here -- an unauthenticated root that names the service
-#: is free reconnaissance for anything that reaches the network.
+#: Paths served without the service secret. Compose needs the health check before any
+#: secret is exchanged. `/` is left out: it would name the service to anyone on the network.
 PUBLIC_PATHS = frozenset({"/health"})
 
 SERVICE_HEADER = "x-iris-service-secret"
@@ -46,13 +29,7 @@ SERVICE_HEADER = "x-iris-service-secret"
 async def require_service_secret(request: Request, call_next):
     """Reject any request that does not present the shared service secret.
 
-    `hmac.compare_digest` rather than `==`: the comparison is against a secret,
-    and a short-circuiting comparison leaks its prefix through timing. The cost
-    of getting this right is one import.
-
-    A missing *configured* secret fails closed. Starting the gateway with no
-    secret and serving everything would be the exact deployment ADR-014 refuses,
-    and it would look healthy while doing it.
+    An unset secret fails closed: serving everything would look healthy (ADR-014).
     """
     if request.url.path in PUBLIC_PATHS:
         return await call_next(request)

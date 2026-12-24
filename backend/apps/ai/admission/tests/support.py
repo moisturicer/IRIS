@@ -1,9 +1,5 @@
-"""A metered fake adapter and enforced settings, for admission tests (IR-545).
-
-The fake talks to no vendor and costs nothing. It behaves like the real
-adapter only where admission looks: it carries a model list, a completion cap,
-an account and a call timeout, it marks the moment a request would be sent,
-and it reports the usage a vendor would.
+"""A metered fake adapter and enforced settings, for admission tests. The fake
+matches the real adapter only where admission looks.
 """
 
 from __future__ import annotations
@@ -16,8 +12,7 @@ from apps.ai.providers.openai_compatible import LLMUnavailable
 from apps.ai.providers.ports import StreamDelta
 from apps.ai.providers.tool_calling import ToolCallingLLM, ToolCompletion
 
-#: The proposed IR-551 campaign (pilot README §7), for tests only. None of
-#: these figures is approved; a test sets them so it has something to count.
+# The proposed campaign (pilot README §7), for tests only; no figure is approved.
 CAMPAIGN = {
     "AI_ADMISSION_CAMPAIGN": "test-campaign",
     "AI_ADMISSION_CAMPAIGN_MAX_ATTEMPTS": "480",

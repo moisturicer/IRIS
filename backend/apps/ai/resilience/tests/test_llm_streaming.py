@@ -1,15 +1,8 @@
-"""Streaming through the resilience decorators (IR-334).
+"""Streaming through the resilience decorators, which once buffered the whole answer
+into one delta.
 
-IR-325 gave `LLMProvider` a `stream()` whose default buffers `generate()` into
-one delta, and IR-321 wrapped every configured provider in decorators that
-implemented only `generate()`. The two together meant that against the real
-model, `/ai/ask/stream/` narrated retrieval incrementally and then delivered
-the whole answer in a single `text_delta` — `ChatStreamView` recorded it as a
-known limitation. These tests are what keeps that from coming back.
-
-The rule they pin down: **retry and failover happen only before the first
-delta.** After one, the reader has already seen text, and starting over would
-either repeat it or write a second answer underneath the first.
+Retry and failover happen only before the first delta: after it, starting over
+would repeat text or write a second answer under it.
 """
 
 from __future__ import annotations
@@ -37,11 +30,8 @@ class _Sleeper:
 
 
 class _StreamingLLM(LLMProvider):
-    """Yields `parts` as separate deltas.
-
-    `fail_before_first` fails on opening, which is where a bad key, an
-    exhausted quota or a refused connection surfaces. `fail_after_first`
-    fails once text is already out — the case nothing may retry.
+    """Yields `parts` as deltas. `fail_before_first` fails on opening;
+    `fail_after_first` fails once text is out, which nothing may retry.
     """
 
     def __init__(
@@ -132,9 +122,7 @@ class RetryStopsAtTheFirstDeltaTests:
         assert llm.calls == 2
 
     def test_a_failure_after_a_delta_is_not_retried(self):
-        """Retrying here would put a second answer underneath the words the
-        reader is already looking at. The partial is `answer_stream`'s to
-        persist (IR-328), not this decorator's to paper over."""
+        """A retry would put a second answer under the words already shown."""
         llm = _StreamingLLM(fail_after_first=True)
         provider = RetryingLLMProvider(llm, attempts=2, sleep=_Sleeper())
 

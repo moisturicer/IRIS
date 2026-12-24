@@ -1,18 +1,8 @@
 // @vitest-environment node
 /**
- * Do the backend's recorded responses fit the types the screens use? (IR-915)
- *
- * `contracts/<name>.json` at the repository root holds a sample of each
- * covered endpoint's real answer, recorded by the backend's own test
- * (`backend/apps/tests/contract/`), which also fails when an endpoint stops
- * answering with that structure. This is the other half: each sample is
- * validated against a JSON Schema generated from the hand-written type the
- * screen declares for that call (`responses.ts`). A field the type requires
- * and the backend no longer sends, or a field whose kind differs from the type
- * (a `null` where the type says `string`), fails and names the field.
- *
- * A field the backend sends and the type does not declare is allowed: the
- * screen ignores it, and the backend test reports it so the type gets updated.
+ * Do the backend's recorded responses fit the types the screens use? (IR-915) `contracts/<name>.json` is
+ * recorded by `backend/apps/tests/contract/`; each is validated against a schema from the type in
+ * `responses.ts`. A missing or differently-typed field fails; an extra one is allowed.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -73,8 +63,7 @@ describe("recorded backend responses fit the frontend's types", () => {
     for (const typeName of new Set(Object.values(TYPE_OF))) {
       validators.set(typeName, ajv.compile(generator.createSchema(typeName)));
     }
-    // About 3 s on its own; measured at 70 s when the machine was saturated by other work,
-    // and the whole suite's workers share a CI runner, so allow for that.
+    // About 3 s alone, but measured at 70 s on a saturated machine.
   }, 180_000);
 
   function problems(typeName: string, sample: unknown): string[] {

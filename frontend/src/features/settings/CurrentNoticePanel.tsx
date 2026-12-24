@@ -1,8 +1,4 @@
-/**
- * Settings' copy of the data notice in force (ADR-051 decisions 16-17, IR-800):
- * the server's current version, as RDCO published it, through the same
- * `NoticeText` registration and the notice screen use.
- */
+/** Settings' copy of the data notice in force (IR-800). */
 import { noticeApi } from "@/api/notice";
 import { Button } from "@/components/ui";
 import { Spinner } from "@/components/ui/Spinner";

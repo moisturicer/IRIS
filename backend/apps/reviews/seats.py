@@ -23,8 +23,7 @@ hands back to RDCO.
 
 **What closes an assignment.** Only three things: this module's completion
 rule (`_close_if_complete`), a Decision (`decisions`, which withdraws), and a
-soft delete (`withdrawal`). The legacy `shadow.sync()` reconciliation is
-retired (IR-274).
+soft delete (`withdrawal`).
 
 **Who may do what is not decided here.** Each act names the predicate from
 `core.permissions` it needs and raises `SeatRefused` (a 403) when it fails;
@@ -33,6 +32,7 @@ retired (IR-274).
 
 from __future__ import annotations
 
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.db.models import Exists, OuterRef
 from django.utils import timezone
@@ -259,7 +259,6 @@ def add_reviewer(assignment, holder, reviewer) -> ReviewerSeat:
 
 def office_members(party):
     """Every active member of the office `party`, by name."""
-    from django.contrib.auth import get_user_model
 
     roles = [role for role, office in OFFICE_PARTY_BY_ROLE.items() if str(office) == str(party)]
     return get_user_model().objects.filter(

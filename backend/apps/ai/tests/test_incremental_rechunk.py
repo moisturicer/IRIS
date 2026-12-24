@@ -1,9 +1,5 @@
-"""Atomic swap and incremental re-chunking (IR-115 G).
-
-The claims under test are budgetary as much as they are about correctness:
-an unchanged document must cost zero writes and zero embedding calls, and a
-one-paragraph edit must cost one. Everything else here exists to make sure
-that cheapness is not bought by letting retrieval observe a partial state.
+"""Atomic swap and incremental re-chunking (IR-115 G): an unchanged document costs
+no writes or embeddings, and retrieval never sees a partial state.
 """
 
 import threading
@@ -23,9 +19,7 @@ pytestmark = [pytest.mark.db_required, pytest.mark.django_db]
 
 @pytest.fixture(autouse=True)
 def _no_seeded_active_space():
-    """Migration 0003 seeds one active EmbeddingSpace on every fresh test
-    database; the fixture below would otherwise collide with it on the
-    partial unique constraint."""
+    """Migration 0003 seeds an active EmbeddingSpace the fixture below would collide with."""
     EmbeddingSpace.objects.all().delete()
 
 
@@ -71,8 +65,7 @@ def _embed_all(chunk_set_id: int, space: EmbeddingSpace) -> None:
 
 class TestAtomicSwap:
     def test_the_database_rejects_a_second_active_chunk_set(self):
-        """The invariant is enforced by a partial unique index, not by
-        application code a future caller could bypass."""
+        """A partial unique index, so no caller can bypass it."""
         record = Record.objects.create(title="Two actives")
         DjangoChunkRepository().rechunk(
             record_id=record.id, extraction_hash="e1", chunk_set=_set("alpha")
@@ -122,11 +115,7 @@ class TestAtomicSwap:
 
     @pytest.mark.django_db(transaction=True)
     def test_a_concurrent_reader_never_observes_zero_or_two(self, monkeypatch):
-        """The sequential test above proves the index; this one proves the
-        transaction. A second connection reads the record mid-swap — after
-        the deactivate and the insert, before the commit — and must still
-        see exactly the superseded set, because neither statement is
-        visible to it yet."""
+        """A second connection reading mid-swap must still see exactly the superseded set."""
         record = Record.objects.create(title="Concurrent reader")
         repo = DjangoChunkRepository()
         first = repo.rechunk(
@@ -371,9 +360,7 @@ class TestIncrementalReChunk:
 
 class TestPublishedRecords:
     def test_a_published_record_can_be_re_chunked(self):
-        """Chunking is an index concern, not a record-state concern. The
-        repository never consults pipeline_status, and this is the test that
-        says the omission is deliberate rather than an oversight."""
+        """Chunking is index work: the repository deliberately ignores `pipeline_status`."""
         record = Record.objects.create(
             title="Published thesis", pipeline_status="published"
         )

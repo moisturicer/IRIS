@@ -1,12 +1,6 @@
 /**
- * Guidelines (ADR-063 decision 7, IR-974): what each record type needs, for
- * anyone signed in. The server decides what is listed and hidden; these pin
- * what a reader sees and which download each button asks for.
- *
- * The page shows one record type at a time (redesign, 2026-11-23): it used to
- * stack every type, which readers found overwhelming, so these tests changed
- * with it. What they protect is unchanged: RDCO's order, the right download,
- * the address Publish links to, Advisers' Templates and load failures.
+ * Guidelines (ADR-063 decision 7): the server decides what is listed; these pin what a reader sees and
+ * which download each button asks for.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { guidelinesApi, type GuidelineRecordType, type SharedTemplate } from "@/api/guidelines";
@@ -60,7 +54,6 @@ async function openPage(route = "/guidelines") {
   return { user, ...view };
 }
 
-/** The open record type's panel. */
 const panel = (name: string) => screen.getByRole("tabpanel", { name });
 const tab = (name: string) => within(screen.getByRole("tablist", { name: "Record types" })).getByRole("tab", { name });
 const rowNames = (list: HTMLElement) =>

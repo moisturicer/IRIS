@@ -8,22 +8,9 @@ import { useAuthStore } from "./auth.store";
 import { useUIStore } from "./ui.store";
 
 /**
- * The signed-in reader's saved Calls (IR-766, ADR-050 decision 13; the server
- * side is IR-649). The board's Save control and Saved filter and My Library's
- * Saved calls read this one store, so they never disagree. It behaves as the
- * paper library does (`library.store.ts`, IR-566):
- *
- * - **Cleared on every session change**, so the next person on a shared PC
- *   starts empty.
- * - **Fenced:** an answer, or a toast's Try again, from before the session
- *   changed is ignored.
- * - **Optimistic, with a rollback that says so:** a save or removal shows at
- *   once; if the server refuses, the previous state returns and a toast says
- *   what failed, with Try again (DESIGN.md §Toasts).
- * - **A timed-out read is "interrupted"**, as the library's is (IR-906).
- *
- * Nothing here touches the browser's storage. Calls saved in the browser
- * before this are deleted, never imported (`lib/recordLibrary.ts`).
+ * The reader's saved Calls (IR-766, ADR-050 decision 13), shared by the board and My Library. Behaves as
+ * `library.store.ts`: cleared per session, fenced, optimistic with a rollback and a toast offering Try
+ * again. Nothing here touches browser storage.
  */
 
 /**
@@ -67,7 +54,6 @@ function nextWrite(callId: number): number {
 }
 const isLatest = (callId: number, n: number) => writes.get(callId) === n;
 
-/** `items` with `callId` set back to `value`, or taken out when there is none. */
 function restore(items: Record<number, SavedCall>, callId: number, value: SavedCall | undefined) {
   const next = { ...items };
   if (value) next[callId] = value;

@@ -1,8 +1,5 @@
-"""The overview cites pages, not chunk numbers (IR-434).
-
-The whole paper is in the prompt, so a chunk number means nothing to a
-reader; a page does. A page citation resolves to that page and to every chunk
-on it. Chat citations are untouched: they stay chunk-level (IR-284).
+"""The overview cites pages: a chunk number means nothing to a reader of the whole
+paper. Chat citations stay chunk-level.
 """
 
 from __future__ import annotations

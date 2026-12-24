@@ -1,11 +1,6 @@
 /**
- * A form control's label, shared by `Input` and `Select`.
- *
- * The app marks the *optional* field, never the required one (IR-585). The word
- * sits inside the `<label>`, so it is part of the control's accessible name:
- * "Link (optional)". A required field shows nothing and carries `aria-required`,
- * which a screen reader announces as "required" on its own. A field can also be
- * neither -- sign-in, a search box -- and then it shows nothing at all.
+ * A form control's label, shared by `Input` and `Select`. The app marks the *optional* field, never the
+ * required one (IR-585): "(optional)" sits inside the `<label>`, and a required field has `aria-required`.
  */
 interface FieldLabelProps {
   htmlFor:   string;
@@ -19,7 +14,6 @@ export function FieldLabel({ htmlFor, label, optional, className = "" }: FieldLa
   return (
     <label htmlFor={htmlFor} className={`block text-sm font-medium text-ink ${className}`}>
       {label}
-      {/* Stone-600 on white is 7.6:1, so the marker passes 4.5:1 as text. */}
       {optional && (
         <>
           {" "}
@@ -30,11 +24,7 @@ export function FieldLabel({ htmlFor, label, optional, className = "" }: FieldLa
   );
 }
 
-/**
- * The two ways a field can be marked, which are never both: a field is either
- * required, optional, or neither. The union makes `required optional` a type
- * error rather than a runtime surprise.
- */
+/** The union makes `required optional` a type error. */
 export type FieldMarker =
   | {
       /**
@@ -46,7 +36,6 @@ export type FieldMarker =
       optional?: never;
     }
   | {
-      /** Renders "(optional)" inside the label, through `FieldLabel`. */
       optional?: boolean;
       required?: never;
     };

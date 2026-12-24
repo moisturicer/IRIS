@@ -15,17 +15,9 @@ export interface Toast {
   id:      string;
   type:    "success" | "error" | "info";
   message: string;
-  /**
-   * Stay until the reader presses X, instead of leaving after a few seconds.
-   * For a message long enough that it may not be read in time (an error with
-   * the server's reason in it). Off unless a caller asks.
-   */
+  /** Stay until closed, for a message too long to be read in time. Off unless asked. */
   persist?: boolean;
-  /**
-   * One thing the reader can do about it, such as Try again (IR-764). Taking
-   * it closes the toast. A toast with an action always persists, so the
-   * action never leaves before the reader can reach it.
-   */
+  /** One action, such as Try again (IR-764). A toast with an action always persists, so it can be reached. */
   action?: { label: string; onClick: () => void };
 }
 
@@ -69,15 +61,12 @@ interface UIState {
   closeSidebar:   () => void;
   toggleSidebarCollapsed: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
-  /** Collapse to the rail for reading, and close the phone drawer. */
   enterReadingRail: () => void;
-  /** Back to the saved preference. */
   leaveReadingRail: () => void;
   addToast:       (toast: Omit<Toast, "id">) => void;
   removeToast:    (id: string) => void;
 }
 
-/** Whether the desktop sidebar shows as the rail right now. */
 export const selectSidebarCollapsed = (s: UIState) => s.readingRail ?? s.sidebarCollapsed;
 
 export const useUIStore = create<UIState>((set) => ({

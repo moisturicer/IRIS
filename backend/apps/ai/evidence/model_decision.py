@@ -1,36 +1,18 @@
 """The model half of the evidence decision (IR-465, ADR-035 §2-§4, §8, §10).
 
-One call, offered one no-parameter tool, `search_corpus`. The model either
-calls it ("this needs the corpus") or writes an answer ("it does not"). **That
-is all that is read.** The call is a route signal: it is never executed, no
-passage goes back to the model, there is no second turn and no loop (§4).
+One call offers one no-parameter tool, `search_corpus`; calling it or writing
+an answer is the whole signal. It is never executed and there is no second turn.
 
-What this module guarantees, each asserted on the request actually sent:
-
-- **The call sees no retrieved text.** `decide` takes the current question, the
-  stored Resolved question and prior *reader* questions, and has no parameter
-  that could carry a Passage, a recalled Turn or an assistant answer (§8). That
-  is what lets a port that carries tools coexist with ADR-028's `system`/`user`
-  separation: the widened port is used only on a call with nothing in it for an
-  injected instruction to hide in.
-- **Model-supplied arguments are never read.** IR-462 found 62 of 63 search
-  calls carried a model-written `query` anyway. Whether the payload is a JSON
-  object is checked, so a garbled one has its own code; what is *in* it is not
-  read, kept or returned, and its presence is recorded as an anomaly.
-- **Every doubt routes to evidence** (§3). The only route to "direct" is a
-  completion that is non-blank text and nothing else. Neither a model nor the
-  detector can authorise a direct answer alone, and this half never expresses a
-  refusal.
-- **A hypothetical direct answer is not retained** (§10). It exists inside
-  `decide` long enough to be measured; the result carries whether there was one
-  and how many characters it had. A length, never content. The same goes for
-  reasoning, which this module does not even take a length of.
-
-Failure handling is deliberately narrow: a vendor failure (`LLMUnavailable`) or
-an open circuit becomes a reason code, and **anything else propagates**. A
-provider that cannot carry a tool call raises `TypeError`, and swallowing that
-as "fell back to retrieval" would be the silent never-runs failure the abstract
-port exists to prevent.
+- The call sees no retrieved text: `decide` cannot be handed a Passage, recalled
+  Turn or answer, which is what lets a tool-carrying port coexist with ADR-028's
+  separation.
+- Model-supplied arguments are never read.
+- Every doubt routes to evidence; "direct" is non-blank text and nothing else.
+- A hypothetical direct answer is measured for length and discarded, as is
+  reasoning.
+- Only `LLMUnavailable` and an open circuit become reason codes. Anything else
+  propagates: a provider that cannot carry a tool call raises `TypeError`, and
+  swallowing it would hide that this never runs.
 """
 
 from __future__ import annotations
@@ -52,8 +34,7 @@ from apps.ai.resilience.circuit import CircuitOpen
 
 TOOL_NAME = "search_corpus"
 
-#: Declares **no parameters**. A model that sends some anyway is recorded, and
-#: nothing it sent is read.
+#: No parameters: arguments a model sends anyway are recorded, never read.
 SEARCH_CORPUS = ToolDefinition(
     name=TOOL_NAME,
     description=(
@@ -103,13 +84,10 @@ FALLBACK_REASONS = (
 )
 REASONS = DECIDED_REASONS + FALLBACK_REASONS
 
-#: Recorded beside the route, never instead of it: a call carrying arguments
-#: still routes to evidence, which is what a well-formed call produces.
+#: Recorded beside the route, never instead of it.
 ANOMALY_ARGUMENTS_SUPPLIED = "arguments_supplied"
 
-#: A decision call that outlives this falls back to retrieval. IR-462 measured a
-#: p95 of 1.6 s, so this is generous without letting a stalled call hold a
-#: worker for the vendor client's own minutes-long default.
+#: IR-462 measured a p95 of 1.6 s; a stalled call must not hold a worker.
 DECISION_TIMEOUT_SECONDS = 15.0
 
 #: Prior reader questions shown to the decision, most recent last.
@@ -142,33 +120,12 @@ def prompt_digest() -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def estimated_request_tokens(
-    question: str,
-    *,
-    resolved_question: Optional[str] = None,
-    prior_reader_questions: Sequence[str] = (),
-) -> int:
-    """The decision request's prompt size, estimated as history does."""
-    from apps.ai.history import estimate_tokens
-
-    return estimate_tokens(
-        SYSTEM_PROMPT
-        + build_user_message(
-            question,
-            resolved_question=resolved_question,
-            prior_reader_questions=prior_reader_questions,
-        )
-    )
-
-
 @dataclass(frozen=True)
 class ModelDecision:
-    """What the model decided, and everything recorded about how.
+    """What the model decided and how.
 
-    **No field holds model text.** `answer_present` and `answer_chars` describe
-    a hypothetical direct answer that was generated and discarded (§10); there
-    is deliberately nowhere to put it, so a later change cannot start retaining
-    one by assigning a field that already exists.
+    **No field holds model text** (§10), so there is nowhere for a later change
+    to retain a hypothetical answer.
     """
 
     route: str
@@ -180,11 +137,9 @@ class ModelDecision:
     answer_present: bool = False
     answer_chars: int = 0
     model: str = ""
-    #: Jev Noul mode only: the returned probability that the corpus is needed.
-    #: A number, not model text; `None` for every other mode and for a fallback.
+    #: Jev Noul mode only; ``None`` for other modes and fallbacks.
     probability: Optional[float] = None
-    #: What the vendor reported for the call, when it reports one (Jev does).
-    #: `None` is "not reported", never zero.
+    #: ``None`` is "not reported", never zero.
     cost_usd: Optional[float] = None
 
     @property
@@ -221,13 +176,8 @@ def build_user_message(
     resolved_question: Optional[str] = None,
     prior_reader_questions: Sequence[str] = (),
 ) -> str:
-    """The user turn: the question, its Resolved form, and earlier questions.
-
-    The Resolved question is shown only when it differs, and is labelled as the
-    system's own rewrite. It is **untrusted** (§5): a resolver reads prior
-    answers, which are retrieval-derived. It is therefore carried as data here
-    exactly as the raw question is, never promoted into the system prompt.
-    """
+    """The user turn. The Resolved question is untrusted (§5), so it is carried
+    as data and never promoted into the system prompt."""
     lines: list[str] = []
     prior = [q.strip() for q in prior_reader_questions if q and q.strip()]
     if prior:
@@ -242,12 +192,7 @@ def build_user_message(
 
 
 def _arguments_state(raw: str) -> tuple[bool, bool]:
-    """`(malformed, supplied)` for one call's argument payload.
-
-    The only inspection is whether the payload is a JSON object, and whether it
-    has any members. No value is read, returned or kept. Blank, `{}` and `null`
-    all mean "no arguments".
-    """
+    """`(malformed, supplied)`. No argument value is read, returned or kept."""
     if not raw or not raw.strip():
         return False, False
     try:
@@ -264,12 +209,8 @@ def _arguments_state(raw: str) -> tuple[bool, bool]:
 def classify(completion: ToolCompletion) -> tuple[str, str, tuple[str, ...]]:
     """`(route, reason, anomalies)` for one completion.
 
-    Precedence is by structure first, then tool, then arguments, then text:
-    an empty completion; several calls; text beside a call; a call to a tool
-    that was never offered; an argument payload that is not an object; and only
-    then a well-formed `search_corpus` call. Everything except a clean direct
-    answer lands on evidence, so the order decides which code a doubtful
-    completion carries and never which route it takes.
+    Everything but a clean direct answer lands on evidence, so the order of
+    checks only decides which code a doubtful completion carries.
     """
     text = (completion.text or "").strip()
     calls = completion.tool_calls
@@ -307,12 +248,8 @@ def _failure_reason(exc: BaseException) -> str:
 
 
 class ModelEvidenceDecision:
-    """Asks the model whether a question needs the corpus, and reads its route.
-
-    Built from a `ToolCallingLLM` and nothing else: no retriever, no user, no
-    record, no database. It cannot widen visibility or touch the disclosure
-    gate because it holds neither (§6, §7).
-    """
+    """Asks the model whether a question needs the corpus. It holds no retriever,
+    user or record, so it cannot widen visibility (§6, §7)."""
 
     def __init__(
         self,
@@ -337,8 +274,7 @@ class ModelEvidenceDecision:
         resolved_question: Optional[str] = None,
         prior_reader_questions: Sequence[str] = (),
     ) -> ModelDecision:
-        """One decision. Never raises for a vendor failure; always evidence on
-        doubt."""
+        """Never raises for a vendor failure; evidence on any doubt."""
         user = build_user_message(
             question,
             resolved_question=resolved_question,

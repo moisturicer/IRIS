@@ -1,13 +1,7 @@
 /**
- * Where the review stands, at the top of the Review section (IR-624): whose
- * turn it is, each party's reviewers, state and due date, and -- the thesis
- * contribution -- which clearances the latest version kept and which it
- * reset, with the version each applies to.
- *
- * The fixture is a two-office record through one revision cycle: ITSO
- * cleared v1, IERC asked for changes, the owner submitted v2. Preserved and
- * reset are the server's (`carryover`); these tests give the client nothing
- * to infer them from, so a rendering that worked either out would fail.
+ * Where the review stands (IR-624), including which clearances the latest version kept and reset.
+ * One two-office record through a revision. Preserved and reset are the server's `carryover`, so a rendering
+ * that worked either out would fail.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

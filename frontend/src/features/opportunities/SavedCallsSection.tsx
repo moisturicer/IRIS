@@ -16,16 +16,9 @@ import { CallTags } from "./CallTags";
 import { formatDueDate } from "./opportunityUtils";
 
 /**
- * My Library's Saved calls (IR-766, ADR-050 decision 13 as amended
- * 2026-11-16): every Call the reader saved, newest first, apart from their
- * saved papers.
- *
- * A Call stays here, with its tags, Over included, until the reader removes
- * it or RDCO deletes it; the board's Saved filter shows only those still on
- * the board. One sent back to RDCO or rejected is listed as unavailable, with
- * nothing more about it, and can still be removed. Saves follow the account
- * (`store/savedCalls.store.ts`); a removal that fails comes back and a toast
- * says so.
+ * My Library's Saved calls (IR-766, ADR-050 decision 13): newest first, Over included, until the reader
+ * removes it or RDCO deletes it. One sent back or rejected is listed as unavailable and can still be
+ * removed.
  */
 export function SavedCallsSection() {
   const load = useSavedCallsStore((s) => s.load);
@@ -38,7 +31,7 @@ export function SavedCallsSection() {
   const [query, setQuery] = useState("");
   useEffect(() => { void ensureLoaded(); }, [ensureLoaded]);
   const list = useMemo(() => savedInOrder(items, order), [items, order]);
-  /* Search reads what a row shows (IR-1324); an unavailable call shows nothing, so it never matches. */
+  /* An unavailable call shows nothing, so it never matches. */
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return list;
@@ -110,7 +103,7 @@ function SavedCallRow({ item, onRemove }: { item: SavedCall; onRemove: (title: s
   const titleId = useId();
 
   if (!item.available) {
-    // Sent back to RDCO or rejected: nothing more is shown about it (IR-649).
+    // Nothing more is shown about it (IR-649).
     return (
       <article aria-labelledby={titleId} className="p-card-compact md:p-card flex flex-wrap items-center justify-between gap-3">
         <div>

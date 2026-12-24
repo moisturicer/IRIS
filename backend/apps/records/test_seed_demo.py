@@ -4,9 +4,7 @@
 with a developer editing `pipeline_status` by hand. That only holds if the seed
 is honest: a seeder that assigned statuses directly would manufacture states the
 transition table forbids, and every reviewer screen would then be demonstrating
-a fiction. The four seeders this command replaced did exactly that --
-`seed_demo_records.py` assigned `"published"`, and `seed_demo_clearances.py`
-hand-built `Review` rows and backdated them past the ORM.
+a fiction.
 
 So the load-bearing tests here are not "records exist". They are the two that
 take seeded records and *run the real service over them*:
@@ -48,13 +46,6 @@ from .management.commands.seed_demo import (
     _PREFIX,
 )
 from .models import Record, RecordType
-
-# PBKDF2 is deliberately slow, and `seed_demo` hashes a password for every
-# account on every run while these classes reseed per test. This module used to
-# carry its own `FAST_HASHER` and three `@override_settings` decorators for
-# that; IR-251 found the same cost across the whole suite and hoisted the swap
-# into `conftest.py::_use_fast_password_hashing`, so the local copies are gone
-# rather than left to say something the conftest already says.
 
 
 def seed(**kwargs):
@@ -184,11 +175,8 @@ class SeedDemoAccountTests(TestCase):
     def test_it_keeps_the_account_convention_on_a_domain_that_takes_no_mail(self):
         """`<role>@iris.test` at `IrisDemo123!` (IR-1067).
 
-        Changed deliberately by IR-1067: this pinned `<role>@cit.edu`, and the
-        office addresses among those are CIT-U's real mailboxes, so a demo
-        server's notifications reached the real offices. `.test` is reserved
-        (RFC 6761) and never delivered. The password and the `<role>@` part
-        are still pinned, so demo notes need only the domain changed.
+        `.test` is reserved (RFC 6761) and never delivered; the office
+        `@cit.edu` addresses are real mailboxes.
         """
         seed(accounts_only=True)
         self.assertEqual(PASSWORD, "IrisDemo123!")
@@ -200,12 +188,9 @@ class SeedDemoAccountTests(TestCase):
             )
 
     def test_the_admin_is_the_system_admin_and_a_django_superuser(self):
-        """One demo login reaches both IRIS's administration and Django's admin site.
-
-        Changed deliberately by IR-781: this pinned "no application role" while
-        RDCO was IRIS's administrator. The System Admin is that now, and ADR-051
-        §6 lets only this demo login also be a superuser. The flag still grants
-        nothing in the API (IR-165); the role is what it does in IRIS.
+        """One demo login reaches both IRIS's administration and Django's admin
+        site (ADR-051 §6). The superuser flag grants nothing in the API (IR-165);
+        the role is what it does in IRIS.
         """
         seed(accounts_only=True)
         admin = User.objects.get(email=ADMIN_EMAIL)
@@ -337,9 +322,8 @@ class SeedDemoRecordTests(TestCase):
     def test_every_seeded_paper_keeps_a_yes_and_no_stamp(self):
         """Test data answers Yes (ADR-054 decision 18, IR-791).
 
-        Reversed deliberately: this used to require IR-226's per-paper stamp,
-        which `submit()` no longer writes. The seed now stores its Contact
-        person's Yes on each draft, as the API does, and stamps nothing.
+        The seed stores its Contact person's Yes on each draft, as the API does,
+        and stamps nothing.
         """
         papers = Record.objects.all()
         self.assertTrue(papers.exists())
@@ -442,9 +426,7 @@ class SeedDemoRecordTests(TestCase):
         )
         self.assertTrue(record.for_commercialization)
 
-    # Changed deliberately by IR-1413 (ADR-078): RDCO decides last, so the
-    # record that showed RDCO deciding early now shows it waiting for offices
-    # the Adviser chose, with ITSO's request for changes open.
+    # RDCO decides last (ADR-078).
     def test_rdco_waits_while_the_offices_the_adviser_chose_review(self):
         from apps.reviews.models import ResubmissionRequest
 
@@ -510,14 +492,8 @@ class SeedDemoRecordTests(TestCase):
         )
 
     def test_the_resubmitted_record_shows_preserved_clearances(self):
-        """What `seed_demo_clearances.py` was for, produced legitimately.
-
-        That script set `pipeline_status` and the clearance rows by hand and
-        backdated their timestamps past the ORM -- but never set
-        `last_resubmitted_at`, which is what `preserved` is derived from
-        (IR-139), so the badge it advertised may not have rendered at all.
-        Here the resubmission is real, so `last_resubmitted_at` is set and the
-        two surviving clearances were decided before it.
+        """A real resubmission sets `last_resubmitted_at`, which `preserved` is
+        derived from (IR-139).
         """
         record = Record.objects.get(title=RESUBMITTED_TITLE)
 

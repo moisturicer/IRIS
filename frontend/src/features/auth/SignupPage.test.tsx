@@ -1,16 +1,6 @@
 /**
- * The register screen, asserted through the accessible tree (IR-539, IR-707).
- *
- * Before IR-539 no label on this screen was associated with its control, so
- * nine controls had no accessible name, every error was a paragraph tied to no
- * field, and the role choice was two buttons that announced no state. These
- * tests hold the repair: every query goes by role and name, or by label, as in
- * `LoginPage.test.tsx` -- a test that can find a control after its label
- * association breaks cannot catch the bug this file exists for.
- *
- * IR-707 split the one long form into three steps in the Dossier frame, so the
- * tests walk the steps the way a registrant does. Validation messages and the
- * register request were left alone on purpose, so they stay pinned below.
+ * The register screen, asserted through the accessible tree (IR-539, IR-707), so a broken label association
+ * fails here.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useLocation } from "react-router-dom";
@@ -43,14 +33,12 @@ const COURSES = [
   { id: 200, name: "BS Civil Engineering", department: 20 },
 ];
 
-/** Shows the router's location key, which changes on any navigation, even to the same path. */
+/** The location key changes on any navigation, even to the same path. */
 function LocationProbe() {
   const location = useLocation();
   return <output aria-label="Router location">{`${location.pathname}#${location.key}`}</output>;
 }
 
-/** The server's current data notice (ADR-054, IR-790), as `GET /auth/notice/` sends it. */
-// The server sends the whole notice as `text`, and that is what is shown (IR-800).
 const NOTICE = {
   version: 3,
   text: "IRIS data notice\n\nWhat IRIS keeps\nYour name and CIT-U email.\nYour college and program.\n\nWho sees it\n- RDCO staff\n- The System Admin",
@@ -89,12 +77,10 @@ const email     = () => screen.getByRole("textbox", { name: "Institutional email
 const college   = () => screen.getByRole("combobox", { name: "College" });
 const program   = () => screen.getByRole("combobox", { name: "Program" });
 const department = () => screen.getByRole("combobox", { name: "Department" });
-/** The agreement box's name refers to the data notice (IR-540, IR-790). */
 const CONSENT = /I have read the data notice/;
 /** The AI question, a required Yes or No with neither preselected (ADR-054 decision 1). */
 const aiQuestion = () => screen.getByRole("group", { name: "May AI use your papers?" });
 
-/** The options are loaded once the college select is enabled. */
 async function optionsLoaded() {
   await waitFor(() => expect(college()).toBeEnabled());
 }
@@ -127,14 +113,12 @@ async function finish(user: User) {
   await user.click(screen.getByRole("button", { name: "Register" }));
 }
 
-/** A complete registration, submitted with consent. */
 async function submit(user: User, role: "Student" | "Adviser" = "Student") {
   await fillIdentity(user, role);
   await fillAffiliation(user, role);
   await finish(user);
 }
 
-/** Closes the dialog a refused registration opens, as a person would before going on (IR-1303). */
 async function closeDialog(user: User) {
   await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Close" }));
 }
@@ -143,8 +127,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Each walk through the steps types key by key, which took close to the 15s
-// default in the dev container, so the blocks get room rather than a flaky edge.
+// Typing through the steps takes close to the 15s default in the dev container.
 describe("the register steps", { timeout: 30_000 }, () => {
   it("shows configured domains and keeps an unsupported email on Identity", async () => {
     const user = userEvent.setup();
@@ -274,8 +257,7 @@ describe("the register steps", { timeout: 30_000 }, () => {
     await user.type(lastName(), "Dela Cruz");
     await user.type(email(), "juan@cit.edu");
 
-    // While the policy is out the button is disabled, so the press does nothing
-    // and the person (or a script) is not left on a step that ignored them.
+    // The disabled button does nothing, so no one is left on a step that ignored them.
     expect(forward).toBeDisabled();
     await user.click(forward);
     expect(stepHeading()).toHaveTextContent("Step 1 of 3 · Identity");
@@ -418,8 +400,7 @@ describe("the register steps", { timeout: 30_000 }, () => {
 
     for (const field of [firstName(), lastName(), email()]) expect(field).toBeRequired();
     expect(screen.queryByRole("textbox", { name: "M.I." })).not.toBeInTheDocument();
-    // IR-585: the app marks the optional field, never the required one, and
-    // register has no optional field, so nothing is written beside any label.
+    // IR-585: only optional fields are marked, and register has none.
     expect(screen.queryByText(/\((required|optional)\)/)).not.toBeInTheDocument();
 
     await fillIdentity(user);
@@ -778,14 +759,7 @@ describe("Security & agreement", { timeout: 30_000 }, () => {
 
 });
 
-/**
- * What IR-539 did not change, and IR-707 did not either. The request and its
- * fields are pinned. Deliberate changes since IR-539: IR-540 added
- * `consent_given: true`, and IR-790 replaces it with the server notice's two
- * answers and its version (`agree_dpa`, `ai_consent`, `notice_version`), which
- * IR-789's serializer requires.
- * IR-857 deliberately removes middle_initial from the new-account payload.
- */
+/** The request and its fields are pinned. */
 describe("what the register screen sends", { timeout: 30_000 }, () => {
   it("sends a Student's registration without a middle initial", async () => {
     const user = userEvent.setup();
@@ -868,9 +842,6 @@ describe("what the register screen sends", { timeout: 30_000 }, () => {
   });
 });
 
-/**
- * What happens after Register (IR-540), now inside the folder (IR-707).
- */
 describe("the register screen's finish", { timeout: 30_000 }, () => {
   it("confirms in place, naming the exact address entered, with every tab completed and none clickable", async () => {
     const user = userEvent.setup();
@@ -896,7 +867,6 @@ describe("the register screen's finish", { timeout: 30_000 }, () => {
     expect(within(nav).getAllByRole("listitem")).toHaveLength(3);
     expect(nav).toHaveTextContent(/Identity, completed.*Affiliation, completed.*Security & agreement, completed/);
 
-    // The form is gone: the confirmation replaces it rather than sitting under it.
     expect(screen.queryByRole("textbox", { name: "First name" })).not.toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);
   });
@@ -974,11 +944,7 @@ describe("the register screen's finish", { timeout: 30_000 }, () => {
   });
 });
 
-/**
- * A refused registration says why, where it applies (IR-540), and takes the
- * registrant to the earliest step a field refusal names (IR-708). A failure
- * with nothing to say about the fields stays on Security, every answer kept.
- */
+/** A refused registration says why and goes to the earliest step a field refusal names (IR-540, IR-708). */
 describe("a refused registration", { timeout: 30_000 }, () => {
   const refuse = (data: unknown, status = 400) =>
     vi.spyOn(authApi, "register").mockRejectedValue({ response: { status, data } });
@@ -1010,8 +976,7 @@ describe("a refused registration", { timeout: 30_000 }, () => {
   });
 
   it("shows the server's institutional-domain refusal on the email field, word for word (IR-660)", async () => {
-    // The server's setting is the one source for the accepted domains: the
-    // screen names none of its own and shows what the refusal says.
+    // The server's setting is the one source for accepted domains.
     const user = userEvent.setup();
     const message = "Register with your institutional email address, ending in @cit.edu.";
     refuse({ email: [message] });
@@ -1223,10 +1188,7 @@ describe("a refused registration", { timeout: 30_000 }, () => {
   });
 });
 
-/**
- * The college, program and department lists failing to load (IR-540). Before,
- * a toast said "Please refresh." and left three empty selects behind it.
- */
+/** A failed options load must say so, not leave three empty selects (IR-540). */
 describe("form options that fail to load", { timeout: 30_000 }, () => {
   it("offers retry when a reference response has the wrong shape", async () => {
     const user = userEvent.setup();

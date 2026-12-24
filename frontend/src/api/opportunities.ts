@@ -20,11 +20,7 @@ const PAGE_SIZE = 100;
 /** A runaway guard, not a limit anyone should reach: 50 pages is 5,000 calls. */
 const MAX_PAGES = 50;
 
-/**
- * Every page of a Call list, and the last page's flags. The screens group,
- * count and filter in the browser, so they need the whole list: reading only
- * the first page silently dropped everything past the twentieth call (IR-530).
- */
+/** The screens filter in the browser, so they need every page (IR-530). */
 async function allPages(path: string): Promise<{ items: Opportunity[]; last: OpportunityPage }> {
   const items: Opportunity[] = [];
   let last!: OpportunityPage;
@@ -38,7 +34,6 @@ async function allPages(path: string): Promise<{ items: Opportunity[]; last: Opp
 }
 
 export const opportunitiesApi = {
-  /** Every call on the board, across all pages, and what this viewer may do. */
   board: async (): Promise<OpportunityBoard> => {
     const { items, last } = await allPages("/opportunities/");
     return {
@@ -61,7 +56,6 @@ export const opportunitiesApi = {
   update: (id: number, input: OpportunityInput) =>
     apiClient.patch<Opportunity>(`/opportunities/${id}/`, input),
 
-  /** RDCO sets or clears Featured (ADR-050 decision 12). */
   setFeatured: (id: number, featured: boolean) =>
     apiClient.patch<Opportunity>(`/opportunities/${id}/`, { is_featured: featured }),
 
@@ -91,13 +85,7 @@ export const opportunitiesApi = {
   /** Unsave; idempotent, and works for a Call that became unavailable. */
   unsave: (id: number) => apiClient.delete(`/opportunities/${id}/save/`),
 
-  /**
-   * The deadline as a calendar file.
-   *
-   * Fetched through `apiClient` rather than pointed at by a plain link so the
-   * Authorization header goes with it -- a bare <a href> would hit the endpoint
-   * unauthenticated and get a 401 instead of a file.
-   */
+  /** Fetched through `apiClient`, not linked, so the Authorization header goes with it. */
   calendar: (id: number) =>
     apiClient.get<Blob>(`/opportunities/${id}/calendar/`, { responseType: "blob" }),
 };

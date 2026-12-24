@@ -1,8 +1,4 @@
-"""A query's embedding is reused within one run, and only there (IR-953, ADR-049).
-
-Driven through the run routes as the restricted runtime login, with the same
-recording embedder as IR-886's tests: a deterministic contract, never latency.
-"""
+"""A query's embedding is reused within one run, and only there (IR-953, ADR-049)."""
 
 import json
 from dataclasses import replace

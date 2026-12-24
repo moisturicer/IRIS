@@ -22,7 +22,6 @@ const none = undefined;
 const routeBody: RouteRequest = { to: [{ party: "itso" }], reason: "Needs ITSO review" };
 
 const rows: Row[] = [
-  // Discover
   ["list", () => recordsApi.list({ page: 2, search: "ai" }), "get", "/records/", none, { page: 2, search: "ai" }],
   ["list with no params", () => recordsApi.list(), "get", "/records/", none, undefined],
   ["facets", () => recordsApi.facets(), "get", "/records/facets/"],
@@ -34,7 +33,6 @@ const rows: Row[] = [
   ["undoNotInterested", () => recordsApi.undoNotInterested(5), "delete", "/records/5/not-interested/"],
   ["mine", () => recordsApi.mine({ status: "draft" }), "get", "/records/mine/", none, { status: "draft" }],
 
-  // One record
   ["detail", () => recordsApi.detail(9), "get", "/records/9/"],
   ["continueAs", () => recordsApi.continueAs(9, 4), "post", "/records/9/continue-as/", { record_type: 4 }],
   ["tracker", () => recordsApi.tracker(9), "get", "/records/9/tracker/"],
@@ -56,18 +54,15 @@ const rows: Row[] = [
     "post", "/records/9/retry-extraction/", { manuscript_revision: null }],
   ["relatedResearch", () => recordsApi.relatedResearch(9), "get", "/records/9/related-research/"],
 
-  // Embargo and IP release
   ["setEmbargo", () => recordsApi.setEmbargo(9, "2027-01-01"),
     "post", "/records/9/embargo-set/", { embargoed_until: "2027-01-01" }],
   ["releaseEmbargo", () => recordsApi.releaseEmbargo(9), "post", "/records/9/embargo-release/"],
   ["releaseIp", () => recordsApi.releaseIp(9), "post", "/records/9/ip-release/"],
 
-  // Review discussion, revision and routing
   ["postReviewComment", () => recordsApi.postReviewComment(9, { body: "Hi", reply_to: 2 }),
     "post", "/records/9/review-comments/", { body: "Hi", reply_to: 2 }],
   ["editReviewComment", () => recordsApi.editReviewComment(9, 2, { body: "Edited" }),
     "patch", "/records/9/review-comments/2/", { body: "Edited" }],
-  // Review threads (IR-874, IR-875)
   ["postReviewComment anchored", () => recordsApi.postReviewComment(9, {
     body: "Why?", severity: "must_fix", anchor: { version: 2, page: 3, quote: "94%" } }),
     "post", "/records/9/review-comments/", { body: "Why?", severity: "must_fix", anchor: { version: 2, page: 3, quote: "94%" } }],
@@ -100,7 +95,6 @@ const rows: Row[] = [
     "post", "/records/9/revision-requests/6/withdraw/"],
   ["submitNewVersion", () => recordsApi.submitNewVersion(9), "post", "/records/9/new-version/"],
 
-  // Document requests
   ["documentRequests", () => recordsApi.documentRequests(9), "get", "/records/9/document-requests/"],
   ["createDocumentRequest",
     () => recordsApi.createDocumentRequest(9, { message: "Please", items: [{ slot: 2 }, { label: "Other" }], party: "itso" }),
@@ -109,7 +103,6 @@ const rows: Row[] = [
     "patch", "/document-requests/4/", { action: "withdraw" }],
   ["documentRequestSlots", () => recordsApi.documentRequestSlots(9), "get", "/records/9/document-requests/slots/"],
 
-  // Reference data
   ["classifications", () => recordsApi.classifications(), "get", "/records/classifications/", none, undefined],
   ["classifications page", () => recordsApi.classifications({ page: 2 }),
     "get", "/records/classifications/", none, { page: 2 }],
@@ -117,7 +110,6 @@ const rows: Row[] = [
   ["recordTypes", () => recordsApi.recordTypes(), "get", "/records/record-types/"],
   ["downloadTemplate", () => recordsApi.downloadTemplate(), "get", "/records/download_template/"],
 
-  // Download requests
   ["requestDownload", () => recordsApi.requestDownload(9, "for my thesis"),
     "post", "/records/download-requests/", { record: 9, note: "for my thesis" }],
   ["listDownloadRequests", () => recordsApi.listDownloadRequests({ status: "pending" }),
@@ -130,7 +122,6 @@ const rows: Row[] = [
   ["cancelDownloadRequest", () => recordsApi.cancelDownloadRequest(3), "post", "/records/download-requests/3/cancel/"],
   ["myDownloadRequests", () => recordsApi.myDownloadRequests(), "get", "/records/download-requests/mine/"],
 
-  // Delete requests
   ["listDeleteRequests", () => recordsApi.listDeleteRequests({ page: 1 }),
     "get", "/records/delete-requests/", none, { page: 1 }],
   ["approveDeleteRequest", () => recordsApi.approveDeleteRequest(8), "post", "/records/delete-requests/8/approve/"],

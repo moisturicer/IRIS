@@ -1,8 +1,4 @@
-/**
- * @mentions (ADR-032 §7 Conveniences, IR-877): people are picked beside the
- * text from the list the server offers, never typed into it. Every query
- * goes through the accessible tree.
- */
+/** @mentions (IR-877): people are picked from the server's list, never typed into the text. */
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

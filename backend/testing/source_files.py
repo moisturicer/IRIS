@@ -3,10 +3,7 @@ The one way a source-scan guard lists the project's Python files (IR-338).
 
 A guard that reads source -- "nothing outside these modules names the
 policy", "no bare workflow literal" -- must read the project's own code and
-nothing else. Each guard used to walk its tree with its own inline filter;
-only one excluded `.venv`, none excluded `venv/`, so a developer with a local
-environment inside `backend/` hit a UnicodeDecodeError on a third-party file
-that CI, which has no such folder, never saw.
+nothing else, such as a local environment inside `backend/`.
 
 Skipped folders are pruned during the walk rather than filtered afterwards, so
 an environment is never descended into at all. A name matches at any depth,

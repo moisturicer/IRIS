@@ -1,19 +1,6 @@
 /**
- * The font-size guard (IR-1037): no new arbitrary font size anywhere in the
- * frontend source, and nothing under 12 px.
- *
- * Sizes come from the type roles (`text-display`, `text-title`, `text-heading`,
- * `text-body`, `text-small`, `text-label`). The palette guard stops an
- * off-palette colour; this stops a hardcoded size.
- *
- * Like the palette guard, it has a shrinking allowance: the sizes already in the
- * code are recorded per file in `fontSizeAllowance.ts`, so the rule can start
- * now and the number only goes down. Unlike the palette guard it counts, because
- * a file is migrated over several changes and each one must be locked in.
- *
- * `features/records/paper-view/readingStandards.test.ts` once held an older, coarser
- * version of this rule for six dialog files; IR-1042 migrated them and moved the
- * rule here.
+ * No new arbitrary font size in the frontend, and nothing under 12 px (IR-1037). Existing ones are counted
+ * per file in `fontSizeAllowance.ts`, and the number only goes down.
  */
 import { describe, expect, it } from "vitest";
 
@@ -103,11 +90,7 @@ describe("the font-size guard", () => {
     expect(Object.keys(SOURCES).some((path) => path.endsWith(".test.tsx"))).toBe(false);
   });
 
-  /**
-   * Each file against its allowance: more is a new size, fewer is a file to
-   * lower. A file or an entry the tree no longer has is reported too, so the
-   * allowance cannot outlive what it describes.
-   */
+  /** More than the allowance is a new size; fewer, or a gone file, is an entry to lower. */
   function problems(
     pick: (size: ArbitrarySize) => boolean,
     allowance: Record<string, number>,

@@ -1,9 +1,5 @@
-"""The model's route beside the detector's, in the curated instrument (IR-465).
-
-ADR-035 §10: detector results and model decisions are separate sections and are
-never one number. Pure: the model is `ScriptedToolCallingLLM`, so these run
-anywhere and spend nothing.
-"""
+"""The model's route beside the detector's, never one number (ADR-035 §10).
+Pure: the model is scripted."""
 
 import json
 

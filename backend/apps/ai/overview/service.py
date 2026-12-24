@@ -1,7 +1,6 @@
-"""A record's AI Overview: generated once from the whole paper, then stored.
-
-Invalidated by a re-chunk or a ``PROMPT_VERSION`` bump. Runs as the
-``summary`` task, off until ``LLM_SUMMARY_MODEL`` is set (IR-380).
+"""A record's AI Overview, generated once from the whole paper and stored.
+Invalidated by a re-chunk or a `PROMPT_VERSION` bump; off until
+`LLM_SUMMARY_MODEL` is set.
 """
 
 from __future__ import annotations
@@ -29,15 +28,11 @@ from .pages import SYSTEM_PROMPT, build_page_prompt, parse_page_citations
 
 logger = logging.getLogger(__name__)
 
-#: 2: grounded in the whole paper, not six retrieved passages (IR-431).
-#: 3: cites pages, not chunk numbers (IR-434).
-#: 4: the comprehensive skeleton replaces two paragraphs of prose (IR-433).
-#: 5: the same completion also writes a catalogue hook (IR-604).
+# Bump on any change to the prompt or what it is grounded in, so stored rows regenerate.
 PROMPT_VERSION = 5
 
-# Formatting rules come from SYSTEM_PROMPT (IR-424); only structure lives here.
-# The omission rule matters most: a filled-in Limitations section the paper
-# never wrote is fabrication (ADR-025).
+# Only structure lives here. The omission rule matters most: a Limitations section
+# the paper never wrote is fabrication (ADR-025).
 _QUESTION = (
     "Write a comprehensive overview of this work for a reader deciding "
     "whether to read it.\n"
@@ -67,7 +62,7 @@ def _too_large(chunk_set: ChunkSet) -> bool:
 
 
 def _claim_expired(stored: RecordOverview) -> bool:
-    """A claim whose task was lost never reports back; reclaim it (IR-650)."""
+    """A claim whose task was lost never reports back, so reclaim it."""
     timeout = getattr(settings, "AI_OVERVIEW_CLAIM_TIMEOUT_SECONDS", 0)
     if not timeout:
         return False
@@ -75,7 +70,6 @@ def _claim_expired(stored: RecordOverview) -> bool:
 
 
 def overview_for(record: Record, *, retry: bool = False) -> dict:
-    """Return a cached overview or queue one generation for the active paper."""
     # Disclosure applies to every read, including a previously generated row.
     if not composition_root().vendor_permits()(record):
         logger.info("overview not generated for record %s: disclosure gate", record.pk)
@@ -94,7 +88,7 @@ def overview_for(record: Record, *, retry: bool = False) -> dict:
         return {"state": "not_indexed", "overview": None}
 
     if _too_large(chunk_set):
-        # Before assembly: an oversized paper costs nothing and stores nothing (IR-432).
+        # Before assembly: an oversized paper costs and stores nothing.
         logger.info(
             "overview not generated for record %s: over AI_OVERVIEW_TOKEN_CEILING",
             record.pk,
@@ -127,8 +121,7 @@ def _claim_generation(
 ) -> dict:
     """Persist one claim per record/hash/version, then publish after commit."""
     with transaction.atomic():
-        # Locking the parent serializes the initial OneToOne row creation as
-        # well as retries from multiple readers across application processes.
+        # Lock the parent to serialize first-row creation and retries across processes.
         record = Record.objects.select_for_update().get(pk=record_id)
         chunk_set = ChunkSet.objects.filter(
             pk=chunk_set_id,
@@ -156,8 +149,7 @@ def _claim_generation(
         if is_current and stored.state == "unavailable" and not retry_unavailable:
             return {"state": "unavailable", "overview": None}
 
-        # A failed generation is retried on an explicit request. The chunking
-        # path also reaches this code, so a new chunk set is queued immediately.
+        # A failure retries only on request; chunking queues a new chunk set at once.
         if stored is None:
             stored = RecordOverview(record=record)
         stored.state = "generating"
@@ -184,8 +176,7 @@ def _enqueue_overview(record_id: int, chunk_set_id: int, content_hash: str) -> N
             record_id, chunk_set_id, content_hash, PROMPT_VERSION
         )
     except Exception:
-        # The claim is already committed when this callback runs. Mark it
-        # unavailable so a broker outage cannot leave readers polling forever.
+        # Already committed, so mark it unavailable or readers poll forever.
         logger.exception("could not queue overview generation for record %s", record_id)
         RecordOverview.objects.filter(
             record_id=record_id,
@@ -242,7 +233,7 @@ def _generate(chunk_set: ChunkSet):
     record = chunk_set.record
     root = composition_root()
 
-    # Rechecked in the worker: the gate can change between claim and generation.
+    # The gate can change between claim and generation.
     if not root.vendor_permits()(record):
         logger.info("overview not generated for record %s: disclosure gate", record.pk)
         return None
@@ -273,9 +264,8 @@ def _generate(chunk_set: ChunkSet):
 
 
 def hook_for(record: Record) -> str | None:
-    """The stored catalogue hook for a record the reader may see (IR-604).
-
-    Reads the joined row and never generates; same disclosure gate as the overview.
+    """The stored hook for a record the reader may see. Never generates; same gate as the
+    overview.
     """
     try:
         stored = record.ai_overview

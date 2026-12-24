@@ -1,15 +1,11 @@
-// IR-1313: a filter box keeps one width. A native <select> with no set width is
-// as wide as its longest CURRENT option, so it grew when its list arrived, and
-// Discover People's Department resized on every College choice, moving Role.
+// IR-1313: a filter box keeps one width. A native <select> with no set width is as
+// wide as its longest CURRENT option, so it grew when its list arrived and moved its
+// neighbours.
 //
-// jsdom draws no layout, so the unit tests can only check the width classes.
-// This is the measurement: each filter select's own box, read before its list
-// arrives, after, and after choosing every option in turn (and, for People,
-// every College), at a phone and a desktop width. The option lists are the real
-// reference data (accounts 0003's Colleges and Departments, the audit log's
-// event types and the review offices) plus the longest label a person can type
-// (a 60-character folder name, a long Area), so a cap is exercised too. At the
-// desktop width a fixed-list box must also hold its longest option in full
+// Each filter select's own box is read before its list arrives, after, and after
+// choosing every option (for People, every College), at a phone and a desktop width.
+// The options are the real reference data plus the longest label a person can type.
+// At the desktop width a fixed-list box must also hold its longest option in full
 // (DESIGN.md's Full Text Rule); only the typed-name boxes are capped.
 import type { Locator, Page, Route } from "@playwright/test";
 import { expect, test } from "./support/mock-api";

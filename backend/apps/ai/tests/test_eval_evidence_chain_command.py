@@ -1,10 +1,7 @@
-"""`eval_evidence --chain` (IR-486).
+"""`eval_evidence --chain` (IR-486), offline on hand-written runs and fake deciders.
 
-Offline: stored runs are small hand-written result files and live deciders are
-fakes patched over `Command._decider`, so no vendor account is needed. The
-curated-instrument properties still hold -- no `Conversation`, `Turn` or shadow
-row -- and the file is a `chain` file, never an `evidence` one, so
-`report_evidence_pilot` cannot pick it up by its glob.
+It writes a `chain` file, never an `evidence` one, so `report_evidence_pilot`'s
+glob can't pick it up.
 """
 
 import json

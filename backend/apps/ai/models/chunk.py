@@ -1,17 +1,5 @@
-"""Chunk persistence (IR-89 F): the chunk set, the chunk, and its vectors.
-
-Three tables, mirroring the pure domain in ``apps.ai.chunking`` exactly —
-this module has no logic of its own beyond schema. ``apps.ai.repositories``
-is what translates between these rows and the frozen ``Chunk``/``ChunkSet``
-value objects; a model here is a column layout, not a place to put behavior.
-
-``DocumentChunk`` replaces a field-less placeholder from migration 0001 that
-no code path ever wrote to (verified: nothing in the tree queries or creates
-it). Its migration deletes and recreates the model outright rather than
-adding fields to it — safe specifically because that placeholder never held
-real data, and it avoids inventing meaningless defaults for columns (a
-required foreign key among them) that only make sense given a real row to
-have created it from.
+"""Chunk persistence: the chunk set, the chunk and its vectors, mirroring
+`apps.ai.chunking`. Schema only; `apps.ai.repositories` translates.
 """
 
 from django.contrib.postgres.fields import ArrayField
@@ -24,13 +12,8 @@ from .embedding_space import VECTOR_COLUMN_DIMENSIONS
 
 
 class ChunkSet(models.Model):
-    """One chunking of one record's extraction. The aggregate root.
-
-    Chunks are never inserted or deleted individually — a chunk set is
-    written whole, and ``ChunkRepository.save`` replaces any existing one
-    for the record atomically. ``is_active`` exists for the schema to say
-    so directly, enforced below by a database constraint rather than by
-    application code that could be bypassed.
+    """One chunking of one record's extraction, written and replaced whole. A database
+    constraint keeps one active per record.
     """
 
     record = models.ForeignKey(
@@ -43,8 +26,7 @@ class ChunkSet(models.Model):
     content_hash = models.CharField(max_length=64)
     page_sizes = models.JSONField(default=dict, blank=True)
     is_active = models.BooleanField(default=False)
-    # Set only on an evaluation trial set (IR-1051): never active, never read
-    # by a reader path, removed by `cleanup_trial_chunk_sets`.
+    # Set only on an evaluation trial set: never active, never read by a reader path.
     trial_variant = models.CharField(max_length=100, null=True, blank=True, default=None)
     trial_spec = models.CharField(max_length=300, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -72,16 +54,11 @@ class ChunkSet(models.Model):
 
 
 class DocumentChunk(models.Model):
-    """One retrievable unit of a document — the persisted form of
-    ``apps.ai.chunking.Chunk``.
+    """One retrievable unit of a document.
 
-    ``text`` and ``content`` are both stored, deliberately duplicated: the
-    first is exactly what a vector was computed from and must never change;
-    the second is what a citation shows a reader. ``record`` is denormalized
-    from ``chunk_set`` so stage-2 retrieval can filter chunks by record
-    without a join back through ``ChunkSet``. ``max_sequence`` is
-    denormalized onto every row so "chunk 12 of 47" is a read, not a second
-    query — safe because a chunk set is immutable once written.
+    `text` is what the vector was computed from and never changes; `content` is what a
+    citation shows. `record` and `max_sequence` are denormalized, safe because a chunk
+    set is immutable.
     """
 
     chunk_set = models.ForeignKey(ChunkSet, on_delete=models.CASCADE, related_name="chunks")
@@ -98,20 +75,16 @@ class DocumentChunk(models.Model):
     source_page = models.PositiveIntegerField(null=True, blank=True)
     element_kinds = ArrayField(models.CharField(max_length=30), default=list, blank=True)
     bboxes = models.JSONField(default=list, blank=True)
-    # Full heading path of the chunk's section (IR-1050). Null until set.
+    # Full heading path of the chunk's section; null until set.
     section_key = models.JSONField(null=True, blank=True, default=None)
     created_at = models.DateTimeField(auto_now_add=True)
-    # Set when a re-chunk finds this chunk's text no longer anywhere in the
-    # document (IR-115). A tombstone, not a supersession marker: a chunk
-    # whose text carried into the new set stays null here even though its
-    # own set is no longer active. Hard-deleting instead would discard the
-    # vector that makes the *next* re-chunk cheap.
+    # Set when a re-chunk finds this text nowhere in the document. A chunk whose text
+    # carried over stays null. A tombstone keeps the vector for the next re-chunk.
     deleted_at = models.DateTimeField(null=True, blank=True, db_index=True)
-    # What the keyword index reads when it is not `content`: null reads
-    # `content`. Set where a transcribed formula is (IR-1102).
+    # What the keyword index reads instead of `content`, where a formula was transcribed.
     keyword_text = models.TextField(null=True, blank=True, default=None)
-    # Keyword index over `keyword_text`, else `content`, written by a database
-    # trigger and never by this model (IR-393, ADR-033 §2). See `apps.ai.keyword_index`.
+    # Written by a database trigger over `keyword_text`, else `content`; never by this
+    # model (ADR-033). See `apps.ai.keyword_index`.
     search_vector = SearchVectorField(null=True, editable=False)
 
     class Meta:
@@ -121,8 +94,6 @@ class DocumentChunk(models.Model):
             ),
         ]
         indexes = [
-            # Stage 2 of retrieval filters candidate chunks by record, then
-            # orders by sequence for neighbour expansion.
             models.Index(fields=["record", "sequence"], name="ai_chunk_record_seq_idx"),
             GinIndex(fields=["search_vector"], name="ai_chunk_search_gin_idx"),
         ]
@@ -132,12 +103,8 @@ class DocumentChunk(models.Model):
 
 
 class ChunkEmbedding(models.Model):
-    """A chunk's vector under one embedding space.
-
-    Keyed by chunk **and** space together — neither half alone is
-    sufficient. Re-chunking invalidates vectors even when the model has not
-    changed, and changing the model invalidates them even when the chunks
-    have not.
+    """A chunk's vector under one embedding space, keyed by both: re-chunking or a model
+    change each invalidate it.
     """
 
     chunk = models.ForeignKey(DocumentChunk, on_delete=models.CASCADE, related_name="embeddings")

@@ -5,20 +5,14 @@
     python manage.py eval_pilot_milestone --set labels.json --from-run run.json \\
         --tier proxy --reviews reviews.json [--judge judge.json]
 
-The first form submits each metadata-count, topic-count and listing case to a
-running Ask IRIS over ``/api/v1/ai/ask/stream/``, one at a time, as the user
-whose JWT is in ``IRIS_EVAL_TOKEN`` (never printed or written). The second
-rescores a published run file, so a reviewer's verdicts can be added without
-asking anything again.
+The first form submits each case one at a time as the ``IRIS_EVAL_TOKEN`` user
+(never printed or written); the second rescores a stored run.
 
-``--providers real`` refuses to start unless provider admission is enforcing
-and every question fits the campaign's spendable share at its per-run cap.
-Paid evaluation needs its own approvals (pilot README §5-§7): this command
-approves nothing.
+``--providers real`` needs admission enforcing and the whole run fitting the
+campaign. Paid evaluation needs its own approvals (pilot README §5-§7); this
+command approves nothing.
 
-The run file keeps states, figures and Record keys only (`sanitize_done`) and
-is written to ``docs/evaluation/runs/``. Records are matched to the set's
-keys by exact title; a title the database holds twice is refused.
+Records are matched to the set's keys by exact title; a duplicate is refused.
 """
 
 import asyncio

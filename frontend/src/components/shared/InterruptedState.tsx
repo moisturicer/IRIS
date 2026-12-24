@@ -13,9 +13,8 @@ interface InterruptedStateProps {
 }
 
 /**
- * A read that got no answer in time (IR-914, ADR-061). It is not a refusal and
- * not an empty result: nothing is known about the server, so the one thing
- * offered is another try. The reader chooses it; nothing retries on its own.
+ * A read that got no answer in time (ADR-061): not a refusal, not an empty result. The reader chooses to
+ * try again; nothing retries on its own.
  */
 export function InterruptedState({ what, onRetry, framed }: InterruptedStateProps) {
   return (

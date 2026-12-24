@@ -5,12 +5,8 @@ import { SlowLoadNotice, useLoadStage } from "./slowLoad";
 interface SpinnerProps {
   size?: "sm" | "md" | "lg";
   className?: string;
-  /** Says what is loading and makes the loader a polite status (`md`/`lg`). */
   label?: string;
-  /**
-   * Reads again. Given, a `md`/`lg` loader offers Try again once it has gone on
-   * for 10 s (IR-1078); a line saying it is still working appears after 2 s either way.
-   */
+  /** Given, a `md`/`lg` loader offers Try again after 10 s (IR-1078). */
   onRetry?: () => void;
 }
 
@@ -21,12 +17,8 @@ const SIZE: Record<string, string> = {
 };
 
 /**
- * A page or panel loading uses the Folio Ribbon loader (IR-744); `sm` stays a
- * plain ring because it sits inside a button beside words like "Deleting…".
- *
- * Pass `label` where nothing else announces the wait; leave it out where the
- * caller already has its own `role="status"` text (ProtectedRoute,
- * the Publish dialog) or the ring sits beside a verb.
+ * `md`/`lg` use the Folio Ribbon loader (IR-744); `sm` is a plain ring inside a button. Leave `label` out
+ * where the caller already has `role="status"` text or a verb beside it.
  */
 export function Spinner({ size = "md", className = "", label, onRetry }: SpinnerProps) {
   // Called before the early return: a hook cannot depend on `size`.

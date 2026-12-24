@@ -1,23 +1,13 @@
-"""One reviewer's packet for a collected run (IR-607, IR-721). Reads the database, no vendor.
+"""One reviewer's packet for a collected run (IR-607, IR-721). No vendor.
 
     python manage.py eval_review_packets --run run.json --reviewer EMAIL \\
         --reviewer-name "Name" --out packets.json
-
-A packet holds no text: which turns the reviewer may see, the Records and source
-revisions each rests on, citation markers and pages, and a blank review. Access
-is `Record.objects.visible_to(reviewer)` now, so a revoked source is withheld
-even if the evaluation reader once saw it.
-
-To read the turns, render them from the run file the packet pins. Every turn is
-judged again by that account's access and each source's current revision, and
-the text is printed, never written to a file:
-
     python manage.py eval_review_packets --show packets.json --run run.json \\
         --reviewer EMAIL --reviewer-name "Name"
 
-`--reopen packets.json --out reopened.json` writes the packet again for an
-account (still without text), replacing another reviewer's review with a blank
-one. The run file itself still holds every answer and stays with the operator.
+A packet holds no text. Access is `visible_to(reviewer)` now, and `--show`
+judges it again and prints the text without writing it. `--reopen packets.json
+--out reopened.json` rewrites a packet for another account with a blank review.
 """
 
 import json

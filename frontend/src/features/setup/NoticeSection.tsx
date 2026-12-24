@@ -1,19 +1,7 @@
 /**
- * Setup's Notice section (ADR-051 decisions 16-17 as amended by ADR-063
- * decision 9; IR-800, moved onto Setup by IR-972). IRIS has one data notice.
- * RDCO publishes its next version by pasting the whole text and reads every
- * version. The System Admin no longer has this page: it reads each publication
- * in the Audit Log, and an old `/notices` link takes it there.
- *
- * Publishing first shows how many people must answer the new version, and
- * says plainly that the data protection officer approves the text first and
- * that a published version can't be changed. A publish raced by another is
- * refused by the server (409 `notice_stale`); the paste is kept and the page
- * shows the version that is current now.
- *
- *   GET  /auth/notice/versions/          RDCO
- *   GET  /auth/notice/versions/impact/   RDCO
- *   POST /auth/notice/versions/          RDCO   {based_on_version, text}
+ * Setup's Notice section (ADR-051 decisions 16-17). RDCO publishes the next version by pasting the whole
+ * text; publishing first shows how many people must answer it. A publish raced by another is refused (409
+ * `notice_stale`): the paste is kept and the current version shown.
  */
 import { useEffect, useId, useState } from "react";
 import { noticeApi, staleNoticeFrom, type NoticeDraft, type NoticeVersion } from "@/api/notice";
@@ -44,8 +32,7 @@ function isVersionList(data: unknown): data is NoticeVersion[] {
 
 export default function NoticeSection() {
   const read = useApiRead((signal) => noticeApi.versions({ signal }).then((r) => r.data), []);
-  // A reread after publishing puts the read back to loading. The last history
-  // stays on screen meanwhile, so the form, its paste and its outcome stay too.
+  // Keep the last history on screen while rereading, so the form and its paste stay.
   const [shown, setShown] = useState<NoticeVersion[] | null>(null);
   useEffect(() => {
     if (read.status === "ready") setShown(isVersionList(read.data) ? read.data : null);
@@ -105,16 +92,11 @@ export default function NoticeSection() {
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Publishing                                                                 */
-/* -------------------------------------------------------------------------- */
-
 function PublishForm({ current, onPublished }: { current: NoticeVersion; onPublished: () => void }) {
   const fieldId = useId();
   const errorId = useId();
   const [text, setText] = useState(current.text);
-  // The version this paste replaces. It moves only when the page reads a newer
-  // one, so a publish raced by someone else is refused, never applied unseen.
+  // Moves only when a newer version is read, so a raced publish is refused, never applied unseen.
   const [base, setBase] = useState(current.version);
   const [preview, setPreview] = useState(false);
   const [confirm, setConfirm] = useState<{ accounts: number } | null>(null);
@@ -123,8 +105,7 @@ function PublishForm({ current, onPublished }: { current: NoticeVersion; onPubli
   const [textError, setTextError] = useState<string | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  // The saved draft, if any (IR-1138): read once, and applied only while the
-  // paste is still the live text, so it never overwrites what RDCO has typed.
+  // Applied only while the paste is still the live text, so it never overwrites typing (IR-1138).
   const [draft, setDraft] = useState<NoticeDraft | null>(null);
   const [savingDraft, setSavingDraft] = useState(false);
 
@@ -144,7 +125,6 @@ function PublishForm({ current, onPublished }: { current: NoticeVersion; onPubli
       // No draft read is no draft: the form still works.
       .catch(() => undefined);
     return () => { live = false; };
-    // Read once, when the form opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -293,10 +273,6 @@ function PublishForm({ current, onPublished }: { current: NoticeVersion; onPubli
     </section>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* History                                                                    */
-/* -------------------------------------------------------------------------- */
 
 function VersionHistory({ versions }: { versions: NoticeVersion[] }) {
   const titleId = useId();

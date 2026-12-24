@@ -1,20 +1,9 @@
-"""What a provider attempt needs to know about the work around it (IR-545).
+"""What a provider attempt needs to know about the work around it, in three context
+variables so no port grows a parameter: workload (the lane), run (per-run caps and
+denials) and attempt (`mark_sent`, `report_usage`).
 
-Three context variables, so no port grows a parameter:
-
-* the **workload** -- which lane a call is charged to. The code that starts
-  the work names it (chat, research, ingestion, overview); a call made
-  outside any named workload is charged to its provider's own default lane.
-* the **run** -- a key that per-run caps sum over, and the denials the run
-  met, which a queued run journals as an explicit busy status.
-* the **attempt** -- set only while one physical attempt is in progress, so
-  the adapter can say when the request left (`mark_sent`) and what the vendor
-  reported (`report_usage`) without knowing admission exists.
-
-A generator's body runs in its caller's context, and under ASGI each step of a
-streamed response may run in a different thread with a copied context. So a
-generator is never wrapped in a ``with`` block spanning its yields: `stepwise`
-enters the scopes around each step instead, and around its close.
+A generator body runs in its caller's context, and under ASGI each step may run on
+another thread, so never wrap its yields in `with`: use `stepwise`.
 """
 
 from __future__ import annotations
@@ -48,9 +37,8 @@ class RunScope:
     ceiling: Optional["Ceiling"] = None
     #: Reason codes, in the order they were met.
     denials: list = field(default_factory=list)
-    #: Asked before every admission: true once the run's owner has stopped
-    #: it, so no new physical attempt starts (IR-548). One already sent is
-    #: left to finish and is charged as usual.
+    # Once the run's owner stops it, no new attempt starts; one already sent finishes
+    # and is charged.
     halted: Callable[[], bool] = _never
 
 
@@ -65,9 +53,6 @@ class AttemptUsage:
     @property
     def reported(self) -> bool:
         return self.input_tokens is not None and self.output_tokens is not None
-
-
-# -- workload -----------------------------------------------------------------
 
 
 @contextmanager
@@ -98,19 +83,15 @@ def lane_for(default: str) -> str:
     return _workload.get() or default
 
 
-# -- run ----------------------------------------------------------------------
-
-
 def new_run(key: Optional[str] = None, *, ceiling: Optional["Ceiling"] = None) -> RunScope:
     return RunScope(key or f"req:{uuid.uuid4().hex}", ceiling=ceiling)
 
 
 @contextmanager
 def run(scope: Optional[RunScope] = None) -> Iterator[RunScope]:
-    """Open ``scope`` (a new one if ``None``), unless a run is already open:
-    an outer run -- a queued question -- keeps its key when the orchestrator
-    inside opens its own. Pass the same `RunScope` to every step of one run
-    so its denials accumulate."""
+    """Open `scope` unless a run is already open: an outer run keeps its key. Pass the
+    same `RunScope` to every step so denials accumulate.
+    """
     current = _run.get()
     if current is not None:
         yield current
@@ -145,9 +126,6 @@ def note_denial(reason: str) -> None:
     scope = _run.get()
     if scope is not None:
         scope.denials.append(reason)
-
-
-# -- attempt ------------------------------------------------------------------
 
 
 @contextmanager
@@ -190,8 +168,9 @@ def observe_usage() -> Iterator[list[AttemptUsage]]:
 
 
 def mark_sent(*, model: Optional[str] = None) -> None:
-    """Called by an adapter immediately before handing a request to its
-    transport. An attempt that ends before this is released, not charged."""
+    """Called just before handing a request to the transport; an attempt ending earlier
+    is released, not charged.
+    """
     run = _run.get()
     if run is not None and run.halted():
         from . import errors
@@ -213,8 +192,7 @@ def report_usage(
     model: Optional[str] = None,
     cost_usd: Optional[float] = None,
 ) -> None:
-    """What the vendor said the attempt used. Anything left ``None`` is
-    charged at its reservation."""
+    """Vendor-reported usage; anything None is charged at its reservation."""
     observer = _usage_observer.get()
     if observer is not None:
         observer.append(AttemptUsage(
@@ -232,9 +210,6 @@ def report_usage(
         usage.model = str(model)
     if cost_usd is not None:
         usage.cost_usd = float(cost_usd)
-
-
-# -- generators ---------------------------------------------------------------
 
 
 def stepwise(events: Iterator, *scopes: Callable[[], ContextManager]):

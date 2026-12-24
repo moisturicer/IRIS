@@ -64,8 +64,7 @@ export function LoginForm({
     // gap-3, not gap-5: each field already keeps a 20px error line under it
     // (reserveErrorSpace), so the two stacked into a gap that read as loose.
     <form className="flex flex-col gap-3" noValidate onSubmit={handleSubmit(onSubmit)}>
-      {/* Field names and their order are unchanged: renaming them would
-          break autofill and anything downstream keyed to them. */}
+      {/* Renaming fields would break autofill. */}
       <Input
         {...identifier}
         id="login-identifier"
@@ -119,12 +118,8 @@ export function LoginForm({
         }
       />
 
-      {/* Self-service recovery (IR-642, ADR-045 §7). IR-536's disclosure
-          naming RDCO answered a dead end; there is a journey now, and RDCO
-          stays as support guidance in its email and confirmation.
-          -mt-3 takes back the padding the 44px targets add above the text,
-          so this row sits as far from the password field as the fields sit
-          from each other. */}
+      {/* Self-service recovery (ADR-045 §7). -mt-3 takes back the padding the 44px targets add, so this row
+          sits as far from the password field as the fields do from each other. */}
       <div className="-mt-3 flex flex-wrap items-center justify-between gap-x-4">
         {/* ADR-072 decision 3. Off by default: unticked, the session ends after
             30 idle minutes; ticked, it lasts 30 days from sign-in. */}
@@ -142,7 +137,6 @@ export function LoginForm({
         </div>
         <Link
           to="/password/forgot"
-          // The same 44px target as the Show toggle above (2.5.5).
           className="inline-flex items-center min-h-11 px-1 text-sm font-semibold
             text-accent hover:underline"
         >
@@ -150,9 +144,7 @@ export function LoginForm({
         </Link>
       </div>
 
-      {/* `size="full"` carries the full width and the larger step. Passing
-          those as a className instead would collide with the primitive's
-          own sizing -- clsx keeps both and stylesheet order decides. */}
+      {/* `size="full"` rather than classes, which would collide with the primitive's own sizing. */}
       <Button ref={submitRef} type="submit" variant="primary" size="full" className="mt-2" loading={isSubmitting} disabled={disabled}>
         {isSubmitting ? "Signing in…" : "Sign in"}
       </Button>

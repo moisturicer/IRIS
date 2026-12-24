@@ -1,9 +1,6 @@
 /**
- * The pane offsets exist twice: as whole Tailwind classes, which Tailwind
- * only generates when it finds them written out, and as numbers, which the
- * reader scrolls by (IR-354). The workspace thresholds exist twice too: as
- * the container variants CSS lays out by, and as numbers React decides focus
- * and panel state by (IR-569). This keeps each pair from drifting apart.
+ * The pane offsets and thresholds exist twice, as Tailwind classes and as numbers the reader and React use.
+ * This keeps each pair from drifting.
  */
 import { describe, expect, it } from "vitest";
 
@@ -17,7 +14,6 @@ import {
   READER_TOOLBAR_TOP_PX,
   READING_HEADER_PX,
   READING_PANE_HEIGHT,
-  READING_PANE_TOP,
   READING_SPLIT_PX,
   READING_WIDE_PX,
   readingTier,
@@ -26,7 +22,6 @@ import {
 describe("pane offsets", () => {
   it("puts the panes 12px under the reading header", () => {
     expect(PANE_TOP_PX).toBe(READING_HEADER_PX + 12);
-    expect(READING_PANE_TOP).toBe(`reading-wide:top-[${PANE_TOP_PX}px]`);
     expect(OVERVIEW_ASIDE_TOP).toBe(`overview-wide:top-[${PANE_TOP_PX}px]`);
   });
 

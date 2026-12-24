@@ -4,12 +4,7 @@ interface DialogCloseXProps {
   readonly onClose: () => void;
 }
 
-/**
- * The X in a centred dialog's top-right corner, which closes it (IR-1327).
- * It shares `Modal`'s X and has the same 44px target. Its accessible name is
- * "Close", so a screen reader still says what it does. The dialog's panel must
- * be `relative`, as every dialog panel here already is.
- */
+/** The X that closes a centred dialog (IR-1327), 44px, named "Close". The panel must be `relative`. */
 export function DialogCloseX({ onClose }: DialogCloseXProps) {
   return (
     <button

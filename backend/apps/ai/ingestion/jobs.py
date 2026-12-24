@@ -1,12 +1,5 @@
-"""Claiming and completing a chunk-and-embed job (IR-115 G).
-
-Two functions, because that is the whole protocol: a worker claims a key
-before it spends anything, and marks it complete after. A redelivery of work
-that already finished is told so and returns.
-
-This is the one Django-touching module in ``apps.ai.ingestion`` — the
-lifecycle table and the key derivation next to it are pure.
-"""
+"""Claiming and completing a chunk-and-embed job: claim before spending, mark
+complete after, so a redelivery returns."""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -22,13 +15,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 @dataclass(frozen=True)
 class JobClaim:
-    """The result of claiming a key.
-
-    ``is_duplicate`` is the whole point: when it is ``True`` the caller must
-    return without embedding anything, because an identical run already
-    completed. It is not an error and not a failure — it is the retry storm
-    costing nothing.
-    """
+    """The result of claiming a key. When ``is_duplicate``, embed nothing."""
 
     job: "IngestionJob"
     is_duplicate: bool
@@ -37,12 +24,10 @@ class JobClaim:
 def claim_ingestion_job(
     *, record_id: int, extraction_hash: str, strategy_id: str, space_id: int
 ) -> JobClaim:
-    """Claim the job for these four identifying parts.
+    """Claim the job for these four parts.
 
-    A previously failed job is reclaimed rather than skipped: a run that
-    fell over spent no budget worth protecting, and refusing to retry it
-    would leave the record permanently unindexed. Only a completed
-    (``Indexed``) job is reported as a duplicate.
+    A failed job is reclaimed, or the record would never be indexed. Only a
+    completed one is a duplicate.
     """
     from apps.ai.models import IngestionJob
 
@@ -77,12 +62,7 @@ def claim_ingestion_job(
 
 
 def complete_ingestion_job(job: "IngestionJob", *, content_hash: str) -> "IngestionJob":
-    """Mark ``job`` indexed and record the chunk set hash it indexed.
-
-    The hash is what a later run compares against to decide staleness, so
-    storing it is not bookkeeping — it is the thing that makes the next run
-    free when nothing changed.
-    """
+    """Mark ``job`` indexed with the chunk set hash later runs compare against."""
     with transaction.atomic():
         if job.state == IngestionState.EXTRACTED:
             job.transition_to(IngestionState.CHUNKED)

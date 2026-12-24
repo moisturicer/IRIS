@@ -49,7 +49,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Max
 from django.utils import timezone
 
 from apps.records.versions import latest_version
@@ -63,7 +63,7 @@ from core.permissions import (
 )
 
 from . import mentions, threads
-from .models import ReviewComment
+from .models import ReviewComment, ReviewerSeat
 
 #: Longer than any comment a reviewer writes, short enough that the timeline
 #: is never asked to render a pasted manuscript.
@@ -232,8 +232,6 @@ class _Viewer:
     def newest_upload_versions(self) -> dict:
         """Each slot document's newest upload version, by slot id, read once (IR-1204)."""
         if self._newest_uploads is None:
-            from django.db.models import Max
-
             from apps.documents.models import RecordUpload
 
             self._newest_uploads = dict(
@@ -479,7 +477,6 @@ def writer_party(record, user) -> tuple[str, bool]:
     for it -- which makes their thread a draft. An owner writes as the
     authors; a reviewer as the party of their open Seat, else of their latest.
     """
-    from .models import ReviewerSeat
     from .revisions import _open_seat
 
     if is_record_owner(user, record):

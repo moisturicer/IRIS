@@ -1,7 +1,7 @@
-"""May this PDF leave campus to be read? (IR-850, ADR-056 §5)
+"""May this PDF leave campus to be read? (ADR-056 §5)
 
-The disclosure gate decides, read fresh: when a read is queued, and again inside
-the admitted attempt just before sending. Local Extractors are never gated.
+Read fresh when a read is queued and again just before sending. Local
+Extractors are never gated.
 """
 
 from __future__ import annotations

@@ -1,21 +1,8 @@
-"""Planning a corpus-wide embedding run before paying for it (IR-282).
+"""Planning a corpus-wide embedding run before paying for it.
 
-Indexing is metered per token, and IRIS's own token budget is known to
-undercount real BPE tokens by roughly 44% (IR-243, deliberately not
-recalibrated ahead of IR-133's evidence). A misconfigured chunk size therefore
-turns one run into a large bill quietly, which is why the plan is a value
-computed *before* anything is sent and not a log line emitted afterwards.
-
-The plan is separated from the command that prints it for the usual reason:
-the interesting decisions — what counts as pending, what a stub is, whether
-the estimate clears the ceiling — are then testable without capturing stdout,
-and the command is left with formatting.
-
-**The estimate is an upper bound, not a quote.** It uses the same estimator
-the batching rule uses, so the number an operator is shown and the number the
-run actually batches against come from one place; both are ceilings, because
-for a spend guard an overcount costs one extra request and an undercount
-costs money.
+The plan is computed before anything is sent, apart from the command that prints
+it. Its token estimate is an upper bound: for a spend guard an undercount costs
+money.
 """
 
 from __future__ import annotations
@@ -23,35 +10,21 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Iterable, Optional, Sequence
 
-#: Every stub upload in the development database is exactly these bytes. A
-#: naive corpus run would put 4,910 of them through structured extraction —
-#: 4,910 Docling conversions of a sixteen-byte file. They never produce a
-#: chunk set, so they are already skipped by construction; this constant is
-#: what lets the report *say so* instead of leaving an operator to wonder why
-#: five thousand records were silently absent.
-STUB_PDF_BYTES = b"%PDF-1.7 fake bytes"
 
-#: A file at or under this many bytes cannot be a real submission. Sized off
-#: the stub above with room to spare, and used only to *classify a skip* —
-#: never to decide that something should be deleted or not embedded, so a
-#: false positive here costs a mislabelled line in a report and nothing else.
+# A file at or under this size cannot be a real submission. Used only to label a
+# skip.
 STUB_SIZE_LIMIT = 256
 
 
 @dataclass(frozen=True)
 class RecordPlan:
-    """What one record would cost, and why it might cost nothing."""
-
     record_id: int
     title: str
     pending_chunks: int
     total_chunks: int
     estimated_tokens: int
-    #: Stage 1 of ADR-013's retrieval ranks *records* on `RecordEmbedding`
-    #: before stage 2 ranks chunks within them, so a record whose chunks are
-    #: all embedded but whose summary vector is missing is invisible to
-    #: retrieval however complete its chunks are. Planning on pending chunks
-    #: alone would never walk such a record again.
+    # A record with embedded chunks but no summary vector is invisible to stage 1, so
+    # pending chunks alone would never plan it again.
     needs_summary: bool = False
     reason: str = ""
 
@@ -62,12 +35,8 @@ class RecordPlan:
 
 @dataclass(frozen=True)
 class BackfillPlan:
-    """The whole run, before a single vendor call.
-
-    ``skipped`` is kept beside ``to_embed`` rather than filtered away: an
-    operator who asked to index a corpus and is shown "42 records" needs to
-    know whether the other 4,910 were already done, never chunked, or stubs,
-    and those are three different problems.
+    """The whole run, before any vendor call. `skipped` is kept so an operator can tell
+    done, never chunked and stubs apart.
     """
 
     records: tuple[RecordPlan, ...]
@@ -98,9 +67,7 @@ class BackfillPlan:
 
     @property
     def estimated_cost(self) -> float:
-        """Approximate, and labelled as such wherever it is printed. Vendor
-        pricing is not in this repository's control and a figure that looks
-        exact invites someone to treat it as a quote."""
+        """Approximate: vendor pricing is not under this repository's control."""
         return self.estimated_tokens * self.cost_per_million / 1_000_000
 
     def exceeds(self, ceiling: int) -> bool:
@@ -108,28 +75,19 @@ class BackfillPlan:
 
 
 def _is_stub(file_field) -> bool:
-    """Is this a placeholder rather than a document?
-
-    Reads the stored size rather than opening the file: the whole point is to
-    classify thousands of rows cheaply, and a missing file answers "not a real
-    document" just as well as a tiny one.
-    """
+    """Whether the file is a placeholder, by stored size so thousands of rows stay cheap."""
     if not file_field:
         return False
     try:
         return file_field.size <= STUB_SIZE_LIMIT
     except (OSError, ValueError):
-        # The row points at a file that is not there. Not a stub, but equally
-        # not something to embed, and not this function's call to make.
+        # A missing file is not a stub, and not this function's call.
         return False
 
 
 def record_has_only_stub_documents(record) -> bool:
-    """True when every document attached to ``record`` is a placeholder.
-
-    A record with no documents at all is *not* a stub record — it is simply
-    unsubmitted, and conflating the two would hide a real gap behind a label
-    that says "expected".
+    """True when every document on `record` is a placeholder. No documents at all means
+    unsubmitted, not a stub.
     """
     files = [upload.file for upload in record.uploads.all()]
     if getattr(record, "abstract_file", None):
@@ -147,23 +105,13 @@ def plan_records(
     include_summaries: bool = True,
     summary_space_id: Optional[int] = None,
 ) -> BackfillPlan:
-    """Cost every record in ``records`` against the embedding space ``space_id``.
+    """Cost every record against embedding space `space_id`.
 
-    One query per record rather than a single clever aggregate, deliberately:
-    ``pending_chunks`` is the *same* function the run itself calls, so the
-    plan cannot disagree with what the run will do. A backfill is an
-    occasional operator command, and a plan that is fast but lies about the
-    bill is the wrong trade.
+    One `pending_chunks` call per record, so the plan cannot disagree with the run.
 
-    ``include_summaries`` is off when filling a **pending** space, because
-    that mode writes chunk vectors only — ``RecordEmbedding`` is one row per
-    record with no space key, so a summary vector cannot exist in two spaces
-    at once.
-
-    ``summary_space_id`` (IR-752) is how a **pending** space's summaries are
-    planned: the space-keyed table holds one vector per ``(record, space)``, so
-    it can, and a stored vector whose text hash no longer matches the record is
-    owed again. Without it the legacy rule above applies unchanged.
+    `include_summaries` is off for a pending space, since `RecordEmbedding` has no
+    space key. `summary_space_id` plans a pending space's summaries from the
+    space-keyed table, where a changed text hash is owed again.
     """
     from apps.ai.indexing import (
         active_chunks,
@@ -175,9 +123,7 @@ def plan_records(
 
     plans: list[RecordPlan] = []
     stub_records = 0
-    # One query for the whole run rather than one per record: this is the
-    # only part of the plan that can be answered in bulk without the answer
-    # drifting from what the run will do.
+    # One query for the whole run.
     summarised = (
         set(
             RecordEmbedding.objects.filter(model_name=space_model).values_list(
@@ -200,11 +146,8 @@ def plan_records(
     for record in records:
         chunks = pending_chunks(record.id, space_id)
         total = active_chunks(record.id).count()
-        # Gated on the record having chunks at all. A record with no active
-        # chunk set is not in the corpus — the 4,910 placeholders among
-        # them least of all — and owing it a summary vector would walk every
-        # one of them straight back into the run this skip exists to keep
-        # them out of.
+        # Only records with chunks: one without is not in the corpus, and owing it a summary
+        # would walk every placeholder back into the run.
         if summary_space_id is not None:
             needs_summary = (
                 include_summaries
@@ -254,13 +197,7 @@ def plan_records(
 
 @dataclass
 class RunReport:
-    """What a run actually did, accumulated as it goes.
-
-    Mutable and appended to per record, because the point of a resumable run
-    is that it is still meaningful when it stops halfway — a frozen value
-    assembled at the end would exist only on the path where nothing went
-    wrong.
-    """
+    """What a run did, appended per record so it is meaningful if the run stops halfway."""
 
     embedded_records: int = 0
     embedded_chunks: int = 0
@@ -294,12 +231,7 @@ def cost_per_million() -> float:
 
 
 def records_to_consider(record_ids: Optional[Sequence[int]] = None):
-    """The records a run walks, oldest first.
-
-    Deterministic ordering is what makes ``--limit`` mean something across
-    two invocations: an unordered queryset would give a second run a
-    different slice of the corpus and call it a resume.
-    """
+    """The records a run walks, oldest first, so `--limit` means the same on a resume."""
     from apps.records.models import Record
 
     queryset = Record.objects.all().order_by("pk")

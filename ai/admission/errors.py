@@ -17,8 +17,6 @@ RUN_CANCELLED = "run_cancelled"
 #: Specific to the AI runtime.
 NOT_BOUND = "not_bound"
 DEADLINE = "deadline"
-ACCESS_REVOKED = "access_revoked"
-WITHHELD = "source_unavailable"
 PROVIDER_REFUSED = "provider_refused"
 #: A paid adapter reached outside an admitted attempt (IR-860).
 NOT_ADMITTED = "not_admitted"

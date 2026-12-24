@@ -1,12 +1,8 @@
 """Ask about a text selection, through the reader routes on real PostgreSQL (IR-581).
 
-A Paper Chat question may carry the passage the reader selected. Nothing about
-the passage is refused: the question is always asked. Just before the model is
-called, the runtime checks the selection under the reader's own grant and tells
-the model what it found (whether the quote is on that page, and whether it is
-the same version), so the model can look for it. A paper this reader may not
-read, or one with no indexed text, withholds the quote: the recording provider
-shows it never reaches the model.
+The question is never refused: just before the model call the runtime checks the
+selection under the reader's grant and says what it found. A paper the reader
+may not read, or with no indexed text, withholds the quote.
 """
 
 import dataclasses

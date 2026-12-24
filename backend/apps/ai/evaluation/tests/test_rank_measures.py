@@ -40,9 +40,6 @@ def outcome(labels, passages, k=10, **kwargs):
     )
 
 
-# -- one label ----------------------------------------------------------------
-
-
 @pytest.mark.parametrize(
     "rank, reciprocal_rank, ndcg",
     [
@@ -76,9 +73,6 @@ def test_a_label_matched_by_several_passages_takes_the_first():
     assert result.ranks == (2,)
 
 
-# -- several labels -----------------------------------------------------------
-
-
 def test_two_labels_at_ranks_one_and_three():
     result = outcome([ALPHA, BETA], ranking(r1=ALPHA.quote, r3=BETA.quote))
     assert result.ranks == (1, 3)
@@ -105,9 +99,6 @@ def test_ndcg_stays_at_most_one_when_one_passage_holds_both_labels():
     both = f"{ALPHA.quote} {BETA.quote}"
     result = outcome([ALPHA, BETA], ranking(r1=both))
     assert result.ndcg == 1.0
-
-
-# -- the report ---------------------------------------------------------------
 
 
 def report(outcomes, refusals=(), k=10):
@@ -159,9 +150,6 @@ def test_the_console_report_prints_them_beside_recall():
     assert "hit@10" in block and "1.000" in block
     assert "mrr@10" in block and "0.667" in block
     assert "ndcg@10" in block and "0.750" in block
-
-
-# -- run files ----------------------------------------------------------------
 
 
 def test_a_current_run_file_keeps_its_measures(tmp_path):

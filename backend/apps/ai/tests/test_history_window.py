@@ -1,15 +1,7 @@
 """The verbatim history window is a token budget (IR-449).
 
-Pure, like `test_resolution.py`'s own suite: Django settings are read (so
-`django_required`), but no database and no HTTP. A duck-typed stand-in for
-`Turn` is enough, because the window reads `pk`, `question` and `answer` and
-nothing else.
-
-The counting here is the real pinned tokenizer, not a fake. It is local, it
-is deterministic across processes by construction (`tokens.TOKENIZER_SHA256`
-pins the vocabulary), and the whole point of the ticket is that no vendor is
-asked how long a prompt is -- so a fake counter would be testing the wrong
-thing.
+Counts with the real pinned tokenizer: it is local and deterministic, and the
+point is that no vendor is asked how long a prompt is.
 """
 
 from __future__ import annotations
@@ -34,8 +26,7 @@ class _Turn:
     answer: str = ""
 
 
-#: Roughly 350 words, the scale of the separate-universe answer IR-443 was
-#: written about: one of these is a sizeable fraction of any sane budget.
+# : Roughly 350 words: a sizeable fraction of any sane budget.
 _LONG_ANSWER = (
     "The separate-universe approach treats a long-wavelength perturbation as "
     "a background shift in a locally homogeneous patch, so the local "
@@ -69,8 +60,7 @@ def _long_turns(count: int) -> list[_Turn]:
 
 
 class TheBudgetReplacesTheCountTests:
-    """The old bound is gone, and the new one is a number of tokens read per
-    request rather than a constant compiled into the resolver."""
+    """The bound is a number of tokens read per request."""
 
     def test_the_turn_count_no_longer_exists(self):
         from apps.ai import resolution
@@ -93,8 +83,7 @@ class TheBudgetReplacesTheCountTests:
 
 
 class TheMarginTests:
-    """A conservative estimate, not a measurement -- see the setting's
-    comment and IR-330."""
+    """A conservative estimate, not a measurement (IR-330)."""
 
     def test_the_estimate_is_at_least_the_real_count_and_is_monotonic(self):
         short, long = "a brief question", _LONG_ANSWER
@@ -127,8 +116,7 @@ class TheMarginTests:
 
 
 class WhatTheBudgetAdmitsTests:
-    """The behaviour the ticket exists for: the window follows the size of
-    the history, not its row count."""
+    """The window follows the size of the history, not its row count."""
 
     def test_many_short_turns_admit_more_than_the_old_fixed_six(self):
         turns = _short_turns(40)
@@ -136,10 +124,7 @@ class WhatTheBudgetAdmitsTests:
         assert len(window) > _OLD_FIXED_WINDOW
 
     def test_turns_short_enough_are_bounded_by_the_fetch_not_the_budget(self):
-        """Honest about where the ceiling actually is: Turns this short do
-        not come near the budget, so what bounds them is
-        `HISTORY_CANDIDATE_LIMIT` -- the bound on the *query* the view
-        makes. Reaching further back than that is memory's job (IR-297)."""
+        """Short Turns never near the budget; `HISTORY_CANDIDATE_LIMIT`, the query bound, applies."""
         turns = _short_turns(history.HISTORY_CANDIDATE_LIMIT)
         assert len(history.history_window(turns)) == history.HISTORY_CANDIDATE_LIMIT
         assert sum(history.turn_tokens(t) for t in turns) < (
@@ -195,8 +180,7 @@ class WhatTheBudgetAdmitsTests:
 
 
 class TheNewestTurnIsAlwaysPresentTests:
-    """A follow-up with nothing immediately preceding it in view is the
-    IR-445 failure again, so the newest Turn is truncated, never dropped."""
+    """The newest Turn is truncated, never dropped (IR-445)."""
 
     def test_a_turn_larger_than_the_whole_budget_is_kept_and_truncated(self):
         turns = _long_turns(3)
@@ -248,8 +232,7 @@ class TheNewestTurnIsAlwaysPresentTests:
 
 
 class NoVendorCallToCountTokensTests:
-    """AC: no vendor token-counting call is made anywhere on this path --
-    there is no such endpoint to call, and the counting is local."""
+    """No vendor token-counting call on this path; counting is local."""
 
     def test_the_counter_is_the_pinned_tokenizer_in_this_repository(self):
         from apps.ai.chunking import tokens
@@ -258,9 +241,7 @@ class NoVendorCallToCountTokensTests:
         assert tokens.TOKENIZER_PATH.exists()
 
     def test_counting_a_prompt_makes_no_http_call(self, monkeypatch):
-        """Pins the guarantee at the seam every vendor call in this codebase
-        goes through: `httpx`. A budget that cost a round trip would be the
-        thing this ticket set out to avoid."""
+        """Pinned at `httpx`, the seam every vendor call goes through."""
         import httpx
 
         def _forbidden(*args, **kwargs):  # pragma: no cover - must not run

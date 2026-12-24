@@ -1,10 +1,4 @@
-/**
- * Finds citation markers after Markdown is parsed (IR-1437).
- *
- * By then a formula and code are nodes of their own, so only ordinary text is
- * searched. Searching the raw text first turned `x[0]` in code and the `[3]`
- * of a cube root into links.
- */
+/** Finds citation markers after Markdown is parsed (IR-1437), so `x[0]` in code or a formula never becomes a link. */
 export const CITATION_SCHEME = "iris-citation:";
 export const PENDING = "pending";
 

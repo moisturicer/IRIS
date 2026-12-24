@@ -23,9 +23,8 @@ from core.enums import (
     ThreadState,
 )
 
-#: Every party, the retired Intake included: these columns hold history, and
-#: an old row must stay readable. What may be newly assigned is
-#: `core.enums.ASSIGNABLE_PARTIES`, enforced for assignments below.
+#: Every party, the retired Intake included: these columns hold history. What may
+#: be newly assigned is `core.enums.ASSIGNABLE_PARTIES`, enforced below.
 PARTY_CHOICES = Party.choices
 
 
@@ -35,8 +34,8 @@ class Review(models.Model):
     (`stage`: adviser, itso, ierc, ktto, rdco, or the retired intake on old
     rows). The comment is embedded directly so you never need a second JOIN.
     """
-    #: Values live in core.enums (IR-135). `declined` requests a revision and
-    #: the owner may resubmit; `rejected` is terminal.
+    #: `declined` requests a revision and the owner may resubmit; `rejected` is
+    #: terminal.
     STAGE_CHOICES = ReviewStage.choices
     STATUS_CHOICES = ReviewDecision.choices
 
@@ -50,16 +49,13 @@ class Review(models.Model):
     status      = models.CharField(max_length=20, choices=ReviewDecision.choices, db_index=True)
     comment     = models.TextField(blank=True)
     created_at  = models.DateTimeField(auto_now_add=True)
-    #: The assignment this review was made under (ADR-021 §8). Null on every
-    #: review written before IR-257 starts dual-writing, and IR-257's backfill
-    #: does not invent one for them.
+    #: The assignment this review was made under (ADR-021 §8). Null on older reviews.
     assignment  = models.ForeignKey(
         "reviews.RecordAssignment", on_delete=models.SET_NULL,
         null=True, blank=True, related_name="reviews",
     )
-    #: The record's Version this review was made against (ADR-032 §5, IR-416):
-    #: its latest when the review was written. Null on every review written
-    #: before IR-416, and the backfill does not date one against a version.
+    #: The record's Version this review was made against (ADR-032 §5). Null on
+    #: older reviews, which are never dated against a version.
     version     = models.ForeignKey(
         "records.RecordVersion", on_delete=models.RESTRICT,
         null=True, blank=True, related_name="reviews",
@@ -87,7 +83,6 @@ class RecordClearance(models.Model):
       - Older rows may hold `declined` or `rejected`, written by the retired
         fixed pipeline.
     """
-    #: Values live in core.enums (IR-135).
     OFFICE_CHOICES = Office.choices
     STATUS_CHOICES = ClearanceStatus.choices
 
@@ -95,7 +90,7 @@ class RecordClearance(models.Model):
         "records.Record", on_delete=models.CASCADE, related_name="clearances"
     )
     office      = models.CharField(max_length=10, choices=Office.choices)
-    #: 20, not 10: `not_cleared` is 11 characters (IR-256).
+    #: 20: `not_cleared` is 11 characters.
     status      = models.CharField(
         max_length=20, choices=ClearanceStatus.choices, default=ClearanceStatus.PENDING
     )
@@ -116,11 +111,8 @@ class RecordClearance(models.Model):
 
 
 # ---------------------------------------------------------------------------
-# Reviewer-directed routing (ADR-021 §8, IR-256)
-#
-# Added beside the current pipeline and written by nothing yet: IR-257
-# dual-writes them, and IR-260 makes them authoritative. Three rules hold for
-# all three tables (`docs/workflow_routing_architecture.md` §5):
+# Reviewer-directed routing (ADR-021 §8). Three rules hold for all three tables
+# (`docs/workflow_routing_architecture.md` §5):
 #
 # - **No workflow action deletes from them.** Closing an assignment or resolving
 #   a request changes its `state`; the row is the history.
@@ -128,9 +120,8 @@ class RecordClearance(models.Model):
 # - **No column stores `workflow_state`.** It is derived (ADR-021 §4).
 #
 # User foreign keys are `SET_NULL`: deleting an account must not delete the
-# record of who routed, held or asked for what. Timestamps take a default
-# rather than `auto_now_add`, because IR-257's backfill dates rows from the
-# review history they reconstruct.
+# record of who routed, held or asked for what. Timestamps take a default rather
+# than `auto_now_add`, so backfilled rows keep their own dates.
 # ---------------------------------------------------------------------------
 
 class RecordAssignment(models.Model):
@@ -168,8 +159,8 @@ class RecordAssignment(models.Model):
     clock_started_at = models.DateTimeField(null=True, blank=True)
     document_pause_started_at = models.DateTimeField(null=True, blank=True)
     #: The Decision that closed this assignment: the decider's own, which
-    #: completed, or another party's, which it withdrew (ADR-021 §12, IR-270).
-    #: Null for anything closed another way.
+    #: completed, or another party's, which withdrew it (ADR-021 §12). Null for
+    #: anything closed another way.
     closed_by_decision = models.ForeignKey(
         "reviews.Review", on_delete=models.RESTRICT,
         null=True, blank=True, related_name="closed_assignments",
@@ -185,8 +176,8 @@ class RecordAssignment(models.Model):
                 condition=models.Q(state=AssignmentState.ACTIVE),
                 name="one_active_assignment_per_record_party",
             ),
-            # ADR-032 §13: a retired party is history only. Its closed rows
-            # stay; an active one can never be written again (IR-274).
+            # ADR-032 §13: a retired party is history only. An active row for one
+            # can never be written.
             models.CheckConstraint(
                 condition=~models.Q(
                     state=AssignmentState.ACTIVE,
@@ -291,7 +282,7 @@ class ReviewerSeat(models.Model):
     seat is the office's **pool**: routed there, and claimed by nobody yet.
     An assignment can hold several seats, so two ITSO members can both review.
 
-    The IR-256 rules hold here too: no workflow action deletes a seat (a
+    The routing tables' rules hold here too: no workflow action deletes a seat (a
     withdrawal changes its `state`), and a seat stores no verdict -- that is
     the holder's `Review`.
     """
@@ -320,14 +311,14 @@ class ReviewerSeat(models.Model):
     #: Stamped by *Open review* (§4): the time-on-task start IR-144 measures from.
     opened_at   = models.DateTimeField(null=True, blank=True)
     done_at     = models.DateTimeField(null=True, blank=True)
-    #: The Decision that withdrew this seat while it was still open (IR-270),
-    #: which is how the tracker tells it from a seat a coordinator withdrew.
+    #: The Decision that withdrew this seat while it was still open, which is how
+    #: the tracker tells it from a seat a coordinator withdrew.
     closed_by_decision = models.ForeignKey(
         "reviews.Review", on_delete=models.RESTRICT,
         null=True, blank=True, related_name="closed_seats",
     )
-    #: The seat a coordinator's *Reassign* moved this one from, and why
-    #: (IR-623). Blank on every seat that was not reassigned.
+    #: The seat a coordinator's *Reassign* moved this one from, and why. Blank on
+    #: every seat that was not reassigned.
     reassigned_from = models.ForeignKey(
         "self", on_delete=models.SET_NULL,
         null=True, blank=True, related_name="reassigned_to",
@@ -346,7 +337,7 @@ class ReviewerSeat(models.Model):
                 name="one_live_seat_per_assignment_reviewer",
             ),
         ]
-        # My Reviews (IR-268) lists a user's seats by state.
+        # My Reviews lists a user's seats by state.
         indexes = [models.Index(fields=["reviewer", "state"])]
 
     def __str__(self):
@@ -493,7 +484,7 @@ class ReviewComment(models.Model):
     #: its writer's party the same way, but only to say who wrote it: no rule
     #: reads a reply's party, and every thread query excludes replies.
     party      = models.CharField(max_length=20, choices=PARTY_CHOICES, blank=True, default="")
-    #: A reviewer's thread only. Existing rows were backfilled as *Suggestion*.
+    #: A reviewer's thread only.
     severity   = models.CharField(
         max_length=20, choices=ThreadSeverity.choices, null=True, blank=True,
     )

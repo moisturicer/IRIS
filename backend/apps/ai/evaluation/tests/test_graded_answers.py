@@ -198,9 +198,6 @@ def test_the_estimate_says_what_it_cannot_price():
     assert len(est["notes"]) == 3
 
 
-# -- the run record and report (paid collection's pure half) --------------------------
-
-
 def _record(part="development", grades=None):
     data = ga.answer_set(_graded(), part)
     rows = {"agent": {"g1": _answered("Very heavy [1].", [{"record_id": 1, "page": 3,

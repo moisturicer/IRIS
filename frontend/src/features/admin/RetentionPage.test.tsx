@@ -1,9 +1,6 @@
 /**
- * IR-795: the System Admin's Retention page. Each kind of data with its period
- * and when the cleanup last ran; a plain statement that a blank period erases
- * nothing and that the data protection officer approves a period first; a
- * period that would erase existing data asks first and says how much; and a
- * refused value shows against its field.
+ * IR-795: the Retention page. A blank period erases nothing, and a period that would erase existing data
+ * asks first and says how much.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

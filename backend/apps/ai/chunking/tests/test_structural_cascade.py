@@ -1,12 +1,5 @@
-"""Tests specific to the structural splitting cascade (IR-111).
-
-The shared contract suite in test_chunker_core.py already runs every
-registered strategy — including this one — through the universal
-properties (no content loss, determinism, dense sequencing, token
-ceiling). These tests cover what is specific to structure-awareness: table
-header repetition, list-item atomicity, section-scoped merging, and the
-grapheme-safe hard split.
-"""
+"""What is specific to the structural cascade: table headers, list items,
+section-scoped merging and the grapheme-safe hard split."""
 
 from hypothesis import given, settings, strategies as st
 
@@ -29,8 +22,7 @@ def build(*elements: DocumentElement, title: str = "A Thesis") -> NormalizedDocu
 
 
 def options(**overrides) -> ChunkingOptions:
-    # No heading trail: these tests size the cascade's own cuts (IR-1050
-    # counts the trail inside the budget; test_consolidation covers that).
+    # No trail, so these tests size the cascade's own cuts.
     overrides.setdefault("context_path_max_tokens", 0)
     return ChunkingOptions(strategy=STRATEGY_ID, **overrides)
 
@@ -39,11 +31,6 @@ def chunker():
     from apps.ai.chunking.strategies.structural import StructuralCascadeChunker
 
     return StructuralCascadeChunker()
-
-
-# --------------------------------------------------------------------------
-# Heading-boundary sectioning
-# --------------------------------------------------------------------------
 
 
 def test_a_section_that_fits_is_emitted_as_one_chunk():
@@ -74,11 +61,6 @@ def test_separate_sections_never_share_a_chunk_when_both_fit_alone_but_not_toget
     assert any("Methodology" in c and "Introduction" not in c for c in contents)
 
 
-# --------------------------------------------------------------------------
-# Table handling
-# --------------------------------------------------------------------------
-
-
 def _table_document(n_rows: int, cols_per_row: str = "a b c d") -> NormalizedDocument:
     elements = [DocumentElement(kind=TABLE_HEADER, text="Col1 Col2 Col3 Col4")]
     elements += [
@@ -107,18 +89,12 @@ def test_a_single_row_that_fits_with_the_header_is_not_split_further():
     assert "r0" in result.chunks[0].content
 
 
-# --------------------------------------------------------------------------
-# List handling
-# --------------------------------------------------------------------------
-
-
 def test_no_chunk_begins_or_ends_mid_list_item():
     items = [f"Step {i} do it now" for i in range(12)]
     document = build(*[DocumentElement(kind=LIST_ITEM, text=t) for t in items])
 
     result = chunker().chunk(document, options(max_tokens=8, merge_short_siblings=False))
 
-    # Every item's full text must appear intact within a single chunk.
     for item in items:
         assert any(item in c.content for c in result.chunks), (
             f"list item split across chunks: {item!r}"
@@ -126,8 +102,7 @@ def test_no_chunk_begins_or_ends_mid_list_item():
 
 
 def test_an_oversized_list_item_is_still_never_split_across_two_chunks_worth_of_siblings():
-    """An item bigger than max_tokens gets its own chunk(s) via the sentence/
-    word cascade, but never merges partial content from a sibling item."""
+    """An oversized item is split alone, never mixed with a sibling."""
     huge_item = "word " * 30
     document = build(
         DocumentElement(kind=LIST_ITEM, text=huge_item.strip()),
@@ -141,16 +116,8 @@ def test_an_oversized_list_item_is_still_never_split_across_two_chunks_worth_of_
     )
 
 
-# --------------------------------------------------------------------------
-# Section-scoped merging of short chunks
-# --------------------------------------------------------------------------
-
-
 def test_short_chunks_merge_within_a_section():
-    """A run-type transition (heading/prose -> list -> prose) fragments the
-    section into small windows even though the whole thing is short; merging
-    must heal that rather than leaving a lone list-item chunk under the
-    floor."""
+    """Run-type transitions fragment a short section; merging must heal that."""
     document = build(
         DocumentElement(kind=HEADING, text="1 Results", level=1),
         DocumentElement(kind=LIST_ITEM, text="ok"),
@@ -185,14 +152,8 @@ def test_short_chunks_never_merge_across_a_heading_boundary():
 
 
 def test_a_heading_followed_by_a_subheading_does_not_become_its_own_chunk():
-    """IR-241. `_sectionize` opens a section at every heading, so a heading
-    whose first child is another heading forms a section of one element, and
-    section-scoped merging cannot reach it — it returns at `len(chunks) <= 1`
-    before the floor is ever consulted. A real 47-page submission produced six
-    such chunks, 2-3 tokens each ("6 Evaluations", "6.1 Main Results"), which
-    embed as near-pure noise and retrieve for their section's topic while
-    carrying none of it.
-    """
+    """A heading followed by a subheading is a section of one element, out of
+    reach of section-scoped merging; it would embed as near-pure noise (IR-241)."""
     document = build(
         DocumentElement(kind=HEADING, text="6 Evaluations", level=1),
         DocumentElement(kind=HEADING, text="6.1 Main Results", level=2),
@@ -210,8 +171,7 @@ def test_a_heading_followed_by_a_subheading_does_not_become_its_own_chunk():
 
 
 def test_consecutive_heading_only_sections_all_merge_forward():
-    """The real document stacked two of these ("6 Evaluations" then "6.1 Main
-    Results"), so folding only the nearest one forward would leave the other."""
+    """Folding only the nearest stacked heading would leave the other."""
     document = build(
         DocumentElement(kind=HEADING, text="6 Evaluations", level=1),
         DocumentElement(kind=HEADING, text="6.1 Main Results", level=2),
@@ -227,8 +187,7 @@ def test_consecutive_heading_only_sections_all_merge_forward():
 
 
 def test_a_heading_only_chunk_stays_when_merging_would_breach_the_ceiling():
-    """The ceiling is IR-110's guarantee and outranks this fix, exactly as it
-    outranks the short-chunk floor."""
+    """The ceiling outranks folding."""
     document = build(
         DocumentElement(kind=HEADING, text="6 Evaluations", level=1),
         DocumentElement(kind=HEADING, text="6.1 Main Results", level=2),
@@ -241,9 +200,7 @@ def test_a_heading_only_chunk_stays_when_merging_would_breach_the_ceiling():
 
 
 def test_the_nearest_headings_still_fold_when_the_whole_stack_will_not_fit():
-    """All-or-nothing would keep every bare heading whenever the outermost one
-    pushed the block over the ceiling, leaving behind exactly the chunks this
-    pass exists to remove. Greedy from the nearest takes what fits."""
+    """Fold what fits, nearest first, rather than all or nothing."""
     document = build(
         DocumentElement(kind=HEADING, text="Part One Of The Whole Work", level=1),
         DocumentElement(kind=HEADING, text="6 Evaluations", level=2),
@@ -258,9 +215,7 @@ def test_the_nearest_headings_still_fold_when_the_whole_stack_will_not_fit():
 
 
 def test_folding_respects_a_caller_who_turned_merging_off():
-    """`merge_short_siblings=False` means the caller asked for no merging.
-    Folding is merging, so it must honour that rather than quietly happening
-    anyway — otherwise there is no way to get the unmerged output back."""
+    """Folding is merging, so turning merging off must turn it off too."""
     document = build(
         DocumentElement(kind=HEADING, text="6 Evaluations", level=1),
         DocumentElement(kind=HEADING, text="6.1 Main Results", level=2),
@@ -274,8 +229,7 @@ def test_folding_respects_a_caller_who_turned_merging_off():
 
 
 def test_a_trailing_heading_with_nothing_after_it_is_left_alone():
-    """There is nothing to merge forward into. Dropping it instead would
-    violate the no-content-loss property."""
+    """Dropping it would lose content."""
     document = build(
         DocumentElement(kind=PARAGRAPH, text="alpha beta gamma"),
         DocumentElement(kind=HEADING, text="Appendix", level=1),
@@ -286,10 +240,7 @@ def test_a_trailing_heading_with_nothing_after_it_is_left_alone():
 
 
 def test_merging_a_bare_heading_does_not_merge_two_content_bearing_sections():
-    """The narrowing that keeps IR-89's user story 21 true. A chunk carrying
-    only a heading is a label, not a topic, so folding it into the section it
-    labels cannot put two topics in one vector — but two sections that both
-    have a body must still never merge."""
+    """Two sections that both have a body must still never merge."""
     document = build(
         DocumentElement(kind=HEADING, text="1 Intro", level=1),
         DocumentElement(kind=PARAGRAPH, text="a"),
@@ -303,14 +254,8 @@ def test_merging_a_bare_heading_does_not_merge_two_content_bearing_sections():
 
 
 def test_the_ceiling_wins_when_a_short_chunks_only_neighbour_is_already_full():
-    """A short chunk merges into its next sibling only when the ceiling
-    allows it. When the only adjacent chunk is already at the ceiling, no
-    grouping of these three pieces can satisfy both constraints — 1 + 20
-    exceeds a 20-token ceiling regardless of merge order — so the short
-    chunk is left below the floor even though it is not the section's last
-    chunk. The ceiling (IR-110's guarantee) wins over the floor (this
-    ticket's best-effort merge) by design.
-    """
+    """The ceiling wins over the floor: a short chunk whose only neighbour is
+    full stays short."""
     document = build(
         DocumentElement(kind=PARAGRAPH, text="hi"),
         DocumentElement(kind=PARAGRAPH, text=("word " * 20).strip()),
@@ -340,11 +285,6 @@ def test_the_last_chunk_in_a_section_is_exempt_from_the_minimum_floor():
     assert len(result.chunks) == 1
 
 
-# --------------------------------------------------------------------------
-# Sentence and hard-split stages
-# --------------------------------------------------------------------------
-
-
 def test_an_oversized_paragraph_splits_on_sentence_boundaries_first():
     text = "Short one. " + ("word " * 30).strip() + ". Another short one."
     document = build(DocumentElement(kind=PARAGRAPH, text=text))
@@ -362,11 +302,6 @@ def test_a_pathological_single_run_on_word_is_hard_split_without_losing_characte
     result = chunker().chunk(document, options(max_tokens=4, merge_short_siblings=False))
 
     assert "".join(c.content for c in result.chunks) == huge_word
-
-
-# --------------------------------------------------------------------------
-# Registration and the shared contract
-# --------------------------------------------------------------------------
 
 
 def test_registered_under_its_own_strategy_id():

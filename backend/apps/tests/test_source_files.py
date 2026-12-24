@@ -2,10 +2,7 @@
 The source-scan helper reads the project's code and nothing else (IR-338).
 
 Every source-scan guard in the backend walks a directory tree through
-`source_files.python_sources`. Before it, each guard had its own inline
-filter, only one of them excluded `.venv` and none excluded `venv/`, so a
-developer with a local environment inside `backend/` got false failures --
-a UnicodeDecodeError on a third-party file -- that CI never saw.
+`source_files.python_sources`.
 
 No database and no Django settings -- it reads files.
 """

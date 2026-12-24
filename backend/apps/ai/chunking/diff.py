@@ -1,22 +1,7 @@
-"""What a re-chunk actually costs, decided before any of it is spent.
+"""Which chunks of a re-chunk are new, so only those are re-embedded.
 
-Re-chunking is routine — a normalizer fix, a strategy change, a token-ceiling
-adjustment, a re-extraction. The naive implementation re-embeds the whole
-document every time, which on a metered token budget is the difference
-between an experiment that can be run repeatedly and one that can be run
-once.
-
-This module answers the only question that makes it cheap: *which chunks are
-genuinely new?* A chunk's ``text`` is exactly what its vector was computed
-from, so two chunks with the same text hash are interchangeable as far as the
-embedding provider is concerned, no matter where in the document they sit.
-Sequence deliberately does not participate: a paragraph that shifts down
-because something was inserted above it is the same string, and buying its
-vector again would buy nothing.
-
-Pure: no Django, no I/O, no clock, no randomness. The decision is made here,
-where it is testable with two lists and an assertion; ``apps.ai.repositories``
-is what acts on it.
+A chunk's vector is computed from ``text`` alone, so equal text hashes are
+interchangeable wherever the chunk sits; sequence does not take part.
 """
 
 from dataclasses import dataclass
@@ -30,10 +15,8 @@ from .values import Chunk, ChunkSet
 class ChunkSetDiff:
     """The plan for one re-chunk.
 
-    ``unchanged`` is the case worth optimising for and is decided by the set
-    hash alone, before any per-chunk work: an idempotent re-run of the
-    pipeline on identical input must cost zero writes and zero embedding
-    calls.
+    ``unchanged`` is decided by the set hash alone: an identical re-run must
+    cost zero writes and zero embedding calls.
     """
 
     unchanged: bool
@@ -45,11 +28,7 @@ class ChunkSetDiff:
 def diff_chunk_sets(
     *, previous: Optional[ChunkSet], incoming: ChunkSet
 ) -> ChunkSetDiff:
-    """Classify ``incoming``'s chunks against ``previous``.
-
-    ``previous`` is ``None`` for a first chunking, which is simply the case
-    where nothing can be reused.
-    """
+    """Classify ``incoming``'s chunks against ``previous`` (``None`` on first chunking)."""
     if previous is not None and previous.content_hash == incoming.content_hash:
         return ChunkSetDiff(
             unchanged=True, reused=(), to_embed=(), removed_hashes=()
@@ -73,8 +52,6 @@ def diff_chunk_sets(
         else:
             to_embed.append(chunk)
 
-    # Ordered and de-duplicated, so the value is comparable and reproducible;
-    # the previous set's document order is the only order there is to keep.
     removed = tuple(
         text_hash
         for text_hash in dict.fromkeys(previous_hashes)

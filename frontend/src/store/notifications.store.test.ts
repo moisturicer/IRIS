@@ -1,9 +1,4 @@
-/**
- * The unread-notifications store empties whenever a session ends or another
- * begins (IR-746). The rendered bell is tested in `NotificationBell.test.tsx`;
- * this pins the store's own contract for every surface that reads it, the
- * sidebar's unread badge included.
- */
+/** The unread-notifications store empties whenever a session ends or begins (IR-746). */
 import { afterEach, describe, expect, it } from "vitest";
 
 import { makeUser, validToken } from "@/test/authFixtures";

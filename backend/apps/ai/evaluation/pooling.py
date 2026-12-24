@@ -58,9 +58,6 @@ class Plan:
     configs: tuple[str, ...]
 
 
-# -- runs -------------------------------------------------------------------------
-
-
 def ranked_ids(run_file: Mapping, *, k: int = DEFAULT_K, name: str = "run") -> dict[str, dict[str, list[int]]]:
     """Each configuration's top ``k`` chunk ids per question, in rank order."""
     out: dict[str, dict[str, list[int]]] = {}
@@ -114,9 +111,6 @@ def final_ids(outcome: Mapping) -> tuple[list[int], int]:
     return ids, unnamed
 
 
-# -- what a label covers ----------------------------------------------------------
-
-
 def grade_of(question: Mapping, chunk: Chunk) -> Optional[int]:
     """The grade the question's key gives ``chunk``, or None when no label covers it."""
     grades = [p["grade"] for p in question.get("passages") or ()
@@ -137,9 +131,6 @@ def quote_for(chunk: Chunk) -> Optional[str]:
                 and not any(normalize(quote) in other for other in others)):
             return quote
     return None
-
-
-# -- plan -------------------------------------------------------------------------
 
 
 def plan(data: Mapping, ranked: Mapping[str, Mapping[str, Sequence[int]]],
@@ -204,9 +195,6 @@ def pool_digest(data: Mapping, pool: Plan) -> str:
                                       for c in pool.candidates]})
 
 
-# -- the record -------------------------------------------------------------------
-
-
 def make_record(data: Mapping, pool: Plan, run: Mapping, *, checkers: Sequence[str],
                 answer_model: str, estimate_id: str, run_files: Sequence[Mapping]) -> dict:
     return {"set_id": data.get("set_id"), "version": data.get("version"),
@@ -241,9 +229,6 @@ def agreement(record: Mapping) -> dict:
             disagreements.append(row)
     return {"passages": len(record["candidates"]), "agreed": agreed,
             "disagreements": disagreements, "unchecked": unchecked}
-
-
-# -- the new set version ----------------------------------------------------------
 
 
 def apply_pool(data: Mapping, record: Mapping, *, drop_unchecked: bool = False) -> tuple[dict, dict]:
@@ -292,9 +277,6 @@ def apply_pool(data: Mapping, record: Mapping, *, drop_unchecked: bool = False) 
     if new_leaks - old_leaks:
         raise PoolingError("pooling would put a passage in both parts")
     return new, report
-
-
-# -- distractor share -------------------------------------------------------------
 
 
 def distractor_share(data: Mapping, finals: Mapping[str, Sequence[Chunk]], *,

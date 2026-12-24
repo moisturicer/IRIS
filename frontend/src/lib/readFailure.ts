@@ -3,15 +3,8 @@ import { isRequestTimeout } from "@/api/requestPolicy";
 import { errorDetail } from "./errorDetail";
 
 /**
- * What a failed read means to the reader (IR-906):
- *
- * - `interrupted`: no answer in time. Nothing is known about the server, so
- *   the one thing offered is Retry (IR-914, ADR-061).
- * - `unavailable`: the server refused (403) or found nothing (404). IRIS
- *   answers a hidden Record and a missing id alike and never says which
- *   (IR-153), so this screen must not either. It is also what a Record
- *   becomes when access is revoked while it is open.
- * - `failed`: anything else; the network or the server broke.
+ * What a failed read means to the reader (IR-906). `unavailable` covers 403 and 404 alike: IRIS never says
+ * which (IR-153), so this screen must not either. `interrupted` offers only Retry (IR-914, ADR-061).
  */
 export type ReadFailureKind = "interrupted" | "unavailable" | "failed";
 
@@ -22,14 +15,8 @@ export function readFailureKind(err: unknown): ReadFailureKind {
 }
 
 /**
- * Who failed (IR-1078, audit US-05): the reader's connection, or IRIS.
- *
- * - `offline`: the browser says it is offline and nothing answered.
- * - `slow`: a timeout or a 5xx. It is IRIS's side, so the message must not send
- *   the reader off to check their own connection.
- * - `unreached`: nothing answered, no timeout fired, and the browser believes it
- *   is online (a refused connection, a dropped socket).
- * - `rejected`: a 4xx. IRIS answered and refused; its own reason is the message.
+ * Who failed (IR-1078). `offline`: the browser says so. `slow`: a timeout or 5xx, IRIS's side, so don't
+ * blame the reader's connection. `unreached`: nothing answered. `rejected`: a 4xx with IRIS's reason.
  */
 export type FailureCause = "offline" | "slow" | "unreached" | "rejected";
 
@@ -42,10 +29,7 @@ export const REFUSED_MESSAGE = "IRIS couldn't complete that. Try again.";
 export function failureCause(err: unknown): FailureCause {
   const status = (err as { response?: { status?: number } } | null)?.response?.status;
   if (typeof status === "number") return status >= 400 && status < 500 ? "rejected" : "slow";
-  // No answer at all. `onLine` is only trusted when it says offline: a browser
-  // on a network with no route out still reports online, and "we couldn't reach
-  // IRIS" is true either way. A timeout is IRIS being slow, never the connection
-  // alone, so it is read before the unreached case.
+  // `onLine` is trusted only when it says offline. A timeout is read first: IRIS is slow, not the connection.
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
   return isRequestTimeout(err) ? "slow" : "unreached";
 }
@@ -59,11 +43,7 @@ interface FailureMessageOptions {
   unreached?: string;
 }
 
-/**
- * The one helper that picks the sentence for a failed request. Offline blames
- * the connection; a timeout or 5xx blames IRIS and says to try again; a 4xx
- * says what the server said. Every screen asks here, so none writes its own.
- */
+/** The one place a failed request gets its sentence; no screen writes its own. */
 export function failureMessage(err?: unknown, options: FailureMessageOptions = {}): string {
   const cause = failureCause(err);
   const body = cause === "offline"
@@ -76,10 +56,7 @@ export function failureMessage(err?: unknown, options: FailureMessageOptions = {
   return options.lead ? `${options.lead} ${body}` : body;
 }
 
-/**
- * Try again for a wait with no read of its own to repeat (the session check, a
- * route's bundle): start the page over. Kept here so a test can stand in for it.
- */
+/** For a wait with no read to repeat. Here so tests can stand in for it. */
 export function reloadPage(): void {
   window.location.reload();
 }

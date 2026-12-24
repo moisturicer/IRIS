@@ -49,7 +49,6 @@ INTEREST_TOO_LONG = f"Keep each interest to {INTEREST_MAX_LENGTH} characters or 
 NOT_AN_IMAGE = "Upload a JPEG or PNG image."
 PHOTO_TOO_LARGE = "The photo must be 2 MB or smaller."
 CROP_OUTSIDE = "The crop must fit inside the image."
-# Not in the contract's list; added for cases it did not foresee.
 PHOTO_TOO_MANY_PIXELS = "The photo is too large in pixels. Upload one up to 25 megapixels."
 CROP_INCOMPLETE = "Send crop_x, crop_y and crop_size together, or none of them."
 

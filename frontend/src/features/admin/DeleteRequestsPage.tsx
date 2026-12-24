@@ -1,30 +1,8 @@
 /**
- * RDCO's delete-request queue: approve or decline what is pending, read what is decided.
- * Accessible to staff roles only (gated by ProtectedRoute in router/index.tsx).
- *
- * Four tabs: Pending, Approved, Declined and All, each with its count (IR-1138;
- * IR-1076, audit WF-02, had two). The action appears per row, only on a pending one:
- *   - Pending asks the server for `status=pending` and is the only place the
- *     approve and decline actions appear.
- *   - Approved and Declined ask for that status, All for none, and show each
- *     outcome with the requester's reason, RDCO's note on a decline, and the
- *     date it was decided.
- *   - The API pages at 20; "Load more" reads the next page and appends it.
- *   - The reason column is the requester's ("Requested because"). RDCO's own
- *     reason is its note, shown under the status of a declined row (IR-1099).
- *   - Declining asks for a note, as Download Requests does (IR-688): required,
- *     limited here and by the server, and sent to the requester in-app and by
- *     email. Approving takes none.
- *
- * Notes:
- *   - Only admins can approve deletions (backend: IsAdmin permission).
- *   - Approving soft-deletes the record and notifies the owner.
- *
- * Backend endpoints:
- *   GET  /records/delete-requests/?status=pending|approved|declined → the queue, narrowed
- *   GET  /records/delete-requests/counts/                          → the count beside each tab
- *   POST /records/delete-requests/<id>/approve/           → approve (soft-deletes record)
- *   POST /records/delete-requests/<id>/decline/           → decline, with a note (restores record)
+ * RDCO's delete-request queue: approve or decline what is pending, read what is decided. Gated to staff
+ * by ProtectedRoute; only admins can approve (backend: IsAdmin). Approving soft-deletes the record and
+ * notifies the owner; declining restores it and needs a note, which the requester is sent (IR-688).
+ * The reason column is the requester's; RDCO's own is its note (IR-1099).
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -61,13 +39,11 @@ const requesterName = (req: DeleteRequest) =>
 
 export default function DeleteRequestsPage() {
   const addToast = useUIStore((s) => s.addToast);
-  // The request the approval dialog is asking about, and whether it is in flight.
   const [approveTarget, setApproveTarget] = useState<DeleteRequest | null>(null);
   const [approving,     setApproving]     = useState(false);
   const [declining,    setDeclining]    = useState<DeleteRequest | null>(null);
   const [tab, setTab] = useState<Tab>("pending");
-  // The number beside each tab (IR-1138). A failed read leaves a tab without
-  // one rather than showing a stale number.
+  // A failed read leaves a tab without a number rather than a stale one (IR-1138).
   const [counts, setCounts] = useState<DeleteRequestCounts | null>(null);
   const loadCounts = useCallback(() => {
     Promise.resolve()
@@ -79,9 +55,7 @@ export default function DeleteRequestsPage() {
   // The row an approval came from is gone after the reload, so focus goes to the tab.
   const tabFocus = useFocusAfterCommit<HTMLButtonElement>();
 
-  // Cancelled when the filter changes or the page closes, so a slow earlier
-  // answer cannot replace the one the reader is waiting for (IR-914). The API
-  // pages at 20; "Load more" reads the next page and appends it (IR-1076).
+  // Cancelled when the filter changes, so a slow earlier answer cannot replace the newer one (IR-914).
   const read = usePagedRead(
     (page, signal) =>
       recordsApi
@@ -94,8 +68,6 @@ export default function DeleteRequestsPage() {
   // Live updates (ADR-073): RDCO's queues, reloaded quietly.
   useLiveRefresh(["queues"], read.refresh);
 
-  // Asked in ConfirmDialog (IR-1028); the result is a toast either way, with
-  // the server's own reason on a refusal.
   const handleApprove = async () => {
     if (!approveTarget) return;
     const req = approveTarget;
@@ -125,7 +97,6 @@ export default function DeleteRequestsPage() {
         description="Authors asking RDCO to remove a published record. Approving removes it from Discover and Ask IRIS; the audit log keeps the decision."
       />
 
-      {/* Danger notice */}
       <div className={`mb-4 ${WARNING_NOTICE}`}>
         <i className="fas fa-exclamation-triangle mt-0.5 flex-shrink-0" aria-hidden />
         <span>
@@ -135,7 +106,6 @@ export default function DeleteRequestsPage() {
         </span>
       </div>
 
-      {/* Pending and Decided: a request is in exactly one of them */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
         {TABS.map(([s, label]) => (
           <Button
@@ -212,7 +182,7 @@ export default function DeleteRequestsPage() {
                 {requests.map((req) => (
                   <tr key={req.id} className="hover:bg-selected transition-colors">
                     <td className="px-4 py-3">
-                      {/* Record may already be soft-deleted; link still works for detail if accessible */}
+                      {/* The record may already be soft-deleted. */}
                       <Link
                         to={`/records/${req.record}`}
                         className="break-words text-accent font-medium hover:underline leading-snug"
@@ -279,7 +249,6 @@ export default function DeleteRequestsPage() {
         </div>
       )}
 
-      {/* Names the paper and the requester, so a slip on the wrong row is seen. */}
       <ConfirmDialog
         open={!!approveTarget}
         title={approveTarget ? `Approve deletion of "${approveTarget.record_title}"?` : ""}
@@ -308,7 +277,7 @@ export default function DeleteRequestsPage() {
           send={(note) => recordsApi.declineDeleteRequest(declining.id, note)}
           onClose={() => setDeclining(null)}
           onDone={() => {
-            // A refusal stays inside the dialog with the note; only success is a toast.
+            // A refusal stays inside the dialog with the note.
             addToast({ type: "success", message: `Deletion of "${declining.record_title}" declined.` });
             setDeclining(null);
             queueCountsChanged();

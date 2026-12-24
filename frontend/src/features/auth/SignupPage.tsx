@@ -24,7 +24,6 @@ import {
 import { NoticeText } from "./notice/NoticeText";
 import { SELECTED } from "@/components/ui/highlightRoles";
 
-// ── Types ──────────────────────────────────────────────────────────────────
 type Role = "Student" | "Adviser";
 
 interface College    { id: number; name: string; code: string; }
@@ -52,7 +51,6 @@ const EMPTY: FormState = {
   college_id: "", course_id: "", dept_id: "",
 };
 
-/** The three steps, in order, and the fields each one owns (IR-704). */
 const STEPS: { name: string; shortName?: string; fields: FieldName[] }[] = [
   { name: "Identity",             fields: ["first_name", "last_name", "email"] },
   { name: "Affiliation",          fields: ["college_id", "course_id", "dept_id"] },
@@ -60,13 +58,7 @@ const STEPS: { name: string; shortName?: string; fields: FieldName[] }[] = [
 ];
 const LAST_STEP = STEPS.length - 1;
 
-/**
- * The register serializer's error keys, onto the fields they mean (IR-540). Two
- * are named differently on the server; `agree_dpa` and `ai_consent` belong to
- * the notice's two answers (IR-790) and `role_name` to the role group (IR-708). Anything else --
- * `non_field_errors`, `detail` -- is shown as an alert, because no field here
- * can own it.
- */
+/** The serializer's error keys, mapped to fields (IR-540). Anything else is shown as an alert. */
 const SERVER_FIELD: Record<string, FieldName> = {
   email:            "email",
   first_name:       "first_name",
@@ -78,7 +70,7 @@ const SERVER_FIELD: Record<string, FieldName> = {
   department_id:    "dept_id",
 };
 
-/** A reply with nothing to say about the fields: none came, or the server failed. */
+/** No answer came, or the server failed. */
 const UNREACHABLE: EntryError = {
   title: "IRIS can't be reached right now",
   body:  "This is a connection or server problem, not a problem with what you typed. Try again shortly.",
@@ -114,10 +106,10 @@ function isCurrentNotice(value: unknown): value is DataNotice {
     typeof value.published_at === "string";
 }
 
-/** Every message on a field, so a password refused for two reasons says both (IR-647). */
+/** Every message, so a password refused for two reasons says both (IR-647). */
 const allMessages = (val: unknown) => (Array.isArray(val) ? val.map(String).join(" ") : String(val));
 
-/** "Adviser", not "Faculty / Adviser": the role's name, not a job title (CONTEXT.md). */
+/** The role's name, not a job title (CONTEXT.md). */
 const ROLES: Role[] = ["Student", "Adviser"];
 
 const LEDE = {
@@ -125,7 +117,6 @@ const LEDE = {
   sentence: "Register once with your institutional email. You verify the address, then an administrator reviews the role you ask for.",
 };
 
-// ── Validation ─────────────────────────────────────────────────────────────
 function validateAll(f: FormState, role: Role, emailDomains: string[] | null): FieldErrors {
   const e: FieldErrors = {};
 
@@ -174,7 +165,6 @@ function emailDomainMessage(domains: string[]) {
   return `Use your institutional email address, ending in ${domains.map((domain) => `@${domain}`).join(" or ")}.`;
 }
 
-/** Only the errors on one step's fields. */
 function stepErrors(all: FieldErrors, step: number): FieldErrors {
   const e: FieldErrors = {};
   for (const name of STEPS[step].fields) if (all[name]) e[name] = all[name];
@@ -183,7 +173,7 @@ function stepErrors(all: FieldErrors, step: number): FieldErrors {
 
 const hasAny = (e: FieldErrors) => Object.values(e).some(Boolean);
 
-/** A copy without the program and department, which a college or role change voids. */
+/** A college or role change voids the program and department. */
 function withoutAffiliation<T extends Partial<Record<FieldName, unknown>>>(map: T): T {
   const n = { ...map };
   delete n.course_id;
@@ -191,7 +181,6 @@ function withoutAffiliation<T extends Partial<Record<FieldName, unknown>>>(map: 
   return n;
 }
 
-// ── Component ──────────────────────────────────────────────────────────────
 export default function SignupPage() {
 
   const [role, setRole]             = useState<Role>("Student");
@@ -199,24 +188,19 @@ export default function SignupPage() {
   const [step, setStep]             = useState(0);
   const [errors, setErrors]         = useState<FieldErrors>({});
   const [touched, setTouched]       = useState<Partial<Record<FieldName, boolean>>>({});
-  // The server's current notice and the two answers it asks for (ADR-054, IR-790).
   const [notice, setNotice]         = useState<DataNotice | null>(null);
   const [answers, setAnswers]       = useState<NoticeAnswers>(NO_ANSWERS);
   const [answerErrors, setAnswerErrors] = useState<NoticeAnswerErrors>({});
-  // Why the last Register failed, said in a dialog in front of the form so
-  // nothing inside the form moves (IR-1303).
+  // Said in a dialog so nothing inside the form moves (IR-1303).
   const [formAlert, setFormAlert]   = useState<EntryError | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  // The server's refusals, kept apart from the screen's own checks (IR-708): a
-  // blur re-runs those, and must not erase a message only the server can give.
-  // Each one stays on its field, and keeps its step open, until that field changes.
+  // Kept apart from the screen's own checks (IR-708): a blur re-runs those and must not erase a message only
+  // the server can give. Each stays until its field changes.
   const [serverErrors, setServerErrors] = useState<FieldErrors>({});
-  // The role is a radio group, not a FormState field, so its refusal is kept
-  // here; it belongs to Identity and stays until the role changes.
+  // The role is a radio group, not a FormState field, so its refusal is kept here.
   const [roleRefusal, setRoleRefusal] = useState<string>();
   const roleRefusalId = useId();
-  // Set when the role changes after an affiliation was chosen, and said on
-  // Affiliation until the new program or department is picked (IR-704 story 28).
+  // Said on Affiliation until the new program or department is picked (IR-704 story 28).
   const [roleChangedTo, setRoleChangedTo] = useState<Role | null>(null);
   const [noticeOpen, setNoticeOpen] = useState(false);
   const noticeTriggerId = useId();
@@ -224,13 +208,11 @@ export default function SignupPage() {
   const nextStepsId     = useId();
   const summaryId       = useId();
   const { pathname }    = useLocation();
-  // Set once the account exists: the screen then confirms in place instead of
-  // leaving on a toast (IR-540), naming the address exactly as it was entered.
+  // Once the account exists the screen confirms in place (IR-540), naming the address as entered.
   const [registered, setRegistered] = useState<{ email: string; role: Role } | null>(null);
   const confirmationRef = useRef<HTMLHeadingElement>(null);
   const stepHeadingRef  = useRef<HTMLHeadingElement>(null);
-  // Focus follows a step change, never the first render: arriving on the page
-  // must not pull focus past the masthead.
+  // Focus follows a step change, never the first render.
   const stepChanged = useRef(false);
   const focusInvalid = useRef(false);
 
@@ -245,8 +227,7 @@ export default function SignupPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [emailDomains, setEmailDomains] = useState<string[] | null>(null);
 
-  // A failure is said inside the form, with a retry that keeps what was typed
-  // (IR-540), in place of a toast that left three empty selects behind it.
+  // A failure is said in the form, with a retry that keeps what was typed (IR-540).
   const loadOptions = useCallback(() => {
     setLoadingRef(true);
     setLoadFailed(false);
@@ -275,8 +256,7 @@ export default function SignupPage() {
   }, []);
 
   useEffect(loadOptions, [loadOptions]);
-  // The form a screen-reader user was in has just gone, so their focus goes
-  // to what replaced it.
+  // The form has just gone, so focus goes to what replaced it.
   useEffect(() => {
     if (registered) confirmationRef.current?.focus();
   }, [registered]);
@@ -295,15 +275,13 @@ export default function SignupPage() {
     setStep(next);
   };
 
-  // Completion is derived from the answers every render, never stored, so a
-  // change that invalidates a step reopens it at once (IR-704).
+  // Derived every render, never stored, so a change that invalidates a step reopens it at once (IR-704).
   const allErrors = validateAll(form, role, emailDomains);
   const answered = answers.agree && answers.ai !== null;
   const complete = STEPS.map((_, i) =>
     !hasAny(stepErrors(allErrors, i)) && (i !== LAST_STEP || answered),
   );
-  // A server refusal reopens only its own step (IR-708): the steps after it
-  // were answered and checked, so they stay completed and reachable.
+  // A server refusal reopens only its own step (IR-708).
   const refused = STEPS.map((_, i) => hasAny(stepErrors(serverErrors, i)) || (i === 0 && !!roleRefusal));
 
   const collegeNum = Number(form.college_id);
@@ -347,14 +325,12 @@ export default function SignupPage() {
     setErrors((prev) => ({ ...prev, [name]: errs[name] }));
   };
 
-  /** Shows one step's errors, as Continue and Register do. */
   const revealStep = (i: number, errs: FieldErrors) => {
     const fields = STEPS[i].fields;
     setTouched((prev) => ({ ...prev, ...Object.fromEntries(fields.map((k) => [k, true])) }));
     setErrors((prev) => ({ ...prev, ...Object.fromEntries(fields.map((k) => [k, errs[k]])) }));
   };
 
-  /** Continue checks the step on screen and nothing after it (IR-704 story 18). */
   const handleContinue = () => {
     if (step === 0 && emailDomains === null) return;
     const errs = validateAll(form, role, emailDomains);
@@ -368,15 +344,10 @@ export default function SignupPage() {
 
   const handleRegister = async () => {
     const errs = validateAll(form, role, emailDomains);
-    // The notice's answers are checked with the fields, not after them, so one
-    // press of Register shows everything that is missing at once (IR-540).
+    // Checked with the fields, so one press of Register shows everything missing (IR-540).
     setAnswerErrors(missingAnswers(answers));
     revealStep(LAST_STEP, errs);
-    // The tabs never reach Security past an incomplete step, so this is a
-    // guard: whatever got here, an incomplete form is never sent, and the
-    // registrant is taken to the earliest step that needs them.
-    // A refusal not yet answered by a change counts too: the same request
-    // would only be refused again.
+    // A guard: an incomplete form, or a refusal not yet answered by a change, is never sent.
     const earliest = STEPS.findIndex((_, i) => hasAny(stepErrors(errs, i)) || refused[i]);
     if (earliest !== -1 && earliest < LAST_STEP) {
       revealStep(earliest, errs);
@@ -398,7 +369,6 @@ export default function SignupPage() {
         last_name:        form.last_name.trim(),
         password:         form.password,
         confirm_password: form.password2,
-        // The notice the registrant was shown, and both answers (ADR-054, IR-790).
         agree_dpa:        true,
         ai_consent:       answers.ai === true,
         notice_version:   notice.version,
@@ -415,8 +385,7 @@ export default function SignupPage() {
         setFormAlert(UNREACHABLE);
         return;
       }
-      // A newer notice was published while the form was open: show it, and ask
-      // for both answers again, since they were given to the older one.
+      // A newer notice was published: ask again, since both answers were given to the older one.
       const newer = staleNoticeFrom(err);
       if (newer) {
         setNotice(newer);
@@ -441,13 +410,11 @@ export default function SignupPage() {
       }
       setServerErrors(onFields);
       setRoleRefusal(onRole);
-      // The registrant goes to the earliest step a refusal names (IR-708);
-      // every answer is kept, and the steps after it stay completed.
+      // Go to the earliest step a refusal names (IR-708), keeping every answer.
       const earliestRefused = onRole
         ? 0
         : STEPS.findIndex((s) => s.fields.some((name) => onFields[name]));
       const returned = earliestRefused !== -1 && earliestRefused < LAST_STEP;
-      // Anything no field owns is said with the rest, in the dialog.
       const unowned = elsewhere.join(" ");
       if (returned) {
         goTo(earliestRefused);
@@ -458,9 +425,7 @@ export default function SignupPage() {
       } else if (unowned) {
         setFormAlert({ title: "Registration failed", body: unowned });
       }
-      // With no dialog, focus goes straight to the first refused field; with
-      // one, it goes there when the dialog closes, or the page would pull
-      // focus out of the dialog as it opened.
+      // With a dialog, focus moves when it closes, or the page would pull focus out as it opened.
       focusInvalid.current = !returned && !unowned && Object.keys(onFields).length > 0;
     } finally {
       setSubmitting(false);
@@ -468,12 +433,8 @@ export default function SignupPage() {
   };
 
   /**
-   * Closes the failure's dialog and starts the registrant where the answer is
-   * needed: the chosen role when the role was refused (it comes first on
-   * Identity and has no invalid state of its own), else the first field marked
-   * wrong, else the step's forward action. It runs after the dialog's own focus
-   * restore, which has nothing to go back to: Register was disabled while the
-   * request was in flight.
+   * Runs after the dialog's own focus restore, which has nothing to go back to: Register was disabled. A
+   * refused role comes first, as it has no invalid state of its own.
    */
   const closeFormAlert = () => {
     setFormAlert(null);
@@ -503,9 +464,7 @@ export default function SignupPage() {
     setTouched(withoutAffiliation);
   };
 
-  // An error shows once its field has been touched, as before IR-539; the
-  // primitives then make it the field's description and mark it invalid. A
-  // server refusal shows until the field changes (IR-708).
+  // An error shows once its field is touched; a server refusal until the field changes (IR-708).
   const field = (name: FieldName) => ({
     value:    form[name],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -517,8 +476,7 @@ export default function SignupPage() {
     reserveErrorSpace: true,
   });
 
-  // Feedback in words, with the check as decoration (IR-539): the hint says
-  // the same thing whether or not its colour or its glyph is seen.
+  // The hint says the same in words whether or not its colour or glyph is seen (IR-539).
   const passwordHint = form.password.length >= PASSWORD_MIN_LENGTH
     ? <><i className="fas fa-check mr-1.5" aria-hidden />At least {PASSWORD_MIN_LENGTH} characters</>
     : `At least ${PASSWORD_MIN_LENGTH} characters`;
@@ -557,7 +515,7 @@ export default function SignupPage() {
           <p className="mt-section text-pretty text-body text-ink-quiet">
             You can sign in once it is verified. Signing in shows that your request is waiting.
           </p>
-          {/* ADR-045 §7: a lost or expired link never means registering again (IR-643). */}
+          {/* ADR-045 §7: a lost or expired link never means registering again. */}
           <p className="mt-section text-pretty text-body text-ink-quiet">
             No email after a few minutes? Check spam, or{" "}
             <Link
@@ -569,10 +527,9 @@ export default function SignupPage() {
             </Link>
             .
           </p>
-          {/* Not "contact RDCO": an email is read-only to every IRIS screen,
-              RDCO's included, so the only fix IRIS offers is a fresh registration.
-              An unverified account is deleted after UNVERIFIED_REGISTRATION_DAYS
-              (30), and registering again on its address replaces it (IR-705). */}
+          {/* Not "contact RDCO": an email is read-only to every IRIS screen, so the only fix is to register again.
+              An
+              unverified account is deleted after UNVERIFIED_REGISTRATION_DAYS and replaced on re-register (IR-705). */}
           <p className="mt-section text-pretty text-small text-ink-quiet">
             If that address is wrong, register again with the right one. An account that is never verified is
             deleted after 30 days.
@@ -585,9 +542,7 @@ export default function SignupPage() {
     );
   }
 
-  // A step counts as completed only when every step before it is too: a later
-  // step finished earlier cannot be reached past one an answer has reopened
-  // (IR-704 story 17).
+  // Completed only when every earlier step is too (IR-704 story 17).
   const tabs: EntryStep[] = STEPS.map(({ name, shortName }, i) => ({
     name,
     shortName,
@@ -600,7 +555,6 @@ export default function SignupPage() {
   const fullName = [form.first_name.trim(), form.last_name.trim()]
     .filter(Boolean).join(" ");
 
-  // What sits under the step heading in the left column, beside the fields.
   const aside: ReactNode = [
     <>Use the email your institution gave you. We send a verification link to it.</>,
     <>
@@ -610,8 +564,7 @@ export default function SignupPage() {
     null,
   ][step];
 
-  // Step 3's summary (IR-708): what will be sent, minus the passwords, each
-  // line with a way back to the step that asked for it. Names, not ids.
+  // What will be sent, minus the passwords, each line linking back to its step (IR-708).
   const affiliationName = role === "Student"
     ? allCourses.find((c) => String(c.id) === form.course_id)?.name
     : allDepts.find((d) => String(d.id) === form.dept_id)?.name;
@@ -635,9 +588,8 @@ export default function SignupPage() {
           <h2 className="text-balance font-display text-display font-semibold text-ink">
             Create an Account
           </h2>
-          {/* The index tabs above already show the steps (audit US-08), so this
-              line is not drawn. It stays as the heading focus moves to on each
-              step, so a screen reader still hears where it is. */}
+          {/* Not drawn (audit US-08), but it stays as the heading focus moves to, so a screen reader hears the
+              step. */}
           <h3
             ref={stepHeadingRef}
             tabIndex={-1}
@@ -655,8 +607,6 @@ export default function SignupPage() {
               <h4 id={summaryId} className="text-small font-semibold text-ink">Check your details</h4>
               <dl className="mt-2 divide-y divide-divider">
                 {summary.map(({ term, value, owner }) => (
-                  // dt and dd sit directly in the div, as a dl group must; the
-                  // Change link rides in the dd beside the value it changes.
                   <div key={term} className="py-1">
                     <dt className="text-label font-semibold text-ink-quiet">{term}</dt>
                     <dd className="flex items-center gap-3">
@@ -681,8 +631,6 @@ export default function SignupPage() {
           )}
         </div>
 
-        {/* gap-3, as on sign in: each field already keeps a 20px error line
-            under it, so gap-5 on top of that read as loose. */}
         <div key={step} className="flex flex-col gap-3 motion-safe:animate-step-fade lg:col-span-3">
           {loadFailed && step <= 1 && (
             <AuthAlert variant="error" title="Some of this form didn't load">
@@ -697,9 +645,6 @@ export default function SignupPage() {
 
           {step === 0 && (
             <>
-              {/* A real radio group (IR-539): it announces its question, both
-                  choices and which one is chosen, and the arrow keys move
-                  between them. */}
               <fieldset role="radiogroup" aria-describedby={roleRefusal ? roleRefusalId : undefined}>
                 <legend className="mb-1 text-sm font-medium text-ink-quiet">I am registering as</legend>
                 <div className="grid grid-cols-2 gap-2">
@@ -724,7 +669,6 @@ export default function SignupPage() {
                     </label>
                   ))}
                 </div>
-                {/* The same one-line slot as the fields' (IR-1303). */}
                 <div className="mt-1.5 min-h-5">
                   {roleRefusal && (
                     <p id={roleRefusalId} className="flex items-start gap-1.5 text-small text-accent">
@@ -811,7 +755,7 @@ export default function SignupPage() {
                 required
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
-                // No placeholder: the hint below already says it, and says it while typing.
+                // No placeholder: the hint below already says it.
                 hint={passwordHint}
                 {...field("password")}
                 trailing={
@@ -841,10 +785,7 @@ export default function SignupPage() {
                 }
               />
 
-              {/* The server's current notice and its two answers (ADR-054,
-                  IR-790): the same notice and questions a signed-in person
-                  answers. The notice opens in place, so reading it clears
-                  nothing. */}
+              {/* The notice opens in place, so reading it clears nothing. */}
               <div className="border-t border-divider pt-5">
                 <button
                   type="button"
@@ -852,7 +793,6 @@ export default function SignupPage() {
                   aria-expanded={noticeOpen}
                   aria-controls={noticeId}
                   onClick={() => setNoticeOpen((v) => !v)}
-                  // 44px tall, as sign-in's "Forgot password?" is (2.5.5).
                   className={`inline-flex min-h-11 items-center gap-1.5 rounded-control text-small font-semibold text-accent hover:underline ${FOCUS_RING}`}
                 >
                   <i className={`fas ${noticeOpen ? "fa-chevron-up" : "fa-chevron-down"} text-label`} aria-hidden />
@@ -884,7 +824,6 @@ export default function SignupPage() {
                 />
               </div>
 
-              {/* Said before anything is sent, so the wait after it surprises no one (IR-533). */}
               <div>
                 <p id={nextStepsId} className="text-small font-semibold text-ink-quiet">What happens next</p>
                 <ol aria-labelledby={nextStepsId} className="mt-1 list-decimal space-y-0.5 pl-5 text-small text-ink-quiet">
@@ -895,15 +834,11 @@ export default function SignupPage() {
             </>
           )}
 
-          {/* The forward action first in the source, so a phone reads it
-              first; from `sm` up Back sits on its left. `size="full"` carries
-              the 44px step. */}
+          {/* Forward action first in source, so a phone reads it first; from `sm` up Back sits on its left. */}
           <div className="mt-2 flex flex-col gap-3 sm:flex-row-reverse">
             <div className="sm:flex-1">
               {step < LAST_STEP ? (
-                // Busy while the form's options and the accepted email domains
-                // load: until they have, Continue has nothing to check the email
-                // against and would ignore the press (IR-1417).
+                // Until options and email domains load, Continue would ignore the press (IR-1417).
                 <Button type="submit" variant="primary" size="full" loading={loadingRef}>
                   {step === 0 ? "Continue to affiliation" : "Continue to security"}
                 </Button>
@@ -942,11 +877,7 @@ export default function SignupPage() {
   );
 }
 
-/**
- * The show/hide toggle in a password field's trailing slot, as on sign in
- * (IR-204). Its accessible name begins with the word it shows, so "click Show"
- * still matches for a voice user (2.5.3), and its box is 44 by 44 (2.5.5).
- */
+/** The accessible name begins with the visible word (2.5.3), in a 44px box (2.5.5). */
 function PasswordToggle({ shown, onToggle, what }: { shown: boolean; onToggle: () => void; what: string }) {
   return (
     <button

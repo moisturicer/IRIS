@@ -348,9 +348,8 @@ class RebuildFromAccessHistoryTests(APITestCase):
 
         self.rebuild()
 
-        # Rule change, decided 2026-11-12 by Hermoine Zozobrado: a deleted
-        # account's view stays in the count, as it does when an account is
-        # deleted after viewing. Its row is never stored.
+        # A deleted account's view stays in the count, as it does when an
+        # account is deleted after viewing. Its row is never stored.
         self.assertEqual(self.views_of(published), 3)
 
     def test_a_deleted_account_is_counted_but_not_remembered(self):

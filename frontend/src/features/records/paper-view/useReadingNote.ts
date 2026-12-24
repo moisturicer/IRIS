@@ -70,23 +70,12 @@ function readNote(data: unknown): { body: string; revision: number } | null {
 }
 
 /**
- * The reader's private note on one Record, with autosave they can trust
- * (IR-580, ADR-064).
- *
- * Held by the page, not the panel, so closing the panel keeps the draft. Three
- * rules make "Saved" mean something:
- *
- * - **A write names the revision it started from.** The server refuses a stale
- *   one with its own text; this hook then pauses autosave and shows both texts,
- *   and nothing is overwritten until the reader chooses.
- * - **A failure keeps the draft** and says so; it never reports Saved.
- * - **The note is not read from `localStorage`**, and no draft is written there
- *   (ADR-044 §7: a browser-stored draft would show the next person on a shared
- *   PC what the last one wrote).
- *
- * `enabled` defers the first request until Notes is first opened. Leaving the
- * page, or moving to another Record, sends a pending draft once on the way out;
- * that last send is best effort, which is what the unsaved-leave warning is for.
+ * The reader's private note on one Record, with autosave (IR-580, ADR-064), held by the page so closing the
+ * panel keeps the draft.
+ * - A write names the revision it started from; a stale one pauses autosave until the reader chooses.
+ * - A failure keeps the draft and never reports Saved.
+ * - No draft goes in `localStorage`, which the next person on a shared PC could read (ADR-044 §7).
+ * `enabled` defers the first request. Leaving sends a pending draft once, best effort.
  */
 export function useReadingNote(
   recordId: number,

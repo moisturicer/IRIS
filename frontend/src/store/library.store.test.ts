@@ -1,8 +1,4 @@
-/**
- * The account library store (IR-566, ADR-044 §6; IR-572, ADR-070): one
- * session's saves and folders, optimistic with a visible rollback, and fenced
- * across account switches.
- */
+/** The account library store (IR-566, IR-572): optimistic with rollback, fenced across account switches. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { libraryApi, type FolderEntry, type SavedRecordEntry } from "@/api/library";
@@ -12,7 +8,6 @@ import type { RecordListItem } from "@/types/records";
 import { useAuthStore } from "./auth.store";
 import { useLibraryStore } from "./library.store";
 
-// IR-572 adds the folder calls: the store now reads folders with the saves.
 vi.mock("@/api/library", () => ({
   libraryApi: {
     saves: vi.fn(), save: vi.fn(), unsave: vi.fn(),

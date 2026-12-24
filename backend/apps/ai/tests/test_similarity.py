@@ -1,18 +1,5 @@
-"""Related institutional works, on record vectors (IR-285, ADR-029 §5, §7).
-
-`GET /records/<id>/similar/` used to rank with record-level PostgreSQL
-full-text search through `publicly_visible()` — the second, narrower
-visibility rule the rest of this work spent three tickets removing. It was the
-last caller of the module IR-285 deletes.
-
-So these are two assertions in one file, deliberately: that similarity means
-what ADR-029 says it means, and that it is governed by the **same** predicate
-as every other retrieval result. The second is the one that matters, and it is
-asserted at the HTTP boundary, because that is where a leak would be visible.
-
-Runs against a deterministic fake embedder — no vendor account, for the reason
-`retrieval/tests/test_visibility.py` states: a security test that only runs
-where a paid key is configured is a security test that does not run.
+"""Related institutional works, on record vectors (IR-285, ADR-029 §5, §7), governed
+by the **same** visibility predicate as every other retrieval result.
 """
 
 import pytest
@@ -121,9 +108,7 @@ class SimilarRecordsTests:
     def test_a_record_the_reader_may_not_open_is_never_returned(
         self, embedder, space
     ):
-        """The point of the migration. The old path used `publicly_visible()`,
-        a second and narrower rule; this uses the one every other retrieval
-        result is governed by."""
+        """The old path's `publicly_visible()` was a second, narrower rule."""
         author = make_user("author@cit.edu")
         stranger = make_user("stranger@cit.edu")
         seed = make_record(

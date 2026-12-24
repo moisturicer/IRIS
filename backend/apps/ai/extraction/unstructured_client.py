@@ -1,8 +1,7 @@
-"""Unstructured's Platform API, ``hi_res``, as a ``StructuredExtractor`` (IR-985, ADR-067).
+"""Unstructured's Platform API, ``hi_res``, as a ``StructuredExtractor`` (ADR-067).
 
-Synchronous: each attempt's timeout grows with the page count and one timeout
-is retried. The endpoint returns no upload or job id, so there is nothing to
-delete; what it retains is ADR-067 open condition 1.
+Each attempt's timeout grows with page count and one timeout is retried. The
+endpoint returns no id, so there is nothing to delete (ADR-067 open condition 1).
 """
 
 import base64
@@ -225,8 +224,7 @@ def _signed(value: Any) -> bool:
 
 def _figures(elements: list, document: NormalizedDocument, max_figures: int,
              max_pixels: int) -> tuple[FigureImage, ...]:
-    """Each shaped Image's ``image_base64`` as a Figure (IR-987, ADR-067 decision 10).
-    Page and caption come from shaping, so a Figure joins its element by name."""
+    """Each shaped Image's ``image_base64`` as a Figure, joined by name (IR-987)."""
     shaped = {e.figure: e for e in document.elements if e.kind == "image" and e.figure}
     figures: list[FigureImage] = []
     for item in elements:

@@ -2,19 +2,10 @@ import { forwardRef, useId, type ReactNode, type SelectHTMLAttributes } from "re
 
 import { FieldLabel, type FieldMarker } from "./FieldLabel";
 
-// The same steps as Input's, so a select beside a text field is the same
-// height and type size (IR-539). They live on the primitive for Input's reason:
-// clsx has no tailwind-merge, so a caller's padding would not replace these.
-// `pr-10` leaves room for the chevron at both steps. "sm" (IR-585) is the
-// 36px toolbar step -- Sort and Folder in the library -- where a select sits in
-// a row of controls rather than in a form, so it has no Input beside it. It is
-// below 12-accessibility.md section 4's 44px target: the toolbar's own controls
-// are 36px and the old selects were too, so this keeps the row even and leaves
-// the gap visible in one place for the toolbar to close.
+// Same steps as Input's (IR-539), for its reason: no tailwind-merge. "sm" (IR-585) is the library's 36px
+// toolbar step, below the 44px target of 12-accessibility.md section 4.
 type Size = "sm" | "md" | "lg";
 
-// `chevron` is the drawn arrow's right padding, kept beside the control's own
-// so a new step is added in one place.
 const SIZES: Record<Size, { control: string; chevron: string }> = {
   sm: { control: "min-h-9 pl-2 pr-8 py-1 text-small",  chevron: "pr-2.5" },
   md: { control: "pl-3 pr-10 py-2 text-control",       chevron: "pr-4" },
@@ -27,11 +18,7 @@ type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "requi
   label?:    string;
   error?:    string;
   hint?:     ReactNode;
-  /**
-   * Keeps a one-line slot under the field for its hint or error, even when
-   * there is neither, so a message appearing never moves what is below it
-   * (IR-1303). Off by default: most forms let the message take its own room.
-   */
+  /** Keeps a line under the field so a message never moves what is below it (IR-1303). */
   reserveErrorSpace?: boolean;
   size?:     Size;
   /**
@@ -39,16 +26,12 @@ type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "requi
    * (IR-585). The error and hint still sit underneath.
    */
   inline?:   boolean;
-  /** The `<option>`s and `<optgroup>`s. */
   children:  ReactNode;
 };
 
 /**
- * A native `<select>` with Input's contract (IR-539): a label tied to it by a
- * derived id, the error or hint as its accessible description, and
- * `aria-invalid` while it has an error. It stays native rather than a custom
- * listbox so the keyboard, the phone's picker and `<optgroup>` work as each
- * platform expects, with nothing to re-implement.
+ * A native `<select>` with Input's contract (IR-539), so the keyboard, the phone's picker and
+ * `<optgroup>` work as each platform expects.
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   (
@@ -103,9 +86,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       <div className="flex flex-col gap-1">
         <div className={inline ? "flex items-center gap-2" : "flex flex-col gap-1"}>
           {label && <FieldLabel htmlFor={selectId} label={label} optional={optional} />}
-          {/* Inline, the control takes the rest of its row, so a caller that
-              sizes the row sizes the box: it then keeps that width whatever its
-              options are (IR-1313). Not inline, it already fills its column. */}
+          {/* Inline, the control keeps the row's width whatever its options are (IR-1313). */}
           <div className={inline ? "relative min-w-0 flex-1" : "relative"}>
             <select
               ref={ref}
@@ -126,8 +107,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             >
               {children}
             </select>
-            {/* `appearance-none` removes the platform arrow, so one is drawn. It
-                is decoration: the combobox role already says it opens. */}
+            {/* `appearance-none` removes the platform arrow, so a decorative one is drawn. */}
             <span
               aria-hidden
               className={`pointer-events-none absolute inset-y-0 right-0 flex items-center ${SIZES[size].chevron} text-xs text-ink-quiet`}

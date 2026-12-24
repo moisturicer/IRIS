@@ -1,40 +1,21 @@
-// IR-414 automated pre-pass: every redesigned screen at the four viewports of
-// docs/frontend_redesign_spec.md Appendix F · F12 (360, 768, 1280, 1745 px)
-// plus 200 % zoom, in headless Chromium.
+// IR-414 automated pre-pass over every redesigned screen at 360, 768, 1280 and 1745 px plus 200 % zoom
+// (docs/frontend_redesign_spec.md Appendix F · F12), in headless Chromium.
 //
-// It is a PRE-PASS, not F12's evidence. It cannot judge what a person must
-// (legibility, whether a focus order makes sense, a real device, NFR-U2's timed
-// participants), so its output says "automated" on every line and feeds the
-// human pass rather than replacing it.
-//
-// Per screen x viewport it records:
-//   * horizontal overflow (WCAG 1.4.10 Reflow): scrollWidth > clientWidth;
-//   * axe-core violations (WCAG 2.x A/AA tags), with impact — colour contrast
-//     included, because this is a real browser, unlike jsdom;
-// and at 360 px and 1280 px a keyboard walk: Tab up to MAX_TABS stops, noting
-// each stop with no visible focus indicator, each stop covered by another
-// element (a sticky bar, a header), and whether focus cycles in a short loop.
-// Separately, at 360, 1280 and 200 %, F6's deferred Review-section checks
-// (IR-414 comment of 2026-10-07): toolbar arrow keys, the sticky bar over the
-// timeline's last entry, and the Request documents dialog's focus in, Tab
-// trap, Escape and focus return. It opens that dialog and never sends it.
-//
-// 200 % zoom is emulated as a 1280x720 window at 200 %: a 640x360 CSS-pixel
-// viewport at device scale factor 2, which is what the browser lays out.
+// A PRE-PASS, not F12's evidence: it cannot judge legibility, focus order or a real device, so its output
+// says "automated". It records horizontal overflow, axe-core violations (contrast included), a keyboard
+// walk at 360 and 1280 px, and F6's Review-section checks. 200 % zoom is emulated as 640x360 at device
+// scale factor 2.
 //
 // Run (from frontend/, with the stack up and the seeded demo accounts):
 //   npm i --no-save playwright@1.64.1 && npx playwright install chromium
 //   npm run dev -- --port 5174 &
-//   node scripts/ir414-prepass.mjs --base http://localhost:5174 --out <dir> \
+//   node scripts/ir414-prepass.mjs --base http://localhost:5174 --out <dir> \\
 //     [--api http://127.0.0.1:<port> --backend-ref <commit>]
-// The backend must run the same commit as this frontend: see --api below.
-// It signs in twice per role (1x and 2x), roughly 20 of the backend's 100
-// anonymous requests a day per IP, and moves between screens without reloading.
-// It writes <dir>/prepass.json, <dir>/prepass.md and a screenshot per cell.
-// prepass.json is saved after every cell; rerunning into the same <dir> resumes,
-// skipping cells that finished cleanly. `--only <text>` runs a slice by name.
-// It never submits a form, sends an Ask IRIS question, or records a decision:
-// it reads screens only.
+// The backend must run the same commit as this frontend: see --api below. It signs in twice per role,
+// about 20 of the backend's 100 anonymous requests a day per IP.
+//
+// Writes <dir>/prepass.json, <dir>/prepass.md and a screenshot per cell; rerunning into the same <dir>
+// resumes. `--only <text>` runs a slice by name. It reads screens only: no form, question or decision is sent.
 
 import { chromium } from "playwright";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -47,11 +28,8 @@ const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 );
 const BASE = args.base ?? "http://localhost:5174";
-// --api <origin> sends the browser's /api calls to that backend instead of the
-// dev server's proxy. The frontend and the backend must be the same commit: a
-// pass against an older backend reports the API's gaps as the interface's
-// failures (found 2026-11-01 — a backend 78 commits behind crashed Paper View
-// for want of IR-685's `routing.targets`). --backend-ref names what it runs.
+// --api <origin> sends /api calls there instead of the dev server's proxy. Frontend and backend must be
+// the same commit, or the API's gaps read as interface failures. --backend-ref names what it runs.
 const API = args.api ? args.api.replace(/\/$/, "") : null;
 const FRONTEND_REF = (() => {
   try { return execSync("git rev-parse --short HEAD", { cwd: path.dirname(fileURLToPath(import.meta.url)) }).toString().trim(); } catch { return "unknown"; }
@@ -124,7 +102,6 @@ const INTERACTIONS = [
 ];
 const INTERACTION_VIEWPORTS = ["360", "1280", "1280@200%"];
 
-// --only <substring> narrows the run to matching screen names, for iterating.
 const only = (list) => (args.only ? list.filter((s) => s.name.toLowerCase().includes(args.only.toLowerCase())) : list);
 
 const firstLine = (e) => String(e?.message ?? e).split(/\r?\n/)[0];
@@ -135,12 +112,8 @@ async function settle(page) {
   await page.waitForTimeout(400);
 }
 
-// Signed in, move between screens as the app does — push the URL and let the
-// router answer popstate — never by reloading. A reload re-hydrates the
-// session from the refresh token, and /auth/token/refresh/ counts against the
-// same anonymous throttle as sign-in: reloading per cell spent the whole day's
-// budget for localhost in one run. A cell then also starts from a clean page:
-// the previous screen's dialogs and focus are gone with the route.
+// Move between screens without reloading: a reload refreshes the session, which counts against the same
+// anonymous throttle as sign-in and can spend the day's budget.
 async function nav(page, url, signedIn) {
   if (!signedIn) return page.goto(BASE + url);
   await page.evaluate((to) => {
@@ -168,9 +141,7 @@ async function signIn(page, role, attempts = 3) {
       return;
     } catch (e) {
       if (status === 429) throw new Error(`login throttled or locked (429) for ${role}@cit.edu`);
-      // A refusal is an answer: retrying it counts as another failed attempt
-      // toward the account lockout (IR-555). Found when a coordinator account
-      // missing from an older seed was retried until it locked.
+      // A refusal is an answer: retrying it counts toward the account lockout (IR-555).
       if (status !== null && status < 500) throw new Error(`login refused (${status}) for ${role}@cit.edu — is the account seeded (manage.py seed_demo)?`);
       if (attempt >= attempts) throw new Error(`${firstLine(e)} (login status ${status ?? "none"}, ${attempt} attempts)`);
       await page.waitForTimeout(20000);
@@ -185,7 +156,6 @@ async function overflow(page) {
     const doc = document.documentElement;
     const over = doc.scrollWidth - doc.clientWidth;
     if (over <= 1) return null;
-    // Name the widest offenders so a person knows where to look.
     const offenders = [...document.querySelectorAll("body *")]
       .filter((el) => el.getBoundingClientRect().right > doc.clientWidth + 1)
       .filter((el) => !el.parentElement || el.parentElement.getBoundingClientRect().right <= doc.clientWidth + 1)
@@ -237,7 +207,6 @@ async function keyboardWalk(page) {
     });
     if (stop.body) break;
     stops.push(stop);
-    // A short cycle: focus came back to the first stop.
     if (stops.length > 1 && stop.key === stops[0].key) break;
   }
   const unique = new Map(stops.map((s) => [s.key, s]));

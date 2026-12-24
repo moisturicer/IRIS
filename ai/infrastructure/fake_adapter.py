@@ -1,14 +1,7 @@
 """A deterministic fake embedder.
 
-Not a mock: it does not record calls or return canned values. It is a real,
-if useless-for-retrieval, implementation of ``EmbeddingProvider`` — it hashes
-text to a stable vector, so the same text always produces the same vector,
-in-process and across processes, without a network call or an API key.
-
-This is what lets the port's contract suite run in CI and on a laptop with
-no vendor credentials: the contract (determinism, dimension, batch ordering)
-is a property of the port, not of any one vendor, and should be checkable
-without paying a vendor to check it.
+Text hashes to a stable vector, so the port's contract suite runs with no
+network call or vendor key.
 """
 
 import hashlib
@@ -23,16 +16,10 @@ DEFAULT_DIMENSIONS = 1024  # voyage-context-4's default (ADR-015), so a fake
 
 
 class DeterministicFakeEmbeddingProvider(EmbeddingProvider):
-    """Hashes text to a unit-ish vector of ``dimensions`` floats.
+    """Hashes text to a vector of ``dimensions`` floats in ``[-1.0, 1.0]``.
 
-    The hash is seeded per output component (``sha256(f"{text}:{i}")``) so
-    the vector has ``dimensions`` independent-looking values rather than one
-    hash digest tiled to length — tiling would make every chunk of 32 bytes
-    identical and defeat any test that checks the vector is not degenerate.
-
-    Each component is mapped into ``[-1.0, 1.0]`` so the shape resembles a
-    real embedding closely enough to exercise code that assumes that range
-    (e.g. cosine similarity), without claiming to carry any semantic meaning.
+    Seeded per component: tiling one digest would make every 32-byte chunk
+    identical and hide a degenerate vector from the tests.
     """
 
     def __init__(self, dimensions: int = DEFAULT_DIMENSIONS):

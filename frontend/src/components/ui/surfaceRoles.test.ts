@@ -1,10 +1,4 @@
-/**
- * Surface roles and the quiet tone (IR-558; 01-design-system.md section 0).
- *
- * Theme-aware canvas, content surfaces, overlays and scrims, defined once in
- * Tailwind, so a chip on a card inherits the card's white rather than adding
- * a grey of its own.
- */
+/** Surface roles and the quiet tone (IR-558): theme-aware canvas, surface, overlay and scrim. */
 import { describe, expect, it } from "vitest";
 import resolveConfig from "tailwindcss/resolveConfig";
 
@@ -31,9 +25,7 @@ const dark = { ...light, ...tokens(':root[data-theme="dark"]') };
 const binding = (role: string) => `rgb(var(--iris-${role}) / <alpha-value>)`;
 
 describe("surface roles", () => {
-  // IR-1132: every page sits on white, as Discover does. The ground is still
-  // its own role, so a screen asks for `canvas` and the ground can change
-  // again in one place, but it is no longer a grey of its own.
+  // IR-1132: every page sits on white, but the ground keeps its own `canvas` role.
   it("defines canvas, surface and overlay as opaque white, once", () => {
     for (const role of ["canvas", "surface", "overlay"]) {
       expect(colors[role]).toBe(binding(role));
@@ -55,7 +47,6 @@ describe("the quiet tone and the secondary pill", () => {
     expect(PILL_SECONDARY).toContain("ring-divider");
   });
 
-  // IR-1290: five tones, each told apart by its text and outline colour.
   it("stay told apart from the other tones by text and outline once quiet loses its fill", () => {
     expect(new Set(Object.values(TONES)).size).toBe(5);
     expect(TONES.quiet).toContain("text-ink");
@@ -68,11 +59,7 @@ describe("the quiet tone and the secondary pill", () => {
     expect(TONES.settled).toContain("ring-ink");
   });
 
-  // IR-1290 replaces IR-1097's "only Attention is filled": a status is always
-  // a white chip with its tone in the text and the outline. A solid maroon fill
-  // is the one action to take next, so no status may wear it, Attention
-  // included, and a status never reads as a button, a selection or a here by
-  // its fill alone.
+  // IR-1290: no status is filled, so none reads as the one action to take next.
   it("fill no tone", () => {
     for (const [tone, classes] of Object.entries(TONES)) {
       expect(classes, tone).not.toMatch(/(?<![:\w-])bg-(?!transparent|surface\b|white\b)/);
@@ -91,8 +78,7 @@ describe("the highlight tokens (IR-1097, D6)", () => {
     expect([light.pen, light["pen-wash"], light["pen-now"]]).toEqual(["#B4474B", "#FBEAEA", "#F5D5D6"]);
   });
 
-  // IR-1290: the two status hues, with the values the contrast figures in
-  // DESIGN.md were computed from.
+  // The values the contrast figures in DESIGN.md were computed from.
   it("define the cleared green and the review amber: text, outline and wash", () => {
     for (const role of ["cleared", "review"]) {
       expect(colors[role]).toEqual({ DEFAULT: binding(role), line: binding(role + "-line"), wash: binding(role + "-wash") });

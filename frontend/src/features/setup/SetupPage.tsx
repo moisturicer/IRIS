@@ -1,24 +1,10 @@
 /**
- * RDCO's Setup page (ADR-063 decision 9): three sections, switched at the top
- * and kept in the address: Requirements & Templates (IR-971), Areas (`?section=areas`,
- * IR-1397, in `AreasSection.tsx`) and the Notice
- * (`?section=notice`, IR-972, in `NoticeSection.tsx`). Only the open section
- * is read.
+ * RDCO's Setup page (ADR-063 decision 9): Requirements & Templates, Areas and Notice, kept in the address;
+ * only the open one is read.
  *
- * Requirements & Templates (decisions 1-12): one tab per record type: its description, then its requirements in order.
- * The Manuscript is a fixed first row: its description and Template can be
- * edited, but it can't be removed or made Optional. RDCO adds, edits, reorders
- * and removes the rest. A requirement's label is Required or Optional and never
- * blocks submitting. Removing one a paper has used hides it and keeps its
- * files; an unused one is deleted. A Template is a PDF, Word, spreadsheet or
- * image file up to 50 MB, and always downloads.
- *
- * Every change is saved at once and audited by the server.
- *
- * Requirements & Templates is Guidelines in edit mode (`Handbook`): the same
- * record-type rail, the same numbered rows in the same order, each row
- * carrying its edit controls and its Template slot, so RDCO edits exactly
- * what everyone reads.
+ * The Manuscript is a fixed first row that can't be removed or made Optional. Removing a requirement a
+ * paper has used hides it and keeps its files. Every change saves at once and is audited. The layout is
+ * Guidelines in edit mode (`Handbook`), so RDCO edits exactly what everyone reads.
  */
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -58,7 +44,6 @@ function isRecordTypeList(data: unknown): data is SetupRecordType[] {
   );
 }
 
-/** What the page says after a change: an outcome, or why it didn't happen. */
 type Outcome = { kind: "done" | "failed"; text: string } | null;
 
 const SECTIONS = [
@@ -74,8 +59,6 @@ export default function SetupPage() {
   const section: Section = asked === "notice" || asked === "areas" ? asked : "requirements";
   const sectionsId = useId();
   const tabRefs = useRef<Record<Section, HTMLButtonElement | null>>({ requirements: null, areas: null, notice: null });
-  // What Requirements & Templates has drawn: null while its first read is
-  // out, then whether a record type's requirements are on screen.
   const [requirementsShown, setRequirementsShown] = useState<boolean | null>(null);
 
   // RDCO's tour (IR-1394), once the record types are read, so it walks them.
@@ -91,7 +74,6 @@ export default function SetupPage() {
     setSearchParams(params, { replace: true });
   };
 
-  /* The ARIA tabs pattern: arrows move between the sections. */
   const onKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
@@ -147,7 +129,7 @@ export default function SetupPage() {
   );
 }
 
-/** `onShown`: null while the first read is out, then whether a type's requirements are drawn (the tour's). */
+/** For the tour: null while the first read is out, then whether requirements are drawn. */
 function RequirementsSection({ onShown }: { onShown?: (shown: boolean | null) => void }) {
   const read = useApiRead((signal) => setupApi.recordTypes({ signal }).then((r) => r.data), []);
   const [types, setTypes] = useState<SetupRecordType[] | null>(null);
@@ -162,7 +144,6 @@ function RequirementsSection({ onShown }: { onShown?: (shown: boolean | null) =>
     setSelected((current) => current ?? data[0]?.id ?? null);
   }, [read.status, read.data]);
 
-  /** Re-read after a change, keeping the page on screen meanwhile. */
   const refresh = async () => {
     try {
       const { data } = await setupApi.recordTypes();
@@ -188,7 +169,7 @@ function RequirementsSection({ onShown }: { onShown?: (shown: boolean | null) =>
   };
 
   const current = types?.find((rt) => rt.id === selected) ?? null;
-  // A list that arrived but is not yet drawn is still loading, as far as the tour goes.
+  // Still loading as far as the tour goes.
   const waiting = !types && (read.status === "loading" || (read.status === "ready" && isRecordTypeList(read.data)));
   const shown = waiting ? null : Boolean(current);
   useEffect(() => { onShown?.(shown); }, [shown, onShown]);
@@ -199,7 +180,6 @@ function RequirementsSection({ onShown }: { onShown?: (shown: boolean | null) =>
     setOutcome(null);
   };
 
-  /** A type RDCO adds (IR-1380): it opens at once, ready for its requirements. */
   const addType = async (name: string): Promise<string | null> => {
     setOutcome(null);
     try {
@@ -213,7 +193,7 @@ function RequirementsSection({ onShown }: { onShown?: (shown: boolean | null) =>
     }
   };
 
-  /* The ARIA tabs pattern: arrows (either axis, since the rail turns) move between record types. */
+  /* Either axis, since the rail turns. */
   const onTypeKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!types?.length) return;
     const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1
@@ -309,18 +289,10 @@ function RequirementsSection({ onShown }: { onShown?: (shown: boolean | null) =>
   );
 }
 
-/**
- * Run a change, re-read the list and say what happened. A failure is the
- * page's warning unless `onFailed` takes it: a popup does, because the page's
- * line sits behind its backdrop (IR-1315).
- */
+/** A popup takes the failure itself, because the page's line is behind its backdrop (IR-1315). */
 type Act = (
   work: () => Promise<unknown>, done: string, fallback: string, onFailed?: (text: string) => void,
 ) => Promise<boolean>;
-
-/* -------------------------------------------------------------------------- */
-/* RDCO's own record types (IR-1380)                                          */
-/* -------------------------------------------------------------------------- */
 
 function AddRecordType({ onAdd }: { onAdd: (name: string) => Promise<string | null> }) {
   const id = useId();
@@ -359,10 +331,7 @@ function AddRecordType({ onAdd }: { onAdd: (name: string) => Promise<string | nu
   );
 }
 
-/**
- * Rename, retire or restore a type RDCO added. The three defaults are fixed:
- * the review steps find them by name.
- */
+/** The three defaults are fixed: the review steps find them by name. */
 function TypeSettings({ recordType, act }: { recordType: SetupRecordType; act: Act }) {
   const fieldId = useId();
   const [name, setName] = useState(recordType.name);
@@ -459,10 +428,6 @@ function TypeSettings({ recordType, act }: { recordType: SetupRecordType; act: A
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* The record type's description                                              */
-/* -------------------------------------------------------------------------- */
-
 function TypeDescription({ recordType, act }: { recordType: SetupRecordType; act: Act }) {
   const fieldId = useId();
   const [text, setText] = useState(recordType.description);
@@ -504,10 +469,6 @@ function TypeDescription({ recordType, act }: { recordType: SetupRecordType; act
     </section>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Requirements & Templates                                                   */
-/* -------------------------------------------------------------------------- */
 
 function Requirements({ recordType, act }: { recordType: SetupRecordType; act: Act }) {
   const titleId = useId();
@@ -589,11 +550,7 @@ function Requirements({ recordType, act }: { recordType: SetupRecordType; act: A
   );
 }
 
-/**
- * One requirement as Guidelines draws it, numbered in the margin, with its
- * edit controls at the end of the name line. `aria-label` names the group so a
- * row is found by its requirement.
- */
+/** `aria-label` names the group so a row is found by its requirement. */
 function RowFrame({ number, label, head, actions, children }: {
   number: number;
   label: string;
@@ -743,10 +700,6 @@ function RequirementRow({
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Templates                                                                  */
-/* -------------------------------------------------------------------------- */
-
 function TemplateControls({
   owner, templateName, act, upload, remove, download,
 }: {
@@ -794,7 +747,6 @@ function TemplateControls({
       <div
         className={cn(
           "flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-ink-quiet",
-          // A file on record is a boxed attachment; an empty slot is one quiet line.
           templateName && "rounded-control border border-divider bg-surface px-3 py-2",
         )}
       >
@@ -845,16 +797,7 @@ function TemplateControls({
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Forms                                                                      */
-/* -------------------------------------------------------------------------- */
-
-/**
- * Adding a requirement starts from the section's heading and is a popup
- * (IR-1315). Closing it by X, Escape, the backdrop or Cancel throws away what
- * was typed, with no question: the form is mounted only while open, so the
- * next open starts empty. The new requirement still goes last.
- */
+/** A popup from the section's heading (IR-1315). Mounted only while open, so closing discards what was typed. */
 function AddRequirement({ recordType, act }: { recordType: SetupRecordType; act: Act }) {
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -895,11 +838,7 @@ function AddRequirement({ recordType, act }: { recordType: SetupRecordType; act:
   );
 }
 
-/**
- * A requirement's Name, label and Description. Inline for Edit; with `dialog`
- * it is the Add popup, titled by the Modal, its actions in the footer and the
- * server's refusal (`dialog.problem`) shown inside it.
- */
+/** Inline for Edit; with `dialog` it is the Add popup, showing the server's refusal inside. */
 function RequirementForm({
   title, initial, submitLabel, onSubmit, onCancel, siblings, dialog,
 }: {
@@ -935,8 +874,7 @@ function RequirementForm({
     setSaving(false);
   };
 
-  // The Modal (a child, so its effect runs first) puts focus on its Close
-  // button; a popup with one job starts at Name instead.
+  // The Modal's effect runs first and focuses Close; this popup starts at Name instead.
   useEffect(() => {
     if (inDialog) nameRef.current?.focus();
   }, [inDialog]);
@@ -984,8 +922,7 @@ function RequirementForm({
           className={fieldClasses(false)}
         />
       </div>
-      {/* IR-1356: an IP document gets a status ITSO sets on each paper, and once
-          Filed or Approved its kind becomes the paper's public IP label. */}
+      {/* IR-1356: ITSO sets an IP document's status; once Filed or Approved its kind is the public IP label. */}
       <div>
         <label htmlFor={`${id}-ip-kind`} className={LABEL}>IP document</label>
         <p id={`${id}-ip-kind-hint`} className="mb-2 text-label text-ink-quiet">

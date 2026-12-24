@@ -1,20 +1,10 @@
 /**
- * Discover's first-page images, kept for the session (IR-1241).
+ * Discover's first-page images, kept in memory for the session (IR-1241; never `localStorage`, ADR-044 §7).
+ * The server sends them `no-store` (IR-821).
  *
- * The server sends each image `no-store` (IR-821), so the browser keeps
- * nothing. This map is what makes going back to Discover free: each record's
- * image is read once per session, and so is the answer that it has none.
- *
- * - **"None" is remembered, "pending" is not.** A 404 means there is no image
- *   to draw; a 202 means a worker is drawing it, so the next time the row
- *   appears it asks again. Nothing here polls (ADR-061).
- * - **One session only.** The map is emptied, and every object URL revoked,
- *   the moment `sessionEpoch` moves (sign-in, sign-out, session end), so the
- *   next person on a shared PC is shown nothing of the last one's.
- * - **Fenced.** A read started in one session and answered in the next is
- *   dropped, never stored.
- *
- * Memory only: nothing touches `localStorage` (ADR-044 §7).
+ * - 404 means no image and is remembered; 202 means one is being drawn, so ask again next time.
+ * - Emptied and every object URL revoked when `sessionEpoch` moves (shared PC).
+ * - A read answered in a later session than it started in is dropped.
  */
 import { useAuthStore } from "@/store/auth.store";
 
@@ -43,7 +33,6 @@ export function rememberFirstPage(recordId: number, image: Blob, session: number
   return url;
 }
 
-/** Remember that ``recordId`` has no image, unless the session moved. */
 export function rememberNoFirstPage(recordId: number, session: number): void {
   if (session !== firstPageSession()) return;
   if (!known.has(recordId)) known.set(recordId, null);

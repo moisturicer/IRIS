@@ -13,7 +13,6 @@ from apps.ai.retrieval.ports import RetrievedChunk
 from . import test_overview_whole_paper as whole_paper
 from .test_overview_whole_paper import _root as _overview_root
 
-# Re-exported by assignment so pytest collects the fixture.
 paper = whole_paper.paper
 
 

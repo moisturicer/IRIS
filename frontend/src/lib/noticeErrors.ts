@@ -13,7 +13,6 @@ export function staleNoticeFrom(err: unknown): DataNotice | null {
   return null;
 }
 
-/** True when the server refused because the current notice is unanswered. */
 export function isAcceptanceRequired(err: unknown): boolean {
   const response = (err as { response?: { status?: number; data?: { code?: string } } }).response;
   return response?.status === 403 && response.data?.code === ACCEPTANCE_REQUIRED_CODE;

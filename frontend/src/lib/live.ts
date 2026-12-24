@@ -1,18 +1,9 @@
 /**
- * Live updates (ADR-073, IR-1213): one hint stream per tab.
+ * Live updates (ADR-073, IR-1213): one hint stream per tab. The server sends topics, never data; pages
+ * refetch through the normal API (`useLiveRefresh`).
  *
- * The server sends hints, never data: `{"topics": ["reviews", "record:42"]}`.
- * A page that shows one of those topics refetches it through the normal API
- * (`useLiveRefresh`), so what it shows is exactly what a reload would show.
- *
- * The stream is `GET /api/v1/live/`, read with `fetch` so it carries the
- * `Authorization` header (`EventSource` cannot). It ends when its access token
- * expires; the next attempt answers 401, the session is refreshed through the
- * one refresh path (`refreshSession`), and the stream reopens. A refresh that
- * fails ends the session as any other request's would.
- *
- * A hint missed while disconnected costs nothing: on every reconnect after the
- * first, listeners are told to resync, and pages also refetch on focus.
+ * Read with `fetch` because `EventSource` can't send `Authorization`. It ends when the access token expires;
+ * the 401 refreshes through `refreshSession` and it reopens. A reconnect tells listeners to resync.
  */
 import { API_BASE } from "@/lib/constants";
 
@@ -22,7 +13,6 @@ type ResyncListener = () => void;
 const hintListeners = new Set<LiveHintListener>();
 const resyncListeners = new Set<ResyncListener>();
 
-/** Hear every hint's topics. Returns the unsubscribe. */
 export function onLiveHint(listener: LiveHintListener): () => void {
   hintListeners.add(listener);
   return () => { hintListeners.delete(listener); };
@@ -95,10 +85,7 @@ export function startLive(deps: LiveDeps): void {
   void run(deps, generation);
 }
 
-/**
- * Close the stream and open a new one: the server picks a stream's channels
- * when it opens, so a changed role is heard only on a new stream (IR-1289).
- */
+/** The server picks a stream's channels when it opens, so a changed role needs a new stream (IR-1289). */
 export function restartLive(deps: LiveDeps): void {
   stopLive();
   startLive(deps);
@@ -134,8 +121,7 @@ async function run(
         cache: "no-store",
       });
       if (response.status === 401) {
-        // The token expired, normally at the end of a stream: refresh and go
-        // round again. A failed refresh has ended the session already.
+        // The token expired: refresh and go round again. A failed refresh has already ended the session.
         if (!(await refresh())) { if (current()) running = false; return; }
         continue;
       }

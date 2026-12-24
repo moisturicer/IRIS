@@ -46,7 +46,7 @@ class Worker:
 def build(settings, *, agent_provider=None) -> RunService:
     """New runs are pinned to `RUNS_EXECUTOR`; every claimed run is answered
     by the executor its own pin names (IR-862). An AGENT worker still serves
-    deterministic runs, so both coexist during the cutover.
+    deterministic runs.
 
     `agent_provider` replaces the configured vendor adapter, for tests only.
     """

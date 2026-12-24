@@ -1,18 +1,5 @@
-"""A circuit breaker for the vendor calls (IR-132).
-
-ADR-008's degraded mode only helps if something notices the vendor is down.
-Without a breaker, every request waits for its own timeout and each one holds a
-connection while it does -- one failing dependency consumes the pool and takes
-the whole application with it.
-
-The clock is injected, so every transition is testable without sleeping. A
-resilience component whose tests take real seconds is one whose tests get
-skipped, and this is precisely the code nobody exercises by hand.
-
-Composed *around* a port rather than written into an adapter (see
-``apps/ai/providers/voyage.py``): an adapter that breaks its own circuit cannot
-be tested for the failure it hides, and the fake would have to grow the same
-machinery to stay a substitute.
+"""A circuit breaker for the vendor calls, so a dead vendor cannot consume the
+connection pool in timeouts (ADR-008). The clock is injected for tests.
 """
 
 from __future__ import annotations
@@ -32,11 +19,8 @@ class CircuitState(enum.Enum):
 
 
 class CircuitOpen(RuntimeError):
-    """The dependency is presumed down; the call was refused without being made.
-
-    Distinct from whatever the dependency itself raises, so a caller can tell
-    "we did not try" from "we tried and it failed" -- only the first should
-    degrade silently.
+    """The dependency is presumed down and the call was not made, as opposed to tried
+    and failed.
     """
 
 
@@ -53,9 +37,7 @@ class CircuitBreaker:
         self._failures = 0
         self._opened_at: float | None = None
         self._half_open = False
-        # One breaker instance may be shared by threads under gunicorn; the
-        # state is a handful of ints and a float, so a lock is cheap and the
-        # alternative is a torn count that never quite reaches the threshold.
+        # Shared by threads under gunicorn.
         self._lock = threading.Lock()
 
     @property
@@ -79,11 +61,8 @@ class CircuitBreaker:
         return CircuitState.OPEN
 
     def call(self, operation: Callable[[], T]) -> T:
-        """Run ``operation``, or refuse if the circuit is open.
-
-        The call happens outside the lock: holding it across a network request
-        would serialise every caller behind the slowest one, which is the
-        problem this class exists to prevent.
+        """Run `operation`, or refuse if the circuit is open. The call is outside the lock,
+        or every caller would queue behind the slowest.
         """
         with self._lock:
             state = self._state_unlocked()
@@ -105,9 +84,7 @@ class CircuitBreaker:
                 raise
             with self._lock:
                 if trial:
-                    # A failed trial reopens immediately. Giving a dependency
-                    # that is still down another N attempts would make the
-                    # window meaningless.
+                    # A failed trial reopens immediately.
                     self._opened_at = self._clock()
                     self._half_open = False
                 else:
@@ -118,9 +95,7 @@ class CircuitBreaker:
             raise
 
         with self._lock:
-            # A success resets the count rather than decrementing it: two
-            # failures an hour apart are not an outage, and a decrementing
-            # counter trips on them eventually.
+            # Reset, not decrement: two failures an hour apart are not an outage.
             self._failures = 0
             self._opened_at = None
             self._half_open = False

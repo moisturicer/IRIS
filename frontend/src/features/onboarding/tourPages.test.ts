@@ -1,8 +1,4 @@
-/**
- * The tour table (IR-1392): which tours exist, who each is for, and the list
- * Settings › Help shows each role. One table feeds both the hook and the list,
- * so a role is offered and listed the same tours.
- */
+/** One table feeds the hook and Help's list, so a role is offered and listed the same tours. */
 import { describe, expect, it } from "vitest";
 
 import { ROLES } from "@/lib/constants";
@@ -39,8 +35,6 @@ describe("the tour table", () => {
     expect(isTourFor("discover", { role: null })).toBe(false);
   });
 
-  // Was "a key with no tour built yet is for no one", on "setup": since IR-1394
-  // every key the server knows has its tour.
   it("every key the server knows has its tour (IR-1394)", () => {
     expect(TOUR_KEYS.filter((key) => !tourOf(key))).toEqual([]);
   });
@@ -104,7 +98,6 @@ describe("the reviewers' tours (IR-1393)", () => {
   it("lists a coordinator all three, in Help's order, with their links", () => {
     expect(toursFor({ role: ROLES.ITSO, reviewAccess: work(true) }).map((t) => [t.key, t.href])).toEqual([
       ["reviews", "/review?tour=reviews"],
-      // The Review workspace has no address of its own: Help finds a paper (IR-1396).
       ["review", "/review"],
       ["office_console", "/review/office?tour=office_console"],
     ]);

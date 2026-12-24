@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from django.utils import timezone
 
-from apps.records.models import Classification
+from apps.records.models import Classification, refuse_newly_retired
 from core.enums import CallStatus
 
 from . import capabilities
@@ -82,7 +82,6 @@ class OpportunitySerializer(serializers.ModelSerializer):
 
     def validate_areas(self, areas):
         """A retired Area the Call already carries may stay; a new one is refused (IR-1397)."""
-        from apps.records.models import refuse_newly_retired
 
         kept = self.instance.areas.values_list("pk", flat=True) if self.instance else ()
         refusal = refuse_newly_retired(areas, kept)

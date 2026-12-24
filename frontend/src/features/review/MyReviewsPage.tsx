@@ -43,20 +43,9 @@ import { SELECTED } from "@/components/ui/highlightRoles";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 /**
- * My Reviews (IR-268; ADR-032 §9 and its 2026-10-08 Amendment, ui-ux/16 §5).
- *
- * Your own seats plus your office's pool, as the work to do (To review), the
- * work under way (In review) and the decisions made (Done). It replaces the
- * Review Queue's Awaiting me / Cleared / Sent back, whose tabs were outcomes:
- * here outcomes are filters on Done.
- *
- * The page is a locator. Every row opens the record's Paper View at its
- * Review section, where *Open review* records when the review starts. The
- * only acts here are *Claim* and *Assign*, on an office's unclaimed records;
- * after either the page refetches and says where the row went. Nothing polls.
- *
- * What the server says decides everything shown: who may claim or assign is
- * on each row, and a coordinator is known from `review_access`.
+ * My Reviews (IR-268, ADR-032 §9): your seats and your office's pool, as To review, In review and Done.
+ * The only acts here are *Claim* and *Assign*; *Open review* is recorded in Paper View alone. What the server
+ * says decides everything shown.
  */
 export default function MyReviewsPage() {
   const [params, setParams] = useSearchParams();

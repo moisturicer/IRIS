@@ -1,4 +1,3 @@
-from typing import Generator
 from ai.infrastructure.settings import settings
 from ai.domain.ports import LLMProvider, EmbeddingProvider
 from ai.infrastructure.openai_adapter import OpenAILLMProvider, OpenAIEmbeddingProvider
@@ -13,22 +12,15 @@ def get_llm_provider() -> LLMProvider:
         if settings.LLM_PROVIDER == "openai":
             _llm_provider = OpenAILLMProvider()
         else:
-            # An unrecognized name must raise, not silently fall through to a
-            # mock adapter — that failure mode turns a typo into wrong
-            # output instead of an error.
+            # Raise, never fall back to a mock: a typo must not become wrong output.
             raise ValueError(f"Unknown LLM_PROVIDER: {settings.LLM_PROVIDER!r}")
     return _llm_provider
 
 def get_embedding_provider() -> EmbeddingProvider:
     """Construct the one embedding adapter directly.
 
-    No name-keyed branch here: IRIS has exactly one embedding provider
-    (ADR-015), so a switch would just be a second place, independent of
-    Django's ``EmbeddingSpace``, where the two ends of the pipeline could
-    silently disagree about what produced a vector. Swap the concrete class
-    here when the adapter changes; a test that needs a different one
-    constructs ``DeterministicFakeEmbeddingProvider`` directly rather than
-    routing through a setting.
+    No provider setting: it could disagree with Django's ``EmbeddingSpace`` about
+    what produced a vector (ADR-015).
     """
     global _embedding_provider
     if _embedding_provider is None:

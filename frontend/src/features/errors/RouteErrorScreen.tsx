@@ -29,17 +29,9 @@ function describe(error: unknown): string {
 }
 
 /**
- * A page that failed while rendering (IR-745), placed as a route's
- * `errorElement`.
- *
- * Inside the shell it replaces only the page, so the sidebar and everything
- * held in memory survive. Try again first re-renders the same address in
- * place, which keeps that memory; if the page fails again, Reload page is
- * offered too, which costs it.
- *
- * There is no reference number. IRIS sends crashes nowhere, so a number would
- * point at nothing (PRODUCT.md: never invent what the system cannot supply).
- * What a reader can pass on is the details below, copied by hand.
+ * A page that failed while rendering (IR-745), as a route's `errorElement`. Try again re-renders in place,
+ * keeping memory; a second failure also offers Reload page. No reference number: IRIS sends crashes
+ * nowhere, so it would point at nothing.
  */
 export function RouteErrorScreen({ standalone = false }: RouteErrorScreenProps) {
   const error = useRouteError();
@@ -48,7 +40,7 @@ export function RouteErrorScreen({ standalone = false }: RouteErrorScreenProps) 
   const [occurredAt] = useState(() => new Date());
   const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
 
-  // A loader or the router itself saying 404 is a missing page, not a crash.
+  // A loader or router 404 is a missing page, not a crash.
   if (isRouteErrorResponse(error) && error.status === 404 && !standalone) {
     return <NotFoundScreen />;
   }
@@ -67,9 +59,7 @@ export function RouteErrorScreen({ standalone = false }: RouteErrorScreenProps) 
       window.location.reload();
       return;
     }
-    // Navigating to the same address clears the route's error and renders
-    // the page afresh; the counter rides in router state so a second failure
-    // can tell it was retried.
+    // Same address clears the route's error; the counter in router state marks a retry.
     navigate(address, { replace: true, state: { ...state, [RETRIES]: retries + 1 } });
   };
 

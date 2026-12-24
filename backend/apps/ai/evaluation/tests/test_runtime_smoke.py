@@ -1,12 +1,5 @@
-"""IR-740: the deterministic end-to-end smoke through IR-605's own commands.
-
-Collect a fake-provider runtime Conversation, build its review packet, score the
-reviewed packet, rescore the committed baseline fixture with the same scorer, and
-refuse an unequal-budget comparison. A scripted seam stands in for the runtime's
-routes, so this proves transport and contracts only: not model quality, capacity or
-cost. `apps/ai/tests/test_ir740_runtime_collection_db.py` repeats the collection
-against the real routes on restricted-role PostgreSQL.
-"""
+"""IR-740: an end-to-end smoke through the evaluation commands on a scripted
+seam. It proves transport and contracts, not quality, capacity or cost."""
 
 import copy
 import json

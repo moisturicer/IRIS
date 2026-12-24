@@ -4,23 +4,15 @@ import { PersonProfileView, type ProfileSubject } from "./PersonProfileView";
 import { useOwnProfileLists } from "./usePersonProfile";
 
 /**
- * Your own Profile (IR-933): the page other signed-in people see for you. It is
- * only a preview: editing it, like the password, consent and role, is in
- * Settings (IR-1304), which the note says and Settings links back from.
- *
- * The Profile itself is the shared view other people's Profiles use (IR-948),
- * so there is one design for everyone. It reads the signed-in user, so it shows
- * nothing the person has not put on their Profile: empty optional fields are
- * left out rather than shown as placeholders, and the account's email address
- * is never printed. Research, Advised and Collaborators use the same paged
- * endpoints and presentation as another person's Profile (IR-949).
+ * Your own Profile (IR-933): a preview of what others see, through the shared view (IR-948). Editing is in
+ * Settings (IR-1304). Empty fields are left out and the email is never printed.
  */
 export default function ProfilePage() {
   const { user } = useAuth();
   const lists = useOwnProfileLists(user?.id ?? null);
   if (!user) return null;
 
-  // bio, interests and photo are optional on `User`, so an absent one reads as empty.
+  // Optional on `User`.
   const profile: ProfileSubject = {
     first_name:         user.first_name,
     middle_initial:     user.middle_initial,

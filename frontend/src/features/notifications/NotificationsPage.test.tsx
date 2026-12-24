@@ -1,7 +1,6 @@
 /**
- * Notifications when its list fails to load (IR-745): "No notifications yet"
- * after an error would be untrue. And the page's shape (IR-1137): All / Unread
- * segments, day groups, each record's row a link to it.
+ * Notifications (IR-745): a failed load must not read as "No notifications yet". IR-1137: All / Unread,
+ * day groups.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -194,12 +193,9 @@ describe("Notifications", () => {
       list.mockResolvedValueOnce({ data: { results: [open, settled] } });
       renderScreen(<NotificationsPage />);
 
-      // The open one still asks: unread, with a way to mark it read.
       expect(await screen.findByText(/It waits in ITSO's pool/)).toBeInTheDocument();
       expect(screen.getAllByText("Unread:")).toHaveLength(1);
 
-      // The settled one says what happened, from the server's words alone,
-      // in a pill beside its date; it is still openable.
       expect(screen.getByText("Reviewed by you on 20 Oct")).toBeInTheDocument();
       expect(screen.getAllByRole("link")).toHaveLength(2);
     });

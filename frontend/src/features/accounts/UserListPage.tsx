@@ -1,11 +1,7 @@
 /**
- * User management page -- RDCO and the System Admin (ADR-051 §4, amended).
- * Lists all users with role, active status, and the actions this viewer may
- * take on each row (`accountActions.ts`), together in one "⋯" menu per row
- * (IR-1077) and none at all on the viewer's own row:
- *   - Lock / unlock account (a confirm that names the person)
- *   - Change role (via modal)
- *   - Make or remove an office coordinator (IR-478, ADR-032 §4)
+ * User management for RDCO and the System Admin (ADR-051 §4). Each row's actions (`accountActions.ts`)
+ * are in one "⋯" menu (IR-1077), and the viewer's own row has none.
+ *
  * TODO: add "Create user" button.
  * TODO: add bulk import from CSV.
  */
@@ -34,17 +30,15 @@ import { SearchGlyph } from "@/components/brand/IrisBrand";
 import { STAFF_TOUR_TARGETS, usersTourSteps } from "@/features/admin/staffTours";
 import { usePageTour } from "@/features/onboarding/usePageTour";
 
-/** What a person is called in a dialog: their name, or their email when they have none. */
 function displayName(user: UserListItem): string {
   return `${user.first_name} ${user.last_name}`.trim() || user.email;
 }
 
-/** The lock verb for a row: an unlocked account is locked, a locked one unlocked. */
 function lockVerb(user: UserListItem): "Lock" | "Unlock" {
   return user.is_locked ? "Unlock" : "Lock";
 }
 
-/** The four office roles: the only ones the server lets coordinate. */
+/** The only roles the server lets coordinate. */
 function isOfficeMember(user: UserListItem): boolean {
   return (STAFF_ROLES as readonly string[]).includes(user.role_name);
 }
@@ -65,19 +59,15 @@ export default function UserListPage() {
   // "" is everyone; a role name or "office" narrows it (IR-1138).
   const [role, setRole]       = useState("");
 
-  // Lock/unlock confirm dialog
   const [lockTarget, setLockTarget] = useState<UserListItem | null>(null);
   const [lockConfirming, setLockConfirming] = useState(false);
-  // Role change modal
   const [roleTarget, setRoleTarget] = useState<UserListItem | null>(null);
   const [newRole, setNewRole]       = useState("");
-  // Coordinator grant/removal confirm. Not an in-place toggle: an authority
-  // grant must not be one misclick away.
+  // A confirm, not an in-place toggle: an authority grant must not be one misclick away.
   const [coordTarget, setCoordTarget]         = useState<UserListItem | null>(null);
   const [coordConfirming, setCoordConfirming] = useState(false);
   const [coordError, setCoordError]           = useState<string | null>(null);
 
-  /** What the table shows was read with: the search text only counts once it is searched. */
   const shownQuery = useRef({ page, search, role });
   /** Bumped by every read, so a quiet read never lands over a newer one. */
   const readSeq = useRef(0);
@@ -98,9 +88,8 @@ export default function UserListPage() {
       .finally(() => setLoading(false));
   };
 
-  // Read again quietly when the tab is shown (ADR-073 amendment 2026-11-28,
-  // IR-1351): the page, role and search the table shows, never text typed and
-  // not yet searched. A failed read keeps the rows; a newer read wins.
+  // Re-read quietly when the tab is shown (ADR-073), with the page, role and search the table shows. A
+  // failed read keeps the rows; a newer read wins.
   useFocusRefresh(() => {
     if (loading || loadFailed) return;
     const seq = ++readSeq.current;
@@ -227,7 +216,6 @@ export default function UserListPage() {
           <Badge variant={row.original.is_locked ? "danger" : row.original.is_active ? "success" : "neutral"}>
             {row.original.is_locked ? "Locked" : row.original.is_active ? "Active" : "Inactive"}
           </Badge>
-          {/* Only the System Admin's list holds these; RDCO's leaves them out (IR-705, IR-804). */}
           {row.original.is_verified === false && <Badge variant="warning">Unverified</Badge>}
         </span>
       ),
@@ -328,7 +316,6 @@ export default function UserListPage() {
       </div>
       )}
 
-      {/* Lock/unlock confirm: names the person, so a slip on the wrong row is seen. */}
       <ConfirmDialog
         open={!!lockTarget}
         title={lockTarget ? `${lockVerb(lockTarget)} ${displayName(lockTarget)}'s account?` : ""}
@@ -346,7 +333,6 @@ export default function UserListPage() {
         onCancel={() => setLockTarget(null)}
       />
 
-      {/* Coordinator grant/removal confirm (ADR-032 §4) */}
       <ConfirmDialog
         open={!!coordTarget}
         title={`${coordAction}?`}
@@ -362,7 +348,6 @@ export default function UserListPage() {
         onCancel={closeCoordinator}
       />
 
-      {/* Role change modal */}
       <Modal
         open={!!roleTarget}
         onClose={() => { setRoleTarget(null); setNewRole(""); }}
@@ -372,8 +357,7 @@ export default function UserListPage() {
           <p className="text-body text-ink-quiet">
             Changing role for <strong>{roleTarget?.email}</strong>.
           </p>
-          {/* `User.assign_role` drops the grant on every role change, even to
-              the same role, because it was for the office the old role staffed. */}
+          {/* `User.assign_role` drops the grant on every role change, even to the same role. */}
           {roleTarget?.is_office_coordinator && (
             <p className="text-body text-ink-quiet border-l-2 border-accent pl-3">
               {roleTarget.email} coordinates {roleTarget.role_name}. Saving a role

@@ -1,7 +1,5 @@
-"""An abstract recovered from a record's own manuscript (IR-703).
-
-Bulk-loaded records arrive with no abstract; the controller answers from
-abstracts, so this reads one back out of the paper's first chunks.
+"""An abstract recovered from a record's own manuscript, for bulk-loaded records
+that arrive without one.
 """
 from __future__ import annotations
 

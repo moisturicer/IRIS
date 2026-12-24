@@ -5,17 +5,8 @@ import { useAuthStore } from "@/store/auth.store";
 import { useLiveRefresh } from "./useLiveRefresh";
 
 /**
- * Fetches the unread notifications into the shared store, once per signed-in
- * session. Call it from exactly one place -- `AppShell` -- not from a bell.
- *
- * Up to three bells are on screen at once (the sidebar, the phone bar, Ask
- * IRIS's toolbar). When each fetched on mount, one page load asked for the
- * same list two or three times (IR-370). Bells read `useNotificationsStore`.
- *
- * Keyed on `sessionEpoch` as well as `isAuthenticated`, so signing in as
- * someone else without signing out first still fetches for the new session.
- * Fetched again on a `notifications` hint, a reconnect or focus (ADR-073,
- * which also covers IR-1033's refetch on focus).
+ * Fetches unread notifications into the shared store once per session. Call it from `AppShell` only, or
+ * each bell fetches again (IR-370). Keyed on `sessionEpoch` too, so switching accounts refetches.
  */
 export function useUnreadNotificationsFetch() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -26,9 +17,7 @@ export function useUnreadNotificationsFetch() {
 
   useEffect(() => {
     if (!isAuthenticated) return;
-    // The session this fetch is for (IR-746). A request sent before a sign-out
-    // can answer after the next person has signed in on the same tab; writing
-    // it then would show them the previous account's notifications.
+    // A request sent before sign-out can answer after the next sign-in; never write it then (IR-746).
     notificationsApi
       .list(true)
       .then(({ data }) => {
@@ -36,9 +25,7 @@ export function useUnreadNotificationsFetch() {
         setItems(data.results, data.count);
       })
       .catch(() => {
-        /* The store was emptied when the last session ended, so a failed
-           fetch leaves the bell empty rather than showing anyone else's
-           notifications. The next session, or page load, tries again. */
+        /* The store was emptied at sign-out, so a failure shows nothing of anyone else's. */
       });
   }, [isAuthenticated, sessionEpoch, setItems, tick]);
 }

@@ -1,12 +1,7 @@
 // No personal data in an address (IR-918). Run with `npm run test:security`.
 //
-// An address ends up in browser history, proxy and server logs, the Referer
-// header and anything a user pastes into a chat. Every query-string key the UI
-// builds or reads must be named in query-keys.json with the reason it is safe;
-// a key that is not named fails here until someone has decided it carries
-// nothing personal. This reads the source on every run (it is not a crawler),
-// so it cannot go stale the way a bundler-expanded glob can. The two builders
-// that take structured input are exercised in src/lib/urlPrivacy.test.ts.
+// Every query-string key the UI builds or reads must be named, with why it is safe, in query-keys.json.
+// The two builders that take structured input are exercised in src/lib/urlPrivacy.test.ts.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -20,7 +15,6 @@ const ALLOWED = JSON.parse(readFileSync(path.join(here, "query-keys.json"), "utf
 /** Words that mean a value is about a person. None may be an allowed key. */
 const PERSONAL = /(e-?mail|name|phone|mobile|password|passwd|token|jwt|secret|orcid|student|username|user|author|owner|adviser|advisor|reviewer|surname|birth|dob|address|ssn)/i;
 
-/** Every query-string key one file's text writes into, or reads out of, an address. */
 function queryKeysIn(text) {
   const keys = new Set();
   // `/records/1?page=2&turn=3`. A `&key=` that follows a `#` in the same unbroken

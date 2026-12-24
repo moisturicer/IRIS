@@ -90,10 +90,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     #: to True whenever the person answers, so an old reader is never wrong in
     #: the unsafe direction, and an unanswered account keeps what it had.
     consent_given  = models.BooleanField(default=False)
-    #: ADR-054 decisions 1-4, 17 (IR-789): the person's *last* answer to the
-    #: data notice, copied here from `NoticeAnswer` so the sign-in block is one
-    #: comparison per request. `None` is unanswered, which is what every
-    #: account that existed before IR-789 starts as. Change these only through
+    #: ADR-054 decisions 1-4, 17: the person's *last* answer to the data notice,
+    #: copied here from `NoticeAnswer` so the sign-in block is one comparison per
+    #: request. `None` is unanswered. Change these only through
     #: `apps.accounts.notice.record_answer`, which writes the history row too.
     answered_notice_version = models.PositiveIntegerField(null=True, blank=True)
     #: The Yes or No on AI using this person's papers. `None` until they answer;

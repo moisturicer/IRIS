@@ -1,12 +1,6 @@
 /**
- * A passage's text as plain words, for a place that shows a snippet rather than
- * rendering Markdown (IR-1090). Extraction hands over chunk text with its
- * headings, emphasis, links and table pipes still in it; a snippet that shows
- * `**` and `[x](y)` reads as broken.
- *
- * Only what is Markdown goes. `$$...$$` display formulas are kept exactly, so
- * the caller can still typeset them, and `snake_case` and a lone `*` are left
- * alone: dropping real characters is worse than showing a stray one.
+ * A passage's text as plain words, for snippets (IR-1090). Display formulas are kept so they can still be
+ * typeset, and `snake_case` and a lone `*` are left alone: dropping real characters is worse.
  */
 
 const DISPLAY_MATH = /\$\$[\s\S]+?\$\$/g;

@@ -1,9 +1,6 @@
 import { errorDetail } from "@/lib/errorDetail";
 import { failureMessage } from "@/lib/readFailure";
-/**
- * The Publish dialog's pure rules (IR-408), kept out of the component so each
- * is stated once and tested as a table.
- */
+/** The Publish dialog's pure rules (IR-408). */
 import type { Classification, PSCEDClassification, RecordDetail, RecordType } from "@/types/records";
 
 import { emptyMetadata, metadataSchema, type MetadataValues } from "@/features/records/metadata/metadataSchema";
@@ -28,12 +25,8 @@ export function typeKey(name: string): string {
 export const isProposal = (typeName: string): boolean => typeKey(typeName) === "proposal";
 
 /**
- * A draft's provisional title, from the manuscript's file name.
- *
- * Title is the only field a Record requires, so the draft is created with
- * this the moment a file is chosen. Separators become spaces, the same
- * normalisation the metadata-suggestions endpoint applies when it declines to
- * suggest a title that is only the file name (`records/metadata_suggestions`).
+ * A draft's provisional title, from the file name: Title is the only required field.
+ * Separators become spaces, as `records/metadata_suggestions` normalises them.
  */
 export function provisionalTitle(fileName: string): string {
   const stem = fileName.replace(/\.[^./\\]+$/, "");

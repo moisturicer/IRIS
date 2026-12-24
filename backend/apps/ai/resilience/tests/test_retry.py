@@ -1,5 +1,4 @@
-"""Bounded retry (IR-132). `sleep` is injected, so the schedule is asserted
-rather than lived through."""
+"""Bounded retry; `sleep` is injected."""
 
 import pytest
 
@@ -52,8 +51,7 @@ class RetryTests:
         assert len(calls) == 3
 
     def test_the_original_exception_is_reraised_not_wrapped(self):
-        """The caller's circuit breaker counts the real exception; wrapping it
-        would hide what failed from the thing deciding whether to trip."""
+        """The breaker counts the real exception."""
         with pytest.raises(RuntimeError, match="down"):
             retry_with_backoff(_raise, attempts=2, sleep=_Sleeper())
 
@@ -77,10 +75,7 @@ class RetryTests:
             retry_with_backoff(lambda: "ok", attempts=0)
 
     def test_a_classified_kind_can_be_given_up_on_without_naming_the_exception_type(self):
-        """The vendor boundary raises one exception type for many failures
-        (IR-320) -- ``give_up_on_kind`` lets a caller give up on the ones that
-        won't get better without importing that type here, which would make
-        this module depend on which adapter sits behind the port."""
+        """Gives up by `.kind` without this module importing the adapter's type."""
         calls = []
 
         def rate_limited():
@@ -115,9 +110,6 @@ class RetryTests:
         assert len(calls) == 2
 
     def test_an_exception_with_no_kind_never_matches_give_up_on_kind(self):
-        """A plain exception -- nothing a classified adapter boundary raised
-        -- has no ``.kind`` to read, so this is a no-op for it rather than an
-        error."""
         calls = []
 
         def always_fails():

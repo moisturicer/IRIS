@@ -1,7 +1,6 @@
-"""Describing a Manuscript's Figures for retrieval only (IR-852, ADR-056 §10).
-
-A description is appended to its Figure chunk's embedded ``text`` and never
-to ``content``, so no reader sees it and no citation quotes it.
+"""Describing a Manuscript's Figures for retrieval only (ADR-056): a description is
+appended to the chunk's embedded `text`, never `content`, so no reader sees or
+cites it.
 """
 
 from __future__ import annotations

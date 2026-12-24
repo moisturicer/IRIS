@@ -5,8 +5,7 @@ My Reviews: a reviewer's own seats, plus their office's pool (ADR-032 §9 and it
 **Current work and history are sourced differently.**
 
 - **To review** and **In review** are current work: seats and office pools on
-  records in review (`in_review`). The old pipeline's per-role queue was the
-  third source until IR-274; IR-260 had already moved every record off it.
+  records in review (`in_review`).
 - **Done** is history, and is never split by `pipeline_status` -- a record
   that gets published is no longer `in_review`. It is the
   union of (1) every `done` seat, and (2) every `Review` with no seat behind it

@@ -1,7 +1,4 @@
-/**
- * The reader's own images (IR-1444, ADR-080): waiting beside the question box, and
- * shown again with the question they were sent with. Only their owner can load them.
- */
+/** The reader's own images (IR-1444, ADR-080). Only their owner can load them. */
 import { useEffect, useState } from "react";
 import { attachmentsApi } from "@/api/attachments";
 import { FOCUS_RING } from "@/components/ui/interaction";

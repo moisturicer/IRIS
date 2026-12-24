@@ -16,7 +16,6 @@ const EXAMPLES = [
   "How can technology make transport more accessible?",
 ];
 
-/** A compact catalogue search with rotating examples while it is empty. */
 export function DiscoverSearchComposer({ value, onChange }: DiscoverSearchComposerProps) {
   const [example, setExample] = useState(0);
   const [visible, setVisible] = useState(true);
@@ -50,9 +49,7 @@ export function DiscoverSearchComposer({ value, onChange }: DiscoverSearchCompos
   }, [value]);
 
   return (
-    // One focus ring, on the field's frame (audit CMP-03): the standard 2px ring
-    // with its offset (FOCUS_RING's look) while the text is focused, and the text
-    // area draws none of its own. Clear search keeps its own ring when focused.
+    // One focus ring, on the frame (audit CMP-03); the text area draws none of its own.
     <div className={cn(
       "flex min-h-14 items-center gap-3 rounded-card border border-field bg-surface px-4 py-2",
       "has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-focus has-[textarea:focus-visible]:ring-offset-2",

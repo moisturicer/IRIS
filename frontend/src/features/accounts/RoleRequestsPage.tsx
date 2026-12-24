@@ -1,7 +1,4 @@
-/**
- * Role Requests page — staff/admin only.
- * Lists pending role requests and allows approve / decline.
- */
+/** Lists pending role requests to approve or decline. Staff only. */
 import { useState } from "react";
 import { accountsApi }   from "@/api/accounts";
 import { failureMessage } from "@/lib/readFailure";
@@ -33,7 +30,6 @@ export default function RoleRequestsPage() {
   // error would tell RDCO there is nothing to decide when there may be.
   const loadFailed = read.status === "failed" || read.status === "interrupted";
   const load = read.retry;
-  // Live updates (ADR-073): RDCO's queues, reloaded quietly.
   useLiveRefresh(["queues"], read.refresh);
   const [target,    setTarget]    = useState<{ req: RoleRequest; action: "approve" | "decline" } | null>(null);
   const [_acting,   setActing]    = useState(false);

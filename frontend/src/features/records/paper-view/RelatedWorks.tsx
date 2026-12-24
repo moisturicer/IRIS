@@ -7,19 +7,9 @@ import type { SemanticSearchResult } from "@/types/ai";
 
 import { SectionHeading } from "./headings";
 
-// ---------------------------------------------------------------------------
-// Related works — record-vector similarity (ADR-029 §5), through the same
-// `visible_to` predicate as Ask IRIS. The *predicate* is shared; the retrieval
-// is not — Ask IRIS ranks passages, this ranks whole records on their
-// title-and-abstract vector, so it answers "broadly about the same thing?"
-// and will miss two papers sharing a method described mid-document.
-//
-// The endpoint says why a list is empty (IR-568), and the copy below says
-// only what that answer supports. In particular, "no matches" is one message
-// for "nothing close" and "close, but not readable by you": IR-460 forbids
-// telling a reader which, so nothing here may mention withheld papers. The one
-// coverage fact stated is the paper's own, and the reader can already open it.
-// ---------------------------------------------------------------------------
+// Related works by record-vector similarity (ADR-029 §5), through the same `visible_to` predicate as Ask IRIS.
+// It ranks whole records on title and abstract, so it misses a method shared mid-document. "No matches" covers
+// both "nothing close" and "not readable by you": nothing here may mention withheld papers (IR-460).
 
 /** What `GET /records/<id>/similar/` says about the list it returned. */
 type RelatedWorksReason = "no_matches" | "not_indexed" | "incompatible";

@@ -82,8 +82,6 @@ def assert_no_text(blob):
         assert text not in blob, text
 
 
-# --- A packet holds no text --------------------------------------------------
-
 def test_a_packet_file_holds_no_text_only_ids_pages_and_a_blank_review(scene):
     make_user("ir607-reviewer@cit.edu")
     bundle = build(scene, "ir607-reviewer@cit.edu")
@@ -168,8 +166,6 @@ def test_an_unknown_reviewer_and_missing_arguments_are_refused(scene, tmp_path):
         call_command("eval_review_packets", show=str(scene["out"]), reviewer="ir607-owner@cit.edu",
                      reviewer_name="Owner")
 
-
-# --- Access is judged again at every opening (IR-721) ------------------------
 
 def test_a_packet_rendered_after_its_source_was_revoked_withholds_the_turn(scene):
     make_user("ir721-reviewer@cit.edu")

@@ -32,12 +32,8 @@ function useFigureImage(record: number, figure: number) {
 }
 
 /**
- * A figure an answer points at, under the first sentence of the author's own
- * caption (IR-293, IR-1451). The image opens the page that prints all of it.
- *
- * Nothing here says what the figure shows: the description IRIS wrote for
- * search is never displayed, nor read out (ADR-056 decision 10). A figure that
- * cannot be fetched or drawn leaves nothing behind.
+ * A figure an answer points at (IR-293, IR-1451). The generated description is never shown or read out
+ * (ADR-056 decision 10); a figure that cannot be drawn leaves nothing.
  */
 export function AnswerFigure({ record, figure, title, citation }: {
   record: number;

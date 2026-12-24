@@ -1,9 +1,6 @@
 /**
- * Calls & Conferences (IR-530): the deadline board, and posting from it.
- *
- * Every query goes through the accessible tree. Whether Post, Edit and Delete
- * are offered is the server's `can_post` / `can_edit`; these tests feed those
- * fields and check the page draws exactly what they say.
+ * Calls & Conferences (IR-530). Which actions are offered is the server's `can_*`; these tests feed those
+ * fields and check the page draws them.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -105,7 +102,6 @@ function serve(items: Opportunity[], canPost = false, canFeature = false) {
   board.mockResolvedValue({ items, can_post: canPost, can_feature: canFeature });
 }
 
-/** Opens the one Filters panel (IR-1407), where type, Area and Saved are. */
 async function openFilters(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: /^Filters/ }));
   return screen.getByRole("dialog", { name: "Filters" });
@@ -213,8 +209,7 @@ describe("the board", () => {
   });
 
   it("draws no link and no fallback for a migrated call that lacks one", async () => {
-    // Only a Call migrated from a Conference Deadline can lack one (IR-760);
-    // the "ask the office" fallback is gone (IR-764).
+    // Only a Call migrated from a Conference Deadline can lack one (IR-760).
     serve([call({ title: "Unlinked call", external_url: "" })]);
     await renderBoard();
     const row = screen.getByRole("article", { name: "Unlinked call" });
@@ -229,10 +224,8 @@ describe("the board", () => {
   });
 });
 
-// The Full Text Rule (IR-1219; DESIGN.md "The five allowed cuts"): the board
-// clamps a call's About to two lines only with Show more, because nothing else
-// on the board reaches the rest. jsdom lays nothing out, so "runs past two
-// lines" is an element whose content is taller than its box.
+// IR-1219: the board clamps About only with Show more. jsdom has no layout, so overflow is faked as
+// content taller than its box.
 describe("a call's About on the board", () => {
   const LONG = "Funding for applied research in energy, materials and manufacturing, open to state and private HEIs.";
 
@@ -299,7 +292,6 @@ describe("filters", () => {
     await renderBoard();
     const user = userEvent.setup();
 
-    // Changed deliberately by IR-1407: the type chips are in the Filters panel.
     const types = within(await openFilters(user)).getByRole("group", { name: "Type" });
     const conference = within(types).getByRole("button", { name: /^Conference\s*1/ });
     await user.click(conference);
@@ -315,7 +307,6 @@ describe("filters", () => {
     await renderBoard();
     const user = userEvent.setup();
 
-    // Changed deliberately by IR-1407: the Area select is in the Filters panel.
     const area = within(await openFilters(user)).getByRole("combobox", { name: "Area" });
     expect(within(area).getAllByRole("option").map((o) => o.textContent))
       .toEqual(["All Areas", "Artificial Intelligence", "Clean Energy"]);
@@ -326,10 +317,6 @@ describe("filters", () => {
     expect(screen.getByText("Showing 1 of 3 calls.")).toBeInTheDocument();
   });
 
-  // IR-1313: the Area box is one width from `sm` up, so the row does not move
-  // when the board's Areas arrive or change; the chosen Area is named on hover.
-  // Changed deliberately by IR-1407: the select is the panel's width, so only
-  // naming the chosen Area on hover remains to check.
   it("keeps every filter in one Filters panel that says how many are on and closes with Escape (IR-1407)", async () => {
     serve([soon(), month(), later()]);
     await renderBoard();
@@ -389,7 +376,6 @@ describe("filters", () => {
     expect(localStorage.getItem("iris_saved_opportunities")).toBeNull();
     expect(screen.queryByText(/in this browser/)).toBeNull();
 
-    // Changed deliberately by IR-1407: Saved is "Saved only" in the Filters panel.
     await user.click(within(await openFilters(user)).getByRole("button", { name: /^Saved only\s*1/ }));
     expect(screen.getAllByRole("article")).toHaveLength(1);
     expect(screen.getByRole("article", { name: "ICACSIS 2026 paper deadline" })).toBeInTheDocument();
@@ -408,7 +394,6 @@ describe("saved calls (IR-766)", () => {
     await renderBoard();
 
     expect(await screen.findByRole("button", { name: "Save Workshop on Edge AI" })).toHaveAttribute("aria-pressed", "true");
-    // Changed deliberately by IR-1407: Saved is "Saved only" in the Filters panel.
     const user = userEvent.setup();
     const filter = within(await openFilters(user)).getByRole("button", { name: /^Saved only\s*1$/ });
     await user.click(filter);
@@ -422,7 +407,6 @@ describe("saved calls (IR-766)", () => {
 
     expect(screen.getByRole("button", { name: "Save Marked saved" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Save Not saved" })).toHaveAttribute("aria-pressed", "false");
-    // Changed deliberately by IR-1407: Saved is "Saved only" in the Filters panel.
     expect(within(await openFilters(userEvent.setup())).getByRole("button", { name: /^Saved only\s*1$/ })).toBeInTheDocument();
   });
 
@@ -467,16 +451,13 @@ describe("saved calls (IR-766)", () => {
 });
 
 describe("states", () => {
-  // IR-1314: the controls used to show (without counts) while loading, then
-  // vanish when the board turned out empty. They now arrive with the rows, so
-  // a count is never a number IRIS does not know yet.
+  // IR-1314: controls arrive with the rows, so a count is never a number IRIS does not know yet.
   it("shows no search or filters while loading, and brings them with the calls", async () => {
     let resolve!: (b: OpportunityBoard) => void;
     board.mockReturnValueOnce(new Promise((r) => { resolve = r; }));
     renderScreen(<CallsAndConferencesPage />);
 
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-    // Changed deliberately by IR-1407: one Filters button stands for the chips.
     expect(screen.queryByRole("button", { name: /^Filters/ })).not.toBeInTheDocument();
 
     resolve({ items: [soon()], can_post: false, can_feature: false });
@@ -503,8 +484,6 @@ describe("states", () => {
 
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByRole("heading", { name: "Could not load calls and conferences" })).toBeInTheDocument();
-    // Nothing to filter, so nothing offers to: the controls are absent rather
-    // than disabled since IR-1314.
     expect(screen.queryByRole("button", { name: "All" })).not.toBeInTheDocument();
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
 
@@ -521,8 +500,7 @@ describe("states", () => {
     expect(screen.getAllByRole("button", { name: "Post a call" })).toHaveLength(2);
   });
 
-  // Audit US-13 (IR-1098): six zero counters and "0 open calls" over an empty
-  // board are numbers with nothing to act on (PRODUCT principle 3).
+  // Audit US-13: no zero counters over an empty board.
   it("shows no type filters, counters or search on an empty board", async () => {
     serve([], false);
     await renderBoard();
@@ -824,8 +802,7 @@ describe("posting and changing calls", () => {
   });
 
   it("offers no plain Delete where the server says a removal needs a reason", async () => {
-    // RDCO on an Adviser's Call: it may edit, but removing it takes a reason
-    // through `remove`, which IR-765 offers (ADR-050 amendment of 2026-11-15).
+    // RDCO may edit an Adviser's Call, but removing it takes a reason (IR-765).
     serve([call({ title: "An Adviser's call", can_edit: true, can_delete: false, can_remove: true })], true, true);
     await renderBoard();
     const row = screen.getByRole("article", { name: "An Adviser's call" });
@@ -913,9 +890,8 @@ describe("posting and changing calls", () => {
 });
 
 /*
- * jsdom computes no layout, so a 360 px render is the same tree as any other
- * (see reflow360.test.tsx). What would push a control off a phone is a row
- * that can't wrap or a clamp on the words, so that is what is asserted.
+ * jsdom computes no layout, so assert what would push a control off a phone: a row that can't wrap or a
+ * clamp on the words.
  */
 describe("at 360 px", () => {
   it("wraps each row's tags and actions, keeps the Area filter to the width, and stays accessible", async () => {
@@ -934,7 +910,6 @@ describe("at 360 px", () => {
       expect(button.parentElement!.className).toMatch(/\bflex-wrap\b/);
       expect(button.closest(".truncate, [class*='line-clamp']")).toBeNull();
     }
-    // Changed deliberately by IR-1407: the search bar takes the row, Filters at its end.
     expect(screen.getByRole("searchbox").closest(".flex-1")).not.toBeNull();
     await expectNoBlockingA11yViolations(container);
   });
@@ -956,7 +931,6 @@ describe("RDCO on the board (IR-765)", () => {
     await user.click(screen.getByRole("button", { name: "Remove An Adviser's call" }));
     const dialog = await screen.findByRole("dialog", { name: "Remove this call" });
     const submit = within(dialog).getByRole("button", { name: "Remove call" });
-    // No reason, no removal.
     expect(submit).toBeDisabled();
 
     await user.type(within(dialog).getByRole("textbox", { name: "Reason to the Adviser" }), "A duplicate of ICCE.");

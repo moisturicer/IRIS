@@ -1,29 +1,19 @@
 """A passage the reader selected in the paper, and what the runtime finds about it (IR-581).
 
-The browser sends the Record, the Manuscript revision it was shown, the page
-and the quoted text. None of it is taken as evidence on the reader's word,
-and none of it is refused for not matching: the question is always asked.
-Just before the model is called, the runtime checks the selection under the
-reader's own grant and tells the model what it found, so the model can look
-for the passage itself:
+The browser sends the Record, Manuscript revision, page and quoted text. None
+of it is evidence on the reader's word, and a mismatch never refuses the
+question. Just before the model is called, the runtime checks under the
+reader's own grant, and tells the model, whether the quote starts on that page
+and whether it was selected on the same Manuscript version.
 
-- whether the quote starts on that page of the text the model can read;
-- whether it was selected on that same Manuscript version, a different one,
-  or one the page did not name.
+The quote is withheld from the model only when the reader cannot read the paper
+or it has no indexed text.
 
-One thing withholds it: a paper this reader cannot read, or one with no
-indexed text (the disclosure gate has not let it through). Then the quote
-never reaches the model, which is told only that the selection could not be
-used.
-
-The comparison is on the quote's letters and digits, in order: case,
-spacing, punctuation and layout are ignored, because the PDF's text layer
-and the indexed text disagree on them ("ad-dresses" against "addresses",
-"TPS20,21" against "TPS 20,21", curly against straight quotes). The words and
-numbers must still be the paper's, and a decimal point or digit group inside a
-number is kept, so "1.5" never passes for "15". It is as precise as chunks
-are: a chunk is labelled by the page it starts on, so the chunk that runs onto
-a page counts for that page too.
+Only letters and digits are compared, in order, because the PDF's text layer
+and the indexed text disagree on case, spacing, punctuation and layout
+("ad-dresses" against "addresses"). A decimal point or digit group inside a
+number is kept, so "1.5" never passes for "15". A chunk is labelled by the page
+it starts on, so one that runs onto a page counts for that page too.
 """
 
 from __future__ import annotations
@@ -152,10 +142,9 @@ def anchored(quote: str, page: int, chunks) -> bool:
 async def assess(conn, selection: Selection) -> Assessed | None:
     """What this reader's grant finds about `selection` now; None when its paper may not be read.
 
-    `conn` is inside a transaction that `iris_authz.begin_research` bound to
-    the reader's grant, so visibility, the disclosure gate (nothing unindexed
-    is read) and a Paper Chat scope are PostgreSQL's, not this function's.
-    None means the quote must not reach a model; anything else is told to it.
+    `conn` is inside a transaction that `iris_authz.begin_research` bound to the grant, so
+    visibility, the disclosure gate and a Paper Chat scope are PostgreSQL's. None means the
+    quote must not reach a model.
     """
     revision = await conn.fetchval("SELECT iris_ai.research_source_revision($1)", selection.record_id)
     if revision is None:

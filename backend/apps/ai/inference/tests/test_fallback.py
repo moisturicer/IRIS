@@ -1,14 +1,6 @@
-"""Same-vendor model fallback, and the absence of a cross-vendor one (IR-385).
+"""Same-vendor model fallback, and no cross-vendor one.
 
-One deprecated model id must not be able to take Ask IRIS down, which is how
-the `resolve` path broke. A Profile carries an ordered list of models **at one
-vendor**, and who walks it depends on the vendor: IRIS loops for Groq, which
-has no native multi-model field, and delegates to OpenRouter, which resolves
-the list itself in one request.
-
-No vendor account and no network: `openai.OpenAI` is replaced by a recorder,
-so every assertion here is about the requests the adapter built and the
-credentials it built them with.
+`openai.OpenAI` is replaced by a recorder, so no account or network.
 """
 
 from __future__ import annotations
@@ -36,11 +28,8 @@ def _clean_breaker_registry():
 
 
 class _RecordingVendor:
-    """Stands in for `openai.OpenAI`, failing whichever models it is told to.
-
-    `credentials` is what makes a cross-vendor switch observable: a second
-    vendor is a second `(api_key, base_url)` pair, whatever model string
-    accompanies it.
+    """Stands in for `openai.OpenAI`, failing the models it is told to. `credentials`
+    makes a cross-vendor switch observable.
     """
 
     def __init__(self, failing: dict[str, Exception] | None = None):
@@ -102,16 +91,13 @@ class GroqWalksTheListItselfTests:
     def test_the_model_that_answered_is_discoverable_by_the_caller(
         self, settings, monkeypatch
     ):
-        """ADR-023's recall measurement assumes one model per run; a silent
-        switch mid-run is exactly the confound it cannot survive unnoticed."""
+        """ADR-023's measurement assumes one model per run, so a switch must be visible."""
         _vendor(monkeypatch, failing={"first": _rate_limited()})
         llm = _answer_llm(settings, "groq", "first", "second")
 
         llm.generate(system="s", user="u")
 
-        # One breaker for the whole list sits above it now (IR-386), so the
-        # `FallbackLLMProvider` that actually walked the models is one level
-        # down.
+        # The circuit breaker sits above the `FallbackLLMProvider`.
         assert isinstance(llm, CircuitBreakingLLMProvider)
         fallback = llm._provider  # noqa: SLF001
         assert isinstance(fallback, FallbackLLMProvider)
@@ -121,9 +107,7 @@ class GroqWalksTheListItselfTests:
     def test_a_failure_another_model_cannot_fix_stops_the_walk(
         self, settings, monkeypatch
     ):
-        """A bad key is still a bad key on the next model, so spending the
-        rest of the list on it buys nothing and hides the real fault -- the
-        no-silent-fall-through rule ADR-036 states."""
+        """A bad key is bad on the next model too; no silent fall-through (ADR-036)."""
         vendor = _vendor(
             monkeypatch, failing={"first": RuntimeError("unauthorized")}
         )
@@ -137,10 +121,7 @@ class GroqWalksTheListItselfTests:
     def test_exhausting_the_list_fails_rather_than_reaching_a_second_vendor(
         self, settings, monkeypatch
     ):
-        """The acceptance criterion cross-vendor failover was deleted for:
-        every model at the account fails, and nothing else is tried. The
-        answer path turns this into the explicit unavailable state with the
-        sources still returned (ADR-008)."""
+        """Every model fails and no second vendor is tried (ADR-008)."""
         settings.LLM_FALLBACK_BASE_URL = "https://a-second-vendor.test/v1"
         settings.LLM_FALLBACK_API_KEY = "a-second-account-key"
         settings.LLM_FALLBACK_MODEL = "a-second-vendors-model"
@@ -164,13 +145,9 @@ class GroqWalksTheListItselfTests:
     def test_last_attempted_model_names_the_last_one_tried_through_the_breaker(
         self, settings, monkeypatch
     ):
-        """IR-387's completion record reads `last_attempted_model` off
-        whatever `build_profile_llm` returns -- which is the outer
-        `CircuitBreakingLLMProvider` since IR-386, not the
-        `FallbackLLMProvider` underneath it. `last_model_used` alone would
-        report `None` here (it is set only on success), and the model that
-        answered fell back to `providers[0]` -- "first" -- which would
-        blame the wrong model for a failure "second" actually raised."""
+        """`last_model_used` is None on failure and would default to the first model,
+        blaming the wrong one.
+        """
         _vendor(
             monkeypatch,
             failing={"first": _rate_limited(), "second": _rate_limited()},
@@ -222,16 +199,7 @@ class OpenRouterResolvesTheListItselfTests:
 
 class TheCrossVendorPathIsDeletedNotDisabledTests:
     def test_the_second_vendor_config_no_longer_exists(self):
-        """IR-321 shipped `cross_vendor_fallback_config()`; ADR-008 rejects
-        a second vendor by name, so it is gone rather than left unreachable
-        behind an unset key."""
+        """A second vendor is rejected by name (ADR-008), so the function is gone."""
         import apps.ai.resilience.llm as resilience
 
         assert not hasattr(resilience, "cross_vendor_fallback_config")
-
-    def test_the_flat_settings_describe_exactly_one_account(self, settings):
-        from apps.ai.resilience.llm import _configured_providers
-
-        settings.LLM_FALLBACK_API_KEY = "a-second-account-key"
-
-        assert len(_configured_providers()) == 1

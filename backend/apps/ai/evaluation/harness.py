@@ -1,25 +1,10 @@
-"""One run: a root, a question set, a configuration, a report (IR-133 / IR-394).
+"""One run: a root, a question set, a configuration, a report (IR-133).
 
-**The one new seam.** A run is a function over a `CompositionRoot`, which is
-what makes it testable with the deterministic fakes and no vendor account — the
-same property `test_ask_http.py` relies on. The management command is a thin
-wrapper that prints the report and writes it to a file.
-
-**One retrieval call per question, not two.** Both measures come out of the
-same `RetrievalResult`: recall@k reads its first k passages, and the final-set
-measure applies `SourceSelection` to it. Retrieving `max(k, max_sources)` and
-capping to `max_sources` gives exactly the passages the answer service's own
-`limit=max_sources` call would have — both paths recall wide and trim at the
-end, so the prefix is the same — and it halves what a run spends on reranking.
-
-**Unanswerable questions run through the same retriever (IR-454).** Each
-retrieves exactly as an answerable one does; its outcome goes to the report's
-`refusals` list instead of `outcomes`, so correct refusal is measured under the
-same configuration as recall and never averaged into it.
-
-Nothing here calls a model. A retrieval measurement that needed an answering
-vendor would be unrunnable on a deployment with no generation configured, which
-is every deployment today.
+Takes a `CompositionRoot`, so it runs on fakes. One retrieval call per
+question gives both measures: recall@k reads the first k passages and the
+final set applies `SourceSelection`. Unanswerable questions run the same way
+but report under `refusals`, never averaged into recall (IR-454). Calls no
+model.
 """
 
 from __future__ import annotations
@@ -131,10 +116,8 @@ def run(
 ) -> EvalReport:
     """Measure ``question_set`` through ``root`` under ``config``.
 
-    ``user`` is required and is not a formality: retrieval filters by
-    `Record.objects.visible_to(user)`, so a run is a measurement of what *that
-    user* can retrieve. An anonymous user can read nothing and would score
-    zero on a working stack.
+    Retrieval filters by ``visible_to(user)``, so the run measures what that
+    user can retrieve.
     """
     limit = max(config.retrieval_limit, config.max_sources)
     scopes = _resolve_scopes(question_set)
@@ -201,11 +184,7 @@ def run_both(
     techniques: Optional[ResolvedTechniques] = None,
     provenance: Optional[dict[str, Any]] = None,
 ) -> list[EvalReport]:
-    """The with-and-without-reranking comparison IR-133 asks for.
-
-    Reranking off is the baseline and comes first, because the delta a reader
-    wants is what reranking added, not what removing it cost.
-    """
+    """With and without reranking; reranking off runs first, as the baseline."""
     return [
         run(
             root,

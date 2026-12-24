@@ -1,16 +1,9 @@
 """Jev Noul mode of the evidence decision (IR-482, ADR-035 §2, §3, §8).
 
-One typed question, "does answering require corpus evidence?", put to a
-decision model that returns a probability and no text. The state is the
-question, the stored Resolved question (untrusted: it can reflect prior
-answers), up to five prior reader questions and a short **versioned** corpus
-description. No Passage, recalled Turn or assistant answer is ever part of it.
-
-The probability is kept on the decision so a threshold curve can be drawn from
-one run. `REFERENCE_THRESHOLD` only fills the route the shared tallies need; it
-is not an operating point and nothing chooses one here. Every failure routes to
-evidence with its own code (§2), and the detector stays an independent
-safeguard in the union (§3): this cannot override it.
+A decision model returns a probability that the corpus is needed, and no text.
+The state never holds a Passage, recalled Turn or assistant answer, and the
+Resolved question in it is untrusted. Every failure routes to evidence, and the
+detector still safeguards the union.
 """
 
 from __future__ import annotations
@@ -37,8 +30,7 @@ from apps.ai.providers.decisions import (
     DecisionUnavailable,
 )
 
-#: Bump on any edit to the description: the version is in the state, and the
-#: digest, so two run files never silently compare different corpora.
+#: Bump on any edit: the version is in the state and the digest.
 CORPUS_DESCRIPTION_VERSION = "corpus-description/1"
 CORPUS_DESCRIPTION = (
     "A university's research repository: its theses, studies and "
@@ -66,8 +58,7 @@ STATE_FIELDS = (
     "earlier_questions",
 )
 
-#: Fills `ModelDecision.route` for the shared tallies. **Not an operating
-#: point**: the curve reports every threshold and chooses none.
+#: Fills `ModelDecision.route` for the shared tallies. Not an operating point.
 REFERENCE_THRESHOLD = 0.5
 
 
@@ -114,11 +105,7 @@ def jev_digest(model: str) -> str:
 
 class JevNoulDecision:
     """Asks a `DecisionModel` for the probability that the corpus is needed.
-
-    Built from the port and nothing else: no retriever, user, record or
-    database. `decide` has no parameter that could carry a Passage, a recalled
-    Turn or an assistant answer (§8).
-    """
+    `decide` has no parameter that could carry retrieved text (§8)."""
 
     def __init__(self, model: DecisionModel) -> None:
         self._model = model

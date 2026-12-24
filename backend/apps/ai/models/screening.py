@@ -1,4 +1,4 @@
-"""A reader's remembered screening verdicts (IR-547): derived, never source text."""
+"""A reader's remembered screening verdicts: derived, never source text."""
 
 from django.conf import settings
 from django.db import models
@@ -7,16 +7,9 @@ from django.db import models
 class ScreeningJudgment(models.Model):
     """What the screening model decided about one Record for one reader.
 
-    A derived artifact kept apart from the Record: it holds a decision, the
-    verbatim quote that supports it and where the quote was found -- no title,
-    abstract or passage. `key` is a digest of everything the decision depended
-    on (the Record's content and extraction, the criterion, the model, the
-    prompt and schema, and the approval policy), so any change is a different
-    key and the old row is simply never found again.
-
-    Rows belong to one reader. A row is a hint, not a grant: whoever reads it
-    still has to be allowed to read the Record now, and the quote is checked
-    against the Record as it is now.
+    Holds the decision and its verbatim quote only. `key` digests everything the
+    decision depended on, so any change misses the old row. A row is a hint, not a
+    grant: access and the quote are rechecked on read.
     """
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")

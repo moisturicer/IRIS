@@ -4,12 +4,7 @@ import { useApiRead } from "@/hooks/useApiRead";
 import { failureMessage } from "@/lib/readFailure";
 import { NoticeText } from "./notice/NoticeText";
 
-/**
- * The "Data privacy" panel of the sign-in and registration frame: the server's
- * current notice (ADR-051 decisions 16-17, IR-800). IRIS holds no notice text
- * of its own; RDCO publishes it on the Notices page, and every screen reads it
- * from `GET /auth/notice/`, shown through the one `NoticeText`.
- */
+/** The server's current notice (IR-800). IRIS holds no notice text of its own. */
 export function DataNotice() {
   const read = useApiRead((signal) => noticeApi.current({ signal }).then((r) => r.data), []);
   const notice = read.data;

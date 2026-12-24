@@ -179,9 +179,8 @@ class DocumentDownloadPermissionTests(_TempMediaAPITestCase):
         """
         A verified account with no claim on the record is still a stranger to it.
 
-        Changed deliberately by IR-627: this asserted a 403, which predates
-        ADR-022 §Amendment 4. A 403 here, beside a 404 for a missing id, told a
-        stranger which upload ids exist on records they cannot see.
+        A 403 here, beside a 404 for a missing id, would tell a stranger which
+        upload ids exist on records they cannot see (ADR-022 §Amendment 4).
         """
         self.client.force_authenticate(user=self.stranger)
         response = self.client.get(self.url)
@@ -276,9 +275,8 @@ class ObjectIdRouteExistenceOracleTests(_TempMediaAPITestCase):
     def test_visible_record_without_document_access_is_still_403(self):
         """
         Any signed-in user can see a published record, so a 404 would hide
-        nothing. This used the Adviser until IR-1200 (ADR-022 §Amendment 6)
-        let the Adviser read the documents; a reader of the catalogue entry is
-        the caller who still has no claim on them.
+        nothing. The caller with no claim on the documents is a catalogue
+        reader: the Adviser may read them (ADR-022 §Amendment 6).
         """
         self.record.pipeline_status = PipelineStatus.PUBLISHED
         self.record.save(update_fields=["pipeline_status"])

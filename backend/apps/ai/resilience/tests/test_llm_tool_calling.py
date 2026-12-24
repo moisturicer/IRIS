@@ -1,10 +1,5 @@
-"""The tool-calling port through the resilience decorators (IR-465).
-
-The reason the port is abstract is that a defaulted method would be bypassed by
-every decorator, and the feature would never run in a real configuration. These
-assert each decorator actually does its job for `complete_with_tools`, not only
-that the method exists: retry, circuit and model fallback behave exactly as
-they do for `generate`.
+"""The tool-calling port through each resilience decorator: retry, circuit and
+fallback behave as for `generate`.
 """
 
 from __future__ import annotations

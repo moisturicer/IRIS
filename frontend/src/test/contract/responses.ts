@@ -1,16 +1,7 @@
 /**
- * The response type each covered call declares (IR-915).
- *
- * The contract test turns these into JSON Schemas (`ts-json-schema-generator`
- * reads plain exported types, and does not resolve `ReturnType<typeof fn>`),
- * then validates each recorded backend response against its schema.
- *
- * Two of these restate a type no module exports (the paginated wrapper and
- * `facets`' inline body). Restated types drift, so `ContractChecks` below
- * makes `tsc` (run by `npm run build`) fail when one stops being identical to
- * the type its API call declares. Do not export anything else from this file:
- * the test generates a schema for the names it lists, and the checks are
- * compile-time only.
+ * The response type each covered call declares (IR-915), turned into JSON Schemas by
+ * `ts-json-schema-generator`, which can't resolve `ReturnType<typeof fn>`. Restated types are held to the
+ * API's by `ContractChecks` under `tsc`. Export nothing else: the test generates a schema per name.
  */
 import type { authApi } from "@/api/auth";
 import type { libraryApi, SavedRecordEntry } from "@/api/library";
@@ -41,8 +32,6 @@ export type LibrarySavesResponse = { results: SavedRecordEntry[] };
 export type ReviewsMineResponse = MyReviewsPage;
 export type LoginResponseBody = LoginResponse;
 export type UserMeResponse = User;
-
-// -- compile-time checks ---------------------------------------------------
 
 type Body<R> = R extends Promise<{ data: infer D }> ? D : never;
 type Equal<A, B> =

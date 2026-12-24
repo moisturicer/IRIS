@@ -1,16 +1,6 @@
 /**
- * The Review workspace tour's steps (IR-997, made detailed in IR-1309).
- *
- * The workspace is not self-explanatory, so the tour does more than name its
- * areas: each step says what an area is for and how to use it, in the words
- * the workspace's own controls use, and the last step walks the usual order of
- * a review (claim or open it, comment, finish with a verdict).
- *
- * Every step is still built from what is on screen right now -- the tabs that
- * exist and where each sits, whether a paper is shown, whether the reviewer
- * may start a thread, whether a tab may open on the right, whether a narrow
- * window keeps the pane behind its launcher -- so the tour never describes
- * something that is not there.
+ * The Review workspace tour's steps (IR-997, IR-1309). Every step is built from what is on screen now, so the
+ * tour never describes something that is not there.
  */
 import type { TourStep } from "@/components/tour/types";
 

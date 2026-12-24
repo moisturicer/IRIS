@@ -1,8 +1,4 @@
-/**
- * What a reader sees under an answer's sources (IR-1090, spec §4.11): the paper's
- * title, the section, the page and a snippet with no Markdown in it, and a link
- * that opens the paper at that page.
- */
+/** Under an answer's sources (IR-1090): title, section, page, a snippet with no Markdown, and a link to the page. */
 import { describe, expect, it } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";

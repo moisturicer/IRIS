@@ -1,9 +1,6 @@
 /**
- * A conversation list that fails to load offers Try again, and every error shows
- * once (IR-1238, part of IR-1229).
- *
- * Page-level: the real page and the real `runtimeReader`, with requests answered
- * at the axios adapter, below every client the page uses.
+ * A list that fails to load offers Try again, and every error shows once (IR-1238). The real page and
+ * `runtimeReader`, answered at the axios adapter.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";

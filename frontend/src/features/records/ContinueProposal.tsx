@@ -14,11 +14,8 @@ const DEFAULT_TYPES = ["Thesis / Research", "Project"];
 const buttonLabel = (name: string) => (name === "Thesis / Research" ? "Thesis" : name);
 
 /**
- * Choose a continuation type, then edit the ordinary child draft in Publish,
- * over this page (IR-1258). Once a continuation is started and not yet
- * submitted, `started` replaces the buttons (IR-1389): its creator resumes the
- * draft, and a co-owner, who cannot open someone else's draft, is told who
- * started it.
+ * Once a continuation is started and not submitted, `started` replaces the buttons (IR-1389): its creator
+ * resumes it, and a co-owner, who cannot open another's draft, is told who started it.
  */
 export function ContinueProposal({ recordId, started = null }: { recordId: number; started?: ContinuationDraft | null }) {
   const navigate = useNavigate();

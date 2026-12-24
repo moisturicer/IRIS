@@ -1,7 +1,5 @@
-"""A run's wall-clock deadline, read by every model call (IR-511, ADR-038 §5).
-
-A run sets it once; each vendor call then gets `min(its timeout, time left)`
-without the narrow `generate(system, user)` port growing a parameter.
+"""A run's wall-clock deadline, read by every model call, so the port needs no
+parameter for it.
 """
 
 from __future__ import annotations
@@ -22,11 +20,7 @@ _deadline: ContextVar[Optional[Tuple[float, Clock]]] = ContextVar(
 def model_call_deadline(
     seconds: float, *, clock: Clock = time.monotonic
 ) -> Iterator[None]:
-    """Bound every model call inside this block to `seconds` from now.
-
-    A nested deadline can shorten the outer one, never extend it. `clock`
-    is for tests.
-    """
+    """Bound model calls inside this block; a nested deadline only shortens."""
     current = _deadline.get()
     if current is not None:
         clock = current[1]

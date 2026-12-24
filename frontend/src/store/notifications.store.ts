@@ -25,21 +25,13 @@ export const useNotificationsStore = create<NotificationsState>((set) => ({
       unreadCount: Math.max(0, s.unreadCount - 1),
     })),
 
-  // Clears items too, not just the count. `items` holds only unread rows (see
-  // setItems), so leaving them behind would render a populated list against a
-  // zeroed badge -- visible in the header bell, which lists from `items`.
+  // Clears `items` too: it holds only unread rows, so the bell would list them against a zero badge.
   markAllRead: () => set({ items: [], unreadCount: 0 }),
 }));
 
 /**
- * Unread notifications belong to one signed-in session (IR-746).
- *
- * This store outlives sign-out -- it is module state, shared by the whole tab
- * -- so without this, the next person to sign in on the same tab saw the
- * previous account's notification text and record links until their own fetch
- * replaced them. `sessionEpoch` moves on every `logout` and `clearTokens`,
- * which is exactly "the session these items were fetched for has ended".
- * Subscribing here keeps the auth store from having to know this one exists.
+ * This module state outlives sign-out, so without this the next person on the tab sees the previous
+ * account's notifications (IR-746).
  */
 useAuthStore.subscribe((state, previous) => {
   if (state.sessionEpoch !== previous.sessionEpoch) {

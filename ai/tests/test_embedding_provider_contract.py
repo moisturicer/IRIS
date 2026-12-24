@@ -1,19 +1,9 @@
 """Contract suite for ``EmbeddingProvider`` (IR-109).
 
-The general contract below — determinism, a fixed dimension, ordered
-batching — is a property of the *port*, not of any one vendor, and is
-parametrized over provider factories so a real adapter joins the same suite
-once it can run without live vendor credentials in CI (OpenAI or Voyage,
-per ADR-015). Only the deterministic fake runs today; that is what makes the
-suite runnable at all without an API key.
-
-A second, smaller section below the general contract covers behaviour that
-is specific to the fake and must **not** be read as a general contract: a
-real provider's ``embed_documents`` and ``embed_query`` are expected to
-differ for an asymmetric model (that is the entire reason the port has two
-methods — see ``ai/domain/ports.py``). The fake has no such asymmetry, so
-its two methods agree, and that agreement is asserted here as a property of
-the fake, not of the port.
+The first section holds for every provider and is parametrized over factories;
+only the deterministic fake runs today, so no API key is needed. The last
+section holds for the fake alone: a real asymmetric provider embeds a document
+and a query differently.
 """
 
 import pytest
@@ -35,9 +25,7 @@ PROVIDER_FACTORIES = [
 ]
 
 
-# --------------------------------------------------------------------------
-# The general contract — every EmbeddingProvider must satisfy this
-# --------------------------------------------------------------------------
+# Every EmbeddingProvider must satisfy this.
 
 
 @pytest.mark.parametrize("make_provider", PROVIDER_FACTORIES)
@@ -98,9 +86,7 @@ async def test_embed_documents_on_an_empty_batch_returns_an_empty_list(make_prov
     assert await provider.embed_documents([]) == []
 
 
-# --------------------------------------------------------------------------
-# The port shape itself: both methods are required, neither is optional
-# --------------------------------------------------------------------------
+# The port shape: both methods are required.
 
 
 def test_the_abstract_base_cannot_be_instantiated():
@@ -127,9 +113,7 @@ def test_a_subclass_implementing_only_one_method_cannot_be_instantiated():
         OnlyQuery()
 
 
-# --------------------------------------------------------------------------
-# The fake specifically — not a general contract
-# --------------------------------------------------------------------------
+# The fake only, not a general contract.
 
 
 def test_fake_rejects_a_non_positive_dimension():
@@ -148,10 +132,7 @@ async def test_fake_vector_components_are_bounded():
 
 
 async def test_fake_has_no_asymmetry_between_documents_and_query():
-    """Specific to the fake: it has no real document/query distinction, so
-    embedding the same text through either method agrees. A real,
-    asymmetric adapter (Voyage) is expected to violate this — that is the
-    entire point of the two-method port."""
+    """The fake has no document/query distinction; a real asymmetric adapter would break this."""
     provider = _fake_provider()
 
     (document_vector,) = await provider.embed_documents(["same text"])

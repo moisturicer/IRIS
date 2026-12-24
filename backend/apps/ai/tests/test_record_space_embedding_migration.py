@@ -1,17 +1,8 @@
-"""Migration 0040 against a database that already holds Record vectors
-(IR-752), not only an empty one.
+"""Migration 0040 against a database that already holds Record vectors (IR-752):
+every legacy row survives, matching ones are copied under their space, and the
+backfill is repeatable.
 
-Rewinds the ``ai`` app to just before the space-keyed table, builds the state a
-deployment predating it has -- several records with legacy ``RecordEmbedding``
-rows under the active model, one under a retired model, one under a model no
-space knows -- then migrates forward and checks the expand step: every legacy
-row survives untouched and every reader of it still finds it, matching vectors
-are copied under the right space with no claimed text hash, and an unmatched
-row is left only where it was. Then it rewinds and migrates again, because the
-backfill must be repeatable.
-
-``transaction=True`` for the reason ``test_embedding_space_migration`` gives:
-the executor manages its own transactions.
+`transaction=True` because the executor manages its own transactions.
 """
 
 import pytest

@@ -1,15 +1,6 @@
 /**
- * What the reader offers for a selected passage (IR-583, IR-581, ADR-065 §8).
- *
- * One small composer under the passage, in Ask IRIS's own look: a line to
- * type in, a switch between what the passage is for (Ask IRIS, Highlight) and
- * one round Send. Each mode is an action the page hands the reader, so a later
- * slice adds its own entry instead of building a second menu, and this file
- * never learns what an action does.
- *
- * It floats over the paper, so it is the one thing here that lifts: a white
- * card with a soft shadow and a hairline, rising into place (none under
- * reduced motion). Enter sends; Escape closes it and drops the selection.
+ * The composer under a selected passage (IR-583, IR-581, ADR-065 §8). Each mode is an action the page hands the
+ * reader, so this file never learns what one does. Enter sends; Escape closes and drops the selection.
  */
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
 

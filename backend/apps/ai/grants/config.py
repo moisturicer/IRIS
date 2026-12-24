@@ -1,7 +1,4 @@
-"""Research-grant settings, read and checked (IR-717, ADR-049 §6).
-
-Off by default; when on, every setting is required at startup.
-"""
+"""Research-grant settings (ADR-049). Off by default; when on, every setting is required."""
 
 from __future__ import annotations
 

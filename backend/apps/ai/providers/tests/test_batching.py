@@ -17,13 +17,7 @@ class EstimateTests:
         assert estimate_tokens("") == 0
 
     def test_it_is_the_tokenizer_the_chunker_counts_with(self):
-        """One definition of a token (IR-287).
-
-        This was a words-times-1.4 approximation while the domain carried no
-        tokenizer. It carries the real one now, and an estimate that could
-        disagree with the chunker was a second source of truth waiting to
-        drift -- in the direction that sails past the vendor limit and 400s.
-        """
+        """A second estimate could drift from the chunker's and pass the vendor limit."""
         from apps.ai.chunking.tokens import count_tokens
 
         text = "Clearance-aware resubmission preserves non-invalidated clearances."
@@ -73,11 +67,7 @@ class BatchingTests:
 
 
 class DocumentBatchingTests:
-    """IR-281. The contextualized endpoint takes documents, so the batching
-    unit is the document — and the one invariant that matters is that a
-    document is never split, because half a document's chunks in view is not
-    the context the model was chosen for and the vectors look fine either
-    way."""
+    """A document is never split: half its chunks is not the context the model needs."""
 
     def test_documents_that_fit_share_one_request(self):
         documents = [["a1", "a2"], ["b1"]]
@@ -111,11 +101,9 @@ class DocumentBatchingTests:
 
 
 class EmbeddingWindowTests:
-    """IR-423. voyage-context-4 rejects a document over 32,000 tokens and does
-    not truncate, so a long paper has to be presented as several documents.
-    Which chunks share a window is a decision about what the vectors mean, so
-    it is made here and asserted here, not left to the adapter (which
-    deliberately refuses to split a document)."""
+    """`voyage-context-4` rejects a document over 32,000 tokens without truncating, and
+    which chunks share a window changes what the vectors mean.
+    """
 
     def test_the_window_sits_under_the_vendor_cap_with_headroom(self):
         from apps.ai.providers.voyage import _EMBED_TOKEN_BUDGET, _VENDOR_TOKEN_CAP

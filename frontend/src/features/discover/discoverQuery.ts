@@ -7,13 +7,8 @@ import { ALL_VALUE } from "./DiscoverFilterDropdown";
 import { searchTerms } from "./searchTerms";
 
 /**
- * Discover's query -- search text, filters and sort -- in one parsed shape
- * that round-trips through the URL (IR-560). The URL is the only copy, so Back,
- * reload and a copied link all restore the same catalogue view.
- *
- * Anything the parser does not recognise falls back to that field's default
- * rather than reaching the API: a hand-edited `?sort=bogus` means Newest, and
- * `?college=4,x` means college 4.
+ * Discover's query in one parsed shape that round-trips through the URL (IR-560), the only copy. Anything
+ * unrecognised falls back to that field's default rather than reaching the API.
  */
 export interface DiscoverQuery {
   q: string;
@@ -25,15 +20,12 @@ export interface DiscoverQuery {
 export const DEFAULT_QUERY: DiscoverQuery = { q: "", filters: EMPTY_FILTERS, sort: "newest", feed: "latest" };
 
 /**
- * How Discover is ordered, as the reader chooses it: one control for what were
- * the For you / Latest / Trending tabs and Latest's own Sort (IR-1187). It is
- * derived from `feed` and `sort`, so the URL keeps its spelling and a link to
- * an old tab lands on the matching order. Best is the For you feed (ADR-062).
+ * One control for the feed and Latest's sort (IR-1187), derived from `feed` and `sort` so the URL keeps its
+ * spelling. Best is the For you feed (ADR-062).
  */
 export type DiscoverOrder = "best" | "newest" | "viewed" | "trending";
 
-/** Newest and Most viewed keep the catalogue sort's own labels, which a saved
- *  feed's "Sorted by" line also reads, so the two cannot drift apart. */
+/** The sort's own labels, also read by a saved feed's "Sorted by" line. */
 export const ORDER_OPTIONS: { value: DiscoverOrder; label: string }[] = [
   { value: "best", label: "Best" },
   ...SORT_OPTIONS.map((option) => ({ value: option.value as DiscoverSort, label: option.label })),
@@ -46,17 +38,15 @@ export function orderOf(query: DiscoverQuery): DiscoverOrder {
   return query.sort;
 }
 
-/** `query` in `order`; its search and filters are left as they are. */
 export function withOrder(query: DiscoverQuery, order: DiscoverOrder): DiscoverQuery {
   if (order === "best") return { ...query, feed: "for_you", sort: "newest" };
   if (order === "trending") return { ...query, feed: "trending", sort: "newest" };
   return { ...query, feed: "latest", sort: order };
 }
 
-/** The URL keys Discover owns. Any other key (`publish`) is left alone. */
+/** Any other key is left alone. */
 const KEYS = ["q", "type", "college", "classification", "year_from", "year_to", "ip", "sort", "feed"] as const;
-/** Keys Discover once wrote and no longer reads; removed, never carried along:
- *  the single `year` (IR-947) and an open saved feed's id, `myfeed` (IR-1189). */
+/** No longer read; removed, never carried along. */
 const RETIRED_KEYS = ["year", "myfeed"] as const;
 
 const ORDERING: Record<DiscoverSort, string> = {
@@ -81,7 +71,6 @@ function isIp(value: string): boolean {
   return value === HAS_IP || Object.prototype.hasOwnProperty.call(IP_KIND_LABELS, value);
 }
 
-/** A from–to year range, either end open, the right way round (IR-947). */
 function yearRange(params: URLSearchParams): { yearFrom: string; yearTo: string } {
   const from = single(params.get("year_from"), (v) => YEAR.test(v));
   const to = single(params.get("year_to"), (v) => YEAR.test(v));
@@ -93,8 +82,7 @@ export function parseDiscoverQuery(params: URLSearchParams): DiscoverQuery {
   const feed = params.get("feed") === "for_you" || params.get("feed") === "trending"
     ? params.get("feed") as DiscoverQuery["feed"]
     : "latest";
-  // Only Latest has a sort of its own; a tab ignored it, so a sort beside a
-  // tab is dropped and the order has one spelling (IR-1187).
+  // Only Latest has a sort of its own, so one order has one spelling (IR-1187).
   const sort = feed === "latest" && params.get("sort") === "viewed" ? "viewed" : "newest";
   return {
     q: (params.get("q") ?? "").trim(),
@@ -110,10 +98,7 @@ export function parseDiscoverQuery(params: URLSearchParams): DiscoverQuery {
   };
 }
 
-/**
- * `params` with Discover's keys replaced by `query`, defaults omitted and in
- * a fixed order, so one query has one spelling. Other keys are kept.
- */
+/** Defaults omitted and in a fixed order, so one query has one spelling. */
 export function writeDiscoverQuery(params: URLSearchParams, query: DiscoverQuery): URLSearchParams {
   const next = new URLSearchParams(params);
   for (const key of [...KEYS, ...RETIRED_KEYS]) next.delete(key);
@@ -133,19 +118,17 @@ export function writeDiscoverQuery(params: URLSearchParams, query: DiscoverQuery
   return next;
 }
 
-/** One string per query: what every page fetch is fenced by. */
 export function discoverQueryKey(query: DiscoverQuery): string {
   return writeDiscoverQuery(new URLSearchParams(), query).toString();
 }
 
-/** The list endpoint's params for `query`, before paging. */
 export function listParams(query: DiscoverQuery): Record<string, unknown> {
   const { q, filters, sort, feed } = query;
   // Trending is the server's own ordering: views gained in the last 30 days,
   // then all-time views, then newest (IR-369).
   const params: Record<string, unknown> = { ordering: feed === "trending" ? "trending" : ORDERING[sort] };
 
-  // By word: the sentence's content words, not the phrase (IR-1095).
+  // The sentence's content words, not the phrase (IR-1095).
   if (q) params.search = searchTerms(q).join(" ");
   if (filters.recordType !== ALL_VALUE) params.record_type = filters.recordType;
   if (filters.colleges.length > 0) params.college = filters.colleges.join(",");

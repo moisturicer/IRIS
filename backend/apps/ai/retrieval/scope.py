@@ -1,8 +1,5 @@
-"""Which chunk set retrieval reads (IR-1051).
-
-The active set, always, except in an evaluation run that names a trial
-variant. Only `CompositionRoot.for_trial` passes one, and only
-`eval_retrieval` calls that.
+"""Which chunk set retrieval reads: the active one, except in an evaluation run
+naming a trial variant.
 """
 
 from typing import Optional

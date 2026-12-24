@@ -1,11 +1,6 @@
 /**
- * The reviewers' guided tours' steps (IR-1393): My Reviews and the Office
- * Console. Who is offered each is the tour table's (`tourPages.ts`).
- *
- * As with the student tours, each builder writes only what is on screen: the
- * page passes what it has (whose page it is, whether a paper is listed), and a
- * step whose target is not reachable drops out. Copy uses the words the page's
- * own controls use. Targets are DOM ids the pages put on their controls.
+ * The reviewers' guided tours: My Reviews and the Office Console (IR-1393). Each builder writes only what is
+ * on screen; a step whose target is missing drops out.
  */
 import type { TourStep } from "@/components/tour/types";
 import { endWithTakeAgain } from "@/features/onboarding/tourPages";

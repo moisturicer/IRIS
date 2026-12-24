@@ -1,17 +1,6 @@
-"""The ``ai/`` runtime's Record stage follows the active Embedding Space (IR-739, ADR-049 §23).
-
-``iris_ai.research_record_vectors(space)`` is what the runtime's ``semantic_search``
-ranks Records on. It used to read the legacy table, which has no space key; it
-now reads the space-keyed vectors for exactly the space asked for, and only while
-that space is the active one, so the runtime's Record stage and Passage stage
-(``research_vectors``) are always one space. Read here as the restricted runtime
-login under a verified reader grant, on real PostgreSQL:
-
-* before a promotion the active space answers and the pending one does not;
-* a promotion moves the answer to the new space and silences the old one in the
-  same instant, a rollback moves it back;
-* the row-level policy still decides which Records the reader may see, so a
-  Record deleted after the promotion is absent after a rollback too.
+"""The runtime's Record stage follows the active Embedding Space (IR-739, ADR-049 §23),
+read as the restricted runtime login under a reader grant: a pending space never
+answers, promotion and rollback move the answer at once, and row policy still applies.
 """
 
 import pytest

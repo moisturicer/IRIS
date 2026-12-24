@@ -1,11 +1,6 @@
 /**
- * Saved replies (ADR-032 §7 Conveniences, IR-877): a person's own reusable
- * texts, offered beside a review comment box. Choosing one **only adds
- * text**: it goes in at the cursor, after any selection, so nothing already
- * written is replaced. The server never hears that a reply was used.
- *
- * The list is fetched when the menu is first opened, so a page with several
- * comment boxes asks for nothing until someone wants a reply.
+ * A person's own reusable texts beside a review comment box (ADR-032 §7, IR-877). Choosing one only adds text;
+ * the server never hears it was used. Fetched when the menu first opens.
  */
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
 

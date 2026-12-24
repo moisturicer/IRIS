@@ -1,17 +1,7 @@
 /**
- * A decider's unsent comment or reason, kept across a navigation (IR-270,
- * carrying IR-143's criterion: opening a document does not lose it).
- *
- * The same reasoning as the retired office review draft (IR-269): the dialog is modal, closing
- * it to read the paper unmounts the form, and `sessionStorage` keeps the text
- * for this tab only. One draft per record and outcome, so a half-written
- * rejection never turns up pre-filled as a publish comment. Every access is
- * guarded.
- *
- * One draft per user, record and outcome (IR-931): the key carries the signed-in
- * user's id, so the next person signed in on this tab never sees it, and nothing
- * is cleared on sign-out, which would lose a draft to an idle expiry. With nobody
- * signed in nothing is read, written or cleared.
+ * A decider's unsent comment or reason, kept in `sessionStorage` so closing the dialog to read the paper loses
+ * nothing (IR-270, IR-143). Keyed by user, record and outcome, so another user on this tab never sees it and
+ * nothing is cleared on sign-out (IR-931).
  */
 import type { DecisionOutcome } from "@/types/records";
 

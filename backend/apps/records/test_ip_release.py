@@ -1,6 +1,6 @@
 """
-ITSO's release of an IP-marked paper (ADR-052 decisions 11 to 13, IR-813;
-ITSO, not KTTO, since IR-1355, changed deliberately: ITSO handles IP).
+ITSO's release of an IP-marked paper (ADR-052 decisions 11 to 13, IR-813,
+IR-1355).
 
 The mark stays on the paper and the release is its own stamp, so a marked paper
 reaches the AI only once ITSO has acted. Three things are pinned hardest. No one
@@ -244,8 +244,7 @@ class IndependentFactsTests(ReleaseBase):
 
 class AuditTests(ReleaseBase):
     def test_a_release_is_recorded_with_who_and_the_ip_kinds(self):
-        # Changed deliberately (IR-1356): the hand-set ip_type is gone; the event
-        # carries the paper's filed IP kinds.
+        # The event carries the paper's filed IP kinds (IR-1356).
         record = self._paper()
         Record.objects.filter(pk=record.pk).update(ip_kinds=["patent"])
 
@@ -286,7 +285,6 @@ class TagsCannotClearTheMarkTests(IpReleaseFixtures, APITestCase):
     def test_a_refused_clear_changes_nothing_else_it_carried(self):
         record = self._paper()
 
-        # Changed deliberately (IR-1356): no ip_type to send any more.
         self._tags(record, self.ktto, is_ip=False, for_commercialization=True)
 
         record.refresh_from_db()
@@ -302,7 +300,6 @@ class TagsCannotClearTheMarkTests(IpReleaseFixtures, APITestCase):
     def test_the_other_fields_keep_working(self):
         record = self._paper()
 
-        # Changed deliberately (IR-1356): the IP kind is no longer a tag.
         response = self._tags(record, self.rdco, for_commercialization=True, is_ip=True)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)

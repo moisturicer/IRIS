@@ -58,8 +58,6 @@ urlpatterns = [
     path("uploads/<int:pk>/download/",           RecordUploadDownloadView.as_view(),    name="record-upload-download"),
     path("uploads/<int:pk>/seen/",               RecordUploadSeenView.as_view(),        name="record-upload-seen"),
     path("uploads/<int:pk>/",                    RecordUploadDeleteView.as_view(),      name="record-upload-delete"),
-    # The old any-staff document status (`upload-reviews/`) is gone: ITSO sets an
-    # IP document's status at /records/<id>/ip-documents/<slot>/ (IR-1356, ADR-077).
     path("files/",                               RecordFileListView.as_view(),          name="record-files"),
     path("files/upload/",                        RecordFileUploadView.as_view(),        name="record-file-upload"),
     path("files/download-all/",                  RecordFileDownloadAllView.as_view(),   name="record-files-download-all"),

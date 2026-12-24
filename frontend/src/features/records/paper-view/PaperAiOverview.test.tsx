@@ -1,18 +1,4 @@
-/**
- * The AI overview on a paper, and what it lets a reader verify (IR-284,
- * revised IR-334/IR-335).
- *
- * Reworked from the ask()-per-mount version: this now reads the cached
- * `GET /ai/records/<id>/overview/` endpoint, and renders through the same
- * markdown-plus-citation-chip path chat uses (`CitationText`) instead of
- * `whitespace-pre-wrap`. Assertions changed shape to match -- a citation is
- * now a clickable chip with an accessible name, not a `<blockquote>` -- but
- * the property under test is the same one the deleted tests checked: a
- * reader can verify a claim by following its citation to the page it came
- * from.
- *
- * Every query goes through the accessible tree, by role and accessible name.
- */
+/** The AI overview reads the cached endpoint (IR-334), and a reader can follow each citation to its page (IR-284). */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { within } from "@testing-library/react";
@@ -111,7 +97,7 @@ describe("the AI overview on a paper", () => {
     expect(await screen.findByRole("heading", { level: 2, name: "Methodology" })).toBeTruthy();
   });
 
-  // Reverses IR-569's "no card" (IR-1306): the reader should see at a glance that AI wrote it.
+  // The reader should see at a glance that AI wrote it (IR-1306).
   it("sits in its own labelled container that says AI wrote it", async () => {
     renderScreen(<PaperAiOverview record={record} />);
 
@@ -119,7 +105,7 @@ describe("the AI overview on a paper", () => {
     const section = screen.getByRole("region", { name: "AI Overview" });
     expect(section).toContainElement(heading);
     expect(section).toHaveClass("rounded-card", "border");
-    // The AI-generated pill is gone (IR-1306); the footer line still says so.
+    // The pill is gone (IR-1306); the footer line still says so.
     expect(within(section).queryByText("AI-generated")).not.toBeInTheDocument();
     expect(await within(section).findByText(/Written by AI from this paper/)).toBeInTheDocument();
   });
@@ -166,8 +152,7 @@ describe("the AI overview on a paper", () => {
     expect((await screen.findByRole("link", { name: /at page 12/i })).textContent).toBe("p12");
   });
 
-  // Changed deliberately by IR-578: an Overview citation is a page, and its
-  // link says so, so the paper lands it as page context even after a reload.
+  // An Overview citation is a page, so the paper lands it as page context even after a reload (IR-578).
   it("offers the cited page as a link into the paper, labelled as page context", async () => {
     renderScreen(<PaperAiOverview record={record} />);
 
@@ -202,9 +187,7 @@ describe("the AI overview on a paper", () => {
     expect(screen.queryByRole("button", { name: /Try again/i })).toBeNull();
   });
 
-  // IR-526: updated deliberately. This used to find a card's title ("Nothing indexed to
-  // summarise") and a second explanatory sentence; the state is now one quiet line, so the
-  // test asserts that single line and that no second sentence or button comes with it.
+  // One quiet line, with no second sentence or button (IR-526).
   it("says nothing is indexed in one quiet line when the record has no chunks", async () => {
     overview.mockResolvedValue({ data: { state: "not_indexed", overview: null } });
     renderScreen(<PaperAiOverview record={record} />);

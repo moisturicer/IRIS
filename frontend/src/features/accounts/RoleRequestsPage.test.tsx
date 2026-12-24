@@ -1,8 +1,6 @@
 /**
- * Role Requests when its list fails to load (IR-745): "No role requests" would
- * tell RDCO there is nothing to decide when there may be.
- *
- * IR-1100: the API pages at 20, so a queue longer than one page offers Load more.
+ * Role Requests when its list fails to load (IR-745): "No role requests" would tell RDCO there is nothing
+ * to decide. IR-1100: longer queues offer Load more.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 

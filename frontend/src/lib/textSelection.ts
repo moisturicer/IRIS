@@ -1,31 +1,11 @@
 /**
- * Keeps a drag-selection in a PDF page's text layer from jumping to unrelated
- * text (IR-1209).
+ * Keeps a drag-selection in a PDF text layer from jumping to unrelated text (IR-1209): over a gap between
+ * spans a browser takes whatever text comes next in DOM order. Ported from pdf.js's `TextLayerBuilder`,
+ * which its bare `TextLayer` lacks:
  *
- * A text layer is transparent spans laid over the page, with gaps between
- * them (margins, leading, the space between columns). Over a gap the pointer
- * is over no text, so a browser resolves the selection's end to whatever text
- * comes next in the layer's DOM order: another column, a footnote, the end of
- * the page. pdf.js's own viewer avoids it with an `endOfContent` element in
- * each layer and a `selecting` class while a selection is being made (its
- * `TextLayerBuilder`, `web/text_layer_builder.js`). IRIS draws its layers
- * with pdf.js's bare `TextLayer` (`lib/pdf.ts`), which has neither, so this is
- * that behaviour, ported:
- *
- * - every bound layer ends with an `.endOfContent` element; `index.css` keeps
- *   it below the page, and stretches it over the whole layer, behind the
- *   spans, while the layer is `.selecting`, so a gap is over it, not over the
- *   next text;
- * - a press in a layer, or a selection that reaches it, marks it `.selecting`;
- *   releasing the pointer, losing focus or clearing the selection puts every
- *   layer back;
- * - in browsers that still resolve gaps by DOM order (Chromium before 148,
- *   Safari), the element is moved to just after the text where the selection
- *   ends, so a gap resolves to the text the reader is dragging through. Firefox
- *   and Chromium 148+ do not need the move, as in pdf.js.
- *
- * One set of document listeners serves every bound layer, added with the
- * first and removed with the last.
+ * - each layer ends with `.endOfContent`, stretched behind the spans while the layer is `.selecting`;
+ * - browsers that still resolve gaps by DOM order (Chromium < 148, Safari) get it moved next to the
+ *   selection's end.
  */
 
 const layers = new Map<HTMLElement, HTMLElement>();
@@ -129,11 +109,7 @@ function listen() {
   document.addEventListener("selectionchange", onSelectionChange, { signal });
 }
 
-/**
- * Bind one page's text layer, after pdf.js has drawn its spans. Returns the
- * unbind, which removes the layer's `.endOfContent` and, with the last layer,
- * the document listeners.
- */
+/** Bind one page's text layer after pdf.js has drawn its spans. Returns the unbind. */
 export function bindTextSelection(layer: HTMLElement): () => void {
   const end = document.createElement("div");
   end.className = "endOfContent";

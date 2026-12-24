@@ -1,21 +1,7 @@
 /**
- * The owner's next steps (IR-1401): one card at the top of Paper View's right
- * column, above Record details, while a reviewer has asked for something. It
- * replaced the Overview's *Revision requested* box and *Action required*
- * panel, which stood above the abstract as two large boxes.
- *
- * Who asked, when and why, then numbered steps, each done, current or to come:
- *
- * - **A revision** (and any documents with it): *Answer the comments*,
- *   *Upload what was asked*, *Submit new version*.
- * - **Documents alone**: *Upload what was asked*, *Submit added documents*.
- *
- * Step 1 opens each asker's comments and counts the answered ones. The
- * upload step lists every requested document with its status, its Template
- * and any reason an upload was refused, in the reviewer's words as text.
- * One *Continue in Documents* opens the Documents tab, the one place an owner
- * uploads and submits (IR-1318). The Library's *Waiting on you* links land
- * here (`WAITING_TARGET`). Nothing renders while nothing is asked.
+ * The owner's next steps while a reviewer has asked for something (IR-1401): who asked and why, then
+ * numbered steps. One *Continue in Documents*, the one place an owner uploads and submits (IR-1318).
+ * The Library's *Waiting on you* links land here (`WAITING_TARGET`).
  */
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 

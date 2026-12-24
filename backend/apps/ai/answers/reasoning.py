@@ -1,17 +1,8 @@
-"""Defending the text channel against leaked reasoning (IR-327).
+"""Defending the text channel against leaked reasoning.
 
-Some vendors -- gpt-oss-120b on Groq, reported live -- sometimes emit
-reasoning inside `<think>...</think>` tags in the ordinary content channel
-instead of the dedicated `reasoning` field, even when reasoning is configured
-hidden (no `reasoning_effort`, or `include_reasoning: false`). Left
-unfiltered, that text would land in the stored answer and get scanned for
-citation markers right alongside it.
-
-`ThinkTagFilter` reclassifies it before either of those things can happen: a
-span between `<think>` and `</think>` is reasoning, whatever channel it
-arrived on. Stateful and streaming-safe -- a tag can split across two vendor
-chunks, and this holds back only the shortest possible ambiguous suffix
-rather than buffering whole chunks.
+Some vendors emit `<think>...</think>` in the content channel even with reasoning
+hidden. `ThinkTagFilter` reclassifies it before it is stored or scanned for
+citation markers, streaming-safe across chunk splits.
 """
 
 from __future__ import annotations
@@ -21,11 +12,8 @@ _CLOSE = "</think>"
 
 
 def _held_back_suffix(buffer: str, tag: str) -> str:
-    """The longest suffix of ``buffer`` that could still grow into ``tag`` --
-    what must stay unclassified because the next chunk might complete it.
-
-    Checked longest first, so a genuine long match is never shadowed by a
-    shorter one nested inside it.
+    """The longest suffix of `buffer` that could still grow into `tag`, checked longest
+    first.
     """
     limit = min(len(buffer), len(tag) - 1)
     for length in range(limit, 0, -1):
@@ -36,22 +24,14 @@ def _held_back_suffix(buffer: str, tag: str) -> str:
 
 
 class ThinkTagFilter:
-    """Splits streamed text into ``(text, reasoning)``, treating
-    ``<think>...</think>`` as leaked reasoning wherever it appears in the
-    text channel.
-    """
+    """Splits streamed text into `(text, reasoning)` on `<think>` tags."""
 
     def __init__(self) -> None:
         self._buffer = ""
         self._in_think = False
 
     def feed(self, chunk: str) -> tuple[str, str]:
-        """Classify one incoming chunk of raw content text.
-
-        Returns everything that can be classified with certainty so far;
-        anything that might still turn into (or out of) a tag stays in the
-        internal buffer for the next call, or for ``flush()``.
-        """
+        """Classify one chunk; anything that may still become a tag stays buffered."""
         self._buffer += chunk
         text_parts: list[str] = []
         reasoning_parts: list[str] = []
@@ -73,13 +53,7 @@ class ThinkTagFilter:
         return "".join(text_parts), "".join(reasoning_parts)
 
     def flush(self) -> tuple[str, str]:
-        """Whatever is still held back once the stream has ended.
-
-        Classified by whether a ``<think>`` was open at that point: reasoning
-        that never closed is still reasoning, not an answer fragment -- and a
-        ``<``-prefixed tail that never turned into a real tag is ordinary
-        text after all.
-        """
+        """Whatever is held back once the stream ends. An unclosed `<think>` stays reasoning."""
         remaining, self._buffer = self._buffer, ""
         if self._in_think:
             return "", remaining

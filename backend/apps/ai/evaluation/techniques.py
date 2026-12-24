@@ -1,18 +1,9 @@
 """The switches a run can move, and what it records about them (IR-394).
 
-ADR-033 §5 puts six techniques behind six settings, each defaulting to today's
-behaviour, and a default moves only on a run of this harness. That makes the
-harness the gate on all six, so the configuration surface lives here rather
-than accreting one flag per technique ticket.
-
-Two properties carry the weight. Every run records all six at the values it
-used, because a results file that omits a switch cannot be compared with a
-later one that moved it. And a technique is "built" only when its setting is
-really present in `django.conf.settings` -- never because this file names it --
-so asking for one meanwhile is refused rather than recorded as measured.
-
-The setting names are this file's guess until each ticket lands one; when a
-ticket names its setting differently, one line here changes.
+Every run records all six ADR-033 §5 switches, so results files stay
+comparable. A technique is "built" only when its setting really exists in
+`django.conf.settings`, so asking for one meanwhile is refused rather than
+recorded as measured.
 """
 
 from __future__ import annotations
@@ -32,7 +23,6 @@ class TechniqueError(Exception):
 
 
 def _spell(value: Any) -> str:
-    """One vocabulary for a switch, so the CLI and the results file agree."""
     if isinstance(value, bool):
         return "on" if value else "off"
     return str(value)
@@ -50,8 +40,7 @@ class Technique:
     note: str = ""
     #: For `kind="choice"`, the only values accepted.
     choices: tuple[str, ...] = ()
-    #: Read when chunks are built, not when a run queries: a run records it
-    #: and cannot move it, since the index would not change (IR-1102).
+    #: Read when chunks are built, so a run records it and cannot move it (IR-1102).
     index_time: bool = False
 
     @property
@@ -165,12 +154,8 @@ def technique(name: str) -> Technique:
 
 
 def parse_override(text: str) -> tuple[str, Any]:
-    """``"fusion=on"`` to ``("fusion", True)``, refusing what cannot be run.
-
-    An unbuilt technique is refused here rather than at apply time, so a run
-    stops before spending a vendor credit on what would measure the baseline
-    under another name.
-    """
+    """``"fusion=on"`` to ``("fusion", True)``. An unbuilt technique is refused
+    here, before any vendor credit is spent."""
     name, _, raw = text.partition("=")
     name = name.strip()
     if not _:
@@ -195,11 +180,7 @@ def parse_override(text: str) -> tuple[str, Any]:
 
 @dataclass(frozen=True)
 class ResolvedTechniques:
-    """Every technique at the value one run used. Serializes as it records.
-
-    A value rather than a bare mapping so the run, the report and the command
-    all ask it the same questions instead of reaching into its keys.
-    """
+    """Every technique at the value one run used."""
 
     states: tuple[tuple[str, dict[str, Any]], ...] = ()
 
@@ -210,13 +191,8 @@ class ResolvedTechniques:
 
     @property
     def changes(self) -> tuple[str, ...]:
-        """What moved, spelled as the CLI spells it.
-
-        ADR-023 §Amendment's "one change at a time" is reported rather than
-        capped: it is a rule about runs, not one code can enforce, since
-        fusion without keyword retrieval is one technique in two settings.
-        See that ADR's IR-394 divergence note.
-        """
+        """What moved, as the CLI spells it. "One change at a time" is reported,
+        not enforced (ADR-023, IR-394 divergence note)."""
         return tuple(
             f"{name}={_spell(state['value'])}"
             for name, state in self.states
@@ -225,12 +201,8 @@ class ResolvedTechniques:
 
     @contextmanager
     def applied(self) -> Iterator[None]:
-        """Run the block with the overridden settings in place, then restore.
-
-        `override_settings` rather than writing to the settings object: it
-        restores on the way out and emits `setting_changed`, so anything
-        caching a value off a setting is invalidated the way it is in tests.
-        """
+        """Run the block with the overrides applied. `override_settings` emits
+        `setting_changed`, so cached values are invalidated."""
         changed = {
             state["setting"]: state["value"]
             for _, state in self.states
@@ -258,7 +230,6 @@ class ResolvedTechniques:
 def resolve(
     overrides: Optional[Iterable[tuple[str, Any]]] = None,
 ) -> ResolvedTechniques:
-    """Every technique, at the value this run will use."""
     asked = dict(overrides or ())
     for name in asked:
         technique(name)

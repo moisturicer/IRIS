@@ -35,18 +35,8 @@ const BACK_LINK = cn(
 
 import { officeConsoleTourSteps, REVIEWER_TOUR_TARGETS } from "./reviewerTours";
 /**
- * The coordinator console (IR-623, IR-1136): one office's open reviews in one
- * table -- paper, reviewer, due date, status -- and each member's load, so a
- * coordinator can see who is stretched and move work.
- *
- * It decides nothing. Its three acts are the existing ones: *Assign* an
- * unclaimed record, *Reassign* a held one (with a reason), and *Extend* a
- * due date (with a reason), and the server re-checks each. What the server
- * sends decides what is offered: each row's `actions`, and the page itself
- * only to a coordinator of the office (anyone else is refused, and told so).
- * Status wording, due dates and overdue are the server's; nothing here works
- * out a date. Below 768px each row is a stacked card, not a table row
- * (IR-1291); the facts and acts are the same.
+ * The coordinator console (IR-623, IR-1136): one office's open reviews and each member's load. Its acts are
+ * *Assign*, *Reassign* and *Extend*, each re-checked by the server, which also decides what is offered.
  */
 export default function OfficeConsolePage() {
   const [data, setData] = useState<OfficeConsole | null>(null);

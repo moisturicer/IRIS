@@ -7,26 +7,20 @@ to this script. It fails the job when:
 - any allowlist entry is malformed, duplicated or **past its expiry date**, or
 - a dependency could not be audited, or no report was given at all (IR-633).
 
-Moderate and low findings are printed but never fail the job.
+Moderate and low findings are printed but never fail the job. The tools' own
+flags cannot do this: neither has an allowlist with a reason, owner and expiry.
 
-Why a script and not the tools' own flags: ``npm audit --audit-level=high``
-has no allowlist at all, and ``pip-audit`` reports no severity — its
-``--ignore-vuln`` ignores an id forever, with no reason, owner or expiry. One
-exception file with expiry for both is the point of the ticket.
-
-bandit and semgrep reports go through the same gate (IR-614). Their findings
-are named ``<tool>:<rule>:<path>`` -- one rule in one file -- and a file either
-tool could not scan blocks like an unaudited dependency does. bandit HIGH and
-semgrep ERROR are high; MEDIUM and WARNING are moderate.
+bandit and semgrep findings go through the same gate (IR-614), named
+``<tool>:<rule>:<path>``. A file either tool could not scan blocks too. bandit
+HIGH and semgrep ERROR are high; MEDIUM and WARNING are moderate.
 
 pip-audit severity comes from OSV (``api.osv.dev``). A finding whose severity
-cannot be determined counts as **high**: an outage at OSV must fail the gate,
-not quietly pass it.
+cannot be determined counts as **high**, so an outage at OSV fails the gate.
 
 Usage (repo root)::
 
-    python -m security.audit_gate --allowlist security/allowlist.yml \\
-        --pip-audit pip-audit.json --npm-audit npm-audit.json \\
+    python -m security.audit_gate --allowlist security/allowlist.yml \
+        --pip-audit pip-audit.json --npm-audit npm-audit.json \
         --bandit bandit.json --semgrep semgrep.json
 """
 from __future__ import annotations

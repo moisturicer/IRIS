@@ -30,10 +30,6 @@ const CONFIRM: Record<DecisionOutcome, { label: string; done: string }> = {
 /** RDCO's warnings: the executive Decision, and an embargo (ADR-047, ADR-052 §14). */
 const WARNING_CALLOUT = "rounded-control border border-field bg-surface p-3 text-small text-accent";
 
-/**
- * Why RDCO isn't offered *Publish* (ADR-052 §14 as amended, IR-882): an
- * embargoed paper is never published, so it is released first.
- */
 /** RDCO's warning before publishing while an IP document is still in application (IR-1356). */
 function ipWarning(documents: string[]): string {
   const named = documents.length === 1 ? documents[0] : `${documents.slice(0, -1).join(", ")} and ${documents.at(-1)}`;
@@ -116,23 +112,9 @@ export function closingLines(closes: DecisionCloses | null): string[] {
 }
 
 /**
- *Accept & publish*, *Keep unlisted* or *Reject* by RDCO's reviewer, at any
- * time (ADR-047 §5); *Reject* by a Thesis or Project's Adviser, who accepts
- * by sending it to RDCO instead. On a Proposal, *Accept* or *Reject*, by its
- * Adviser alone (ADR-032 §2, IR-271).
- *
- * It says what follows and what it closes -- every other review still open,
- * and every open document request -- before anyone commits. A rejection
- * needs its reason, which the owner reads as written; both accepts take an
- * optional comment.
- *
- * **Never decides into a changed record** (IR-143's carried criteria). The
- * dialog sends the server's `decision.token`. If the record moved while the
- * dialog was open, the server refuses with a 409 and the fresh `decision`;
- * the dialog then shows what deciding would close now, keeps the typed text,
- * and decides only when the decider presses again, with the new token.
- * The text is also kept in the tab's session as it is typed, so closing the
- * dialog to read the paper loses nothing.
+ * RDCO or the Adviser decides (ADR-032 §2, ADR-047 §5); the dialog says what closes before anyone commits.
+ * Never decides into a changed record: on a 409 for `decision.token` it shows what would close now, keeps the
+ * typed text and waits for another press (IR-143). The text is also kept in the tab's session.
  */
 export function DecisionDialog({ record, outcome, onClose, onDone }: DecisionDialogProps) {
   const ids = useId();
@@ -149,11 +131,8 @@ export function DecisionDialog({ record, outcome, onClose, onDone }: DecisionDia
       : record.record_type_name === "Proposal"
         ? "proposal"
         : "thesis";
-  // An embargoed paper is never published, so `decide/` offers no publish for it
-  // (ADR-052 §14 as amended). Keeping it unlisted says why, and what to do. A
-  // Publish dialog an embargo overtook gets a 400, not the 409 below: `decide()`
-  // refuses the outcome before it checks the token, so the reply carries the
-  // embargo reason and no fresh `decision`, and the server refuses every retry.
+  // An embargoed paper is never published (ADR-052 §14, IR-882), so `decide/` offers no publish. A dialog an
+  // embargo overtook gets a 400 with no fresh `decision`: the outcome is refused before the token is checked.
   const embargo = flags.embargo && flags.embargo.state !== "released" ? flags.embargo : null;
   const warnEmbargo = embargo !== null && (outcome === "keep_unlisted" || outcome === "publish");
   const ipUnfiled = outcome === "publish" ? flags.ip_in_application ?? [] : [];

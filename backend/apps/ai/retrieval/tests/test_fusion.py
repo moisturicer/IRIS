@@ -1,23 +1,5 @@
-"""Hybrid retrieval: the merge, the exact term, and the visibility rule (IR-395).
-
-Three things are worth testing here and they need different machinery, so they
-are three sections rather than one.
-
-The **merge** is a pure function over two lists and is tested as one -- no
-database, no user, no embedder. That is the point of ADR-033 §1 asking for it
-as its own unit: sub-question merging (IR-399) and Listing questions reuse it,
-and a rank-position merge buried in a retriever would have to be re-tested
-through a corpus every time.
-
-The **exact term** is tested through the real retrievers over real rows,
-because the claim is about what reaches a reader, not about what a function
-returns.
-
-The **visibility rule** is tested the same way `test_visibility.py` tests the
-vector path, and for the same reason: ADR-033 §Security Impact says hybrid
-retrieval adds a second source of candidates and no second visibility
-predicate, and the only way to hold that promise is to assert it at the seam
-against a corpus the asker partly cannot read.
+"""Hybrid retrieval: the pure merge, the exact term through real rows, and the
+visibility rule against a corpus the asker partly cannot read.
 """
 
 import pytest
@@ -41,9 +23,7 @@ from core.permissions import ROLE_ADVISER, ROLE_KTTO, ROLE_STUDENT
 User = get_user_model()
 DIMENSIONS = VECTOR_COLUMN_DIMENSIONS
 
-# The database markers sit on the classes that need one, not on the module:
-# `RankMergeTests` and `DecoratorContractTests` touch no database and must run
-# wherever pytest runs, the rule `pytest.ini` states for the chunking domain.
+# Database marks are on the classes that need them, so the rest run anywhere.
 
 
 # ---------------------------------------------------------------------------
@@ -63,10 +43,7 @@ class RankMergeTests:
         ]
 
     def test_the_first_list_breaks_a_tie_at_equal_rank(self):
-        """Position is the only ordering signal, so something has to break a
-        tie. The list order does, which is why the retriever passes the vector
-        list first: fusion is meant to add candidates, not reshuffle the ones
-        already answering."""
+        """The vector list goes first: fusion adds candidates, it does not reshuffle."""
         assert fuse_by_rank((["a"], ["b"]), key=str) == ["a", "b"]
         assert fuse_by_rank((["b"], ["a"]), key=str) == ["b", "a"]
 
@@ -87,9 +64,6 @@ class RankMergeTests:
         assert fuse_by_rank(([], []), key=str) == []
 
     def test_identity_comes_from_the_key_not_from_the_item(self):
-        """The unit is reused over things that are not passages, so equality
-        is the caller's to define -- IR-399's sub-question merge dedupes on the
-        same chunk id across differently-scored copies."""
         items = [{"id": 1, "from": "vector"}, {"id": 1, "from": "keyword"}]
 
         merged = fuse_by_rank(([items[0]], [items[1]]), key=lambda i: i["id"])
@@ -158,21 +132,8 @@ def make_record(*, title, text, embedder, space, status=PipelineStatus.PUBLISHED
 @pytest.mark.db_required
 @pytest.mark.django_db
 class ExactTermTests:
-    """The failure ADR-033 §1 names, and the one acceptance criterion that
-    says whether this ticket did anything.
-
-    **How the miss is reproduced, stated rather than hidden.** Against Voyage
-    the miss is semantic: a dense embedding blurs an uncommon token, so the
-    paper naming it does not come back. `DeterministicEmbeddingProvider`
-    cannot reproduce that -- it hashes words, so a shared token always lands
-    close, which is exactly the property the other retrieval tests depend on.
-    The miss is therefore reproduced *structurally*, by the other bound on
-    what the vector path can return: stage 1 keeps a fixed number of candidate
-    records, and a passage in no candidate record can never be ranked
-    (`TwoStageRetriever`'s own docstring). Either way the property under test
-    is the same one -- a passage the vector candidate set did not contain is
-    returned with fusion on and absent with it off -- and it is the property
-    the acceptance criterion asks for.
+    """The fake embedder hashes words, so it cannot blur a rare token. The miss is
+    reproduced structurally instead: stage 1 keeps a fixed number of records.
     """
 
     @pytest.fixture
@@ -233,12 +194,8 @@ class ExactTermTests:
 @pytest.mark.db_required
 @pytest.mark.django_db
 class KeywordPathVisibilityTests:
-    """ADR-033 §Security Impact: a second candidate source, no second rule.
-
-    Asserted against the keyword path specifically, because that is the path
-    this ticket newly puts on the healthy request. The quote the questions use
-    is in every record's text, so a record missing from a result is missing
-    because the asker may not read it and for no other reason.
+    """The keyword path adds candidates, not a second rule. Every record holds the
+    quote, so one missing is missing only because the asker may not read it.
     """
 
     TEXT = "weekly pond sampling of tilapia was recorded"
@@ -262,8 +219,7 @@ class KeywordPathVisibilityTests:
     def test_a_readable_record_does_not_carry_its_forbidden_neighbour(
         self, fused, embedder, space
     ):
-        """The case that catches filtering *after* scoring, which is the shape
-        a fused list makes tempting: merge first, filter the merged list."""
+        """Catches filtering after the merge."""
         author = make_user("author@cit.edu")
         make_record(title="Public One", text=self.TEXT, embedder=embedder, space=space,
                     owner=author)
@@ -288,9 +244,7 @@ class KeywordPathVisibilityTests:
     def test_the_owner_the_adviser_and_staff_still_see_what_they_may(
         self, fused, embedder, space
     ):
-        """Fusion must not narrow visibility either. A source that returned
-        *less* than `visible_to` allows would be a second predicate just as
-        much as one returning more."""
+        """Returning less than `visible_to` allows would be a second predicate too."""
         author = make_user("author@cit.edu")
         adviser = make_user("adviser@cit.edu", ROLE_ADVISER)
         # Submitted: a draft is its creator's alone (IR-1227), not the Adviser's or an office's.
@@ -339,9 +293,7 @@ class DecoratorContractTests:
         assert [p.chunk_id for p in result.passages] == [1, 2]
 
     def test_the_keyword_paths_degraded_flag_is_not_adopted(self):
-        """`FullTextRetriever` reports `degraded=True` because its usual caller
-        is the outage path. On the healthy path that flag would tell a reader
-        the vendor was out while it was answering normally."""
+        """`degraded=True` here would tell a reader the vendor was out when it was not."""
         inner = _Fixed(RetrievalResult(passages=(a_chunk(1),), mode=VECTOR))
         keyword = _Fixed(RetrievalResult(
             passages=(a_chunk(2),), degraded=True, mode=FULL_TEXT,
@@ -390,11 +342,7 @@ class DecoratorContractTests:
         assert len(result.passages) == 4
 
     def test_the_fused_score_is_monotone_with_the_merged_order(self):
-        """The two input scores are a `ts_rank` and a cosine similarity, on
-        different scales. `presentation.record_sources` reads the field to pick
-        a record card's headline score, so a single list must not carry both --
-        it carries the merged position instead, and a consumer that sorts by
-        score agrees with the order it was handed."""
+        """`ts_rank` and cosine differ in scale, so the field carries the merged position."""
         inner = _Fixed(RetrievalResult(passages=(a_chunk(1), a_chunk(2))))
         keyword = _Fixed(RetrievalResult(passages=(a_chunk(3),)))
 
@@ -415,12 +363,7 @@ class DecoratorContractTests:
 @pytest.mark.db_required
 @pytest.mark.django_db
 class SwitchTests:
-    """ADR-033 §5: the technique lands off, so an upgrade changes nothing.
-
-    Asserted on the composed stack rather than on the settings module, because
-    "off" means the decorator is not in the stack -- a setting read in the
-    right place and then ignored would pass a settings assertion.
-    """
+    """ADR-033 §5: off means the decorator is not in the composed stack."""
 
     def _candidate_source(self):
         """What reranking is handed, reached through the public `retriever()`.
@@ -455,9 +398,7 @@ class SwitchTests:
         AI_KEYWORD_RETRIEVAL_ENABLED=True, AI_RETRIEVAL_FUSION_ENABLED=False
     )
     def test_keyword_retrieval_alone_does_nothing(self):
-        """Two settings, one technique. Searching the keyword index and then
-        discarding the result is a query paid for nothing, so the half-on
-        configuration is the baseline rather than something in between."""
+        """A keyword search whose result is discarded is paid for nothing."""
         assert isinstance(self._candidate_source(), TwoStageRetriever)
 
     @override_settings(
@@ -467,9 +408,7 @@ class SwitchTests:
         assert isinstance(self._candidate_source(), TwoStageRetriever)
 
     def test_both_settings_exist_so_the_harness_can_measure_them(self):
-        """`apps/ai/evaluation/techniques.py` refuses to record a technique as
-        measured while its setting is absent (IR-394). This ticket is what
-        makes `--technique fusion=on` runnable at all."""
+        """Without the setting, evaluation refuses `--technique fusion=on`."""
         from apps.ai.evaluation.techniques import technique
 
         assert technique("fusion").implemented

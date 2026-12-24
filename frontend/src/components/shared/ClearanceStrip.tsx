@@ -2,17 +2,9 @@ import { cn } from "@/lib/utils";
 import type { ClearanceStripEntry, ClearanceStripKind } from "@/types/records";
 
 /**
- * Tone and icon per kind, and nothing else: every *word* on the strip --
- * office, state, the version a clearance was kept from or reset by -- is the
- * server's (IR-374 invariant 15). The strip never works out which clearances a
- * resubmission kept; it prints what `clearance_strip` says (IR-1083).
- *
- * Exhaustive, so a kind the server starts sending fails `tsc` until it is
- * given a look here, rather than rendering unstyled. The tones follow the
- * shared ones (`statusTones`, IR-1290): kept and cleared are green, a review in
- * progress is amber, an unclaimed one waits in stone, and an asked-for revision
- * or a negative outcome needs someone, in maroon. So a resubmission that kept
- * two offices and reset one reads green, amber, green at a glance.
+ * Tone and icon per kind, and nothing else: every word on the strip is the server's (IR-374 invariant 15),
+ * and it never works out which clearances a resubmission kept (IR-1083). Exhaustive, so a new kind fails
+ * `tsc` until it has a look. Tones follow `statusTones` (IR-1290).
  */
 const KIND_META: Record<ClearanceStripKind, { icon: string; tone: string }> = {
   // The thesis contribution: the shield the tracker's *Preserved* badge wears.
@@ -36,13 +28,8 @@ interface ClearanceStripProps {
 }
 
 /**
- * One line per specialist office on a record -- "ITSO · Cleared · Kept from
- * v1", "IERC · Reviewing v2 · Reset by v2" -- compact enough for a list row
- * and the same on every list that names the record: My Reviews, the office
- * console, My Library, and the tracker inside the record (IR-1083, audit spec
- * §4.4). Draws nothing when the server names no office.
- *
- * Colour and icon are never the only signal: each entry carries its words.
+ * One line per specialist office on a record, the same on every list that names it (IR-1083). Draws
+ * nothing when the server names no office. Colour and icon are never the only signal.
  */
 export function ClearanceStrip({ entries, stacked = false, className }: ClearanceStripProps) {
   if (!Array.isArray(entries) || entries.length === 0) return null;
@@ -75,10 +62,7 @@ export function ClearanceStrip({ entries, stacked = false, className }: Clearanc
   );
 }
 
-/**
- * Whether a strip has anything to draw, for a card that would otherwise reserve
- * a footer for it. Tolerates a response without the field.
- */
+/** Tolerates a response without the field. */
 export function hasStrip(entries?: ClearanceStripEntry[] | null): entries is ClearanceStripEntry[] {
   return Array.isArray(entries) && entries.length > 0;
 }

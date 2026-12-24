@@ -1,12 +1,6 @@
 /**
- * "Also published in" on Paper View (IR-1387, ADR-076): the journals,
- * proceedings and repositories a paper also appeared in.
- *
- * Anyone reading the paper sees the entries RDCO approved, with the DOI and
- * link to follow. Its owners also see their entries still waiting for RDCO, or
- * declined with RDCO's reason, and add, change or remove them; RDCO may change
- * or remove any. Who may do what comes from `capabilities`, never a role name.
- * The section is left out when there is nothing to show and nothing to add.
+ * Where a paper also appeared (IR-1387, ADR-076). Readers see the entries RDCO approved; owners also see
+ * those waiting or declined. Actions come from `capabilities`, never a role name.
  */
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 

@@ -1,17 +1,5 @@
-"""Ask IRIS through the HTTP boundary (IR-283).
-
-The primary seam for this work, and deliberately the highest one available:
-what a caller observes is a *response*, so that is what these assert. Which
-passages come back, whether one the asker may not read is ever among them,
-what the citation carries, and whether the response admits to degrading.
-
-Driven with the deterministic provider fakes, injected through the composition
-root. No vendor account, no network — which is the point: these include the
-security assertions, and a security test that only runs where a paid API key
-is configured is a security test that does not run.
-
-The corpus builders live in `corpus.py` and the fixtures in `conftest.py`, so
-the conversation suite drives the same ones (IR-295).
+"""Ask IRIS through the HTTP boundary (IR-283), on deterministic provider fakes: no
+vendor or network, so the security assertions run everywhere.
 """
 
 import pytest
@@ -72,14 +60,9 @@ class StatusTests:
     def test_status_is_not_generative_once_the_configured_vendor_has_tripped_the_breaker(
         self, settings, client_for
     ):
-        """IR-252: a key that is present but pointed at a vendor that keeps
-        404ing must not be reported as `generative: true` -- that is exactly
-        the shape of the original bug (a withdrawn model id, a key that
-        looked fine). `is_configured()` only ever asked "is there a key
-        string", so this drives the real (non-injected) composition root,
-        trips the breaker IR-321 already keeps for that provider the same way
-        `CircuitBreakingLLMProvider` would after five real failures, and
-        checks that `/status/` notices."""
+        """A key pointed at a vendor that keeps failing must not report `generative: true`
+        (IR-252): drives the real composition root and trips the provider's breaker.
+        """
         from apps.ai.composition import CompositionRoot
         from apps.ai.inference import InferenceTask
         from apps.ai.resilience.circuit import CircuitState
@@ -91,14 +74,8 @@ class StatusTests:
 
         reset_llm_breakers()
         try:
-            # Same registry key `generation_configured()` will look up, via
-            # the same path `test_composition_llm.py` uses to reach a
-            # breaker: building the real (non-fake) provider stack, which
-            # reaches no network until `generate()` is called. `answer`
-            # inherits the flat settings above, so this is the same provider
-            # `generation_configured()` checks. One level in: `llm_for` wraps
-            # the resilient provider in `CompletionLoggingLLMProvider`
-            # (IR-387), the completion-record decorator, not the breaker.
+            # The key `generation_configured()` looks up. One level in: `llm_for` wraps the
+            # resilient provider in the completion-record decorator (IR-387).
             breaker = CompositionRoot().llm_for(InferenceTask.ANSWER)._provider._breaker  # noqa: SLF001
             for _ in range(5):
                 with pytest.raises(RuntimeError):

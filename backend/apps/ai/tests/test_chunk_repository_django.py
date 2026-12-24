@@ -71,11 +71,8 @@ def test_deleting_a_record_cascades_to_chunk_embeddings():
 
 
 def test_superseding_a_chunk_set_retains_it_and_its_embeddings():
-    """IR-89 F deleted the previous chunk set outright, and this test used
-    to assert that. IR-115 replaces the behaviour deliberately: those
-    vectors are exactly what makes the *next* re-chunk incremental, so a
-    swap deactivates the old set instead of dropping it. Cascade deletion
-    is still a real guarantee -- the two tests above are what cover it now.
+    """A swap deactivates the old set instead of dropping it: its vectors make the next
+    re-chunk incremental (IR-115).
     """
     record = Record.objects.create(title="Supersession test")
     repo = DjangoChunkRepository()

@@ -1,9 +1,6 @@
-"""An OpenAI-compatible chat-completions vendor answering Ragas's prompts offline (IR-1427).
+"""An offline OpenAI-compatible vendor answering Ragas's prompts (IR-1427).
 
-Replies are schema-valid and sized like a real grader's: statements are the
-answer's own sentences and every verdict carries a one-sentence reason. Usage is
-counted with the vendored Qwen2 tokenizer, so token figures are estimates of a
-real grader's, not its bill.
+Token counts use the vendored Qwen2 tokenizer: estimates, not a real bill.
 """
 
 import json

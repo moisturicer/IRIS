@@ -1,20 +1,5 @@
-"""Promotion races and a failed activation, on independent PostgreSQL connections
-(IR-739, ADR-049 §23).
-
-Every test commits its fixtures (``transaction=True``) and then runs the parties
-on separate threads, each of which owns its own database connection, so the
-locks, the visibility of committed rows and the rollback of an aborted
-transaction are PostgreSQL's, not an in-memory stand-in:
-
-* a reader in flight while a promotion commits stays on the space it resolved;
-* two operators promoting different spaces cannot both land;
-* a writer that holds a space makes the promotion wait, and what the writer
-  commits is counted by the promotion's final check;
-* a writer that began against the then-active space writes nothing to it once
-  it is retired;
-* a promotion that cannot get the lock refuses and changes nothing;
-* a transaction that fails after retiring the old space leaves the old space
-  active and unchanged, and no history row.
+"""Promotion races and a failed activation (IR-739, ADR-049 §23): committed fixtures
+and one connection per thread, so locks and rollback are PostgreSQL's.
 """
 
 import threading

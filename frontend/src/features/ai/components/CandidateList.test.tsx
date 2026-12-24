@@ -1,7 +1,4 @@
-/**
- * A finished listing's candidates (IR-546): a list that separates every state
- * in words, on a reopened conversation.
- */
+/** A finished listing's candidates (IR-546): every state said in words, on a reopened conversation. */
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 

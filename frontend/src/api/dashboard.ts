@@ -12,11 +12,7 @@ export interface DashboardStats {
   total_published: number;
 }
 
-/**
- * What waits in each queue the caller works (IR-1138): RDCO's three request
- * queues, and the Reported comments queue RDCO shares with the System Admin
- * (IR-691), who is told that count alone. Anyone else is refused.
- */
+/** RDCO sees its queues; the System Admin only the Reported comments one (IR-691). Others are refused. */
 export interface QueueCounts {
   download_requests?:    number;
   delete_requests?:      number;

@@ -258,8 +258,8 @@ def test_access_revoked_mid_run_stops_the_read_and_its_continuation(research):
 
 def test_a_paper_the_reader_cannot_read_is_never_read(research):
     """A draft is never read, even by its creator: only a published paper reaches
-    the AI (IR-1252; before it, the creator read it here). A handle to a paper
-    one reader read is still unknown to another."""
+    the AI (IR-1252). A handle one reader got is unknown to another.
+    """
     owner, other = make_user("read-owner@cit.edu"), make_user("read-other@cit.edu")
     draft = manuscript("Private levee study", [(1, "levee breaches worsened the flood")],
                        status=PipelineStatus.DRAFT)

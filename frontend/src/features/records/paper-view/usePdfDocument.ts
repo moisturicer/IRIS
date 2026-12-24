@@ -52,17 +52,9 @@ interface Source {
 }
 
 /**
- * The paper the reader shows (IR-565): fetched, opened, and its pages loaded
- * with the useful one first.
- *
- * The reader is ready as soon as the page it opens at -- a citation's, or the
- * first -- has loaded; the rest follow in the background, `PAGE_CHUNK` at a
- * time, so a 120-page thesis is readable without waiting for page 120.
- *
- * A change of record, version or attempt aborts the fetch, stops the loader,
- * and releases the document it had opened, exactly once. Nothing is kept
- * between loads: the bytes and the document live only as long as this load,
- * so there is no reuse to bound or to leak across accounts.
+ * The paper the reader shows (IR-565), ready once the page it opens at has loaded; the rest follow in chunks.
+ * A change of record, version or attempt aborts the fetch and releases the document once. Nothing is kept between
+ * loads, so nothing leaks across accounts.
  */
 export function usePdfDocument({ recordId, version, document: shown = null, attempt, firstPage }: PdfDocumentOptions) {
   // By value, so a caller's fresh object for the same document is not a new load.

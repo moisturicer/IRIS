@@ -1,16 +1,10 @@
-"""Review packets: what one human reviewer may see of a collected run (IR-607, IR-721).
+"""Review packets: what one human reviewer may see of a run (IR-607, IR-721).
 
-Pure. A packet holds **no text**: no question, answer, title or quotation, only
-which turns a reviewer may see, the Records and source revisions each rests on,
-citation markers and pages, and a blank review template. Copying the file
-reveals nothing a reader could not already name.
-
-The text is rendered only on demand, by `render`, from the run file the packet
-was built from (pinned by its SHA-256), after the opening account's access and
-each source's current revision are checked again by `reauthorize`. A turn
-resting on anything unreadable or replaced, cited or only read, is withheld
-whole and is never rendered again. Diagnostics, usage, saved Turns and other
-reviewers' verdicts never enter.
+Pure. A packet holds **no text**, only which turns a reviewer may see, the
+Records and revisions each rests on, and a blank review. Text is rendered on
+demand from the pinned run file, after access and revisions are checked again.
+A turn resting on anything unreadable or replaced is withheld whole and never
+rendered again.
 """
 
 from __future__ import annotations
@@ -79,8 +73,7 @@ def _replaced(turn: Mapping, current: Mapping[int, Optional[int]]) -> bool:
 
 def _own_review(review: Mapping, reviewer: str, authorized: set[int], conversation, arm,
                 rubric) -> dict:
-    """Another reviewer's work never passes to a new holder; the same reviewer keeps only
-    judgments on what is still shown."""
+    """Another reviewer's work never passes to a new holder."""
     if not review or review.get("reviewer") != reviewer:
         return template(conversation, arm, reviewer, rubric)
     claims = [c for c in review.get("claims") or () if c.get("record_id") in authorized]
@@ -90,10 +83,9 @@ def _own_review(review: Mapping, reviewer: str, authorized: set[int], conversati
 
 def reauthorize(bundle: Mapping, *, readable: Iterable[int], reviewer: str,
                 revisions: Optional[Mapping[int, Optional[int]]] = None) -> dict:
-    """A packet judged again for `reviewer`, whose account may read only `readable` now.
+    """A packet judged again for `reviewer`, who may read only `readable` now.
 
-    Each shown turn needs every Record it rests on readable and at the revision the packet
-    recorded; otherwise it is withheld, and a withheld turn stays withheld.
+    A withheld turn stays withheld.
     """
     readable = set(readable)
     current = dict(revisions or {})
@@ -117,12 +109,10 @@ def reauthorize(bundle: Mapping, *, readable: Iterable[int], reviewer: str,
 
 def render(bundle: Mapping, run: Mapping, run_sha256: str, *, readable: Iterable[int],
            revisions: Mapping[int, Optional[int]]) -> list[dict]:
-    """The text of every turn `bundle` (already reauthorized) still shows, from `run`.
+    """The text of every turn a reauthorized `bundle` still shows.
 
-    Refuses a run file other than the one the packet pins. A turn's dependencies are read
-    again from the run file, not from the packet, so editing a packet's references cannot
-    unlock a turn: each must be readable now and at the revision the packet recorded.
-    Withheld turns render nothing.
+    A turn's dependencies are read again from the run file, so editing a
+    packet's references cannot unlock a turn.
     """
     readable = set(readable)
     if run_sha256 != bundle.get("run_sha256"):

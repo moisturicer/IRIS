@@ -1,8 +1,7 @@
-"""Shaping stored reads again after a shaping rule changes (IR-1439, ADR-067).
+"""Shaping stored reads again after a shaping rule changes (ADR-067).
 
-Works from ``PdfExtraction.raw_result``, so no paper goes back to the vendor.
-Re-chunking then re-embeds the changed passages and rewrites the AI Overview,
-which are paid, so the plan prices the embedding before anything is stored.
+Works from the stored raw result, so no vendor re-read. Re-chunking re-embeds and
+rewrites the Overview, which are paid, so the plan prices it first.
 """
 
 from __future__ import annotations

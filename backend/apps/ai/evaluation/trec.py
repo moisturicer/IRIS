@@ -1,11 +1,8 @@
 """One retrieval run as TREC qrels and run (IR-1425, ADR-079 §13).
 
-A run file keeps each label's rank, not the passages, so documents are named
-from the question: label ``i`` of ``q`` is ``q#i``, and an unlabelled rank
-``r`` is ``q@r``. Score is ``k - rank + 1``.
-
-Two labels matched by one passage share a rank and a score here. ranx then
-places one of them a rank lower, so its nDCG can read below IRIS's own.
+Label ``i`` of ``q`` is ``q#i``, an unlabelled rank ``r`` is ``q@r``, and score
+is ``k - rank + 1``. Two labels matched by one passage share a rank, so ranx's
+nDCG can read below IRIS's own.
 """
 
 from __future__ import annotations

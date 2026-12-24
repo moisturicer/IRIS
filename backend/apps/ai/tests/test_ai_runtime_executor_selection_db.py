@@ -1,10 +1,6 @@
-"""Workers answer each run with the executor its pin names (IR-862, ADR-049).
+"""Workers answer each run with the executor its pin names (IR-862), on real PostgreSQL.
 
-Real PostgreSQL under the restricted runtime login, the real admission
-ledger and guard, and services built by `ai.runs.worker.build` from
-settings, as `python -m ai.runs.worker` builds them. The vendor is the
-recording provider; it proves the contract, never paid capacity. Every
-bound here is a test value, not a production one.
+A recording vendor and test-only bounds: the contract, never paid capacity.
 """
 
 import asyncio

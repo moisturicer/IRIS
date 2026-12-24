@@ -1,15 +1,8 @@
-"""Does every label point at something that exists? (IR-133 / IR-394)
+"""Does every label point at something that exists? (IR-133)
 
-The labelling loop is a person reading PDFs and typing quotes, and the three
-ways that goes wrong are all silent: a title that does not match a `Record`, a
-quote the Extractor read differently than it reads on the page, and a quote that
-straddles a chunk boundary. Each one shows up as a question that scores zero,
-indistinguishable from retrieval failing.
-
-So this checks the labels against the corpus **without embedding anything** —
-pure SQL over the active chunk sets. It is what `--dry-run` runs, and it costs
-no vendor credits, which is why a labeller can run it after every few
-questions.
+A wrong title, a quote the Extractor read differently or one straddling a
+chunk boundary all score zero silently. Checked against the active chunk sets
+without embedding, so `--dry-run` costs nothing.
 """
 
 from __future__ import annotations

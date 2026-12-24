@@ -1,11 +1,4 @@
-/**
- * RDCO's controls on a paper in review (ADR-051 decision 10, IR-798).
- *
- * The card follows the server's offers alone (`replace_adviser`, `add_owner`,
- * `withdraw_paper`); each act asks first, in a dialog that says who is told and
- * what ends; a refusal shows the server's words and reloads the record. Every
- * query goes through the accessible tree.
- */
+/** RDCO's controls on a paper in review (ADR-051 decision 10, IR-798): each act asks first, saying who is told. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";
@@ -194,8 +187,7 @@ describe("replacing the Adviser", () => {
 });
 
 describe("adding an owner", () => {
-  // Changed deliberately for IR-1386: RDCO finds the new owner by name and the
-  // account id is sent, not a typed address.
+  // RDCO finds the new owner by name and the account id is sent, not a typed address (IR-1386).
   it("says who is told and that the Contact person stays, then sends the chosen account", async () => {
     vi.mocked(recordsApi.addOwner).mockResolvedValue({ data: { owners: [] } } as never);
     const { onChanged } = renderCard();
@@ -298,10 +290,8 @@ describe("withdrawing the paper", () => {
 });
 
 /*
- * jsdom loads no stylesheet and computes no layout, so a 360 px render is the
- * same tree as any other (see reflow360.test.tsx). What would push a control
- * off a phone is a row that cannot wrap or a clamp on the words, so that is
- * what is asserted; the rendered check is the browser's.
+ * jsdom computes no layout, so assert what would push a control off a phone: a row that cannot wrap
+ * or a clamp on the words.
  */
 describe("at 360 px", () => {
   const unwrapped = (el: Element) => !!el.closest(".truncate, .whitespace-nowrap, [class*='line-clamp']");

@@ -16,9 +16,6 @@ class ReviewViewSet(viewsets.GenericViewSet):
     """
     permission_classes = [IsAuthenticated, IsReviewer]
 
-    # The three queue lists (`pending/`, `approved/`, `declined/`) were
-    # replaced by My Reviews, `MyReviewsView` below (IR-268).
-
     def get_permissions(self):
         # resubmit is called by record owners (students), not reviewers
         if self.action == "resubmit":

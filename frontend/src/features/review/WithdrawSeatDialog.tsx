@@ -22,10 +22,8 @@ interface WithdrawSeatDialogProps {
 }
 
 /**
- * A coordinator takes a reviewer off a paper without naming anyone else
- * (ADR-032 §4, IR-1226). The office keeps the review: whoever else holds a
- * seat carries on, and when everyone left has finished, the office's review
- * is done on what they decided. The dialog says so before anyone commits.
+ * A coordinator takes a reviewer off without naming another (ADR-032 §4, IR-1226). When everyone left has
+ * finished, the office's review is done, and the dialog says so first.
  */
 export function WithdrawSeatDialog({
   seatId, recordTitle, officeLabel, holderName, unresolved, completesOffice, onClose, onWithdrawn,

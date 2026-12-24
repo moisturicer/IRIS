@@ -1,11 +1,6 @@
 /**
- * Addresses that open Publish (IR-1258).
- *
- * The Publish dialog is mounted once, in the app shell, and opens over
- * whatever page the address names when it carries `?publish=`. So a link to
- * it keeps the page it is on, query included: from My Library's submissions
- * tab, Continue draft is `/records/mine?section=research&publish=12`, and
- * closing the form (which removes only `publish`) leaves the reader there.
+ * The Publish dialog is mounted once, in the app shell, and opens over the page when the address carries
+ * `?publish=`, so a link keeps the current page and closing removes only that parameter (IR-1258).
  */
 import { useCallback } from "react";
 import { useLocation } from "react-router-dom";

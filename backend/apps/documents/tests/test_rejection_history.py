@@ -9,8 +9,8 @@ now lists every upload with the rejections it received.
 **Seam: the HTTP API**, read from the record detail's `versions`. Nothing is
 rejected any more (ADR-022 Amendment 10, IR-1338), so the rejections these
 tests read are set up as they stay on file: a `DocumentRejection` row and the
-item back to `missing`, as `reject_item` left them. (Changed deliberately by
-IR-1338: they were made through `PATCH /document-request-items/<id>/`.) The owner's upload is made through the upload services
+item back to `missing`, as `reject_item` left them. The owner's upload is made
+through the upload services
 rather than `documents/submit/`, because the PDF check only runs on Linux and
 this test is about the rejection, not the upload; `test_document_request_decisions`
 covers the upload route.

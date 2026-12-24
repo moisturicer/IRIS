@@ -1,11 +1,5 @@
-"""What two-stage retrieval returns, given that it is allowed to (IR-129).
-
-The visibility guarantee is asserted next door in `test_visibility.py`; this
-covers ranking, limits, and which chunks are eligible at all.
-
-No test here reaches inside the cascade to check that stage 1 ran before
-stage 2, or what SQL was emitted. Those are implementation and must stay free
-to change; the contract is question and user in, ranked permitted chunks out.
+"""What two-stage retrieval returns (IR-129): ranking, limits and eligibility.
+Visibility is `test_visibility.py`'s. The contract only, never stage order or SQL.
 """
 
 import pytest
@@ -88,8 +82,7 @@ def add_chunks(record, space, embedder, texts, *, active=True, deleted=False):
 
 class EligibilityTests:
     def test_only_the_active_chunk_set_is_searched(self, embedder, space, reader):
-        """A superseded chunking still has rows; serving from it would answer
-        from a version of the document that is no longer current."""
+        """A superseded chunk set still has rows; serving them would answer from an old version."""
         record = published_record("Thesis", reader, embedder)
         add_chunks(record, space, embedder, ["the current passage"], active=True)
         add_chunks(record, space, embedder, ["a superseded passage"], active=False)
@@ -101,16 +94,14 @@ class EligibilityTests:
         assert found == ["the current passage"]
 
     def test_a_soft_deleted_chunk_is_never_returned(self, embedder, space, reader):
-        """Incremental re-chunking tombstones removed chunks rather than
-        deleting their rows, so retrieval has to honour the tombstone."""
+        """Re-chunking tombstones rows rather than deleting them."""
         record = published_record("Thesis", reader, embedder)
         add_chunks(record, space, embedder, ["a removed passage"], deleted=True)
 
         assert TwoStageRetriever(embedder).retrieve("passage", reader).passages == ()
 
     def test_nothing_is_returned_when_no_space_is_active(self, embedder, reader):
-        """Comparing vectors across spaces returns rows, ranked plausibly, and
-        wrong. Returning nothing is the honest answer."""
+        """Cross-space vectors rank plausibly and wrong; nothing is the honest answer."""
         published_record("Thesis", reader, embedder)
         EmbeddingSpace.objects.update(state="retired")
 
@@ -150,8 +141,7 @@ class RankingTests:
     def test_stage_one_bounds_how_many_records_stage_two_searches(
         self, embedder, space, reader
     ):
-        """The reason chunk search is affordable: stage 2 only ever looks
-        inside the records stage 1 kept."""
+        """Stage 2 only looks inside the records stage 1 kept."""
         for i in range(5):
             record = published_record(f"Thesis {i}", reader, embedder)
             add_chunks(record, space, embedder, [f"passage from thesis {i}"])

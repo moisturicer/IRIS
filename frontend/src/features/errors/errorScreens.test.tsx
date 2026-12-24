@@ -1,10 +1,4 @@
-/**
- * Not found and Something went wrong (IR-745), through a data router shaped
- * like the real one: a stand-in shell whose children sit under one
- * `errorElement`, a catch-all, and a standalone fallback at the root.
- *
- * Queries go through the accessible tree, by role and accessible name.
- */
+/** Not found and Something went wrong (IR-745), through a data router shaped like the real one. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { Link, Outlet, createMemoryRouter, RouterProvider, type RouteObject } from "react-router-dom";
@@ -15,17 +9,13 @@ import { render, screen, userEvent } from "@/test/render";
 import { NotFoundScreen } from "./NotFoundScreen";
 import { RouteErrorScreen } from "./RouteErrorScreen";
 
-/**
- * Throws while `failing` is set: a page that recovers once the cause is gone.
- * A flag, not a countdown, because React retries a failed render once.
- */
+/** A flag, not a countdown: React retries a failed render once. */
 let failing = false;
 function Flaky() {
   if (failing) throw new Error("Cannot read properties of undefined (reading 'title')");
   return <h1>Flaky page</h1>;
 }
 
-/** Stands in for the shell, with something held in memory to survive a crash. */
 function Shell() {
   const [draft, setDraft] = useState("");
   return (

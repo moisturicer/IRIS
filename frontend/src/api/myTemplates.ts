@@ -1,18 +1,6 @@
 /**
- * My Templates: an Adviser's own proposal Templates (ADR-063 decision 8, IR-975).
- * The `my-templates/` routes are the Adviser's alone on the server; the shown
- * list and its downloads are open to anyone signed in, and list only Templates
- * whose Adviser is still an active Adviser.
- *
- *   GET    /documents/my-templates/                  the Adviser's own, in order
- *   POST   /documents/my-templates/                  multipart `title`, `description`, `file`
- *   PUT    /documents/my-templates/order/            {order: [ids]}
- *   PATCH  /documents/my-templates/<id>/             {title?, description?} or multipart `file`
- *   DELETE /documents/my-templates/<id>/
- *   GET    /documents/my-templates/<id>/file/        the Adviser's own file, shown or not
- *
- * The shown list (`GET /documents/adviser-templates/`) and its downloads are
- * read by Guidelines, through its own client (`api/guidelines.ts`, IR-974).
+ * My Templates: an Adviser's own proposal Templates (ADR-063 decision 8). The `my-templates/` routes are
+ * the Adviser's alone; the shown list is read through `api/guidelines.ts`.
  */
 import { apiClient } from "./client";
 

@@ -45,9 +45,8 @@ export interface GuidedTourProps {
    */
   onLost?: () => void;
   /**
-   * Called once, when the first step is drawn (IR-1342). A tour that closes
-   * itself because no target was reachable never calls it, so a caller can
-   * tell a tour that was shown from one that never was.
+   * Called once, when the first step is drawn (IR-1342), so a tour with no reachable target is never
+   * counted as shown.
    */
   onShown?: () => void;
   /**
@@ -65,19 +64,11 @@ export interface GuidedTourProps {
 }
 
 /**
- * A walk through a page, one highlighted area at a time (IR-997; shared by the
- * student tours since IR-1342).
+ * A walk through a page, one highlighted area at a time (IR-997).
  *
- * Deliberately **not modal**: the highlight is drawn, never a layer that takes
- * clicks, so a target that cannot be found or a tour left open can never trap
- * the reviewer behind an overlay. The card is a dialog that takes focus on
- * open, keeps Tab inside, closes on Escape and hands focus back to its opener
- * (`useDialogFocus`). It reads and writes nothing about the review.
- *
- * A step whose target is not reachable is left out of the walk -- and of its
- * progress count -- each render, so a window resized or a pane opened mid-tour
- * drops or restores steps rather than pointing at nothing. With none left it
- * closes itself.
+ * Deliberately **not modal**: the highlight never takes clicks, so a missing target or an open tour can
+ * never trap anyone behind an overlay. An unreachable step is left out of the walk and its count each
+ * render; with none left it closes itself.
  */
 export function GuidedTour({ steps, label, opener, onClose, onLost, onShown, container, optOut }: GuidedTourProps) {
   const panel = useRef<HTMLDivElement>(null);

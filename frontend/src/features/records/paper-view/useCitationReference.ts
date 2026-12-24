@@ -1,16 +1,7 @@
 /**
- * A citation re-resolved from the address it landed with (IR-578).
- *
- * A citation followed in this page load carries itself as router state, and
- * the paper view draws its highlight with no fetch (IR-335). After a reload,
- * or from a restored tab, that state is not trusted: the address names the
- * reader's own Conversation, the Turn and the citation's marker, ids only,
- * and this asks the owner-scoped Conversation API for the Turn as it reads
- * now. The backend re-resolves every stored citation against the reader
- * (`conversations.turns_for_reader`): a Record they lost is dropped, a
- * re-chunked passage comes back as a record-level pointer with no regions.
- * So nothing here can highlight what the reader may no longer see, or draw a
- * rectangle from another Manuscript version.
+ * A citation re-resolved from the address it landed with (IR-578). After a reload, router state is not trusted:
+ * the address holds ids only, and the owner-scoped Conversation API returns the Turn as this reader may read it now,
+ * so nothing highlights what they may no longer see or draws from another Manuscript version.
  */
 import { useEffect, useState } from "react";
 

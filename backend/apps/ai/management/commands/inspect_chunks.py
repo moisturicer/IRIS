@@ -1,19 +1,8 @@
-"""Read a record's chunks (IR-116 H).
+"""Read a record's chunks, to choose the token ceiling from real ones (IR-116).
 
-IR-116's exit criterion is not a test: it is a person reading fifty chunks
-from a real submission and deciding the token ceiling from what they see.
-This command is what makes that possible without a database client, and it
-measures the three things the ticket asks to have written down — the token
-distribution, the median region count per chunk, and what the front matter
-and bibliography actually chunk to.
-
-It only reads. Re-chunking with a different ceiling is a configuration
-change (``AI_CHUNK_TARGET_TOKENS``) followed by re-running the ingestion task
-with ``force=True``, which is the same path production takes.
-
-The token counts printed below are real ``voyage-context-4`` tokens as of
-IR-287. They were whitespace word counts before it, so a distribution read
-from an older run is not comparable to one read from this command today.
+It only reads. To re-chunk, change ``AI_CHUNK_TARGET_TOKENS`` and re-run
+ingestion with ``force=True``. Counts from before IR-287 were words, so they
+are not comparable.
 """
 
 import json
@@ -24,10 +13,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from apps.ai.repositories import deserialize_regions
 
-# The design doc's own threshold: a chunk assembled from a heading and four
-# paragraphs carries five regions, and if the median is around twenty the
-# citation overlay needs logic to merge adjacent rectangles. Knowing that
-# before the overlay is built is one of the reasons this command exists.
+# Past a median of about this, the citation overlay must merge rectangles.
 REGION_MERGE_THRESHOLD = 20
 
 
@@ -80,8 +66,6 @@ class Command(BaseCommand):
         self._write_header(record, chunk_set)
         self._write_stats(stats)
         self._write_chunks(chunks[: options["limit"]])
-
-    # -- output ----------------------------------------------------------
 
     def _write_header(self, record, chunk_set):
         self.stdout.write(self.style.MIGRATE_HEADING(f"\nRecord {record.pk}: {record.title}"))
@@ -142,9 +126,7 @@ class Command(BaseCommand):
 
 def _statistics(chunks, chunk_set) -> dict:
     """The numbers IR-116 asks to have measured and written down."""
-    # Read back through the repository's own deserializer rather than by
-    # indexing the stored JSON here: the region wire format has one owner,
-    # and a second reader of it is a second thing to change when it moves.
+    # The repository's deserializer owns the region format.
     pages_by_chunk = [
         {box.page for box in deserialize_regions(c.bboxes)} for c in chunks
     ]
@@ -162,10 +144,7 @@ def _statistics(chunks, chunk_set) -> dict:
             "min": min(tokens),
             "median": int(median(tokens)),
             "max": max(tokens),
-            # Within 5% of the ceiling: how often the cascade is actually
-            # cutting rather than emitting a natural unit. A high count is
-            # the signal that the ceiling, not the document, is deciding
-            # where chunks end.
+            # A high count means the ceiling, not the document, ends chunks.
             "at_ceiling": sum(1 for t in tokens if max_tokens and t >= max_tokens * 0.95),
         },
         "regions": {

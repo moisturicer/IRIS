@@ -7,21 +7,9 @@ import { RailHeading } from "./headings";
 type Row = { label: string; value: string; /** Says nothing to a reader: shown to `full` viewers only. */ quiet?: boolean };
 
 /**
- * What the record is held under, as a label/value ledger.
- *
- * Every row reads from a field that exists on RecordDetail. A field IRIS does
- * not hold does not get a row — an em dash here means "not set", never
- * "not modelled".
- *
- * Who sees what (IR-1264): those in the record's review (`full`: its owners
- * and reviewers) see every row, the unset and negative ones included, because
- * they may have to act on them. Anyone else sees only rows that say something:
- * no em dash, no "Not declared" IP status, no "Not flagged" commercialization.
- * The page decides `full` by participation, never by role (IR-411).
- *
- * `showStatus` adds where the record stands for a viewer outside its review,
- * who has no Review & routing block to read it from. A published record's
- * status is left out: everything a reader can open in the catalogue is.
+ * What the record is held under, one row per field RecordDetail holds (an em dash means "not set").
+ * `full` (owners and reviewers) sees unset and negative rows too; others only rows that say something (IR-1264).
+ * Decided by participation, never role (IR-411). `showStatus` adds the status for a viewer outside the review.
  */
 export function PaperGovernance({ record, full = false, showStatus = false }: {
   record: RecordDetail;

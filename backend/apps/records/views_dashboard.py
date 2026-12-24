@@ -13,9 +13,8 @@ from core.enums import (
     WorkflowState,
 )
 
-#: The statuses that mean "somebody is still reviewing this". One since
-#: ADR-032: whoever holds a record, it is stored `in_review` (IR-260). The five
-#: fixed-pipeline stages it replaced were deleted by IR-274.
+#: The statuses meaning "somebody is still reviewing this": whoever holds a
+#: record, it is stored `in_review` (ADR-032).
 IN_REVIEW_STATUSES = (PipelineStatus.IN_REVIEW,)
 
 #: The derived states that wait on the owner rather than a reviewer (IR-534,
@@ -67,14 +66,10 @@ class DashboardStatsView(APIView):
         return Response({
             "total_mine":       my_ids.count(),
             "pending_mine":     Record.objects.filter(pk__in=my_ids, pipeline_status__in=IN_REVIEW_STATUSES).count(),
-            # The owner's own *accepted* work, not the public catalogue: since
-            # IR-264 narrowed the public set to published only, reading it here
-            # would drop a student's approved Proposal from their own count.
-            # DELETE_REVIEW_STATUSES is exactly "accepted" (published, or an
-            # approved/completed Proposal).
+            # The owner's own accepted work (published, or an approved or
+            # completed Proposal), not the public set, which is published only.
             "approved_mine":    Record.objects.filter(pk__in=my_ids, pipeline_status__in=DELETE_REVIEW_STATUSES).count(),
-            # The owner's records a reviewer has asked to revise: an open
-            # revision request, which replaced the stored `declined` (IR-274).
+            # Records with an open revision request.
             "declined_mine":    ResubmissionRequest.objects.filter(
                 record_id__in=my_ids, state=ResubmissionRequestState.OPEN,
             ).values("record_id").distinct().count(),

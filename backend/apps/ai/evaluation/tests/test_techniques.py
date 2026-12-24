@@ -1,19 +1,5 @@
-"""The switches a run can move, and what it records about them (IR-394).
-
-IR-394's criterion is that the harness "accepts a configuration switching each
-technique on or off independently, and records it". Two properties carry the
-weight here:
-
-- A run file says what every ADR-033 §5 technique was set to, including the
-  ones whose setting does not exist yet. A run whose configuration is implicit
-  cannot be reproduced.
-- Asking for a technique that is not implemented yet is **refused**, not
-  silently ignored. A run that claims to measure fusion while fusion does not
-  exist would produce a number indistinguishable from the baseline and a
-  results file asserting otherwise.
-
-No database and no vendor: this is the registry and the override mechanism.
-"""
+"""The switches a run can move (IR-394): every run records all of them, and an
+unbuilt one is refused rather than silently measured as the baseline."""
 
 import pytest
 from django.test import override_settings
@@ -44,9 +30,6 @@ ADR_033_TECHNIQUES = {
 # retired the shadow it switched. IR-1102 adds ADR-067's formula switch,
 # IR-1125 what the reranker reads.
 REGISTERED = ADR_033_TECHNIQUES | {"formula_text", "reranker_reads"}
-
-
-# -- the registry -------------------------------------------------------------
 
 
 def test_every_adr_033_technique_is_in_the_registry():
@@ -93,18 +76,8 @@ def test_the_registry_renders_for_an_operator_choosing_a_run():
     assert "AI_RETRIEVAL_FUSION_ENABLED" in rendered
 
 
-# -- what a run records ------------------------------------------------------
-
-
 def test_a_technique_whose_setting_does_not_exist_yet_is_recorded_as_such():
-    """Driven by whichever techniques are still unbuilt, not by naming one.
-
-    It named `fusion` while nothing implemented it, and IR-395 landed
-    `AI_RETRIEVAL_FUSION_ENABLED`. Naming the next unbuilt technique instead
-    would only move the same breakage to IR-396, so the property is asserted
-    over whatever is unbuilt today -- and stops asserting anything once all six
-    are built, which is the point at which it has nothing left to say.
-    """
+    """Asserted over whatever is unbuilt today, not one named technique."""
     absent = Technique(
         name="not-a-technique",
         setting="AI_NO_SUCH_SETTING_EXISTS",
@@ -115,8 +88,6 @@ def test_a_technique_whose_setting_does_not_exist_yet_is_recorded_as_such():
     assert absent.implemented is False
     assert absent.value is None
 
-    # And over whatever of the real six is still unbuilt, which is what the
-    # registry actually reports today.
     resolved = resolve()
     for item in (t for t in TECHNIQUES if not t.implemented):
         state = resolved[item.name]
@@ -153,9 +124,6 @@ def test_the_results_file_spells_a_switch_the_way_the_cli_does():
     assert resolve().changes == ()
 
 
-# -- overrides ---------------------------------------------------------------
-
-
 @override_settings(AI_RETRIEVAL_FUSION_ENABLED=False)
 def test_a_boolean_override_reads_on_and_off():
     assert parse_override("fusion=on") == ("fusion", True)
@@ -180,12 +148,8 @@ def test_an_override_with_no_value_is_refused():
 
 
 def test_overriding_a_technique_that_does_not_exist_yet_is_refused():
-    """The whole point: a run must not report a technique it never applied.
-
-    Over whatever is unbuilt, for the reason the recording test above gives.
-    The refusal must name the ticket that lands it, so an operator reads what
-    to wait for rather than "unknown option".
-    """
+    """A run must not report a technique it never applied. The refusal names the
+    ticket that lands it."""
     unbuilt = [t for t in TECHNIQUES if not t.implemented]
     assert unbuilt, (
         "every ADR-033 technique is now built, so this can no longer refuse "
@@ -201,9 +165,6 @@ def test_overriding_a_technique_that_does_not_exist_yet_is_refused():
         assert item.ticket in str(exc.value)
 
 
-# -- applying them -----------------------------------------------------------
-
-
 @override_settings(AI_RETRIEVAL_FUSION_ENABLED=False)
 def test_an_applied_override_is_what_the_stack_reads():
     from django.conf import settings
@@ -216,21 +177,11 @@ def test_an_applied_override_is_what_the_stack_reads():
 
 @override_settings(AI_RETRIEVAL_FUSION_ENABLED=False)
 def test_applying_a_baseline_changes_no_setting():
-    """A baseline resolves every technique to what the deployment already
-    says, so entering its block moves nothing.
-
-    Asserted on the value rather than on the setting's absence: it used to
-    read `not hasattr(...)`, which held only while nothing implemented fusion,
-    and IR-395 landed `AI_RETRIEVAL_FUSION_ENABLED`. The property was never
-    about the attribute existing.
-    """
+    """Asserted on the value, not on whether the setting exists."""
     from django.conf import settings
 
     with resolve().applied():
         assert settings.AI_RETRIEVAL_FUSION_ENABLED is False
-
-
-# -- a run under an override -------------------------------------------------
 
 
 class _Root:

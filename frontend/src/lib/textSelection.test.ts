@@ -3,19 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bindTextSelection } from "./textSelection";
 
 /**
- * IR-1209: selecting text in the paper reader jumped to unrelated text. The
- * gaps between a page's text spans belonged to nothing, so the browser
- * resolved a drag over them to whatever text came next in the page. pdf.js's
- * own viewer fixes this with an `endOfContent` element and a `selecting`
- * class; `bindTextSelection` is that fix for IRIS's text layers.
- *
- * jsdom has real ranges and selections but no layout, so these tests pin the
- * DOM the fix depends on; the drag itself is checked in a real browser by
- * e2e/smoke/text-selection.spec.ts.
- *
- * These tests find the end element and the spans by class and position, not
- * by role and name as the frontend's tests otherwise do (CLAUDE.md): the
- * element has no role or name, and its place in the DOM is what is tested.
+ * IR-1209: the `endOfContent` fix for a drag jumping to unrelated text. jsdom has no layout, so this pins
+ * the DOM (by class: the element has no role); e2e/smoke/text-selection.spec.ts checks the drag.
  */
 
 const unbinds: Array<() => void> = [];
@@ -141,9 +130,7 @@ describe("bindTextSelection (IR-1209)", () => {
   });
 
   it("leaves the element in place in Firefox, which resolves the gaps itself", () => {
-    // Firefox reports the end element's own `user-select: none` (index.css)
-    // as `-moz-user-select`; the layer's text is selectable, so the check is
-    // made on the end element, as pdf.js makes it.
+    // Firefox reports the end element's `user-select: none` as `-moz-user-select`, as pdf.js checks it.
     const real = window.getComputedStyle.bind(window);
     vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
       const style = real(element, pseudo);

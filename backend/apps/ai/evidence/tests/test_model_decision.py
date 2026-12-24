@@ -1,10 +1,4 @@
-"""The model half of the evidence decision (IR-465, ADR-035 §2-§4, §8, §10).
-
-Every shape of model output the decision must survive, each asserted to route
-to evidence with **its own** reason code; the arguments a model sends are never
-read; the request actually sent carries no retrieved text; and a hypothetical
-direct answer, once generated, is retained nowhere.
-"""
+"""The model half of the evidence decision (IR-465, ADR-035 §2-§4, §8, §10)."""
 
 from __future__ import annotations
 
@@ -135,9 +129,7 @@ class EveryFallbackRoutesToEvidenceTests:
         assert (decision.answer_present, decision.answer_chars) == (False, 0)
 
     def test_a_bug_is_not_swallowed_as_a_fallback(self):
-        """A provider that cannot carry a tool call raises `TypeError`. Turning
-        that into 'fell back to retrieval' is the never-runs failure the
-        abstract port exists to prevent."""
+        """Swallowing a `TypeError` would hide that the decision never runs."""
         llm = ScriptedToolCallingLLM([TypeError("not a tool-calling provider")])
         with pytest.raises(TypeError):
             ModelEvidenceDecision(llm).decide("q")
@@ -240,8 +232,7 @@ class TheRequestCarriesNoRetrievedTextTests:
         }
 
     def test_the_request_is_one_system_turn_and_one_user_turn_with_no_tool_result(self):
-        """No second turn, no passages back, no loop (§4): the port has nowhere
-        to put a tool result, so a second turn cannot be built."""
+        """The port has nowhere to put a tool result (§4)."""
         _, llm = decide(CALL(), "q")
         request = llm.tool_requests[0]
 
@@ -278,8 +269,7 @@ class TheRequestCarriesNoRetrievedTextTests:
 
 
 class ADirectAnswerIsDiscardedTests:
-    """ADR-035 §10: generated, never delivered, never retained. A length, never
-    content."""
+    """ADR-035 §10: a length, never content."""
 
     HYPOTHETICAL = "HYPOTHETICAL-DIRECT-ANSWER the sky is blue because of Rayleigh scattering"
     REASONING = "SECRET-CHAIN-OF-THOUGHT"

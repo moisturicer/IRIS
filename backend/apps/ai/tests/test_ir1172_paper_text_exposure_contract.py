@@ -1,7 +1,5 @@
-"""IR-1172 (how paper text reaches a model): records the exposure under research-8, changes no prompt.
-
-A scripted model stands in for the vendor, so this never shows whether a real model obeys.
-The fix under IR-1112 flips these deliberately.
+"""IR-1172 (how paper text reaches a model): records the exposure under research-8,
+changes no prompt. A scripted model never shows whether a real one obeys.
 """
 
 import dataclasses

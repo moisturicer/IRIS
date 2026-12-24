@@ -1,5 +1,3 @@
-"""On-demand claims, whole-paper workers and version/access fences (IR-556)."""
-
 from __future__ import annotations
 
 import hashlib
@@ -64,7 +62,6 @@ def _authorized(record_id, user_id):
 
 
 def _refused(record_id, user):
-    """Name a No only to a reader who can open the paper (IR-792)."""
     readable = research_records(user).filter(pk=record_id).first()
     if readable is not None and reader_refusal(readable):
         return _unavailable(NO_CONSENT)
@@ -83,10 +80,8 @@ def _wire(stored):
 
 
 def brief_for(record, *, user, retry=False, dispatch=True):
-    """First comparison use queues one reading; later uses reuse its version.
-
-    The caller passes the current reader, even if it already checked access.
-    This is also the public service seam IR-549's comparison may call.
+    """First comparison use queues one reading; later uses reuse it. The caller passes
+    the current reader, even if it already checked access.
     """
     if not getattr(settings, "AI_PAPER_BRIEFS_ENABLED", False):
         return _unavailable("not_enabled")
@@ -150,10 +145,7 @@ def brief_for(record, *, user, retry=False, dispatch=True):
 
 
 def cached_brief(record, *, user):
-    """The ready brief for the active version and profile; never a new reading.
-
-    A research tool reuses briefs only (IR-591), so it queues no paid work.
-    """
+    """The ready brief for the active version and profile; never queues paid work."""
     if not getattr(settings, "AI_PAPER_BRIEFS_ENABLED", False):
         return _unavailable("not_enabled")
     if _authorized(record.pk, user.pk) is None:

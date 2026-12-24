@@ -1,4 +1,4 @@
-"""Measure retrieval against a labelled question set (IR-133 / IR-394).
+"""Measure retrieval against a labelled question set (IR-133).
 
     python manage.py eval_retrieval --questions docs/evaluation/proxy_starter.json --dry-run
     python manage.py eval_retrieval --questions ... --user staff@cit.edu
@@ -7,27 +7,12 @@
     python manage.py eval_retrieval --list-techniques
     python manage.py eval_retrieval --questions ... --user staff@cit.edu --variant trail_off=::trail=off
 
-`--variant NAME=<extractor>:<strategy>:<options>` builds a trial chunk set per
-record from the stored extraction, embeds only text with no vector yet, and
-measures retrieval against it. Readers never see a trial set (IR-1051);
-`cleanup_trial_chunk_sets` removes them.
+`--variant NAME=<extractor>:<strategy>:<options>` measures a trial chunk set
+that readers never see (IR-1051); `cleanup_trial_chunk_sets` removes them.
 
-ADR-033 §5's six techniques each ship off and are switched on only on a run of
-this harness, so every run records all six at the values it used --
-`--technique NAME=on|off|<number>` moves one. A technique whose setting does
-not exist yet is refused rather than recorded as measured.
-
-**A manual command, never CI** (ADR-023 §Amendment). A real run embeds every
-question and reranks every candidate set, so putting it on a push would make
-the evaluation budget a function of commit frequency.
-
-`--dry-run` costs nothing and calls no vendor: it checks that every label
-resolves against this database. Run it after every few questions while
-labelling; a label that does not resolve scores zero for a reason that has
-nothing to do with retrieval.
-
-Results are written to `docs/evaluation/runs/` so a number quoted in the thesis
-can be traced back to the configuration that produced it.
+Manual only, never CI (ADR-023): a real run spends credits. `--dry-run` calls
+no vendor and checks that every label resolves against this database. Results
+go to `docs/evaluation/runs/`.
 """
 
 import hashlib
@@ -69,13 +54,10 @@ DEFAULT_OUT = Path("docs") / "evaluation" / "runs"
 
 
 def _git_commit() -> str:
-    """The commit this run's code came from, for the results file (IR-394).
+    """The commit this run's code came from.
 
-    ``IRIS_GIT_COMMIT`` wins when set: the command normally runs in a
-    container that has no git, so the caller passes it from the host with
-    ``-e IRIS_GIT_COMMIT=$(git describe --always --dirty)``. Otherwise git is
-    asked, with ``--dirty`` so a run from a modified tree does not read as the
-    commit it started from. "unknown" is the answer when nothing can say.
+    ``IRIS_GIT_COMMIT`` wins, since the container has no git; else git with
+    ``--dirty``, else "unknown".
     """
     given = os.environ.get("IRIS_GIT_COMMIT", "").strip()
     if given:
@@ -92,12 +74,7 @@ def _git_commit() -> str:
 
 
 def _question_set_digest(path) -> str:
-    """The set by content, not only by path (IR-394).
-
-    A path reproduces the wrong run once the file behind it is re-labelled,
-    and re-labelling is normal while a question set is human work in
-    progress.
-    """
+    """The set by content, since a labelled file changes under one path."""
     try:
         return hashlib.sha256(Path(path).read_bytes()).hexdigest()
     except OSError:
@@ -196,8 +173,6 @@ class Command(BaseCommand):
             help="Print the report without writing a results file.",
         )
 
-    # -- the command --------------------------------------------------------
-
     def handle(self, *args, **options):
         self._widen_stream_encoding()
         if options["list_techniques"]:
@@ -275,12 +250,8 @@ class Command(BaseCommand):
             self.stdout.write(report.render())
             reports.append(report)
 
-        # Written before the comparison is printed, not after. A paid run's
-        # evidence must not depend on the console being able to render it: on
-        # Windows the default `cp1252` stdout raised `UnicodeEncodeError` on
-        # the comparison table's delta sign and took the results file down with
-        # it, after every credit had already been spent. `_writing_to_stdout`
-        # fixes the rendering; this ordering makes the file independent of it.
+        # Written before printing: a paid run's results must not depend on the
+        # console being able to render them.
         path = None
         if not options["no_write"]:
             path = self._write(reports, question_set, Path(options["out"]))
@@ -295,17 +266,8 @@ class Command(BaseCommand):
             self.stdout.write("")
             self.stdout.write(self.style.SUCCESS(f"Results written to {path}"))
 
-    # -- pieces -------------------------------------------------------------
-
     def _widen_stream_encoding(self):
-        """Let the report print where the console's encoding cannot hold it.
-
-        The comparison table spells its delta with a real sign and a Windows
-        console defaults to `cp1252`, so a paid run printed both configurations
-        and then died. Widened here rather than narrowing the report to ASCII
-        for the narrowest console. `errors="replace"` keeps a run alive; a
-        stream with no `reconfigure` (a captured `StringIO`) is left alone.
-        """
+        """A cp1252 console cannot print the table's delta sign."""
         for stream in (self.stdout, self.stderr):
             underlying = getattr(stream, "_out", None)
             reconfigure = getattr(underlying, "reconfigure", None)
@@ -314,8 +276,7 @@ class Command(BaseCommand):
             try:
                 reconfigure(encoding="utf-8", errors="replace")
             except (ValueError, OSError):
-                # A stream that will not be reconfigured is not a reason to
-                # refuse a run; the file is written either way.
+                # The file is written either way.
                 pass
 
     def _user(self, email):
@@ -331,11 +292,8 @@ class Command(BaseCommand):
         return user
 
     def _techniques(self, asked):
-        """ADR-033 §5's switches at the values this run will use.
-
-        Resolved before anything is loaded, so a run asking for a technique
-        that is not built yet stops before it spends a credit.
-        """
+        """Resolved before anything is loaded, so an unbuilt technique stops the
+        run before it spends."""
         try:
             resolved = resolve_techniques(parse_override(text) for text in asked)
         except TechniqueError as exc:

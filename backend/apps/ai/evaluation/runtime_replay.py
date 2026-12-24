@@ -1,13 +1,7 @@
-"""Collect development conversations through the dedicated runtime (IR-740).
+"""Collect development conversations through the runtime (IR-740).
 
-The collector owns no retrieval, permission or answer logic. It submits each
-question to the runtime's authenticated run route, follows the run's status
-until it ends, and reopens the saved Conversation: the submit / progress /
-reopen seam a reader uses. What it writes is the same run-file row IR-606
-writes, so review packets, human review and scoring need no second format.
-
-The runtime assigns the Conversation on the first question, and a later
-question names it and the revision the reader saw.
+Owns no retrieval, permission or answer logic: it submits, follows and reopens
+as a reader does, and writes IR-606's row shape.
 """
 
 from __future__ import annotations
@@ -34,10 +28,9 @@ UNAVAILABLE_NOTE = "This answer is unavailable because its sources changed"
 class RuntimeSeam:
     """The runtime's routes behind one client.
 
-    By default the reader's own edge: ``/api/v1/ai/runtime/*`` with the evaluating
-    user's bearer token on the client, where the edge fetches the grant and fixes
-    the protocol. A direct client (the gateway in a test) passes ``prefix`` and
-    ``headers``, a callable returning the grant and protocol headers.
+    By default the reader's edge with the user's bearer token. A direct client
+    passes ``prefix`` and ``headers``, a callable returning grant and protocol
+    headers.
     """
 
     def __init__(self, client, *, prefix: str = RUNTIME_PREFIX,
@@ -119,8 +112,7 @@ def collect_case_runtime(seam, case: Mapping, *, attempts=None, limits: Mapping 
                          poll_seconds: float = DEFAULT_POLL_SECONDS) -> dict:
     """One case as a runtime Conversation: ordered turns, then a final reopen.
 
-    ``diagnostics`` and ``faults`` belong to the Django path and are ignored.
-    ``attempts.for_run(run_id)`` supplies the runtime ledger's physical attempts.
+    ``diagnostics`` and ``faults`` are ignored here.
     """
     limits = limits or {}
     conversation_id, revision = None, None
@@ -232,7 +224,7 @@ def collect_case_runtime(seam, case: Mapping, *, attempts=None, limits: Mapping 
 
 def _compact(seam, conversation_id, revision, number, *, clock, sleep, attempts,
              deadline_seconds, poll_seconds):
-    """A case's compaction step: readers can no longer ask for one, so it is unsupported and sends nothing."""
+    """Readers can no longer ask for compaction, so this is unsupported and sends nothing."""
     return {"number": number, "action": "compact", "outcome": UNSUPPORTED, "public_answer": None,
             "citation_record_ids": [], "source_ids": [], "saved_turn": None,
             "reopened_transcript": None, "latency_ms": 0, "physical_attempts": [], "cost_final": True,

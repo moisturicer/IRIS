@@ -12,9 +12,8 @@ interface LoadMoreProps {
 }
 
 /**
- * The "Load more" control under a paged list (IR-1100). Shows only while the
- * server has another page, or while the last attempt to read one is still
- * waiting for a retry, so a queue of 20 rows or fewer never shows a button.
+ * "Load more" under a paged list (IR-1100): shown only while the server has another page, or a failed
+ * read waits for a retry.
  */
 export function LoadMore({ hasMore, error, loading, onLoadMore, className = "" }: LoadMoreProps) {
   if (!hasMore && !error) return null;

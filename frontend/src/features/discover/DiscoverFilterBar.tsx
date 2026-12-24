@@ -9,11 +9,8 @@ import { ALL_VALUE, DiscoverFilterDropdown, type FilterOption } from "./Discover
 import { SELECTED } from "@/components/ui/highlightRoles";
 
 /**
- * What Discover is narrowed by (spec §4.3). Each field maps to a query param
- * the list endpoint already understands; `DiscoverPage` does that mapping.
- *
- * `ip` is one control for two params: "has IP" is `is_ip=true`, and a single
- * IP type is `ip_type=<kind>`: papers with an IP document of that kind Filed or Approved (IR-1356).
+ * Each field maps to a query param the list endpoint takes; `DiscoverPage` does the mapping. `ip` is one
+ * control for two params: `is_ip=true`, or `ip_type=<kind>` for a Filed or Approved document (IR-1356).
  */
 export interface DiscoverFilters {
   recordType:      string;
@@ -34,7 +31,6 @@ export const EMPTY_FILTERS: DiscoverFilters = {
   ip: ALL_VALUE,
 };
 
-/** The IP control's "has any IP" value, as opposed to one IP type. */
 export const HAS_IP = "has_ip";
 
 export type DiscoverSort = "newest" | "viewed";
@@ -57,25 +53,17 @@ interface DiscoverFilterBarProps {
   filters:   DiscoverFilters;
   onChange:  (next: DiscoverFilters) => void;
   options:   DiscoverFilterOptions;
-  /** Reference data still loading: the lists say so rather than look empty. */
   loading:   boolean;
-  /** How many results the current filters return, for the sheet's button. */
   resultCount: number | null;
-  /** The reader's Areas, drawn below the filters (IR-1188). Given the panel's
-   *  close, for a save or reset that finishes there. Omitted, no section. */
+  /** Omitted, no section (IR-1188). */
   areas?: (close: () => void) => ReactNode;
 }
 
-/** Both ends set, and the From after the To. "Any year" never conflicts. */
 export function endsBeforeItStarts(from: string, to: string): boolean {
   return from !== ALL_VALUE && to !== ALL_VALUE && Number(from) > Number(to);
 }
 
-/**
- * `filters` with one end of the year range set (IR-947). A range never ends
- * before it starts: choosing a From after the To moves the To up to it, and a
- * To before the From moves the From down, so one year is From and To alike.
- */
+/** A range never ends before it starts, so setting one end moves the other (IR-947). */
 export function withYear(filters: DiscoverFilters, end: "yearFrom" | "yearTo", value: string): DiscoverFilters {
   const next = { ...filters, [end]: value };
   if (endsBeforeItStarts(next.yearFrom, next.yearTo)) {
@@ -97,12 +85,8 @@ export function activeFilterCount(filters: DiscoverFilters): number {
 }
 
 /**
- * One Filters control keeps the feed toolbar compact at every width. Its panel
- * holds every catalogue filter, each with a visible label, and below them the
- * reader's Areas (IR-1188). Sort is not here: it sits beside it (IR-1187).
- *
- * The panel is modal while open: Tab stays inside, Escape closes it, and focus
- * goes back to the Filters control (`useDialogFocus`, shared with `Modal`).
+ * Every catalogue filter in one panel, with the reader's Areas below (IR-1188). Modal while open: Tab stays
+ * inside, Escape closes, and focus returns to Filters.
  */
 export function DiscoverFilterBar({
   className,
@@ -122,7 +106,6 @@ export function DiscoverFilterBar({
   const count = activeFilterCount(filters);
   const close = useCallback(() => setOpen(false), []);
 
-  // Focus moves to the panel's first control (Close) and back to the trigger.
   useDialogFocus(open, panelRef, close, triggerRef.current);
 
   useEffect(() => {
@@ -213,11 +196,9 @@ export function DiscoverFilterBar({
           )}
         >
           <i className="fas fa-sliders text-label" aria-hidden />
-          {/* Icon and count alone on a phone, where one row has no room for the word (IR-1190). */}
+          {/* Icon and count alone on a phone (IR-1190). */}
           <span className="sr-only sm:not-sr-only">Filters</span>
-          {/* A real space: the button is a flex row, which draws none, but the
-              visible text a checker compares with the name reads "Filters1"
-              without it (IR-934, WCAG 2.5.3). */}
+          {/* A real space: a flex row draws none, and the visible text would read "Filters1" (WCAG 2.5.3). */}
           {" "}
           {count > 0 && (
             <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-action text-action-ink text-label font-semibold flex items-center justify-center">

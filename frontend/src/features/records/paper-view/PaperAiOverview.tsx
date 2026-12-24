@@ -13,23 +13,9 @@ import { CONTROL_BASE } from "./controls";
 import { OverviewNote } from "./OverviewNote";
 
 /**
- * AI Overview — a grounded summary of the record being viewed.
- *
- * **Cached server-side, not re-asked on every view (IR-334, IR-335).** This
- * used to fire `/ai/ask/` from this component's own `useEffect`, a corpus-
- * wide question on every mount — a paid vendor call on every page view for an
- * answer that is a pure function of the record's own extracted text.
- * `GET /ai/records/<id>/overview/` reads a per-record cache. Generation runs
- * in a worker after chunking; this panel polls only while that work is pending.
- *
- * The backend reads only the record's active chunk set and applies the same
- * record visibility rule as other reads. Nothing is invented locally:
- * unavailable generation is reported rather than filled in (ADR-008).
- *
- * Rendered as markdown through `CitationText` (IR-335) rather than plain
- * text — the same renderer chat uses, so headings, lists and emphasis in the
- * summary read as such, and its citation markers become the same clickable
- * chips that open the in-app reader at the cited page and passage.
+ * AI Overview: a grounded summary of this record, read from a per-record server cache so a page view never
+ * pays a vendor call (IR-334). This panel polls only while generation is pending. Unavailable generation is
+ * reported, never filled in (ADR-008).
  */
 export function PaperAiOverview({ record }: { record: RecordDetail }) {
   const [response, setResponse] = useState<RecordOverviewResponse | null>(null);
@@ -95,8 +81,7 @@ export function PaperAiOverview({ record }: { record: RecordDetail }) {
   };
 
   return (
-    // In its own container (IR-1306, reversing IR-569's "no card"): a reader
-    // should know at a glance that this text was written by AI, not by the authors.
+    // In its own container (IR-1306): a reader should see at a glance that AI wrote this, not the authors.
     <section aria-labelledby="ai-overview-heading"
       className="overflow-hidden rounded-card border border-divider/70 bg-canvas/70">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-divider/70 bg-surface px-5 py-3">

@@ -1,18 +1,7 @@
 /**
- * axe-core against a rendered screen (IR-210).
- *
- * `docs/ui-ux/12-accessibility.md` §6 specifies the tool and the threshold:
- * "axe-core in CI, failing the build on serious/critical". That threshold is
- * why this is a hand-written assertion rather than `jest-axe`'s
- * `toHaveNoViolations`, which fails on **any** violation including `minor`.
- * Matching the documented rule matters more than saving twelve lines.
- *
- * **What this cannot check, stated rather than implied.** jsdom computes no
- * layout, so `color-contrast` cannot run -- it is disabled below instead of
- * being left to report "incomplete", because an incomplete result that nobody
- * reads is indistinguishable from a pass. Contrast stays a manual check, and
- * the same §6 says automated testing "should not be presented as coverage".
- * Everything this catches is real; plenty it does not catch is real too.
+ * axe-core against a rendered screen (IR-210), failing on serious and critical only
+ * (`docs/ui-ux/12-accessibility.md` §6), which `jest-axe` can't do. jsdom has no layout, so colour contrast
+ * is disabled here and stays a manual check.
  */
 import axe, { type AxeResults, type Result } from "axe-core";
 
@@ -33,20 +22,13 @@ function format(violations: Result[]): string {
     .join("\n\n");
 }
 
-/**
- * Throw when `container` has any serious or critical accessibility violation.
- *
- * Takes the container from a render rather than scanning `document.body`, so
- * two screens rendered in one file cannot be attributed to each other.
- */
+/** Takes the render's container, not `document.body`, so two screens in a file can't be confused. */
 export async function expectNoBlockingA11yViolations(container: HTMLElement): Promise<void> {
   const results: AxeResults = await axe.run(container, {
     rules: {
       // See the module docstring: jsdom has no layout engine.
       "color-contrast": { enabled: false },
-      // A rendered fragment is not a document, so landmark and page-level rules
-      // report against the absence of a <main> this container never claimed to
-      // have. They belong in an end-to-end test (IR-219), not here.
+      // A fragment is not a document, so page-level landmark rules don't apply (they belong in e2e, IR-219).
       region: { enabled: false },
     },
   });

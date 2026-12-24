@@ -1,10 +1,4 @@
-/**
- * Another person's Profile (IR-700): what a reader sees, what is left out, how
- * a long list pages, what a failure looks like, and where a hidden or
- * your-own profile goes. Asserted through the accessible tree. `peopleApi` is
- * mocked at its module boundary: it is the one place the draft IR-696 contract
- * lives, so these tests pin what is asked for.
- */
+/** Another person's Profile (IR-700). `peopleApi` is mocked at its boundary, where the IR-696 contract lives. */
 import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -39,7 +33,6 @@ const collaborator = (id: number, over: Partial<Collaborator> = {}): Collaborato
 const page = <T,>(results: T[], more = false, count?: number) =>
   ({ data: { results, next: more ? "next" : null, ...(count === undefined ? {} : { count }) } }) as never;
 
-/** Stub every call; pass what a test cares about. */
 function serve(over: {
   person?: unknown; research?: unknown; advised?: unknown; collaborators?: unknown;
 } = {}) {

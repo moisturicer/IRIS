@@ -1,16 +1,9 @@
 /**
- * A handbook page: a Contents rail beside one typeset column (Guidelines,
- * Setup and Workflow analytics). Guidelines and Setup are the same page in two
- * modes, read and edit, so RDCO edits exactly what everyone reads.
+ * A handbook page: a Contents rail beside one column (Guidelines, Setup, Workflow analytics). Guidelines
+ * and Setup are one page in read and edit modes.
  *
- * The page is a container named `handbook`. From 52rem of its own width the
- * rail sits beside the column and stays in view while the column scrolls;
- * below that it is a wrapping row of links above the column. The container,
- * not the window, decides: the sidebar opening narrows the room as surely as a
- * smaller screen does.
- *
- * The caller owns the rail's semantics (a `nav` of links, or a `tablist`), so
- * this file only lays it out and draws its items.
+ * It is a container named `handbook`: the rail sits beside the column from 52rem of its own width,
+ * because the sidebar narrows the room too. The caller owns the rail's semantics (`nav` or `tablist`).
  */
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -38,14 +31,9 @@ export function RailCaption({ id, children }: { id?: string; children: ReactNode
   );
 }
 
-/** The list a rail's items sit in: a wrapping row when narrow, a column beside the page. */
 export const RAIL_LIST = "flex flex-wrap gap-2 handbook-wide:flex-col handbook-wide:gap-0.5";
 
-/**
- * One rail item. Narrow, an outlined pill in the wrapping row; beside the page,
- * a full-width row. The item you are on takes the Here look (IR-1097): Desk
- * Stone fill and Ink text, never maroon.
- */
+/** One rail item. The current one takes the Here look (IR-1097): never maroon. */
 export function railItemClass(here: boolean): string {
   return cn(
     "block rounded-full px-3 py-1.5 text-small ring-1 ring-divider touch:min-h-11 touch:py-2.5",
@@ -58,12 +46,7 @@ export function railItemClass(here: boolean): string {
   );
 }
 
-/**
- * Which of the page's sections is being read: the last one whose top has
- * passed a line a quarter of the way down the window, else the first. Reads
- * nothing where the browser can't observe (tests, old browsers), and then the
- * first section stays marked.
- */
+/** The last section whose top has passed a quarter of the way down the window, else the first. */
 export function useSectionInView(ids: string[]): string | null {
   const [current, setCurrent] = useState<string | null>(ids[0] ?? null);
   const key = ids.join("|");

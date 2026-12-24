@@ -9,20 +9,12 @@ import {
   type CropRect, type CropView, type ImageSize,
 } from "@/lib/photoCrop";
 
-/** The square the photo is framed in, in screen pixels. */
 const STAGE = 256;
-/** How far one arrow-key press moves the framing, in screen pixels. */
 const STEP = 10;
 
 /**
- * Frame a chosen photo inside a circle (IR-699). Confirming hands the framing
- * back to Settings' Profile section, which uploads it only when Save is pressed,
- * so Discard changes there leaves the old photo in place.
- *
- * The circle is the preview: what shows inside it is what the Profile will
- * show. The person drags the photo or moves it with the arrow keys, and zooms
- * with the slider. What is later uploaded is the original file plus the framed
- * square in its own pixels; the server does the cutting (IR-695).
+ * Frame a photo inside a circle (IR-699). It uploads only on Save. The original file and the framed square
+ * are sent; the server cuts (IR-695).
  */
 export function PhotoCropDialog({
   file, onClose, onCropped,
@@ -116,7 +108,6 @@ export function PhotoCropDialog({
               } : { opacity: 0 }}
             />
           )}
-          {/* Everything outside the circle is dimmed: the circle is the preview. */}
           <span
             aria-hidden
             className="absolute inset-0 rounded-full pointer-events-none"

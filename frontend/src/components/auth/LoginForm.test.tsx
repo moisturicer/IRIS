@@ -1,8 +1,6 @@
 /**
- * The sign-in form on its own (IR-916): validation, what it hands to its
- * caller, and the states the page puts it in. `LoginPage` owns the lock and the
- * server call; this owns the fields. Queries go through role and accessible
- * name.
+ * The sign-in form on its own (IR-916): validation, what it hands its caller, and its states.
+ * `LoginPage` owns the lock and the server call.
  */
 import { describe, expect, it, vi } from "vitest";
 

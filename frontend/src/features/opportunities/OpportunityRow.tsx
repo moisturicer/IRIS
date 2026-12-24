@@ -18,30 +18,18 @@ interface OpportunityRowProps {
   onDownloadIcs: () => void;
   onEdit:        () => void;
   onDelete:      () => void;
-  /** RDCO removes an Adviser's Call with a reason (`can_remove`, IR-765). */
   onRemove:      () => void;
-  /** RDCO sets or clears Featured (`can_feature`, IR-765). */
   onToggleFeatured: () => void;
   featuring:     boolean;
 }
 
-/** The outbound link: an outline pill, 44 px on touch screens, compact beside a pointer. */
 const LINK =
   "inline-flex items-center gap-1.5 min-h-11 lg:min-h-8 px-3.5 rounded-full text-small font-semibold " +
   "bg-surface text-ink ring-1 ring-field hover:ring-focus/40 hover:text-accent";
 
 /**
- * One call on the deadline board (IR-530, IR-764).
- *
- * Read left to right as the question the board answers: *when* (the date
- * block), *what* (type, title, about, event dates, where, fee, which Areas),
- * then *what I can do* (save it, put the deadline in my calendar, go and
- * apply). Two tags say where it stands, worded by the server (ADR-050
- * decision 6): the papers tag always, and Happening now while the event runs.
- * Edit, delete, remove with a reason and Featured appear only when the
- * server says this viewer may (`can_*`); the row compares no role names.
- *
- * Nothing here grows when an action fails: the page says so in a toast.
+ * One call on the board (IR-530, IR-764): when, what, then what I can do. Edit, delete, remove and
+ * Featured appear only when the server's `can_*` say so.
  */
 export function OpportunityRow({
   opportunity: o,
@@ -66,12 +54,9 @@ export function OpportunityRow({
       aria-labelledby={titleId}
       className="flex flex-wrap gap-x-4 gap-y-3 p-card-compact md:p-card"
     >
-      {/* ---- When ---------------------------------------------------------- */}
       <time
         dateTime={o.due_date}
         className={cn(
-          // A strip on a phone, so the title gets the full width; a block
-          // beside the content from `sm`, where there is room for both.
           "flex items-center justify-center self-start shrink-0 rounded-control border px-2.5 py-1",
           "sm:w-16 sm:px-0 sm:py-2 sm:text-center",
           urgent ? "border-field bg-surface" : "border-divider bg-surface",
@@ -95,14 +80,11 @@ export function OpportunityRow({
         </span>
       </time>
 
-      {/* ---- What ---------------------------------------------------------- */}
       <div className="basis-full sm:basis-0 sm:flex-1 min-w-0">
         <CallDetails call={o} titleId={titleId} muted={closed} />
       </div>
 
-      {/* ---- What I can do ------------------------------------------------- */}
-      {/* Under the content until `xl`: the sidebar takes its share from `md`,
-          so at `lg` a call with no link still squeezed its title to ~240 px. */}
+      {/* Until `xl`: the sidebar takes width from `md`, so at `lg` the title was squeezed. */}
       <div className="w-full xl:w-auto xl:shrink-0 xl:max-w-xs flex flex-wrap xl:flex-col items-center xl:items-end justify-between xl:justify-start gap-3">
         <CallTags call={o} />
 
@@ -150,9 +132,7 @@ export function OpportunityRow({
         </div>
       </div>
 
-      {/* ---- Who posted it, and the poster's own controls ----------------- */}
-      {/* Last in the row, so the deadline and "View & apply" come before Delete
-          in reading and tab order. From `xl` it lines up under the content. */}
+      {/* Last, so the deadline and "View & apply" come before Delete in reading and tab order. */}
       {(o.posted_by_name || o.can_edit || o.can_delete || o.can_remove || o.can_feature) && (
         <div className="basis-full xl:pl-20 flex flex-wrap items-center gap-x-1 gap-y-1 text-label text-ink-quiet">
           {o.posted_by_name && <span className="mr-2">Posted by {o.posted_by_name}</span>}
@@ -172,7 +152,6 @@ export function OpportunityRow({
           {o.can_feature && (
             <FeaturedToggle call={o} busy={featuring} onToggle={onToggleFeatured} className="min-h-11 lg:min-h-0" />
           )}
-          {/* Plain delete; an Adviser's Call is removed by RDCO with a reason. */}
           {o.can_delete && (
               <Button
                 type="button"

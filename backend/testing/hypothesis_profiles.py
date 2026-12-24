@@ -1,15 +1,8 @@
 """Hypothesis profiles: how much slowness the machine is allowed to have.
 
-`test_property_chunking_is_deterministic` failed a full-suite run with
-`FailedHealthCheck: too_slow` — eleven draws at 0.005-0.008s and one at
-35.010s. Nothing about the strategy is slow; one draw stalled on a loaded
-container. The test passes in isolation (IR-194).
-
-Twenty property tests across `apps/ai` carry that exposure, and which one
-trips is a matter of which draw lands while the box is busy. GitHub Actions
-runners are shared and throttled, so this recurs in CI — and since IR-163 the
-backend job is a real gate, where a red build nobody can act on is how people
-learn to re-run rather than read.
+A single stalled draw on a loaded or shared runner can fail a property test
+with `FailedHealthCheck: too_slow`, though nothing about the strategy is slow
+(IR-194).
 
 So the leniency is expressed once, here, as a profile, rather than as twenty
 `@settings` edits. Two profiles, not one: `ci` stops a stalled draw from

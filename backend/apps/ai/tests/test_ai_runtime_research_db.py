@@ -228,9 +228,7 @@ def test_a_bounded_page_read_says_it_is_partial(research, monkeypatch):
 # --- What a reader may not see ------------------------------------------------
 
 def test_a_draft_discloses_nothing_even_to_its_owner(research):
-    """Only a published paper reaches the AI (IR-1252), so a draft is hidden from
-    the person who wrote it too, not only from another reader. Before IR-1252 its
-    owner found it; that a handle can't cross runs is the next test's."""
+    """A draft is hidden from its own author too (IR-1252)."""
     owner = make_user("tools-owner@cit.edu")
     reader = make_user("tools-stranger@cit.edu")
     draft = paper("Secret flooding draft", {4: [("Methods", FLOOD)]},
@@ -340,9 +338,7 @@ def test_a_paper_that_stops_qualifying_mid_run_is_refused_at_the_next_read(resea
 
 
 def test_another_readers_handles_disclose_nothing(research):
-    """A handle is bound to the run that made it, so another reader can't use it.
-
-    Before IR-1252 this was shown with the owner's draft; a draft now gives no handle."""
+    """A handle is bound to the run that made it, so another reader can't use it."""
     first = make_user("tools-first@cit.edu")
     second = make_user("tools-second@cit.edu")
     paper("Flood forecasting", {4: [("Methods", FLOOD)]})

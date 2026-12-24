@@ -256,11 +256,8 @@ def _answered(turn) -> bool:
 
 
 def grader_payload(case: Mapping, row: Mapping | None, access: Access) -> dict | None:
-    """What the grader may see, or ``None`` when there is no answer to grade.
-
-    Only citations of Records the case's reader could read are passed on, so the
-    grader never sees a passage the reader could not.
-    """
+    """What the grader may see, or ``None``. Only citations of Records the case's
+    reader could read are passed on."""
     turn = _scored_turn(case, row)
     if not _answered(turn):
         return None
@@ -286,7 +283,7 @@ def _fraction(hits: int, total: int):
 
 def score_case(case: Mapping, row: Mapping | None, access: Access,
                grade: Mapping | None) -> dict:
-    """Every measure of one question for one engine. ``grade`` is the grader's verdict."""
+    """Every measure of one question for one engine."""
     expect = case["expect"]
     turn = _scored_turn(case, row)
     failed = not _answered(turn)
@@ -514,9 +511,8 @@ class ModelGrader:
 class Budget:
     """Worst-case spend against what is left of the campaign.
 
-    Every turn of either engine and every grading call is admitted under the run
-    ceiling, so a case can cost at most that ceiling per call. A case that might
-    not fit is not started: nothing is sent for it.
+    Every turn and grading call is admitted under the run ceiling; a case that
+    might not fit is not started.
     """
 
     def __init__(self, *, run_ceiling_micros: int, remaining, arms: int = len(ARMS),
@@ -525,7 +521,7 @@ class Budget:
         self.arms, self.graded = arms, graded
 
     def worst_case_micros(self, case: Mapping) -> int:
-        """Every turn of each collected engine, then one grading call per graded engine."""
+        """Every turn of each collected engine, plus one grading call per graded engine."""
         return (len(case["turns"]) * self.arms + self.graded) * self.run_ceiling_micros
 
     def fits(self, case: Mapping) -> bool:

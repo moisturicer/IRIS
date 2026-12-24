@@ -1,9 +1,4 @@
-"""The normalizer: cleans a NormalizedDocument's elements before chunking
-(IR-113).
-
-Pure, before/after fixture tests — no I/O, no clock, no randomness. Every
-case is stated as "this document goes in, that document comes out."
-"""
+"""The normalizer: cleans a document's elements before chunking."""
 
 import pytest
 from hypothesis import given, settings, strategies as st
@@ -36,11 +31,6 @@ def _para(text, page):
     return DocumentElement(kind=PARAGRAPH, text=text, page=page, bboxes=(box(page),))
 
 
-# --------------------------------------------------------------------------
-# Running headers and footers
-# --------------------------------------------------------------------------
-
-
 def test_running_headers_are_dropped():
     document = build(
         DocumentElement(kind=PAGE_HEADER, text="Cebuano Institute of Technology"),
@@ -62,11 +52,6 @@ def test_running_footers_are_dropped():
     result = normalize(document, ChunkingOptions())
 
     assert [e.kind for e in result.elements] == [PARAGRAPH]
-
-
-# --------------------------------------------------------------------------
-# Excluded sections
-# --------------------------------------------------------------------------
 
 
 def test_a_section_named_in_exclude_sections_is_dropped():
@@ -107,12 +92,7 @@ def test_an_excluded_section_ends_at_the_next_heading():
 
 
 def test_a_numbered_reference_heading_is_excluded():
-    """IR-244. The matcher compared whole heading text, so the shipped default
-    list only ever fired on a heading reading exactly "References". Both real
-    CIT-U submissions run through IR-116 number their sections, and both kept
-    their bibliography: record 29 has "5. REFERENCES", record 30 has
-    "1.4.   References" (three spaces, as the document writes it).
-    """
+    """Real submissions number their sections ("5. REFERENCES")."""
     for heading in ("5. REFERENCES", "1.4.   References", "2.1.1 References", "5 References"):
         document = build(
             DocumentElement(kind=HEADING, text="4. Results", level=1),
@@ -128,8 +108,7 @@ def test_a_numbered_reference_heading_is_excluded():
 
 
 def test_a_heading_that_merely_contains_the_word_is_not_excluded():
-    """The fix must not become a substring match. These are real sections with
-    real content, and losing one is worse than keeping a bibliography."""
+    """Not a substring match: these sections have real content."""
     for heading in ("Reference Architecture", "References and Further Reading",
                     "3. Referencing Conventions"):
         document = build(
@@ -143,8 +122,7 @@ def test_a_heading_that_merely_contains_the_word_is_not_excluded():
 
 
 def test_the_shipped_default_list_excludes_what_the_real_documents_use():
-    """The defaults in .env.example, against the headings the two real
-    submissions actually carry."""
+    """The .env.example defaults against headings real submissions carry."""
     shipped = ("References", "Bibliography", "Works Cited", "Literature Cited")
     for heading in ("5. REFERENCES", "1.4.   References", "7. BIBLIOGRAPHY",
                     "Works Cited", "6.2 Literature Cited"):
@@ -157,15 +135,8 @@ def test_the_shipped_default_list_excludes_what_the_real_documents_use():
 
 
 def test_the_table_of_contents_is_excluded_but_the_title_block_is_not():
-    """IR-246. A table of contents is the worst retrieval bait in a thesis: it
-    holds every section name and none of their content, so it scores against a
-    query about any section and returns a page number. On record 30 it ranked
-    within 0.005 of the correct answer for "user characteristics and
-    constraints".
-
-    The title block is deliberately kept — it carries the document's identity,
-    which is the one part of front matter worth retrieving.
-    """
+    """A contents page holds every section name and no content, so it outranks
+    real passages. The title block is kept (IR-246)."""
     from django.conf import settings as django_settings
 
     document = build(
@@ -190,8 +161,6 @@ def test_the_table_of_contents_is_excluded_but_the_title_block_is_not():
 
 
 def test_the_navigation_indexes_are_excluded_by_default():
-    """`List of Tables` / `List of Figures` are the same shape as a table of
-    contents: section or caption names plus page numbers, no content."""
     from django.conf import settings as django_settings
 
     shipped = tuple(django_settings.AI_CHUNK_EXCLUDE_SECTIONS)
@@ -213,11 +182,6 @@ def test_no_exclude_sections_means_nothing_is_dropped_on_that_basis():
     result = normalize(document, ChunkingOptions())
 
     assert len(result.elements) == 2
-
-
-# --------------------------------------------------------------------------
-# Provenance and structure are otherwise untouched
-# --------------------------------------------------------------------------
 
 
 def test_every_surviving_element_keeps_its_page_and_bbox():
@@ -254,13 +218,7 @@ def test_normalization_is_pure_and_deterministic():
     second = normalize(document, ChunkingOptions())
 
     assert first == second
-    # The input is untouched — normalize returns a new document.
     assert len(document.elements) == 3
-
-
-# --------------------------------------------------------------------------
-# No content loss survives the combination of normalize() then chunk()
-# --------------------------------------------------------------------------
 
 
 def test_chunking_a_normalized_document_drops_removed_artefacts_but_keeps_content():
@@ -279,11 +237,6 @@ def test_chunking_a_normalized_document_drops_removed_artefacts_but_keeps_conten
     assert "Cebuano Institute of Technology" not in joined
     assert "Republic of the Philippines" not in joined
     assert "This uses a mixed method throughout." in joined
-
-
-# --------------------------------------------------------------------------
-# The no-content-loss property, measured against the *normalized* input
-# --------------------------------------------------------------------------
 
 
 def _mixed_document(draw_texts, *, artefacts: bool):
@@ -308,15 +261,8 @@ _texts = st.lists(_paragraph, min_size=1, max_size=8)
 @given(texts=_texts, artefacts=st.booleans())
 @pytest.mark.parametrize("strategy_id", sorted(registered_strategies()))
 def test_property_no_content_is_lost_after_normalization(strategy_id, texts, artefacts):
-    """Concatenating every chunk's content reproduces the *normalized*
-    document, modulo whitespace.
-
-    Measured against the normalized input rather than the raw one on
-    purpose: normalization is defined by what it removes, so comparing to
-    the raw document would fail on exactly the artefacts it is supposed to
-    drop, and comparing to nothing at all would let a swallowed exception
-    silently take a paragraph with it.
-    """
+    """Compared with the normalized input, since normalization removes artefacts
+    on purpose."""
     document = _mixed_document(texts, artefacts=artefacts)
     options = ChunkingOptions(strategy=strategy_id, max_tokens=16)
 
@@ -329,18 +275,9 @@ def test_property_no_content_is_lost_after_normalization(strategy_id, texts, art
     assert rejoined == expected
 
 
-# --------------------------------------------------------------------------
-# Excluded from chunking, but not from full-text search
-# --------------------------------------------------------------------------
-
-
 def test_an_excluded_section_is_still_available_to_full_text_search():
-    """The second half of the acceptance criterion, and the half that is easy
-    to lose: the references are dropped from *chunking*, not from the record.
-    `apps.documents.tasks` builds `extracted_text` from the extraction's own
-    document — the one that has not been normalized — so this stays true only
-    as long as nothing routes the normalized document into flattening.
-    """
+    """References leave chunking but must stay in ``extracted_text`` for
+    full-text search, which is built from the unnormalized document."""
     document = build(
         DocumentElement(kind=HEADING, text="4 Results", level=1),
         DocumentElement(kind=PARAGRAPH, text="Yields rose in every treated pond."),

@@ -64,8 +64,6 @@ class GradedSetError(QuestionSetError):
     """The graded set cannot be locked as it stands."""
 
 
-# -- content words ----------------------------------------------------------------
-
 STOPWORDS = frozenset("""
 a about above after again against all also am an and any are as at be because been before
 being below between both but by can could did do does doing down during each few for from
@@ -93,7 +91,7 @@ def _stem(word: str) -> str:
 
 def content_words(text: str) -> set[str]:
     folded = unicodedata.normalize("NFKC", str(text or "")).casefold()
-    # A short token with a digit ("16", "h3") is still something keyword search matches.
+    # A short token with a digit ("16", "h3") still matches keyword search.
     return {_stem(w) for w in _TOKEN.findall(folded)
             if (len(w) >= 3 or (len(w) == 2 and any(c.isdigit() for c in w)))
             and w not in STOPWORDS}
@@ -106,9 +104,6 @@ def shares_content_word(question: Mapping) -> bool:
         if asked & (content_words(passage.get("quote", "")) | content_words(passage.get("record", ""))):
             return True
     return False
-
-
-# -- validation -------------------------------------------------------------------
 
 
 def _check_passage(qid: str, n: int, passage: Any, titles: set[str], errors: list[str]) -> None:
@@ -281,9 +276,6 @@ def validate_set(data: Mapping, *, min_labelled: int = MIN_LABELLED,
     }
 
 
-# -- split ------------------------------------------------------------------------
-
-
 def _order(ids: Iterable[str]) -> str:
     return hashlib.sha256("|".join(sorted(ids)).encode("utf-8")).hexdigest()
 
@@ -328,9 +320,6 @@ def assign_splits(questions: Sequence[dict], *, held_out_share: float = HELD_OUT
         for i in members:
             split[i] = part
     return [{**q, "split": split[i]} for i, q in enumerate(questions)]
-
-
-# -- lock -------------------------------------------------------------------------
 
 
 def _digest(value: Any) -> str:

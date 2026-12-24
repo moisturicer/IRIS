@@ -1,11 +1,6 @@
 /**
- * What a failed recovery request means (IR-642, ADR-045 §2, §7).
- *
- * The server's answers are a closed set of `code`s, so the reading is exact
- * rather than guessed from wording. Anything that never reached a working
- * server is `unreachable`, and that is an *unknown* outcome: the request may
- * have been accepted before the connection dropped, so nothing here may say it
- * failed.
+ * What a failed recovery request means (ADR-045 §2, §7), read from the server's closed set of `code`s.
+ * `unreachable` is an *unknown* outcome: the request may have been accepted, so nothing may say it failed.
  */
 import { useEffect, useState } from "react";
 
@@ -40,7 +35,6 @@ export function classifyRecoveryFailure(error: unknown): RecoveryFailure {
   return { kind: "unreachable" };
 }
 
-/** The sentence a page shows for a failure that leaves the form in place. */
 export function retryMessage(failure: RecoveryFailure): string {
   switch (failure.kind) {
     case "rate_limited":
@@ -75,10 +69,7 @@ export function useSecondsUntil(until: number | null): number {
   return left;
 }
 
-/**
- * ADR-045 §3: a page holding a recovery token sends no Referer, so neither
- * the token's page nor anything it links to learns where the reader came from.
- */
+/** ADR-045 §3: a page holding a recovery token sends no Referer. */
 export function useNoReferrer(): void {
   useEffect(() => {
     const meta = document.createElement("meta");

@@ -1,7 +1,4 @@
-/**
- * The focus and motion rules of 01-design-system §0 (IR-405), as class
- * strings, so every new control states them the same way.
- */
+/** The focus and motion rules of 01-design-system §0 (IR-405). */
 
 /** A visible 2 px maroon ring with an offset, on keyboard focus only. */
 export const FOCUS_RING =

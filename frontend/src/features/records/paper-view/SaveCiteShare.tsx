@@ -8,9 +8,8 @@ import type { RecordDetail } from "@/types/records";
 export type ShareState = "idle" | "copied" | "failed";
 
 /**
- * Share copies the paper's permanent link (IR-356), the address a reader
- * would paste to a colleague. A blocked clipboard claims nothing. Held by
- * the page, so what it says outlives a change of section.
+ * Copies the paper's permanent link (IR-356). A blocked clipboard claims nothing. Held by the page, so what it
+ * says outlives a change of section.
  */
 export function useShareLink(id: string | undefined) {
   const [shareState, setShareState] = useState<ShareState>("idle");

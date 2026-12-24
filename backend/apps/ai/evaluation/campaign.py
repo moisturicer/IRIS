@@ -1,11 +1,6 @@
 """May a paid evaluation start inside the shared provider campaign? (IR-550)
 
-Paid evaluation questions, load submissions, retries, fallbacks, probes and
-debugging all spend through the same admission ledger (IR-545, ADR-041). This
-reads that ledger and asks `capacity.plan_burst` whether ``n`` more runs, each
-at its per-run cap, fit what is spendable before the protected reserve. It
-reserves nothing: admission still decides every physical attempt, and a run
-that does not fit here does not start.
+Reserves nothing: admission still decides every physical attempt.
 """
 
 from __future__ import annotations

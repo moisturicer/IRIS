@@ -1,10 +1,4 @@
-/**
- * The student tours' rules (IR-1342), on a stand-in page so each rule is
- * driven alone: who is offered a tour (AC 4), when it starts and when it is
- * marked seen (AC 1, 6), taking one again from Settings (AC 5), one tour at a
- * time, and a failed request. The real pages and Publish are in their own
- * tests; this holds the hook every one of them shares.
- */
+/** The student tours' shared rules (IR-1342), each driven alone on a stand-in page. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -42,7 +36,6 @@ function Address() {
   );
 }
 
-/** Opens Publish over the page, as its button does. */
 function OpenPublish() {
   const navigate = useNavigate();
   return <button type="button" onClick={() => navigate("/?publish=new")}>Open Publish</button>;
@@ -72,7 +65,6 @@ const tour = () => screen.queryByRole("dialog", { name: "Discover tour" });
 
 beforeEach(() => {
   useTourSession.getState().reset();
-  // The server's answer: the account's keys, the new one once.
   vi.mocked(accountsApi.markTourSeen).mockImplementation(async (key: string) => ({
     data: { tours_seen: [...new Set([...(useAuthStore.getState().user?.tours_seen ?? []), key])] },
   }) as never);
@@ -229,7 +221,6 @@ describe("taking a tour again from Settings (AC 5)", () => {
     expect(await screen.findByRole("dialog", { name: "Discover tour" })).toBeInTheDocument();
     expect(screen.getByRole("status", { name: "Address" })).toHaveTextContent(/^\/$/);
     await userEvent.click(screen.getByRole("button", { name: "Skip tour" }));
-    // Already seen on the account: nothing to tell the server.
     expect(accountsApi.markTourSeen).not.toHaveBeenCalled();
   });
 
@@ -291,8 +282,7 @@ describe("a tour from Help's list returns to the list (IR-1384)", () => {
     signIn(ROLES.STUDENT, [...TOUR_KEYS]);
     const { rerender } = renderScreen(<StandIn />, { route: "/?tour=discover" });
     await screen.findByRole("dialog", { name: "Discover tour" });
-    // The card reads reachability as it renders, so it sees the steps gone
-    // on the render after the one that took them away.
+    // Reachability is read at render, so the change shows on the next render.
     rerender(<StandIn drawn={false} />);
     rerender(<StandIn drawn={false} />);
     await waitFor(() => expect(tour()).not.toBeInTheDocument());
@@ -325,7 +315,7 @@ describe("a failed request", () => {
     await userEvent.click(screen.getByRole("button", { name: "Skip tour" }));
     first.unmount();
 
-    // A fresh read of /users/me/ that never heard the mark.
+    // A fresh /users/me/ that never heard the mark.
     signIn(ROLES.STUDENT, []);
     renderScreen(<StandIn />);
     await act(async () => {});
@@ -351,7 +341,6 @@ describe("Don't show tours again (IR-1349)", () => {
     renderScreen(<StandIn />);
     await screen.findByRole("dialog", { name: "Discover tour" });
     await userEvent.click(tickbox());
-    // Moving between steps keeps it.
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(tickbox()).toBeChecked();
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
@@ -403,7 +392,6 @@ await waitFor(() => {
 
     expect(accountsApi.setToursOff).toHaveBeenCalledWith(false);
     await waitFor(() => expect(useAuthStore.getState().user?.tours_off).toBe(false));
-    // Turning tours back on needs no toast.
     expect(useUIStore.getState().toasts).toEqual([]);
   });
 

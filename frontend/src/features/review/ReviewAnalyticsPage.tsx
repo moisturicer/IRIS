@@ -16,23 +16,9 @@ const formatDate = (value: string) => new Intl.DateTimeFormat("en-US", {
 }).format(new Date(value.length === 10 ? value + "T00:00:00+08:00" : value));
 
 /**
- * Workflow analytics (IR-626, ADR-043).
- *
- * Every figure is the server's, computed from the workflow audit log
- * (`backend/apps/reviews/analytics.py`); this page only lays it out. It is
- * RDCO's alone, in its own sidebar section, with every party's figures
- * (IR-1216; offices saw their own before). Three things are said
- * on the page rather than left to be assumed: when the log starts (always
- * visible) and, in the "How these numbers are counted" disclosure (IR-1091),
- * that time in stage is elapsed time rather than effort and how many records a
- * cell needs for a median; cells holding too few say so in place. Nothing
- * here names or ranks a reviewer.
- *
- * Laid out as a typeset report (`Handbook`): the range in one stone bar, a
- * Contents rail of the four tables beside the column, and tables ruled with
- * hairlines. Time in stage draws each figure's length beside it, against the
- * longest 90th percentile in the table, so a slow office reads at a glance; the
- * bar is decoration and the figure says it.
+ * Workflow analytics (IR-626, ADR-043), RDCO's alone (IR-1216). Every figure is the server's, from the workflow
+ * audit log. The page says where the log starts, that time in stage is elapsed time, and how many records a median
+ * needs (IR-1091). Nothing names or ranks a reviewer.
  */
 
 const POLICY_LABEL: Record<string, string> = {

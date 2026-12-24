@@ -1,16 +1,7 @@
-"""Sentence, clause, word and grapheme splitting — the cascade's later stages.
+"""Sentence, clause, word and grapheme splitting: the cascade's later stages.
 
-Each function here handles one level of the cascade in
-:mod:`apps.ai.chunking.strategies.structural` and is deliberately usable on
-its own: a good test of a splitter asserts what it does to text, not how the
-cascade happens to call it.
-
-Pure except for one read: counting a token means loading the vendored
-``voyage-context-4`` vocabulary once per process (see ``tokens``). No Django,
-no database, no network, no clock, no randomness. ``unicodedata.combining``
-rather than a grapheme-cluster library, because the one property that
-actually matters for citation text — a combining mark never separated from
-its base character — does not need full UAX #29 segmentation to guarantee.
+``unicodedata.combining`` is enough for the one property citations need: a
+combining mark is never cut from its base.
 """
 
 import re
@@ -19,21 +10,14 @@ import unicodedata
 from .packing import assembled, assembled_fits
 from .tokens import count_tokens
 
-# A sentence ends at `.`, `!` or `?` followed by whitespace (or end of
-# string). The terminator stays attached to the sentence it closes.
 _SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
 
-# A clause ends at `,` or `;` followed by whitespace. Coarser than a sentence,
-# finer than a word — the cascade's stage between the two.
+# The stage between a sentence and a word.
 _CLAUSE_BOUNDARY = re.compile(r"(?<=[,;])\s+")
 
 
 def split_into_sentences(text: str) -> list[str]:
-    """Split ``text`` into sentences, terminator attached to each.
-
-    Text with no sentence terminator is returned as one sentence. Empty or
-    whitespace-only text splits to no sentences at all.
-    """
+    """Split into sentences, terminator attached."""
     text = text.strip()
     if not text:
         return []
@@ -41,10 +25,7 @@ def split_into_sentences(text: str) -> list[str]:
 
 
 def split_into_clauses(text: str) -> list[str]:
-    """Split ``text`` into clauses on `,`/`;` boundaries.
-
-    Text with no clause boundary is returned as one clause.
-    """
+    """Split into clauses on `,`/`;`."""
     text = text.strip()
     if not text:
         return []
@@ -52,33 +33,13 @@ def split_into_clauses(text: str) -> list[str]:
 
 
 def split_into_token_groups(text: str, max_tokens: int) -> list[str]:
-    """Split ``text`` into whitespace-word runs of at most ``max_tokens`` tokens.
+    """Split into whitespace-word runs of at most ``max_tokens`` tokens.
 
-    This is the guarantee of last resort at the word level: grouping on
-    whitespace can never land inside a grapheme cluster, because a cluster
-    never contains whitespace.
-
-    The budget is counted, not estimated from the word count (IR-287). A
-    fixed words-per-group rule was correct only while a "token" *was* a word;
-    with a real tokenizer it under-fills prose and, worse, over-fills
-    token-dense text such as LaTeX -- and an over-full group does not fit,
-    so the cascade would fall straight through to splitting word by word.
-
-    A single word larger than the whole budget is returned alone rather than
-    cut; severing it is the grapheme stage's job, not this one's.
-
-    Cost, measured rather than assumed. Each candidate is counted in full, so
-    this is quadratic in the length of the run it is given -- but it is the
-    cascade's *last resort*, reached only by a run of text longer than the
-    ceiling that contains no sentence and no clause boundary at all. A
-    realistic 25,000-word thesis chunks in about 0.25s end to end because it
-    barely reaches here; a synthetic document made entirely of 3,000-word
-    terminator-free runs takes about 10s. That is slow, not dangerous, in a
-    Celery worker that runs once per document. If a corpus of LaTeX-dense
-    formula blocks (ADR-025) ever makes it bite, the fix is to cut on the
-    character offsets of one whole-text tokenization instead of re-counting
-    each candidate -- deliberately not done now, because it trades an
-    obviously correct ceiling guarantee for a subtle one.
+    Splitting on whitespace never lands inside a grapheme cluster. The budget
+    is counted, since words per token vary widely (LaTeX). A single oversized
+    word is returned alone. Quadratic in run length, but only the cascade's
+    last resort reaches it; a faster offset-based cut was left out to keep the
+    ceiling obviously correct.
     """
     words = text.split()
     if not words:
@@ -99,14 +60,8 @@ def split_into_token_groups(text: str, max_tokens: int) -> list[str]:
 
 
 def grapheme_safe_split(text: str, max_chars: int) -> tuple[str, ...]:
-    """Hard-split ``text`` into pieces near ``max_chars``, never mid-cluster.
-
-    The true last resort: reached only when a single word has no internal
-    whitespace to split on. A boundary is never placed before a combining
-    mark — the piece is extended forward until it reaches a base character —
-    so a piece may run slightly past ``max_chars`` rather than sever a
-    character from its diacritics.
-    """
+    """Hard-split into pieces near ``max_chars``, never before a combining mark,
+    so a piece may run slightly past it."""
     if not text:
         return ()
     max_chars = max(1, max_chars)
@@ -126,11 +81,9 @@ def grapheme_safe_split(text: str, max_chars: int) -> tuple[str, ...]:
 
 
 def split_to_fit(text: str, max_tokens: int, max_word_chars: int | None = None) -> list[str]:
-    """Split ``text`` until every piece fits, coarsest boundary first:
-    sentence, clause, word group, word, then grapheme clusters.
+    """Split until every piece fits, coarsest boundary first.
 
-    ``max_word_chars`` also treats any longer whitespace-free run as too big,
-    so a run-on with no spaces still reaches the grapheme stage.
+    ``max_word_chars`` also treats a longer whitespace-free run as too big.
     """
     text = text.strip()
     if not text:

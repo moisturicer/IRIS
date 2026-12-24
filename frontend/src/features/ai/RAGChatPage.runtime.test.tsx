@@ -1,11 +1,6 @@
 /**
- * Ask IRIS on the AI runtime, the only path that answers since IR-957.
- *
- * The runtime's answers are the ones `backend/apps/ai/tests/test_runtime_reader_e2e.py`
- * recorded from Django's edge grant, the gateway and the recording provider on
- * PostgreSQL, so this replays what the server actually serves rather than a
- * hand-written guess at it. Requests are answered at the axios adapter, below
- * every client this page uses.
+ * Replays what `backend/apps/ai/tests/test_runtime_reader_e2e.py` recorded from the real server,
+ * answered at the axios adapter.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
@@ -30,7 +25,7 @@ function runtime(config: InternalAxiosRequestConfig): Reply {
   const url = config.url ?? "";
   // Earlier Django conversations, listed under a new one (IR-957): none here.
   if (url === "/ai/conversations/" && config.method === "get") return { data: [] };
-  // The history list: empty. It used to fail here unseen; a failed list now says so (IR-1238).
+  // The history list: empty. A failed list would now say so (IR-1238).
   if (url === "/ai/runtime/conversations" && config.method === "get") return { data: { protocol: "runs-reader-1", next: null, conversations: [] } };
   if (url === "/ai/runtime/runs" && config.method === "post") return { status: 201, data: live };
   if (url === `/ai/runtime/runs/${live.id}`) return { data: live };
@@ -212,7 +207,7 @@ describe("conversations Django answered before the switch (IR-957)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("This conversation is not available.");
   });
 
-  // IR-1306 removed their list from the conversations pane; each still opens at its own address.
+  // Their list left the pane (IR-1306); each still opens at its own address.
   it("are no longer listed in the conversations pane", async () => {
     route = (config) => (config.url === "/ai/conversations/" ? { data: [earlier] } : runtime(config));
     renderAsk("/ai");

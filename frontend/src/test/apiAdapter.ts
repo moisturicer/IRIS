@@ -1,18 +1,7 @@
 /**
- * A stand-in server for the API modules' tests (IR-916).
- *
- * The modules under `src/api/` are thin: each call is a method, a path and a
- * payload handed to `apiClient`. The risk is a wrong verb, a path with a typo,
- * a renamed body key or a param that is sent when it should be left off, and
- * none of those show up in a test that mocks `apiClient` itself, because the
- * mock accepts whatever it is given. This replaces only axios's *adapter*, the
- * last step before the network, so the real request pipeline runs (URL
- * building, JSON encoding, interceptors) and the test reads what would have
- * gone on the wire.
- *
- * Errors are rejected the way axios rejects them, as an `AxiosError` carrying
- * the response, so the callers' `err.response.status` and `err.response.data`
- * reads work against it.
+ * A stand-in server for the API modules' tests (IR-916). Mocking `apiClient` would accept a wrong verb,
+ * path or body key, so this replaces only axios's adapter and reads what would go on the wire. Errors
+ * reject as an `AxiosError`, as axios does.
  */
 import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach } from "vitest";
@@ -47,10 +36,7 @@ export interface ApiStub {
   reply(reply: StubReply): void;
 }
 
-/**
- * Installs the stand-in around each test in the calling file. Call it once at
- * the top level of the file, or inside a `describe`.
- */
+/** Installs the stand-in around each test; call at file top level or inside a `describe`. */
 export function installApiStub(): ApiStub {
   const original = apiClient.defaults.adapter;
   let next: StubReply = {};

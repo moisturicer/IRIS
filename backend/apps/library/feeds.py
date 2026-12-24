@@ -32,8 +32,7 @@ SORTS = ("newest", "viewed")
 DEFAULT_SORT = "newest"
 #: `has_ip` is Discover's "any IP" option; the rest are the IP kinds (IR-1356).
 IP_VALUES = frozenset({"has_ip", *IpKind.values})
-#: `year_from` and `year_to` are Discover's year range, either end open
-#: (IR-947); the single `year` key they replaced is refused.
+#: `year_from` and `year_to` are Discover's year range, either end open.
 QUERY_KEYS = ("q", "type", "college", "classification", "year_from", "year_to", "ip", "sort")
 
 EMPTY_FEED = "Add at least one Area, keyword, college, type, year or IP filter."

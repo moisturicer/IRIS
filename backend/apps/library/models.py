@@ -2,9 +2,7 @@
 A reader's private research library (ADR-044).
 
 `apps/records` owns institutional workflow and `apps/documents` owns uploaded
-files; neither is the place for what one reader keeps for themselves. Later
-slices (IR-572 folders, IR-573 positions, IR-580 notes, IR-756 history) add to
-this app.
+files; neither is the place for what one reader keeps for themselves.
 
 **Nothing here is registered in Django admin, and nothing writes an
 `AuditEvent`.** A library is private to its reader (ADR-044 §3).
@@ -230,7 +228,7 @@ class SavedFeed(models.Model):
     (IR-577, IR-557 user stories 15-17).
 
     `query` holds exactly the keys Discover writes into its URL (`q`, `type`,
-    `college`, `classification`, `year`, `ip`, `sort`), spelt the way Discover
+    `college`, `classification`, `year_from`, `year_to`, `ip`, `sort`), spelt the way Discover
     spells them, so opening a feed is navigating to Discover with that query
     and there is no second filter representation. `apps/library/feeds.py`
     validates it on the way in and reports values the taxonomy has since lost;
@@ -262,8 +260,7 @@ class SavedFeed(models.Model):
         return f"SavedFeed(owner={self.owner_id}, name={self.name!r})"
 
 
-#: How many Records one reader's history keeps (ADR-044 §Amendment 2026-11-01,
-#: point 1). The browser kept the same number before IR-756.
+#: How many Records one reader's history keeps (ADR-044 §Amendment 2026-11-01, point 1).
 MAX_HISTORY_ENTRIES = 50
 
 

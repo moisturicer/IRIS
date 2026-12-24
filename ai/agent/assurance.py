@@ -470,20 +470,6 @@ def _sentences(line: str) -> list[str]:
     return units
 
 
-def supported_units(text: str, investigation: Investigation, *, prior=(), excluded=()) -> Optional[str]:
-    """The draft's sentences that cite a passage and pass every check on their own, or None.
-
-    Each kept sentence is supported by its own citations alone; nothing is reworded.
-    """
-    lines = []
-    for line in _LINE.split(text.strip()):
-        kept = [unit for unit in _sentences(line)
-                if cited(unit) and not check(unit, investigation, prior=prior, excluded=excluded)]
-        if kept:
-            lines.append(" ".join(kept))
-    return "\n".join(lines) if lines else None
-
-
 def stated_counts(answer: str, investigation: Investigation) -> list[Count]:
     """The latest count per question whose total or group size the answer states (IR-750)."""
     # Citation handles and delivered [n] markers are not numbers the answer states.

@@ -23,23 +23,10 @@ interface Choice {
 }
 
 /**
- * The Review pane footer's actions (IR-1139), shaped like the prototype's merge
- * box: a "More review actions" menu, *Send N comments…* while drafts wait,
- * and one filled primary, right-aligned beside "Your part".
- *
- * Nothing here grants anything: every control is a capability the server
- * offered, and a held one is disabled with the server's reason. Where *Finish
- * review* is granted, every reviewer, RDCO included, finishes with one
- * *Finish review…* and chooses the verdict in it, so drafts still go with the
- * verdict (ADR-032 §7, IR-875; IR-1340 took RDCO's own verdict buttons away).
- * An embargo that holds publishing is said under it, with the release when
- * the viewer may lift it. *Add a colleague* is in Details → Reviewers, under
- * the viewer's own office (IR-1340); other acts (Withdraw revision request)
- * are in the menu.
- *
- * While the reviewer has drafts, **Send N comments…** opens *Finish review* on
- * *Comment only*, so sending them never waits on choosing a verdict
- * (ADR-032 §7 as amended 2026-11-16, IR-1194).
+ * The Review pane footer's actions (IR-1139). Nothing here grants anything: every control is a capability the
+ * server offered, and a held one is disabled with the server's reason. Where *Finish review* is granted, every
+ * reviewer chooses the verdict inside it, so drafts go with it (IR-875, IR-1340). *Send N comments…* opens it on
+ * *Comment only*, so sending never waits on a verdict (IR-1194).
  */
 export function ReviewFooterActions({ record, can, actions, finishing, onFinish, lead, onChanged, drafts = 0 }: {
   record: RecordDetail;

@@ -20,18 +20,14 @@ function emailProblem(value: string): string | undefined {
 }
 
 export interface EmailRequestCopy {
-  /** The frame's tab, e.g. "Password recovery". */
   tab: string;
   heading: string;
   intro: ReactNode;
-  /** The submit button, e.g. "Send reset email". */
   submit: string;
-  /** What ADR-045 §6 says to show once a request is taken. */
   guidance: string;
 }
 
 interface EmailRequestFormProps {
-  /** The input's id, unique per page. */
   id: string;
   copy: EmailRequestCopy;
   request: (email: string) => Promise<AxiosResponse<RecoveryAcknowledgement>>;
@@ -40,15 +36,9 @@ interface EmailRequestFormProps {
 }
 
 /**
- * The "send me an email" form both recovery journeys share (ADR-045 §7):
- * "Forgot password?" (IR-642) and "Resend verification email" (IR-643).
- *
- * Says the same thing for every address, because the server does: whether an
- * account exists, is locked, is already verified or was sent anything is never
- * shown here. What the screen does own is honest timing -- a visible cooldown
- * that is announced once when it ends, and a network failure reported as an
- * unknown outcome, since the request may have been accepted before the
- * connection dropped.
+ * The "send me an email" form both recovery journeys share (ADR-045 §7). It says the same thing for every
+ * address, so account state never shows. It owns honest timing: a cooldown announced once when it ends, and
+ * a network failure reported as an unknown outcome.
  */
 export function EmailRequestForm({ id, copy, request, initialEmail = "" }: EmailRequestFormProps) {
   const [email, setEmail] = useState(initialEmail);

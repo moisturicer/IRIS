@@ -62,13 +62,7 @@ class _Media(APITestCase):
 
 
 class OfficeAttachmentScanTests(_Media):
-    """
-    `POST /documents/files/upload/`: every type an office may attach is scanned.
-
-    Changed on purpose when IR-1220 merged: the endpoint now accepts only PDF,
-    Word, PNG and JPG, checked by their bytes before the scan, so these tests
-    attach a real PNG (carrying `MARKER` to be flagged) rather than a text file.
-    """
+    """`POST /documents/files/upload/`: every type an office may attach is scanned."""
 
     make_user = make_user
 
@@ -268,8 +262,7 @@ class EveryIntakePathScansTests(APITestCase):
     """
     The guard ADR-074 decision 2 asks for: every module that checks an upload
     as a PDF also scans it, so a new intake path can't store a file unscanned
-    by forgetting. (The office attachment, which takes any type, and the photo
-    are tested above.)
+    by forgetting. (The office attachment and the photo are tested above.)
     """
 
     @staticmethod

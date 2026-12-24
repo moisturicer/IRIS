@@ -1,21 +1,11 @@
-// Build the frontend for production and serve it against the local stack (IR-1250).
+// Build the frontend for production and serve it against the local stack (IR-1250):
+//   cd frontend && npm run preview:local   →   http://localhost:4173
 //
-//   cd frontend && npm run preview:local      → http://localhost:4173
-//
-// Why: the dev server (`npm run dev`, or the Compose `frontend` service) is not
-// what users get. Measured 2026-11-20 against the same local backend, a screen
-// took 2.5–4.5 s to show its heading on the dev server and ~0.2 s on the
-// production build: dev mode loads ~270 separate modules a page, runs every
-// request twice (React StrictMode), and in Docker on Windows reads a bind-mounted
-// folder. Use this to judge how IRIS looks and how fast it is; use the dev server
-// to edit, since this one does not reload on a change (run it again).
-//
-// It builds into dist-local/, never dist/ (CI's bundle scan reads dist/), skips
-// the type check `npm run build` runs, and proxies /api like the dev server.
-// Needs the local backend up on port 8000 (`docker compose up -d`).
+// Use it to judge looks and speed, since the dev server is many times slower; it does not reload on change.
+// Builds into dist-local/, never dist/ (CI's bundle scan reads dist/), skips the type check, and proxies
+// /api to the local backend on port 8000.
 import { pathToFileURL } from "node:url";
 
-/** Where to build, which port to serve, and the environment Vite's config reads. */
 export function localPreviewSettings(env) {
   return {
     outDir: "dist-local",

@@ -1,10 +1,6 @@
 /**
- * The reader's own saved highlights, drawn over a page (IR-583, ADR-065).
- *
- * Positioned in percentages of the page, like a citation's overlay, so a
- * highlight stays on its words at any zoom. Decorative: it is `aria-hidden`,
- * because a screen reader cannot read the canvas the words are drawn on; the
- * Notes list holds the same passages as text.
+ * The reader's saved highlights over a page (IR-583, ADR-065), in percentages so they hold at any zoom.
+ * `aria-hidden`: the Notes list holds the same passages as text.
  */
 import type { PageRegion } from "@/types/records";
 

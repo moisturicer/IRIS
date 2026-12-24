@@ -1,10 +1,4 @@
-"""The corpus the HTTP-boundary suites are driven against.
-
-A module of its own rather than `conftest.py` (IR-295): these are helper
-functions, not fixtures, and pytest discourages importing from a conftest.
-Both `test_ask_http.py` and `test_conversations_http.py` build their records
-here, so the two cannot drift into testing different corpora.
-"""
+"""The corpus the HTTP-boundary suites are driven against; helpers, so not `conftest.py`."""
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -36,12 +30,10 @@ POND_QUESTION = "tilapia pond stocking brackish water"
 
 
 def seed_record_vector(*, record, embedding, model_name, space=None, keyed=True):
-    """A Record's summary vector as every reader now finds it (IR-739).
+    """A Record's summary vector as readers find it (IR-739): the legacy row and the
+    space-keyed one, for the active space unless `space` names another.
 
-    The legacy ``RecordEmbedding`` row still exists (it is removed in the
-    contract phase), and the space-keyed row readers query is written beside
-    it, for the active space unless ``space`` names another. ``keyed=False``
-    leaves the legacy row alone: a vector from a model no space holds.
+    `keyed=False` leaves only the legacy row: a vector from a model no space holds.
     """
     from apps.ai.models.embedding import RecordSpaceEmbedding
     from apps.ai.models.embedding_space import EmbeddingSpace, EmbeddingSpaceState
@@ -56,10 +48,6 @@ def seed_record_vector(*, record, embedding, model_name, space=None, keyed=True)
 
 
 # -- the corpus ---------------------------------------------------------------
-
-
-# `space`, `embedder` and `client_for` live in this package's conftest, so
-# the conversation suite drives the same corpus builder (IR-295).
 
 
 def make_user(email, role_name=ROLE_STUDENT):
@@ -94,15 +82,10 @@ def released_for_ai(record):
 
 def make_record(*, title, text, embedder, space, status=PipelineStatus.PUBLISHED,
                 owner=None, bboxes=None, page_sizes=None, content_hash=None):
-    """A record with one active chunk set, one chunk, and both vectors.
+    """A record with one active chunk set, one chunk, and both vectors: stage 1 ranks
+    records on the record vector, so without it the chunks are never reached.
 
-    Both, because retrieval is two-stage: the record vector is what stage 1
-    ranks a record on, and without it the record is not a candidate and its
-    chunks are never reached.
-
-    `bboxes` and `page_sizes` default to none at all, which is the corpus a
-    record with no recovered rectangles produces (IR-334) -- the case every
-    other suite here is unaffected by. A test about highlighting passes both.
+    `bboxes` and `page_sizes` default to none, a record with no recovered rectangles (IR-334).
     """
     # The owner is its creator, as Publish makes it (`added_by`): a draft is
     # its creator's alone (IR-1227).
@@ -135,12 +118,7 @@ def make_record(*, title, text, embedder, space, status=PipelineStatus.PUBLISHED
 
 
 class _BrokenEmbedder(EmbeddingProvider):
-    """A vendor that is down, not a vendor that is wrong.
-
-    Raises `CircuitOpen`, which is what the breaker in front of a real adapter
-    raises once it has given up — the case ADR-008 says must degrade rather
-    than fail.
-    """
+    """A vendor that is down: raises `CircuitOpen`, which ADR-008 says must degrade, not fail."""
 
     @property
     def dimensions(self):
@@ -162,9 +140,7 @@ class _BrokenLLM(LLMProvider):
 
 
 class _CutOffLLM(LLMProvider):
-    """A mid-sequence cutoff (IR-328): text arrives, then an ordinary
-    exception -- not `LLMUnavailable`, which already ends in its own
-    honest `done`."""
+    """Text, then an ordinary exception: a mid-stream cutoff, not `LLMUnavailable` (IR-328)."""
 
     def generate(self, system, user):
         raise NotImplementedError("this fake only exercises the streaming path")
@@ -175,12 +151,7 @@ class _CutOffLLM(LLMProvider):
 
 
 def silent_llm():
-    """A model that reasons and then says nothing (IR-377).
-
-    Both paths are scripted, because the point of this fake is that they
-    must agree: `generate()` returns whitespace, `stream()` yields a
-    reasoning channel and never a text one.
-    """
+    """A model that reasons and then says nothing, on both `generate()` and `stream()` (IR-377)."""
     return ScriptedLLM(
         reply="   \n",
         stream_deltas=[
@@ -203,14 +174,10 @@ class _SilentCutOffLLM(LLMProvider):
 
 
 def root_with(embedder=None, llm=None):
-    """A root whose vendors are fakes and whose disclosure gate allows.
+    """Fake vendors and an open disclosure gate.
 
-    The gate is opened deliberately and explicitly. These records carry no
-    embargo answer (ADR-052), so the real predicate refuses them, and a test
-    running under it would pass while asserting nothing — every assertion about
-    what comes back would be satisfied by an empty list. The gate's own refusing
-    behaviour is asserted in `apps/ai/policy/tests/` and in
-    `test_embargo_every_way_out.py`.
+    These records carry no embargo answer (ADR-052), so the real gate would refuse
+    them all and every assertion about results would pass on an empty list.
     """
     return CompositionRoot(
         embedder=embedder,

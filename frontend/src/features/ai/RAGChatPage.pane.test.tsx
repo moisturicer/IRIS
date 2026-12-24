@@ -1,12 +1,4 @@
-/**
- * The conversations pane on the Ask IRIS page (IR-1233): one toggle that opens
- * and closes it in place, a narrow strip while it is closed, and a dialog over
- * the chat on a phone.
- *
- * The page is rendered through its routes, with requests answered at the axios
- * adapter, and its width is whatever the stubbed `ResizeObserver` reports, as
- * `PaperViewPage.test.tsx` does for the Paper layouts.
- */
+/** The conversations pane (IR-1233): one toggle in place, a strip while closed, a dialog on a phone. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
 import { Route, Routes, useLocation } from "react-router-dom";

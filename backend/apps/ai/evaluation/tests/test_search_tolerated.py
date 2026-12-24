@@ -1,9 +1,4 @@
-"""A vague question may be searched without penalty (IR-467).
-
-An `ambiguous` question is too vague to answer, so the right reply is a
-clarifying question and a retrieval beforehand is not an error. Answering
-directly stays correct, and every other kind is scored exactly as before.
-"""
+"""A search before answering an `ambiguous` question is tolerated (IR-467)."""
 
 import json
 

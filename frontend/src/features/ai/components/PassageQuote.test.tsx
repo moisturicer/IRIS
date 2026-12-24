@@ -1,7 +1,4 @@
-/**
- * A quoted Passage renders an equation it contains (IR-429): chunk content
- * carries formulas as `$$...$$` (IR-427), and the citation panel shows it.
- */
+/** A quoted Passage renders the `$$...$$` formulas chunk content carries (IR-427, IR-429). */
 import { describe, expect, it } from "vitest";
 
 import { renderScreen, screen } from "@/test/render";

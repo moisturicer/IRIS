@@ -41,6 +41,7 @@ from core.enums import (
     RequestStatus,
     ResubmissionRequestState,
     SeatState,
+    CommentReportState,
 )
 from .models import Notification, TaskKind
 
@@ -167,7 +168,6 @@ def _decided_request(model_path):
 def _comment_report(notification):
     """A reported comment: ends when none of its reports is open (IR-691)."""
     from apps.records.models import CommentReport
-    from core.enums import CommentReportState
 
     reports = CommentReport.objects.filter(comment_id=notification.task_id)
     if not reports.exists() or reports.filter(state=CommentReportState.OPEN).exists():

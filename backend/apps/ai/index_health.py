@@ -1,14 +1,9 @@
-"""Is vector search finding what it should (IR-442)?
+"""Is vector search finding what it should? A retrieval miss arrives as a fluent
+refusal, so nothing else notices.
 
-A question naming a paper almost word for word was answered "the sources do
-not contain this": the approximate scan never reached that paper's passages,
-and nothing noticed, because a retrieval miss arrives as a fluent refusal.
-
-Two measurements, because neither replaces the other. `measure_index_recall`
-compares the index against an exact scan using stored vectors as probes, and
-calls no vendor. `probe_titles` asks the real stack about each paper by name,
-and costs one query embedding per record -- but a stored vector is an easier
-question than a real query vector, which lands elsewhere in the space.
+`measure_index_recall` compares the index to an exact scan with stored vectors,
+free. `probe_titles` asks the real stack by name, one embedding per record; a
+stored vector is an easier question than a real query.
 """
 
 from __future__ import annotations
@@ -25,26 +20,21 @@ from apps.ai.retrieval.scan_depth import configured_depth, scan_depth
 
 DEFAULT_PROBES = 60
 
-#: Ten, so a number here is comparable with `eval_retrieval`'s recall@10.
+# Comparable with `eval_retrieval`'s recall@10.
 DEFAULT_K = 10
 
 DEFAULT_MIN_RECALL = 0.99
 
 
 def recall_at_k(exact: Sequence[int], approximate: Sequence[int]) -> float:
-    """Fraction of the true neighbours the index returned.
-
-    Set overlap, not rank agreement: everything downstream reranks or reads
-    them as a set. No exact neighbours scores 1.0 -- nothing to miss.
-    """
+    """Set overlap, not rank. No exact neighbours scores 1.0."""
     if not exact:
         return 1.0
     return len(set(exact) & set(approximate)) / len(exact)
 
 
 def overview_question(title: str) -> str:
-    """The phrasing that failed. Pinned so an edit cannot quietly change what
-    was measured."""
+    """Pinned, so an edit cannot quietly change what was measured."""
     return f"Can you give me the overview of {title}"
 
 
@@ -61,10 +51,7 @@ def probe_titles(
     retrieve: Callable[[str, int], Sequence[int]],
     limit: int = DEFAULT_K,
 ) -> tuple[TitleMiss, ...]:
-    """Ask the stack about each record by name; report the misses.
-
-    ``retrieve`` is injected so this is testable without a vendor account.
-    """
+    """`retrieve` is injected so this needs no vendor account."""
     misses: list[TitleMiss] = []
     for record_id, title in records:
         returned = tuple(retrieve(overview_question(title), limit))
@@ -84,12 +71,11 @@ class IndexRecall:
     label: str
     probes: int
     k: int
-    #: Part of the result, not context a caller must remember: recall read
-    #: without its depth is how IR-440's cap survived a whole eval baseline.
+    # Part of the result: recall without its depth hid a 40-row cap.
     depth: int
     recall: float
-    #: False means the planner chose a sequential scan, so the figure says
-    #: nothing about the index. Small tables do this.
+    # False means the planner scanned sequentially, so the figure says nothing about the
+    # index.
     used_index: bool
     worst: tuple[ProbeRecall, ...]
     probe_ids: tuple[int, ...]
@@ -103,13 +89,10 @@ def _restore(cursor, settings: Sequence[tuple[str, str]]) -> None:
 
 @contextmanager
 def _planner(**flags: str):
-    """Hold planner flags for one transaction, then put them back.
+    """Hold planner flags for one transaction, then restore them.
 
-    `SET LOCAL` outside a transaction is silently a no-op, so this opens one.
-    But inside an outer transaction -- every `django_db` test -- `atomic()` is
-    only a savepoint and the flags outlive the block. A leaked
-    `enable_indexscan = off` makes the approximate measurement run exactly
-    too, scoring 1.0 whatever the index does, so they are restored by hand.
+    Inside an outer transaction `atomic()` is only a savepoint, and a leaked
+    `enable_indexscan = off` would make the approximate scan exact and score 1.0.
     """
     with transaction.atomic():
         with connection.cursor() as cursor:
@@ -126,17 +109,13 @@ def _planner(**flags: str):
 
 
 def exact_scan():
-    """The truth: no index at all. `enable_indexscan` alone is not enough,
-    because a bitmap scan reaches the index too."""
+    """No index at all: a bitmap scan reaches it even with `enable_indexscan` off."""
     return _planner(enable_indexscan="off", enable_bitmapscan="off")
 
 
 def index_scan():
-    """Force the planner onto the HNSW index.
-
-    Without this a small table is scanned sequentially and compared against
-    itself, which is perfect recall by construction (IR-440's own test needs
-    the same two flags).
+    """Force the HNSW index; a small table is otherwise scanned exactly and compared with
+    itself.
     """
     return _planner(enable_seqscan="off", enable_sort="off")
 
@@ -179,10 +158,8 @@ def measure_index_recall(
     seed: int = 0,
     label: Optional[str] = None,
 ) -> IndexRecall:
-    """Compare the index against an exact scan, using stored vectors as probes.
-
-    A stored vector is its own nearest neighbour, so every probe has a known
-    answer and no vendor call is needed. Seeded, so runs are comparable.
+    """Compare the index against an exact scan with stored vectors as probes. No vendor
+    call; seeded, so runs compare.
     """
     ids = sorted(_queryset(model, space_id).values_list("id", flat=True))
     chosen = sorted(random.Random(seed).sample(ids, min(probes, len(ids))))
@@ -193,8 +170,7 @@ def measure_index_recall(
         return IndexRecall(name, 0, k, depth, 1.0, False, (), ())
 
     vectors = model.objects.in_bulk(chosen)
-    # Inside the same context the measurement uses, or it reports the plan for
-    # a query nobody ran.
+    # The same context as the measurement, or the plan is for a query nobody ran.
     with index_scan(), scan_depth():
         used_index = _uses_hnsw(model, vectors[chosen[0]].embedding, k, space_id)
 

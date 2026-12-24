@@ -4,16 +4,8 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 
 /**
- * The frontend test seam (IR-210).
- *
- * Deliberately a **separate file** from `vite.config.ts` rather than a `test`
- * block added to it. The dev server and the production build are the two things
- * this repo cannot afford to destabilise, and nothing here can reach them.
- *
- * The `@` alias is repeated rather than imported from `vite.config.ts`: sharing
- * it would mean loading that file's `server.proxy` and watcher config into every
- * test run, which is a lot of unrelated behaviour to drag along for one path
- * mapping. If a third consumer appears, extract the alias instead.
+ * A separate file from `vite.config.ts`, so nothing here can touch the dev server or build (IR-210). The `@`
+ * alias is repeated to avoid loading that file's proxy and watcher config into tests.
  */
 export default defineConfig({
   plugins: [react()],
@@ -26,28 +18,16 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
-    // `globals` stays off. Tests import `describe`/`it`/`expect` from vitest
-    // explicitly, so nothing depends on an ambient type declaration that
-    // `tsc` (which `npm run build` runs over `src`) would also have to agree
-    // about.
+    // Off, so nothing depends on ambient types `tsc` would have to agree about.
     globals: false,
     restoreMocks: true,
-    // CI needs a run that ends. `vitest run` is non-interactive already; this
-    // stops a hung render taking the job's full timeout instead of failing.
+    // Stops a hung render taking the job's whole timeout.
     testTimeout: 15000,
-    // **Required on Windows, not a preference.** The default `threads` pool
-    // talks to workers over a worker_threads RPC, and on this machine every
-    // run died with `[vitest-worker]: Timeout calling "fetch" with
-    // "["/@vite/env","web"]"` before collecting a single test -- six errors,
-    // no tests, 79s. `forks` uses child processes instead and runs clean.
-    // IR-210's own notes flagged the Windows/ESM interaction as the thing to
-    // watch; this is it. Linux CI is unaffected either way, so the pool is set
-    // unconditionally rather than behind a platform check nobody would test.
+    // Required on Windows: the default `threads` pool died with `[vitest-worker]: Timeout calling "fetch"`
+    // before collecting a test.
     pool: "forks",
-    // Coverage runs when asked for (`--coverage`, as CI does), never in
-    // `npm test`. The floor below is the team's decision on IR-912, enforced by
-    // IR-932: a run under it exits non-zero. Branches are reported, with no
-    // floor on purpose. Raise a number by a ticket; never lower one to pass a run.
+    // Coverage runs only with `--coverage`. The floor is IR-912/IR-932: raise it by ticket, never lower it to
+    // pass a run. Branches have no floor on purpose.
     coverage: {
       thresholds: { lines: 80, statements: 80, functions: 80 },
       provider: "v8",

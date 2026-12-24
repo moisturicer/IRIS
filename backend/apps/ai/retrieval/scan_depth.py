@@ -1,10 +1,8 @@
-"""HNSW scan depth for filtered vector queries (IR-440).
+"""HNSW scan depth for filtered vector queries.
 
-pgvector scans `hnsw.ef_search` rows (default 40), then applies the WHERE
-clause, so a filtered query returns at most 40 rows whatever its LIMIT.
-
-`set_config(..., true)` is transaction-local, so it is safe behind PgBouncer
-transaction mode, and it works before the pgvector library has loaded.
+pgvector scans `hnsw.ef_search` rows (default 40) before the WHERE clause, so a
+filtered query returns at most 40 rows whatever its LIMIT. Set transaction-local,
+which is safe behind PgBouncer.
 """
 
 from __future__ import annotations
@@ -24,17 +22,10 @@ def configured_depth() -> int:
 
 @contextmanager
 def scan_depth():
-    """Run vector queries at the configured depth.
+    """Run vector queries at the configured depth. Evaluate querysets inside the block.
 
-    Evaluate querysets inside the block; a lazy one run later uses 40.
-
-    `transaction.atomic()` is only a savepoint inside an outer transaction --
-    every `django_db` test, and any view under `ATOMIC_REQUESTS` -- so
-    `set_config(..., true)` outlives this block and leaks `hnsw.ef_search`
-    into whatever runs next in that same outer transaction.
-    `apps/ai/index_health.py::_planner` hit the identical leak for planner
-    flags (IR-442) and restores by hand; this does the same rather than
-    leaving the setting to whatever the caller happens to run afterwards.
+    Inside an outer transaction `atomic()` is only a savepoint, so the setting would
+    leak; it is restored by hand.
     """
     with transaction.atomic():
         with connection.cursor() as cursor:

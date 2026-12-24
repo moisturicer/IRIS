@@ -25,10 +25,7 @@ function refusal(file: File): string | null {
   return null;
 }
 
-/**
- * The images waiting to go with the next question (IR-1444). Each is uploaded as
- * soon as it is chosen, one at a time, and deleted at once when the reader removes it.
- */
+/** Each image is uploaded as soon as it is chosen, one at a time, and deleted at once when removed. */
 export function useAttachments() {
   const [images, setImages] = useState<AttachedImage[]>([]);
   const [note, setNote] = useState<string>();

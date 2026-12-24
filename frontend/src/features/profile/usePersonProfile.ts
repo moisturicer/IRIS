@@ -7,17 +7,14 @@ import { errorDetail } from "@/lib/errorDetail";
 import { failureMessage } from "@/lib/readFailure";
 import type { Collaborator, ProfilePage, ProfilePaper, PublicProfile } from "@/types/people";
 
-/** One paged list on the Profile and what the reader has done with it. */
 export interface ListState<T> {
   items:       T[];
-  /** The whole list's size when the server sent it (the papers lists); else `null`. */
   count:       number | null;
-  /** The last page loaded; `0` while the first has not. */
   page:        number;
   hasMore:     boolean;
   loading:     boolean;
   loadingMore: boolean;
-  /** Why the last attempt failed. With no items it is the first page that failed. */
+  /** With no items it is the first page that failed. */
   error:       string | null;
 }
 
@@ -32,7 +29,7 @@ export type ListKey = "research" | "advised" | "collaborators";
 
 export type PersonProfileState =
   | { kind: "loading" }
-  /** Missing, suspended, inactive, unapproved or a System Admin: one answer, never which. */
+  /** One answer for missing, hidden or a System Admin, never which. */
   | { kind: "not_found" }
   | { kind: "failed"; message: string; interrupted: boolean }
   | { kind: "ready"; model: PersonProfileModel };
@@ -48,10 +45,7 @@ function firstPage<T>(result: PromiseSettledResult<AxiosResponse<ProfilePage<T>>
   };
 }
 
-/**
- * A list after a quiet read (IR-1351): its fresh first page, unless the reader
- * has shown more of it, is loading more, or the read failed. Then it stays.
- */
+/** Keeps the old list if the reader paged further, is loading more, or the read failed (IR-1351). */
 function quietlyRead<T>(list: ListState<T>, fresh: PromiseSettledResult<AxiosResponse<ProfilePage<T>>>): ListState<T> {
   if (list.page > 1 || list.loadingMore || fresh.status === "rejected") return list;
   return firstPage(fresh);
@@ -60,7 +54,6 @@ function quietlyRead<T>(list: ListState<T>, fresh: PromiseSettledResult<AxiosRes
 type IdList = ListState<{ id: number }>;
 type ListPatch = (change: (list: IdList) => IdList) => void;
 
-/** Shared paging and retry behavior for a Profile list. */
 function loadMoreProfileList(id: number, key: ListKey, list: IdList, patch: ListPatch) {
   const page = list.page + 1;
   patch((value) => ({ ...value, loadingMore: true, error: null }));
@@ -82,11 +75,8 @@ const isNotFound = (error: unknown) =>
   (error as { response?: { status?: number } }).response?.status === 404;
 
 /**
- * Another person's Profile: the person first, then the first page of each list,
- * all at once. A list that fails keeps its place and says so, with its own
- * retry, so one failed section never hides the rest. Showing more asks for the
- * next page of one list. Everything is fenced by the person it was asked for,
- * so moving from one Profile to another can never mix them.
+ * The person first, then each list's first page. A failed list keeps its place with its own retry.
+ * Everything is fenced by the person asked for, so Profiles never mix.
  */
 export function usePersonProfile(id: number) {
   const [state, setState] = useState<PersonProfileState>({ kind: "loading" });
@@ -129,12 +119,7 @@ export function usePersonProfile(id: number) {
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-  /**
-   * Read the person again quietly (ADR-073 amendment 2026-11-28, IR-1351): no
-   * loading state, and a list the reader has shown more of keeps its place. A
-   * failed read keeps what is shown; a person who is gone reads as not found,
-   * as a reload would show.
-   */
+  /** No loading state; a failed read keeps what is shown, and a person now gone reads as not found (IR-1351). */
   const refresh = useCallback(() => {
     if (latest.current.kind !== "ready") return;
     const current = generation.current;
@@ -161,7 +146,6 @@ export function usePersonProfile(id: number) {
     });
   }, [id]);
 
-  /** The next page of one list, or its first when that one failed. */
   const more = useCallback((key: ListKey) => {
     const now = latest.current;
     if (now.kind !== "ready") return;
@@ -179,7 +163,7 @@ export function usePersonProfile(id: number) {
   return { state, retry, more, refresh };
 }
 
-/** The signed-in person's three lists, without requesting their public-profile header again. */
+/** Without requesting the public-profile header again. */
 export function useOwnProfileLists(id: number | null) {
   const [lists, setLists] = useState(() => pendingLists());
   const generation = useRef(0);

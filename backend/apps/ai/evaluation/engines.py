@@ -1,13 +1,7 @@
-"""Engine identities and effective evaluation conditions (IR-740). Pure.
+"""Engine identities and evaluation conditions (IR-740). Pure.
 
-The dedicated AI runtime (ADR-049) is its own engine. It is never recorded as
-``controller-v1``, and it is not a reader setting: nothing here chooses which
-path answers a reader.
-
-Conditions are compared as they were in effect, not as configured: the model
-that answered (from the physical attempts when there are any), the allowance
-without its identity-only keys, the cache state and the question, corpus and
-policy digests.
+The AI runtime (ADR-049) is its own engine, never recorded as
+``controller-v1``. Conditions are compared as in effect, not as configured.
 """
 
 from __future__ import annotations

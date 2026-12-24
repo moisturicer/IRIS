@@ -157,8 +157,6 @@ class Command(BaseCommand):
                  "Nothing was sent. Ragas is priced after collection by eval_ragas --dry-run."]
         self.stdout.write("\n".join(lines))
 
-    # -- the paid run ---------------------------------------------------------------
-
     def _collect(self, data, options):
         if not (options["runtime_url"] or options["runtime_gateway"]) or not options["runtime_model"]:
             raise CommandError("--run needs --runtime-url (or --runtime-gateway) and "

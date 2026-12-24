@@ -1,10 +1,7 @@
-"""The evidence detector's configuration (IR-464).
+"""The evidence detector's configuration.
 
-ADR-035 §5: the generic English rules are in code; institution and Area terms
-are settings, because an institution name is deployment-specific under
-ADR-005's instance-per-tenant posture. Since IR-957 retired the shadow pilot,
-the detector is an offline instrument only (`manage.py eval_evidence`), so the
-rule set is built on first use rather than gated at startup.
+Generic English rules are in code; institution and Area terms are settings,
+being deployment-specific (ADR-035 §5, ADR-005).
 """
 
 from __future__ import annotations
@@ -62,8 +59,7 @@ def active_rule_set() -> RuleSet:
 
 
 def reset_rule_set() -> None:
-    """Drop the cache so the next call re-reads settings. For tests, and for
-    the test that proves a settings change does *not* reach a loaded set."""
+    """Drop the cache so the next call re-reads settings (tests)."""
     global _cached
     _cached = None
 

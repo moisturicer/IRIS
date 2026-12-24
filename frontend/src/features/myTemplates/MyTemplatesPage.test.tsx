@@ -1,7 +1,6 @@
 /**
- * My Templates: an Adviser's own proposal Templates (ADR-063 decision 8, IR-975).
- * The server enforces who may call each route and the file rules; these pin
- * what the Adviser sees and sends.
+ * My Templates (ADR-063 decision 8). The server enforces access and file rules; these pin what the
+ * Adviser sees and sends.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { myTemplatesApi, type MyTemplate } from "@/api/myTemplates";

@@ -1,12 +1,6 @@
 /**
- * The role-name guard (IR-411; spec §4.8): no screen under Paper View, My
- * Library, My Reviews or Publish decides by role or reads `can_act`. Since
- * IR-418 those decisions are the server's: Record detail carries
- * `capabilities`, and the adapter (`features/records/capabilities.ts`) passes
- * it through, so it decides nothing by role either.
- *
- * It reads each guarded file as text, like the palette guard, and fails
- * naming the file and what it found.
+ * No screen under Paper View, My Library, My Reviews or Publish decides by role or reads `can_act`
+ * (IR-411, IR-418): the server decides, through `capabilities`.
  */
 import { describe, expect, it } from "vitest";
 
@@ -96,9 +90,6 @@ describe("the role-name guard", () => {
     expect(Object.keys(SOURCES).filter(guarded).length).toBeGreaterThan(20);
   });
 
-  // IR-418's third criterion. This replaced IR-411's canary, which expected
-  // the adapter to decide by role (phase 1); the patterns above still prove
-  // the scanner sees a role decision when there is one.
   it("finds no role decision in the adapter: the server decides (IR-418)", () => {
     expect(roleDecisions(SOURCES[ADAPTER])).toEqual([]);
   });

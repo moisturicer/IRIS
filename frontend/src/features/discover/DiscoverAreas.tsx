@@ -17,9 +17,7 @@ interface DiscoverAreasProps {
   selection: AreaSelection;
   onSelectionChange: (next: AreaSelection) => void;
   loading: boolean;
-  /** Areas could not be read: the message, and no save. */
   loadFailed: string | null;
-  /** The last save or reset failed. */
   error: string;
   saving: boolean;
   onSave: () => void;
@@ -29,11 +27,7 @@ interface DiscoverAreasProps {
   onReset: () => void;
 }
 
-/**
- * The reader's Areas, as a section of Discover's Filters panel (IR-1188). It was
- * a modal of its own; what it does is unchanged. Areas shape Best, not the
- * catalogue filters above them, so Clear filters never touches them.
- */
+/** Areas shape Best, not the catalogue filters, so Clear filters never touches them (IR-1188). */
 export function DiscoverAreas({
   options,
   selection,
@@ -49,7 +43,7 @@ export function DiscoverAreas({
   onReset,
 }: DiscoverAreasProps) {
   const headingId = useId();
-  // Closing the panel abandons a half-made reset, as closing the old modal did.
+  // Closing the panel abandons a half-made reset.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => () => onResetConfirmingChange(false), []);
   return (
@@ -89,7 +83,7 @@ export function DiscoverAreas({
               Keep my interests
             </button>
           </> : (
-            // Disabled while a reset is still running, so reopening the panel cannot start a second one.
+            // So reopening the panel cannot start a second reset.
             <button type="button" className={cn(PILL_SECONDARY, FOCUS_RING)} disabled={resetting} onClick={() => onResetConfirmingChange(true)}>
               {resetting ? "Resetting…" : "Reset my interests"}
             </button>
@@ -100,7 +94,7 @@ export function DiscoverAreas({
   );
 }
 
-/** One column at every width: the panel is narrow even on a desktop. */
+/** The panel is narrow even on a desktop. */
 function AreaChoices({ title, options, selected, onChange }: {
   title: string;
   options: { id: number; name: string }[];

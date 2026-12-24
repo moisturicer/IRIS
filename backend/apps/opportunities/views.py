@@ -272,10 +272,8 @@ class OpportunityViewSet(viewsets.ModelViewSet):
         """
         The deadline as a .ics file, for the user's own calendar.
 
-        Deliberately not an in-app scheduled reminder: those need Celery to
-        consume its own queue, which it currently does not (IR-83), so they
-        would silently never fire. A calendar file that the user's own client
-        owns cannot fail quietly in that way.
+        A calendar file rather than an in-app reminder: the user's own client
+        owns it, so it cannot fail quietly.
         """
         opportunity = self.get_object()
         response = HttpResponse(build_ics(opportunity), content_type="text/calendar; charset=utf-8")

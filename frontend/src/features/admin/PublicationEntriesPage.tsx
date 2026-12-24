@@ -1,13 +1,6 @@
 /**
- * RDCO's Publication Entries (IR-1387, ADR-076): "Also published in" entries
- * owners added, or changed, waiting for RDCO beside Download and Delete
- * requests. Approving makes the entry, or the change, public. Declining needs
- * a reason; the owners see it and are told in-app. A declined change leaves
- * the approved version as it was.
- *
- *   GET  /records/publication-entries/                 the waiting list
- *   POST /records/publication-entries/<id>/approve/
- *   POST /records/publication-entries/<id>/decline/    {reason}
+ * RDCO's Publication Entries (IR-1387, ADR-076): "Also published in" entries owners added or changed.
+ * Approving makes them public; declining needs a reason the owners see, and leaves the approved version.
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";

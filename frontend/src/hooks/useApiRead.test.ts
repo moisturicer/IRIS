@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { RequestTimeoutError } from "@/api/requestPolicy";
 import { useApiRead } from "./useApiRead";
 
-/** A read the test settles by hand, so it decides which response arrives when. */
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason: unknown) => void;

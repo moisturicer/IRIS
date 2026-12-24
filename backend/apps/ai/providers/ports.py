@@ -1,15 +1,8 @@
-"""The vendor seams for the query lane (IR-128).
+"""The vendor ports for the query lane, synchronous because Django owns retrieval
+(ADR-014).
 
-Two ports, both **synchronous**. The gateway's own ports (`ai/domain/ports.py`)
-are async because they sit behind FastAPI; these are Django's, and Django is
-the side that owns retrieval ([ADR-014] precondition 4). Until the gateway's
-five preconditions hold, ADR-014 explicitly permits `apps/ai` to call the
-provider ports in-process, which is what these are for.
-
-Kept as narrow as they can be: a caller hands over text and gets back numbers
-or an ordering. Nothing about batching, retries, rate limits or keys belongs
-in the contract, because a fake has none of those and a fake that has to
-pretend is not a substitute.
+Deliberately narrow: batching, retries, rate limits and keys are not part of the
+contract.
 """
 
 from __future__ import annotations
@@ -22,80 +15,46 @@ from typing import Iterator, Sequence
 class EmbeddingProvider(ABC):
     """Text in, vectors out.
 
-    ``embed_documents`` and ``embed_query`` are **separate methods, not one
-    method with a flag** (ADR-015 rule 3). Voyage-class models are asymmetric:
-    a document and a query of identical text embed differently, and a boolean
-    parameter makes calling the wrong one possible. Two methods make it
-    impossible.
+    `embed_documents` and `embed_query` are separate methods because the models are
+    asymmetric (ADR-015): identical text embeds differently.
     """
 
     @property
     @abstractmethod
     def dimensions(self) -> int:
-        """Width of the vectors this provider returns.
-
-        Exposed so a caller can assert it against the active ``EmbeddingSpace``
-        instead of discovering a mismatch as a database error, or worse as
-        plausible-looking wrong rankings.
-        """
+        """Vector width, to check against the active `EmbeddingSpace`."""
 
     @property
     def model_id(self) -> "str | None":
-        """The model this provider asks for, or ``None`` when it does not say.
-
-        Not abstract: only a build into a *pending* Embedding Space needs it
-        (IR-752), where a provider that cannot name its model cannot be shown
-        to match the space's pinned identity and is refused.
+        """The model this provider asks for, or None. A build into a pending space refuses a
+        provider that cannot name it.
         """
         return None
 
     @abstractmethod
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        """Embed corpus text. One vector per input, in the same order.
-
-        Each text stands alone, with nothing else in view. That is the right
-        contract for a record's title-and-abstract summary, which *is* the
-        whole document; it is the wrong one for a chunk, which is why
-        ``embed_document_chunks`` exists beside it.
+        """Embed standalone corpus texts, one vector each, in order. For chunks use
+        `embed_document_chunks`.
         """
 
     @abstractmethod
     def embed_document_chunks(
         self, documents: Sequence[Sequence[str]]
     ) -> list[list[list[float]]]:
-        """Embed chunks **grouped by the document they came from**.
+        """Embed chunks grouped by document; the result mirrors the shape.
 
-        One inner sequence per document, holding that document's chunks in
-        reading order; the result mirrors that shape exactly — one list of
-        vectors per document, one vector per chunk, in the same order.
-
-        The grouping is the contract, not an optimisation. ``voyage-context-4``
-        is a *contextualized* chunk embedder (ADR-015): a chunk is embedded
-        with its siblings visible to the model, so a passage reading "this
-        approach reduced error by 12%" carries what approach it means. Flatten
-        the grouping and the vector loses exactly the property the model was
-        chosen for — and nothing downstream can detect the loss, because a
-        context-free vector is a perfectly well-formed vector.
-
-        Separate from ``embed_documents`` for the same reason that method is
-        separate from ``embed_query``: a caller that can pass the wrong shape
-        eventually does, and the mistake is invisible in the output.
+        The grouping is the contract: `voyage-context-4` embeds a chunk with its siblings
+        in view, and nothing downstream can detect a flattened, context-free vector.
         """
 
     @abstractmethod
     def embed_query(self, text: str) -> list[float]:
-        """Embed a question. Asymmetric to ``embed_documents`` by design."""
+        """Embed a question."""
 
 
 @dataclass(frozen=True)
 class RerankedCandidate:
-    """One candidate after reranking.
-
-    ``index`` is the position the candidate held in the input. Callers hold
-    chunks rather than strings, and without the original index a reranked
-    result cannot be mapped back to the chunk it came from -- which is the
-    whole point of reranking in a retrieval pipeline.
-    """
+    """One candidate after reranking; `index` is its position in the input."""
 
     index: int
     text: str
@@ -103,38 +62,26 @@ class RerankedCandidate:
 
 
 class Reranker(ABC):
-    """Reorder candidates by how well they answer the question.
-
-    Reads text and never touches a vector, which is why a reranker composes
-    with any embedding space and why turning one on requires no re-indexing.
+    """Reorder candidates by how well they answer the question. Reads text only, so
+    turning one on needs no re-indexing.
     """
 
-    #: Whether reranking sends candidate text outside the deployment.
-    #:
-    #: The disclosure gate (IR-127) exists to stop record content reaching a
-    #: commercial vendor. A reranker that makes no outbound call transmits
-    #: nothing, so withholding candidates from it protects nobody and costs
-    #: recall. Declared on the port rather than inferred from the class name,
-    #: because the caller has to branch on it and guessing is how a real
-    #: transmission ends up ungated.
+    # Whether reranking sends candidate text outside the deployment, which decides
+    # whether the disclosure gate applies.
     transmits_externally: bool = True
 
     @abstractmethod
     def rerank(
         self, query: str, candidates: Sequence[str]
     ) -> list[RerankedCandidate]:
-        """Return every candidate, in descending score order.
-
-        Every candidate, not the top few: trimming is the caller's decision
-        and it needs the scores to make it. Implementations must not drop,
-        duplicate or rewrite a candidate.
+        """Return every candidate in descending score order, none dropped, duplicated or
+        rewritten. Trimming is the caller's decision.
         """
 
 
 @dataclass(frozen=True)
 class LLMCapabilities:
-    """Vendor abilities beyond text: a private reasoning summary, and opaque
-    artifacts to echo back verbatim (IR-595)."""
+    """Vendor abilities beyond text: a reasoning summary, and artifacts to echo back."""
 
     display_summary: bool = False
     continuation_artifacts: bool = False
@@ -144,57 +91,34 @@ NO_CAPABILITIES = LLMCapabilities()
 
 
 def capabilities_of(provider: object) -> LLMCapabilities:
-    """A provider's capabilities, through whichever decorators wrap it.
-
-    Every decorator already forwards `dialect`, so the declaration lives there.
-    """
+    """A provider's capabilities, read from `dialect`, which every decorator forwards."""
     return getattr(getattr(provider, "dialect", None), "capabilities", NO_CAPABILITIES)
 
 
 @dataclass(frozen=True)
 class StreamDelta:
-    """One increment of a streamed answer.
-
-    ``text`` and ``reasoning`` are independent channels on the same type
-    rather than a tagged union of two delta classes: a chunk can carry either,
-    both, or (rarely) neither, and a caller relaying both channels to the
-    browser (IR-323's reasoning-token foundation) reads one attribute per
-    channel instead of ``isinstance``-branching on delta type.
-    """
+    """One increment of a streamed answer; `text` and `reasoning` are independent."""
 
     text: str = ""
     reasoning: str = ""
 
 
 class LLMProvider(ABC):
-    """Text in, text out -- or text in, text out as it is produced.
+    """Text in, text out, whole or streamed.
 
-    Deliberately smaller than the gateway's version of this port, which takes
-    ``(prompt, context)``. Two loosely-typed strings invite a caller to shove
-    retrieved passages into ``context`` and hope the adapter formats them; here
-    the *caller* assembles the prompt (see `apps/ai/answers/`) and this port
-    only transports it. Prompt assembly is the part with citation numbering in
-    it, and it belongs in the domain where it can be tested without a vendor.
+    The caller assembles the prompt; this port only transports it.
     """
 
     @abstractmethod
     def generate(self, system: str, user: str) -> str:
-        """Answer ``user`` under the instructions in ``system``.
+        """Answer `user` under `system`.
 
-        Separate arguments rather than one concatenated prompt: folding the
-        instructions into the user turn makes them look like something the
-        asker said, which is how a prompt injection sitting in an uploaded
-        document ends up outranking the system prompt.
+        Kept separate so an injection in an uploaded document does not outrank the
+        system prompt.
         """
 
     def stream(self, system: str, user: str) -> Iterator[StreamDelta]:
-        """Answer incrementally, as ``StreamDelta`` chunks (IR-325).
-
-        Concrete rather than abstract, and its default wraps ``generate``:
-        every existing fake and resilience decorator that implements only
-        ``generate`` keeps working unmodified, yielding its whole answer as
-        one delta rather than gaining a silent behavioural gap. A provider
-        that can genuinely stream -- currently only
-        ``OpenAICompatibleAdapter`` -- overrides this instead.
+        """Answer as `StreamDelta` chunks. By default the whole `generate` answer arrives as
+        one delta; a provider that can stream overrides this.
         """
         yield StreamDelta(text=self.generate(system, user))

@@ -1,9 +1,6 @@
 /**
- * New conversation, Search, Pinned and Recents, rename in place (IR-1160) and a resizable column.
- *
- * Each row is one line with a ⋯ menu for Pin, Rename and Delete (IR-1253), so hovering
- * never reflows its title. Changed deliberately by IR-1253: the actions were three
- * buttons (`Rename <title>`, `Pin <title>`); they are now items in that menu.
+ * New conversation, Search, Pinned, Recents, rename in place (IR-1160) and a resizable column.
+ * Pin, Rename and Delete sit in each row's ⋯ menu (IR-1253), so hovering never reflows a title.
  */
 import { useState } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
@@ -16,9 +13,6 @@ import { ConversationSidebar, SIDEBAR_MAX, type HistorySearch, type RenameConver
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
-
-// The read-only list of Django's earlier conversations asks for nothing here.
-vi.mock("./EarlierConversations", () => ({ EarlierConversationList: () => null }));
 
 const search: HistorySearch = {
   text: "", onText: () => undefined, query: "", state: "ready", onRetry: () => undefined, hasMore: false, loadingMore: false, onMore: () => undefined,

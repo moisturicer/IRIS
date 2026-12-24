@@ -1,10 +1,5 @@
-"""Citation regions, as a reader's viewer can draw them (IR-334, ADR-031).
-
-Chunks store rectangles in PDF points against a page size the client does not
-have. This converts them to fractions of the page, so a viewer positions a
-highlight from the numbers alone at any zoom.
-
-Pure: no I/O, no Django.
+"""Citation regions as fractions of the page, so a viewer can draw them at any zoom
+(ADR-031). Pure.
 """
 
 from __future__ import annotations
@@ -47,13 +42,10 @@ def normalized_regions(
     bboxes: Sequence[Mapping[str, Any]] | None,
     page_sizes: Mapping[Any, Any] | None,
 ) -> tuple[Region, ...]:
-    """The drawable regions among ``bboxes``, in reading order.
+    """The drawable regions among `bboxes`, in reading order.
 
-    Three kinds of rectangle are dropped rather than sent. A degenerate one
-    has no area to draw; one on a page with no recorded size cannot be
-    normalized without inventing that size; a malformed one is not a
-    rectangle. Each would otherwise become a box in the wrong place, which is
-    worse than no box — the page still travels separately as ``page``.
+    Degenerate, unsized-page and malformed rectangles are dropped: a box in the wrong
+    place is worse than none.
     """
     if not bboxes or not page_sizes:
         return ()
@@ -89,8 +81,7 @@ def normalized_regions(
 
 
 def regions_wire(regions: Sequence[Region]) -> list[dict]:
-    """Regions in the shape the API sends. Rounded: six decimals is finer
-    than a pixel on any page, and keeps a response from carrying float noise."""
+    """Rounded to six decimals, finer than a pixel."""
     return [
         {
             "page": r.page,

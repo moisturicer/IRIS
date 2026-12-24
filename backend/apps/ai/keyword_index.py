@@ -1,9 +1,7 @@
-"""The chunk keyword index: the trigger that maintains it, and its backfill
-(IR-393, ADR-033 §2).
+"""The chunk keyword index: its trigger and backfill (ADR-033).
 
-A trigger rather than a signal, because bulk insert and the atomic ChunkSet
-swap never call `save()`. A trigger rather than a generated column, because
-adding one rewrites the table under an ACCESS EXCLUSIVE lock.
+A trigger, because bulk insert and the ChunkSet swap never call `save()`, and a
+generated column would rewrite the table under an ACCESS EXCLUSIVE lock.
 """
 
 from __future__ import annotations

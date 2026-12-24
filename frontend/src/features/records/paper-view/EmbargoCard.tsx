@@ -1,10 +1,6 @@
 /**
- * A paper's embargo on Paper View, and the acts that change it after submission
- * (ADR-052 decisions 5, 6 and 11). Every paper starts embargoed with no date, and
- * only the Adviser or RDCO date or release it (amended for IR-882).
- *
- * Every control comes from `capabilities`, so the card compares no role names.
- * A release sends text to outside AI companies for good, so it always asks first.
+ * A paper's embargo, and the acts that change it (ADR-052, IR-882). Every paper starts embargoed with no date;
+ * only the Adviser or RDCO date or release it. A release sends text to outside AI companies for good, so it asks first.
  */
 import { useId, useState } from "react";
 
