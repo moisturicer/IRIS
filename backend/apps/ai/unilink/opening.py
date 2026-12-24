@@ -18,13 +18,16 @@ from apps.ai.policy import decision_for_proposal
 from apps.notifications.services import tell_teams_of_match
 from apps.records.models import Record
 
-from .matching import find_matches
+from .matching import find_matches, link_papers
 
 logger = logging.getLogger(__name__)
 
+#: Noted on the run, so saving the Proposal again doesn't pay for its papers again.
+PAPERS_LINKED = "papers_linked"
+
 
 def match_and_tell(proposal_id: int) -> None:
-    """Match one open Proposal's saved reading and send the notices. Safe to repeat.
+    """Match one open Proposal's saved reading, send the notices and find its papers. Safe to repeat.
 
     Raises `StepFailed` when the search can't finish.
     """
@@ -45,6 +48,9 @@ def match_and_tell(proposal_id: int) -> None:
         except Exception:
             # The other pairs are still told, and the next run tries this one again.
             logger.exception("UniLink could not tell the teams of records %s and %s", proposal_id, match.proposal_id)
+    if not run.settings.get(PAPERS_LINKED):
+        link_papers(profile)
+        MatchRun.objects.filter(pk=run.pk).update(settings={**run.settings, PAPERS_LINKED: True})
 
 
 def _tell_once(proposal_id: int, match: Match) -> None:

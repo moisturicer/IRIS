@@ -134,6 +134,14 @@ def test_a_pair_is_told_once_whatever_happens_next(flood, ben):
     assert PairNotice.objects.count() == 1
 
 
+def test_its_papers_are_found_once(flood, monkeypatch):
+    asked = []
+    monkeypatch.setattr(opening, "link_papers", asked.append)
+    opened(flood, ScriptedModel())
+    opened(flood, ScriptedModel())  # the Proposal saved again, unchanged
+    assert asked == [flood.proposal_profiles.get()]
+
+
 def test_nobody_is_told_when_the_other_proposal_closed_since(flood, ben):
     river = stations(ben)
     run = MatchRun.objects.create(profile=flood.proposal_profiles.get(), state="done")
