@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, replace
-from typing import Callable, Iterable, Optional, Sequence, TypeVar
+from typing import Callable, Iterable, Optional, Protocol, Sequence, TypeVar
 
 from django.contrib.auth import get_user_model
 from django.db.models import QuerySet
@@ -24,13 +24,14 @@ from apps.ai.models.unilink import ProfileItem, WorkProfile
 from apps.ai.retrieval.fusion import fuse_by_rank
 from apps.records.models import Record, RecordOwner
 
-from .formats import NO_LONGER_ALLOWED, StepFailed, sending_while
+from .formats import NO_LONGER_ALLOWED, StepFailed, denial, sending_while
 from .index import by_meaning, by_words, main_items
 from .quotes import find_quote
 
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
+F = TypeVar("F")
 
 STEP = "search"
 #: The most candidates one need or offer may have, and how many of them are judged.
@@ -110,10 +111,17 @@ class OtherTeams:
                        other_field=known and record.classification_id != self._field)
 
 
+class Source(Protocol[F]):
+    """Where found texts come from: `OtherTeams`, or `papers.Papers`."""
+
+    def still_open(self, found: Iterable[F]) -> tuple[F, ...]:
+        """``found`` as it is now, without anything that may no longer be used."""
+
+
 def send_with_open(
-    found: Sequence[Found], teams: OtherTeams, allowed: Callable[[], bool], send: Callable[[tuple[Found, ...]], T],
-) -> tuple[tuple[Found, ...], Optional[T]]:
-    """``send`` the Proposals that are open, and which those were.
+    found: Sequence[F], teams: Source[F], allowed: Callable[[], bool], send: Callable[[tuple[F, ...]], T],
+) -> tuple[tuple[F, ...], Optional[T]]:
+    """``send`` the texts that are open, and which those were.
 
     If one closes or changes before the request leaves, it is sent again without it.
     If ``allowed`` ends, the asker's own text may no longer be sent, and that ends the run.
@@ -128,6 +136,24 @@ def send_with_open(
         except (AdmissionDenied, StepFailed) as exc:
             if exc.reason != NO_LONGER_ALLOWED or not allowed():
                 raise
+
+
+def ask_about(step: str, found, source, allowed: Callable[[], bool], ask: Callable) -> list:
+    """`send_with_open` for a model's step: any refusal ends it as `StepFailed`."""
+    try:
+        return send_with_open(found, source, allowed, ask)[1] or []
+    except AdmissionDenied as exc:
+        raise StepFailed(step, denial(exc.reason)) from exc
+
+
+def give_up_or_raise(exc: Exception) -> None:
+    """Return if the search can go on without the vendor. Its text is never logged."""
+    if isinstance(exc, AdmissionDenied):
+        if exc.reason == NO_LONGER_ALLOWED:
+            raise StepFailed(STEP, NO_LONGER_ALLOWED) from exc
+    elif not composition_root().vendor_unavailable(exc):
+        raise exc
+    logger.warning("UniLink search goes on without the vendor: %s", type(exc).__name__)
 
 
 class Searcher:
@@ -165,7 +191,7 @@ class Searcher:
             with sending_while(self._allowed):
                 vector = embedder.embed_query(text)
         except Exception as exc:
-            self._give_up_or_raise(exc)
+            give_up_or_raise(exc)
             self.meaning_failed = True
             return []
         return by_meaning(items, vector, space, MAX_CANDIDATES)
@@ -179,21 +205,11 @@ class Searcher:
                 found, self._teams, self._allowed,
                 lambda sent: {one.index: one.score for one in reranker.rerank(asked, [_said(f) for f in sent])})
         except Exception as exc:
-            self._give_up_or_raise(exc)
+            give_up_or_raise(exc)
             self.reranking_failed = True
             return self._teams.still_open(found)
         order = sorted(range(len(found)), key=lambda n: (-scores[n], not found[n].other_field, n))
         return tuple(found[n] for n in order)
-
-    @staticmethod
-    def _give_up_or_raise(exc: Exception) -> None:
-        """Return if the search can go on without the vendor. Its text is never logged."""
-        if isinstance(exc, AdmissionDenied):
-            if exc.reason == NO_LONGER_ALLOWED:
-                raise StepFailed(STEP, NO_LONGER_ALLOWED) from exc
-        elif not composition_root().vendor_unavailable(exc):
-            raise exc
-        logger.warning("UniLink search goes on without the vendor: %s", type(exc).__name__)
 
 
 def _described(item: ProfileItem) -> str:
