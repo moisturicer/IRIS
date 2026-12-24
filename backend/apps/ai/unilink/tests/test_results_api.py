@@ -121,6 +121,7 @@ def test_a_pair_resting_on_a_guess_about_the_other_team_is_left_out(found, owner
 def test_a_paper_shows_both_quotes(found, owner):
     link, = read(owner, found)["papers"]
     assert link["label"] == "builds_on" and link["paper_quote"] == "Gauge records are public."
+    assert link["paper"]["abstract"] and "classification_name" in link["paper"]
     assert (link["paper"]["title"], link["paper"]["authors"], link["paper"]["year"]) == (
         "River gauges of Cebu", ["Lina Cruz"], 2024)
 

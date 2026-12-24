@@ -451,6 +451,11 @@ def unilink_submissions(user) -> list[dict]:
         {
             "title": row.title,
             "text": row.text,
+            "keywords": row.keywords,
+            "have": row.have,
+            "need": row.need,
+            "proponents": row.proponents,
+            "adviser": row.adviser,
             "proposal": _paper(row.proposal_id, titles) if row.proposal_id else None,
             "state": row.state,
             "created_at": row.created_at,
