@@ -1,5 +1,7 @@
 # Research lane rollout (IR-504)
 
+> **Historical.** The AI runtime took over Ask IRIS in IR-957 ([ADR-049](../adr/049-dedicated-ai-runtime-and-local-research.md)), and the research lane's code is gone. Kept because ADR-038 cites it.
+
 How the research lane ([ADR-038](../adr/038-bounded-research-lane-for-ask-iris.md)) is served, reported and switched on. ADR-038 is still **Proposed**: this document describes what the code does, not an approval to enable it.
 
 ## Serving a 10–90 s run (proposal 13 D8)

@@ -17,6 +17,6 @@ describe("earlier conversations (IR-957)", () => {
 
   it("offers no way to ask Django a question", () => {
     expect(Object.keys(aiApi).sort()).toEqual(["conversations", "overview", "status"]);
-    expect(Object.keys(aiApi.conversations).sort()).toEqual(["get", "list", "remove"]);
+    expect(Object.keys(aiApi.conversations).sort()).toEqual(["get"]);
   });
 });
