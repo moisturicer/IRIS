@@ -28,7 +28,7 @@ export function DiscoverTabs({ tabs, active, onSelect }: DiscoverTabsProps) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = tabs.find((t) => t.id === active) ?? tabs[0];
 
-  if (tabs.length < 2) return <>{current?.content}</>;
+  const several = tabs.length > 1;
 
   // Arrow keys move between tabs; Tab moves into the panel (WAI-ARIA tabs).
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -42,7 +42,7 @@ export function DiscoverTabs({ tabs, active, onSelect }: DiscoverTabsProps) {
 
   return (
     <>
-      <div role="tablist" aria-label="Discover content" className="mt-6 flex gap-6 border-b border-divider/70">
+      {several && <div role="tablist" aria-label="Discover content" className="mt-6 flex gap-6 border-b border-divider/70">
         {tabs.map((tab, index) => {
           const selected = tab.id === current.id;
           return (
@@ -68,9 +68,10 @@ export function DiscoverTabs({ tabs, active, onSelect }: DiscoverTabsProps) {
             </button>
           );
         })}
-      </div>
-      <div role="tabpanel" id={`${baseId}-panel-${current.id}`} aria-labelledby={`${baseId}-tab-${current.id}`}>
-        {current.content}
+      </div>}
+      {/* The same element with or without tabs, so content already on screen isn't rebuilt when a tab arrives. */}
+      <div {...(several && { role: "tabpanel", id: `${baseId}-panel-${current.id}`, "aria-labelledby": `${baseId}-tab-${current.id}` })}>
+        {current?.content}
       </div>
     </>
   );

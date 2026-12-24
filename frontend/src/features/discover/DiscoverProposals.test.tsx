@@ -71,6 +71,16 @@ describe("the Proposals tab", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("arrives without rebuilding what is already on screen", async () => {
+    let answer!: (value: unknown) => void;
+    vi.mocked(recordsApi.proposals).mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }) as never);
+    renderScreen(<DiscoverPage />);
+    const shown = await screen.findByText("Nothing has been published yet.");
+    answer({ data: { results: [RIVER], count: 1, next: null, previous: null } });
+    await screen.findByRole("tab", { name: "Proposals" });
+    expect(shown).toBeInTheDocument();
+  });
+
   it("opens by keyboard, and arrow keys move between the tabs", async () => {
     renderScreen(<DiscoverPage />);
     const proposals = await screen.findByRole("tab", { name: "Proposals" });
