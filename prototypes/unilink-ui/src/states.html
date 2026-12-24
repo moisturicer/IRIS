@@ -1,0 +1,18 @@
+<title>No match and stopped · UniLink prototype</title>
+<style>.stop{border:1px solid var(--line);border-radius:16px;padding:20px}.stop h2{display:flex;gap:10px;align-items:flex-start;font:600 16px/24px var(--sans);color:var(--action)}.stop h2 svg{margin-top:4px}.stop .row,.nomatch .row{margin-top:16px}.stop p{max-width:75ch}
+.nomatch p{max-width:70ch}</style>
+<script>
+const stop=(t,x,btns)=>`<section class="stop" aria-labelledby="st"><h2 id="st">${icon("warn")}${t}</h2><p style="margin-top:4px">${x}</p><div class="row">${btns}</div></section>`;
+const AGAIN='<a class="btn main" href="progress.html">Search again</a>',EDIT='<a class="btn page" href="start.html">Edit your text</a>',MAINEDIT='<a class="btn main" href="start.html">Edit your text</a>';
+function draw(s){const base=DATA.mango,none={...base,matches:[]};let h=pageHead(s==="gone"?DATA.flood:base);
+ const gaps=(d,o)=>sec("gaps","Questions about your project","AI wrote these from your text, and it can be wrong. They still hold without a match.",gapsHtml(d,o)+`<div style="margin-top:20px"><p><strong>You said you have:</strong> a mobile app.</p></div>`);
+ if(s==="none")h+=`<section class="nomatch" aria-labelledby="nm"><h2 id="nm">No match yet</h2><p style="margin-top:6px">UniLink looked for an open proposal that has what you need, or that may want what you have. It found none that fits right now. That isn't a judgement of your idea: new proposals open over time.</p>
+  <h3 style="font:600 15px/24px var(--sans);margin-top:16px">What you can do</h3><ul class="steps"><li>Answer the questions below in your text, then search again. Clearer needs are easier to match.</li><li>Look through open proposals yourself.</li><li>Send this again in a few weeks.</li></ul><div class="row">${MAINEDIT}<button class="btn page" data-noop>Browse open proposals</button></div></section>`+gaps(none)+sec("papers","Published papers","",papersHtml(base.papers))+sec("more","More to consider",MORE_INTRO,moreHtml(base));
+ if(s==="nothing")h+=`<section class="nomatch" aria-labelledby="nm"><h2 id="nm">No clear gaps, and no match yet</h2><p style="margin-top:6px">UniLink found nothing in your text that the plan still needs. It may have missed something, because it reads only what you wrote. If something is still open, say so in one sentence, such as “We need labelled photos of sick leaves.”</p><div class="row">${MAINEDIT}<button class="btn page" data-noop>Browse open proposals</button></div></section>`+sec("papers","Published papers","",`<p>No paper in IRIS was close enough to show.</p>`);
+ if(s==="busy")h+=stop("The search stopped before it looked for teams","The AI service didn't answer. Nothing is wrong with what you sent. Your questions are below. Search again in a few minutes to look for teams.",AGAIN+EDIT)+gaps({...base,matches:null},{waiting:0,keep:1}).replaceAll("No team found for this yet","Not searched yet");
+ if(s==="long")h+=stop("This is too long to read","Shorten it, then send it again.",MAINEDIT);
+ if(s==="spend")h+=stop("UniLink has reached its spending limit","Nothing is wrong with what you sent. Search again later.",AGAIN+EDIT);
+ if(s==="gone")h+=stop("UniLink can't read this proposal any more","Check that it's still in review, Discoverable and released, then search again.",`<a class="btn main" href="proposal.html">Open the proposal</a><a class="btn page" href="progress.html">Search again</a>`);
+ shell(h+sec("sent","What you sent","",sentHtml(s==="gone"?DATA.flood:base)));}
+draw("none");strip("No match and stopped",[{label:"State",value:"none",options:[["none","No match"],["nothing","No gaps, no match"],["busy","AI didn't answer"],["long","Too long"],["spend","Spending limit"],["gone","Proposal closed"]],pick:draw}]);
+</script>

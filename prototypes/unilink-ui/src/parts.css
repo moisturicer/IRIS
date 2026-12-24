@@ -1,0 +1,5 @@
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 32px;margin-top:8px}
+.gaps>li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,4fr);gap:4px 28px}
+.reach{margin-top:16px;border-radius:16px;background:var(--soft);padding:16px 20px}.reach textarea{margin-top:4px}
+.more{columns:2;column-gap:40px}.more>li{break-inside:avoid;border:0;padding:0 0 14px}
+@media (max-width:899px){.two,.gaps>li{grid-template-columns:minmax(0,1fr)}.more{columns:1}.two{gap:8px}.reach{padding:14px}}

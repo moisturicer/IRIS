@@ -1,0 +1,35 @@
+<title>A. Teams first · UniLink prototype</title>
+<style>
+.sum{font:600 22px/30px var(--display);max-width:64ch;text-wrap:pretty;margin-bottom:12px}
+.glance{width:100%;border-collapse:collapse;margin-top:20px}.glance th,.glance td{text-align:left;vertical-align:top;padding:12px 24px 12px 0;border-top:1px solid var(--line);font-weight:400}
+.glance thead th{border-top:0;font-size:13px;line-height:20px;font-weight:500;color:var(--quiet);padding-top:0;padding-bottom:6px}.glance {table-layout:fixed}.glance th:first-child{width:36%}.glance th:last-child{width:26%}
+.glance tbody th a{font-weight:600}
+.team{border-top:1px solid var(--line);padding:28px 0}.team:first-of-type{border-top:0;padding-top:0}.team:last-child{padding-bottom:0}
+.thead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:flex-start}.thead>div:first-child{flex:1 1 22rem;min-width:0}
+.dir{margin:18px 0 0}.ex{border-top:1px solid var(--line)}.dir+.ex{margin-top:6px}
+.ex>summary .tt{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;min-width:0}.ex>summary{display:flex;gap:12px;align-items:center;min-height:44px;padding:8px 0;cursor:pointer;list-style:none;font-weight:600}.ex>summary::-webkit-details-marker{display:none}
+.ex>summary::before{content:"";flex:none;width:7px;height:7px;border-right:1.8px solid var(--quiet);border-bottom:1.8px solid var(--quiet);transform:rotate(-45deg);margin:0 5px 0 3px;transition:transform .15s}.ex[open]>summary::before{transform:rotate(45deg)}
+.ex .in{padding:0 0 16px 27px}.ex .two{margin:0;background:var(--soft);border-radius:16px;padding:12px 16px}.ex .why{margin-top:10px;max-width:80ch}
+@media (max-width:767px){.glance,.glance tbody,.glance tr,.glance th,.glance td{display:block;width:auto!important}.glance thead{display:none}
+ .glance tr{border-top:1px solid var(--line);padding:12px 0}.glance th,.glance td{border:0;padding:0}.glance td::before{content:attr(data-l);color:var(--quiet);font-size:13px;margin-right:6px}.glance td:empty{display:none}.ex .in{padding-left:0}}
+</style>
+<script>
+function results(d){const have=d.matches.filter(m=>forYou(d,m).length),covered=d.gaps.filter(g=>helpers(d,g).length).length;
+ const n=d.matches.length,left=n-have.length;
+ const sum=`${cap(num(have.length))} ${plural(have.length,"team")} may have something you need, for ${covered===d.gaps.length?covered===1?'your one':`all ${num(covered)} of your`:`${num(covered)} of your ${num(d.gaps.length)}`} ${plural(d.gaps.length,"question")}.${left?` ${cap(num(left))} more may want what you have.`:""}`;
+ const cell=(es,l)=>`<td data-l="${l}">${es.length?esc(cap(listed(topics(es)))):""}</td>`;
+ const wide=matchMedia("(min-width:768px)").matches;
+ const ex=(e,open)=>`<details class="ex" ${open?"open":""}><summary><span class="tt"><span>${esc(cap(listed(e.topics.map(t=>t.text))))}</span>${e.direction==="they_offer"?verdict(e.verdict):""}</span></summary><div class="in"><div class="two">${quote("You wrote",e.your_quote)}${quote("They wrote",e.their_quote)}</div>
+  ${e.notes.map(p=>`<div class="why">${e.topics.length>1?`<p class="q s">On ${esc(d.gaps.find(g=>g.id===p.item).text)}</p>`:""}${p.reason?`<p><strong>${p.verdict==="full"?"Why it may fit:":"Why it may fit in part:"}</strong> ${esc(p.reason)}</p>`:""}${p.concern?`<p><strong>Check first:</strong> ${esc(p.concern)}</p>`:""}</div>`).join("")}</div></details>`;
+ const team=m=>{const y=forYou(d,m),t=forThem(d,m);return `<article class="team"><div class="thead"><div><h3 id="team-${m.proposal.id}" tabindex="-1">${esc(m.proposal.title)}</h3><p class="s q">${byline(m.proposal)}${m.other_field?' &nbsp;<span class="chip">From another field</span>':""}</p></div>${actions(m)}</div>${reach(d,m)}
+  ${y.length?`<h4 class="dir">They may have what you need</h4>${y.map((e,i)=>ex(e,wide||i===0)).join("")}`:""}
+  ${t.length?`<h4 class="dir">${y.length?"They may also want what you have":"They may want what you have"}</h4>${t.map((e,i)=>ex(e,wide||(!y.length&&i===0))).join("")}`:""}</article>`;};
+ return pageHead(d)+`<section aria-labelledby="sum"><h2 id="sum" class="sum">${sum}</h2>${AI_LINE}
+ ${n>1?`<table class="glance"><caption class="sr">The teams at a glance</caption><thead><tr><th scope="col">Open proposal</th><th scope="col">May have, for you</th><th scope="col">You may have, for them</th></tr></thead><tbody>${d.matches.map(m=>`<tr><th scope="row"><a class="link" href="#team-${m.proposal.id}">${esc(m.proposal.title)}</a></th>${cell(forYou(d,m),"May have, for you:")}${cell(forThem(d,m),"You may have, for them:")}</tr>`).join("")}</tbody></table>`:""}
+ <nav class="jump" aria-label="On this page"><a href="#teams">Teams</a><a href="#gaps">Your questions</a><a href="#papers">Published papers</a><a href="#more">More to consider</a><a href="#sent">What you sent</a></nav></section>
+ <section class="sec" aria-labelledby="teams"><h2 id="teams" tabindex="-1" style="margin-bottom:16px">Teams and what they wrote</h2>${d.matches.map(team).join("")}</section>`
+ +sec("gaps","Questions about your project","AI wrote these from your text. The ones no team can help with come first.",gapsHtml(d)+`<div style="margin-top:20px">${offersHtml(d)}</div>`)
+ +sec("papers","Published papers","",papersHtml(d.papers))+sec("more","More to consider",MORE_INTRO,moreHtml(d))+sec("sent","What you sent","",sentHtml(d));}
+const draw=k=>shell(results(DATA[k]));draw("mango");
+strip("A. Teams first (recommended)",[{label:"Example",value:"mango",options:[["mango","Mango idea, 3 teams"],["flood","Flood proposal, 2 teams"]],pick:draw}]);
+</script>
