@@ -117,7 +117,8 @@ class UnansweredNoticeBlocksEveryRouteTests(APITestCase):
         from apps.ai.tests.corpus import root_with
 
         failures, fired, exempt = [], 0, set()
-        with override_settings(AI_DURABLE_ASK=False, AI_RESEARCH_LANE="off", AI_RUNTIME_READER=True):
+        with override_settings(AI_DURABLE_ASK=False, AI_RESEARCH_LANE="off", AI_RUNTIME_READER=True,
+                               AI_UNILINK_ENABLED=True):
             with use_composition_root(root_with(
                 embedder=DeterministicEmbeddingProvider(dimensions=VECTOR_COLUMN_DIMENSIONS),
             )):

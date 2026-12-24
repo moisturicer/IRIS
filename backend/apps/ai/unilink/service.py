@@ -1,18 +1,23 @@
-"""Analysing one author's text under the live access rules (IR-1455).
+"""Reading one text, and finding what it is missing, under the live access rules (IR-1455).
 
-The jobs that run this (IR-1454) save the result and show the progress.
-Published papers are the only similar projects so far; open proposals join
-when their access rule exists (IR-1453).
+`analyse` is for an author's own text; the jobs that run it (IR-1454) save the
+result. `profiles` uses the two steps below for proposals and papers. Only
+published papers are sent as similar projects: ADR-081 lets an open Proposal be
+matched, not used to analyse someone else's plan.
 """
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Callable, Collection, Optional, Sequence
+from typing import Callable, Collection, Iterator, Optional, Sequence
 
 from django.contrib.auth import get_user_model
 
 from apps.ai.admission import scope
+from apps.ai.admission.ledger import worst_cost
+from apps.ai.admission.limits import enforcing, read_limits
+from apps.ai.answers.service import model_that_answered
 from apps.ai.composition import composition_root
 from apps.ai.grants.reads import research_records
 from apps.ai.inference import InferenceTask
@@ -39,25 +44,84 @@ def analyse(
     *,
     run_key: Optional[str] = None,
     still_open: Callable[[], bool] = lambda: True,
+    usage: Optional[dict] = None,
 ) -> Analysis:
-    """What ``work`` says and what it is missing, or `StepFailed`.
+    """What the owner's ``work`` says and what it is missing, or `StepFailed`.
 
     ``similar`` are Records, numbered by their id. ``still_open`` is the caller's
-    own condition, asked before every send. One ``run_key`` is one spending limit.
+    own condition, asked before every send.
     """
-    def allowed() -> bool:
-        return _active_owner(owner_id) is not None and still_open()
+    return read_and_find_gaps(
+        work, similar, run_key=run_key, usage=usage,
+        allowed=lambda: _active_owner(owner_id) is not None and still_open(),
+        may_open=lambda numbers: _sendable(owner_id, numbers),
+    )
 
+
+def read_and_find_gaps(
+    work: Work,
+    similar: Sequence[SimilarProject] = (),
+    *,
+    allowed: Callable[[], bool],
+    may_open: Callable[[Collection[int]], Collection[int]] = lambda numbers: (),
+    run_key: Optional[str] = None,
+    usage: Optional[dict] = None,
+) -> Analysis:
+    """Both steps. One ``run_key`` is one spending limit, unless the caller opened a run.
+
+    ``usage`` is filled with each step's model, tokens and cost. A call that
+    failed reports nothing, so only the spending ledger knows the true charge.
+    """
     # Both before the first send: half an analysis is money for nothing.
     reader = _model(InferenceTask.UNILINK_READ, READ_STEP)
     finder = _model(InferenceTask.UNILINK_GAPS, GAPS_STEP)
     with scope.run(scope.new_run(run_key)):
-        reading = read_work(work, reader, allowed=allowed)
-        report = find_gaps(
-            work, reading, similar=similar, llm=finder, allowed=allowed,
-            may_open=lambda numbers: _sendable(owner_id, numbers),
-        )
+        with _metered(usage, READ_STEP, reader):
+            reading = read_work(work, reader, allowed=allowed)
+        with _metered(usage, GAPS_STEP, finder):
+            report = find_gaps(
+                work, reading, similar=similar, llm=finder, allowed=allowed, may_open=may_open)
     return Analysis(reading, report)
+
+
+def read_only(
+    work: Work, *, allowed: Callable[[], bool], run_key: Optional[str] = None, usage: Optional[dict] = None,
+) -> Reading:
+    """The first step alone, for a finished paper."""
+    reader = _model(InferenceTask.UNILINK_READ, READ_STEP)
+    with scope.run(scope.new_run(run_key)), _metered(usage, READ_STEP, reader):
+        return read_work(work, reader, allowed=allowed)
+
+
+@contextmanager
+def _metered(usage: Optional[dict], step: str, llm: LLMProvider) -> Iterator[None]:
+    with scope.observe_usage() as reports:
+        try:
+            yield
+        finally:
+            if usage is not None:
+                usage[step] = {
+                    "model": model_that_answered(llm) or "", "replies": len(reports),
+                    "input_tokens": _total(report.input_tokens for report in reports),
+                    "output_tokens": _total(report.output_tokens for report in reports),
+                    "cost_usd": _total(_cost(report, llm) for report in reports),
+                }
+
+
+def _total(amounts):
+    """``None`` when a reply didn't report it: unknown isn't free."""
+    amounts = list(amounts)
+    return None if None in amounts else sum(amounts)
+
+
+def _cost(report: scope.AttemptUsage, llm: LLMProvider) -> Optional[float]:
+    """The vendor's figure, else its tokens at our price."""
+    if report.cost_usd is not None or not report.reported or not enforcing():
+        return report.cost_usd
+    limits = read_limits()
+    model = report.model if report.model in limits.prices else getattr(llm, "model", "")
+    micros = worst_cost(limits, (model,), report.input_tokens, report.output_tokens)
+    return None if micros is None else micros / 1_000_000
 
 
 def _model(task: InferenceTask, step: str) -> LLMProvider:
