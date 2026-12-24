@@ -502,6 +502,22 @@ python manage.py eval_runtime_retrieval --questions <set.json> --dry-run
                                    # Verified 2026-12-22 with --dry-run on proxy_record_scoped (37/37
                                    # labels). No real run yet
 
+python manage.py load_unilink_corpus --cache DIR --lock ../docs/evaluation/unilink/corpus-v1.lock.json --dry-run
+                                   # IR-1457: UniLink's public test corpus: 600 UK and US awards, 300 open
+                                   # papers, two benchmarks. The lock holds identifiers and checksums, no text.
+                                   # DIR is outside the repository. --fetch reads what the lock names; without
+                                   # --dry-run it loads an empty database named iris_unilink_eval*, never
+                                   # another. Refuses with DEBUG off. Verified 2026-12-24: 900 records loaded.
+python manage.py eval_unilink --lock LOCK --cache DIR --side development --model V/M --marker-model O/M --price V/M=IN,OUT
+                                   # IR-1457: UniLink against similarity and one prompt. Prints an estimate and
+                                   # sends nothing; --run needs --call-cap and enforced admission; --score reads
+                                   # stored files only. The test side runs once, after --freeze. UniLink isn't
+                                   # connected until IR-1456 merges. Verified 2026-12-24: estimate, and a run with
+                                   # --providers fake. No paid run. Guide: docs/evaluation/unilink/README.md
+python manage.py unilink_sheets --practice ../docs/evaluation/unilink/practice-v1.json --raters R1,R2,R3 --out DIR
+                                   # IR-1457: blind offline rating pages; --read DIR FILES reports agreement and
+                                   # time. Verified 2026-12-24 on the made-up practice items; nobody has rated yet
+
 # Docker  (repo root)
 python scripts/setup_env.py         # REQUIRED first (IR-154): creates the repo-root .env Compose
                                    # interpolates DB_NAME/DB_USER/DB_PASSWORD from, deriving it from

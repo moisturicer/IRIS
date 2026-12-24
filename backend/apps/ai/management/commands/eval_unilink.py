@@ -33,10 +33,12 @@ from django.core.management.base import BaseCommand, CommandError
 from apps.ai.evaluation import unilink_benchmarks as benchmarks
 from apps.ai.evaluation import unilink_corpus as corpora
 from apps.ai.evaluation import unilink_run as runs
+from apps.ai.evaluation import unilink_sheets as sheets
 from apps.ai.evaluation import unilink_systems as systems
 from apps.ai.evaluation.runfile import git_commit, load_json, write_json
 from apps.ai.evaluation.unilink import ONE_PROMPT, SIMILARITY, SYSTEMS, UNILINK, MeasureError
 from apps.ai.management.commands.load_unilink_corpus import locked_corpus, outside_repository
+from apps.ai.management.commands.unilink_sheets import read_folder
 
 NEEDS_UNILINK = {runs.HIDDEN, runs.MARKS, runs.REPEAT, runs.SEARCH}
 #: What a freeze covers: the three systems, and the pass marks and scoring.
@@ -119,6 +121,10 @@ class Command(BaseCommand):
         parser.add_argument("--out", metavar="RUN", help="The new run file. Holds quotes: keep it out of the repository.")
         parser.add_argument("--report", metavar="PATH")
         parser.add_argument("--lane", default="chat")
+        parser.add_argument("--sheet", metavar="DIR", help="With --score: the folder unilink_sheets wrote for this run.")
+        parser.add_argument("--ratings", nargs="+", default=[], metavar="FILE", help="The files raters sent back.")
+        parser.add_argument("--marks-sheet", metavar="DIR", help="The same for unilink_sheets --marks.")
+        parser.add_argument("--marks-ratings", nargs="+", default=[], metavar="FILE")
 
     def handle(self, *args, **options):
         self.options, self.cache = options, Path(options["cache"])
@@ -133,7 +139,8 @@ class Command(BaseCommand):
             if not (options["run"] or options["resume"]):
                 return self._estimate()
             self._run()
-        except (runs.RunError, corpora.CorpusError, MeasureError, systems.SystemUnavailable) as exc:
+        except (runs.RunError, corpora.CorpusError, MeasureError, systems.SystemUnavailable,
+                sheets.SheetError) as exc:
             raise CommandError(str(exc)) from None
 
     # ── what is run ──
@@ -426,9 +433,18 @@ class Command(BaseCommand):
         if run.header["pins"]["lock"] != self.lock["digest"]:
             raise CommandError("this run was made under another lock")
         picks = {q.key: q.right for q in benchmarks.scholarcatalyst(self.cache)} if run.header["questions"] else {}
-        scored, text = runs.report(run, picks)
+        people, notes = {}, ["Nobody has checked the model's hidden-need marks."] if run.header["awards"] else []
+        if self.options["sheet"]:
+            sheet, key, ratings = read_folder(self.options["sheet"], self.options["ratings"])
+            people = sheets.results(key, sheet, ratings, run)
+        if self.options["marks_sheet"]:
+            _, key, ratings = read_folder(self.options["marks_sheet"], self.options["marks_ratings"])
+            people["marks"], note = sheets.marks_by_hand(key, ratings, run)
+            notes = [note]
         if run.header["pins"]["code"] != frozen_digest():
-            text += "\nThe scoring code or a system changed after this run was made.\n"
+            notes.append("The scoring code or a system changed after this run was made.")
+        scored, text = runs.report(run, picks, people)
+        text += "".join(f"\n{note}\n" for note in notes)
         if self.options["report"]:
             path = Path(self.options["report"])
             path.parent.mkdir(parents=True, exist_ok=True)
