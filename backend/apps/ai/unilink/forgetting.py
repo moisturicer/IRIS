@@ -49,9 +49,11 @@ def sweep() -> int:
     ):
         held |= set(rows.objects.filter(**{f"{subject}__isnull": False}).values_list(f"{subject}_id", flat=True))
     closed = 0
-    for record in Record.objects.filter(pk__in=held).select_related("record_type"):
+    # `Record.objects` hides deleted records, which are among the ones looked for.
+    records = Record._base_manager
+    for record in records.filter(pk__in=held).select_related("record_type"):
         if allowed_as(record) is None:
             with transaction.atomic():
-                forget_if_closed(Record.objects.select_for_update(of=("self",)).get(pk=record.pk))
+                forget_if_closed(records.select_for_update(of=("self",)).get(pk=record.pk))
             closed += 1
     return closed
