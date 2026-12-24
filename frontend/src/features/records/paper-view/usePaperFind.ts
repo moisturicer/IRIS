@@ -24,18 +24,8 @@ interface UsePaperFindOptions {
 }
 
 /**
- * Find in this paper's state (IR-353): the query, each page's text as it is
- * extracted, the matches, which one is current, and moving between them.
- *
- * The text is pdf.js's own, extracted page by page in the browser. Typing
- * never waits on it: matches fill in as each page's text arrives, and a
- * query typed before its first match exists goes there once it does.
- *
- * Extraction starts the first time find opens, not when the paper does
- * (IR-565): a 120-page thesis would otherwise keep pdf.js busy reading text
- * nobody asked to search while the page the reader opened at is painting.
- * `targetPage` is the page find is about to land on, which the reader paints
- * in the same render, before the landing.
+ * Find in this paper's state (IR-353). Text is extracted page by page in the browser, from the first time find
+ * opens (IR-565), so matches fill in as pages arrive. `targetPage` is painted in the same render, before landing.
  */
 export function usePaperFind({ ready, pageCount, pageProxy, currentPage, paneRef, land }: UsePaperFindOptions) {
   const [open, setOpen] = useState(false);

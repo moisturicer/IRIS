@@ -387,8 +387,7 @@ describe("published paper comments", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: "More actions for Reader 10's comment" })).not.toBeInTheDocument());
   });
 
-  // IR-691/IR-693, decision 2026-11-15: RDCO and the System Admin remove any
-  // comment from the paper, with a reason the writer is told.
+  // Decision 2026-11-15: RDCO and the System Admin remove any comment, with a reason the writer is told.
   it("offers Remove only where the server does, and asks for a reason", async () => {
     const user = userEvent.setup();
     const counted = vi.spyOn(queueCounts, "queueCountsChanged");

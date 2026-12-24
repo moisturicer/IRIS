@@ -21,15 +21,9 @@ const CARRYOVER_ICON: Record<Carryover, string> = {
 };
 
 /**
- * Where the review stands (IR-624), above the Review section's timeline:
- * whose turn it is, each asked party's reviewers, state and due date, and
- * which clearances the latest version kept or reset. This is where clearance-
- * aware resubmission is seen working.
- *
- * Built from the tracker alone. Preserved and reset are the server's
- * `carryover`, worded by it with their version; nothing here works either
- * out. Seats are null to a viewer who may not read the review (IR-479), and
- * then no reviewer is named.
+ * Where the review stands (IR-624): whose turn it is, each party's reviewers, state and due date, and which
+ * clearances the latest version kept or reset. Built from the tracker alone; `carryover` is the server's. Seats
+ * are null to a viewer who may not read the review (IR-479).
  */
 export function ReviewStatus({ data }: { data: RecordTracker }) {
   const headingId = useId();

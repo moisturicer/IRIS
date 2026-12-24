@@ -16,14 +16,8 @@ interface AddReviewerDialogProps {
 }
 
 /**
- * Bring a colleague from your own office into this review (ADR-032 §4,
- * IR-269).
- *
- * Only your own office: involving another office is routing, a different act
- * with its own button, and the server refuses anyone else here. The members
- * come from the server, which offers the list only to a seat holder. Someone
- * already reviewing is listed but cannot be chosen, so the list still shows
- * who is on it.
+ * Only your own office: involving another is routing, which the server refuses here (ADR-032 §4).
+ * Someone already reviewing is listed but cannot be chosen.
  */
 export function AddReviewerDialog({ assignmentId, onClose, onAdded }: AddReviewerDialogProps) {
   const ids = useId();

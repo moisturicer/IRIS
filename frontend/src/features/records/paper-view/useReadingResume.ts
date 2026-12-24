@@ -44,20 +44,9 @@ export interface ReadingResume {
 type Stored = (ReadingAnchor & { revision: string }) | null;
 
 /**
- * The reader's place in a paper, kept on their account (IR-573).
- *
- * On opening, it asks where they left off. The place is put back only if it
- * was read on the very bytes shown (`revision`), no explicit landing is under
- * way, and the reader has not moved first; otherwise the paper opens as it
- * would have. Either way nothing is saved until the reader moves, so a failed
- * read never overwrites a place with page 1.
- *
- * After that, where they are is saved `SAVE_AFTER_MS` after they stop, at most
- * `SAVE_AT_MOST_MS` apart while they keep going, and at once when they leave:
- * the page is hidden or the reader unmounts. A save started in one session is
- * never sent in the next (`sessionEpoch`), a refused one (the paper was
- * replaced, or can no longer be read) stops saving, and any failure leaves the
- * reader as it was.
+ * The reader's place in a paper, kept on their account (IR-573). It is put back only if read on the very bytes
+ * shown, with no explicit landing and before the reader moves. Nothing is saved until they move, so a failed read
+ * never overwrites a place with page 1. A save from one session is never sent in the next (`sessionEpoch`).
  */
 export function useReadingResume({
   recordId,

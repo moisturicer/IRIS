@@ -1,12 +1,4 @@
-/**
- * "Related published research" on the owner's own Proposal (IR-312).
- *
- * The Novelty check of ADR-029 §2, shown where amendment item 9 puts it. The
- * figure is visible so a proposer can tell a near-duplicate from a loose
- * overlap, and an empty result says plainly that nothing close was found.
- *
- * Every query goes through the accessible tree, by role and accessible name.
- */
+/** "Related published research" on the owner's Proposal (IR-312, ADR-029 §2). */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";

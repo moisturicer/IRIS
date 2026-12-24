@@ -1,9 +1,4 @@
-/**
- * *Submit new version* (IR-273, ADR-032 §5): the confirmation names who
- * reviews the version and whose clearance is kept, in the server's words,
- * and a refusal is shown as the server words it. Every query goes through
- * the accessible tree, by role and accessible name.
- */
+/** *Submit new version* (IR-273, ADR-032 §5): the confirmation and any refusal use the server's words. */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

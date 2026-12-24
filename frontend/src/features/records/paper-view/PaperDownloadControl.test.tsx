@@ -1,7 +1,6 @@
 /**
- * IR-677: the paper page's download control, one test per state the server
- * can report (ADR-048). The control picks what to show from `download` alone
- * and saves a copy only through the download route, never the reader's bytes.
+ * One test per state the server can report (IR-677, ADR-048). A copy is saved only through the download
+ * route, never from the reader's bytes.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -133,8 +132,7 @@ describe("a reader who must ask", () => {
     expect(note).toHaveAccessibleDescription(/500 characters/);
   });
 
-  // IR-743 replaces IR-677's "offers nothing to click": a pending request
-  // may now be withdrawn, through the cancel endpoint IR-688 added.
+  // A pending request may be withdrawn (IR-743).
   it("shows a pending request and cancels it on request", async () => {
     cancelDownloadRequest.mockResolvedValue({});
     const { container, onChanged } = renderControl(

@@ -1,12 +1,6 @@
 /**
- * Hostile input to AI answer text (IR-917).
- *
- * An answer is model output built from retrieved manuscripts, so it is
- * untrusted: a paper can carry markup, a link or a formula written to do
- * something when it is shown. `CitationText` is the one place that text becomes
- * DOM (react-markdown, no `rehype-raw`, KaTeX with `trust` off). Each test
- * feeds one attack and asserts the *result*: nothing executed, no element or
- * attribute the app did not choose, and readable text left behind.
+ * Hostile input to AI answer text (IR-917): an answer is built from manuscripts, so it is untrusted.
+ * Each test asserts the result: nothing executed, no element or attribute the app did not choose.
  */
 import { afterEach, describe, expect, it } from "vitest";
 

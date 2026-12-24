@@ -1,7 +1,4 @@
-/**
- * Adding co-owners by name (IR-1386). Every query goes through the accessible
- * tree, by role and accessible name.
- */
+/** Adding co-owners by name (IR-1386). */
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

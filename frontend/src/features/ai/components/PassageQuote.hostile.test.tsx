@@ -1,10 +1,6 @@
 /**
- * Hostile input to a quoted Passage (IR-917).
- *
- * A passage is text lifted from a manuscript, so its author controls it.
- * `PassageQuote` writes KaTeX output with `dangerouslySetInnerHTML`, which makes
- * it the one surface where a mistake becomes script execution. Everything
- * outside a `$$...$$` span is a React text node.
+ * Hostile input to a quoted Passage (IR-917). `PassageQuote` writes KaTeX output with
+ * `dangerouslySetInnerHTML`, the one place a mistake becomes script execution.
  */
 import katex from "katex";
 import { afterEach, describe, expect, it, vi } from "vitest";

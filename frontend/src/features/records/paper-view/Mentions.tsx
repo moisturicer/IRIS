@@ -1,11 +1,7 @@
 /**
- * @mentions in the review discussion (ADR-032 §7 Conveniences, IR-877).
- *
- * A person is **picked beside the text**, never typed into it: the server
- * offers only people who may read this review, so a mention never grants
- * access. The list is fetched when the picker is first opened. Whoever is
- * picked is notified once; a reviewer's draft notifies them when the review
- * is finished.
+ * @mentions in the review discussion (ADR-032 §7, IR-877). A person is picked beside the text, never typed:
+ * the server offers only people who may read this review, so a mention never grants access.
+ * A reviewer's draft notifies them when the review is finished.
  */
 import { useId, useState } from "react";
 

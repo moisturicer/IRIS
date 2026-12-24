@@ -4,10 +4,8 @@ import { IrisLoader } from "@/components/brand/IrisBrand";
 import { cn } from "@/lib/utils";
 
 /**
- * What the heading says IRIS is doing (IR-1306), chosen from the phase and the
- * tool the run reported, never guessed. The server names a model phase
- * (Thinking, Writing the answer, Checking the answer) and each tool step
- * (`TOOL_STEPS` in `ai/runs/public.py`); every set below describes only that.
+ * The heading's verbs, chosen from the phase and tool the run reported, never guessed.
+ * Tool steps are `TOOL_STEPS` in `ai/runs/public.py`.
  */
 const VERBS: Record<string, readonly string[]> = {
   waiting:    ["Waiting for a reading desk"],
@@ -40,10 +38,8 @@ function verbKey(activity?: ReaderActivity | null): string {
   return said.includes("section") || said.includes("outline") ? "outline" : "read";
 }
 
-/** How long one verb stays before the next in its set. */
 const VERB_MS = 3200;
 
-/** Turns through `verbs`, starting again whenever the set changes. */
 function useVerb(verbs: readonly string[]): string {
   const [index, setIndex] = useState(0);
   useEffect(() => {
@@ -80,15 +76,8 @@ const PLAN_STATUS: Record<PlanStep["status"], { word: string; mark: string }> = 
 };
 
 /**
- * One quiet block while a run is queued or running (IR-1236): a heading, then only what the run
- * reports -- its activity (the phase and latest step) and its plan. The page adds no step of its own,
- * so a run that has reported nothing shows the heading alone. Everything but the clock and the
- * turning verb sits in one polite live region, so an update is announced without interrupting.
- *
- * IR-1306: the Folio Ribbon mark opens and closes in place of a spinner, and the heading names what the
- * run is doing in library words, from the phase and tool it reported, one rising into view after another.
- * The step chip and the titles under it are gone: the verb alone says what is happening. A screen reader hears one
- * steady heading instead, since a verb changing every few seconds would be read out each time.
+ * One quiet block while a run is queued or running (IR-1236), showing only what the run reports.
+ * The clock and turning verb stay outside the polite live region, so a screen reader hears one steady heading.
  */
 export function ReasoningBar({ activity, plan, deep = false, runStartedAt, compact = false }: {
   activity?: ReaderActivity | null;
@@ -104,7 +93,6 @@ export function ReasoningBar({ activity, plan, deep = false, runStartedAt, compa
   const steps = plan?.steps ?? [];
   return (
     <section aria-label="Research progress" className={cn("relative pl-4", compact ? "text-small" : "text-control")}>
-      {/* The ribbon: a quiet rule with a marker travelling down it while IRIS works. */}
       <span aria-hidden className="absolute inset-y-0.5 left-0 w-[2px] overflow-hidden rounded-full bg-action/15">
         <span className="absolute inset-x-0 h-1/2 bg-gradient-to-b from-transparent via-accent to-transparent motion-safe:animate-[iris-thread_1.6s_ease-in-out_infinite]" />
       </span>

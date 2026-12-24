@@ -48,9 +48,8 @@ function Ring({ used, reserved = 0, size, stroke }: { used: number; reserved?: n
 }
 
 /**
- * How much of the model's context the conversation now holds, as the provider
- * reported it for the latest step. It grows turn by turn and drops back once
- * older context is condensed. A ring beside Send; the reading on hover or focus.
+ * How much of the model's context the conversation holds, as last reported by the provider.
+ * It drops when older context is condensed.
  */
 export function TokenUsageMeter({ usage }: { usage: ReaderUsage }) {
   const [hovered, setHovered] = useState(false);

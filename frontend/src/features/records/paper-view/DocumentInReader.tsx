@@ -28,16 +28,9 @@ const reachable = (el: HTMLElement | null): el is HTMLElement =>
   el !== null && el.isConnected && el.closest('[inert],[aria-hidden="true"],[hidden]') === null;
 
 /**
- * A supporting document in Review's reader (IR-1203): named above the reader,
- * with the way back to the manuscript. The reader keeps find, zoom and pages,
- * and its download saves this document. Nothing is offered on a selection:
- * highlights and Ask IRIS belong to the manuscript. A reviewer comments on the
- * whole document instead, its newest upload only (IR-1204).
- *
- * Opening moves focus to the strip, so a keyboard or screen-reader user is
- * told what the reader now shows. Back puts it on the control that opened
- * the document, or, when that is gone (a narrow pane closed over it), on the
- * first control of the manuscript's reader.
+ * A supporting document in Review's reader (IR-1203). No selection actions: highlights and Ask IRIS belong
+ * to the manuscript; a reviewer comments on the whole document (IR-1204). Focus moves to the strip on open,
+ * and on Back to the opener, or to the manuscript reader's first control.
  */
 export function DocumentInReader({
   recordId,

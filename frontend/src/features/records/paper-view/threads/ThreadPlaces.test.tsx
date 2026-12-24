@@ -1,9 +1,4 @@
-/**
- * Where a thread's passage is now, and suggested wording (ADR-032 §7,
- * IR-876). What a card says comes from the thread's own `place`,
- * `outdated_since` and `suggestion`; every query goes through the
- * accessible tree.
- */
+/** Where a thread's passage is now, and suggested wording (IR-876). */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

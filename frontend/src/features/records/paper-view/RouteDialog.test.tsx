@@ -1,8 +1,4 @@
-/**
- * The routing dialog: *Accept & send…* and *Request review…*
- * (ADR-047 §1–§3, ADR-078). Every query goes through the accessible tree, by role and
- * accessible name.
- */
+/** The routing dialog, *Accept & send…* and *Request review…* (ADR-047, ADR-078). */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,8 +22,7 @@ vi.mock("@/api/records", () => ({
 
 const RECORD_ID = 7;
 
-// Changed deliberately by IR-1413 (ADR-078 §1): the Adviser's targets are the
-// specialist offices and RDCO, and it chooses a path before anything is sent.
+// The Adviser chooses offices or RDCO before anything is sent (ADR-078 §1).
 const RDCO_TARGET = { party: "rdco", label: "RDCO", members: [{ id: 51, name: "Rhea Director" }, { id: 52, name: "Rico Officer" }], already_holds: false, author_hint: null } satisfies RouteOptions["targets"][number];
 const ADVISER_OPTIONS: RouteOptions = {
   from_party: "adviser", from_label: "Adviser", accept: true,

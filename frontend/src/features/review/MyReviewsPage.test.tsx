@@ -1,7 +1,4 @@
-/**
- * My Reviews (IR-268; ADR-032 §9 and its 2026-10-08 Amendment, ui-ux/16 §5).
- * Every query goes through the accessible tree.
- */
+/** My Reviews (IR-268, ADR-032 §9). */
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -345,7 +342,7 @@ describe("MyReviewsPage", () => {
     expect(within(chips).getByRole("button", { name: /^All\s*4$/ })).toBeInTheDocument();
     expect(within(chips).getByRole("button", { name: /^Cleared\s*2$/ })).toBeInTheDocument();
     expect(within(chips).getByRole("button", { name: /^Finding recorded\s*1$/ })).toBeInTheDocument();
-    // IR-1181: a chip that counts nothing is not offered. This line used to expect "Rejected 0".
+    // A chip that counts nothing is not offered (IR-1181).
     expect(within(chips).queryByRole("button", { name: /^Rejected/ })).not.toBeInTheDocument();
     expect(within(chips).queryByRole("button", { name: /^Published/ })).not.toBeInTheDocument();
   });
@@ -554,11 +551,8 @@ describe("MyReviewsPage due dates (IR-622)", () => {
   });
 
   /*
-   * jsdom loads no stylesheet, so rendering at 360, 768 and 1280 px would
-   * render one tree three times (see entryHeadings.test.tsx). What would hide
-   * a long title or push the deadline off a phone is a clamp or a no-wrap, so
-   * that is what is asserted; the rendered check at the three widths is a
-   * browser check, recorded on the PR.
+   * jsdom loads no stylesheet, so assert what would hide a long title or push the deadline off a phone:
+   * a clamp or a no-wrap. The check at three widths is in a browser.
    */
   it("never clips a long title or keeps the deadline from wrapping", async () => {
     const title = "A Longitudinal Mixed-Methods Evaluation of Community-Based Flood Early Warning Networks Across Six Coastal Barangays of Metro Cebu";

@@ -21,12 +21,7 @@ function when(iso: string): string {
 /** The pane's hover, shared with Ask IRIS's conversation list (IR-1306). */
 const ROW = "hover:bg-action/[0.07] hover:text-accent " + COLOUR_TRANSITION;
 
-/**
- * The reader's own earlier chats about this paper (IR-584), as a sheet under
- * the Paper Chat header (IR-1306): a heading with the count, New chat first,
- * then each chat with when it was last used, the open one in the Here look.
- * Choosing one only opens it; nothing is sent.
- */
+/** The reader's own earlier chats about this paper (IR-584). Choosing one only opens it; nothing is sent. */
 export function RecentChats({
   chats,
   activeId,

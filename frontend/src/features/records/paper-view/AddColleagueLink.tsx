@@ -1,8 +1,6 @@
 /**
- * *+ Add a colleague* (IR-1340): a link under the viewer's own office in
- * Details → Reviewers, where it left the footer's menu. It opens the same
- * *Add reviewer* dialog (ADR-032 §4) and says the outcome beside itself. The
- * host draws it only when the server grants `add_reviewer`.
+ * A link under the viewer's own office in Details → Reviewers that opens *Add reviewer* (IR-1340).
+ * The host draws it only when the server grants `add_reviewer`.
  */
 import { FOCUS_RING } from "@/components/ui/interaction";
 import { cn } from "@/lib/utils";

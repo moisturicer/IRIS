@@ -1,9 +1,6 @@
 /**
- * The reviewers' tours (IR-1393): My Reviews for an Adviser, an office member
- * and an RDCO coordinator, and the Office Console for a coordinator. Each
- * starts on a first visit, says only what that reader has on screen, and is
- * marked seen under its own key. The hook's shared rules (one tour at a time,
- * Don't show tours again, returning to Help) are `usePageTour.test.tsx`'s.
+ * The reviewers' tours (IR-1393). Each starts on a first visit, says only what that reader has on screen
+ * and is marked seen under its own key. Shared rules are in `usePageTour.test.tsx`.
  */
 import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

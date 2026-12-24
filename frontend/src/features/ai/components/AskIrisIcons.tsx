@@ -1,22 +1,7 @@
 import { AskIrisGlyph } from "@/components/brand/IrisBrand";
 import { cn } from "@/lib/utils";
 
-/**
- * Ask IRIS icon set.
- *
- * The emblem, the assistant mark and the synthesis state are the Folio Ribbon
- * Ask IRIS icon (IR-744): a speech bubble with the mark's serif I cut out of
- * it, drawn in `currentColor`.
- *
- * The line icons that remain (the grounded citation) stroke with
- * `currentColor` instead of a baked `#6B0F12`, so they stay legible on maroon
- * message bubbles and dark surfaces.
- *
- * The amber accent that used to mark AI affordances is gone (IR-356): the
- * interface is white, black, grey and maroon, so the emblem's accents are
- * maroon shades and a pale maroon tint, and the line icons' accents follow
- * `currentColor`. The "IRIS AI" label, not a hue, is what marks AI content.
- */
+/** Ask IRIS icons. The Folio Ribbon mark (IR-744) draws in `currentColor`, so it stays legible on maroon and dark surfaces. */
 
 interface IconProps {
   className?: string;
@@ -30,21 +15,13 @@ function a11y(title?: string) {
     : { "aria-hidden": true as const, focusable: false as const };
 }
 
-/* ── 1. Primary emblem — assistant avatar, empty state, launcher ─────────── */
-
-/** The Folio Ribbon Ask IRIS icon at emblem size, in Binding Maroon (IR-744). */
 export function AskIrisEmblem({ className = "w-6 h-6", title }: IconProps) {
   return <AskIrisGlyph className={cn("text-accent", className)} title={title} />;
 }
 
-/* ── 2. Assistant mark — chat header, bot bubbles, nav ───────────────────── */
-
-/** The Folio Ribbon Ask IRIS icon in the current colour (IR-744). */
 export function AskIrisMark({ className = "w-5 h-5", title }: IconProps) {
   return <AskIrisGlyph className={className} title={title} />;
 }
-
-/* ── 3. Verified citation — a source that resolves to a real record ──────── */
 
 export function GroundedCitationIcon({ className = "w-4 h-4", title }: IconProps) {
   return (
@@ -67,12 +44,7 @@ export function GroundedCitationIcon({ className = "w-4 h-4", title }: IconProps
   );
 }
 
-/* ── 4. Synthesis — shown while a query is being answered ────────────────── */
-
-/**
- * While an answer is being written, the Ask IRIS icon sets the I of its bubble
- * in type (IR-744); it fades instead under reduced motion.
- */
+/** Sets the I of its bubble in type while an answer is written; fades instead under reduced motion. */
 export function SynthesisIcon({
   className = "w-4 h-4",
   title,
@@ -81,13 +53,7 @@ export function SynthesisIcon({
   return <AskIrisGlyph className={className} title={title} answering={spinning} />;
 }
 
-/* ── 5. Conversations pane toggle (IR-1233) ──────────────────────────────── */
-
-/**
- * A window with its left panel marked: the one toggle that opens and closes the
- * conversations pane. Stroked at 1.75 in `currentColor`, and decorative: the
- * button that holds it carries the name.
- */
+/** The toggle for the conversations pane (IR-1233). Decorative: the button holding it carries the name. */
 export function PanelLeftIcon({ className = "size-5" }: { className?: string }) {
   return (
     <svg

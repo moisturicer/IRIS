@@ -1,12 +1,6 @@
 /**
- * The capabilities adapter (IR-411; spec §4.8, ADR-032 §10).
- *
- * Paper View, My Library, My Reviews and Publish ask this module for the
- * server's action offers; none compares a role name to decide an action.
- * `test/roleGuard.test.ts` guards that boundary.
- *
- * Nothing here is a permission. The server re-checks every action, so a
- * capability is only a decision about what to *offer*.
+ * The capabilities adapter (IR-411, ADR-032 §10): screens ask here for the server's action offers instead of
+ * comparing role names; `test/roleGuard.test.ts` guards that. The server re-checks every action.
  */
 import { PIPELINE_STATUS, type RoleName } from "@/lib/constants";
 import type { Capability, RecordDetail, ReviewerSeat } from "@/types/records";
@@ -15,13 +9,9 @@ import type { Capability, RecordDetail, ReviewerSeat } from "@/types/records";
 export type { Capability } from "@/types/records";
 
 /**
- * Paper View's sections, in tab order (spec §4.6). Participants see Overview ·
- * Review; everyone else Overview · Paper (ADR-032 §10, 2026-11-04; IR-879).
- * On a published paper a participant reads it like anyone else, unless the
- * address opens its review: then Overview · Paper · Review (IR-1339). Files
- * lives in Review's Documents tab now (IR-1203; a drawer from IR-879),
- * so it is no section: an old `?section=files` link is a participant's Review
- * on that tab.
+ * Paper View's sections, in tab order (ADR-032 §10). Participants see Overview · Review, everyone else
+ * Overview · Paper, and a published paper opened for review all three (IR-879, IR-1339).
+ * An old `?section=files` link is Review's Documents tab.
  */
 export const PAPER_SECTIONS = ["overview", "paper", "review"] as const;
 export type PaperSection = (typeof PAPER_SECTIONS)[number];
@@ -56,13 +46,9 @@ export function isReviewing(record: CapabilityInputs, viewer: Viewer | null): bo
 }
 
 /**
- * Someone who may read the review. The server's `is_participant` is
- * ADR-032's `is_record_participant`: an owner, or anyone who *has* held an
- * office seat, withdrawn included, so a reviewer whose part is done or who was
- * taken off keeps the Review and Files sections, read-only (IR-415, IR-1226).
- * An Adviser seat counts only while its holder is the record's Adviser. Reading
- * is not acting: what this viewer may do comes from `capabilities`. The
- * client-side grounds cover the owner and a pool member about to claim.
+ * Someone who may read the review: an owner, or anyone who has held an office seat, withdrawn included,
+ * as the server's `is_record_participant` (IR-415, IR-1226). An Adviser seat counts only while its holder is
+ * the Adviser. Reading is not acting, which comes from `capabilities`.
  */
 export function isParticipant(record: CapabilityInputs, viewer: Viewer | null): boolean {
   return viewer != null && (record.is_participant || isOwner(record, viewer) || isReviewing(record, viewer) || record.review_claim != null);
@@ -96,11 +82,8 @@ export function asSection(value: string | null): PaperSection | null {
 export const REVIEW_PARAM = "review";
 
 /**
- * Whether the address opens the paper for its review (IR-1339): My Library,
- * My Reviews and the office console link a published paper this way, and any
- * address that asks for Review or its Documents (`?section=review`,
- * `?section=files`, `?documents=open`) does too, so older links keep working.
- * `?review=open` is what keeps it while the reader moves between tabs.
+ * Whether the address opens the paper for its review (IR-1339). `?section=review`, `?section=files` and
+ * `?documents=open` count too, so older links work; `?review=open` keeps it across tabs.
  */
 export function asksForReview(search: URLSearchParams): boolean {
   const section = search.get("section");
@@ -112,20 +95,16 @@ export const reviewHref = (recordId: number, section: PaperSection = "review") =
   `/records/${recordId}?section=${section}&${REVIEW_PARAM}=open`;
 
 /**
- * Whether the page shows this viewer the review: a participant's paper before
- * it is published, and after only when the address opens its review
- * (IR-1339). Anywhere else a published paper reads as it does to anyone, so
- * an author who finds their paper in Discover sees what its readers see.
+ * A participant sees the review before publication, and after only when the address opens it (IR-1339),
+ * so an author finding their paper in Discover sees what its readers see.
  */
 export function showsReview(record: CapabilityInputs, viewer: Viewer | null, reviewAsked: boolean): boolean {
   return isParticipant(record, viewer) && (reviewAsked || record.pipeline_status !== PIPELINE_STATUS.PUBLISHED);
 }
 
 /**
- * The sections this viewer may open, in tab order. A participant reads the
- * paper in Review, beside the review, so has no Paper section (IR-879) --
- * except on a published paper, which keeps the reader's Paper tab beside
- * Review when its review is open (IR-1339).
+ * The sections this viewer may open, in tab order. A participant reads the paper inside Review, so has no
+ * Paper section, except on a published paper with its review open (IR-879, IR-1339).
  */
 export function sectionsFor(record: CapabilityInputs, viewer: Viewer | null, reviewAsked = false): PaperSection[] {
   const review = showsReview(record, viewer, reviewAsked);

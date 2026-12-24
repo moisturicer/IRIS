@@ -6,30 +6,15 @@ import { openCitationLabel, useCitationLink } from "@/lib/citedPage";
 import { MAX_FORMULA_CHARS } from "./mathLimit";
 
 /**
- * The pieces every surface that shows a Passage needs (IR-284).
- *
- * Three places quote a passage — the chat bubble, the sources panel and the
- * paper overview — and each frames it differently: one numbers it by marker,
- * one shows a page badge and a record card, one shows only the quote. The
- * *framing* is theirs. What must not be written three times is the quote
- * block and the link, because those carry the two things a reader is being
- * promised: the exact words, and a way to reach the page they sit on.
- *
- * Kept as two small components rather than one with flags: a component that
- * takes `showMarker`, `showPage`, `showCard` is three components wearing a
- * trench coat, and the next surface adds a fourth flag.
+ * The pieces every surface that shows a Passage needs (IR-284): the quote block and the link carry what
+ * a reader is promised, the exact words and a way to their page.
  */
 
 const DISPLAY_MATH = /\$\$([\s\S]+?)\$\$/g;
 
 /**
- * KaTeX's HTML for one formula, or `null` when it should be shown as source.
- *
- * `trust` is off (the default), so `\href`, `\url` and `\html*` cannot make a
- * link or an attribute. `throwOnError: false` covers a parse error only: an
- * over-long formula is refused up front (it blocks the page), and a stack
- * overflow from deep nesting is caught, since either would otherwise crash
- * the render of every passage on the screen.
+ * KaTeX HTML for one formula, or `null` to show the source. `trust` stays off, so `\href`, `\url` and `\html*`
+ * cannot make a link. `throwOnError: false` covers parse errors only, so over-long formulas are refused and overflows caught.
  */
 function typeset(source: string): string | null {
   if (source.length > MAX_FORMULA_CHARS) return null;
@@ -57,13 +42,7 @@ export function withMathRendered(text: string) {
   return parts;
 }
 
-/**
- * The quoted text itself.
- *
- * Clamped to three lines, with the full text on `title` so a reader can reach
- * the rest without the card growing to a paragraph. `cite` is not set: it
- * takes a URL for the *source document*, and the record page is not that.
- */
+/** Clamped to three lines, full text on `title`. No `cite`: it takes the source document's URL, which the record page is not. */
 export function PassageQuote({ text, className = "" }: { text: string; className?: string }) {
   return (
     <blockquote
@@ -124,13 +103,7 @@ export function OpenPassageLink({
   );
 }
 
-/**
- * What a reader is told when retrieval fell back to keyword matching.
- *
- * ADR-008 promises a reader is told when an answer came the slow way. One
- * wording, in one place: two surfaces phrasing the same fact differently is
- * how one of them ends up saying something subtly untrue.
- */
+/** What a reader is told when retrieval fell back to keyword matching (ADR-008). */
 export function DegradedNotice({ subject }: { subject: "answer" | "summary" }) {
   return (
     <p className="mt-2 flex items-start gap-1.5 text-xs text-accent">
@@ -143,13 +116,7 @@ export function DegradedNotice({ subject }: { subject: "answer" | "summary" }) {
   );
 }
 
-/**
- * What a reader is told when an answer left the paper they were reading.
- *
- * Paper Chat scopes to one Record by default; this is the visible half of
- * that promise (IR-298, ADR-026 §9) — scope never widens silently, so a
- * widened answer says so wherever it is read, live or replayed.
- */
+/** What a reader is told when Paper Chat's answer left the paper (IR-298, ADR-026 §9): scope never widens silently. */
 export function ScopeNotice() {
   return (
     <p className="mt-2 flex items-start gap-1.5 text-xs text-ink-quiet">
@@ -159,14 +126,7 @@ export function ScopeNotice() {
   );
 }
 
-/**
- * What retrieval actually searched with, when a follow-up was rewritten
- * into a standalone question (IR-296, wired to its own model in IR-383).
- *
- * Never hidden: a rewrite that gets the subject wrong changes what was
- * asked, and a reader who cannot see it has no way to tell that from a bad
- * answer. Shown live and on replay, like every other notice here.
- */
+/** The standalone question retrieval searched with (IR-296). Never hidden: a wrong rewrite changes what was asked. */
 export function ResolvedQuestionNotice({ question }: { question: string }) {
   return (
     <p className="mt-2 flex items-start gap-1.5 text-xs text-ink-quiet">

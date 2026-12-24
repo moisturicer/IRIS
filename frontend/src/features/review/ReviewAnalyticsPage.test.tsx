@@ -1,7 +1,4 @@
-/**
- * Workflow analytics (IR-626, ADR-043). Every query goes through the
- * accessible tree.
- */
+/** Workflow analytics (IR-626, ADR-043). */
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

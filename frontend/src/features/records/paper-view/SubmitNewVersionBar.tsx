@@ -42,13 +42,8 @@ interface SubmitChangesBarProps {
 }
 
 /**
- * The top of the Documents tab while reviewers ask for changes (IR-1318,
- * IR-1322): who asked, what the owner has added that nobody has been sent
- * yet, and one Submit at its top right. A revision is answered with *Submit
- * new version*, which opens the page's dialog; documents alone with *Submit
- * added documents*. Nothing reaches a reviewer before that press, so the
- * button stays grey until there is something to send. A reason the server
- * gives for not sending a version yet is shown here and describes the button.
+ * The top of the Documents tab while reviewers ask for changes (IR-1318, IR-1322). Nothing reaches a reviewer
+ * before Submit, so it stays grey until there is something to send; the server's reason for holding it is shown.
  */
 export function SubmitChangesBar({ askers, changes, mode, hint, sending = false, onSubmit }: SubmitChangesBarProps) {
   // A version is held by the server's own reason ("Nothing has changed

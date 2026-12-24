@@ -29,13 +29,8 @@ export interface YourPart {
 }
 
 /**
- * The "Your part" footer's words (IR-1094; spec §4.8). Every string is the
- * server's -- its headline, a fact's label, the seat's own verdict or state --
- * apart from the count of drafts the viewer holds. The browser words no
- * verdict, no blocker and no status sentence (ADR-032 §10 Amendment, IR-681).
- *
- * A finished review shows its verdict, not "This record is not in review."
- * beside a warning (audit WF-07).
+ * The "Your part" footer's words (IR-1094). Every string is the server's apart from the drafts count: the
+ * browser words no verdict or status (IR-681). A finished review shows its verdict.
  */
 export function yourPartSummary({ readiness, seat, draftCount }: {
   readiness: Readiness | null | undefined;

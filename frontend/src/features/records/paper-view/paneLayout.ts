@@ -1,7 +1,6 @@
 /**
- * The record page's sticky and pane geometry (IR-351, IR-352, IR-569).
- * The `reading` container's width picks the layout; CSS reads it through the
- * `reading-*` variants, React through `readingTier` (kept equal by the test).
+ * The record page's sticky and pane geometry (IR-569). The `reading` container's width picks the layout;
+ * CSS reads it through the `reading-*` variants, React through `readingTier` (kept equal by the test).
  */
 
 /** Ask IRIS beside the paper from here, leaving the paper at least 640px. */

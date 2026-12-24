@@ -41,24 +41,10 @@ const HISTORY_DATE_FORMAT = "MMMM d, yyyy";
 export const detailsTarget = (ids: string, to: string) => `${ids}-details-${to}`;
 
 /**
- * The review workspace's Details tab (ADR-032 §10 Amendment, IR-681; the
- * third column that repeated it is gone, IR-1094): Readiness's facts, then
- * Reviewers (one row per person, due dates on their line), Researchers,
- * Adviser, Classification (keywords as pills), Flagged by the authors and
- * Version history (IR-1202: who and what only; Participants, Copy link and
- * the document list left).
- *
- * Built from record detail's permission-filtered paper_details and the tracker.
- * Who is reviewing and due dates are review content: the
- * tracker sends seats and reviews as null to a viewer who may not read the
- * review (IR-479), and then those sections are withheld, not shown empty.
- *
- * Reviewers lists every party the tracker sends (IR-685): one not involved
- * reads as the tracker says, an unclaimed Pool as the office itself. The host
- * passes `requestReview` (the gear on the heading, with the routing flags'
- * targets) and `addColleague` only when the viewer may take them; the two
- * stay separate controls. *Add a colleague* sits under the viewer's own
- * office, the party it adds to (IR-1340).
+ * The review workspace's Details tab (IR-681, IR-1094), from the permission-filtered `paper_details` and the
+ * tracker. The tracker sends seats and reviews as null to a viewer who may not read the review (IR-479), and
+ * those sections are then withheld, not shown empty. The host passes `requestReview` and `addColleague` only
+ * when the viewer may take them.
  */
 export function ReviewDetails({ record, tracker, ids, readiness, onReadinessAction, requestReview, addColleague }: {
   record: RecordDetail;

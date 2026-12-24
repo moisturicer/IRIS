@@ -33,23 +33,13 @@ interface ReviewActionBarProps {
 const CONTROLS = "button:not(:disabled), a[href]";
 
 /**
- * The Review section's action bar (IR-412; spec §4.7): a `toolbar` landmark
- * whose buttons come from the capabilities adapter only.
- *
- * One button per action in `actions` whose capability is granted -- an
- * action the viewer was not granted is absent, never shown disabled. A granted
- * action that is blocked is disabled, with its reason beside it and as its
- * description. Actions that end the review come last and ask first. The bar
- * knows no action by name, so an ADR-032 action (IR-261, 269–273) arrives as
- * an entry in `REVIEW_ACTIONS` and this file does not change.
- *
- * The bar renders nothing at all when it would hold nothing.
+ * The Review section's action bar (IR-412): one toolbar button per action the viewer is granted, never a
+ * disabled one for an ungranted action. A blocked one says why. Terminal actions come last and ask first.
+ * The bar knows no action by name: a new one arrives as an entry in `REVIEW_ACTIONS`.
  */
 /**
- * Runs one review action the way the bar does (IR-1139): a dialog action
- * mounts its dialog, a terminal one asks first through `ConfirmDialog`. The
- * Review pane's footer shares it, so both open the same dialogs. `portal`
- * goes anywhere in the tree; it draws into <body>.
+ * Runs one review action as the bar does, shared with the pane footer (IR-1139).
+ * A terminal action asks first through `ConfirmDialog`.
  */
 export function useReviewActionRunner(record: RecordDetail, onChanged: () => void) {
   const [openDialog, setOpenDialog] = useState<ReviewAction | null>(null);

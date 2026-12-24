@@ -1,9 +1,6 @@
 /**
- * Inline citation chips (IR-329): a marker in the answer text becomes a
- * clickable chip when it resolves, a placeholder while streaming, and
- * nothing at all when it never resolves.
- *
- * Every query goes through the accessible tree, by role and accessible name.
+ * Inline citation chips (IR-329): a chip when a marker resolves, a placeholder while streaming,
+ * nothing when it never resolves.
  */
 import { describe, expect, it } from "vitest";
 

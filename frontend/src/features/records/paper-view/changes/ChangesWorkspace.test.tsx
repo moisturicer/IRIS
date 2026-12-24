@@ -1,11 +1,4 @@
-/**
- * The Changes tab in the reviewer's workspace (IR-873): offered only with two
- * Versions or more, *Show in paper* opens the right Version and lands the
- * reader on the change's page, and a thread link opens the thread.
- *
- * The reader is a stand-in that reads the same context the PDF reader does
- * (as in ThreadsWorkspace.test.tsx).
- */
+/** Changes in the reviewer's workspace (IR-873), with a stand-in reader that reads the PDF reader's context. */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -1,7 +1,3 @@
-/**
- * The collapsed reasoning summary (IR-596): a disclosure button that owns its
- * body, a body that is absent until opened, and nothing at all when empty.
- */
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 

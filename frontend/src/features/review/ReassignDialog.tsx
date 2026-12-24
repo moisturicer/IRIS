@@ -23,14 +23,8 @@ interface ReassignDialogProps {
 }
 
 /**
- * A coordinator moves a seat to another member of their office, saying why
- * (ADR-032 §4, IR-623). The reason is required, and the Review timeline
- * shows it to everyone who reads the review, the reviewer who lost the seat
- * included.
- *
- * The member list is *Assign*'s (`GET /assignments/<id>/assign/`), offered
- * only to a coordinator of that office. Whoever already holds a seat is
- * listed but cannot be chosen.
+ * A coordinator moves a seat to another member of their office (ADR-032 §4, IR-623). The reason is required,
+ * and everyone who reads the review sees it.
  */
 export function ReassignDialog({
   seatId, assignmentId, recordTitle, holderName, leaving, onClose, onReassigned,

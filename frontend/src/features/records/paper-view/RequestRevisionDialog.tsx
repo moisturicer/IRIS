@@ -18,17 +18,8 @@ interface RequestRevisionDialogProps {
 }
 
 /**
- * *Request Revision* for the party the viewer reviews for (ADR-032 §5, IR-272).
- *
- * The copy is the retired review form's, kept verbatim (ui-ux/16 §4). The reviewer's
- * own review stays open for the next version, and nothing can be decided
- * until the owner submits one -- the server decides both, so this dialog
- * only says so. A reason is required: the owner acts on it.
- *
- * **The typed reason survives** (IR-143's carried criteria), as the retired
- * office review dialog's comment did: kept in the tab's session as it is typed, and left in
- * the box beside the server's reason when the request is refused because the
- * record moved while the dialog was open. Nothing is retried.
+ * *Request Revision* for the party the viewer reviews for (ADR-032 §5, IR-272). A reason is required.
+ * The typed reason is kept in the tab's session, and left in the box if the record moved meanwhile (IR-143).
  */
 export function RequestRevisionDialog({ record, onClose, onDone }: RequestRevisionDialogProps) {
   const ids = useId();

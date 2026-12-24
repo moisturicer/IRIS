@@ -1,11 +1,6 @@
 /**
- * A reviewer's unsent revision request, kept across a navigation (IR-272,
- * carrying IR-143's criterion: opening a document does not lose it).
- *
- * The same reasoning as the retired office review draft (IR-269): the dialog is modal, closing
- * it to read the paper unmounts the form, and `sessionStorage` keeps the
- * reason for this tab only. One draft per user and record (IR-931). Every
- * access is guarded.
+ * A reviewer's unsent revision request, kept in `sessionStorage` like a decision draft (IR-272, IR-143),
+ * keyed by user and record (IR-931).
  */
 const KEY_PREFIX = "iris_revision_draft:";
 

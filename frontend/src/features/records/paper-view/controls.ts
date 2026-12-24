@@ -1,14 +1,6 @@
 /**
- * The reading surfaces' controls, stated once (IR-569; 01-design-system §0).
- *
- * A control is 44px on a touch-sized workspace and 36px beside a pointer, with
- * a `rounded-lg` shape and 13px semibold text. Icon-only controls are the same
- * size square. A page action (View, Save, Cite, Share) is the other thing: a
- * 44px pill from `components/ui/pillStyles.ts`. `readingStandards.test.ts`
- * fails when a file in this folder goes back to its own heights and radii.
- *
- * The sizes read the `reading` container, not the window, so the sidebar
- * and Ask IRIS beside a paper change them too.
+ * The reading surfaces' control sizes and styles (IR-569): 44px on touch, 36px beside a pointer, read from the
+ * `reading` container so Ask IRIS beside the paper changes them too. `readingStandards.test.ts` guards them.
  */
 import { SELECTED } from "@/components/ui/highlightRoles";
 

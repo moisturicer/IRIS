@@ -36,10 +36,8 @@ export interface RecordLoader {
 }
 
 /**
- * Loads Paper View's Record and keeps it fresh (IR-1268, moved out of the
- * page unchanged): the first load and its outcomes, Try again, the single
- * access count per visit, the reader's history entry, reloads after a change,
- * and the live refresh on the Record's channel (ADR-073).
+ * Loads Paper View's Record and keeps it fresh (IR-1268): outcomes, retry, one access count per visit,
+ * reading history, reloads and the live refresh (ADR-073).
  */
 export function useRecordLoader(id: string | undefined): RecordLoader {
   const navigate = useNavigate();
@@ -55,10 +53,8 @@ export function useRecordLoader(id: string | undefined): RecordLoader {
     recordsApi
       .detail(Number(id))
       .then(({ data }) => {
-        // A draft is not a paper page (IR-1227, ADR-009 decision 6). Only its
-        // owner loads one, and opening it is opening the Publish form at the
-        // step they left off -- an old `?section=review` link included -- over
-        // My Library, where the draft lives, not Discover (IR-1258).
+        // A draft is not a paper page (IR-1227, ADR-009): opening it opens Publish at the step they left off,
+        // over My Library (IR-1258).
         if (data.pipeline_status === "draft") {
           navigate(publishHref({ pathname: pathFor("library"), search: "" }, data.id), { replace: true });
           return;

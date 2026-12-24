@@ -1,16 +1,6 @@
 /**
- * The Overview title's size, from its length (IR-1264).
- *
- * A short title keeps the page's large Garamond; a long one steps down so it
- * does not fill the first screen. Each step is smaller again while the
- * Overview is phone-width (the `overview-roomy` container variant, never the
- * window). The title is never cut (the Full Text Rule): only its size changes.
- *
- * | Characters | Overview from 40rem | Narrower |
- * |---|---|---|
- * | up to 80   | 48 px | 36 px |
- * | up to 160  | 36 px | 28 px |
- * | longer     | 30 px | 24 px |
+ * The Overview title's size steps down with its length, and again while the Overview is phone-width (IR-1264).
+ * The title is never cut.
  */
 export const TITLE_SHORT_MAX = 80;
 export const TITLE_LONG_MAX = 160;

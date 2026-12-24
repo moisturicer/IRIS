@@ -1,9 +1,4 @@
-/**
- * *Finish review* (ADR-032 §7, IR-875): the drafts and the verdict go in one
- * act, the verdicts are what the capabilities grant, a held verdict says why,
- * and a Decision with open Must fix threads lists them and needs a reason.
- * Queries go through the accessible tree.
- */
+/** *Finish review* (ADR-032 §7, IR-875): drafts and verdict go in one act. */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -135,7 +130,7 @@ describe("Finish review", () => {
       office_review: { party: "itso", label: "ITSO", blocked: null, clear_blocked: "ITSO has 1 open Must fix thread.", assignment: 3 },
     } as Partial<RecordDetail>));
     const radios = screen.getAllByRole("radio");
-    // Changed deliberately by IR-1413: no *Record a finding* (ADR-078 §6).
+    // No *Record a finding* (ADR-078 §6).
     expect(radios).toHaveLength(2);
     // Named by the verdict alone; what it does is its description (found by hand on #595).
     expect(radios[0]).toHaveAccessibleName("Comment only");
@@ -150,8 +145,6 @@ describe("Finish review", () => {
   it("won't approve while sending the reviewer's own Must fix draft", () => {
     open(["office_review"], [comment({ is_draft: true, severity: "must_fix" })]);
     expect(screen.getByRole("radio", { name: /Clear for ITSO/ })).toHaveAccessibleDescription(/Change it to Suggestion/);
-    // Changed deliberately by IR-1413: the finding half of this test, and the
-    // IR-1226 test that held *Record a finding*, went with the verdict (ADR-078 §6).
   });
 
   it("asks for a summary or a comment before Comment only", async () => {
@@ -164,7 +157,7 @@ describe("Finish review", () => {
     expect(finishReview).toHaveBeenCalledWith(9, { verdict: "comment_only", summary: "Reads well so far." });
   });
 
-  // Changed deliberately by IR-1413 (ADR-078): the verdict is now *Accept & send*.
+  // The verdict is *Accept & send* (ADR-078).
   it("hands Accept & send on to the routing step with the summary", async () => {
     const user = userEvent.setup();
     const { onSendToRdco } = open(["send_to_rdco"]);

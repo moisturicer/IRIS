@@ -1,8 +1,6 @@
 /**
- * The Publish tour (IR-1342, AC 2): a new student's first Publish runs a tour
- * over the dialog, drawn inside its panel so it is part of the aria-modal
- * tree. Closing the tour leaves the dialog and its draft as they were, and
- * never asks "Leave this submission?".
+ * A new student's first Publish runs a tour inside the aria-modal dialog (IR-1342). Closing it leaves
+ * the draft as it was and never asks "Leave this submission?".
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -57,22 +57,9 @@ export function newVersionSummary(hint: NewVersionHint): string {
 }
 
 /**
- * *Submit new version* (ADR-032 §5, IR-273): the owner answers every open
- * revision request at once. The confirmation names who reviews it and whose
- * clearance survives, since that is what ADR-003's clearance-aware
- * resubmission promises the owner. The server re-checks that something
- * changed; its refusal is shown as it words it.
- *
- * **The response to reviewers** (ADR-032 §7, IR-876): the dialog shows the
- * letter the Version will carry, assembled from the owner's answers as they
- * stand, and holds *Submit* while the server says a *Must fix* has none.
- *
- * **A failure with no reason is checked, not reported** (IR-1049). A 5xx, a
- * timeout or a dropped connection can arrive after the version was saved, and
- * then a retry can only be refused. So the dialog reads the record again: the
- * version is there, and it is reported submitted; it is not, and the page
- * shows the record as it stands before a retry is suggested; the record cannot
- * be read either, and the owner is asked to reload before trying again.
+ * *Submit new version* (ADR-032 §5, IR-273) answers every open revision request at once, and holds *Submit*
+ * while a *Must fix* has no response (IR-876). A failure with no reason (5xx, timeout) can arrive after the version
+ * was saved, and a retry would be refused, so the dialog re-reads the record first (IR-1049).
  */
 export function NewVersionDialog({
   recordId, hint, newManuscript, onClose, onDone, onRefreshed,

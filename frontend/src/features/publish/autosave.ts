@@ -1,17 +1,7 @@
 /**
- * Details saves itself while the author works (IR-833; IR-830 decision 16).
- *
- * A change is saved a moment after the author stops, one save at a time, the
- * latest values winning. Every save names the draft revision it was made from
- * (`expected_details_revision`, added by the caller), so a save from an older
- * view — another tab, or this tab before another tab saved — is refused by
- * the server with `409 stale_edit` instead of overwriting the newer edit. The
- * hook then stops saving and says so; it never retries a conflict on its own.
- *
- * `payload` holds only what can be saved now: a field that does not pass
- * validation waits for Continue, which reports it in place. `complete` is
- * everything Continue would send, so the status says "saved" only when every
- * field of it has reached the server, and "unsaved" otherwise.
+ * Details saves itself (IR-833), one save at a time, latest values winning. Each save names the draft revision
+ * it came from, so a stale view gets `409 stale_edit` and the hook stops rather than retrying. `payload` is what
+ * can be saved now; `complete` is all Continue would send, and only it counts as saved.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 

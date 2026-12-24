@@ -1,8 +1,6 @@
 /**
- * The Review section's timeline as a reader meets it (IR-412). What goes into
- * it, and in which order, is `timelineEntries.test.ts`'s; this file checks it
- * renders that from the tracker, and that it never presents a retired party
- * such as Intake as where the record is now (spec §0, invariant 1).
+ * The timeline renders what `timelineEntries.test.ts` pins, and never presents the retired Intake as
+ * where the record is.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

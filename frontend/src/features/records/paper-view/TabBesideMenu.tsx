@@ -4,10 +4,8 @@ import { FOCUS_RING } from "@/components/ui/interaction";
 import { cn } from "@/lib/utils";
 
 /**
- * The columns button at the end of the Review pane's tab row (IR-1094; spec
- * §4.8): a short menu of "<Tab> on the right". The host offers it only on a
- * workspace wide enough to keep the paper its room, and decides what choosing
- * does. One visible button, not a "⋯" on every tab.
+ * The columns button on the Review pane's tab row (IR-1094): a menu of "<Tab> on the right".
+ * The host offers it only where the paper keeps its room.
  */
 export function TabBesideMenu<Id extends string>({ choices, onChoose, buttonId }: {
   /** Each tab that could open on the right: what the host calls it, and its words. */

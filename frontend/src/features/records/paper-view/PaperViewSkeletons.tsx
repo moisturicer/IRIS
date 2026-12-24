@@ -2,10 +2,6 @@ import { SkeletonBlock } from "@/components/ui";
 import { LoadingRegion } from "@/components/ui/LoadingRegion";
 
 /**
- * Paper View's loading skeletons. Moved out of the page unchanged (IR-1267).
- */
-
-/**
  * The main column while a record loads. On its own when the page already
  * shows a record and is moving to another, so Paper Chat beside it stays
  * mounted, conversation and all (IR-355).

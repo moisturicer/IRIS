@@ -1,16 +1,6 @@
 /**
- * One document, as one compact row (IR-1203): its name, its latest version,
- * where any request for it stands, and what the viewer may do with it.
- *
- * The Documents tab draws every document filed with a record through this row
- * -- the manuscript, each document slot, an "Other" item a reviewer asked for,
- * a supplementary attachment -- and Publish's Documents step lists a record
- * type's requirements with it (IR-973), so it takes what it shows from its
- * caller and decides nothing itself. A requirement's row carries its
- * Required/Optional label and its Template (ADR-063 decision 6).
- *
- * A document with more than one version keeps the rest one click away: the
- * row's versions toggle shows `versions` beneath it.
+ * One document as a compact row (IR-1203), for the Documents tab and Publish's Documents step (IR-973).
+ * It decides nothing and shows only what its caller gives it.
  */
 import { useId, useState, type ReactNode } from "react";
 

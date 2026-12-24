@@ -1,11 +1,6 @@
 /**
- * The reading surfaces' control standard, held by the build (IR-569;
- * 01-design-system.md section 0, "Reading controls").
- *
- * Like the palette guard (`test/palette.test.ts`), each rule has a shrinking
- * allowlist: a file already breaking it is listed so the rule can start now,
- * and the list only gets shorter. Remove a name when its file is converted.
- * Adding one needs a reason in the PR.
+ * The reading controls' standard (IR-569; 01-design-system.md §0), held by the build. Allowlists only shrink;
+ * adding a name needs a reason in the PR.
  */
 import { describe, expect, it } from "vitest";
 
@@ -75,12 +70,8 @@ describe("controls in the reading surfaces", () => {
   });
 
   it("are rounded-control, one corner for every control (IR-1043)", () => {
-    // IR-1043 folded the section thumb's concentric `rounded-md` into the same
-    // token, so no reading control names a Tailwind size any more.
+    // No reading control names a Tailwind size (IR-1043).
     expect(offenders(/\brounded-(?:sm|md|lg|xl|2xl)\b/)).toEqual([]);
   });
 
-  // The no-pixel-text rule that lived here moved to the global font-size guard
-  // (`src/test/fontSize.test.ts`, IR-1037) when the last six dialogs were
-  // migrated (IR-1042).
 });

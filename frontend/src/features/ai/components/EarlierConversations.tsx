@@ -1,8 +1,6 @@
 /**
- * Conversations Django answered before Ask IRIS moved to the AI runtime (IR-957).
- *
- * They stay readable, through the same owner-scoped API as before, so someone
- * else's reads as missing. They cannot be continued: Django no longer answers.
+ * Conversations Django answered before the AI runtime (IR-957): readable through the same owner-scoped API,
+ * never continued.
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";

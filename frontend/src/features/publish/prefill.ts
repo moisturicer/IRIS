@@ -1,23 +1,7 @@
 /**
- * Prefill: what the server has read from the manuscript, for Details
- * (IR-409; IR-833).
- *
- * The server reads the PDF after the upload, which takes from seconds to many
- * minutes, so the dialog asks `metadata-suggestions` while it is `pending`
- * (queued, reading or retrying), backing off from every 2 s to every 15 s.
- * After two minutes it stops asking and says `stalled`: the reading is still
- * going, and *Check again* (`checkAgain`) starts asking afresh. This replaces
- * IR-409's 90-second limit, after which a long thesis silently offered
- * nothing. Prefill is assistance, and Details never waits on it.
- *
- * Polling runs only while the caller says it is `active` (step 2 is shown),
- * and starts again each time it becomes active, so reopening a draft resumes.
- *
- * `generation` names the uploaded file. A replacement bumps it when it
- * begins, which forgets the old file's reading at once and drops any reply
- * still in flight for it, so a newer manuscript is never prefilled from an
- * older one — and a refused replacement is asked about afresh, which reads
- * the manuscript the server kept.
+ * What the server has read from the manuscript, for Details (IR-409, IR-833). While `pending` it polls,
+ * backing off from 2 s to 15 s, and says `stalled` after two minutes; `checkAgain` starts afresh. It polls only
+ * while `active`. A replacement bumps `generation`, dropping the old reading and any reply in flight.
  */
 import { useCallback, useEffect, useState } from "react";
 

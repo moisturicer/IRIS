@@ -1,11 +1,6 @@
 /**
- * Questions an empty Ask IRIS conversation offers to start from (IR-1090).
- *
- * Fixed wording, not built from the corpus, and each one is a whole question: it
- * is sent as it stands, so none has a blank for the reader to fill in. They say
- * what kind of question the assistant answers well, so a reader who does not
- * know what to ask has somewhere to begin. They name no institution (IR-768) and read the same on
- * any deployment. Presentation only: asking one is an ordinary question.
+ * Starter questions for an empty conversation (IR-1090). Each is sent as it stands, so none has a blank;
+ * they name no institution (IR-768).
  */
 export const ASK_STARTERS: readonly string[] = [
   "What are the most common research topics across the repository?",
@@ -22,10 +17,7 @@ export const PAPER_STARTERS: readonly string[] = [
   "What does this paper say about its data?",
 ];
 
-/**
- * What kind of question each starter is (IR-1306), shown above it so a reader
- * can scan four questions by what they will get back. Presentation only.
- */
+/** What each starter gets back, shown above it. Presentation only. */
 export const STARTER_KINDS: Readonly<Record<string, { kind: string; icon: string }>> = {
   [ASK_STARTERS[0]]: { kind: "Topics", icon: "fa-shapes" },
   [ASK_STARTERS[1]]: { kind: "Findings", icon: "fa-flask" },

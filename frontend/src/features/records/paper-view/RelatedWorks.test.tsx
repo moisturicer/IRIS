@@ -1,14 +1,4 @@
-/**
- * "Related works" says why its list is the length it is (IR-568).
- *
- * The endpoint answers with a state beside the list. An empty list used to
- * look the same whether nothing was close, the paper was not indexed, or the
- * request failed; each is now said plainly. None of the copy may hint that a
- * close paper exists but is withheld (IR-460): only this paper's own coverage
- * is ever stated.
- *
- * Every query goes through the accessible tree, by role and accessible name.
- */
+/** "Related works" says why its list is empty (IR-568), and never hints that a close paper is withheld (IR-460). */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

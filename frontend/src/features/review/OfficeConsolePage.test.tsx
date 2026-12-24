@@ -1,7 +1,4 @@
-/**
- * The coordinator console (IR-623). Every query goes through the accessible
- * tree; the API module is the seam, as on My Reviews.
- */
+/** The coordinator console (IR-623). The API module is the seam. */
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -44,12 +44,7 @@ interface PaperReaderProps {
   >;
 }
 
-/**
- * The one reader (IR-352), for the Paper tab and the Review section alike:
- * a citation lands the same way in either (IR-354). Moved out of the page
- * unchanged (IR-1271): the version banner, the owner's unsubmitted-upload
- * notice, where a citation or highlight landed, and the lazy PDF reader.
- */
+/** The one reader (IR-352), for the Paper tab and Review alike, so a citation lands the same way (IR-354). */
 export function PaperReader({
   record,
   viewedVersion,

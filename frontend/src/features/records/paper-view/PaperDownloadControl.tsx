@@ -32,10 +32,8 @@ const ENDED_LABEL: Partial<Record<DownloadState["state"], string>> = {
 };
 
 /**
- * The reader's download control (IR-677, ADR-048). The server says where the
- * viewer stands; this only picks the control for it. Download saves a copy
- * through `/records/<id>/download/`, so every saved copy is marked with who
- * it was made for (IR-676) -- never the bytes the reader already holds.
+ * The reader's download control (IR-677, ADR-048). Download saves through `/records/<id>/download/`, so every
+ * saved copy is marked with who it was made for (IR-676), never the bytes the reader already holds.
  */
 export function PaperDownloadControl({
   recordId,
@@ -131,10 +129,8 @@ export function PaperDownloadControl({
         onClick={() => setAsking(true)}
         aria-describedby={descriptions || undefined}
         title={download.message}
-        // 16px a side and a 6px icon gap, as Request again in My Library
-        // (IR-1302). With no tailwind-merge the stylesheet's order decides:
-        // px-4 is emitted after `sm`'s px-3, and gap-x-1.5 after its gap-2
-        // (plain gap-1.5 comes before gap-2 and would lose).
+        // 16px a side and a 6px gap (IR-1302). With no tailwind-merge the stylesheet's order decides: px-4 is
+        // emitted after `sm`'s px-3, and gap-x-1.5 after its gap-2 (plain gap-1.5 would lose).
         className={cn(CONTROL_SIZE, "px-4 gap-x-1.5")}
       >
         <i className="fas fa-download" aria-hidden />

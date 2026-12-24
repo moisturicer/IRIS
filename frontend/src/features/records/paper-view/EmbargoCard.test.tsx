@@ -1,10 +1,6 @@
 /**
- * Paper View's embargo card (ADR-052 decisions 5, 6 and 11, IR-817, IR-882).
- *
- * Every control comes from `capabilities`: the card compares no role names.
- * Releasing asks first and says the text goes to outside AI companies for good.
- * A refusal shows the server's own words. Every query goes through the
- * accessible tree.
+ * The embargo card (ADR-052 decisions 5, 6 and 11, IR-882). Releasing asks first: the text goes to
+ * outside AI companies for good.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

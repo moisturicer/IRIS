@@ -1,13 +1,4 @@
-/**
- * The author's review actions sit in the review pane's foot (IR-1206).
- *
- * Until IR-1206 the author's Review had its own layout, whose action bar
- * stuck over the bottom of the reader below `reading-wide`, so the reader
- * took the bar's measured height as a bottom inset (IR-477). The author now
- * has the reviewers' frame: the bar is in the pane, beside the reader or in
- * its drawer, never over the paper, so there is no inset to give. These
- * tests replace IR-477's, deliberately.
- */
+/** The author's review actions sit in the pane's foot (IR-1206), never over the paper. */
 import { describe, expect, it, vi } from "vitest";
 
 import { renderScreen, screen, within } from "@/test/render";

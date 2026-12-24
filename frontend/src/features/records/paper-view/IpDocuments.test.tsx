@@ -1,8 +1,4 @@
-/**
- * A paper's IP filing (IR-1356, ADR-077): whoever reads the paper's documents
- * sees each IP document's status; ITSO moves it. Every query goes through the
- * accessible tree.
- */
+/** A paper's IP filing (IR-1356, ADR-077): readers of the documents see each status; ITSO moves it. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { recordsApi } from "@/api/records";

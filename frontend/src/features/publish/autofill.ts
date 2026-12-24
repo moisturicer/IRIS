@@ -1,24 +1,12 @@
 /**
- * Autofill: which values from the PDF go into Details, and which wait for the
- * author (IR-833; IR-830 decisions 15–17).
- *
- * Each field's *decision* is tracked apart from its value, and saved with the
- * draft as `metadata_sources`, so a late or repeated reading never overwrites
- * what the author did and a reopened draft does not mistake the title made
- * from the file name for the author's own:
- *
- * - `placeholder` — the dialog wrote it (that provisional title).
- * - `automatic`   — filled in from the PDF; Undo restores `previous`.
- * - `accepted`    — the author chose a value the PDF offered.
- * - `authored`    — the author typed or cleared it; `source_revision` names the
- *                   file whose value they edited, if they edited one.
- * - `dismissed`   — the author turned the PDF's value down, or undid it.
- *
- * Only a title or abstract the server marks `auto_apply` is filled in unasked,
- * and only into an empty or placeholder field, or one still holding the
- * previous file's automatic value. Authors, keywords and publication year are
- * offered; the author accepts them. Nothing here touches owners, the adviser,
- * origin, embargo, the hints or the completion year.
+ * Autofill: which PDF values go into Details and which wait for the author (IR-833). Each field's decision
+ * is saved with the draft as `metadata_sources`, so a repeated reading never overwrites what the author did:
+ * - `placeholder`: the dialog wrote it
+ * - `automatic`: filled from the PDF; Undo restores `previous`
+ * - `accepted`: the author chose an offered value
+ * - `authored`: the author typed or cleared it
+ * - `dismissed`: turned down or undone
+ * Only an `auto_apply` title or abstract is filled unasked, into an empty, placeholder or old automatic field.
  */
 import type { MetadataValues } from "@/features/records/metadata/metadataSchema";
 import { withoutPdfExtension } from "./draft";
@@ -46,11 +34,8 @@ export function fieldsOf(data: MetadataSuggestions): SuggestionFields {
 }
 
 /**
- * A suggested title never ends in ".pdf" (IR-1084). The server declines a
- * title that is only the manuscript's stored file name, but storage may
- * rename a file ("My_Thesis_k3Jx.pdf"), so the extractor's file-name fallback
- * can slip through; stripped, it reads as the placeholder it is. A title that
- * was only an extension is not offered.
+ * A suggested title never ends in ".pdf" (IR-1084): storage may rename a file, so the extractor's file-name
+ * fallback can slip past the server's check. Stripped, it reads as the placeholder it is.
  */
 function untitled(entry: SuggestionEntry<string> | null): SuggestionEntry<string> | null {
   if (entry == null) return null;

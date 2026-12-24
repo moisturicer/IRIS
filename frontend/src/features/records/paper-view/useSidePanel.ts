@@ -37,12 +37,8 @@ interface SidePanelInput {
 }
 
 /**
- * Paper View's side panel, Ask IRIS and Notes (IR-1270, moved out of the
- * page unchanged): whether it is open, minimized or a modal over the page
- * at each reading tier, its width, opening Ask IRIS on entering Paper,
- * stepping aside when the workspace narrows or a citation lands, the modal
- * focus trap and Escape, where focus returns, and the reader's note with
- * the lines a highlight adds to it.
+ * Paper View's side panel, Ask IRIS and Notes (IR-1270): open, minimized or modal by reading tier, width,
+ * focus and the reader's note.
  */
 export function useSidePanel({
   chat,
@@ -229,9 +225,7 @@ export function useSidePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openAtPage, arrivalKey]);
 
-  // One Ask IRIS everywhere (IR-569): a column or drawer in the Paper
-  // workspace, a column beside the page on the other sections. The Review section has none
-  // (spec §4.6): the panel stays mounted there, only hidden.
+  // One Ask IRIS everywhere (IR-569). The Review section has none: the panel stays mounted there, only hidden.
   const panelClass = onReviewTab
     ? "hidden"
     : chatMinimized

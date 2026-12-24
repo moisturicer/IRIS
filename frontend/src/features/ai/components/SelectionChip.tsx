@@ -1,14 +1,6 @@
 /**
- * A passage of the paper the reader asks about (IR-581).
- *
- * `SelectionChip` sits over the composer: it names the paper, the Manuscript
- * version and the page, and can be removed before Send. Nothing is sent until
- * the reader presses Send, and the server checks the passage against the text
- * it has read; it never takes the browser's word for it.
- *
- * `AskedPassage` shows, above a question, the passage it was asked about, as
- * the server returns it: whole while the paper is readable, or only that it is
- * no longer available.
+ * A passage of the paper the reader asks about (IR-581). Nothing is sent until Send,
+ * and the server checks the passage against the text it has read.
  */
 import { cn } from "@/lib/utils";
 import { FOCUS_RING } from "@/components/ui/interaction";
