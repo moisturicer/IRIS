@@ -59,7 +59,14 @@ Mostly read as search excerpts. Read a source in full before citing it in the th
 | [Kim et al., FAccT 2024](https://dl.acm.org/doi/fullHtml/10.1145/3630106.3658941): warnings reduce overreliance but don't remove it | The warning stays at the foot of the sidebar; "Check first" opens with a line |
 | [Elicit](https://elicit.com/solutions/systematic-review) (vendor page): the source sentence behind each claim | Each point has a number that opens its sentence |
 | [NN/g: waits](https://www.nngroup.com/articles/designing-for-waits-and-interruptions/) and [empty states](https://www.nngroup.com/articles/empty-state-interface-design/) | Three named steps you can leave; a next step on no match |
+| [NN/g: explaining AI](https://www.nngroup.com/articles/explainable-ai/) and [Shape of AI: citations](https://shapeof.ai/patterns/citations): people check a claim more when its source is one step away | Opening a line shows both sentences there, with their numbers |
+| [NN/g: progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) and [cognitive load](https://www.nngroup.com/articles/4-principles-reduce-cognitive-load/) | One short line each, but "Check first" and "Key" show before a line is opened |
+| [NN/g: cards](https://www.nngroup.com/articles/cards-component/) | The whole card opens one page |
+| Baymard: [Back button](https://baymard.com/research-articles/back-button-expectations) and [same place](https://baymard.com/research-articles/return-same-place): Back should return people to where they were | Each team and paper has its own address, and Back returns to its card |
+| [GOV.UK: file upload](https://design-system.service.gov.uk/components/file-upload/) | One message for each thing that can be wrong with a PDF |
 | [Baymard: comparison](https://baymard.com/research-articles/user-friendly-comparison-tools): side by side helps much less on phones | On phones the sidebar opens over the page |
+
+**Built** in IR-1469, with these changes to the prototype: an address for each result, sentences inside each line, "Check first" and "Key" on closed lines, and separate PDF messages. Still not built: have and need beside a proposal in IRIS, another team's adviser, and sending the message from IRIS.
 
 ## Checked
 
