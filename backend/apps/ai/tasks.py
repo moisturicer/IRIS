@@ -435,3 +435,11 @@ def match_open_proposal(self, record_id: int):
             raise self.retry(countdown=60 * 2 ** self.request.retries)
         if exc.reason != NO_LONGER_ALLOWED:
             logger.warning("UniLink could not match record %s: %s", record_id, exc.reason)
+
+
+@shared_task(ignore_result=True)
+def forget_closed_unilink_records():
+    """Delete what UniLink kept about anything that closed without a signal (IR-1454)."""
+    from apps.ai.unilink.forgetting import sweep
+
+    sweep()

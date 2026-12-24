@@ -429,6 +429,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.ai.tasks.expire_stuck_unilink_runs",
         "schedule": crontab(minute="*/10"),
     },
+    # IR-1454: the safety net under forgetting a closed Proposal or paper at once.
+    "closed-unilink-records": {
+        "task": "apps.ai.tasks.forget_closed_unilink_records",
+        "schedule": crontab(minute="5-59/10"),
+    },
     # ADR-045 §6 (IR-642): the safety net under on-commit enqueueing. It
     # re-enqueues recovery mail whose broker message was lost, schedules due
     # retries, expires stale intents and purges terminal records. Its interval
