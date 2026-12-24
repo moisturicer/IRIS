@@ -348,6 +348,11 @@ export const DIALOGS: DialogCase[] = [
     dialog: anyDialog,
   },
   {
+    id: "another team's proposal", screen: "unilink-submission", sources: ["features/discover/ProposalCard.tsx"],
+    open: async (page) => { await page.getByRole("button", { name: /^Scour around bridge piers/ }).first().click(); },
+    dialog: anyDialog,
+  },
+  {
     id: "lock or unlock an account", screen: "rdco-users", sources: ["features/accounts/UserListPage.tsx", "components/shared/ConfirmDialog.tsx"],
     open: fromRowMenu(/^(Lock|Unlock)/), dialog: anyDialog,
   },
