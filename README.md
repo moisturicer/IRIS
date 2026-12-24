@@ -4,7 +4,7 @@ IRIS is the research and intellectual-property disclosure system of **Cebu Insti
 
 It is a four-person capstone thesis with a commercial track. The thesis contribution is the **review workflow**, and **Ask IRIS**, the cited question-answering over the institution's own papers, is thesis-critical too.
 
-**Live:** https://iris-citu.duckdns.org/ · **Decisions:** [`docs/adr/`](docs/adr/README.md) · **Issue tracker:** Jira project `IR` (citiris.atlassian.net)
+**Live:** https://iris-citu.duckdns.org/ · **Decisions:** [`docs/adr/`](docs/adr/README.md) · **Issue tracker:** [Jira project `IR`](https://citiris.atlassian.net/browse/IR) · **Thesis documents:** [IRIS Software Engineering](https://docs.google.com/document/d/11x7HHxNPOQNLI91OU1QJ-aPWFKvK1yDwb4p-PaFHVcE/edit?tab=t.u68103bjod0t)
 
 ---
 
@@ -385,7 +385,7 @@ When these sources disagree, the higher one wins and the lower one is corrected:
 1. [`docs/adr/`](docs/adr/README.md): requirements, design and decisions
 2. [`docs/engineering/`](docs/engineering/): how the team builds, tests, reviews and releases
 3. the code and tests: what actually happens
-4. Jira: planning and tracking only, never requirements
+4. [Jira](https://citiris.atlassian.net/browse/IR): planning and tracking only, never requirements
 
 | Guide | What it covers |
 | --- | --- |
@@ -402,5 +402,7 @@ When these sources disagree, the higher one wins and the lower one is corrected:
 | [Evaluation](docs/evaluation/README.md) | Retrieval and answer-quality evaluation |
 | [Deployment](deploy/README.md) | Server setup and updates |
 | [Changelog](CHANGELOG.md) | Version history |
+| [Jira project `IR`](https://citiris.atlassian.net/browse/IR) | The backlog and board |
+| [IRIS Software Engineering](https://docs.google.com/document/d/11x7HHxNPOQNLI91OU1QJ-aPWFKvK1yDwb4p-PaFHVcE/edit?tab=t.u68103bjod0t) (Google Doc) | The team's software engineering documents for the thesis |
 
 `docs/SRS.md` and `docs/SDD.md` are frozen thesis deliverables (2026-09-03). They are not maintained and are not an authority for engineering work.

@@ -16,7 +16,7 @@
 | 1 | **Decisions, requirements and design** | [`adr/`](adr/README.md) | What the system must do, how it is structured, and why. **The authority** |
 | 2 | **Engineering** | [`engineering/`](engineering/) | How the team builds, tests, reviews, releases, maintains |
 | 3 | **Code and tests** | `backend/`, `frontend/` | Actual behaviour |
-| 4 | **Jira** | project IR | Planning and tracking. **Never a requirements authority** |
+| 4 | **Jira** | [project IR](https://citiris.atlassian.net/browse/IR) | Planning and tracking. **Never a requirements authority** |
 | — | **Frozen** | [`SRS.md`](SRS.md), [`SDD.md`](SDD.md) | **Thesis deliverables. Out of date, unmaintained, and not consulted or cited for engineering work.** `FR-`/`NFR-` ids survive as labels only |
 
 **When these conflict, the higher one wins and the lower one is corrected.** A contradiction is a defect: record it, do not silently reconcile it.
@@ -88,6 +88,7 @@ Not an authority for engineering work.
 | Project plan | [`SPMP.md`](SPMP.md), [`SPMP-v2.md`](SPMP-v2.md), [`SPMP-v3.md`](SPMP-v3.md) |
 | Traceability matrix and inventory | [`RTM-v2.md`](RTM-v2.md), [`RTM-v3.md`](RTM-v3.md), [`REQ-INVENTORY-v2.md`](REQ-INVENTORY-v2.md), [`REQ-INVENTORY-v3.md`](REQ-INVENTORY-v3.md) |
 | Figures | `diagrams/` |
+| Google Doc | [IRIS Software Engineering](https://docs.google.com/document/d/11x7HHxNPOQNLI91OU1QJ-aPWFKvK1yDwb4p-PaFHVcE/edit?tab=t.u68103bjod0t), the team's software engineering documents, including SDD 1.0 |
 
 ### Agents
 | Document | Owns |
