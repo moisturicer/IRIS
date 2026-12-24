@@ -28,6 +28,8 @@ import type { AdviserOption } from "@/types/auth";
 import type { Classification, PSCEDClassification, RecordDetail } from "@/types/records";
 
 import { describeFailure, stateFromDraft, type ApiFailure } from "@/features/publish/draft";
+import { DiscoverableField } from "@/features/records/DiscoverableField";
+import { capabilitiesFor } from "@/features/records/capabilities";
 import { FORM_FIELD, MetadataForm, focusFirstInvalid } from "@/features/records/metadata/MetadataForm";
 import { metadataPayload, metadataSchema, type MetadataValues } from "@/features/records/metadata/metadataSchema";
 
@@ -63,6 +65,10 @@ export function EditDetailsDialog({ record, selfId, onClose, onSaved }: EditDeta
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
+  // Discoverable (IR-1459), while the server lets this owner set it.
+  const consent = capabilitiesFor(record).has("set_visibility") ? record.visibility_consent : null;
+  const wasDiscoverable = record.proposal_visibility === "discoverable";
+  const [discoverable, setDiscoverable] = useState(wasDiscoverable);
 
   // The lists name the record's classification and PSCED, which the detail
   // payload gives by name; the form needs their ids, so it is reset once
@@ -103,6 +109,14 @@ export function EditDetailsDialog({ record, selfId, onClose, onSaved }: EditDeta
     setFailure(null);
     try {
       await recordsApi.update(record.id, metadataPayload(values, failed, { submitted }));
+      if (consent && discoverable !== wasDiscoverable) {
+        try {
+          await recordsApi.setVisibility(record.id, discoverable ? "discoverable" : "private");
+        } catch {
+          setFailure({ message: "Your details were saved, but who can find this proposal wasn't changed. Try again.", fields: {}, network: false });
+          return;
+        }
+      }
       const { data } = await recordsApi.detail(record.id);
       onSaved(data);
     } catch (err) {
@@ -173,6 +187,12 @@ export function EditDetailsDialog({ record, selfId, onClose, onSaved }: EditDeta
             submitted={submitted}
           />
         </FormProvider>
+        {consent && (
+          <fieldset className="border-t border-divider pt-4">
+            <legend className="sr-only">Who can find it</legend>
+            <DiscoverableField checked={discoverable} onChange={setDiscoverable} consent={consent} />
+          </fieldset>
+        )}
       </form>
       )}
     </Modal>

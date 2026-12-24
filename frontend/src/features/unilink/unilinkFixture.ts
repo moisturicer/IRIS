@@ -44,7 +44,8 @@ export function makeMatch(over: Partial<Match> = {}): Match {
     other_field: false, pairs: [THEY_OFFER],
     proposal: {
       id: 40, title: "Scour around bridge piers", abstract: "A study of bridges in flood season.",
-      classification_name: "Engineering", authors: ["Ben Sample", "Cora Sample"],
+      classification_name: "Engineering", authors: ["Ben Sample", "Cora Sample"], pipeline_status: "in_review",
+      status_label: "Proposal · In development — not institutionally approved research",
     },
     ...over,
   };

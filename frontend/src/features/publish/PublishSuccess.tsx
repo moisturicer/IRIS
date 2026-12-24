@@ -25,6 +25,8 @@ interface PublishSuccessProps {
   holders:     TrackerHolder[] | null;
   adviserName: string | null;
   isProposal:  boolean;
+  /** Whether the Discoverable choice was stored; undefined when it wasn't made. */
+  discoverable?: "on" | "failed";
   onPublishAnother: () => void;
 }
 
@@ -48,7 +50,7 @@ export function successHeadline(holders: TrackerHolder[] | null, adviserName: st
   return names.length > 0 ? `Sent to ${joinNames(names)} for review` : "Submitted for review";
 }
 
-export function PublishSuccess({ recordId, holders, adviserName, isProposal, onPublishAnother }: PublishSuccessProps) {
+export function PublishSuccess({ recordId, holders, adviserName, isProposal, discoverable, onPublishAnother }: PublishSuccessProps) {
   const headline = successHeadline(holders, adviserName);
   // Submit, which held focus, is gone; the next thing to do is open the paper.
   const openRef = useRef<HTMLAnchorElement>(null);
@@ -76,6 +78,10 @@ export function PublishSuccess({ recordId, holders, adviserName, isProposal, onP
         <p className={next ? "mt-1" : undefined}>
           You'll get a notification when someone acts on it, or if anything more is needed from you.
         </p>
+        {discoverable === "on" && <p className="mt-1">Other IRIS users can find this proposal now. You can stop that on its page.</p>}
+        {discoverable === "failed" && (
+          <p role="alert" className="mt-1 text-accent">We couldn't make it Discoverable, so it's private. You can try again on its page.</p>
+        )}
       </div>
       <div className="mt-section-lg flex flex-wrap justify-center gap-3">
         <Link ref={openRef} to={`/records/${recordId}`} className={cn(PILL_PRIMARY, FOCUS_RING)}>

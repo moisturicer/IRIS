@@ -2,7 +2,7 @@ import { apiClient } from "./client";
 import { once } from "./referenceLists";
 import type {
   IpDocument, IpFiling,
-  RecordListItem, RecordDetail, RecordFormData, MyResearchItem, RecordEmbargo,
+  RecordListItem, RecordDetail, RecordFormData, MyResearchItem, RecordEmbargo, ProposalVisibility,
   IpReleaseResult,
   Classification, PSCEDClassification, RecordType,
   DownloadRequest, ReaderDownloadRequest, DeleteRequest, RecordTracker, ReviewComment, MentionedPerson,
@@ -379,6 +379,9 @@ export const recordsApi = {
   /** Any owner names another owner, by their user id, the Contact person (ADR-051 decision 27, IR-801). */
   changeContactPerson: (id: number, ownerUserId: number) =>
     apiClient.post<OwnersAnswer>(`/records/${id}/contact-person/`, { owner: ownerUserId }),
+  /** An owner lets other users find their Proposal, or stops that at once (ADR-032 §8, IR-1453). */
+  setVisibility:  (id: number, value: ProposalVisibility) =>
+    apiClient.put<{ proposal_visibility: ProposalVisibility }>(`/records/${id}/visibility/`, { proposal_visibility: value }),
   rdcoWithdraw:   (id: number, reason: string) =>
     apiClient.post<{ id: number; withdrawn: true }>(`/records/${id}/withdraw/`, { reason }),
   incrementAccess:(id: number) => apiClient.post(`/records/${id}/increment_access/`),

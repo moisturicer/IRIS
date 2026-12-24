@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import type { RecordDetail } from "@/types/records";
 import { AlsoPublishedIn } from "./AlsoPublishedIn";
 import { ContactPersonCard } from "./ContactPersonCard";
+import { DiscoverableCard } from "./DiscoverableCard";
 import { EmbargoCard } from "./EmbargoCard";
 import { PaperGovernance } from "./PaperGovernance";
 import { OVERVIEW_ASIDE_MAX_HEIGHT, OVERVIEW_ASIDE_TOP } from "./paneLayout";
@@ -93,6 +94,7 @@ export function RecordDetailsRail({
         />
         <AlsoPublishedIn record={record} />
         <ContactPersonCard record={record} onChanged={onChanged} />
+        <DiscoverableCard record={record} onChanged={onChanged} />
         <EmbargoCard record={record} onChanged={onChanged} />
         <UnlistedCard record={record} onChanged={onChanged} />
         <RdcoPaperControls

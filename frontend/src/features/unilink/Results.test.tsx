@@ -81,12 +81,17 @@ describe("teams", () => {
     expect(heading(WANT)).not.toBeInTheDocument();
   });
 
-  it("opens the team's abstract", async () => {
+  it("opens the team's proposal card from its title, and returns to it", async () => {
     await open({ gaps: [GAP], offers: [], matches: [makeMatch()], papers: [] });
     expect(screen.queryByText("A study of bridges in flood season.")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Abstract of Scour around bridge piers", expanded: false }));
-    expect(screen.getByText("A study of bridges in flood season.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Abstract of Scour around bridge piers", expanded: true })).toBeInTheDocument();
+    const title = screen.getByRole("button", { name: "Scour around bridge piers" });
+    await userEvent.click(title);
+    const card = within(screen.getByRole("dialog", { name: "Scour around bridge piers" }));
+    expect(card.getByText("A study of bridges in flood season.")).toBeInTheDocument();
+    expect(card.getByText("Proposal · In development — not institutionally approved research")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(title).toHaveFocus();
   });
 
   it("says No match yet when nothing fits, and keeps the gaps", async () => {
