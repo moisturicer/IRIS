@@ -9,6 +9,7 @@ from django.urls import reverse
 from rest_framework.test import APITestCase
 
 from apps.notifications import services as notify
+from apps.notifications.serializers import TARGET_BY_TYPE
 from apps.opportunities.tests import make_opportunity, make_user
 from core.enums import CallStatus
 
@@ -55,6 +56,9 @@ class CallNotificationTargetTests(APITestCase):
         # RDCO confirms it; the listing settles the notice (ADR-069).
         Opportunity.objects.filter(pk=self.call.pk).update(status=CallStatus.CONFIRMED, reviewed_at=timezone.now())
         self.assertEqual(self.targets(self.rdco), {"Call Request Submitted": None})
+
+    def test_a_proposal_match_opens_discover_since_the_other_page_is_not_theirs(self):
+        self.assertEqual(TARGET_BY_TYPE[notify.PROPOSAL_MATCH], "/")
 
     def test_any_other_notice_names_no_target(self):
         from apps.notifications.models import Notification, NotificationType

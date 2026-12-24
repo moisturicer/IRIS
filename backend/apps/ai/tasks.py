@@ -1,6 +1,10 @@
+import logging
+
 from celery import shared_task
 from django.db import transaction
 from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 
 def _send_to_ai_if_permitted(record_id: int) -> None:
@@ -213,13 +217,15 @@ def generate_paper_brief(brief_id: int, claim: str):
 def build_work_profile(self, record_id: int):
     """Read one open Proposal or published paper for UniLink (IR-1455)."""
     from apps.ai.admission import scope
-    from apps.ai.unilink.profiles import build
+    from apps.ai.unilink.profiles import Outcome, build
 
     # Retries keep the id, so they share one spending limit.
     with scope.run(scope.new_run(f"unilink-profile:{self.request.id}")):
         result = build(record_id)
     if result.try_later and self.request.retries < self.max_retries:
         raise self.retry(countdown=60 * 2 ** self.request.retries)
+    if result.outcome in (Outcome.SAVED, Outcome.UNCHANGED):
+        match_open_proposal.delay(record_id)
     return {"record_id": record_id, "outcome": result.outcome.value, "reason": result.reason}
 
 
@@ -414,3 +420,18 @@ def expire_stuck_unilink_runs():
     from apps.ai.unilink.running import expire_stuck
 
     expire_stuck()
+
+
+@shared_task(bind=True, max_retries=3, ignore_result=True)
+def match_open_proposal(self, record_id: int):
+    """Find the matches of a Proposal that just opened, and tell both teams (IR-1454)."""
+    from apps.ai.unilink.formats import BUSY, MODEL_UNAVAILABLE, NO_LONGER_ALLOWED, StepFailed
+    from apps.ai.unilink.opening import match_and_tell
+
+    try:
+        match_and_tell(record_id)
+    except StepFailed as exc:
+        if exc.reason in (BUSY, MODEL_UNAVAILABLE) and self.request.retries < self.max_retries:
+            raise self.retry(countdown=60 * 2 ** self.request.retries)
+        if exc.reason != NO_LONGER_ALLOWED:
+            logger.warning("UniLink could not match record %s: %s", record_id, exc.reason)

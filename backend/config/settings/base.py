@@ -378,6 +378,7 @@ CELERY_TASK_ROUTES = {
     "apps.ai.tasks.generate_paper_brief": {"queue": "embedding"},
     # IR-1454: UniLink reads an idea and finds its matches.
     "apps.ai.tasks.run_unilink_submission": {"queue": "embedding"},
+    "apps.ai.tasks.match_open_proposal": {"queue": "embedding"},
     # IR-1455: UniLink reads one open proposal or published paper.
     "apps.ai.tasks.build_work_profile": {"queue": "embedding"},
     # IR-466: its own concurrency-1 worker, apart from reader work.
