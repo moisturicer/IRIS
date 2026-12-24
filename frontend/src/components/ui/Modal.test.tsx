@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Modal, type ModalSize } from "./Modal";
 
-/** The dialog panel, for the width and corner it was given. */
 function panel() {
   return screen.getByRole("dialog");
 }
@@ -113,7 +112,7 @@ describe("a long dialog body (IR-1406)", () => {
     expect(region).toHaveAttribute("tabindex", "0");
     expect(region).toHaveClass("overflow-y-auto");
 
-    await user.tab(); // Close
+    await user.tab();
     await user.tab();
     expect(region).toHaveFocus();
     await user.keyboard("{PageDown}{End}");

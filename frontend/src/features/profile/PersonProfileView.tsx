@@ -16,50 +16,30 @@ import { affiliationOf, displayName, initialsOf } from "./names";
 import type { ListKey, ListState, PersonProfileModel } from "./usePersonProfile";
 
 /**
- * What the header, About and Research interests need. Another person's
- * `PublicProfile` fits, and so does the signed-in user once their optional
- * fields are filled in (IR-948), which is what lets both Profiles be this one
- * view. `role_label` is a string here because an account with no role yet has
- * none to show.
+ * Fits both `PublicProfile` and the signed-in user (IR-948). `role_label` is a string because an account
+ * with no role has none.
  */
 export type ProfileSubject = Omit<PublicProfile, "id" | "role_label"> & { role_label: string };
 
-/** The paged lists, with the one way to ask for more of any of them. */
 export type ProfileLists = Omit<PersonProfileModel, "profile"> & { onMore: (key: ListKey) => void };
 
 interface PersonProfileViewProps {
   profile: ProfileSubject;
-  /**
-   * Left out, the page has no Research, Advised or Collaborators and does not
-   * say there are no papers: saying so would be wrong for someone whose papers
-   * simply have not been loaded. Your own Profile leaves it out until IR-949.
-   */
+  /** Omitted, the page shows no paper lists and claims nothing about them. */
   lists?: ProfileLists;
   /** Your own Profile: its empty state says "You have", not "<Name> has". */
   self?: boolean;
 }
 
 /**
- * A Profile (IR-700): who they are, what they wrote and advised, and who they
- * worked with. It is the one design for everyone, including yourself (IR-948):
- * `/people/:id` and your own `/profile` both mount it. Presentation only; the
- * page that mounts it decides what a reader may see, and the server never sends
- * what they may not.
- *
- * A Garamond name, then sections each under one hairline, and a field left
- * empty is left out. Collaborators sit beside the sections once the page's own
- * width allows it, read from the container and never the window (DESIGN.md,
- * Container Rule), and fall under them otherwise.
- *
- * Papers and Advised each carry the server's count for what the reader may
- * read (IR-1133). There are no summed views and no citations; a paper shows its
- * own views, because that figure is the paper's.
+ * A Profile (IR-700), one design for everyone including yourself (IR-948). Presentation only. Empty fields
+ * are left out. Counts are what the reader may read (IR-1133); no summed views or citations.
  */
 export function PersonProfileView({ profile, lists, self = false }: PersonProfileViewProps) {
   const name = displayName(profile);
   const roleAndUnit = [profile.role_label, affiliationOf(profile)].filter(Boolean).join(" · ");
   const interests = profile.research_interests;
-  // A list that failed is not an empty one: it keeps its place and says so.
+  // A failed list is not an empty one: it keeps its place and says so.
   const showsRail = lists !== undefined
     && (lists.collaborators.items.length > 0 || lists.collaborators.error !== null || lists.collaborators.loading);
 
@@ -122,7 +102,6 @@ export function PersonProfileView({ profile, lists, self = false }: PersonProfil
   );
 }
 
-/** One section under its hairline; the first one has nothing above it to divide from. */
 function Section({ title, count, children }: { title: string; count?: number | null; children: ReactNode }) {
   const id = useId();
   return (
@@ -136,10 +115,7 @@ function Section({ title, count, children }: { title: string; count?: number | n
   );
 }
 
-/**
- * After Show more, focus goes to the first row that arrived, so a keyboard
- * reader lands where the new rows begin and not on a button that has just gone.
- */
+/** After Show more, focus the first new row, not a button that has gone. */
 function useFocusFirstNewRow(count: number) {
   const list = useRef<HTMLUListElement>(null);
   const focusAt = useRef<number | null>(null);
@@ -151,7 +127,6 @@ function useFocusFirstNewRow(count: number) {
   return { list, mark: () => { focusAt.current = count; } };
 }
 
-/** What sits under a list: its failure, with a retry, or Show more while there is more. */
 function ListFooter({ list, label, onMore }: { list: ListState<unknown>; label: string; onMore: () => void }) {
   if (list.loading || list.loadingMore) {
     return (
@@ -183,14 +158,13 @@ function ListFooter({ list, label, onMore }: { list: ListState<unknown>; label: 
 
 function PaperSection({ title, list, onMore, empty }: {
   title: string; list: ListState<ProfilePaper>; onMore: () => void;
-  /** Said when there are no papers; left out, the section is hidden instead. */
+  /** Omitted, the section is hidden instead. */
   empty?: string;
 }) {
   const { list: rows, mark } = useFocusFirstNewRow(list.items.length);
-  // A first page that is being retried keeps its place: the section does not vanish and come back.
   const none = list.items.length === 0 && !list.error && !list.loading && !list.loadingMore;
   if (none && !empty) return null;
-  // A list that is loading or failed has no honest number yet; a loaded one with no count from the server and more to come has none either.
+  // A loading or failed list, or one with more and no server count, has no honest number.
   const shownCount = list.loading || list.error ? null : none ? 0 : list.count ?? (list.hasMore ? null : list.items.length);
   return (
     <Section title={title} count={shownCount}>
@@ -225,11 +199,6 @@ function PaperSection({ title, list, onMore, empty }: {
   );
 }
 
-/**
- * Collaborators: other accounts that shared a published paper with this person.
- * Beside the sections it is divided from them by one vertical hairline; under
- * them, by the same hairline laid flat.
- */
 function CollaboratorRail({ list, onMore }: { list: ListState<Collaborator>; onMore: () => void }) {
   const id = useId();
   const { list: rows, mark } = useFocusFirstNewRow(list.items.length);

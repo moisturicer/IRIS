@@ -14,7 +14,6 @@ interface EntryLede {
 interface EntryFrameProps {
   /** Headline and plain sentence, on sign in and register only (IR-704). */
   lede?: EntryLede;
-  /** The folder's index tabs, sitting on the sheet's top edge. */
   tabs: ReactNode;
   /** Rendered before the frame, for a dialog that must not sit inside it. */
   before?: ReactNode;
@@ -24,33 +23,12 @@ interface EntryFrameProps {
 }
 
 /**
- * The editorial entry frame, the Dossier Folder (IR-704): a masthead, an
- * optional lede, a folder whose tabs sit on a white sheet, and the
- * footer naming IRIS and linking to privacy and terms (IR-769).
+ * The editorial entry frame, the Dossier Folder (IR-704): masthead, optional lede, a folder whose tabs
+ * sit on a white sheet, and the footer. It is the only entry frame.
  *
- * Sign in moved onto it first (IR-706), register in IR-707, and email
- * verification and the pending and declined screens without the lede in
- * IR-710. It is the only entry frame: IR-711 deleted the split frame
- * (`AuthLayout` and its brand panel).
- *
- * The page's one `<h1>` is visible at every width, so no breakpoint can take
- * it out of the accessibility tree as IR-211 found the brand panel did. On a
- * screen with a lede it is the headline (IR-1093) and the masthead is a plain
- * container; on one without, it is the masthead, whose name is the logos' own.
- * Either way the masthead names the system: "IRIS" from the wordmark, the
- * institution from its logo's alt text, read from `config/institution`
- * (IR-768). Both logos keep their natural proportions; below 480 px the
- * institution shows its seal alone, whose words would otherwise be unreadable.
- *
- * On a phone the lede's sentence follows the folder, so the email field stays
- * in the first screenful at 360x640 (IR-704 story 1). The sentence is plain
- * text, so the visual order and the reading order differing loses nothing a
- * keyboard user moves through.
- *
- * No screen offers Help in the masthead: sign in dropped it in IR-1281 and
- * register followed, so the footer's privacy and terms are its only dialogs.
- *
- * Policy dialogs identify interim material; approval remains with IR-214.
+ * The page's one `<h1>` is visible at every width (IR-211): the lede's headline, or without a lede the
+ * masthead. On a phone the lede's sentence follows the folder, so the email field stays in the first
+ * screenful at 360x640. Policy dialogs identify interim material; approval remains with IR-214.
  */
 export function EntryFrame({ lede, tabs, before, wide, children }: EntryFrameProps) {
   const [information, setInformation] = useState<"Data privacy" | "Terms" | null>(null);
@@ -67,9 +45,6 @@ export function EntryFrame({ lede, tabs, before, wide, children }: EntryFramePro
       {label}
     </a>
   );
-  // The page's one `<h1>` is its visible headline when it has one (IR-1093);
-  // a screen without a lede (verification, pending) keeps the masthead, whose
-  // name is the logos' own.
   const Masthead = lede ? "div" : "h1";
   return (
     <div className="flex min-h-screen flex-col bg-canvas font-sans">
@@ -163,12 +138,8 @@ export function EntryFrame({ lede, tabs, before, wide, children }: EntryFramePro
 }
 
 /**
- * A tab on the entry folder that only labels the sheet: the one tab of sign
- * in, email verification and the pending screen.
- * Not named for the domain's Folder, which is a reader's group of Saved
- * Records (CONTEXT.md). It is not a
- * control, so it is neither a link nor a tab role. Register's stepper is
- * `EntrySteps` (IR-707).
+ * A tab that only labels the sheet, so it is neither a link nor a tab role. Not named Folder, which is
+ * the domain's word for a reader's group of Saved Records (CONTEXT.md).
  */
 export function EntryTab({ children }: { children: ReactNode }) {
   return (

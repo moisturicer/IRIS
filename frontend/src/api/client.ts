@@ -18,9 +18,8 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  // The timeout is chosen per request here rather than set as an instance
-  // default, so an upload or a blob cannot be left on the short one by a caller
-  // that forgot. A caller that passes its own non-zero `timeout` keeps it (IR-914).
+  // Chosen per request, not as an instance default, so an upload or blob is never left on the short one.
+  // A caller's own non-zero `timeout` wins (IR-914).
   if (!config.timeout) {
     config.timeout = isTransfer(config) ? TRANSFER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
   }
@@ -56,14 +55,11 @@ export async function refreshSession(): Promise<string | null> {
     const tokens = await refreshOnce(() => withRefreshLock(requestNewTokens));
 
     if (useAuthStore.getState().sessionEpoch !== epochAtRefreshStart) {
-      // The session that asked for this refresh was logged out while it was in
-      // flight. Applying the result now would silently re-authenticate a
-      // browser the user already signed out of -- discard it instead.
+      // Logged out while this refresh was in flight: applying it would silently sign the browser back in.
       return null;
     }
 
-    // Write through the store, the single place the access token is kept, so
-    // anything reading auth state re-renders with it.
+    // Through the store, the single place the access token is kept.
     setTokens(tokens.access, tokens.remembered);
     return tokens.access;
   } catch (err) {
@@ -84,9 +80,8 @@ apiClient.interceptors.response.use(
     const timedOut = asTimeoutError(error);
     if (timedOut) return Promise.reject(timedOut);
 
-    // Any request refused because the current notice is unanswered brings the
-    // person to the notice screen (IR-790), so a notice published while they
-    // work reaches them on their next request. The request still fails.
+    // A notice published while someone works reaches them on their next request (IR-790).
+    // The request still fails.
     if (isAcceptanceRequired(error)) useNoticeStore.getState().require();
 
     const original = error.config as InternalAxiosRequestConfig & { _retry?: boolean };

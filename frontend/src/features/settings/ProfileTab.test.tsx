@@ -1,9 +1,6 @@
 /**
- * Settings' Profile tab (IR-1304; the form was IR-933's Edit profile page, the
- * fields IR-699's), asserted through the accessible tree. `profileApi` is mocked
- * at its module boundary: it is the one place the IR-695 contract lives, so these
- * tests pin what is sent. One Save sends the name and the profile fields, and the
- * person stays on the tab.
+ * Settings' Profile tab (IR-1304). `profileApi` is mocked at its boundary, where the IR-695 contract lives.
+ * One Save sends the name and profile fields.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, waitFor } from "@testing-library/react";
@@ -133,7 +130,6 @@ describe("saving", () => {
     expect(profileApi.updateFields).toHaveBeenCalledWith({ bio: "Floods.", research_interests: ["GIS"] });
     expect(await screen.findByRole("status")).toHaveTextContent("Profile saved.");
     expect(screen.getByRole("link", { name: "View your profile" })).toHaveAttribute("href", "/profile");
-    // Still the tab, with what was saved in it, and nothing left to save.
     expect(screen.getByLabelText("Bio")).toHaveValue("Floods.");
     expect(save()).toBeDisabled();
     expect(useAuthStore.getState().user?.bio).toBe("Floods.");

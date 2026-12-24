@@ -29,21 +29,14 @@ import { sessionAccount } from "@/lib/authSession";
 import { preloadScreen, preloadWhenIdle } from "@/router/lazyScreens";
 import { classifyLoginFailure, type AccountLock, type LoginFailure } from "./loginFailure";
 
-/**
- * How long the browser's own lock lasts, after `LOGIN_FAILURE_LIMIT` rejected
- * credentials in this tab (NFR-S6). It is this lock's only: a server lock's
- * time comes from the server, and replaces this one when both apply (IR-555).
- */
+/** The browser's own lock (NFR-S6); a server lock's time replaces it (IR-555). */
 const CLIENT_LOCKOUT_MS = 15 * 60 * 1000;
 
-/** Every failure but a lock, which opens its own dialog instead. */
 type LoginAlert = Exclude<LoginFailure, { kind: "locked" }>;
 
 /**
- * May this account be sent back to the page saved before sign-in (IR-1207)?
- * Often the saved page belongs to the account that signed out before them.
- * Django staff with no IRIS role pass every route guard (`ProtectedRoute`), so
- * they may return anywhere; everyone else only where their role may go.
+ * The saved page is often the previous account's (IR-1207). Django staff with no IRIS role pass every
+ * guard; everyone else only where their role may go.
  */
 function mayReturnTo(user: User, path: string): boolean {
   if ((user.is_staff || user.is_superuser) && !user.role_name) return true;
@@ -60,14 +53,10 @@ export default function LoginPage() {
   const location       = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { login, user: signedInUser, isAuthenticated } = useAuth();
-  /**
-   * Set while this screen's own sign-in is completing, so the signed-in
-   * redirect below does not race `handleLogin`'s own navigation (IR-1215).
-   */
+  /** Set while this screen's sign-in completes, so the signed-in redirect does not race its navigation (IR-1215). */
   const signingIn = useRef(false);
   const [loginAlert, setLoginAlert]     = useState<LoginAlert | null>(null);
-  // The failure stays after its dialog closes, so the fields stay marked wrong
-  // until the next attempt; only the dialog goes (IR-1303).
+  // The failure outlives its dialog, so the fields stay marked wrong until the next attempt.
   const [alertOpen, setAlertOpen]       = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockoutOpen, setLockoutOpen]   = useState(false);
@@ -75,56 +64,33 @@ export default function LoginPage() {
   const [lockoutIdentifier, setLockoutIdentifier] = useState("");
   const [identifier, setIdentifier] = useState("");
   /**
-   * The page this visitor asked for before they were sent here, or `null` to
-   * use the normal landing page (IR-236, IR-534).
-   *
-   * **Captured once, on mount, on purpose.** The guard passes it in router
-   * state, and `dismissSignedOutNotice` below navigates to clear that state — so
-   * reading it at submit time would mean a visitor who dismisses the
-   * "session expired" dialog before signing in silently loses their
-   * destination. It is also validated once here rather than at the point of
-   * navigation, so there is no path from an unchecked string to `navigate`.
-   *
-   * `?next=` is read as well as router state because the idle-timeout path in
-   * `lib/authSession.ts` reaches the login screen through a full page load,
-   * which no in-memory state survives.
+   * The page asked for before being sent here (IR-236, IR-534). Captured and validated once, on mount:
+   * dismissing the dialog below clears router state, and no unchecked string can reach `navigate`. `?next=` is
+   * read too because the idle timeout arrives by a full page load.
    */
   const [redirectTo] = useState<string | null>(() => {
     const fromState = (location.state as { from?: unknown } | null)?.from;
     return safeRedirectPath(fromState) ?? safeRedirectPath(searchParams.get("next"));
   });
-  /**
-   * The account whose session this tab last held, read once on mount for the
-   * same reason as `redirectTo`: signing in records the new one (IR-1242).
-   */
+  /** Read once on mount: signing in records the new one (IR-1242). */
   const [previousAccount] = useState<number | null>(() => sessionAccount());
   /**
-   * Where a signed-in person goes from here: the saved page when it was their
-   * own session that ended on it and their role may open it, else their
-   * landing page (IR-1207, IR-1242).
-   *
-   * A saved page on a shared device is often the last account's, and that is
-   * not this person's to land on even when their role may open it. With no
-   * account on record (a fresh tab, a link opened while signed out) the page is
-   * the one this visitor asked for, and is followed. A page typed while signed
-   * in still meets the guard's "not for you" screen; only this return trip
-   * skips it.
+   * The saved page when it was this person's own session and their role may open it, else their landing page
+   * (IR-1207, IR-1242): on a shared device it is often the last account's. With no account on record, follow it.
    */
   const isPreviousAccount = (user: User) => previousAccount === null || previousAccount === user.id;
   const destinationFor = (user: User) =>
     redirectTo && isPreviousAccount(user) && mayReturnTo(user, redirectTo)
       ? redirectTo
       : landingPathFor(user);
-  // IR-642: Settings sends a person here after changing their password,
-  // which ends every session. Read once, like `redirectTo`.
+  // Settings sends a person here after a password change, which ends every session. Read once.
   const [passwordChanged, setPasswordChanged] = useState(
     () => (location.state as { reason?: string } | null)?.reason === "password_changed",
   );
   const sessionExpiredFromState =
     (location.state as { reason?: string } | null)?.reason === "session_expired";
-  // Why the server ended the session (IR-645); inactivity when it did not say.
-  // The address carries it across a full page load; router state carries it
-  // from the route guard (IR-1081).
+  // Inactivity when the server did not say (IR-645). The address carries it across a full load, router state
+  // from the route guard.
   const sessionEnd = sessionEndMessage(
     searchParams.get("code") ?? (location.state as { code?: unknown } | null)?.code,
   );
@@ -152,11 +118,9 @@ export default function LoginPage() {
     setFailedAttempts(getLoginAttempts(identifier));
   }, [identifier]);
 
-  // Sign-up and password reset load on demand (IR-1248). Fetch them while the
-  // reader is still on Sign in, so the link finds them here (IR-1262).
+  // Preload the lazy screens while the reader is still on Sign in (IR-1262).
   useEffect(() => preloadWhenIdle(["/signup", "/password/forgot"]), []);
 
-  // Why they were signed out, as a dialog in front of the page (IR-1197).
   const signedOutNotice = passwordChanged
     ? {
         title: "Password Changed",
@@ -176,9 +140,7 @@ export default function LoginPage() {
     }
     const reason = (location.state as { reason?: string } | null)?.reason;
     if (reason === "session_expired" || reason === "password_changed") {
-      // Clearing the state wholesale is safe: `redirectTo` was captured on
-      // mount, so the destination does not live here any more. Writing it back
-      // would only look like it mattered. Cleared, a reload shows no notice.
+      // `redirectTo` was captured on mount, so clearing all state is safe.
       navigate("/login", { replace: true, state: null });
     }
     // Nothing opened the dialog, so its focus has nowhere to return: start
@@ -233,9 +195,7 @@ export default function LoginPage() {
       // Every other request is refused until they answer, so the guard shows
       // the notice before the page loads (IR-790).
       if (res.data.notice_answer_required) useNoticeStore.getState().require();
-      // Back to the page they asked for, or -- when they simply came to sign
-      // in, or asked for somewhere `safeRedirectPath` or their role refused --
-      // My Reviews when they have review work, otherwise Discover (IR-534).
+      // Back to the page asked for when allowed, else the landing page (IR-534).
       navigate(destinationFor(res.data.user), { replace: true });
     } catch (err: unknown) {
       const failure = classifyLoginFailure(err);
@@ -245,10 +205,7 @@ export default function LoginPage() {
         return;
       }
 
-      // None of these judged the password, so none counts towards the lock: an
-      // unverified account is not a wrong guess, a server that could not be
-      // reached rejected nothing (IR-536), and a rate limit counts the address
-      // a whole campus may share (IR-661).
+      // None of these judged the password, so none counts towards the lock; a campus may share one address.
       if (failure.kind === "unverified" || failure.kind === "unreachable" || failure.kind === "throttled") {
         showAlert(failure);
         return;
@@ -273,7 +230,6 @@ export default function LoginPage() {
   const showFieldError = loginAlert?.kind === "credentials" && !lockoutOpen;
   const attemptsLeft = LOGIN_FAILURE_LIMIT - failedAttempts;
 
-  /** What each failure says, in the dialog in front of the form (IR-1303). */
   const alertContent = (alert: LoginAlert): EntryError => {
     switch (alert.kind) {
       case "credentials":
@@ -330,8 +286,6 @@ export default function LoginPage() {
   }
 
   return (
-    // No Help in the header (IR-1281): Forgot password? and Create an account
-    // sit on the form. Register keeps its Help.
     <EntryFrame
       lede={{
         headline: <>Your research has <span className="text-accent">a place.</span></>,

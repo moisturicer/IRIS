@@ -13,13 +13,7 @@ const COPY: EmailRequestCopy = {
     + "department administrator.",
 };
 
-/**
- * "Resend verification email" (IR-643, ADR-045 §7), reached from sign-in,
- * registration's confirmation and a link that no longer works.
- *
- * The address may arrive in router state from a screen where the person
- * typed it, so it never appears in a URL. Nothing here reads it from a link.
- */
+/** The address may arrive in router state, so it never appears in a URL; nothing reads it from a link. */
 export default function ResendVerificationPage() {
   const state = useLocation().state as { email?: unknown } | null;
   const initialEmail = typeof state?.email === "string" ? state.email : "";

@@ -1,15 +1,7 @@
 /**
- * The one page frame (IR-519, IR-521, IR-1353).
- *
- * Pages stopped at four different caps (1152, 1200, 1400px, or none), so at
- * 90% zoom -- a ~2130px-wide window on a 1920px screen -- most of them sat in
- * a narrow column between wide empty margins. IR-521 made the cap one value;
- * IR-1353 made the margin one value too, and removed the "full" width the
- * admin tables used: every page is the gutter outside, the 1440px cap inside.
- *
- * jsdom computes no layout, so a width can only be read off the class. The
- * classes are the exported constants, not strings repeated here. The pixels
- * are measured in the smoke tier (e2e/smoke/one-page-frame.spec.ts).
+ * The one page frame (IR-519, IR-521, IR-1353): every page is the gutter outside, the 1440px cap inside.
+ * jsdom computes no layout, so width is read off the class; pixels are measured in
+ * e2e/smoke/one-page-frame.spec.ts.
  */
 import { describe, expect, it } from "vitest";
 // @ts-expect-error -- the config is plain JS and ships no declaration file

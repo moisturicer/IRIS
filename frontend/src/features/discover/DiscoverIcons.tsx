@@ -2,12 +2,8 @@ import { useId } from "react";
 import { SearchGlyph } from "@/components/brand/IrisBrand";
 
 /**
- * Discover icon set.
- *
- * Same two rules as the Ask IRIS set: gradient ids come from `useId()` (a
- * hard-coded `id="discoverGrad"` collides across instances and blanks every
- * copy but the first), and hues that carry meaning stay fixed — amber for
- * commercialisation, blue for IP protection — while everything else can inherit.
+ * Gradient ids come from `useId()` (a hard-coded one blanks every copy but the first), and hues that carry
+ * meaning stay fixed.
  */
 
 interface IconProps {
@@ -21,8 +17,6 @@ function a11y(title?: string) {
     ? { role: "img" as const, "aria-label": title }
     : { "aria-hidden": true as const, focusable: false as const };
 }
-
-/* ── 1. Compass emblem — the Discover surface's own mark ─────────────────── */
 
 export function DiscoverCompassIcon({ className = "w-6 h-6", title }: IconProps) {
   const grad = `discover-grad-${useId()}`;
@@ -40,13 +34,11 @@ export function DiscoverCompassIcon({ className = "w-6 h-6", title }: IconProps)
       <circle cx="24" cy="24" r="21" stroke={`url(#${grad})`} strokeWidth="2" strokeOpacity="0.25" />
       <circle cx="24" cy="24" r="18" stroke="#6B0F12" strokeWidth="1.5" strokeDasharray="2 4" strokeOpacity="0.5" />
 
-      {/* Cardinal ticks */}
       <line x1="24" y1="5" x2="24" y2="8" stroke="#6B0F12" strokeWidth="2" strokeLinecap="round" />
       <line x1="24" y1="40" x2="24" y2="43" stroke="#6B0F12" strokeWidth="2" strokeLinecap="round" />
       <line x1="5" y1="24" x2="8" y2="24" stroke="#6B0F12" strokeWidth="2" strokeLinecap="round" />
       <line x1="40" y1="24" x2="43" y2="24" stroke="#6B0F12" strokeWidth="2" strokeLinecap="round" />
 
-      {/* Needle — maroon north, amber south */}
       <polygon points="24,10 28,24 24,22 20,24" fill="#6B0F12" />
       <polygon points="24,38 28,24 24,26 20,24" fill="#F59E0B" />
 
@@ -55,14 +47,9 @@ export function DiscoverCompassIcon({ className = "w-6 h-6", title }: IconProps)
   );
 }
 
-/* ── 2. Repository search — the Discover search field ────────────────────── */
-
 export function RepositorySearchIcon({ className = "w-4 h-4", title }: IconProps) {
-  // The Folio Ribbon search glyph (IR-744): a lens cut like the folio's ribbons.
   return <SearchGlyph className={className} title={title} />;
 }
-
-/* ── 3. KTTO commercial-ready badge ──────────────────────────────────────── */
 
 export function CommercialReadyIcon({ className = "w-3.5 h-3.5", title }: IconProps) {
   return (
@@ -84,8 +71,6 @@ export function CommercialReadyIcon({ className = "w-3.5 h-3.5", title }: IconPr
   );
 }
 
-/* ── 4. IP-protected shield ──────────────────────────────────────────────── */
-
 export function IpProtectedIcon({ className = "w-3.5 h-3.5", title }: IconProps) {
   return (
     <svg
@@ -104,8 +89,6 @@ export function IpProtectedIcon({ className = "w-3.5 h-3.5", title }: IconProps)
     </svg>
   );
 }
-
-/* ── 5. Citation marks — cite trigger and cite modal ─────────────────────── */
 
 export function CitationIcon({ className = "w-3.5 h-3.5", title }: IconProps) {
   return (

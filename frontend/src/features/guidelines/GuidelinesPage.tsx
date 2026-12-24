@@ -1,22 +1,8 @@
 /**
- * Guidelines (ADR-063 decision 7, IR-974): what each record type needs, and the
- * Templates to follow, for everyone signed in.
- *
- * Built around the one question a reader brings: "what do I need for my
- * paper?" So the page shows one record type at a time, chosen at the top and
- * kept in the address (`#thesis-research`, which Publish links to), and answers
- * in the order that matters:
- *
- * 1. **What you submit**: the Manuscript, the only thing submitting needs.
- * 2. **Have these ready**: the requirements RDCO marks Required. They never
- *    block submitting; an office asks for them during review.
- * 3. **Only if they apply**: the Optional ones, folded away until asked for.
- *
- * Each group keeps RDCO's order. The Proposal also lists Advisers' Templates
- * (My Templates, IR-975), with a search by Adviser.
- *
- * It only reads and downloads. What shows is the server's: a hidden requirement,
- * or a suspended or former Adviser's Templates, never reach this page.
+ * Guidelines (ADR-063 decision 7): what each record type needs, one type at a time, chosen at the top and
+ * kept in the address (`#thesis-research`, which Publish links to). Answers in order: what you submit,
+ * requirements to have ready (they never block submitting), then Optional ones, folded. Read-only: a hidden
+ * requirement or a former Adviser's Templates never reach this page.
  */
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -40,10 +26,10 @@ import { TemplateDownload } from "./TemplateDownload";
 import { guidelinesTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
 import { usePageTour } from "@/features/onboarding/usePageTour";
 
-/** The record type whose section lists Advisers' Templates (`RecordTypeName.PROPOSAL`). */
+/** `RecordTypeName.PROPOSAL`: its section lists Advisers' Templates. */
 const PROPOSAL = "Proposal";
 
-/** Only a list of record types is usable; anything else is a failed read (CODING_STANDARDS F1). */
+/** Anything but a list is a failed read (CODING_STANDARDS F1). */
 export default function GuidelinesPage() {
   const read = useApiRead((signal) => guidelinesApi.list({ signal }).then((r) => r.data), []);
   const types = read.status === "ready" && isGuidelines(read.data) ? read.data : null;
@@ -81,7 +67,6 @@ export default function GuidelinesPage() {
   );
 }
 
-/** One record type at a time, chosen with a segmented control and kept in the address. */
 function TypeChooser({ types }: { types: GuidelineRecordType[] }) {
   const { hash } = useLocation();
   const navigate = useNavigate();
@@ -206,7 +191,7 @@ function Group({ title, lead, children }: { title: string; lead: string; childre
   );
 }
 
-/** The Optional requirements, folded away: most readers need none of them. */
+/** Folded: most readers need none of them. */
 function OptionalGroup({ name, items }: { name: string; items: GuidelineRequirement[] }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
@@ -262,7 +247,6 @@ function RequirementList({ label, items }: { label: string; items: GuidelineRequ
   );
 }
 
-/** One document: its name and what it is, and its Template beside it when RDCO set one. */
 function Requirement({ name, description, templateName, download }: {
   name: string;
   description: string;
@@ -370,7 +354,6 @@ function AdvisersTemplates() {
   );
 }
 
-/** One Adviser's shared Templates, under their name. */
 function AdviserGroup({ name, templates }: { name: string; templates: SharedTemplate[] }) {
   return (
     <div className="space-y-3 py-4">

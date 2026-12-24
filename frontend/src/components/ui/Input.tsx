@@ -2,11 +2,8 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from "rea
 
 import { FieldLabel, type FieldMarker } from "./FieldLabel";
 
-// "lg" is the entry-screen step: a 44px-tall control, per 12-accessibility.md
-// section 4, which adopts 2.5.5 because the product is used on phones. Like
-// Button's sizes it lives on the primitive, because clsx has no tailwind-merge
-// and a caller's `py-3` would not replace the primitive's `py-2` -- both
-// survive and stylesheet order decides.
+// "lg" is the 44px entry-screen step (2.5.5). On the primitive because a caller's `py-3` would not
+// replace its `py-2` (no tailwind-merge).
 type Size = "md" | "lg";
 
 const SIZE_CLASSES: Record<Size, string> = {
@@ -24,20 +21,11 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "required
   error?:   string;
   /** Text, or text with a decorative glyph -- "At least 12 characters" with a check. */
   hint?:    ReactNode;
-  /**
-   * Keeps a one-line slot under the field for its hint or error, even when
-   * there is neither, so a message appearing never moves what is below it
-   * (IR-1303). Off by default: most forms let the message take its own room.
-   */
+  /** Keeps a line under the field so a message never moves what is below it (IR-1303). */
   reserveErrorSpace?: boolean;
   size?:    Size;
   leading?: React.ReactNode;
-  /**
-   * Interactive affordance pinned inside the field's trailing edge -- a
-   * show/hide password toggle, say. Unlike `leading`, which is decorative and
-   * click-through, this stays clickable, so whatever is passed must carry its
-   * own accessible name.
-   */
+  /** Clickable, so whatever is passed needs its own accessible name. */
   trailing?: React.ReactNode;
 };
 
@@ -61,9 +49,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     },
     ref,
   ) => {
-    // Only used when the caller gave neither an id nor a label to derive one
-    // from; a generated id is still better than none, because without it the
-    // <label> and the error text have nothing to point at.
+    // A generated id is better than none: the label and error text need something to point at.
     const fallbackId = useId();
     const inputId = id ?? label?.toLowerCase().replace(/\s+/g, "-") ?? fallbackId;
     const errorId = `${inputId}-error`;
@@ -86,9 +72,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       .filter(Boolean)
       .join(" ");
 
-    // Maroon (12.3:1 on white) with a glyph, so the error is readable and is
-    // not carried by colour alone (IR-359). The glyph is aria-hidden, so the
-    // description the field announces is the sentence only.
+    // A glyph, so the error is not colour alone (IR-359); aria-hidden, so only the sentence is read.
     const message = (
       <>
         {error && (

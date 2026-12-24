@@ -1,7 +1,3 @@
-/**
- * The System Admin's Research performance page (IR-1388). Queries go through
- * the accessible tree, by role and accessible name.
- */
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

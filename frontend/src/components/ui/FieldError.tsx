@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
 
-/**
- * A wizard field's error, beside the field (IR-360). Maroon like `Input`'s own
- * error (IR-359), with a glyph so it is not carried by colour alone: maroon is
- * also the brand. The glyph is aria-hidden, so a field that points here with
- * aria-describedby is still described by the sentence only.
- */
+/** A wizard field's error (IR-360), with a glyph so it is not colour alone. */
 export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
   return (
     <p id={id} className="flex items-start gap-1.5 text-small text-attention mt-1">

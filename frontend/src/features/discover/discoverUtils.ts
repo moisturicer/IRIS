@@ -5,15 +5,7 @@ import type { Author, RecordListItem } from "@/types/records";
 import { ipKindsLabel } from "@/types/records";
 import { MATCH } from "@/components/ui/highlightRoles";
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Author formatting
- * ──────────────────────────────────────────────────────────────────────────*/
-
-/**
- * Render an author list as a readable byline.
- * `RecordListItem.authors` is `Author[]`, but records imported from Excel can
- * arrive with bare strings, so both shapes are tolerated.
- */
+/** Records imported from Excel can arrive with authors as bare strings. */
 export function formatAuthorList(
   authors: (Author | string)[] | undefined,
   max = 4,
@@ -29,20 +21,13 @@ export function formatAuthorList(
   return `${names.slice(0, max).join(", ")} +${names.length - max} more`;
 }
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Search-term highlighting
- * ──────────────────────────────────────────────────────────────────────────*/
+/* Escape a user-typed query for use in a RegExp. */
 
-/** Escape a user-typed query so it can be embedded in a RegExp safely. */
 export function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/**
- * Wrap every case-insensitive occurrence of `query` inside `text` in a <mark>.
- * Returns the plain string when there is nothing to highlight so callers can
- * still render it directly.
- */
+/** Returns the plain string when there is nothing to highlight. */
 export function highlightMatch(
   text: string | null | undefined,
   query: string,
@@ -70,11 +55,8 @@ export function highlightMatch(
   );
 }
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Date / year parsing
- * ──────────────────────────────────────────────────────────────────────────*/
+/* Publication metadata only; completion and added dates are separate facts. */
 
-/** Publication metadata only; completion and added dates are separate facts. */
 export function recordYear(record: RecordListItem): number | null {
   return record.publication_year ?? null;
 }
@@ -89,18 +71,8 @@ export function indexedOnLabel(record: RecordListItem): string {
   return isValid(created) ? `Added ${format(created, "MMM d, yyyy")}` : "Added date not recorded";
 }
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Badges
- * ──────────────────────────────────────────────────────────────────────────*/
-
-/**
- * Badges carry meaning through four fixed roles, so a card is scannable at a
- * glance: what field it belongs to, what kind of work it is, whether it is
- * protected, and what programmes it is flagged for.
- */
 export type BadgeTone = "topic" | "type" | "ip" | "commercial" | "extension" | "ongoing";
 
-/** Which icon component the card should render, if any. */
 export type BadgeIcon = "ip" | "commercial" | "extension";
 
 export interface MetaBadge {
@@ -110,13 +82,9 @@ export interface MetaBadge {
 }
 
 export const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
-  // Field of research — outlined,, the quietest but most frequent
   topic:      "text-accent bg-surface text-label",
-  // Kind of work (Thesis / Project / Proposal) — solid dark, high contrast
   type:       "bg-ink text-canvas",
-  // On the palette since IR-407 (IR-357): protection is the one flag that
-  // takes maroon text; the programme flags are told apart by icon and
-  // word, never by a hue of their own.
+  // Protection is the one flag in maroon (IR-357); programme flags differ by icon and word, not hue.
   ip:         "bg-surface text-accent border border-field",
   commercial: "bg-disabled-surface text-ink border border-divider/70",
   extension:  "bg-disabled-surface text-ink border border-divider/70",
@@ -127,15 +95,8 @@ export const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
 export const ipTypeLabel = (kinds: RecordListItem["ip_kinds"]) => ipKindsLabel(kinds);
 
 /**
- * Metadata badges for a card, in reading order. Derived only from fields the
- * list serializer actually returns — no invented citation or file counts.
- *
- * `progress` adds the "Accepted" badge for an approved Proposal (IR-271; it
- * read "Research Ongoing" before ADR-032 retired *complete*). Off by default,
- * because the catalogue views (Discover, My Library) must not show it: since
- * IR-264 (ADR-021 §13) an approved Proposal is not public, so the catalogue
- * presenting one would describe something it is not supposed to contain. My
- * Workspace, where an owner tracks their own Proposal, opts in.
+ * Only fields the list serializer returns. `progress` adds "Accepted" for an approved Proposal, off by
+ * default because catalogue views must not show it (ADR-021 §13); My Workspace opts in.
  */
 export function metaBadges(
   record: RecordListItem,
@@ -151,9 +112,7 @@ export function metaBadges(
     badges.push({ label: record.record_type_name, tone: "type" });
   }
 
-  // A Proposal rests at `approved` once its Adviser accepts it (ADR-032 §2,
-  // IR-271): *Accepted*, not "research ongoing", since the retired *complete*
-  // act no longer follows. The owner's card says so, as its stage does.
+  // *Accepted*, not "research ongoing": the *complete* act is retired (ADR-032 §2).
   if (progress && record.pipeline_status === "approved") {
     badges.push({ label: "Accepted", tone: "ongoing" });
   }
@@ -174,10 +133,6 @@ export function metaBadges(
 }
 
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Citation building
- * ──────────────────────────────────────────────────────────────────────────*/
-
 export type CitationStyle = "APA" | "MLA" | "BibTeX";
 
 export const CITATION_STYLES: CitationStyle[] = ["APA", "MLA", "BibTeX"];
@@ -189,7 +144,7 @@ function authorNames(record: RecordListItem): string[] {
     .filter((n): n is string => Boolean(n && n.trim()));
 }
 
-/** "Dela Cruz, J." from "Juan Dela Cruz" — last token is treated as the surname. */
+/** The last token is treated as the surname. */
 function toApaName(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
   if (parts.length === 1) return parts[0];
@@ -207,7 +162,6 @@ function bibtexKey(record: RecordListItem): string {
   return `${surname.toLowerCase().replace(/[^a-z0-9]/g, "")}${recordYear(record) ?? ""}`;
 }
 
-/** Build a citation string for a record in the requested style. */
 export function buildCitation(record: RecordListItem, style: CitationStyle): string {
   const names = authorNames(record);
   const year = String(recordYear(record) ?? "n.d.");
@@ -245,16 +199,9 @@ export function buildCitation(record: RecordListItem, style: CitationStyle): str
   ].join("\n");
 }
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Card hook
- * ──────────────────────────────────────────────────────────────────────────*/
-
 export const CARD_HOOK_MAX = 145;
 
-/**
- * The one-line hook on a Discover card: the AI Overview's generated hook, or
- * the abstract's first sentence until one exists (IR-604).
- */
+/** The AI Overview's hook, or the abstract's first sentence until one exists (IR-604). */
 export function cardHook(record: Pick<RecordListItem, "abstract"> & { ai_hook?: string | null }): string {
   const generated = record.ai_hook?.trim();
   if (generated) return generated;

@@ -1,14 +1,7 @@
 /**
- * Reported comments (IR-693): every Comment on a published paper with an open
- * report, for RDCO and the System Admin, who share it at `/moderation/comments`
- * (ADR-032 §7, amendment 2026-10-31; decisions 2026-11-15).
- *
- * Each item shows the wording as reported and, when the writer has edited it
- * since, the wording now; its paper; the reasons with how many gave each;
- * *Other*'s notes; and when it was first reported. It never names who reported.
- * **Remove** asks for a reason the writer is told; **Dismiss** closes the
- * reports and leaves the comment. If someone else acted first, the server says
- * so, and the queue is read again either way.
+ * Reported comments (IR-693, ADR-032 §7): every comment on a published paper with an open report, for RDCO
+ * and the System Admin at `/moderation/comments`. It never names who reported. If someone else acted first
+ * the server says so, and the queue is read again either way.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -34,7 +27,7 @@ type Read =
   | { status: "failed"; error: unknown }
   | { status: "ready"; comments: ReportedComment[] };
 
-/** A row the page can draw; anything else is a malformed reply, not a queue (CODING_STANDARDS F1). */
+/** A malformed reply is not a queue (CODING_STANDARDS F1). */
 function isRow(row: unknown): row is ReportedComment {
   const r = row as ReportedComment | null;
   return typeof r?.id === "number" && typeof r.record?.title === "string" && typeof r.author_name === "string"

@@ -3,12 +3,8 @@ import { create } from "zustand";
 import type { TourKey } from "./tourKeys";
 
 /**
- * Which student tour is running, and which this session has marked (IR-1342).
- *
- * One tour at a time: a tour starts only while `active` is empty. `marked`
- * remembers the tours this browser session has marked seen, whether or not the
- * server heard it, so a failed request or a fresh `/users/me/` read can never
- * replay a tour on every navigation.
+ * One tour at a time. `marked` remembers this session's seen tours even if the server never heard, so a
+ * failed request can't replay a tour on every navigation.
  */
 interface TourSession {
   active: TourKey | null;
@@ -16,7 +12,7 @@ interface TourSession {
   start: (key: TourKey) => boolean;
   stop: (key: TourKey) => void;
   mark: (key: TourKey) => void;
-  /** Tests only: back to a fresh session. */
+  /** Tests only. */
   reset: () => void;
 }
 

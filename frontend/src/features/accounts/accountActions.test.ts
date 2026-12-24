@@ -1,7 +1,3 @@
-/**
- * Which actions a row carries for a viewer (IR-1077): the rules of
- * `accountActions.ts` plus "never on your own row".
- */
 import { describe, expect, it } from "vitest";
 
 import { rowActions } from "./accountActions";

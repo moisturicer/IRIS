@@ -1,8 +1,4 @@
-/**
- * Toast kinds (IR-359). Success and error are both dark once the palette is
- * white, black, grey and maroon, so a kind is carried by its glyph and by a
- * word a screen reader hears, never by the tone alone.
- */
+/** Toast kinds (IR-359): success and error are both dark, so a glyph and a spoken word carry the kind. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useUIStore } from "@/store/ui.store";

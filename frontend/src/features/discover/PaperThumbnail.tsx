@@ -15,16 +15,9 @@ interface PaperThumbnailProps {
 }
 
 /**
- * The 96 px page beside a one-column result (IR-1082, D4; spec §4.6), showing the
- * paper's real first page (IR-1141). Until that arrives, and wherever there is
- * none, the drawn page outline stands in, so a row is the same size either way.
- *
- * The page is a small image the server draws (IR-1241), never the whole
- * manuscript, and it writes no audit event. It is asked for only once the row
- * nears the viewport, and kept for the session (`lib/firstPages`), so going
- * back to Discover asks again only for pages still being drawn. Decoration
- * only, so a screen reader skips it. Phones drop it, as the prototype does, to
- * give the title the width.
+ * The paper's real first page (IR-1141), else a drawn outline of the same size. A small server-drawn image
+ * (IR-1241) with no audit event, asked for near the viewport and kept for the session.
+ * Decoration only; phones drop it.
  */
 export function PaperThumbnail({ recordId, available }: PaperThumbnailProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -60,15 +53,13 @@ export function PaperThumbnail({ recordId, available }: PaperThumbnailProps) {
     const session = firstPageSession();
     recordsApi.firstPage(recordId, { signal: controller.signal }).then(
       ({ status, data }) => {
-        // 202: a worker is still drawing it. The outline stays, and the next
-        // time this row appears it asks again.
+        // 202: a worker is still drawing it; ask again next time the row appears.
         if (controller.signal.aborted || status !== 200 || !data.type.startsWith("image/")) return;
         setSrc(rememberFirstPage(recordId, data, session) ?? null);
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;
-        // 404: no manuscript, or one that can't be drawn. Not asked again this
-        // session. Anything else (offline, a timeout) is not remembered.
+        // 404: none can be drawn, so don't ask again this session. Other failures aren't remembered.
         if ((error as { response?: { status?: number } })?.response?.status === 404) {
           rememberNoFirstPage(recordId, session);
         }

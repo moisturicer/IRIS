@@ -1,9 +1,6 @@
 /**
- * Handing a question to Ask IRIS as an editable draft (IR-559).
- *
- * The question travels in router state, not the URL: it is not retained in
- * history entries a reader shares or bookmarks, and nothing is sent until the
- * reader presses Send on the other side.
+ * Handing a question to Ask IRIS as a draft (IR-559). It travels in router state, not the URL, so it isn't
+ * kept in shared or bookmarked history, and nothing is sent until the reader presses Send.
  */
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useState } from "react";
@@ -22,12 +19,10 @@ interface HandoffState {
   draft?: unknown;
 }
 
-/** The router state that carries `question` to Ask IRIS as a draft: for a `<Link state>`. */
 export function askHandoffState(question: string): HandoffState {
   return { draft: question };
 }
 
-/** Navigates to Ask IRIS carrying `question` as a draft. */
 export function useAskIrisHandoff() {
   const navigate = useNavigate();
   return useCallback(
@@ -37,9 +32,8 @@ export function useAskIrisHandoff() {
 }
 
 /**
- * The draft handed to this page, read once on arrival: from router state, or
- * from a legacy `?q=` link. Either way it is stripped from the address and
- * history entry so a reload or a shared link cannot replay it.
+ * Read once on arrival, from router state or a legacy `?q=` link, then stripped so a reload or a shared
+ * link cannot replay it.
  */
 export function useConsumeHandoff(): string | null {
   const location = useLocation();

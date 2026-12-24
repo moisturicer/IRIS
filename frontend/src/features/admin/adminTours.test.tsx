@@ -1,10 +1,4 @@
-/**
- * The System Admin's tours (IR-1394): Users, Retention and Audit Log. Each
- * starts on a first visit, says only what is on screen, ends by saying where
- * to take it again and is marked seen under its own key. The hook's shared
- * rules (one tour at a time, Don't show tours again, returning to Help) are
- * `usePageTour.test.tsx`'s.
- */
+/** The System Admin's tours (IR-1394). The hook's shared rules are covered in `usePageTour.test.tsx`. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useTourSession } from "@/features/onboarding/tourSession";
@@ -46,7 +40,6 @@ function signIn(role: RoleName = ROLES.SYSTEM_ADMIN, toursOff = false) {
   });
 }
 
-/** Every step's title, walking the tour to its end with Next and Done. */
 async function walk(name: string): Promise<string[]> {
   const card = await screen.findByRole("dialog", { name });
   const titles: string[] = [];

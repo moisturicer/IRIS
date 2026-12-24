@@ -25,36 +25,23 @@ interface AuthState {
   /** False until we have asked the server for a session on load (ADR-072). */
   authReady:       boolean;
   /**
-   * Bumped by `login`/`logout`/`clearTokens`. `client.ts` captures this before starting a
-   * refresh and checks it again after the refresh resolves: if it moved, the
-   * session that requested the refresh no longer exists, so the result is
-   * discarded instead of reviving a session the user already signed out of.
-   * `__resetRefreshState` alone doesn't cover this -- it only stops a *future*
-   * caller from joining a stale in-flight promise; it can't reach into the one a
-   * request is already `await`ing.
+   * Bumped by `login`/`logout`/`clearTokens`. `client.ts` checks it after a refresh resolves and discards the
+   * result if it moved, so a signed-out session is never revived.
    */
   sessionEpoch: number;
   /**
-   * Set when a session this browser held could not be restored on load
-   * (IR-1081, audit FB-01), with the server's reason if it gave one. Without
-   * it the route guard cannot tell that from never having signed in, and a
-   * reload that ended on sign-in said nothing. Cleared by the next sign-in.
+   * Set when a stored session could not be restored on load (IR-1081), with the server's reason if any, so the
+   * guard can tell that from never having signed in. Cleared by the next sign-in.
    */
   sessionLost: { code: string | null } | null;
   /**
-   * True after the person signed out on purpose (IR-1242), until the next
-   * sign-in. The route guard reads it so a sign-out is not mistaken for a
-   * visitor asking for the page they were on: without it the guard saved that
-   * page, and whoever signed in next on this device was sent back to it.
+   * True after a deliberate sign-out, until the next sign-in (IR-1242), so the guard doesn't save that page
+   * for whoever signs in next on this device.
    */
   signedOut: boolean;
 
   login:      (user: User, access: string, remembered?: boolean) => void;
-  /**
-   * Ends the session in this browser. `deliberate` is for the person's own
-   * sign-out, through `signOut`; every other caller is a session that ended on
-   * its own, which keeps the return trip for the same account (IR-1242).
-   */
+  /** `deliberate` only through `signOut`; a session that ended on its own keeps the return trip (IR-1242). */
   logout:     (options?: { deliberate?: boolean }) => void;
   /** The person's own sign-out: revoke the session on the server, then end it here. */
   signOut:    () => Promise<void>;
@@ -79,15 +66,10 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     // The refresh token is in the server's HttpOnly cookie (ADR-072); this only
     // clears keys earlier versions stored.
     clearAuthSession();
-    // Delete what an older build kept of the library in this browser (history,
-    // folders, stars; the account holds the library now, IR-566/572/756/579).
-    // A sign-in may follow someone who closed the tab without signing out, so
-    // their copy must not greet the next person.
+    // Wipe an older build's browser library: someone may have closed the tab without signing out.
     clearOldBrowserLibrary();
-    // A sign-in is a new session even with no sign-out before it: `/login` has
-    // no guard, so a signed-in account can open it and sign in as someone else
-    // (IR-746). Anything still in flight for the session it replaces -- a token
-    // refresh, a notifications fetch -- must be discarded, not applied to it.
+    // A sign-in is a new session even with no sign-out before it (`/login` has no guard), so anything in flight
+    // for the old one must be discarded (IR-746).
     set((s) => ({
       user,
       accessToken: access,
@@ -101,11 +83,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   logout: (options) => {
     const deliberate = options?.deliberate === true;
-    // Drop any refresh already in flight so a *future* caller doesn't join it.
-    // This alone is not enough: a request already `await`ing the old promise in
-    // client.ts still resolves and would otherwise call setTokens after logout,
-    // quietly re-authenticating the browser the user just signed out of. Bumping
-    // sessionEpoch is what lets that caller notice and discard its result.
+    // Stops future callers joining a stale refresh. A request already awaiting it still resolves, which is why
+    // sessionEpoch is bumped too.
     __resetRefreshState();
     useNoticeStore.getState().clear();
     clearAuthSession();
@@ -160,17 +139,9 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     let restored = false;
     try {
       /**
-       * Always asked, never assumed (ADR-072 decision 2).
-       *
-       * The refresh token is in an HttpOnly cookie this code can't see, so the
-       * only way to know whether this browser is signed in is to ask. The
-       * browser sends the cookie; with none, the server answers `no_session`.
-       *
-       * Through the gate and the lock, not around them (IR-238, decision 6).
-       * `React.StrictMode` double-invokes effects in development, and every tab
-       * presents the same cookie, which the server rotates and blacklists:
-       * `refreshOnce` joins this tab's calls, and `withRefreshLock` makes tabs
-       * take turns, so the cookie is never presented twice.
+       * Always asked (ADR-072 decision 2): the cookie is HttpOnly, so only the server knows; none answers
+       * `no_session`. Through the gate and the lock (IR-238): StrictMode double-invokes effects and tabs share a
+       * cookie the server rotates, so it must never be presented twice.
        */
       const tokens = await refreshOnce(() => withRefreshLock(() => authApi.refreshToken()));
 
@@ -185,9 +156,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       rememberSessionAccount(user.id);
       set({ user });
     } catch (err) {
-      // The session is good but the current data notice is unanswered, so the
-      // server refuses `me` (IR-790). Keep the session: the guard shows the
-      // notice screen, and the account loads once they answer.
+      // The data notice is unanswered, so `me` is refused (IR-790): keep the session; the guard shows the notice.
       if (isAcceptanceRequired(err)) {
         useNoticeStore.getState().require();
         return;
@@ -195,11 +164,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       get().logout();
       const response = (err as { response?: { status?: number; data?: { code?: unknown } } })?.response;
       const code = response?.data?.code;
-      // Say a session ended only when one did: the server refused this
-      // browser's session (a 401 naming why), or restored it and the account
-      // then failed to load. No cookie (`no_session`) is a signed-out visitor,
-      // and a server that couldn't be reached says nothing either way: the
-      // cookie can't be read here, so there may never have been a session.
+      // Say a session ended only when one did: a refused session, or a restored one whose account failed to load.
+      // `no_session` is a visitor, and an unreachable server says nothing either way.
       const refused = response?.status === 401 && code !== NO_SESSION;
       if (!restored && !refused) return;
       // After `logout`, which would otherwise be read as an ordinary sign-out.

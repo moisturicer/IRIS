@@ -1,15 +1,7 @@
 /**
- * The arithmetic behind Settings' circular photo crop (IR-699).
- *
- * The crop tool shows the photo inside a square "stage" with a circle drawn
- * over it. The person zooms and drags; what the server needs back is the
- * square they framed, in pixels of the original file: `crop_x`, `crop_y` and
- * `crop_size` (IR-695 contract). Kept apart from the component so the numbers
- * can be checked against worked examples without a DOM.
- *
- * A view is the photo's zoom (1 = its short side just fills the stage) and the
- * position of its top-left corner relative to the stage, in screen pixels.
- * Offsets are always zero or negative: the photo always covers the stage.
+ * The arithmetic behind Settings' circular photo crop (IR-699). The server needs the framed square in
+ * original pixels: `crop_x`, `crop_y`, `crop_size` (IR-695). Zoom 1 means the short side fills the stage;
+ * offsets are zero or negative, so the photo always covers it.
  */
 
 export interface ImageSize { width: number; height: number; }
@@ -19,7 +11,6 @@ export interface CropRect { x: number; y: number; size: number; }
 export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 3;
 
-/** `zoom` kept within what the slider offers. */
 export function clampZoom(zoom: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 }
@@ -42,7 +33,6 @@ export function clampView(image: ImageSize, stage: number, view: CropView): Crop
   };
 }
 
-/** The photo centred in the stage at `zoom`. */
 export function centredView(image: ImageSize, stage: number, zoom: number): CropView {
   const scale = scaleFor(image, stage, zoom);
   return clampView(image, stage, {
@@ -57,10 +47,7 @@ export function panView(image: ImageSize, stage: number, view: CropView, dx: num
   return clampView(image, stage, { ...view, offsetX: view.offsetX + dx, offsetY: view.offsetY + dy });
 }
 
-/**
- * Change the zoom while keeping the stage's centre on the same point of the
- * photo, so zooming feels like moving closer rather than sliding sideways.
- */
+/** Zoom keeping the stage's centre on the same point of the photo. */
 export function zoomView(image: ImageSize, stage: number, view: CropView, zoom: number): CropView {
   const from = scaleFor(image, stage, view.zoom);
   const to = scaleFor(image, stage, clampZoom(zoom));

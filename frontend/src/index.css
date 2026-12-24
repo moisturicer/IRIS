@@ -2,13 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Fonts are self-hosted through @fontsource and imported in main.tsx
-   (IR-356): Inter for the interface, EB Garamond for reading-surface titles. */
+/* Fonts are self-hosted and imported in main.tsx (IR-356). */
 
 @layer base {
-  /* IR-1371: semantic palette. Light is the default. The explicit resolved
-     theme attribute is the contract for later appearance work. RGB channels
-     retain Tailwind opacity modifiers. Paper, match and pen stay invariant. */
+  /* IR-1371: semantic palette. Light is the default; RGB channels keep Tailwind's opacity modifiers.
+     Paper, match and pen stay invariant. */
   :root {
     --iris-canvas: 255 255 255;
     --iris-surface: 255 255 255;
@@ -79,10 +77,8 @@
     font-family: theme('fontFamily.sans');
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Keep the scrollbar's room whether or not the page scrolls, so a page
-       does not move sideways when it grows past the window or shrinks under
-       it, as My Library's tabs did (IR-1335). Overlay scrollbars (macOS,
-       phones) take no room, so this changes nothing there. */
+    /* Reserve the scrollbar's room so a page does not move sideways when it grows or shrinks (IR-1335).
+       Overlay scrollbars take no room. */
     scrollbar-gutter: stable;
   }
 
@@ -90,17 +86,13 @@
     @apply bg-canvas text-ink;
   }
 
-  /* Preflight sets every placeholder to gray-400 (2.5:1 on white). Quiet Ink,
-     stone-600, is 7.7:1 (IR-1074, D1; WCAG 1.4.3), so a field that sets no
-     `placeholder:` class of its own is still readable. It sits in the same
-     layer after Preflight and has its specificity, so it wins by order, and
-     a `placeholder:text-*` utility still wins over it. */
+  /* Preflight's gray-400 placeholder is 2.5:1 on white; stone-600 is 7.7:1 (IR-1074; WCAG 1.4.3). Wins over
+     Preflight by order, and a `placeholder:text-*` utility still wins over it. */
   input::placeholder,
   textarea::placeholder {
     color: rgb(var(--iris-ink-quiet));
   }
 
-  /* Replace default focus outline with the theme-aware focus color. */
   *:focus-visible {
     outline: 2px solid rgb(var(--iris-focus));
     outline-offset: 2px;
@@ -108,8 +100,8 @@
 }
 
 @layer components {
-  /* The label's concave return continues its right edge into the sheet's
-     top border. The surface underlay also masks the straight border below it. */
+  /* The label's concave return continues its right edge into the sheet's top border; the surface underlay
+     masks the straight border below it. */
   .entry-label {
     @apply relative;
   }
@@ -139,22 +131,16 @@
 }
 
 @layer utilities {
-  /* Long reading text: both edges straight, like a printed paper, at every
-     width (IR-1221; DESIGN.md's Full Text Rule, point 4). Hyphenation keeps
-     the word gaps small, and needs the page's `lang="en"`. A paragraph's last
-     line stays left, so a one-line comment reads as before. Never on titles,
-     labels, buttons, table cells, form fields, or text clamped to a few lines,
-     whose last visible line would be stretched. */
+  /* Long reading text, justified at every width (IR-1221; DESIGN.md Full Text Rule, point 4). Hyphenation
+     needs `lang="en"`. Never on titles, labels, buttons, table cells, fields or line-clamped text. */
   .text-justified {
     text-align: justify;
     -webkit-hyphens: auto;
     hyphens: auto;
   }
 
-  /* No scrollbar at all, for a row that scrolls sideways on a phone and is
-     cued by the chip cut off at its edge instead (IR-530). `scrollbar-thin`
-     is not enough there: with `scrollbar-width` set, Chromium ignores the
-     ::-webkit-scrollbar rules and draws the classic Windows bar. */
+  /* No scrollbar, for a sideways-scrolling row on a phone (IR-530). With `scrollbar-width` set, Chromium
+     ignores the ::-webkit-scrollbar rules and draws the classic Windows bar, so `scrollbar-thin` won't do. */
   .scrollbar-none {
     scrollbar-width: none;
   }
@@ -163,7 +149,6 @@
     display: none;
   }
 
-  /* Thin scrollbar for sidebar and panels */
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--iris-divider)) transparent;
@@ -180,13 +165,8 @@
   }
 }
 
-/* A PDF page's text layer (IR-353): pdf.js's `TextLayer` draws the page's
-   text as transparent spans over its canvas, which is what makes the text
-   selectable and what find highlights. These are the rules from pdf.js's own
-   `web/pdf_viewer.css` that the layer needs, not the whole 6,000-line viewer
-   stylesheet. `--total-scale-factor` is set by each page's box
-   (PaperPdfReader.tsx); pdf.js sets `--min-font-size` and each span's
-   `--font-height`, `--scale-x` and `--rotate` itself. */
+/* A PDF page's text layer (IR-353): the rules pdf.js's `TextLayer` needs from its `web/pdf_viewer.css`.
+   `--total-scale-factor` is set by each page's box (PaperPdfReader.tsx); pdf.js sets the other variables. */
 .textLayer {
   position: absolute;
   inset: 0;
@@ -228,11 +208,8 @@
   display: contents;
 }
 
-/* Selection over the gaps between spans (IR-1209; lib/textSelection.ts):
-   below the page normally, and stretched over the whole layer, behind the
-   spans, while a selection is being made, so a drag across a margin or the
-   space between columns lands here instead of on unrelated text. From
-   pdf.js's `web/pdf_viewer.css`. */
+/* From pdf.js's `web/pdf_viewer.css` (IR-1209; lib/textSelection.ts): stretched over the layer while
+   selecting, so a drag across a margin lands here instead of on unrelated text. */
 .textLayer .endOfContent {
   display: block;
   position: absolute;
@@ -251,15 +228,8 @@
   color: transparent;
 }
 
-/* Find's matches (IR-353), marked inside the spans so they follow the text
-   at any zoom. The match highlighter (#f7e08f), then the stronger #f2c94c
-   for the current one (IR-1097, D6; the prototype's `mark` and `mark.now`), apart from a citation's maroon-ringed
-   passage, which draws above the text layer and stays visible over them. The
-   text is drawn on the canvas beneath and this layer is transparent, so the
-   fill must be translucent: `multiply` would blend only inside the text
-   layer's own stacking context (nothing there) and paint opaque over the
-   words (IR-1143). Over white these read as #f7e08f and #f2c94c, and the
-   words show through as Ink on yellow. */
+/* Find's matches (IR-353, IR-1097). The fill must be translucent: `multiply` would blend only inside the
+   text layer's own stacking context and paint opaque over the words (IR-1143). */
 .textLayer mark.find-hit {
   position: static;
   color: transparent;
@@ -271,11 +241,7 @@
   background-color: rgb(238 180 20 / 0.62);
 }
 
-/* Review threads' passages (IR-875, IR-1097): the reviewer's pen. A rose fill
-   (#fbeaea) with a 2 px pen underline (#b4474b, 5.3:1 on white); the open
-   thread's passage is stronger (#f5d5d6); a draft is the fill alone, dashed.
-   Drawn over the text layer without taking its pointer, so the words stay
-   selectable. */
+/* Review threads' passages: the reviewer's pen (IR-875, IR-1097). Takes no pointer, so words stay selectable. */
 .thread-mark {
   background-color: #fbeaea;
   box-shadow: inset 0 -2px 0 #b4474b;
@@ -293,12 +259,8 @@
   mix-blend-mode: multiply;
 }
 
-/* The reader's own highlight (IR-583, restyled IR-581): one Binding Maroon
-   wash at low opacity, no edge or underline, multiplied into the page so the
-   ink stays dark. Yellow stays for matches and a reviewer's pen keeps its rose
-   fill, underline and pin (IR-1097, D6), so the two never read alike. Over the
-   text layer without taking its pointer. The swatch is the same colour, where
-   the interface names a highlight (the selection menu, Notes). */
+/* The reader's own highlight (IR-583, IR-581): a maroon wash, unlike Find's yellow and a reviewer's rose
+   underline (IR-1097). Takes no pointer. */
 :root {
   --reader-highlight: rgb(107 15 18 / 0.15);
 }
@@ -312,8 +274,7 @@
   box-shadow: inset 0 0 0 1px rgb(107 15 18 / 0.22);
 }
 
-/* The selection menu floats over the paper: the one lifted control here, a
-   soft offset shadow and a hairline, rising into place. */
+/* The selection menu floats over the paper. */
 .selection-menu {
   box-shadow: 0 8px 24px -8px rgb(41 37 36 / 0.28), 0 0 0 1px rgb(41 37 36 / 0.08);
   animation: selection-menu-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -326,9 +287,7 @@
   .selection-menu { animation: none; }
 }
 
-/* A thread's pin grows and shrinks with the page, so at a low zoom it no
-   longer covers the words it marks; 12px is the least it shrinks to, the
-   smallest a pointer can still hit (the page box sets the factor). */
+/* A thread's pin scales with the page; 12px is the smallest a pointer can still hit. */
 .thread-pin {
   --pin: max(12px, calc(20px * var(--total-scale-factor, 1)));
   min-width: var(--pin);
@@ -337,11 +296,7 @@
   font-size: calc(var(--pin) * 0.55);
 }
 
-/* ── Folio Ribbon motion (IR-744) ────────────────────────────────────────
-   The loader plays the concept board's storyboard: one leaf, its partner,
-   then the two ribbons unspool from the spine, leaving the I standing in the
-   white space between them. Ask IRIS answering sets the I of its bubble in type.
-   Under reduced motion both become a slow fade. */
+/* Folio Ribbon motion (IR-744). Under reduced motion it becomes a slow fade. */
 .iris-loading .iris-leaf-tl,
 .iris-loading .iris-leaf-br,
 .iris-loading .iris-ribbon-tr,

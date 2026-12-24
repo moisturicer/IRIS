@@ -1,16 +1,6 @@
 /**
- * Setup's Areas section (IR-1397, ADR-050 amendment 2026-12-08). An Area is
- * the topic a paper, a Call and a reader's interests are tagged with, one list
- * shared by Publish, Calls & Conferences, Discover, For You and Ask IRIS.
- *
- * RDCO adds an Area, renames one (the new name shows everywhere it is used),
- * and retires or restores one. A retired Area leaves every picker; papers and
- * Calls that already carry it keep it. Each row says how many papers and Calls
- * carry the Area, so RDCO sees what a change touches.
- *
- *   GET   /documents/setup/areas/
- *   POST  /documents/setup/areas/        {name}
- *   PATCH /documents/setup/areas/<id>/   {name?, retired?}
+ * Setup's Areas section (IR-1397): one list shared by Publish, Calls, Discover, For You and Ask IRIS. A
+ * retired Area leaves every picker; papers and Calls that carry it keep it.
  */
 import { useEffect, useId, useState, type FormEvent } from "react";
 

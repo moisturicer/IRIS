@@ -30,10 +30,7 @@ function parseBlock(block: string): SSEEvent | null {
   return parsed;
 }
 
-/**
- * Yields one `SSEEvent` per record. Buffers by `\n\n` rather than per
- * network chunk -- a record can arrive split across two reads.
- */
+/** Buffers by the blank-line separator: a record can arrive split across two reads. */
 export async function* readSSE(response: Response): AsyncGenerator<SSEEvent> {
   const body = response.body;
   if (!body) return;

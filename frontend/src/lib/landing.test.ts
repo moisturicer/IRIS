@@ -1,7 +1,6 @@
 /**
- * Where a user lands after signing in (IR-534, spec §4.2): My Reviews when the
- * server says they have review work, otherwise Discover. The role does not
- * decide it any more; an Adviser with no advisees lands on Discover.
+ * Where a user lands after signing in (IR-534): My Reviews with review work, otherwise Discover. The role
+ * does not decide it.
  */
 import { describe, expect, it } from "vitest";
 

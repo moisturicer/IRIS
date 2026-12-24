@@ -1,8 +1,4 @@
-/**
- * Reading Ask IRIS's SSE wire format (IR-329) -- the frontend half of the
- * shape `apps/ai/views/chatbot.py`'s `_sse` emits and
- * `test_ask_stream_http.py`'s `_parse_sse` already asserts server-side.
- */
+/** Reading Ask IRIS's SSE wire format (IR-329). */
 import { describe, expect, it } from "vitest";
 import { readSSE } from "./sse";
 

@@ -32,15 +32,8 @@ const TAB =
   "-mb-px flex min-h-11 items-center gap-2 rounded-t-control border border-b-0 px-3 py-2.5 text-small font-semibold sm:px-4";
 
 /**
- * Register's folder tabs (IR-707): a stepper in a `nav` named "Registration
- * steps". The state is told by shape and outline as well as colour (story 14):
- *
- * - completed: a check and a solid outline, and a link back to that step;
- * - current: joined to the sheet, a label with `aria-current="step"`;
- * - not started: a dashed outline, `aria-disabled`, and out of the Tab order.
- *
- * Only completed steps are interactive. Their links point at this page and
- * move between steps in memory, so the URL never changes (IR-704).
+ * Register's folder tabs (IR-707), a stepper in a `nav`. State is told by shape and outline as well as
+ * colour. Only completed steps are interactive, and they move between steps in memory (IR-704).
  */
 export function EntrySteps({ steps, onSelect }: EntryStepsProps) {
   const { pathname } = useLocation();

@@ -34,30 +34,13 @@ import { SearchGlyph } from "@/components/brand/IrisBrand";
 import { callsTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
 import { usePageTour } from "@/features/onboarding/usePageTour";
 
-/** Which sheet is open: none, a new call, or an existing one being edited. */
 type FormTarget = null | "new" | Opportunity;
 
 /**
- * Calls & Conferences: a board of calls for papers (IR-121, IR-530; ADR-050,
- * IR-764).
- *
- * The one question it answers is "where can I still send a paper, and by
- * when", so the board is a single column grouped by how soon papers close, in
- * date order inside each group; a Featured call is starred, never moved. Calls
- * whose submissions have closed stay in a last group until their event is
- * over, when the server takes them off the board.
- *
- * RDCO and Advisers post here, and change what they posted. The page offers
- * that only when the server says so (`can_post`, `can_edit`, `can_feature`);
- * the API is the boundary either way. An Adviser's new or edited Call waits
- * for RDCO, so it leaves the board and a toast says where it went.
- *
- * Feedback on an action is a toast, never a box that grows inside the board.
- *
- * Saves follow the account (IR-766, `store/savedCalls.store.ts`), and the
- * Saved filter shows the saved Calls still on the board; My Library keeps
- * every saved Call, Over ones included. There is no in-app reminder: the
- * calendar action hands over an .ics file the viewer's own calendar keeps.
+ * Calls & Conferences (IR-530; ADR-050): "where can I still send a paper, and by when", so one column
+ * grouped by how soon papers close; a Featured call is starred, never moved. Actions are offered only when
+ * the server says (`can_*`). Action feedback is a toast. There is no in-app reminder: the calendar action
+ * hands over an .ics file.
  */
 export function CallsAndConferencesPage() {
   const addToast = useUIStore((s) => s.addToast);
@@ -71,7 +54,6 @@ export function CallsAndConferencesPage() {
 
   const [activeType, setActiveType] = useState<OpportunityType | null>(null);
   const [query,      setQuery]      = useState("");
-  /** An Area's name, or "" for every Area. */
   const [activeArea, setActiveArea] = useState("");
   const [savedOnly,  setSavedOnly]  = useState(false);
   const savedItems   = useSavedCallsStore((s) => s.items);
@@ -83,7 +65,6 @@ export function CallsAndConferencesPage() {
   const [icsBusy,   setIcsBusy]   = useState<number | null>(null);
 
   const [formTarget, setFormTarget] = useState<FormTarget>(null);
-  /** The Adviser's Call RDCO is removing with a reason (IR-765). */
   const [removing,   setRemoving]   = useState<Opportunity | null>(null);
 
 
@@ -95,8 +76,7 @@ export function CallsAndConferencesPage() {
       .board()
       .then((board) => {
         if (cancelled) return;
-        // Read the account's saves afresh with each board, so a save made on
-        // another device shows here too.
+        // So a save made on another device shows too.
         void ensureSaved(true);
         setItems([...board.items].sort(byBoardOrder));
         setCanPost(board.can_post);
@@ -109,9 +89,7 @@ export function CallsAndConferencesPage() {
 
   useEffect(() => load(), [load]);
 
-  // A decision on the reader's own Call says `calls`, and anyone's board
-  // catches up when the tab is shown again (IR-1289). Quiet: the board stays,
-  // and a failed read keeps it.
+  // A `calls` hint or a shown tab catches the board up (IR-1289). A failed quiet read keeps it.
   const refresh = useCallback(() => {
     opportunitiesApi.board()
       .then((board) => {
@@ -123,26 +101,17 @@ export function CallsAndConferencesPage() {
   }, []);
   useLiveRefresh(["calls"], refresh);
 
-  // ---- Filtering ---------------------------------------------------------
-
-  /**
-   * The saved Calls on the board: the account's list once it has loaded, and
-   * until then (or if it can't load) the server's `is_saved` on each Call, so
-   * a failed read never shows every bookmark as unsaved.
-   */
+  /** The account's list once loaded, else each Call's `is_saved`, so a failed read never unsaves bookmarks. */
   const savedSet = useMemo(
     () => savedLoad === "ready"
       ? new Set(Object.keys(savedItems).map(Number))
       : new Set(items.filter((o) => o.is_saved).map((o) => o.id)),
     [savedLoad, savedItems, items],
   );
-  /** Saved calls that are on the board now, which is what the Saved chip counts. */
   const savedOnBoard = useMemo(() => items.filter((o) => savedSet.has(o.id)).length, [items, savedSet]);
 
-  /** Every Area on the board, for the Area filter. */
   const areas = useMemo(() => areaNames(items), [items]);
 
-  /** Everything the search, Area and saved filters keep, before the type filter. */
   const searched = useMemo(
     () => items.filter((o) =>
       matchesQuery(o, query)
@@ -164,7 +133,6 @@ export function CallsAndConferencesPage() {
     [visible],
   );
 
-  /** Each type chip counts what it would show, given the search and saved filters. */
   const typeCounts = useMemo(() => {
     const counts = new Map<OpportunityType, number>();
     for (const o of searched) counts.set(o.opportunity_type, (counts.get(o.opportunity_type) ?? 0) + 1);
@@ -181,9 +149,6 @@ export function CallsAndConferencesPage() {
     setSavedOnly(false);
   };
 
-  // ---- Actions -----------------------------------------------------------
-
-  /** Save or unsave; the store shows it at once and rolls back with a toast on failure. */
   const handleToggleSave = (o: Opportunity) => {
     if (savedSet.has(o.id)) void unsaveCall(o);
     else void saveCall(o);
@@ -193,8 +158,7 @@ export function CallsAndConferencesPage() {
     setIcsBusy(o.id);
     try {
       const { data } = await opportunitiesApi.calendar(o.id);
-      // Fetched with auth then handed to the browser as a blob: a plain link
-      // to the endpoint would arrive unauthenticated and 401.
+      // A plain link would arrive unauthenticated and 401.
       const url = URL.createObjectURL(data);
       const a = document.createElement("a");
       a.href = url;
@@ -204,8 +168,7 @@ export function CallsAndConferencesPage() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch {
-      // A toast, not a line inside the row: nothing on the board moves. It
-      // names the call and stays until the reader acts on it or dismisses it.
+      // A toast, so nothing on the board moves; it stays until acted on or dismissed.
       addToast({
         type: "error",
         message: `Could not build the calendar file for ${o.title}. Try again.`,
@@ -218,9 +181,7 @@ export function CallsAndConferencesPage() {
   };
 
   const handleSaved = (saved: Opportunity, created: boolean) => {
-    // Only a confirmed Call is on the board. An Adviser's post or edit waits
-    // for RDCO (ADR-050 decisions 8 and 10), so it leaves the board, as a
-    // reload would show, and the toast says where it went.
+    // An Adviser's post or edit waits for RDCO (ADR-050 decisions 8 and 10), so it leaves the board.
     const onBoard = saved.status === "confirmed";
     setItems((current) => {
       const others = current.filter((o) => o.id !== saved.id);
@@ -235,14 +196,12 @@ export function CallsAndConferencesPage() {
   };
 
   const report = useReportCallFailure(load);
-  /** Replace one Call with the server's copy, keeping the board's order; Featured never moves it. */
+  /** Featured never moves it. */
   const featured = useFeaturedToggle(
     (next) => setItems((current) => current.map((o) => (o.id === next.id ? next : o)).sort(byBoardOrder)),
     report,
   );
   const deletion = useDeleteCall((gone) => setItems((current) => current.filter((o) => o.id !== gone.id)), report);
-
-  // ---- Render ------------------------------------------------------------
 
   const postButton = canPost && (
     <button type="button" onClick={() => setFormTarget("new")} className={cn(PILL_PRIMARY, FOCUS_RING)}>
@@ -251,7 +210,6 @@ export function CallsAndConferencesPage() {
     </button>
   );
 
-  // A poster's own Calls, waiting or rejected ones included, are on My Calls (IR-765).
   const headerActions = canPost && (
     <div className="flex flex-wrap items-center gap-2">
       <ButtonLink to="/opportunities/mine" variant="outline" size="sm">My calls</ButtonLink>
@@ -263,12 +221,9 @@ export function CallsAndConferencesPage() {
   // The student's first-visit tour (IR-1342), once the board has been read.
   const tour = usePageTour("calls", { ready: !loading, steps: callsTourSteps() });
 
-  // An empty board has nothing to search, filter or count (audit US-13):
-  // its empty state says so instead.
+  // An empty board has nothing to search or count (audit US-13).
   const emptyBoard = ready && items.length === 0;
-  // The controls appear with the rows, once the board is known to have calls
-  // (IR-1314). Shown while loading, they flashed and then vanished whenever the
-  // board turned out empty; after a failure there is nothing to filter either.
+  // Controls appear only once the board has calls (IR-1314), or they flash and vanish.
   const hasBoard = ready && items.length > 0;
 
   const summary = !ready || emptyBoard
@@ -286,11 +241,7 @@ export function CallsAndConferencesPage() {
         actions={headerActions || undefined}
       />
 
-      {/* ---- Search and filters ------------------------------------------ */}
-      {/* Search first, in its own row under the title: it is the first thing
-          a reader reaches for, and at the end of the chip row it was missed.
-          The row appears with the board itself, so its counts are never
-          a number IRIS does not know yet. */}
+      {/* Search has its own row: at the end of the chip row it was missed. */}
       {hasBoard && (
       <div id={TOUR_TARGETS.calls.filters} className="space-y-3 mb-3">
         <div className="flex items-center gap-2">
@@ -324,7 +275,6 @@ export function CallsAndConferencesPage() {
         {summary}
       </p>
 
-      {/* ---- Board ------------------------------------------------------- */}
       <div id={TOUR_TARGETS.calls.board}>
       {loading ? (
         <BoardSkeleton />
@@ -374,7 +324,6 @@ export function CallsAndConferencesPage() {
                   {group.items.length} {group.items.length === 1 ? "call" : "calls"}
                 </span>
               </h2>
-              {/* One card per call, spaced as Discover's papers are (IR-1407). */}
               <ol className="space-y-3">
                 {group.items.map((o) => (
                   <li
@@ -431,7 +380,7 @@ export function CallsAndConferencesPage() {
             setRemoving(null);
             addToast({ type: "success", message: `${gone.title} removed. Its Adviser is told why.` });
           }}
-          // The reason stays typed for another try, unless the Call is gone.
+          // Keep the typed reason unless the Call is gone.
           onFailure={(err) => (report(err, `Could not remove ${removing.title}.`).stale ? "close" : "keep")}
         />
       )}
@@ -454,7 +403,7 @@ export function CallsAndConferencesPage() {
   );
 }
 
-/** Rows shaped like the board's own, so the page does not jump when it loads. */
+/** Shaped like the board's rows, so the page does not jump. */
 function BoardSkeleton() {
   return (
     <LoadingRegion label="Loading calls and conferences…">

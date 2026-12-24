@@ -1,11 +1,6 @@
 /**
- * IR-914: RDCO's delete-request queue reads under `useApiRead`. A timed-out
- * read is the "interrupted" state with a Retry, a change of filter cancels the
- * read in flight, and the reader's Retry is the only thing that repeats it.
- *
- * IR-1076 (audit WF-02): Pending and Decided are the two tabs. Pending asks for
- * pending requests and offers the action; Decided asks for the rest, shows each
- * outcome and the requester's reason, and offers no action.
+ * IR-914: the queue reads under `useApiRead`: a timeout is "interrupted" with a Retry, and a change of
+ * filter cancels the read in flight. IR-1076: only pending requests offer an action.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -49,7 +44,7 @@ function request(overrides: Partial<DeleteRequest>): DeleteRequest {
   };
 }
 
-/** The signal a read was given, failing the test if a read was made without one. */
+/** Fails the test if a read was made without a signal. */
 function readSignal(options?: { signal?: AbortSignal }): AbortSignal {
   if (!options?.signal) throw new Error("a read was made without an abort signal");
   return options.signal;
@@ -197,7 +192,7 @@ describe("DeleteRequestsPage tabs (IR-1076)", () => {
   });
 
   it("never offers an action on a declined row, even if one reaches the Pending list", async () => {
-    // The WF-02 case: the server once answered `?status=pending` with everything.
+    // The server once answered `?status=pending` with everything.
     listDeleteRequests.mockResolvedValue({ data: { results: [waiting, turnedDown] } });
 
     renderScreen(<DeleteRequestsPage />);
@@ -455,7 +450,6 @@ describe("DeleteRequestsPage paging (IR-1076)", () => {
   const first = request({ id: 1, record_title: "First page paper", status: "declined", reviewed_at: "2026-11-02T08:00:00Z" });
   const second = request({ id: 2, record_title: "Second page paper", status: "approved", reviewed_at: "2026-11-01T08:00:00Z" });
 
-  /** A server that has more than one page of decided requests. */
   function twoPages() {
     listDeleteRequests.mockImplementation((params: { status?: string; page?: number }) =>
       Promise.resolve({

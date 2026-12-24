@@ -4,9 +4,8 @@ import type { ClearanceStripEntry, RemovalUnresolved } from "./records";
 export type MyReviewsTab = "to_review" | "in_review" | "done";
 
 /**
- * A Done row's outcome (ADR-032 §9 Amendment, 2026-10-08), derived by the
- * server from the reviewer's own verdict. `revision_requested` is the old
- * pipeline's decline: shown, but never a filter.
+ * A Done row's outcome, from the reviewer's own verdict (ADR-032 §9). `revision_requested` is the old
+ * pipeline's decline: shown, never a filter.
  */
 export type ReviewOutcome =
   | "cleared" | "finding" | "accepted" | "rejected" | "published" | "revision_requested";
@@ -161,7 +160,7 @@ export interface OfficeConsole {
   load:         OfficeLoad[];
 }
 
-// --- Workflow analytics (IR-626, ADR-043) -----------------------------------
+// Workflow analytics (IR-626, ADR-043)
 
 /** One party's active assignments now. Overdue counts only dated, running clocks. */
 export interface AnalyticsOpenNow {

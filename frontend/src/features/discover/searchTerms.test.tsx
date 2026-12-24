@@ -1,8 +1,6 @@
 /**
- * Discover's search is by word, not by phrase (IR-1095, spec §4.6): a typed
- * sentence is split into its content words, those are what the catalogue is
- * asked for, and each one is highlighted where it matches. A question gets one
- * suggestion line, and an ordinary search does not.
+ * Discover's search is by word, not phrase (IR-1095): content words are searched and highlighted, and a
+ * question gets one suggestion line.
  */
 import { describe, expect, it } from "vitest";
 
@@ -38,7 +36,6 @@ describe("looksLikeQuestion", () => {
     "dengue forecasting?",
     "How does rainfall affect flooding in Cebu",
     "what research explores flood resilience",
-    // Any search that opens with a question word, as the ticket words it.
     "can opener",
     "why dengue",
   ])("is true for %s", (text) => {

@@ -1,10 +1,4 @@
-/**
- * The profile fields a person edits in Settings' Profile section (IR-699, IR-933, IR-1304).
- *
- * This is the only module that speaks IR-695's API contract (the comment on
- * IR-695 in Jira), so if a field or path changes there, it changes here and
- * nowhere else.
- */
+/** The only module that speaks IR-695's API contract (IR-699). */
 import { apiClient } from "./client";
 import type { User } from "@/types/auth";
 import type { CropRect } from "@/lib/photoCrop";
@@ -23,7 +17,6 @@ export const profileApi = {
   updateFields: (fields: Partial<ProfileFields>) =>
     apiClient.patch<User>("/users/me/", fields),
 
-  /** `PUT /users/me/photo/`: the original file and the square the person framed. */
   uploadPhoto: (photo: File, crop: CropRect) => {
     const body = new FormData();
     body.append("photo", photo);

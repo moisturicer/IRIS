@@ -19,11 +19,7 @@ function readTokenFromFragment(): string {
   return match ? match[1] : "";
 }
 
-/**
- * Replace the address with the bare `/verify-email`, whatever it was. That
- * strips the fragment, and also the secret in an old `/activate/<uid>/<token>`
- * path, which this page answers too: those links are retired (IR-643).
- */
+/** The bare path also strips the secret in an old `/activate/<uid>/<token>` path, which lands here too. */
 function useForgetAddress(): void {
   useEffect(() => {
     window.history.replaceState(window.history.state, "", "/verify-email");
@@ -31,15 +27,9 @@ function useForgetAddress(): void {
 }
 
 /**
- * Where a verification email's link lands (IR-643, ADR-045 §3, §7).
- *
- * Opening the page changes nothing: a mail scanner or a link preview that
- * fetches it verifies no one. The person presses "Verify email", and that one
- * POST is what verifies. Every link that cannot be used -- invalid, expired,
- * used, replaced by a newer email, or an old `/activate` link -- gets the same
- * guidance and a way to ask for a new email, because the server deliberately
- * does not say which. Verifying signs no one in, and RDCO's approval may still
- * be pending, so success points back to sign-in and says so.
+ * Where a verification link lands (ADR-045 §3). Opening it changes nothing; only the "Verify email" POST
+ * verifies. Every unusable link gets the same guidance, because the server does not say which. Verifying
+ * signs no one in.
  */
 export default function VerifyEmailPage() {
   useNoReferrer();
@@ -76,9 +66,7 @@ export default function VerifyEmailPage() {
         setToken("");
         setLinkInvalid(true);
       } else {
-        // Unknown outcome on a dropped connection: the same link is retried.
-        // If the first attempt did verify, the retry is refused as used, which
-        // still points the person back to sign-in.
+        // A retry after a dropped connection: if the first attempt verified, this one is refused as used.
         setProblem(retryMessage(failure));
         if (failure.kind === "rate_limited" || failure.kind === "unavailable") {
           setWaitUntil(Date.now() + failure.retryAfter * 1000);

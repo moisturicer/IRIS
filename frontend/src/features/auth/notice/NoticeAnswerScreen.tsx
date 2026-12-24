@@ -22,13 +22,9 @@ import {
 import { NoticeText } from "./NoticeText";
 
 /**
- * The screen a signed-in person sees until they answer the current data notice
- * (ADR-054 decision 3, IR-790). Until then the server refuses every request but
- * reading the notice, answering it, signing out and requesting deletion, so
- * those are the only things offered here.
- *
- * `ProtectedRoute` renders it in place of the page, so a refresh lands here
- * again and the address the person asked for is kept for afterwards.
+ * The screen a signed-in person sees until they answer the current notice (ADR-054 decision 3). The server
+ * refuses every other request but sign out and requesting deletion, so only those are offered.
+ * `ProtectedRoute` renders it in place of the page, keeping the address asked for.
  */
 
 type Phase = "loading" | "failed" | "ready";
@@ -44,7 +40,6 @@ export function NoticeAnswerScreen() {
   const [phase, setPhase] = useState<Phase>("loading");
   const [loadError, setLoadError] = useState<unknown>(null);
   const [notice, setNotice] = useState<DataNotice | null>(null);
-  // Their last answer on AI: a No there makes a Yes ask which papers (IR-791).
   const [previousAi, setPreviousAi] = useState<boolean | null>(null);
   const [answers, setAnswers] = useState<NoticeAnswers>(NO_ANSWERS);
   const [errors, setErrors] = useState<NoticeAnswerErrors>({});
@@ -56,7 +51,6 @@ export function NoticeAnswerScreen() {
   const alertRef = useRef<HTMLDivElement>(null);
   const shownVersion = useRef<number | null>(null);
 
-  /** A newer version replaces the text, and the answers start again. */
   const showNotice = useCallback((next: DataNotice) => {
     const replaced = shownVersion.current !== null && shownVersion.current !== next.version;
     shownVersion.current = next.version;
@@ -84,8 +78,7 @@ export function NoticeAnswerScreen() {
     void load();
   }, [load]);
 
-  // Coming back to the tab re-reads the notice, so one published while the
-  // screen sat open replaces the text before they answer.
+  // Re-read on return, so a notice published meanwhile replaces the text before they answer.
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState === "visible") void load();
@@ -117,8 +110,7 @@ export function NoticeAnswerScreen() {
         ai_consent: answers.ai === true,
         ...(asksWhichPapers(previousAi, answers) && answers.papers ? { papers: answers.papers } : {}),
       });
-      // The account could not load while the notice was unanswered (a refresh
-      // lands here with no user), so load it now, then let the page show.
+      // A refresh lands here with no user, so load the account now.
       if (!user) {
         const { data } = await authApi.me();
         updateUser(data);

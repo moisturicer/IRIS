@@ -8,9 +8,7 @@ interface BadgeProps {
   className?: string;
 }
 
-// By meaning, onto the four shared tones (IR-359). The palette has one grey, so
-// `default`, `info` and `neutral` all read as quiet: a badge always carries its
-// own label, and that label is what tells one from another.
+// The palette has one grey, so several variants read as quiet; the label tells them apart (IR-359).
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   default: TONES.quiet,
   success: TONES.settled,

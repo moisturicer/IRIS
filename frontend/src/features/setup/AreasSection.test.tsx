@@ -1,8 +1,4 @@
-/**
- * Setup's Areas (IR-1397): RDCO adds, renames, retires and restores the Areas
- * papers, Calls and interests are tagged with. Every query goes through the
- * accessible tree.
- */
+/** Setup's Areas (IR-1397). */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setupApi, type SetupArea } from "@/api/setup";

@@ -1,11 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { nextTrapFocus, tabbableWithin } from "@/lib/focusTrap";
 
-/**
- * The open surfaces, oldest first. A question can open over a form (IR-1256:
- * "Delete this draft?" over Publish); only the newest hears Escape and Tab,
- * so Escape closes the question alone and Tab is trapped once.
- */
+/** Oldest first. Only the newest hears Escape and Tab, so a question over a form closes alone (IR-1256). */
 const openSurfaces: object[] = [];
 
 function isTop(surface: object): boolean {
@@ -13,24 +9,12 @@ function isTop(surface: object): boolean {
 }
 
 /**
- * The keyboard half of a modal surface: Escape closes it, focus moves in on
- * open, Tab stays inside, and focus goes back to whatever opened it on close
- * (IR-158). Shared by `Modal` and Ask IRIS's phone drawers (IR-570), so the
- * two cannot drift apart.
+ * The keyboard half of a modal surface (IR-158): Escape closes, focus moves in, Tab stays inside, focus
+ * returns to the opener. Shared by `Modal` and Ask IRIS's phone drawers. Only the top surface acts.
  *
- * `panelRef` should carry `tabIndex={-1}`, so a panel of pure text still
- * takes focus and Escape.
- *
- * With one surface open over another, only the top one acts (IR-1256).
- *
- * `returnTo` names where focus goes back to when the opener cannot be read
- * off the page at open: a surface that makes the rest of the page inert in
- * the same render as it opens loses the opener's focus before this runs, so
- * its caller records the opener when it is activated (IR-570).
- *
- * `initialFocus` names what takes focus on open, instead of the first control
- * (IR-1364). A message that pops up after typing passes its own panel: the
- * browser would otherwise draw the focus outline on a control nobody tabbed to.
+ * `panelRef` should carry `tabIndex={-1}`. `returnTo`: where focus returns when the opener can't be read
+ * at open, because the page went inert in that render (IR-570). `initialFocus`: what takes focus instead
+ * of the first control, so a popup after typing shows no outline (IR-1364).
  */
 export function useDialogFocus(
   open: boolean,
@@ -39,10 +23,8 @@ export function useDialogFocus(
   returnTo?: HTMLElement | null,
   initialFocus?: RefObject<HTMLElement>,
 ) {
-  // The element that had focus when the dialog opened. Without it, closing
-  // drops focus to <body> and a keyboard user restarts from the top.
+  // Without it, closing drops focus to <body>.
   const triggerRef = useRef<HTMLElement | null>(null);
-  // This surface's place in `openSurfaces` while it is open.
   const surfaceRef = useRef<object>({});
 
   useEffect(() => {
@@ -55,7 +37,6 @@ export function useDialogFocus(
     };
   }, [open]);
 
-  // Close on Escape.
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
@@ -65,7 +46,6 @@ export function useDialogFocus(
     return () => document.removeEventListener("keydown", handler);
   }, [open, onClose]);
 
-  // Move focus into the panel on open, and restore it to the trigger on close.
   useEffect(() => {
     if (!open) return;
 
@@ -88,11 +68,9 @@ export function useDialogFocus(
       if (trigger && trigger.isConnected) trigger.focus();
       triggerRef.current = null;
     };
-    // `returnTo` and `initialFocus` are read once, at open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, panelRef]);
 
-  // Keep Tab inside the panel.
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {

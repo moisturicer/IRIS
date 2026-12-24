@@ -1,21 +1,6 @@
 /**
- * The role -> screen matrix, asserted (IR-160).
- *
- * Runs under vitest: `npm test` from `frontend/` (IR-210). This file predates
- * the runner and was executed by a hand-written esbuild-plus-node incantation;
- * its assertions are unchanged, only the harness around them is now real. The
- * `--define:import.meta.env={}` that incantation needed is gone with it: vitest
- * runs through Vite, so `lib/constants.ts` reading `import.meta.env` just works.
- *
- * Why this file exists: the defect IR-160 closes is that `Sidebar` and the router
- * each decided access independently -- the sidebar from `is_staff`, the router
- * from role names -- so ITSO and IERC were shown Role requests and Audit Log and
- * then bounced by a 403. A menu item the user cannot open is a bug that only
- * appears for the roles you don't happen to test as, and there are six of them.
- * Asserting the matrix here is what stops it recurring silently.
- *
- * The source of truth this pins is `docs/ui-ux/02-information-architecture.md`
- * section 5, as amended on 2026-09-06.
+ * The role -> screen matrix (IR-160): the sidebar and router once decided access separately, so some roles
+ * saw menu items that 403'd. Pins `docs/ui-ux/02-information-architecture.md` section 5.
  */
 
 import {
@@ -36,8 +21,6 @@ const EVERY_ROLE: RoleName[] = [
   ROLES.STUDENT, ROLES.ADVISER, ROLES.RDCO, ROLES.ITSO, ROLES.IERC, ROLES.KTTO, ROLES.SYSTEM_ADMIN,
 ];
 
-// --- assertions ------------------------------------------------------------
-
 function assertEqual<T>(actual: T, expected: T, what: string) {
   if (actual !== expected) {
     throw new Error(`${what}: expected ${String(expected)}, got ${String(actual)}`);
@@ -54,8 +37,6 @@ function only(key: ScreenKey, allowed: RoleName[]) {
   }
 }
 
-// --- everyone --------------------------------------------------------------
-
 test("the corpus and the shared tools are open to every role", () => {
   for (const key of ["discover", "paper", "library", "opportunities", "ai",
                      "notifications", "settings"] as ScreenKey[]) {
@@ -63,20 +44,13 @@ test("the corpus and the shared tools are open to every role", () => {
   }
 });
 
-// --- authoring: the SRS narrowing -----------------------------------------
-
 test("only Student and Adviser may author a disclosure", () => {
-  // SRS Use Cases M2-2.1 / M2-2.2 name the actor "Record Owner (Student or
-  // Adviser)". The clearing offices must not author what they later clear, and
-  // RDCO performs both intake and final review.
+  // The clearing offices must not author what they later clear, and RDCO does both intake and final review.
   only("submit", [ROLES.STUDENT, ROLES.ADVISER]);
 });
 
 test("no role sees Submit Disclosure in the sidebar; /records/add stays open to authors (IR-534)", () => {
-  // Discover is every role's home, and its Publish button is the way in
-  // (IR-407), so the Adviser's sidebar shortcut went with the role split.
-  // The route stays open to both authors: `/records/add` redirects to the
-  // Publish dialog (`router/redirects.tsx`).
+  // `/records/add` redirects to the Publish dialog (`router/redirects.tsx`).
   for (const role of EVERY_ROLE) {
     assertEqual(
       navFor(role).some((item) => item.key === "submit"), false,
@@ -99,8 +73,6 @@ test("whether someone authors is the server's flag, never their role (IR-1096)",
 });
 
 test("Notifications is a sidebar link for every role, and its page stays open", () => {
-  // It replaced the bell in the sidebar's header, which crowded the logo and
-  // the collapse button. The phone bar keeps a bell of its own.
   for (const role of EVERY_ROLE) {
     assertEqual(
       navFor(role).some((item) => item.key === "notifications" && item.to === "/notifications"), true,
@@ -109,8 +81,6 @@ test("Notifications is a sidebar link for every role, and its page stays open", 
     assertEqual(canAccess(role, "notifications"), true, `${role} may open /notifications`);
   }
 });
-
-// --- the sidebar's list (IR-413, spec §4.1) --------------------------------
 
 const REVIEW_WORK = { my_reviews: true };
 const NO_REVIEW_WORK = { my_reviews: false };
@@ -122,16 +92,13 @@ test("every role shares one short main list, in the spec's order", () => {
   expect(labels(ROLES.STUDENT)).toEqual([
     "Main: Discover", "Main: Ask IRIS", "Main: My Library", "Main: Notifications", "Main: Calls & Conferences", "Main: Guidelines",
   ]);
-  // The Adviser included since IR-534: Discover is its home, so the Submit
-  // Disclosure shortcut it kept until then is gone. Changed for IR-1337: My
-  // Reviews and My Templates (the Adviser's alone, IR-975) left the main list
-  // for a group named Adviser, as RDCO's pages are under RDCO.
+  // IR-1337: My Reviews and My Templates sit in a group named Adviser.
   expect(labels(ROLES.ADVISER, REVIEW_WORK)).toEqual([
     "Main: Discover", "Main: Ask IRIS", "Main: My Library", "Main: Notifications",
     "Main: Calls & Conferences", "Main: Guidelines", "Adviser: My Reviews", "Adviser: My Templates",
   ]);
-  // An office member's My Reviews is under its office's name (IR-1337); the
-  // console is the coordinator's alone, and Workflow analytics RDCO's (IR-1216).
+  // An office member's My Reviews is under its office's name (IR-1337); the console is the coordinator's
+  // alone, Workflow analytics RDCO's (IR-1216).
   for (const role of [ROLES.ITSO, ROLES.IERC, ROLES.KTTO]) {
     expect(labels(role, REVIEW_WORK)).toEqual([
       "Main: Discover", "Main: Ask IRIS", "Main: My Library", "Main: Notifications", "Main: Calls & Conferences",
@@ -142,8 +109,6 @@ test("every role shares one short main list, in the spec's order", () => {
 });
 
 test("RDCO's coordination screens, Import records included, are one RDCO group", () => {
-  // Workflow analytics is in this group since IR-1216, not under My Reviews.
-  // My Reviews leads it since IR-1337, with Office Console under it.
   expect(labels(ROLES.RDCO, COORDINATOR_WORK)).toEqual([
     "Main: Discover", "Main: Ask IRIS", "Main: My Library", "Main: Notifications", "Main: Calls & Conferences",
     "Main: Guidelines", "RDCO: My Reviews", "RDCO: Office Console", "RDCO: Import Records", "RDCO: Users",
@@ -153,8 +118,7 @@ test("RDCO's coordination screens, Import records included, are one RDCO group",
   ]);
 });
 
-// IR-974 (ADR-063 decision 7, amended 2026-11-19): every role but the System
-// Admin has Guidelines last in its main list. Anyone signed in may open it.
+// IR-974 (ADR-063 decision 7): every role but the System Admin has Guidelines last in its main list.
 test("every role but the System Admin opens Guidelines from the end of the main list", () => {
   only("guidelines", EVERY_ROLE);
   for (const role of EVERY_ROLE) {
@@ -173,8 +137,6 @@ test("Profile and Settings are in the account menu, not the nav, and their pages
     }
   }
 });
-
-// --- review ----------------------------------------------------------------
 
 test("the review queue is every reviewer, and excludes Student", () => {
   only("reviewQueue", [ROLES.ADVISER, ROLES.RDCO, ROLES.ITSO, ROLES.IERC, ROLES.KTTO]);
@@ -204,8 +166,6 @@ test("My Reviews is listed only when the server says the user has review work", 
   assertEqual(hasReviewWork(NO_REVIEW_WORK), false, "hasReviewWork(false)");
 });
 
-// --- RDCO coordination -----------------------------------------------------
-
 test("RDCO alone holds the coordination screens", () => {
   only("roleRequests", [ROLES.RDCO]);
   only("downloadRequests", [ROLES.RDCO]);
@@ -214,21 +174,17 @@ test("RDCO alone holds the coordination screens", () => {
 });
 
 test("the System Admin alone reads the Audit Log, and has its own Users address beside RDCO (ADR-051 §3-4)", () => {
-  // Changed deliberately by IR-781: the Audit Log was RDCO's.
   only("audit", [ROLES.SYSTEM_ADMIN]);
   only("users", [ROLES.RDCO]);
   only("adminUsers", [ROLES.SYSTEM_ADMIN]);
 });
 
 test("KTTO is not an administrator", () => {
-  // ADMIN_ROLES was {KTTO, RDCO}. KTTO evaluates commercial potential; it has
-  // no reason to read the audit log or approve a deletion.
+  // KTTO evaluates commercial potential; it has no reason to read the audit log or approve a deletion.
   for (const key of ["audit", "roleRequests", "users", "deleteRequests"] as ScreenKey[]) {
     assertEqual(canAccess(ROLES.KTTO, key), false, `KTTO must not reach ${key}`);
   }
 });
-
-// --- the structural guarantees --------------------------------------------
 
 test("every screen declares its roles, and none declares an empty set", () => {
   for (const key of ALL_SCREENS) {
@@ -246,8 +202,7 @@ test("no screen is reachable by an unknown role", () => {
 });
 
 test("nav is derived from the same map, so a link cannot outrun its gate", () => {
-  // The actual IR-160 defect, stated as a property: anything the nav offers a
-  // role, that role can open.
+  // The IR-160 defect as a property: anything the nav offers a role, that role can open.
   for (const role of EVERY_ROLE) {
     for (const item of navFor(role, COORDINATOR_WORK)) {
       assertEqual(canAccess(role, item.key), true,
@@ -273,9 +228,6 @@ test("Student sees no administration section at all", () => {
   assertEqual(sections.has("Administration"), false, "Student sees Administration");
 });
 
-// --- report ----------------------------------------------------------------
-
-// IR-783: each office has its own addresses and named section.
 test("RDCO coordination links use the RDCO section and addresses", () => {
   expect(navFor(ROLES.RDCO).filter((item) => item.section !== "Main").map(({ label, to, section }) => ({ label, to, section }))).toEqual([
     { label: "Import Records", to: "/records/import", section: "RDCO" },

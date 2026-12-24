@@ -1,20 +1,6 @@
 /**
- * One top-level heading per entry screen, at every window size (IR-211).
- *
- * A screen-reader user orients by the `<h1>`. Before IR-211 the only one in the
- * shared entry layout lived inside the desktop brand panel, and only in its
- * signup variant: login never had one, and when IR-208 made the panel
- * `hidden lg:flex` signup lost its own on a phone, because `display:none`
- * removes an element from the accessibility tree.
- *
- * **What "at every breakpoint" means under jsdom.** jsdom loads no stylesheet
- * and evaluates no media query, so rendering at 360, 768 and 1440 px would
- * render the same tree three times and prove nothing. Breakpoints reach these
- * screens only as Tailwind display utilities (`hidden`, `lg:flex`,
- * `lg:hidden`), so the third test asserts the thing that would actually take
- * the heading away at some width: no utility of that kind, and no
- * `aria-hidden`, on the `<h1>` or on anything containing it. The rendered
- * check at the three widths is a browser check, recorded on the PR.
+ * One `<h1>` per entry screen at every window size (IR-211). jsdom evaluates no media query, so instead of
+ * rendering at three widths, assert no hiding utility or `aria-hidden` on the `<h1>` or its ancestors.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
@@ -47,7 +33,7 @@ const EMPTY_PAGE = { data: { count: 0, next: null, previous: null, results: [] }
 interface EntryScreen {
   name: string;
   render: () => void;
-  /** The per-screen title, which sits one level below the layout's `<h1>`. */
+  /** One level below the layout's `<h1>`. */
   title: string;
   /** The visible headline, on the screens that show one: it is the `<h1>` (IR-1093). */
   headline?: string;
@@ -74,7 +60,7 @@ const SCREENS: EntryScreen[] = [
   {
     name: "email verification",
     render: () => {
-      // The screen reads its secret from the fragment (ADR-045 §3), so it is mounted on the real route.
+      // The screen reads its secret from the fragment (ADR-045 §3), so mount it on the real route.
       window.history.replaceState(null, "", "/verify-email#token=abc");
       renderScreen(
         <Routes>
@@ -97,16 +83,11 @@ const SCREENS: EntryScreen[] = [
   },
 ];
 
-/**
- * A Tailwind utility that sets `display:none` or `visibility:hidden`, under any
- * variant prefix -- `lg:hidden`, `max-lg:hidden`, `min-[900px]:hidden` alike.
- */
+/** `display:none` or `visibility:hidden`, under any variant prefix. */
 const HIDING_UTILITY = /^(?:[^:\s]+:)*(?:hidden|invisible)$/;
 
-/** Inline styles that would take an element out of the accessibility tree. */
 const HIDING_STYLE = /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)/;
 
-/** The utilities, styles and attributes on `element` or any ancestor that could hide it. */
 function hidersOf(element: Element): string[] {
   const found: string[] = [];
   for (let node: Element | null = element; node; node = node.parentElement) {
@@ -121,7 +102,6 @@ function hidersOf(element: Element): string[] {
   return found;
 }
 
-/** The level an assistive technology reads: `aria-level` wins over the tag. */
 function headingLevel(heading: HTMLElement): number {
   return Number(heading.getAttribute("aria-level")) || Number(heading.tagName.slice(1));
 }

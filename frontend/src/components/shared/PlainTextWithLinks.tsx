@@ -1,9 +1,6 @@
 /**
- * Plain text with its web links made clickable (ADR-063 decision 10, IR-971).
- *
- * Descriptions RDCO writes on Setup are plain text: line breaks are kept, there
- * is no formatting, and an `http://` or `https://` address becomes a link that
- * opens in a new tab. Nothing else is interpreted, so `<b>` shows as typed.
+ * Plain text with its web links made clickable (ADR-063 decision 10). Line breaks are kept and nothing
+ * else is interpreted.
  */
 const URL_PATTERN = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])/g;
 

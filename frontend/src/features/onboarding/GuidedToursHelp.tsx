@@ -14,15 +14,8 @@ import { toursFor } from "./tourPages";
 import { saveToursOff, TOURS_OFF_LABEL, type TourReturnState } from "./toursOff";
 
 /**
- * Settings › Help's "Guided tours" (IR-1342, AC 5): the one place a tour is
- * taken again. It lists the reader's own tours only (IR-1392). Each link opens its page with `?tour=<key>`, which
- * starts the tour whether or not it was seen. Pages have no tour button.
- *
- * Its first row is "Don't show tours again" (IR-1349), the same account
- * setting as the tickbox on each tour's card, saved as soon as it changes.
- *
- * A tour taken from here comes back here when it ends (IR-1384), and its link
- * takes focus, so the next tour is one Tab away.
+ * Settings › Help's "Guided tours": the one place a tour is taken again, via `?tour=<key>`; it lists only
+ * the reader's own. A tour taken from here returns here (IR-1384).
  */
 export function GuidedToursHelp() {
   const off = useAuthStore((s) => s.user?.tours_off === true);
@@ -66,7 +59,7 @@ export function GuidedToursHelp() {
         <p id={helpId} className="ml-[1.625rem] text-small text-ink-quiet">
           Ticked, no tour starts by itself when you open a page. The links below work either way.
         </p>
-        {/* A div, not a p: Help spaces consecutive paragraphs apart. */}
+        {/* A div, not a p: Help spaces paragraphs apart. */}
         <div role="status" className="ml-[1.625rem] min-h-5 text-small text-ink-quiet">{said}</div>
       </div>
       <ul>
@@ -85,15 +78,11 @@ export function GuidedToursHelp() {
   );
 }
 
-/** The link's text, as every row's. */
 const TAKE_LINK = "font-medium text-accent underline underline-offset-2";
 
 /**
- * The Review workspace has no address of its own: it is a paper's review
- * (IR-1396). So its row opens the first paper waiting in My Reviews (To
- * review, else In review) with the tour; with none, it says how to take it
- * and links to My Reviews. Coming back from the tour, its link takes focus
- * once the paper is found, as the other rows' do.
+ * The Review workspace has no address of its own (IR-1396), so this opens the first paper waiting in My
+ * Reviews.
  */
 function ReviewWorkspaceRow({ page, focus }: { page: string; focus: boolean }) {
   const [href, setHref] = useState<string | null | undefined>(undefined);

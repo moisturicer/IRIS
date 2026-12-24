@@ -1,10 +1,6 @@
 /**
- * The palette guard (IR-358, closed by IR-366): no off-palette colour class
- * anywhere in the frontend source.
- *
- * It reads every `.ts`, `.tsx` and `.css` file under `src/` as text and fails
- * naming each file and class. This test file is the only exception because its
- * fixtures are deliberately off-palette.
+ * No off-palette colour class anywhere in the frontend source (IR-358, IR-366). This file is the only
+ * exception: its fixtures are deliberately off-palette.
  */
 import { describe, expect, it } from "vitest";
 
@@ -40,8 +36,7 @@ describe("what counts as off-palette", () => {
     ]);
   });
 
-  // IR-1290: the two status hues are tokens (`cleared`, `review`), not Tailwind's
-  // green and amber, so the tokens pass and the raw hue families still fail.
+  // IR-1290: the status tokens `cleared` and `review` pass; raw green and amber still fail.
   it("lets the cleared and review status tokens through and still catches raw green and amber", () => {
     expect(
       offPaletteClasses(

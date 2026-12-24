@@ -1,8 +1,6 @@
 /**
- * The request timeout, cancellation and retry policy of `apiClient` (IR-914,
- * ADR-061). The adapter is replaced, as `installApiStub` does, so the real
- * request pipeline and interceptors run; the timeout itself is the adapter's
- * work, so these tests make it fail the way axios's adapters do.
+ * The request timeout, cancellation and retry policy of `apiClient` (IR-914, ADR-061). The adapter is
+ * replaced so the real interceptors run; the timeout is the adapter's work, so tests fail the way axios's do.
  */
 import { AxiosError, type AxiosAdapter } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

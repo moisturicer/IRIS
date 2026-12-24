@@ -1,7 +1,6 @@
 /**
- * A Template's file, always downloaded (ADR-063 decision 8), with a failure
- * said beside it. Guidelines, Publish's Documents step, the Documents tab and
- * a document request all show a Template through this one control.
+ * A Template's file, always downloaded (ADR-063 decision 8). Every screen shows a Template through this
+ * control.
  */
 import { useState } from "react";
 

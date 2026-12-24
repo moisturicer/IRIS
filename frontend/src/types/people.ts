@@ -1,9 +1,6 @@
 /**
- * Another person's public Profile, as the draft IR-696 contract sends it
- * (IR-700; the contract is the Jira comment on IR-696).
- *
- * What the server never sends, and so what no type here carries: an email
- * address, coordinator status, lock state, or anything unpublished.
+ * Another person's public Profile (IR-700; contract on IR-696). The server never sends email, coordinator
+ * status, lock state or anything unpublished, so no type here carries them.
  */
 
 /** Student, Adviser, or the office a staff member works for. Never "Faculty". */

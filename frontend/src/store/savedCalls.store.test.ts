@@ -1,8 +1,4 @@
-/**
- * Saved Calls (IR-766, ADR-050 decision 13): the account's saves, with the
- * paper library's behaviour (IR-566): one session's, cleared on every session
- * change, fenced against a late answer, optimistic with a rollback that says so.
- */
+/** Saved Calls (IR-766, ADR-050 decision 13): behaves as the paper library does (IR-566). */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { opportunitiesApi } from "@/api/opportunities";

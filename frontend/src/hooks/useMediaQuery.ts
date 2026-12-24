@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
 
-/**
- * Whether a CSS media query matches, updated as it starts or stops matching
- * (IR-352). `false` wherever `matchMedia` does not exist (jsdom).
- *
- * For behaviour that has to follow a breakpoint; layout alone should stay in
- * Tailwind's responsive classes.
- */
+/** `false` where `matchMedia` does not exist. For behaviour only; layout stays in Tailwind. */
 export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(
     () => typeof window.matchMedia === "function" && window.matchMedia(query).matches,

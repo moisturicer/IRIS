@@ -2,13 +2,8 @@ import { SearchGlyph } from "@/components/brand/IrisBrand";
 import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 import { cn } from "@/lib/utils";
 
-/**
- * My Library's search field (IR-1324): one long field, the same on My
- * Submissions, Saved Papers and Saved Calls, set on the page rather than in a
- * box. A filled field with no outline until it has focus, at the owner's direction.
- */
+/** My Library's search field (IR-1324): no outline until focused, at the owner's direction. */
 export function LibrarySearch({ label, value, onChange, placeholder = "Search by title or author", className }: {
-  /** Read to a screen reader; the placeholder says what is searched. */
   label:        string;
   value:        string;
   onChange:     (value: string) => void;
@@ -30,11 +25,7 @@ export function LibrarySearch({ label, value, onChange, placeholder = "Search by
   );
 }
 
-/**
- * Filters as underlined words on a ruled line (IR-1324). A group of toggle buttons, so a screen reader hears
- * which one is pressed. Every option always shows; on a phone the row
- * scrolls sideways rather than wrapping.
- */
+/** A group of toggle buttons. On a phone the row scrolls rather than wraps (IR-1324). */
 export function UnderlineFilters<T extends string>({ label, options, value, onChange, className }: {
   label:      string;
   options:    { value: T; label: string }[];

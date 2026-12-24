@@ -1,7 +1,4 @@
-/**
- * My Library's Saved calls (IR-766): every saved Call with its tags, Over
- * included, until the reader removes it; an unavailable one says so.
- */
+/** My Library's Saved calls (IR-766). */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastContainer } from "@/components/ui/Toast";

@@ -1,11 +1,6 @@
 /**
- * The radius guard (IR-1043): three corner radii and no arbitrary shadow
- * anywhere in the frontend source.
- *
- * It reads every non-test `.ts`, `.tsx` and `.css` file under `src/` as text and
- * fails naming each file and class, the way the palette guard does. This file
- * and `radius.ts` are the only exceptions because their fixtures are deliberately
- * off-scale. No file is allowlisted: IR-1043 migrated every one.
+ * The radius guard (IR-1043): three corner radii and no arbitrary shadow. This file and `radius.ts` are
+ * excluded because their fixtures are off-scale; nothing is allowlisted.
  */
 import { describe, expect, it } from "vitest";
 

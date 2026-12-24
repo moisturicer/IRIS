@@ -1,13 +1,7 @@
 /**
- * My research, grouped by who has each record now (IR-410; spec §4.9 as
- * amended 2026-10-11).
- *
- * Every rule reads a server field: `workflow_state` for what waits on the
- * owner, `holders` for who is reviewing, and `pipeline_status` for drafts and
- * finished records. Nothing here works out a stage; it only files what the
- * server already said. A record lands in exactly one section, the first whose
- * rule it meets; the rules cover every `PipelineStatus`, so none is dropped.
- * A section with nothing in it is left out.
+ * My research, grouped by who has each record now (IR-410; spec §4.9). Every rule reads a server field;
+ * nothing here works out a stage. A record lands in the first section whose rule it meets, and the rules
+ * cover every `PipelineStatus`.
  */
 import type { MyResearchItem, Party } from "@/types/records";
 
@@ -18,7 +12,6 @@ export type ResearchSectionId =
 export interface ResearchSection {
   id:     ResearchSectionId;
   title:  string;
-  /** One line under the title saying what the section means. */
   note?:  string;
   items:  MyResearchItem[];
 }
@@ -28,7 +21,7 @@ const OFFICES: ReadonlySet<Party> = new Set<Party>(["itso", "ierc", "ktto"]);
 const holds = (item: MyResearchItem, test: (party: Party) => boolean) =>
   item.holders.some((holder) => test(holder.party));
 
-/** Rules in display order; the first that matches files the record. */
+/** In display order; the first match wins. */
 const RULES: ReadonlyArray<Omit<ResearchSection, "items"> & { match: (item: MyResearchItem) => boolean }> = [
   {
     id: "waiting",
@@ -73,7 +66,6 @@ const RULES: ReadonlyArray<Omit<ResearchSection, "items"> & { match: (item: MyRe
   },
 ];
 
-/** The order sections are shown in: what needs the owner, then the review path, then the rest. */
 const DISPLAY_ORDER: readonly ResearchSectionId[] = [
   "waiting", "adviser", "offices", "rdco", "review", "drafts", "finished", "deleting", "archived",
 ];
@@ -93,7 +85,7 @@ export function groupResearch(items: readonly MyResearchItem[]): ResearchSection
   });
 }
 
-/** The filters over My submissions, each a set of sections (no counts). */
+/** Each filter is a set of sections. */
 export type ResearchFilter = "all" | "waiting" | "review" | "drafts" | "finished";
 
 export const RESEARCH_FILTERS: { value: ResearchFilter; label: string }[] = [
@@ -115,7 +107,6 @@ export function inFilter(section: ResearchSection, filter: ResearchFilter): bool
   return filter === "all" || FILTER_SECTIONS[filter].includes(section.id);
 }
 
-/** One group of My submissions: a filter and the records it holds. */
 export interface FilterGroup {
   id:    Exclude<ResearchFilter, "all">;
   title: string;
@@ -123,15 +114,10 @@ export interface FilterGroup {
   items: MyResearchItem[];
 }
 
-// The headings say it; a line under each repeated them (IR-1306). Kept empty, so a group's shape stays.
+// Empty on purpose: the headings say it (IR-1306).
 const GROUP_NOTES: Record<FilterGroup["id"], string> = { waiting: "", review: "", drafts: "", finished: "" };
 
-/**
- * The owner's records filed under the filters, in filter order. The
- * holder-level sections still decide where a record lands and its order
- * inside a group (adviser, then offices, then RDCO); an empty group is left
- * out.
- */
+/** The holder-level sections still decide order inside a group; empty groups are left out. */
 export function groupByFilter(items: readonly MyResearchItem[]): FilterGroup[] {
   const sections = groupResearch(items);
   return RESEARCH_FILTERS.flatMap(({ value, label }) => {

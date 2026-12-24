@@ -23,10 +23,8 @@ interface AccountLockedModalProps {
 }
 
 /**
- * Says which lock refused the sign-in, and when it lifts only when someone
- * actually knows (IR-555): a countdown to the server's `unlock_at`, or the
- * browser's own lock's time, and no time at all for RDCO's lock, which lifts
- * only when RDCO unlocks it.
+ * Says which lock refused the sign-in (IR-555): a countdown to the server's `unlock_at`, the browser
+ * lock's own time, or no time for RDCO's lock, which only RDCO lifts.
  */
 export function AccountLockedModal({ open, onClose, lock, returnTo }: AccountLockedModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);

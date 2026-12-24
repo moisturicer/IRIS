@@ -1,23 +1,7 @@
 /**
- * Restoring a session on page load, without spending the token twice (IR-238),
- * from the server's HttpOnly cookie (ADR-072, IR-1222).
- *
- * **The bug this pins.** `AuthBootstrap` calls `hydrateAuth()` from an effect,
- * and the app runs under `React.StrictMode`, which double-invokes effects in
- * development. Both invocations would present the same refresh token, and the
- * server has `ROTATE_REFRESH_TOKENS` and `BLACKLIST_AFTER_ROTATION` on, so the
- * second got a 401 and called `logout()`, wiping the session the first had just
- * restored. `refreshOnce()` closes that; this file asserts the store is behind it.
- *
- * **ADR-072 changed where the token lives.** It is in an HttpOnly cookie the
- * browser sends and the code can't read, so load always asks the server. A
- * missing cookie answers `no_session`, which is "never signed in", not a lost
- * session. Rewritten for IR-1222 on purpose: the earlier version read and
- * wrote `sessionStorage`, which ADR-072 retires.
- *
- * **The fake server rotates and blacklists like the real one,** and keeps the
- * token in a cookie jar the way the browser would. A stub that accepted the
- * same token twice would pass against the broken code.
+ * Restoring a session on load without spending the token twice (IR-238, ADR-072). StrictMode double-invokes
+ * `hydrateAuth`; without `refreshOnce` the second call 401s and logs out. The fake server rotates and
+ * blacklists like the real one: a stub accepting a token twice would pass against broken code.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -100,8 +84,7 @@ describe("hydrateAuth", () => {
   });
 
   it("presents the rotated cookie when a later call does not overlap", async () => {
-    // Not the StrictMode case: a genuinely separate load, after the gate has
-    // reopened. The browser sends whatever the server last set.
+    // A separate load after the gate reopened: the browser sends whatever the server last set.
     jar.cookie = "refresh-0";
 
     const { hydrateAuth } = useAuthStore.getState();

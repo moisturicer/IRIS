@@ -1,10 +1,6 @@
 /**
- * Every routed page names its browser tab (IR-1073, audit NAV-01, WCAG 2.4.2).
- *
- * The title comes from the route table (`handle.title`),
- * and a page that knows more -- a paper, a conversation, a count -- refines it
- * through `usePageTitle`. These tests go through the real route table, so a new
- * route added without a name fails here rather than shipping as "IRIS".
+ * Every routed page names its browser tab (IR-1073, WCAG 2.4.2). These go through the real route table, so
+ * a new unnamed route fails here.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, waitFor } from "@testing-library/react";

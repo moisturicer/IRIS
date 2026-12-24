@@ -7,25 +7,13 @@ import type { RecordListItem } from "@/types/records";
 import { useAuthStore } from "./auth.store";
 
 /**
- * The signed-in reader's reading history (IR-756, ADR-044 §Amendment 2026-11-01).
+ * The reader's reading history (IR-756, ADR-044). It lives on the account and only the reader sees it.
  *
- * History lives on the account: the paper view tells the server a Record was
- * opened, and My Library reads the list back, so a paper opened on a lab PC is
- * there at home. Only the reader can see it. Like the library store it belongs
- * to one session:
+ * - Cleared on every session change and fenced by epoch, so the next person on a shared PC sees nothing.
+ * - While paused the paper view sends no visit, asking the setting on each paper so a resume elsewhere is
+ *   seen; the server refuses to record anyway.
  *
- * - **Cleared on every session change**, and every answer is fenced by the
- *   epoch it was asked in, so the next person on a shared PC never sees the
- *   last one's history or inherits their pause.
- * - **Pausing is the reader's.** My Library no longer offers a pause
- *   (IR-1331), only turning a paused history back on, but the server keeps the
- *   setting. While history is paused the paper view sends
- *   no visit, asking the setting again on each paper so a resume elsewhere is
- *   seen; the server refuses to record anyway, so a second device that has not
- *   heard of a pause still records nothing.
- *
- * Nothing here touches `localStorage`. The old browser copy
- * (`iris_reading_history`) is only ever wiped, by the auth store, never read.
+ * Nothing here touches `localStorage`.
  */
 
 export interface HistoryItem {
@@ -94,10 +82,8 @@ export const useHistoryStore = create<HistoryState>()((set, get) => ({
     if (!useAuthStore.getState().isAuthenticated) return;
     const epoch = currentEpoch();
     try {
-      // Only "kept" is trusted from earlier in the session. A pause is asked
-      // again on every paper: resuming on another device never reaches this
-      // one otherwise, because nothing would be sent to learn of it. A stale
-      // "kept" is harmless, since the server records nothing while paused.
+      // Only "kept" is trusted from earlier: a pause is asked again on every paper, or a resume elsewhere would
+      // never be seen. A stale "kept" is harmless.
       let keep = get().keepHistory;
       if (keep !== true) {
         const { data } = await libraryApi.preferences();

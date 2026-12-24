@@ -12,26 +12,17 @@ import { errorDetail } from "@/lib/errorDetail";
 
 interface RequestDocumentDialogProps {
   recordId: number;
-  /** The parties the reviewer may ask as -- `can_request_document`. Non-empty. */
+  /** From `can_request_document`; non-empty. */
   parties: Party[];
-  /** Display names for those parties, as the server words them. */
   partyLabels: Partial<Record<Party, string>>;
   onClose: () => void;
   onCreated: () => void;
 }
 
 /**
- * Ask the owner for specific documents without a resubmission (IR-262,
- * ADR-022).
- *
- * The picklist is the record type's upload slots, from the server; "Other" is
- * free text for anything the list lacks. Nothing about the record's status or
- * clearances changes, and the dialog says so, because a reviewer used to
- * "Request Revision" for this would otherwise expect it to.
- *
- * Each chosen document may carry the asker's own Template (IR-1381): a file,
- * or for an Adviser one of their My Templates. It is saved with the request,
- * and the item keeps its own copy.
+ * Ask the owner for specific documents without a resubmission (IR-262, ADR-022). No status or clearance
+ * changes, and the dialog says so, because a reviewer used to "Request Revision" would expect it to.
+ * Each document may carry the asker's own Template (IR-1381).
  */
 export function RequestDocumentDialog({
   recordId,
@@ -50,7 +41,7 @@ export function RequestDocumentDialog({
   const [party, setParty] = useState<Party>(parties[0]);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  // Each chosen document's Template, keyed "slot:<id>" or "other" (IR-1381).
+  // Keyed "slot:<id>" or "other" (IR-1381).
   const [templates, setTemplates] = useState<Map<string, Choice>>(new Map());
   const [mine, setMine] = useState<MyTemplate[]>([]);
 
@@ -69,8 +60,7 @@ export function RequestDocumentDialog({
     };
   }, [recordId]);
 
-  // Only an Adviser keeps My Templates; for anyone else the list stays empty
-  // and the picker never shows. A failed read just leaves the file choice.
+  // Only an Adviser keeps My Templates; a failed read just leaves the file choice.
   const asAdviser = parties.includes("adviser");
   useEffect(() => {
     if (!asAdviser) return;
@@ -89,14 +79,12 @@ export function RequestDocumentDialog({
       return next;
     });
 
-  // The documents chosen so far, in the order they are sent.
   const wanted: { key: string; name: string }[] = [
     ...(slots ?? []).filter((s) => chosen.has(s.id)).map((s) => ({ key: `slot:${s.id}`, name: s.name })),
     ...(other.trim() ? [{ key: "other", name: other.trim() }] : []),
   ];
 
-  // Escape, focus in, Tab kept inside, focus back to the opener (IR-158) —
-  // the same hook as `Modal`. Escape still does nothing while sending.
+  // Escape does nothing while sending.
   const panelRef = useRef<HTMLDivElement>(null);
   const closeUnlessSending = useCallback(() => {
     if (!sending) onClose();
@@ -138,7 +126,7 @@ export function RequestDocumentDialog({
         message: message.trim(),
         items,
         ...(parties.length > 1 ? { party } : {}),
-      // A request with no file goes as JSON, exactly as before (IR-1381).
+      // With no file the request goes as JSON.
       }, ...(files.size > 0 ? [files] : []));
       onCreated();
     } catch (err) {
@@ -298,7 +286,7 @@ export function RequestDocumentDialog({
 /** A file sent with the request, or one of the asker's My Templates (IR-1381). */
 type Choice = { kind: "file"; file: File } | { kind: "mine"; id: number };
 
-/** What a Template may be, as the server's `template_files` checks it. */
+/** Matches the server's `template_files` check. */
 const TEMPLATE_TYPES = ".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.png,.jpg,.jpeg";
 
 function TemplateChoice({ id, name, choice, mine, onChange }: {

@@ -1,8 +1,4 @@
-/**
- * Input's error state (IR-359). Maroon is also the focus colour, so an invalid
- * field is told apart by more than its border: the message carries a glyph and
- * the field announces itself invalid.
- */
+/** Maroon is also the focus colour, so an invalid field also has a glyph and `aria-invalid` (IR-359). */
 import { describe, expect, it } from "vitest";
 
 import { renderScreen, screen } from "@/test/render";

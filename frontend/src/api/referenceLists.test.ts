@@ -1,12 +1,6 @@
 /**
- * Reference lists are fetched once per session (IR-1249).
- *
- * Classifications, PSCED codes, record types and colleges change only when an
- * administrator edits them, yet Discover asked for them on every visit, and
- * for classifications twice. Each is now one request per session, shared by
- * every caller and dropped on sign-out. Setup cannot change any of them: the
- * public record-type list is id and name, and Setup edits descriptions,
- * templates and requirements through its own endpoint.
+ * Reference lists are fetched once per session (IR-1249): one request, shared by every caller and
+ * dropped on sign-out. Setup cannot change any of them.
  */
 import { afterEach, describe, expect, it } from "vitest";
 

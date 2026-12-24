@@ -1,7 +1,4 @@
-/**
- * `useFocusRefresh` (ADR-073 amendment 2026-11-28, IR-1351): a page refetches
- * when the tab is shown again, once per burst, and never on a live hint.
- */
+/** `useFocusRefresh` (IR-1351): refetch when the tab is shown, once per burst, never on a hint. */
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

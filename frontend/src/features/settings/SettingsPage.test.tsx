@@ -1,9 +1,4 @@
-/**
- * The Settings password form, asserted through the accessible tree (IR-647).
- *
- * The API now applies the configured password policy, which can refuse one
- * password for several reasons at once. The form must say all of them.
- */
+/** The password policy can refuse one password for several reasons; the form must say all (IR-647). */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route, Routes, useLocation } from "react-router-dom";
 
@@ -115,8 +110,7 @@ describe("changing your password", () => {
   });
 });
 
-// IR-800: the notice shown is the server's current one, not text kept in the
-// frontend, so the old IR-123 wording this test once looked for is gone with it.
+// IR-800: the server's current notice, not text kept in the frontend.
 it("shows the server's current notice beside the account's consent record (IR-800)", async () => {
   const user = userEvent.setup();
   useAuthStore.setState({
@@ -179,8 +173,7 @@ describe("addressable tabs", () => {
     expect(screen.getByLabelText("Current password")).toBeVisible();
   });
 
-  // Changed deliberately by IR-1304: Profile is the first section, so it is the
-  // one a missing or unknown tab opens on (it was Account & security).
+  // Profile is the first section (IR-1304).
   it("opens on Profile when the tab is missing or unknown", () => {
     renderAt("/settings?tab=billing");
 
@@ -189,15 +182,14 @@ describe("addressable tabs", () => {
   });
 });
 
-// IR-933: Profile is its own page; IR-1304: Settings is where it is edited.
+// Settings is where the Profile is edited (IR-1304).
 describe("settings and profile are separate", () => {
   it("has Profile first, then the account sections, opening on Profile", () => {
     renderScreen(<SettingsPage />, { route: "/settings" });
 
     expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
     const nav = screen.getByRole("navigation", { name: "Settings sections" });
-    // Changed deliberately by IR-1245: Help is a section, not a link out; and by
-    // IR-1304: Profile, where it is edited, is the first.
+    // Help is a section (IR-1245) and Profile is first (IR-1304).
     expect(within(nav).getAllByRole("button").map((b) => b.textContent)).toEqual([
       "Profile", "Account & security", "Data privacy & consent", "Role & access", "Help",
     ]);
@@ -205,7 +197,6 @@ describe("settings and profile are separate", () => {
     expect(screen.getByLabelText("First name")).toBeVisible();
   });
 
-  // IR-1245 replaces IR-1217's link: Help opened from Settings stays in Settings.
   it("opens Help as one of its sections, without leaving Settings (IR-1245)", async () => {
     function Where() {
       const { pathname, search } = useLocation();
@@ -233,8 +224,7 @@ describe("settings and profile are separate", () => {
     expect(screen.getByRole("region", { name: "Finding research" })).toBeInTheDocument();
   });
 
-  // jsdom draws no layout, so this pins the rule that keeps every section in
-  // view on a phone; the screen itself is checked by hand (IR-1246).
+  // jsdom has no layout, so this pins the wrapping rule; checked by hand (IR-1246).
   it("wraps its sections on a narrow screen rather than scrolling one out of view (IR-1246)", () => {
     renderScreen(<SettingsPage />, { route: "/settings?tab=help" });
 
@@ -259,8 +249,6 @@ describe("settings and profile are separate", () => {
     }
   });
 
-  // Changed deliberately by IR-1304: Settings now holds the editing (it used to
-  // point away from it), and still links to the Profile it changes.
   it("links to the Profile preview, and holds the editing of it", () => {
     renderScreen(<SettingsPage />, { route: "/settings" });
 

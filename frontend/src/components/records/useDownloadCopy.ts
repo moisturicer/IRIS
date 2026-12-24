@@ -19,10 +19,8 @@ async function refusalDetail(err: unknown): Promise<{ status?: number; detail?: 
 }
 
 /**
- * Save a marked copy of a record through `/records/<id>/download/` (IR-676,
- * ADR-048), never the bytes the reader already holds. Shared by the paper
- * page and My Library's Download requests (IR-743). `onRefused` runs on a
- * 403, when access ended since the screen was loaded.
+ * Save a marked copy through `/records/<id>/download/` (ADR-048), never the bytes the reader already
+ * holds. `onRefused` runs on a 403, when access ended since the screen loaded.
  */
 export function useDownloadCopy(onRefused?: () => void) {
   const addToast = useUIStore((s) => s.addToast);

@@ -28,19 +28,8 @@ const ITEM =
   `flex min-h-11 md:min-h-0 touch:min-h-11 w-full items-center gap-3 rounded-control px-3 py-2 text-left text-sm text-ink hover:bg-selected/60 hover:text-ink ${COLOUR_TRANSITION} ${FOCUS_RING}`;
 
 /**
- * The account menu in the sidebar's user block (IR-413, spec §4.2).
- *
- * Profile, Settings and Sign out live here rather than in the nav
- * list: they are about the person, not places in the research. Help left for
- * the sidebar's footer in IR-1085, where every role finds it without opening
- * a menu. A disclosure
- * (a button that shows and hides a list of links), not an ARIA `menu` --
- * every item is a plain link or button, so Tab and Enter behave exactly as
- * they do everywhere else on the page.
- *
- * Escape closes it and returns focus to the trigger; so does a click outside
- * or Tab leaving it. It opens upward above the user block, or to the right
- * of the collapsed rail.
+ * The account menu in the sidebar's user block (IR-413): Profile, Settings and Sign out. A disclosure,
+ * not an ARIA `menu`, so Tab and Enter behave as elsewhere. Escape returns focus to the trigger.
  */
 export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
   const { user, signOut } = useAuth();
@@ -99,17 +88,14 @@ export function AccountMenu({ collapsed, onNavigate }: AccountMenuProps) {
         if (next && !e.currentTarget.contains(next)) setOpen(false);
       }}
     >
-      {/* The rail's tooltip (IR-1086), on hover and focus; not while the menu is
-          open, which opens to the same side. */}
       <Tooltip label={fullName} disabled={!collapsed || open} className="block">
       <button
         ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
-        // No aria-label: the name is computed from the text below -- the
-        // visible name and role, in order, then a hidden "account menu" -- so
-        // it always begins with what a speech-input user sees (WCAG 2.5.3).
+        // No aria-label: the name comes from the text below, so it begins with what a speech-input user sees
+        // (WCAG 2.5.3).
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "flex w-full items-center gap-3 rounded-control p-2 text-left hover:bg-selected/60",

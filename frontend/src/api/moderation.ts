@@ -2,9 +2,8 @@ import { apiClient } from "./client";
 import type { ReportedComment } from "@/types/records";
 
 /**
- * Comment moderation for RDCO and the System Admin (ADR-032 §7, IR-691):
- * the Reported comments queue, and removing or dismissing. Reporting is a
- * reader's act on the paper (`recordsApi.reportPublicComment`).
+ * Comment moderation for RDCO and the System Admin (ADR-032 §7). Reporting is
+ * `recordsApi.reportPublicComment`.
  */
 export const moderationApi = {
   reportedComments: (options?: { signal?: AbortSignal }) =>

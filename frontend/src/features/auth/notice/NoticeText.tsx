@@ -2,10 +2,8 @@ import { formatDate } from "@/lib/utils";
 import type { DataNotice } from "@/types/notice";
 
 /**
- * The one way IRIS shows a data notice (IR-800): the server's `text` as plain
- * text, every line break kept, no markup, no links. React escapes it, so an
- * angle bracket or an address is shown as the characters it is. A draft has
- * no date yet, which is how the Notices page previews one.
+ * The one way IRIS shows a data notice (IR-800): plain text, line breaks kept, no markup, no links. A draft
+ * has no date yet.
  */
 export function NoticeText({
   notice, headingLevel = 2,

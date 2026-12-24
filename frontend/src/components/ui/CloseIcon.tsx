@@ -1,7 +1,6 @@
 /**
- * The X that closes a dialog, drawn inline (IR-1365). `Modal` and
- * `DialogCloseX` share it. Not Font Awesome's `fa-times`: that font comes from
- * a CDN, and if it fails to load the close control would be invisible.
+ * Drawn inline, not Font Awesome: that font comes from a CDN, and a failed load would hide the close
+ * control (IR-1365).
  */
 export function CloseIcon() {
   return (

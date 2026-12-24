@@ -1,7 +1,4 @@
-/**
- * `useLiveRefresh` (ADR-073 decisions 6 and 8): a page refetches on a hint for
- * one of its topics, on a reconnect, and when shown again, once per burst.
- */
+/** `useLiveRefresh` (ADR-073 decisions 6 and 8). */
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -1,9 +1,6 @@
 /**
- * The password rules the server enforces (IR-819, ASVS 2.1.1/2.1.2/2.1.7), as
- * the forms mirror them. `AUTH_PASSWORD_VALIDATORS` in the backend is the
- * authority: these only let a form say so before it submits. Whether a
- * password is common or has appeared in a breach is the server's to decide,
- * and its refusal is shown verbatim.
+ * The server's password rules, mirrored so a form can say so before submitting (IR-819, ASVS 2.1).
+ * `AUTH_PASSWORD_VALIDATORS` is the authority; common or breached is the server's to decide.
  */
 export const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
@@ -11,7 +8,6 @@ export const PASSWORD_MAX_LENGTH = 128;
 export const PASSWORD_POLICY =
   `At least ${PASSWORD_MIN_LENGTH} characters, and not a common, breached or all-numeric password. Spaces count.`;
 
-/** The form-side length check, or `undefined` when the length is fine. */
 export function passwordLengthError(password: string, field = "Password"): string | undefined {
   // Characters as the server counts them (code points), so an emoji is one.
   const length = [...password].length;
@@ -29,12 +25,8 @@ export type PasswordStrength = {
 const LABELS = ["Too short", "Weak", "Fair", "Good", "Strong"] as const;
 
 /**
- * A rough guide to how hard a password is to guess, for the strength meter.
- *
- * Length counts most, then the mix of letters, digits and symbols. A password
- * made of one repeated character or a single run like "abcdef…" or "123456…"
- * is weak whatever its length. This is guidance only: it can call a password
- * strong that the server still refuses as breached, and the refusal wins.
+ * A rough strength guide for the meter. It can call a password strong that the server still refuses as
+ * breached, and the refusal wins.
  */
 export function passwordStrength(password: string): PasswordStrength {
   const length = [...password].length;

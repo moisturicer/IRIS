@@ -1,12 +1,6 @@
 /**
- * The Full Text Rule's guard (IR-1219; DESIGN.md "The ten allowed cuts").
- *
- * Text is never cut off. It reads every non-test `.ts`, `.tsx` and `.css` file
- * under `src/` and fails naming each file and cut class that is not one of the
- * ten cuts DESIGN.md allows. Each allowed file lists exactly the classes it
- * may hold, so a second cut in the same file fails too. Two of the ten have
- * no entry: a review comment's See more cuts in code (`truncateBody`), not
- * with a class, and no table cell cuts a file name today.
+ * DESIGN.md "The ten allowed cuts" (IR-1219). Each allowed file lists exactly its classes. Two of the ten
+ * have no entry: a review comment's See more cuts in code, and no table cell cuts a file name today.
  */
 import { describe, expect, it } from "vitest";
 

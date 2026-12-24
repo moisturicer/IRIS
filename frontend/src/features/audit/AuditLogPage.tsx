@@ -32,11 +32,7 @@ function readable(value: unknown): ReactNode {
   return typeof value === "string" ? WORDS[value] ?? value : String(value);
 }
 
-/**
- * The Event column's name for a type: the frontend's own wording where it has
- * one, else the server's label (a type added since this page was last edited,
- * IR-913), else the code made readable.
- */
+/** Our wording, else the server's label (IR-913), else the code made readable. */
 function eventName(type: string, serverLabels: ReadonlyMap<string, string>): string {
   return (AUDIT_EVENT_LABELS as Record<string, string>)[type] ?? serverLabels.get(type) ?? label(type);
 }
@@ -61,9 +57,8 @@ export default function AuditLogPage() {
   const [searchParams] = useSearchParams();
   const [initialEventType] = useState(() => searchParams.get("event_type") ?? "");
   const [eventType, setEventType] = useState(initialEventType);
-  // The filter's options come from the server (IR-913), so a new backend event
-  // type is filterable with no frontend change. Until they arrive, or if they
-  // never do, the select offers only "All events" and the log still works.
+  // Options come from the server (IR-913), so a new event type needs no frontend change. If they never
+  // arrive the select offers only "All events" and the log still works.
   const [typeOptions, setTypeOptions] = useState<AuditEventTypeOption[]>([]);
   const [typesFailed, setTypesFailed] = useState(false);
   const [record, setRecord] = useState("");
@@ -73,12 +68,10 @@ export default function AuditLogPage() {
   const [filters, setFilters] = useState<AuditListParams>(initialEventType ? { event_type: initialEventType } : {});
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
-  /** The list read failed (not an export or a form check): the banner offers Try again. */
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  // Read again quietly when the tab is shown (ADR-073 amendment 2026-11-28,
-  // IR-1351): the same filters and page, no spinner, and a failed read keeps
-  // the rows shown. Never on a hint: nearly every act writes a row.
+  // Re-read quietly when the tab is shown (ADR-073): same filters and page, and a failed read keeps the
+  // rows. Never on a hint: nearly every act writes a row.
   const quiet = useRef(false);
   useFocusRefresh(() => {
     if (loading || loadFailed) return;
@@ -90,8 +83,7 @@ export default function AuditLogPage() {
     let active = true;
     auditApi.eventTypes().then(({ data }) => {
       if (!active) return;
-      // An answer that is not a list is a failed request, not a reason to crash the
-      // page: the shape is the server's to keep, and the log works without it.
+      // A non-list answer is a failed request, not a crash; the log works without it.
       if (Array.isArray(data)) { setTypeOptions(data); setTypesFailed(false); }
       else { setTypeOptions([]); setTypesFailed(true); }
     }).catch(() => {
@@ -123,7 +115,6 @@ export default function AuditLogPage() {
     return () => { active = false; };
   }, [filters, page, attempt]);
 
-  // The System Admin's tour (IR-1394), once the first read has settled.
   const tour = usePageTour("audit", { ready: !loading, steps: auditTourSteps() });
 
   async function exportCsv() {
@@ -150,14 +141,12 @@ export default function AuditLogPage() {
       setPage(1);
       setFilters({ event_type: eventType || undefined, record: record ? Number(record) : undefined, user: user ? Number(user) : undefined, from: from || undefined, to: to || undefined });
     }}>
-      {/* One width whatever the types are (IR-1313): it grew from "All events" to
-          the longest type when the list arrived. 20rem holds the longest in full
-          ("Review Threads Closed by Decision" needs 291px in Chromium). */}
+      {/* One width, or it grows when the types arrive (IR-1313). 20rem holds the longest type in full. */}
       <div className="w-full sm:w-80">
       <Select label="Event type" value={eventType} onChange={(e) => setEventType(e.target.value)} aria-describedby={typesFailed ? "audit-event-types-note" : undefined}
         title={eventType ? typeOptions.find((option) => option.type === eventType)?.label ?? eventName(eventType, new Map()) : "All events"}>
         <option value="">All events</option>
-        {/* A type the address chose but the server didn't list (or the list failed): still named, so the filter shown is the one applied. */}
+        {/* A type the address chose but the server didn't list is still named. */}
         {eventType && !typeOptions.some((option) => option.type === eventType) && (
           <option value={eventType}>{eventName(eventType, new Map())}</option>
         )}

@@ -21,7 +21,6 @@ export const auditApi = {
     apiClient.get<PaginatedResponse<AuditEvent>>("/audit/", { params, signal: opts?.signal }),
   exportCsv: (params?: AuditListParams) =>
     apiClient.get<Blob>("/audit/export/", { params, responseType: "blob" }),
-  /** Every event type the log can hold, with the server's labels (IR-913). */
   eventTypes: () => apiClient.get<AuditEventTypeOption[]>("/audit/event-types/"),
   sessions: () => apiClient.get<AuditEvent[]>("/audit/sessions/"),
 };

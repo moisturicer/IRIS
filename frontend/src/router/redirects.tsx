@@ -1,14 +1,6 @@
 /**
- * Old URLs that now lead somewhere else (spec §4.1).
- *
- * Bookmarks, notification links and emails already sent point at these paths,
- * so a removed screen redirects rather than 404s. One entry per URL, and
- * `redirects.test.tsx` follows every entry. The table is complete for §4.1's
- * six (IR-534). IR-783 removes old RDCO addresses without redirects (ADR-051).
- *
- * A `:param` in `path` carries into the same `:param` in `to`, so an old link
- * to a record's documents lands on that record. `byRole` sends a role whose
- * old page went somewhere else to its own destination instead of `to`.
+ * Old URLs sent bookmarks and emails still use (spec §4.1); `redirects.test.tsx` follows every entry. Old
+ * RDCO addresses have no redirect (IR-783, ADR-051). `:param` carries into `to`; `byRole` overrides `to`.
  */
 import { Navigate, useLocation, useParams, type RouteObject } from "react-router-dom";
 import { ROLES, type RoleName } from "@/lib/constants";

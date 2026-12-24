@@ -1,12 +1,7 @@
 /**
- * RDCO's Setup tour and the System Admin's Users, Retention and Audit Log
- * tours' steps (IR-1394). Who is offered each is the tour table's
- * (`tourPages.ts`): the roles each page is shown to.
- *
- * As with the other tours, each builder writes only what is on screen: the
- * page passes what it has, and a step whose target is not reachable drops out.
- * Copy uses the words the page's own controls use. Targets are DOM ids the
- * pages put on their controls.
+ * RDCO's Setup tour and the System Admin's Users, Retention and Audit Log tour steps (IR-1394); who is
+ * offered each is in `tourPages.ts`. A builder writes only what is on screen, and a step whose target is not
+ * reachable drops out.
  */
 import type { TourStep } from "@/components/tour/types";
 import { endWithTakeAgain } from "@/features/onboarding/tourPages";

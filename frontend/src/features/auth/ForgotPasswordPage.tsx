@@ -9,7 +9,6 @@ const COPY: EmailRequestCopy = {
   guidance: "Email may take a few minutes. Check spam, try again after 60 seconds, or contact an administrator.",
 };
 
-/** "Forgot password?" (IR-642, ADR-045 §7). The form is `EmailRequestForm`. */
 export default function ForgotPasswordPage() {
   return <EmailRequestForm id="forgot-email" copy={COPY} request={authApi.requestPasswordReset} />;
 }

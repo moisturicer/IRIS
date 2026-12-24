@@ -1,28 +1,10 @@
 /**
- * Tests for the logout-during-in-flight-refresh race (IR-159 follow-up).
- *
- * Runs under vitest: `npm test` from `frontend/` (IR-210). This file predates
- * the runner and was executed by a hand-written esbuild-plus-node incantation;
- * its assertions are unchanged, only the harness around them is now real.
- * Two things `tokenRefresh.test.ts` didn't need to work around, because this
- * file pulls in the real store rather than an isolated module:
- * `--define:import.meta.env={}` stands in for the Vite-injected env object that
- * `lib/constants.ts` reads `VITE_API_BASE_URL` from; and `authStorage.ts` reads
- * `sessionStorage`/`localStorage` directly, which Node does not provide by
- * default -- the tiny stubs below exist only so this file can import the real
- * store, not to test storage itself.
- *
- * Why this deserves a test: `client.ts`'s response interceptor starts a token
- * refresh, `await`s it, then calls `setTokens`. If `logout()` runs while that
- * `await` is still pending, the promise resolves anyway and, without a check,
- * would call `setTokens` after logout already cleared everything -- quietly
- * re-authenticating a browser the user just signed out of. `sessionEpoch` is the
- * mechanism that lets the interceptor notice; this proves the mechanism itself
- * fires exactly when it must.
+ * The logout-during-in-flight-refresh race (IR-159): without `sessionEpoch`, the refresh's `setTokens` would
+ * quietly sign the browser back in after `logout()`.
  */
 export {}; // every import below is dynamic, so this file needs its own module marker
 
-// --- minimal storage stubs, only so auth.store.ts's imports don't throw ----
+// Minimal storage stubs so auth.store.ts's imports don't throw.
 
 function makeStorage(): Storage {
   const data = new Map<string, string>();
@@ -47,21 +29,16 @@ const { refreshOnce, __resetRefreshState } = await import("../lib/tokenRefresh")
 
 import { beforeEach, test } from "vitest";
 
-// The hand-rolled harness called this before every case; vitest needs it
-// said once, here, or the cases leak refresh state into each other.
+// Without this the cases leak refresh state into each other.
 beforeEach(() => {
   __resetRefreshState();
 });
-
-// --- the smallest assert that does the job ---------------------------------
 
 function assertEqual<T>(actual: T, expected: T, what: string) {
   if (actual !== expected) {
     throw new Error(`${what}: expected ${String(expected)}, got ${String(actual)}`);
   }
 }
-
-// --- cases -----------------------------------------------------------------
 
 test("logout bumps sessionEpoch even while a refresh is in flight", async () => {
   const epochBefore = useAuthStore.getState().sessionEpoch;
@@ -123,4 +100,3 @@ test("clearTokens bumps sessionEpoch the same way logout does", async () => {
   );
 });
 
-// --- report ----------------------------------------------------------------

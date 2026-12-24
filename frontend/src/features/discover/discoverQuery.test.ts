@@ -1,7 +1,4 @@
-/**
- * Discover's one parsed query (IR-560): it round-trips through the URL, and an
- * invalid value falls back to that field's default instead of reaching the API.
- */
+/** Discover's one parsed query round-trips through the URL; an invalid value falls back to its default. */
 import { describe, expect, it } from "vitest";
 
 import {

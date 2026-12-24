@@ -36,7 +36,6 @@ describe("refreshSession", () => {
   });
 
   it("passes on why the server refused the session", async () => {
-    // IR-645: the refusal names a reason, and the login screen says it.
     post.mockRejectedValue(Object.assign(new Error("Request failed with status code 401"), {
       isAxiosError: true,
       response: { status: 401, data: { detail: "This session was signed out.", code: "session_ended" } },
@@ -105,8 +104,6 @@ describe("page load for a signed-out visitor", () => {
   });
 });
 
-// A request refused because the current data notice is unanswered brings the
-// person to the notice screen, wherever it was made from (IR-790).
 describe("a notice_acceptance_required refusal", () => {
   afterEach(() => useNoticeStore.setState({ required: false }));
 

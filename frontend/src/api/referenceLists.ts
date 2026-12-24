@@ -1,21 +1,11 @@
 /**
- * Reference lists, fetched once per session (IR-1249).
+ * Reference lists, fetched once per session (IR-1249). `once` shares one request among every caller:
+ * - callers asking at the same moment share the request in flight;
+ * - a failure is not kept, so the next caller asks again;
+ * - each caller gets its own copy, so one screen sorting a list cannot reorder another's;
+ * - sign-out forgets every list (`auth.store` logout), so another account never reads the last one's.
  *
- * Classifications, PSCED codes, record types and colleges change only when an
- * administrator edits them in Django admin, yet every visit to Discover asked
- * for them again, and for classifications twice. `once` shares one request
- * among every caller in the session:
- *
- *  - callers asking at the same moment share the request in flight;
- *  - a failure is not kept, so the next caller asks again;
- *  - each caller gets its own copy of the data, so one screen sorting a list
- *    cannot reorder another's;
- *  - sign-out forgets every list (`auth.store` logout), so another account
- *    never reads the last one's.
- *
- * A list an administrator edits mid-session shows on the next reload. Setup
- * cannot change any of these: the public record-type list is id and name, and
- * Setup edits descriptions, templates and requirements through its own endpoint.
+ * A list edited in Django admin mid-session shows on the next reload.
  */
 import type { AxiosResponse } from "axios";
 

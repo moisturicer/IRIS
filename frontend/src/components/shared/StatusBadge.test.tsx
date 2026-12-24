@@ -1,10 +1,4 @@
-/**
- * The workflow state badge (IR-259).
- *
- * It shows the label the API wrote (`workflow_state_label`) and takes only its
- * colour from `workflow_state`. Its stored-status form went with the
- * Evaluation screen (IR-274), and with it the test that pinned it.
- */
+/** The badge shows the API's `workflow_state_label`; only the colour comes from `workflow_state` (IR-259). */
 import { describe, expect, it } from "vitest";
 
 import { renderScreen, screen } from "@/test/render";

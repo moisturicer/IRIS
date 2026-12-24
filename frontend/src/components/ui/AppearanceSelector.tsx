@@ -69,7 +69,6 @@ function AppearancePreview({ preference }: { preference: ThemePreference }) {
   );
 }
 
-/** A reusable, native-radio appearance choice with a fixed palette preview. */
 export function AppearanceSelector({ name, preference, onPreferenceChange }: AppearanceSelectorProps) {
   return (
     <fieldset className="mx-2 mt-2 min-w-0 border-b border-divider pb-2">

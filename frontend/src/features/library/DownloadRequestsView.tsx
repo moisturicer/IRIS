@@ -16,7 +16,6 @@ import type { ReaderDownloadRequest } from "@/types/records";
 
 const DATE = "d MMM yyyy";
 
-/** The state's words and tone. Granted names its end date. */
 function stateLabel(request: ReaderDownloadRequest): { text: string; tone: string } {
   switch (request.state) {
     case "pending":
@@ -35,9 +34,8 @@ function stateLabel(request: ReaderDownloadRequest): { text: string; tone: strin
   }
 }
 
-// The secondary pill at row size, written out whole (IR-1302): with no
-// tailwind-merge, PILL_SECONDARY's px-5 and gap-2 outranked a smaller px or gap
-// added after them, so these buttons rendered at 20px a side whatever was asked.
+// Written out whole (IR-1302): with no tailwind-merge, PILL_SECONDARY's px-5 and gap-2 outrank smaller
+// ones added after.
 const ACTION = cn(
   "inline-flex items-center justify-center gap-1.5 min-h-9 px-4 rounded-full text-small font-semibold",
   "bg-transparent text-ink-quiet ring-1 ring-field hover:bg-selected/60 hover:text-ink",
@@ -99,11 +97,7 @@ function RequestRow({ request, onCancel, onDownload, onRequestAgain, busy }: Row
   );
 }
 
-/**
- * My Library's Download requests (IR-743, ADR-048): every request the reader
- * made, newest first, from `/records/download-requests/mine/`. The server
- * says each one's state and what it offers; this only shows them.
- */
+/** My Library's Download requests (IR-743, ADR-048). The server says each one's state and what it offers. */
 export function DownloadRequestsView() {
   const [requests, setRequests] = useState<ReaderDownloadRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -161,7 +155,6 @@ export function DownloadRequestsView() {
         icon="fa-file-arrow-down"
         title="No download requests yet"
         message="When you ask RDCO for a copy of a paper, the request and its answer appear here."
-        // A copy is asked for from a paper's page, found on Discover (audit LAY-06).
         action={<ButtonLink to="/" variant="outline">Browse Discover</ButtonLink>}
       />
     );

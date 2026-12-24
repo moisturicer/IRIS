@@ -1,25 +1,11 @@
 #!/usr/bin/env node
-// Scan the BUILT frontend (dist/) for secrets (IR-918).
+// Scan the BUILT frontend (dist/) for secrets (IR-918): CI's secret scan and `npm audit` never read what the
+// browser is handed.
+// Checks secret patterns, the values of secret-named env vars, and secret-named `VITE_` variables.
+// No dependencies on purpose. A finding shows only the first characters, so the CI log is not a second leak.
 //
-// Why this exists: CI's secret scan reads the repository and `npm audit` reads
-// the lockfile, but neither reads what the browser is actually handed. Vite
-// inlines every `VITE_*` variable and every imported file into the bundle, so a
-// key can reach every visitor without ever appearing in a committed file.
-//
-// Three checks, all on the output of `npm run build`:
-//   1. high-confidence secret patterns (cloud keys, tokens, private keys, JWTs,
-//      passwords inside URLs);
-//   2. the VALUES of environment variables whose names look secret (from the
-//      process environment and the `.env*` files Vite also loads), wherever
-//      they appear, in whatever shape;
-//   3. any `VITE_` variable named like a secret -- Vite would inline it.
-//
-// Zero dependencies on purpose: a scanner nobody has to install cannot drift.
-// A finding names the file and the rule and shows only the first characters of
-// what it matched, so the CI log does not become a second leak.
-//
-// Usage:  node scripts/bundle-scan.mjs [dist-dir]      (default: dist)
-// Exit:   0 clean · 1 finding · 2 nothing to scan / bad input
+// Usage: node scripts/bundle-scan.mjs [dist-dir]   (default: dist)
+// Exit:  0 clean · 1 finding · 2 nothing to scan / bad input
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,7 +16,6 @@ const TEXT_EXTENSIONS = new Set([
   ".svg", ".xml", ".webmanifest", ".md", ".yml", ".yaml", ".env",
 ]);
 
-/** A variable whose NAME says it holds a credential. */
 const SECRET_NAME = /(SECRET|PASSWORD|PASSWD|PASSPHRASE|TOKEN|PRIVATE|CREDENTIAL|API_?KEY|ACCESS_?KEY|AUTH_?KEY|(^|_)KEY$)/i;
 /** Shorter values are flags, ports and words ("true", "5432"): too common to search for. */
 const MIN_SECRET_VALUE_LENGTH = 12;
@@ -51,7 +36,6 @@ export const SECRET_PATTERNS = [
 /** `abcd…` -- enough to find it, not enough to use it. */
 const redact = (text) => `${text.slice(0, 4)}… (${text.length} chars)`;
 
-/** Environment variables whose names look secret and whose values are long enough to search for. */
 export function secretEnvValues(env) {
   return Object.entries(env)
     .filter(([name, value]) => SECRET_NAME.test(name) && typeof value === "string" && value.length >= MIN_SECRET_VALUE_LENGTH)
@@ -63,7 +47,6 @@ export function secretLookingPublicVariables(env) {
   return Object.keys(env).filter((name) => name.startsWith("VITE_") && SECRET_NAME.test(name));
 }
 
-/** Findings in one file's text. `secrets` comes from `secretEnvValues`. */
 export function scanText(text, { file, secrets }) {
   const findings = [];
   for (const { rule, regex } of SECRET_PATTERNS) {
@@ -117,10 +100,8 @@ export function readEnvFiles(dir) {
 }
 
 /**
- * The command CI runs. Returns the exit code. `envDir`, when given, is a
- * directory whose `.env*` files are read as well as `env` (the CLI passes the
- * working directory; the tests leave it off so a developer's own files cannot
- * change their outcome).
+ * The command CI runs; returns the exit code. Tests leave `envDir` off so a developer's own
+ * `.env*` files cannot change their outcome.
  */
 export function main(argv, env, io = console, envDir = null) {
   const dir = argv[0] ?? "dist";

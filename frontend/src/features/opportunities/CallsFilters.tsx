@@ -10,7 +10,6 @@ import type { OpportunityType } from "@/types/opportunities";
 
 import { OPPORTUNITY_TYPES } from "./opportunityUtils";
 
-/** A choice in the panel: soft maroon when on, as the board's chips were. */
 function choiceClass(on: boolean) {
   return cn(
     "inline-flex shrink-0 items-center gap-1.5 min-h-11 lg:min-h-9 px-3 rounded-full border text-small font-medium whitespace-nowrap",
@@ -30,20 +29,15 @@ interface CallsFiltersProps {
   value:      CallsFilterValue;
   onChange:   (next: CallsFilterValue) => void;
   areas:      string[];
-  /** What each type would show, given the search, Area and Saved. */
   typeCounts: Map<OpportunityType, number>;
   allCount:   number;
   savedCount: number;
   resultCount: number;
-  /** The Filters button's id, for the page tour. */
+  /** For the page tour. */
   id?: string;
 }
 
-/**
- * One Filters control for the board (IR-1407): type, Area and Saved in one
- * panel, as Discover's (IR-1190), at the end of the search row; its count
- * says how many are on.
- */
+/** Type, Area and Saved in one panel (IR-1407). */
 export function CallsFilters({
   value, onChange, areas, typeCounts, allCount, savedCount, resultCount, id,
 }: CallsFiltersProps) {
@@ -125,7 +119,7 @@ export function CallsFilters({
                 ))}
               </div>
             </fieldset>
-            {/* The chosen Area in full on hover: one typed by staff can run long (IR-1313). */}
+            {/* A staff-typed Area can run long (IR-1313). */}
             <Select id={areaId} label="Area" size="sm" value={value.area} title={value.area || "All Areas"}
               onChange={(e) => onChange({ ...value, area: e.target.value })}>
               <option value="">All Areas</option>

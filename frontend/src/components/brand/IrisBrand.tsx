@@ -13,14 +13,11 @@ import {
 } from "./brandPaths";
 
 /**
- * The Folio Ribbon identity (IR-744): the IRIS mark, its wordmark, the loader
- * and the two product glyphs, all traced from the approved concept artwork
- * (docs/brand/folio-ribbon/final). Everything fills with `currentColor`, so a
- * `text-accent` or `text-action-ink` class sets the colour; the reversed versions
- * are only ever white on Binding Maroon.
+ * The Folio Ribbon identity (IR-744), traced from docs/brand/folio-ribbon/final. Everything fills with
+ * `currentColor`; reversed versions are only ever white on Binding Maroon.
  *
- * Give a mark a `title` when it is the only thing naming IRIS; leave it out
- * when adjacent text already does, and the SVG is hidden from assistive tech.
+ * Give a mark a `title` when it is the only thing naming IRIS; otherwise the SVG is hidden from
+ * assistive tech.
  */
 
 interface GlyphProps {
@@ -54,7 +51,6 @@ export function IrisMark({ className = "h-8 w-8", title }: GlyphProps) {
   );
 }
 
-/** The IRIS wordmark, outlined from the concept artwork. */
 export function IrisWordmark({ className = "h-4", title }: GlyphProps) {
   return (
     <svg viewBox={WORDMARK_VIEWBOX} className={className} fill="currentColor" fillRule="evenodd" {...a11y(title)}>
@@ -64,13 +60,8 @@ export function IrisWordmark({ className = "h-4", title }: GlyphProps) {
 }
 
 /**
- * The loader: the concept board's storyboard on a 2 s loop (one leaf, its
- * partner, then the ribbons close, leaving the I standing in the white space
- * between them; the I itself is never drawn). Under reduced motion it
- * becomes a slow fade (see `.iris-loading` in index.css).
- *
- * With a `label` it is a polite status; without one it is decorative, for
- * callers that already announce their own loading state.
+ * The loader, a 2 s loop (see `.iris-loading` in index.css, a slow fade under reduced motion). With a
+ * `label` it is a polite status; without one it is decorative.
  */
 export function IrisLoader({ className = "h-8 w-8 text-accent", label }: { className?: string; label?: string }) {
   const svg = (
@@ -104,10 +95,8 @@ export function SearchGlyph({ className = "h-4 w-4", title }: GlyphProps) {
 }
 
 /**
- * Ask IRIS: a speech bubble with the mark's serif I cut out of it, so the
- * page or the maroon tile shows through the letter. At rest it is one path;
- * `answering` sets the I in type (top serif, stem, bottom serif; 1.8 s loop)
- * through a mask, because a hole in a single path cannot be animated.
+ * Ask IRIS's bubble. At rest it is one path; `answering` animates the I through a mask, because a hole in
+ * a single path cannot be animated.
  */
 export function AskIrisGlyph({ className = "h-5 w-5", title, answering = false }: GlyphProps & { answering?: boolean }) {
   const maskId = `iris-ask-mask-${useId().replace(/:/g, "")}`;

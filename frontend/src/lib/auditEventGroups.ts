@@ -1,18 +1,8 @@
 import { AUDIT_EVENT_GROUPS } from "@/types/audit";
 
 /**
- * Turns the event types the server lists into the Audit Log filter's groups
- * (IR-913).
- *
- * The server owns *which* types exist and what each is called; the frontend owns
- * only how they are *grouped*, because a group is presentation. That split is
- * what lets a backend PR add an event type with no frontend change:
- *
- *  - a type the frontend groups appears under its group, with the server's label;
- *  - a type it has never heard of appears under "Other", so it is filterable the
- *    moment the backend has it, and ungrouped until someone groups it here;
- *  - a type still grouped here that the server no longer has is simply not listed,
- *    so a stale key can never put a choice in the filter that the log would refuse.
+ * The server owns which event types exist and their labels; the frontend only groups them (IR-913). An
+ * ungrouped type appears under "Other"; a grouped key the server dropped is not listed.
  */
 
 export interface AuditEventTypeOption {

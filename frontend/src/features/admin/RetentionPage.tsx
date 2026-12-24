@@ -1,20 +1,9 @@
 /**
- * The System Admin's Retention page (ADR-051 §3 and §19, IR-795).
+ * The System Admin's Retention page (ADR-051 §3, §19). A blank period erases nothing, and a period is
+ * entered only once the data protection officer approved it. Saving one that would erase something now asks
+ * first, with the server's count.
  *
- * Lists each kind of personal data the daily cleanup can erase, with its
- * period and when the cleanup last ran. A blank period erases nothing, and a
- * period is entered only once the data protection officer has approved it:
- * the page says both before anything else.
- *
- * Saving a period first asks the server how many items it would erase now.
- * If any would go, the count is shown and the System Admin confirms before
- * the period is saved. Saving blank, or a period that would erase nothing,
- * saves at once. A refused value shows against its field.
- *
- *   GET   /settings/<key>/
- *   GET   /settings/<key>/erasure-preview/?days=N
- *   PATCH /settings/<key>/                         {value}
- *   GET   /audit/?event_type=RETENTION_CLEANUP_RUN  the latest run and its counts
+ * GET /settings/<key>/erasure-preview/?days=N
  */
 import { useId, useState, type FormEvent } from "react";
 import { accountsApi } from "@/api/accounts";
@@ -46,7 +35,7 @@ export const RETENTION_TYPES = [
     key: "download_notes",
     settingKey: "retention.download_notes_days",
     label: "Download request notes",
-    /** What `n` erased items are, in words: the cleanup counts requests, not notes. */
+    /** The cleanup counts requests, not notes. */
     items: (n: number) => `the notes of ${n} download ${n === 1 ? "request" : "requests"}`,
     description:
       "A reader's note on a download request, and RDCO's decline or revocation note. " +
@@ -209,7 +198,6 @@ async function readPage(signal: AbortSignal) {
 export default function RetentionPage() {
   const read = useApiRead(readPage, []);
   const data = read.data;
-  // The System Admin's tour (IR-1394).
   const tour = usePageTour("retention", {
     ready: read.status !== "loading",
     steps: retentionTourSteps({ listed: read.status === "ready" && Boolean(data) }),

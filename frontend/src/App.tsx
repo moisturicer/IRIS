@@ -9,7 +9,7 @@ export default function App() {
       <AuthBootstrap>
         <RouterProvider router={router} />
       </AuthBootstrap>
-      {/* Global toast notifications -- rendered outside the router so they survive page transitions */}
+      {/* Outside the router so toasts survive page transitions. */}
       <ToastContainer />
     </>
   );

@@ -17,7 +17,6 @@ export default function SessionsPage() {
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [loading,  setLoading]  = useState(true);
   const [error,    setError]    = useState<string | null>(null);
-  // The session the revoke dialog is asking about, and whether it is in flight.
   const [revokeTarget, setRevokeTarget] = useState<ActiveSession | null>(null);
   const [revoking,     setRevoking]     = useState(false);
   const addToast = useUIStore((s) => s.addToast);
@@ -39,8 +38,6 @@ export default function SessionsPage() {
 
   useEffect(() => { load(); }, []);
 
-  // Asked in ConfirmDialog (IR-1028); the result is a toast either way, with
-  // the server's own reason on a refusal.
   const handleRevoke = async () => {
     if (!revokeTarget) return;
     const target = revokeTarget;
@@ -65,7 +62,6 @@ export default function SessionsPage() {
         description="All currently active JWT sessions. Revoking a session forces the user to log in again."
       />
 
-      {/* Refresh button */}
       <div className="flex justify-end mb-4">
         <Button
           ref={refreshFocus.ref}
@@ -79,19 +75,16 @@ export default function SessionsPage() {
         </Button>
       </div>
 
-      {/* Error */}
       {error && (
         <LoadFailedAlert message={error} onRetry={load} className="mb-4" />
       )}
 
-      {/* Loading */}
       {loading && (
         <div className="flex justify-center py-16">
           <Spinner size="lg" label="Loading sessions" onRetry={load} />
         </div>
       )}
 
-      {/* Empty state */}
       {!loading && !error && sessions.length === 0 && (
         <div className="flex flex-col items-center justify-center py-16 text-ink-quiet">
           <i className="fas fa-shield-alt text-4xl mb-3" aria-hidden />
@@ -100,10 +93,8 @@ export default function SessionsPage() {
         </div>
       )}
 
-      {/* Sessions table */}
       {!loading && sessions.length > 0 && (
         <div className="bg-surface rounded-card border border-divider overflow-hidden">
-          {/* Count badge */}
           <div className="px-4 py-3 border-b border-divider flex items-center justify-between">
             <span className="text-small text-ink-quiet font-medium">
               {sessions.length} active session{sessions.length !== 1 ? "s" : ""}
@@ -152,7 +143,6 @@ export default function SessionsPage() {
         </div>
       )}
 
-      {/* Names whose session it is, so a slip on the wrong row is seen. */}
       <ConfirmDialog
         open={!!revokeTarget}
         title={revokeTarget ? `Revoke ${whose(revokeTarget)}'s session?` : ""}

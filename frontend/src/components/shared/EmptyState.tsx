@@ -9,22 +9,15 @@ interface EmptyStateProps {
   message?: ReactNode;
   /** The next step, when there is one: a button or link the caller renders. */
   action?:  ReactNode;
-  /**
-   * `error` is for a load that failed, not for an empty result. It is
-   * announced as an alert, and its icon sits on maroon rather than grey.
-   */
+  /** For a load that failed, not an empty result; announced as an alert. */
   tone?:    "neutral" | "error";
   /** Draw it as a card of its own, for a feed with no other frame around it. */
   framed?:  boolean;
 }
 
 /**
- * What a list, feed or section shows when it has nothing to show (IR-405).
- *
- * One component for every screen, so "nothing here yet", "nothing matches"
- * and "this did not load" look and read alike everywhere. The title is a
- * heading, so it can be reached by heading navigation like the content it
- * stands in for.
+ * What a list, feed or section shows when it has nothing (IR-405). The title is a heading, so heading
+ * navigation reaches it.
  */
 export function EmptyState({
   icon = "fa-inbox",

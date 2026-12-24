@@ -10,11 +10,7 @@ interface PaperCiteModalProps {
   onClose: () => void;
 }
 
-/**
- * Citation builder. Every string is derived from the record's own fields —
- * authors, title and year — so nothing here depends on metadata IRIS does not
- * actually store.
- */
+/** Every string comes from the record's own fields, nothing IRIS does not store. */
 export function PaperCiteModal({ record, isOpen, onClose }: PaperCiteModalProps) {
   const [style, setStyle] = useState<CitationStyle>("APA");
   const [copied, setCopied] = useState(false);
@@ -43,7 +39,6 @@ export function PaperCiteModal({ record, isOpen, onClose }: PaperCiteModalProps)
           <span className="font-semibold text-ink-quiet">{record.title}</span>
         </p>
 
-        {/* Style switcher */}
         <div className="flex items-center gap-1.5">
           {CITATION_STYLES.map((option) => (
             <button
@@ -62,7 +57,6 @@ export function PaperCiteModal({ record, isOpen, onClose }: PaperCiteModalProps)
           ))}
         </div>
 
-        {/* Citation body */}
         <pre className="bg-canvas border border-divider/70 rounded-control p-4 text-xs text-ink whitespace-pre-wrap break-words font-mono leading-relaxed max-h-64 overflow-y-auto">
           {citation}
         </pre>

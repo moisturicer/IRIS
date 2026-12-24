@@ -1,8 +1,6 @@
 /**
- * The one way IRIS shows a data notice (ADR-051 decisions 16-17, IR-800):
- * the server's `text`, as plain text with its line breaks, under its version
- * and date. Registration, the notice screen, Settings, the sign-in header and
- * the Notices page's preview all render it, so a preview is what readers see.
+ * The one way IRIS shows a data notice (IR-800). Every surface renders it, so the Notices page's preview is
+ * what readers see.
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@/test/render";

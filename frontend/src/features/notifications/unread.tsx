@@ -1,9 +1,6 @@
 /**
- * What "unread" means, and how a notification is grouped and dated, once, for
- * the bell and the page (IR-1137).
- *
- * Waiting on the reader: not read, and its task has not ended. A resolved
- * notification (ADR-069) is history, never unread.
+ * What "unread" means, and how notifications are grouped and dated (IR-1137). Unread is not read and task
+ * not ended: a resolved notification (ADR-069) is history.
  */
 import { differenceInCalendarDays, formatDistanceToNowStrict, parseISO } from "date-fns";
 
@@ -12,7 +9,7 @@ import type { Notification } from "@/types/notifications";
 
 export const isUnread = (n: Notification) => !n.is_read && n.resolved_at == null;
 
-/** The maroon dot that marks an unread row; transparent otherwise, so text stays aligned. */
+/** Transparent otherwise, so text stays aligned. */
 export function UnreadDot({ unread, className }: { unread: boolean; className?: string }) {
   return (
     <span
@@ -22,15 +19,10 @@ export function UnreadDot({ unread, className }: { unread: boolean; className?: 
   );
 }
 
-/** The word a screen reader hears where sighted readers see the dot. */
 export function UnreadWord({ unread }: { unread: boolean }) {
   return unread ? <span className="sr-only">Unread: </span> : null;
 }
 
-/**
- * The server's settled line as a small outlined pill with a check (ADR-069):
- * what happened and when, so nothing on the row still asks the reader to act.
- */
 export function ResolvedPill({ label }: { label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-ink px-2.5 py-0.5 text-label font-semibold text-ink">
@@ -40,7 +32,6 @@ export function ResolvedPill({ label }: { label: string }) {
   );
 }
 
-/** The band a notification sits under: Today, Yesterday, This week, then Earlier. */
 export function dayGroup(createdAt: string, now: Date): string {
   const days = differenceInCalendarDays(now, parseISO(createdAt));
   if (days <= 0) return "Today";
@@ -49,7 +40,6 @@ export function dayGroup(createdAt: string, now: Date): string {
   return "Earlier";
 }
 
-/** "3 hours ago" for today, otherwise "29 Oct". */
 export function when(createdAt: string, now: Date): string {
   const date = parseISO(createdAt);
   return differenceInCalendarDays(now, date) <= 0
@@ -57,7 +47,6 @@ export function when(createdAt: string, now: Date): string {
     : formatDate(createdAt, "d MMM");
 }
 
-/** Items in their given order, split into consecutive-by-label groups. */
 export function groupByDay<T extends Notification>(items: T[], now: Date): { label: string; items: T[] }[] {
   const byDay = new Map<string, T[]>();
   for (const n of items) {
@@ -67,6 +56,5 @@ export function groupByDay<T extends Notification>(items: T[], now: Date): { lab
   return [...byDay.entries()].map(([label, group]) => ({ label, items: group }));
 }
 
-/** The grey band that names a group, inset and rounded as in the prototype. */
 export const GROUP_BAND =
   "mx-2 my-1.5 rounded-control bg-selected/60 px-3 py-1.5 text-small font-semibold text-ink-quiet";

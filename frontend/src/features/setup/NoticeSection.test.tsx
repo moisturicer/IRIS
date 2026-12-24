@@ -1,9 +1,6 @@
 /**
- * Setup's Notice section (ADR-051 decisions 16-17 as amended by ADR-063
- * decision 9; IR-800, on Setup since IR-972): RDCO publishes the next version
- * of the one data notice by pasting it, and reads every version. The server
- * refuses anyone else (`test_notice_publish.py`); the System Admin reads
- * publications in the Audit Log (`redirects.test.tsx`).
+ * Setup's Notice section (ADR-051 decisions 16-17): RDCO publishes and reads every version. The server
+ * refuses anyone else (`test_notice_publish.py`).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { noticeApi, type NoticeVersion } from "@/api/notice";

@@ -4,35 +4,20 @@ import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 import { cn } from "@/lib/utils";
 import { SELECTED } from "@/components/ui/highlightRoles";
 
-/**
- * An option always carries the stable value the API expects (`value`) plus the
- * label a human reads. Options are supplied by the caller — the page builds
- * them from reference-data endpoints, so nothing here is hard-coded.
- */
+/** Options come from reference-data endpoints; `value` is what the API expects. */
 export interface FilterOption {
   value: string;
   label: string;
 }
 
 interface BaseProps {
-  /**
-   * What the control filters, e.g. "Type". It is drawn above the button as a
-   * visible label (IR-1082), and the button's accessible name is that label
-   * followed by what is chosen ("Type Project"), so the visible words and the
-   * name agree and the name always starts with the label.
-   */
+  /** Drawn above the button, and the accessible name is it followed by the choice, so the two agree (IR-1082). */
   name: string;
   options: FilterOption[];
-  /** Shown in place of the list while reference data is still loading. */
   loading?: boolean;
-  /** Shown when the endpoint returned nothing. */
   emptyHint?: string;
-  /**
-   * The list opens in the flow under the button rather than floating over the
-   * page. For the filter sheet, whose scrolling body would clip a popover.
-   */
+  /** In flow, not floating: the filter sheet's scrolling body would clip a popover. */
   inline?: boolean;
-  /** Stretch to the container's width, for the stacked sheet layout. */
   block?: boolean;
 }
 
@@ -50,7 +35,6 @@ interface MultiProps extends BaseProps {
 
 type DiscoverFilterDropdownProps = SingleProps | MultiProps;
 
-/** Single-select uses this sentinel for "no filter applied". */
 export const ALL_VALUE = "all";
 
 export function DiscoverFilterDropdown(props: DiscoverFilterDropdownProps) {
@@ -72,8 +56,7 @@ export function DiscoverFilterDropdown(props: DiscoverFilterDropdownProps) {
       }
     }
     function handleKeyDown(e: KeyboardEvent) {
-      // Close this list only. In the filter sheet the same Escape would also
-      // close the dialog; catching it first keeps one key press to one closing.
+      // Stop the same Escape also closing the filter sheet.
       if (e.key === "Escape") {
         e.stopPropagation();
         setOpen(false);
@@ -91,7 +74,6 @@ export function DiscoverFilterDropdown(props: DiscoverFilterDropdownProps) {
 
   const isActive = props.multi ? props.selected.length > 0 : props.selected !== ALL_VALUE && props.selected !== "";
 
-  /** What the button shows under its label: the choice, or "Any" when nothing narrows. */
   const valueText = props.multi
     ? props.selected.length === 0
       ? "Any"

@@ -1,15 +1,6 @@
 /**
- * The upload zone (IR-405), which replaces `FileUploadZone`.
- *
- * The parent still owns the upload itself. This component owns what the author
- * meets before and around it:
- * - a refusal before anything is sent, naming the limit that was broken;
- * - progress a screen reader can hear;
- * - a failure that can be retried without choosing the file again.
- *
- * Checking is opt-in through `validate`. The two screens that used
- * `FileUploadZone` do not ask for it, so they keep exactly the behaviour they
- * had.
+ * The upload zone (IR-405). The parent owns the upload; this owns the refusal before sending, audible
+ * progress, and retry without choosing the file again. Checking is opt-in through `validate`.
  */
 import { describe, expect, it, vi } from "vitest";
 

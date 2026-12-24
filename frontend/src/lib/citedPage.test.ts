@@ -32,14 +32,6 @@ describe("the page a citation asked for", () => {
   });
 });
 
-// `paperHrefAtPage` (the `#page=N` fragment link to a raw PDF URL) and its
-// three tests above are deleted, deliberately, not merely outdated (IR-335):
-// IR-334 put the manuscript behind `IsAuthenticated`, and a plain `<a href>`
-// navigation built from that function carries no `Authorization` header, so
-// every link it produced now 401s. `PaperPdfReader` fetches the file through
-// `apiClient` instead, and `citationNavigationState` below replaces the
-// paper-URL-as-string approach with the citation itself.
-
 const liveCitation: Citation = {
   marker:       1,
   chunk_id:     11,
@@ -69,10 +61,8 @@ describe("carrying a citation to the paper view", () => {
 });
 
 /**
- * A citation followed from inside Paper Chat says so (IR-355), and only
- * that: the panel keeps its own conversation open across the navigation.
- * Any other way of arriving -- Discover, a typed URL, an in-page link, Ask
- * IRIS's own transcript -- carries no such mark.
+ * Only a citation followed from inside Paper Chat is marked, so the panel keeps its conversation open
+ * (IR-355).
  */
 describe("marking a citation followed from Paper Chat", () => {
   it("marks the state when the citation came from Paper Chat", () => {

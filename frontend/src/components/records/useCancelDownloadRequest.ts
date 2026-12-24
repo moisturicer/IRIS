@@ -4,9 +4,8 @@ import { recordsApi } from "@/api/records";
 import { useUIStore } from "@/store/ui.store";
 
 /**
- * Withdraw the reader's own pending download request (IR-688's endpoint,
- * offered by IR-743 on the paper page and in My Library). `onSettled` runs
- * either way: cancelled, or decided since the screen loaded, the state moved.
+ * Withdraw the reader's own pending download request (IR-688, IR-743). `onSettled` runs either way:
+ * cancelled, or decided since the screen loaded, the state moved.
  */
 export function useCancelDownloadRequest(onSettled?: () => void) {
   const addToast = useUIStore((s) => s.addToast);

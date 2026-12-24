@@ -7,27 +7,14 @@ import type { RecordListItem } from "@/types/records";
 import { useAuthStore } from "./auth.store";
 
 /**
- * The signed-in reader's saved Records, Reading status (IR-566, ADR-044 §6)
- * and own folders (IR-572, ADR-070).
+ * The reader's saved Records, Reading status (IR-566, ADR-044 §6) and folders (IR-572, ADR-070), in one
+ * store so screens can't disagree.
  *
- * One store, so Discover, the Record page and My Library can never disagree.
- * It belongs to one session:
+ * - Cleared on every session change; a response from an earlier `sessionEpoch` is dropped.
+ * - Writes show at once and roll back if refused. Creating a folder waits, since the server names it.
  *
- * - **Cleared on every session change.** `sessionEpoch` moves on sign-in,
- *   sign-out and session end, so the next person on a shared PC starts empty.
- * - **Fenced.** Every request remembers the epoch it was made in; a response
- *   that lands after the epoch moved is dropped, never shown to the next
- *   account.
- * - **Optimistic, with a visible rollback.** A write shows at once; if the
- *   server refuses it, the previous state comes back and `failure` says so.
- *   Creating a folder is the one exception: it waits for the server, which
- *   names the folder, then shows it.
- *
- * A folder holds saved papers, as the server does: filing an unsaved paper
- * shows it saved, and unsaving takes it out of every folder. Taking a paper
- * out of a folder never unsaves it.
- *
- * Nothing here touches `localStorage` (ADR-044 §7).
+ * A folder holds saved papers: filing saves, unsaving removes from every folder, removing from a folder
+ * never unsaves. Nothing here touches `localStorage` (ADR-044 §7).
  */
 
 export const READING_STATUSES: { value: ReadingStatus; label: string; icon: string }[] = [
@@ -406,15 +393,11 @@ function restore(
   return next;
 }
 
-/** Saved items, newest first. */
 export function sortedItems(items: Record<number, LibraryItem>): LibraryItem[] {
   return Object.values(items).sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
 
-/**
- * A new session starts with an empty library. Subscribing here keeps the auth
- * store from having to know this one exists (the IR-746 pattern).
- */
+/** A new session starts empty; subscribing here keeps the auth store unaware of this one (IR-746). */
 useAuthStore.subscribe((state, previous) => {
   if (state.sessionEpoch !== previous.sessionEpoch) {
     writes.clear();

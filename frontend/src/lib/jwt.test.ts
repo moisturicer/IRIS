@@ -1,10 +1,6 @@
 /**
- * Reading claims out of an access token (IR-916).
- *
- * Nothing here verifies a signature, and nothing in the browser can: the Django
- * API is the real boundary (NFR-S4). What matters is that a malformed token is
- * `null` rather than an exception, because the route guard calls this on every
- * navigation.
+ * Reading claims out of an access token (IR-916). The browser can't verify a signature (NFR-S4: the API is
+ * the boundary); a malformed token must be `null`, not an exception, since the route guard calls this.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 

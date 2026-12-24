@@ -4,12 +4,7 @@ interface PageHeaderProps {
   actions?:    React.ReactNode;
 }
 
-/**
- * The head of a page: its one `h1`, a line saying what the page is for, and
- * the page's actions (IR-405; spec §4.12). The title is set in the display
- * face like every content title. On a phone the actions wrap under the title
- * rather than squeezing it.
- */
+/** The head of a page: its one `h1`, what the page is for, and its actions (IR-405; spec §4.12). */
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-section">

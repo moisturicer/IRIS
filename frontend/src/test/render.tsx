@@ -1,29 +1,12 @@
-/**
- * The one rendering helper (IR-210).
- *
- * Screens go through this rather than calling `render` directly, so that the
- * providers a screen needs live in one place. Today that is only the router (a data router, IR-1312) --
- * auth and UI state are Zustand stores, which need no provider -- but the point
- * is that when a second provider appears it is added here and every existing
- * test picks it up.
- */
+/** Screens render through this rather than `render`, so providers live in one place (IR-210). */
 import { render, type RenderOptions, type RenderResult } from "@testing-library/react";
 import { createMemoryRouter, parsePath, RouterProvider } from "react-router-dom";
 import { createContext, useContext, useState, type ReactElement, type ReactNode } from "react";
 
 export interface RenderScreenOptions extends Omit<RenderOptions, "wrapper"> {
-  /**
-   * The entry the router starts on. `LoginPage` reads `?reason=session_expired`
-   * off the query string, so a test that wants that banner asks for it here
-   * rather than reaching into the component.
-   */
+  /** The entry the router starts on, e.g. for `?reason=session_expired`. */
   route?: string;
-  /**
-   * Router state on that entry — what a `<Navigate state={...}>` would have
-   * left behind. The route guard hands the login screen the page the visitor
-   * asked for this way (IR-236), so a test of that hand-off has to be able to
-   * set it up the same way the guard does, rather than by stubbing a hook.
-   */
+  /** Router state on that entry, as the route guard leaves it (IR-236). */
   state?: unknown;
 }
 
@@ -38,9 +21,7 @@ export function renderScreen(
   ui: ReactElement,
   { route = "/", state, ...options }: RenderScreenOptions = {},
 ): RenderResult {
-  // A data router, as the app's own `createBrowserRouter` is, so a screen
-  // may use `useBlocker` (IR-1312). One route matches every address, so the
-  // screen renders wherever the test navigates, as it did under MemoryRouter.
+  // A data router, so a screen may use `useBlocker` (IR-1312). One route matches every address.
   function Providers({ children }: { children: ReactNode }) {
     const [router] = useState(() =>
       createMemoryRouter([{ path: "*", element: <ScreenSlot /> }], {

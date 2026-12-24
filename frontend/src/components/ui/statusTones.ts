@@ -1,26 +1,16 @@
 /**
- * The five status tones (IR-356, IR-1290; 01-design-system.md section 0),
- * shared so that every screen says the same thing with the same colour
- * (IR-358).
- *
- * A tone is chosen by what a state means, never by which screen shows it, and
- * it is never the only signal: whatever wears it also carries a label, and the
- * states that stop a record carry an icon too.
- *
- * No tone is filled (IR-1290). A solid maroon fill is the one action to take
- * next, so a status that needs someone is a maroon outline instead and can
- * never be mistaken for a button.
+ * The five status tones (IR-356, IR-1290). A tone is chosen by what a state means and is never the only
+ * signal. No tone is filled: a solid maroon fill is the one action to take next.
  */
 export const TONES = {
-  /** Not yet with a reviewer. */
   quiet:     "bg-transparent text-ink ring-1 ring-divider",
-  /** With a reviewer, or recoverable. Amber text and outline on white (IR-1290). */
+  /** With a reviewer, or recoverable. */
   active:    "bg-surface text-review ring-1 ring-review-line",
-  /** An office cleared it or kept its clearance. Green text and outline on white (IR-1290). */
+  /** An office cleared it or kept its clearance. */
   cleared:   "bg-surface text-cleared ring-1 ring-cleared-line",
-  /** Terminal or blocking: someone must act. A maroon outline, never a fill (IR-1290). */
+  /** Terminal or blocking: someone must act. */
   attention: "bg-surface text-attention ring-[1.5px] ring-focus",
-  /** Finished. An Ink outline on white, so it never out-shouts a title (IR-1097). */
+  /** Finished. Never out-shouts a title (IR-1097). */
   settled:   "bg-surface text-ink ring-1 ring-ink",
 } as const;
 

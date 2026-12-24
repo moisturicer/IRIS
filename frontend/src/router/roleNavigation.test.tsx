@@ -92,8 +92,7 @@ describe("role-owned addresses (IR-783)", () => {
   });
 });
 
-// IR-1085: the console is gated by its own entry in the access map, the one the
-// sidebar lists it from, so an Adviser who types the address is refused.
+// IR-1085: an Adviser who types the console address is refused.
 describe("the office console address (IR-1085)", () => {
   it.each([ROLES.ADVISER, ROLES.STUDENT, ROLES.SYSTEM_ADMIN])("refuses %s", async (role) => {
     visit("/review/office", role, false, REVIEWS);

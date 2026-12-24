@@ -1,11 +1,6 @@
 /**
- * The small tag under a notification, in plain words (audit US-10).
- *
- * The server's notification types are system names ("New Record (Proposal /
- * Thesis)", "Record Routed"). The sentence above the tag already says what
- * happened, so the tag only names the kind of thing, in sentence case. A type
- * this map has not met falls back to its own name, cut at any bracket or
- * dash and put in sentence case, so a new server type never shows a raw code.
+ * The server's types are system names, so the tag names only the kind of thing (audit US-10). An unmapped
+ * type falls back to its own name, cut and sentence-cased, never a raw code.
  */
 const PLAIN: Record<string, string> = {
   "New Record (Proposal / Thesis)": "New submission",
@@ -21,7 +16,7 @@ export function notificationTypeLabel(name: string): string {
   if (known) return known;
   const base = name.split(/\s+[(-]/)[0].trim();
   if (!base) return "";
-  // Sentence case, but an acronym ("IERC", "RDCO") keeps its capitals.
+  // Acronyms keep their capitals.
   const words = base.split(/\s+/).map((word, i) =>
     word.length > 1 && word === word.toUpperCase() ? word : i === 0 ? word : word.toLowerCase(),
   );

@@ -2,14 +2,8 @@ import { TONES } from "@/components/ui/statusTones";
 import { cn } from "@/lib/utils";
 
 /**
- * A staff request's state, as a chip (IR-363): role, delete and download
- * requests all say the same thing the same way.
- *
- * Each state carries its word and an icon, so it never
- * reads by colour alone (01-design-system.md section 0). Tones by meaning
- * (IR-358): pending is quiet grey, approved is near-black, declined and revoked
- * are maroon. An approval whose access has expired goes quiet again; the caller
- * puts the expiry beside it, so the grey is explained.
+ * A staff request's state (IR-363): word and icon, so never colour alone. An expired approval goes quiet
+ * again; the caller shows the expiry beside it.
  */
 export type RequestState = "pending" | "approved" | "declined" | "revoked" | "cancelled";
 

@@ -1,16 +1,6 @@
 /**
- * The login screen, asserted through the accessible tree (IR-210).
- *
- * This file is the tracer bullet for the frontend test seam. IR-204 repaired
- * this screen's accessibility by hand and recorded the result in a PR body;
- * that evidence was true when written and stopped being checkable the moment
- * the file was next edited. These tests convert it into a standing assertion.
- *
- * **Every query goes through the accessible tree** -- by role and accessible
- * name, or by label. None by class name, `data-testid`, or component internals.
- * That is not a style rule: the accessible tree is what a screen reader walks,
- * so a test that can still find a control after its label association breaks is
- * a test that cannot detect the bug this suite exists to catch.
+ * The login screen, asserted through the accessible tree (IR-210): never by class, test id or internals, so
+ * a broken label association fails here.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Route, Routes, useLocation } from "react-router-dom";
@@ -34,17 +24,13 @@ describe("the login screen", () => {
   it("gives every control an accessible name", () => {
     renderScreen(<LoginPage />, { route: "/login" });
 
-    // `getByRole` resolves the name the way an assistive technology would --
-    // through the <label for>, not the visible text's position on screen.
     expect(screen.getByRole("textbox", { name: "Email address" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
 
-    // A password input has no implicit ARIA role, so it is unreachable by role
-    // and is queried by its label instead. Still the accessible tree.
+    // A password input has no ARIA role, so it is queried by its label.
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
 
-    // The show/hide toggle's visible text is "Show", but 2.5.3 wants the
-    // accessible name to start with it -- hence the aria-label IR-204 added.
+    // 2.5.3: the accessible name starts with the visible "Show".
     expect(screen.getByRole("button", { name: "Show password" })).toBeInTheDocument();
   });
 
@@ -74,10 +60,7 @@ describe("the login screen", () => {
 
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
-    // The assertion that matters: not "the text appears somewhere on screen",
-    // but "the text is announced *for this field*". A message rendered next to
-    // an input it is not associated with reads, to a screen reader user, as an
-    // unexplained error on a field they cannot identify.
+    // The message must be announced for this field, not merely appear on screen.
     await waitFor(() => {
       expect(screen.getByRole("textbox", { name: "Email address" })).toHaveAccessibleDescription(
         "Email is required.",
@@ -106,12 +89,6 @@ describe("the login screen", () => {
   });
 });
 
-/**
- * The Dossier frame (IR-706; IR-704 stories 1-5, 12, 58).
- *
- * The visible headline is the page's one `<h1>` (IR-1093); the masthead above
- * it carries both logos, so the page still says whose system this is.
- */
 describe("the frame sign in opens in", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -185,7 +162,6 @@ describe("the frame sign in opens in", () => {
     await user.click(within(footer).getByRole("link", { name: "Terms" }));
     const terms = screen.getByRole("dialog", { name: "Terms" });
     expect(terms).toHaveTextContent(/pending institutional review/i);
-    // One X closes it; there is no second close button (IR-1364).
     expect(within(terms).getAllByRole("button")).toHaveLength(1);
     await user.click(within(terms).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -208,10 +184,8 @@ describe("the frame sign in opens in", () => {
 
     const dialog = await screen.findByRole("alertdialog", { name: "Invalid email or password" });
     expect(dialog).toHaveAccessibleDescription(/check your credentials/);
-    // Nothing is added inside the page, so the form does not move. The dialog
-    // is the one thing that speaks; the fields say nothing. `aria-live` has no
-    // role to query by, so live regions are read as attributes -- still the
-    // accessible tree, never a class or test id.
+    // The form does not move and only the dialog speaks. `aria-live` has no role, so live regions are read as
+    // attributes.
     expect(container.ownerDocument.querySelectorAll('[role="alert"], [role="status"], [aria-live]')).toHaveLength(0);
     const email = screen.getByRole("textbox", { name: "Email address" });
     expect(email).toBeInvalid();
@@ -245,22 +219,13 @@ describe("the frame sign in opens in", () => {
 });
 
 /**
- * Where a successful sign-in lands (IR-236).
- *
- * The destination is the whole point of the ticket, and it is also the one
- * piece of this screen that takes an instruction from outside the code. Both
- * halves are pinned: it goes where it was asked, and it refuses to be told to
- * go somewhere off-origin.
+ * Where a successful sign-in lands (IR-236). The destination comes from outside the code, so it must also
+ * refuse to go off-origin.
  */
 describe("where the login screen sends you", () => {
   const KTTO_USER = makeUser();
 
-  /**
-   * The landing page this user gets by default. Read from `landing.ts`
-   * rather than hardcoded, so these tests assert "fell back to the existing
-   * default" -- which is the acceptance criterion -- instead of quietly
-   * becoming a second, competing definition of where KTTO lands.
-   */
+  /** Read from `landing.ts` so this asserts "fell back to the default", not a second definition of it. */
   const ROLE_DEFAULT = landingPathFor(KTTO_USER);
 
   function acceptAnyPassword() {
@@ -269,7 +234,6 @@ describe("where the login screen sends you", () => {
     } as Awaited<ReturnType<typeof authApi.login>>);
   }
 
-  /** Renders the landing page's own path so the test can read where it ended up. */
   function LandedOn() {
     const location = useLocation();
     return <h1>{`landed on ${location.pathname}${location.search}${location.hash}`}</h1>;
@@ -285,7 +249,6 @@ describe("where the login screen sends you", () => {
     );
   }
 
-  /** Close the signed-out dialog the way a person does, with its own button (IR-1197). */
   async function closeSignedOutDialog() {
     await userEvent.setup().click(screen.getByRole("button", { name: "Sign in again" }));
   }
@@ -319,8 +282,7 @@ describe("where the login screen sends you", () => {
   });
 
   it("skips a saved page this account's role may not open, and lands on its own home page (IR-1207)", async () => {
-    // The page an RDCO account was on when it signed out. A KTTO account
-    // signing in next must not be sent to "this page is not for you".
+    // A KTTO account signing in next must not be sent to RDCO's page.
     acceptAnyPassword();
     renderLoginAt("/login", { from: "/rdco/users" });
 
@@ -431,9 +393,7 @@ describe("where the login screen sends you", () => {
   });
 
   it("honours a destination that survived a full page load in the query string", async () => {
-    // The idle-timeout path is a `window.location` assignment, so router state
-    // is gone by the time the login screen mounts. `?next=` is how the
-    // destination gets across (`lib/authSession.ts`).
+    // The idle timeout is a full page load, so `?next=` carries the destination (`lib/authSession.ts`).
     acceptAnyPassword();
     renderLoginAt("/login?reason=session_expired&next=%2Frecords%2F42");
 
@@ -459,11 +419,8 @@ describe("where the login screen sends you", () => {
   });
 
   /**
-   * Landing on the role default is necessary evidence but not sufficient: the
-   * default is where a visitor with *no* destination goes too, so on its own
-   * that assertion would still pass if the whole feature were deleted. The
-   * second assertion is the discriminating one -- it says the hostile value was
-   * not followed, rather than merely that something else happened.
+   * The default is also where no destination goes, so the second assertion is the discriminating one: the
+   * hostile value was not followed.
    */
   async function expectHostileDestinationRefused() {
     await waitFor(() => {
@@ -528,9 +485,7 @@ describe("where the login screen sends you", () => {
   });
 
   it("keeps the destination when the session-ended dialog is closed first", async () => {
-    // `dismissSignedOutNotice` navigates to clear the dialog's reason out of
-    // router state. Reading the destination at submit time instead of on mount
-    // would mean closing the dialog quietly threw the destination away.
+    // Dismissing the dialog clears router state, so reading the destination at submit would lose it.
     acceptAnyPassword();
     renderLoginAt("/login", { reason: "session_expired", from: "/review/12/evaluate" });
 
@@ -545,11 +500,8 @@ describe("where the login screen sends you", () => {
   });
 
   /**
-   * One device, two accounts, one after the other (IR-1242).
-   *
-   * These run the real route guard in front of a page every role may open,
-   * because that is where the leak was: Help passed IR-1207's role check, so
-   * the next account landed on the page the previous one left open.
+   * One device, two accounts (IR-1242). Runs the real route guard, because Help passed the role check and
+   * leaked to the next account.
    */
   describe("after another account on this device", () => {
     const RDCO_USER = makeUser({ id: 21, email: "rdco@cit.edu", role_name: ROLES.RDCO });
@@ -648,17 +600,8 @@ describe("where the login screen sends you", () => {
   });
 });
 
-/**
- * What a failed sign-in says (IR-536, IR-200 defect 2).
- *
- * Before this, any failure without a JSON `detail` -- an nginx 502, a 500, a
- * dropped connection -- fell back to "Invalid email or password", and people
- * re-checked a password that was never wrong. One case per row of IR-536's
- * table, and the "can't be reached" cases are pinned to say nothing about the
- * email or password at all.
- */
+/** What a failed sign-in says (IR-536). An outage must never read as a wrong password. */
 describe("what a failed sign-in says", () => {
-  /** The shape axios rejects with when the server answered. */
   function serverReplied(status: number, data: unknown) {
     return Object.assign(new Error(`Request failed with status code ${status}`), {
       isAxiosError: true,
@@ -666,7 +609,6 @@ describe("what a failed sign-in says", () => {
     });
   }
 
-  /** The shape axios rejects with when nothing came back: offline, DNS, CORS. */
   function noResponse() {
     return Object.assign(new Error("Network Error"), { isAxiosError: true, request: {} });
   }
@@ -755,9 +697,7 @@ describe("what a failed sign-in says", () => {
   });
 
   it("opens the account-locked dialog on django-axes' plain-text 429", async () => {
-    // The server-side lock (AXES_FAILURE_LIMIT) answers in text, not JSON, so
-    // it has no `detail`. It must still read as a lock, not as an outage --
-    // and a fresh tab, with no client-side count, meets it first.
+    // The server lock answers in text, not JSON; it must still read as a lock, not an outage.
     failSignInWith(
       serverReplied(
         429,
@@ -869,12 +809,7 @@ describe("what a failed sign-in says", () => {
     await expectNoBlockingA11yViolations(container);
   });
 
-  /**
-   * Which lock it is, and when it lifts (IR-555). The dialog used to say "try
-   * again in 15:00" for every lock. axes lifts after its own cool-off, and
-   * RDCO's manual lock never lifts on its own, so the dialog now counts down
-   * only to a time the server gave it.
-   */
+  /** Which lock it is, and when it lifts (IR-555): the dialog counts down only to a time the server gave it. */
   describe("the locked dialog", () => {
     it("moves focus inside, traps Tab, and returns focus when Escape closes it", async () => {
       // jsdom has no layout; report a visible rect for the browser focus trap.
@@ -955,9 +890,7 @@ describe("what a failed sign-in says", () => {
       expect(dialog).toHaveTextContent(/try again in (15:00|14:59)/i);
     });
 
-    // Each reply is built when its test runs, not when the file is collected:
-    // an unlock time fixed at collection had passed by the time a slow run
-    // reached it, and the dialog had already closed itself (IR-1303).
+    // Built when the test runs: a time fixed at collection could pass before a slow run reached it (IR-1303).
     it.each([
       ["an axes lockout", () => serverReplied(429, { code: "too_many_attempts", detail: "Locked.", unlock_at: new Date(Date.now() + 60_000).toISOString() })],
       ["an RDCO lock", () => serverReplied(403, { detail: "Account is locked.", code: "locked_by_admin" })],
@@ -973,12 +906,7 @@ describe("what a failed sign-in says", () => {
   });
 });
 
-/**
- * "Forgot password?" (IR-536, then IR-642). IR-536 replaced a toast-only dead
- * end with a disclosure naming RDCO, because there was no self-service reset.
- * ADR-045 adds one, so the control is now a link to it; RDCO stays in the
- * recovery email and the confirmation as support guidance.
- */
+/** "Forgot password?" links to self-service reset (ADR-045). */
 describe("forgot password", () => {
   afterEach(() => {
     useUIStore.setState({ toasts: [] });
@@ -1011,13 +939,8 @@ describe("forgot password", () => {
 });
 
 /**
- * Why the session ended (IR-645).
- *
- * The server's refusal names a reason (`code`), and `lib/authSession.ts`
- * carries it across the full page load as `?code=`. Each reason has its own
- * message: someone who signed out in another tab must not be told they were
- * away too long. A missing or unknown code keeps the inactivity message, which
- * is what every sign-out said before.
+ * Why the session ended (IR-645): the server's `code` arrives as `?code=`; a missing or unknown one keeps
+ * the inactivity message.
  */
 describe("why the session ended", () => {
   const cases = [
@@ -1037,14 +960,11 @@ describe("why the session ended", () => {
       route: `/login?reason=session_expired&code=${code}`,
     });
 
-    // Named by its title and described by its text, as a screen reader announces it.
     const dialog = screen.getByRole("dialog", { name: title });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toHaveAccessibleDescription(text);
-    // In front of the page, not a box inside the sign-in card.
     expect(screen.getByRole("heading", { name: "Welcome back" }).closest("[role=dialog]")).toBeNull();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    // Focus starts inside it.
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
     await expectNoBlockingA11yViolations(container);
   });
@@ -1117,7 +1037,6 @@ describe("why the session ended", () => {
   });
 });
 
-/** After changing a password in Settings, every session ends (IR-642); why is a dialog too (IR-1197). */
 describe("after a password change", () => {
   it("says so in a dialog, which closes", async () => {
     const user = userEvent.setup();
@@ -1133,7 +1052,6 @@ describe("after a password change", () => {
   });
 });
 
-/** The address the router holds, so a test can see a query cleared. */
 function AddressProbe() {
   const location = useLocation();
   return <h2>{`address ${location.pathname}${location.search}`}</h2>;

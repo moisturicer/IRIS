@@ -5,7 +5,7 @@ import { recordsApi } from "@/api/records";
 import { fieldError } from "@/lib/errorDetail";
 import { useUIStore } from "@/store/ui.store";
 
-/** The longest note a reader may leave (IR-688; the server enforces it too). */
+/** The server enforces it too (IR-688). */
 const NOTE_MAX_LENGTH = 500;
 
 interface DownloadRequestModalProps {
@@ -13,7 +13,6 @@ interface DownloadRequestModalProps {
   onClose:     () => void;
   recordId:    number;
   recordTitle: string;
-  /** Called after a request is submitted successfully. */
   onSubmitted?: () => void;
 }
 

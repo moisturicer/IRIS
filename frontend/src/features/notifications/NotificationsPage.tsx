@@ -1,16 +1,7 @@
 /**
- * Notifications page -- the full feed, grouped by day, with an Unread filter.
- * The bell in the sidebar answers "is there anything new?"; this page answers
- * "what has happened to my records?".
- *
- * A notification whose task has ended (`resolved_at`, set by the server and
- * never inferred here) is history: it shows a settled line instead of asking
- * for anything, and it is never counted as unread.
- *
- * A notification about a record is itself the link: selecting the row goes to
- * the record and marks the notification read, the way the bell's items do. A
- * notification with no record has only the mark-read control. Days are the viewer's own, from
- * each timestamp in the browser's time zone (IR-1137).
+ * The full feed, grouped by day, with an Unread filter. A notification whose task ended (`resolved_at`,
+ * set by the server) is history and never counted unread. A record's notification is a link that marks it
+ * read. Days are in the viewer's time zone (IR-1137).
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -30,7 +21,7 @@ import { GROUP_BAND, groupByDay, isUnread, ResolvedPill, UnreadDot, UnreadWord, 
 import { notificationsTourSteps, TOUR_TARGETS } from "@/features/onboarding/studentTours";
 import { usePageTour } from "@/features/onboarding/usePageTour";
 
-// Inset, so the ring is not clipped by the list's rounded, overflow-hidden frame.
+// Inset, or the list's overflow-hidden frame clips the ring.
 const FOCUS_RING_INSET = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus";
 
 const FAILED_LEAD = "Couldn't update your notifications.";
@@ -41,13 +32,11 @@ export default function NotificationsPage() {
   const { markRead, markAllRead } = useNotificationsStore();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
-  // A failed load is not an empty inbox (IR-745): saying "No notifications
-  // yet" after an error would tell the reader something untrue.
+  // A failed load is not an empty inbox (IR-745).
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [filter, setFilter] = useState<Filter>("all");
-  // A failed mark-read or mark-all is said, not swallowed: the row would
-  // otherwise look read while the server still holds it unread.
+  // Said, or the row would look read while the server holds it unread.
   const [actionError, setActionError] = useState<string | null>(null);
 
   const load = () => {
@@ -79,8 +68,7 @@ export default function NotificationsPage() {
     }
   };
 
-  // Opening a record is navigation first: a failed read flag is re-synced on
-  // the next load and is not worth holding the reader back for.
+  // Navigate first: a failed read flag re-syncs on the next load.
   const handleOpen = (n: Notification) => {
     if (n.is_read) return;
     setRead(n.id);
@@ -123,7 +111,6 @@ export default function NotificationsPage() {
       {label}
       {value === "unread" && (
         <>
-          {/* A real space, so the accessible name reads "Unread 3". */}
           {" "}
           <span className="tabular-nums opacity-80">{unreadCount}</span>
         </>
@@ -138,7 +125,6 @@ export default function NotificationsPage() {
         title="Notifications"
         description="Updates on your records and reviews. Select one to go to its record."
         actions={
-          // Always there, as in the prototype; nothing to do at zero unread.
           <Button id={TOUR_TARGETS.notifications.markAll} variant="outline" size="sm" onClick={handleMarkAllRead} disabled={unreadCount === 0}>
             <i className="fas fa-check-double mr-2" aria-hidden />
             Mark all as read
@@ -225,7 +211,6 @@ function NotificationRow({ n, time, onOpen, onMarkRead }: RowProps) {
 
   const body = (
     <>
-      {/* Unread mark: a maroon dot, with the word for screen readers beside the text. */}
       <UnreadDot unread={unread} className="mt-2" />
 
       <div className="flex-1 min-w-0">
@@ -240,14 +225,13 @@ function NotificationRow({ n, time, onOpen, onMarkRead }: RowProps) {
         </span>
         <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-ink-quiet">
           <time dateTime={n.created_at}>{time}</time>
-          {/* The server's own words, never worked out here (ADR-069). */}
+          {/* The server's words (ADR-069). */}
           {resolved && <ResolvedPill label={n.resolved_label} />}
         </span>
       </div>
     </>
   );
 
-  // The whole row is the link: its text is its accessible name.
   if (href != null) {
     return (
       <li>
@@ -273,7 +257,6 @@ function NotificationRow({ n, time, onOpen, onMarkRead }: RowProps) {
   return (
     <li className="flex items-start gap-3 px-5 py-4">
       {body}
-      {/* A notification with nowhere to open is not a link; this is its way to be read. */}
       {unread && (
         <button
           type="button"

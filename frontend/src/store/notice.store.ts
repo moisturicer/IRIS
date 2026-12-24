@@ -1,13 +1,8 @@
 import { create } from "zustand";
 
 /**
- * Whether the signed-in person must answer the data notice before anything
- * else (ADR-054 decision 3, IR-790).
- *
- * Set from two places: a `notice_acceptance_required` refusal on any request
- * (`api/client.ts`), so a notice published while someone works reaches them on
- * their next request, and `hydrateAuth`, so a refresh lands them back on the
- * screen. Cleared only by answering, or by signing out.
+ * Whether the person must answer the data notice before anything else (ADR-054 decision 3, IR-790). Set by
+ * a refused request (`api/client.ts`) and by `hydrateAuth`; cleared by answering or signing out.
  */
 interface NoticeState {
   required: boolean;

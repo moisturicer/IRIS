@@ -1,7 +1,4 @@
-/**
- * Settings' "Download my data" and "Delete my account" (ADR-051 §8, §11 and
- * decision 13, IR-787), asserted through the Settings page a person opens.
- */
+/** Settings' "Download my data" and "Delete my account" (ADR-051 §8, §11, IR-787). */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { accountsApi, type MyDeletionRequest } from "@/api/accounts";
 import { useAuthStore } from "@/store/auth.store";

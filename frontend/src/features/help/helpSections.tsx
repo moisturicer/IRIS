@@ -9,7 +9,6 @@ import { canAccess, hasReviewWork } from "@/lib/access";
 import type { RoleName } from "@/lib/constants";
 import type { ReviewAccess } from "@/types/auth";
 
-/** Who is reading Help: enough to know which screens they can open. */
 export interface HelpReader {
   role:          RoleName | null | undefined;
   reviewAccess?: ReviewAccess | null;
@@ -18,14 +17,10 @@ export interface HelpReader {
 }
 
 export interface HelpSection {
-  /** The anchor: `/settings?tab=help#<id>` (`/help#<id>` redirects there). Stable, because other screens link to it. */
+  /** Stable: other screens link to it (`/settings?tab=help#<id>`). */
   id:    string;
   title: string;
-  /**
-   * Whether this reader sees the section. Each one asks the same question the
-   * sidebar and route guards ask (`lib/access.ts`), so Help never explains a
-   * screen the reader cannot open. Absent means everyone.
-   */
+  /** Asks the same question as the sidebar and route guards (`lib/access.ts`). Absent means everyone. */
   shownTo?: (reader: HelpReader) => boolean;
   body: ReactNode;
 }
@@ -33,11 +28,8 @@ export interface HelpSection {
 const reviews = (r: HelpReader) => canAccess(r.role, "reviewQueue") && hasReviewWork(r.reviewAccess);
 
 /**
- * Help's content (IR-745), in reading order.
- *
- * Written in the project's vocabulary (CONTEXT.md) and describing only what
- * is built: PRODUCT.md's honest-copy rule applies to Help as much as to any
- * screen. When a feature changes, its section here changes with it.
+ * In reading order, in CONTEXT.md's vocabulary, describing only what is built (PRODUCT.md honest copy).
+ * When a feature changes, change its section.
  */
 export const HELP_SECTIONS: HelpSection[] = [
   {
@@ -316,7 +308,6 @@ export const HELP_SECTIONS: HelpSection[] = [
   },
 ];
 
-/** The sections this reader sees, in order. */
 export function sectionsFor(reader: HelpReader): HelpSection[] {
   return HELP_SECTIONS.filter((s) => !s.shownTo || s.shownTo(reader));
 }

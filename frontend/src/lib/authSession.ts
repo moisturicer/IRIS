@@ -53,18 +53,9 @@ export function clearLockout(identifier: string): void {
 const SESSION_ACCOUNT_KEY = "iris_session_account";
 
 /**
- * Whose session this tab last held (IR-1242).
- *
- * The login screen sends a person back to the page their session ended on
- * (IR-236), but on a shared lab machine the person signing in next may be
- * someone else, and the page the last account left open is not theirs to land
- * on. The account id is the only thing kept: it says whose page it was, and
- * nothing about it. `sessionStorage` because the idle-timeout path reaches the
- * login screen through a full page load, which nothing in memory survives, and
- * because it ends with the tab.
- *
- * Storage can be unavailable (a locked-down browser); then nothing is known,
- * and the login screen behaves as it did before this was kept.
+ * Whose session this tab last held (IR-1242): on a shared PC the next person must not land on the last
+ * one's page (IR-236). Only the id is kept, in `sessionStorage` so it survives the idle-timeout full page
+ * load. If storage is unavailable nothing is known.
  */
 export function rememberSessionAccount(id: number): void {
   try {
@@ -83,7 +74,6 @@ export function forgetSessionAccount(): void {
   }
 }
 
-/** The account this tab last held a session for, or `null` when none is known. */
 export function sessionAccount(): number | null {
   try {
     const raw = sessionStorage.getItem(SESSION_ACCOUNT_KEY);
@@ -96,10 +86,8 @@ export function sessionAccount(): number | null {
 }
 
 /**
- * What the login screen says for each reason the server gives for refusing a
- * session (IR-645, `apps/accounts/sessions.py`). Inactivity is the default:
- * it is what a refusal with no reason, or one this list does not know, said
- * before reasons existed.
+ * The message for each reason the server gives for refusing a session (IR-645,
+ * `apps/accounts/sessions.py`). Inactivity is the default for no or unknown reason.
  */
 export const SESSION_END_MESSAGES = {
   session_idle: {
@@ -125,10 +113,8 @@ export const SESSION_END_MESSAGES = {
 } as const;
 
 /**
- * The code the route guard passes when a session stored in this tab could not
- * be restored on load and the server gave no reason the screen knows (IR-1081,
- * audit FB-01). It is the interface's own, never one the server sends, so it
- * is kept out of `SESSION_END_MESSAGES`, which is exactly the server's list.
+ * A stored session that could not be restored, with no known server reason (IR-1081). The interface's own
+ * code, so it stays out of `SESSION_END_MESSAGES`, which is exactly the server's list.
  */
 export const SESSION_LOST_CODE = "session_lost";
 
@@ -149,14 +135,8 @@ export function sessionEndMessage(code: unknown) {
 }
 
 /**
- * NFR-S2 — send user to login with session-expired banner.
- *
- * This is a full page load, not a router navigation, so nothing in memory
- * survives it and the page the user was on has to travel in the URL. `?next=`
- * is validated on arrival by `safeRedirectPath`, the same check the router
- * state goes through (IR-236) — the login screen does not trust this value
- * just because we wrote it. `?code=` is why the server refused the session
- * (IR-645); only a code the login screen knows is passed on.
+ * NFR-S2. A full page load, so the page to return to travels in `?next=`, which the login screen validates
+ * with `safeRedirectPath` (IR-236). Only a `?code=` the login screen knows is passed on (IR-645).
  */
 export function redirectToLoginSessionExpired(code?: unknown): void {
   if (window.location.pathname === "/login") return;

@@ -9,11 +9,8 @@ interface SessionNoticeDialogProps {
 }
 
 /**
- * Why a person was signed out, in front of the sign-in page (IR-1197): a
- * session that ended (IR-645, IR-1081) or a password changed in Settings
- * (IR-642). It is a dialog, not a banner in the form, because it reports
- * something that happened while they were away, not a problem with what they
- * just typed. One button closes it, as do Escape and a click outside.
+ * Why a person was signed out, in front of the sign-in page (IR-1197). A dialog, not a form banner: it
+ * reports something that happened while they were away, not a problem with what they typed.
  */
 export function SessionNoticeDialog({ notice, onClose }: SessionNoticeDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);

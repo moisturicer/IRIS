@@ -1,7 +1,4 @@
-/**
- * RDCO's Setup page, Requirements & Templates (ADR-063, IR-971). The server
- * enforces who may call each route; these pin what RDCO sees and sends.
- */
+/** RDCO's Setup page, Requirements & Templates (ADR-063). */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLocation } from "react-router-dom";
 import { noticeApi } from "@/api/notice";
@@ -19,7 +16,6 @@ function thesis(overrides: Partial<SetupRecordType> = {}): SetupRecordType {
     id: 2,
     name: "Thesis / Research",
     description: "Needs a Proposal first.",
-    // The server's IR-1380 fields: a default type, in use.
     default: true,
     retired: false,
     manuscript: { description: "Use the CIT-U format.", template_name: "" },
@@ -110,7 +106,7 @@ describe("the list RDCO keeps", () => {
     await user.click(within(form).getByRole("radio", { name: "Required" }));
     await user.click(within(form).getByRole("button", { name: "Save" }));
 
-    // Changed deliberately (IR-1356): the form now also sends the IP kind, "" for none.
+    // IR-1356: the form also sends the IP kind, "" for none.
     expect(edit).toHaveBeenCalledWith(12, { name: "Ethics Clearance", is_required: true, description: "", ip_kind: "" });
   });
 
@@ -219,7 +215,6 @@ describe("adding a requirement (IR-1315)", () => {
     await user.type(within(dialog).getByRole("textbox", { name: "Description" }), "Signed by the Adviser.");
     await user.click(within(dialog).getByRole("button", { name: "Add requirement" }));
 
-    // Changed deliberately (IR-1356): the IP kind is sent too, "" when it is no IP document.
     expect(add).toHaveBeenCalledWith(2, {
       name: "Adviser's Endorsement", is_required: true, description: "Signed by the Adviser.", ip_kind: "",
     });
@@ -430,10 +425,6 @@ describe("linkParts", () => {
   });
 });
 
-/* -------------------------------------------------------------------------- */
-/* Setup's sections (ADR-063 decision 9, IR-972; Areas IR-1397)                 */
-/* -------------------------------------------------------------------------- */
-
 function Address() {
   const { pathname, search } = useLocation();
   return <p>Address: {`${pathname}${search}`}</p>;
@@ -486,7 +477,6 @@ describe("Setup's sections", () => {
     await screen.findByRole("heading", { level: 2, name: "Version history" });
 
     within(sections()).getByRole("tab", { name: "Notice" }).focus();
-    // Areas sits between them since IR-1397.
     vi.spyOn(setupApi, "areas").mockResolvedValue({ data: [] } as never);
     await user.keyboard("{ArrowLeft}");
     expect(within(sections()).getByRole("tab", { name: "Areas" })).toHaveAttribute("aria-selected", "true");

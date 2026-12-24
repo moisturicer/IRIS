@@ -1,12 +1,6 @@
 /**
- * Verifying an email address from an emailed link (IR-643, ADR-045 §3, §7).
- *
- * The link carries its token in the URL fragment, which no server or proxy
- * log sees. The page reads it once, strips it from the address bar at once,
- * and spends it only when the person presses "Verify email": opening the page
- * -- or a mail scanner prefetching it -- changes nothing. Old `/activate`
- * links are retired, so they land on the same guidance as any unusable link.
- * Queries go through the accessible tree only.
+ * Verifying an address from an emailed link (ADR-045 §3). The token is in the URL fragment, stripped at
+ * once and spent only on "Verify email", so a mail scanner changes nothing.
  */
 import { StrictMode } from "react";
 import { Route, Routes } from "react-router-dom";

@@ -1,10 +1,4 @@
-/**
- * The reviewer's "Request documents" dialog (IR-262, ADR-022 §2).
- *
- * The reviewer ticks documents from the record type's upload slots, or names
- * one under "Other", and says why. Every query goes through the accessible
- * tree, by role and accessible name.
- */
+/** The reviewer's "Request documents" dialog (IR-262, ADR-022 §2). */
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,8 +11,7 @@ import { RequestDocumentDialog } from "./RequestDocumentDialog";
 
 const documentRequestSlots = vi.fn();
 const createDocumentRequest = vi.fn();
-// The files sent as Templates, by item index (IR-1381), kept apart so the
-// body assertions above read as they always did.
+// Template files by item index (IR-1381).
 const sentTemplates = vi.fn();
 const listMyTemplates = vi.fn();
 
@@ -161,8 +154,7 @@ describe("RequestDocumentDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  // Found by IR-414's browser pre-pass: the dialog opened with focus left on
-  // the button behind it, so Tab walked the page underneath (WCAG 2.4.3).
+  // The dialog once opened with focus behind it, so Tab walked the page underneath (WCAG 2.4.3).
   describe("keyboard", () => {
     function Opener() {
       const [shown, setShown] = useState(false);
@@ -204,7 +196,6 @@ describe("RequestDocumentDialog", () => {
         const last = screen.getByRole("button", { name: "Add to review" });
         const dialog = screen.getByRole("dialog", { name: "Request documents" });
 
-        // Ethics Clearance, Patent Draft, Other, message, Cancel, Send request.
         for (let i = 0; i < 12; i++) {
           await user.tab();
           expect(dialog).toContainElement(document.activeElement as HTMLElement);

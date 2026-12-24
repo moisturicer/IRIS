@@ -11,15 +11,9 @@ import { useHistoryStore } from "@/store/history.store";
 const CHECKBOX = cn("h-4 w-4 shrink-0 accent-accent", FOCUS_RING);
 
 /**
- * The reader's reading history in a pop-up (IR-1331, ADR-044 amendment
- * 2026-11-24 b), opened from the Overview's *Recently opened*, or from Saved
- * Papers for a reader with no Overview, so the tab never changes under them.
- *
- * Compact rows, like a browser's history: a tick box, the title (wrapping,
- * never cut: the Full Text Rule) and the day it was opened. A title opens the paper. The reader ticks what to
- * clear, or *Select all*, and *Clear history* asks once more before the
- * server deletes those rows. There is no pause; a history paused before
- * IR-1331 says so and can be turned back on.
+ * The reader's reading history in a pop-up (IR-1331), opened from the Overview or Saved Papers, so the tab
+ * never changes under them. Titles wrap, never cut; clearing asks once more. There is no pause, but a
+ * history paused earlier can be turned back on.
  */
 export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { items, load, keepHistory, failure, refresh, remove, setKeepHistory, dismissFailure } = useHistoryStore();
@@ -32,7 +26,7 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     if (open) setSelected(new Set());
   }, [open]);
 
-  /* A row that left the list (cleared, or gone on another device) is no longer ticked. */
+  /* A row that left the list is no longer ticked. */
   const ids = useMemo(() => items.map((i) => i.recordId), [items]);
   const chosen = useMemo(() => ids.filter((id) => selected.has(id)), [ids, selected]);
   const all = ids.length > 0 && chosen.length === ids.length;

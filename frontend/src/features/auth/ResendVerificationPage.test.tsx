@@ -1,10 +1,6 @@
 /**
- * Asking for another verification email (IR-643, ADR-045 §7).
- *
- * The form is the one "Forgot password?" uses (`EmailRequestForm`, whose
- * timing and failure states `ForgotPasswordPage.test.tsx` covers); these cases
- * pin what is this screen's own: its endpoint, its words, and an address
- * carried over from the screen where the person typed it.
+ * Asking for another verification email (ADR-045 §7). `ForgotPasswordPage.test.tsx` covers the shared form;
+ * these pin this screen's own endpoint, words and carried-over address.
  */
 import { Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";

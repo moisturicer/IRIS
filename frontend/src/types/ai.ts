@@ -46,9 +46,8 @@ export interface CandidateCoverage {
 }
 
 /**
- * A topic-match count over a screened subset (IR-547): matches among the papers
- * assessed of those selected, never a count of the catalogue. Every figure is
- * derived in code from the candidates, so it moves with them on a reopened chat.
+ * Matches among the papers assessed, never a count of the catalogue (IR-547). Derived in code from the
+ * candidates.
  */
 export interface TopicCount {
   criterion: string;
@@ -114,12 +113,7 @@ export interface AnswerComparison {
   removed_claims: number;
 }
 
-/**
- * One highlightable rectangle on a page, as a fraction of it (0–1), left/top
- * origin (IR-334). Fractions rather than pixels or PDF points: a reader's PDF
- * page is rendered at whatever zoom the viewer is at, and a fraction of the
- * page stays correct without recomputing anything when the zoom changes.
- */
+/** A highlight rectangle as fractions of the page (0-1), left/top origin (IR-334), so any zoom works. */
 export interface Region {
   page:   number;
   left:   number;
@@ -129,12 +123,8 @@ export interface Region {
 }
 
 /**
- * A quoted span of a Record's text, carrying the page it came from (IR-284).
- *
- * The reader-facing counterpart of a chunk — see `CONTEXT.md`. A chunk is how
- * IRIS divides a document for retrieval; a Passage is what a citation shows a
- * person, which is why this type says `page` and `text` rather than
- * `source_page` and `content`.
+ * A quoted span with its page (IR-284): what a citation shows a person, where a chunk is how IRIS divides a
+ * document (`CONTEXT.md`).
  */
 export interface Passage {
   chunk_id:      number;
@@ -146,22 +136,12 @@ export interface Passage {
   text:          string;
   /** The section trail the passage sits under, outermost first. */
   context_path:  string[];
-  /**
-   * The rectangles a reader's PDF viewer highlights for this passage
-   * (IR-334). Empty when extraction recovered none — the page still opens,
-   * nothing is drawn on it; a box in the wrong place is worse than none.
-   */
+  /** Empty when extraction recovered none: the page opens with nothing drawn, as a wrong box is worse. */
   regions:       Region[];
   score:         number;
 }
 
-/**
- * A Passage an answer cited, with the marker it was cited by.
- *
- * `marker` is how "[2]" in the answer text maps to the quote supporting it,
- * and it carries no score: a citation is what the model used, not what ranked
- * well, and a relevance number beside a quote reads as confidence in the claim.
- */
+/** `marker` maps "[2]" in the answer to its quote. No score: it would read as confidence in the claim. */
 export type Citation = Omit<Passage, "score"> & { marker: number };
 
 /** A Record card: whose work a Passage came from, for the card the UI renders. */
@@ -173,23 +153,13 @@ export interface SemanticSearchResult {
   authors:        string;          // comma-separated display string
   year:           number | null;
   classification: string | null;
-  /**
-   * How well this record matched, on whichever path produced it: the best of its
-   * passages' scores from an answer or a search, or the record's own cosine
-   * similarity from related works. Cosine similarity is signed — 1 is the same
-   * direction, 0 unrelated, negative opposed. Comparable within one response,
-   * not across them.
-   */
+  /** Best passage score, or cosine similarity (signed) for related works. Comparable within one response only. */
   score:          number;
 }
 
 /**
- * What the ask endpoint actually did — surfaced so the UI never implies more than ran.
- *
- * `extractive` is gone as of IR-283. There is no longer a path that composes an
- * answer out of the sources: when no model is reachable the answer is replaced
- * by an explicit `unavailable` state and the sources are returned unsummarised,
- * which is what ADR-008 asks for.
+ * What the ask endpoint actually ran, so the UI never implies more. With no model the answer is
+ * `unavailable` and sources come back unsummarised (ADR-008).
  */
 export type AIAnswerMode = "generative" | "no_results" | "unavailable";
 
@@ -210,12 +180,8 @@ export interface AIStatus {
 }
 
 /**
- * A record's cached AI Overview (IR-334) — `GET /ai/records/<id>/overview/`.
- *
- * Three states, not a boolean: `not_indexed` (nothing extracted yet) and
- * `unavailable` (no model reachable, never cached) both carry a null
- * `overview`, and the UI renders each differently rather than treating
- * "no overview" as one undifferentiated blank.
+ * `GET /ai/records/<id>/overview/` (IR-334). `not_indexed` and `unavailable` both carry a null `overview`
+ * and render differently.
  */
 export interface RecordOverviewResponse {
   state:    "ready" | "generating" | "not_indexed" | "unavailable";
@@ -275,12 +241,7 @@ export interface AIAnswer {
   widened: boolean;
 }
 
-/**
- * One citation as a stored Turn replays it when its chunk is no longer live
- * (IR-295, degraded by IR-299): record id, chunk id, page, never the quoted
- * text or the record's title. A live chunk replays as a full `Citation`
- * instead — see `ChatCitation`.
- */
+/** A citation of a chunk no longer live (IR-295, IR-299): pointers only, never the quoted text or title. */
 export interface ReplayedCitation {
   marker:    number;
   record_id: number;
@@ -309,12 +270,8 @@ export interface ConversationTurn {
   /** Full `Citation` when the cited chunk is still live, `ReplayedCitation` when it was tombstoned (IR-299). */
   citations:          ChatCitation[];
   /**
-   * True when a stream never reached its terminal `done` event (IR-328) —
-   * orthogonal to `state`/`mode`, which stay `"generative"`: a partial
-   * answer is still an answer a model wrote, just possibly cut short, not
-   * the "no answer at all" `unavailable` already means (IR-329). Optional
-   * only so existing fixtures/tests that predate this field still type-check
-   * — a real response always sends it.
+   * True when a stream never reached `done` (IR-328): a partial answer is still an answer, unlike
+   * `unavailable`. Optional only for older fixtures.
    */
   partial?:           boolean;
   /**
@@ -336,11 +293,7 @@ export interface ConversationSummary {
 }
 
 /** One Conversation with its full transcript (IR-295). */
-/**
- * A Conversation's latest queued run while no Turn shows for it (IR-548):
- * still `queued`/`running`, so an opened page follows it again, or ended
- * without an answer, so the page says so and offers Retry.
- */
+/** A Conversation's latest queued run while no Turn shows for it (IR-548): follow it again, or offer Retry. */
 export interface LatestAskRun {
   id:            string;
   state:         "queued" | "running" | "failed" | "expired" | "cancelled";

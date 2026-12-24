@@ -8,23 +8,13 @@ import { eventDates, typeMeta } from "./opportunityUtils";
 
 interface CallDetailsProps {
   call:    Opportunity;
-  /** The title's id, so the Call's own region can be named by it. */
   titleId: string;
-  /** Grey the title, for a Call whose submissions have closed. */
   muted?:  boolean;
-  /**
-   * Two lines of About, as the board shows it, with Show more when it runs
-   * past them (IR-1219). RDCO reviewing a request reads it whole (IR-765).
-   */
+  /** RDCO reviewing a request reads it whole (IR-765). */
   clampAbout?: boolean;
 }
 
-/**
- * What a Call is, as every screen shows it (IR-764, IR-765): type and the
- * Featured mark, the title, where and which Areas, the event's dates and the
- * fee when given, and About. The board, RDCO's Call Requests and a poster's
- * own Calls all draw it here, so a Call reads the same wherever it appears.
- */
+/** What a Call is, drawn the same by the board, Call Requests and My Calls (IR-764, IR-765). */
 export function CallDetails({ call: o, titleId, muted = false, clampAbout = true }: CallDetailsProps) {
   const type = typeMeta(o.opportunity_type);
   const when = eventDates(o);
@@ -79,18 +69,13 @@ export function CallDetails({ call: o, titleId, muted = false, clampAbout = true
 }
 
 const ABOUT_BASE = "mt-2 whitespace-pre-line break-words text-small text-ink-quiet";
-/** Whole, About is justified (IR-1221) and fills its card (the Full Text Rule). */
+/** Justified when whole (IR-1221). */
 const ABOUT = cn(ABOUT_BASE, "text-justified");
 
 /**
- * About on the board: two lines, and Show more when it runs past them, which
- * shows it whole on the card (DESIGN.md, "The six allowed cuts"). Nothing else
- * on the board reaches the rest: View & apply leaves IRIS, and not every call
- * has it. Clamped, it is left-aligned: its last visible line is not the
- * paragraph's last, and justifying would stretch it (IR-1221). Whether it runs
- * past two lines is measured, and measured again when the card's width changes
- * or the page's fonts finish loading. Show less on a description that now fits
- * leaves no button, so focus moves to the description rather than the page.
+ * Two lines and Show more (IR-1219); nothing else on the board reaches the rest. Clamped, it stays
+ * left-aligned, or its last visible line would stretch. Overflow is re-measured on width change and font
+ * load. If Show less leaves no button, focus moves to the text.
  */
 function ClampedAbout({ text }: { text: string }) {
   const id = useId();

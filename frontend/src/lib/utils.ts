@@ -20,7 +20,6 @@ export function downloadBlob(data: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-/** Parse filename from Content-Disposition (attachment; filename="…"). */
 export function filenameFromDisposition(header: string | undefined | null): string | null {
   if (!header) return null;
   const star = /filename\*=UTF-8''([^;]+)/i.exec(header);

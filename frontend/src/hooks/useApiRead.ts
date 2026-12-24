@@ -4,10 +4,9 @@ import { isRequestTimeout } from "@/api/requestPolicy";
 
 /**
  * - `loading`: a read is in flight.
- * - `ready`: `data` is the answer to the current inputs.
- * - `interrupted`: the request got no answer in time. Nothing is known about
- *   the server, so the screen offers `retry` rather than a refusal (IR-914).
- * - `failed`: the server or the network answered with an error; `error` has it.
+ * - `ready`: `data` answers the current inputs.
+ * - `interrupted`: no answer in time; offer `retry`, not a refusal (IR-914).
+ * - `failed`: the server or network answered with an error.
  */
 export type ApiReadStatus = "loading" | "ready" | "interrupted" | "failed";
 
@@ -15,12 +14,9 @@ export interface ApiRead<T> {
   status: ApiReadStatus;
   data: T | undefined;
   error: unknown;
-  /** Read again. The only way a read is ever repeated (see `api/requestPolicy.ts`). */
+  /** The only way a read is repeated (see `api/requestPolicy.ts`). */
   retry: () => void;
-  /**
-   * Read again quietly, for a live-update hint (ADR-073): what is shown stays
-   * until the new answer arrives, and a failed refresh leaves it in place.
-   */
+  /** For a live hint (ADR-073): what is shown stays until the new answer, and a failure leaves it. */
   refresh: () => void;
 }
 
@@ -29,19 +25,9 @@ type Settled<T> = Omit<ApiRead<T>, "retry" | "refresh">;
 const LOADING = { status: "loading", data: undefined, error: undefined } as const;
 
 /**
- * A list or detail read tied to the life of a screen (IR-914, ADR-061).
- *
- * `read` gets an `AbortSignal` to pass to the API call; the signal is aborted
- * when the screen unmounts and when `deps` change, so a slow earlier request is
- * cancelled and **a stale response never replaces a newer one**. The second
- * guarantee does not rely on the API call honouring the signal: a response that
- * arrives after its read was cancelled is dropped here.
- *
- * `deps` are the read's inputs, as for `useEffect`; `read` itself is not a
- * dependency, so an inline arrow does not re-read on every render.
- *
- * It never repeats a read by itself. A timeout becomes `interrupted` and the
- * reader chooses `retry`.
+ * A read tied to the life of a screen (IR-914, ADR-061). `read` gets an `AbortSignal`, aborted on unmount
+ * and when `deps` change. A late answer is dropped even if the call ignores the signal, so **a stale
+ * response never replaces a newer one**. `deps` are its inputs; `read` is not one. It never retries itself.
  */
 export function useApiRead<T>(
   read: (signal: AbortSignal) => Promise<T>,
@@ -57,15 +43,14 @@ export function useApiRead<T>(
     quiet.current = false;
     if (!isQuiet) setState(LOADING);
 
-    // Wrapped so a read that throws before it returns a promise fails like any other.
+    // So a synchronous throw fails like any other.
     new Promise<T>((resolve) => resolve(read(controller.signal))).then(
       (data) => {
         if (controller.signal.aborted) return;
         setState({ status: "ready", data, error: undefined });
       },
       (error: unknown) => {
-        // A read this hook cancelled is not a failure; its screen has moved on.
-        // A quiet refresh that fails keeps what is already shown.
+        // A cancelled read is not a failure; a failed quiet refresh keeps what is shown.
         if (controller.signal.aborted || isQuiet) return;
         setState({
           status: isRequestTimeout(error) ? "interrupted" : "failed",

@@ -21,25 +21,9 @@ import { HERE } from "@/components/ui/highlightRoles";
 import { HelpGuide } from "@/features/help/HelpGuide";
 
 /**
- * Settings: the account. Who you are on IRIS (name, photo, bio, interests) is
- * edited in the first section, Profile (IR-1304); the Profile page (IR-933) only
- * shows what others see, and links here to change it.
- *
- * Below it, the account sections: fewer than the six the mockup drew. Two are missing, cut
- * because nothing backs them, and shipping a panel that cannot persist is the
- * dead-end IR-86's acceptance criteria forbid:
- *
- *  - **Notification preferences** — there is no preference, opt-in or opt-out
- *    model anywhere in `backend/apps/`. It also can't be a blanket switch:
- *    suppressing workflow notifications ("your disclosure was declined") would
- *    break the review loop, so it needs designed semantics, not a toggle.
- *  - **Active sessions** — `/users/sessions/` is `IsAdmin` and returns *every*
- *    user's live tokens. FR-M6-05 scopes session monitoring to administrators.
- *    A student would get a 403, and widening it would expose the whole
- *    institution's sessions. Self-service "your devices" is a different,
- *    per-user endpoint that does not exist yet.
- *
- * Both are filed rather than faked.
+ * Settings: the account. Fewer sections than the mockup: ones with nothing to back them are cut (IR-86).
+ * Notification preferences have no model, and a blanket switch would break the review loop. Active sessions
+ * are admin-only (`/users/sessions/` returns every user's tokens); a per-user endpoint does not exist.
  */
 
 type TabId = "profile" | "security" | "privacy" | "role" | "help";
@@ -49,15 +33,11 @@ const TABS: { id: TabId; label: string; icon: string }[] = [
   { id: "security", label: "Account & security",     icon: "fa-shield-halved" },
   { id: "privacy",  label: "Data privacy & consent", icon: "fa-lock"         },
   { id: "role",     label: "Role & access",          icon: "fa-id-badge"     },
-  // Help lives here, not in the sidebar (IR-1217), and opens in place like the
-  // others, so reading it never leaves Settings (IR-1245). `/help` redirects here.
+  // `/help` redirects here (IR-1245).
   { id: "help",     label: "Help",                   icon: "fa-circle-question" },
 ];
 
-/**
- * The tab is the address's `?tab=` (IR-1085, NAV-08), so a section can be linked
- * to and survives a reload. A missing or unknown value is the first tab.
- */
+/** `?tab=` (IR-1085) is linkable and survives reload; missing or unknown is the first tab. */
 function readTab(raw: string | null): TabId {
   return TABS.find((t) => t.id === raw)?.id ?? TABS[0].id;
 }
@@ -66,8 +46,7 @@ export default function SettingsPage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const tab = readTab(params.get("tab"));
-  // Pushes an entry, so Back returns to the tab you came from. Only `tab` is
-  // set; any other parameter in the address stays.
+  // Pushes an entry so Back returns; other parameters stay.
   const setTab = (next: TabId) => setParams((prev) => {
     const merged = new URLSearchParams(prev);
     merged.set("tab", next);
@@ -77,7 +56,6 @@ export default function SettingsPage() {
   if (!user) return null;
 
   return (
-    // Width and padding come from AppShell's PageContainer (IR-522).
     <div className="space-y-4">
       <PageHeader
         title="Settings"
@@ -86,8 +64,7 @@ export default function SettingsPage() {
       />
 
       <div className="flex flex-col lg:flex-row gap-4 items-start">
-        {/* Below lg the sections wrap rather than scroll sideways, so the open one
-            is always in view, Help included (IR-1246). */}
+        {/* Wrap rather than scroll, so the open section is always in view (IR-1246). */}
         <nav
           className="w-full lg:w-[260px] shrink-0 bg-surface rounded-card border border-divider p-2
             flex flex-wrap lg:flex-col lg:flex-nowrap gap-1"
@@ -139,10 +116,6 @@ export default function SettingsPage() {
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Shared                                                                     */
-/* -------------------------------------------------------------------------- */
-
 function Field({
   label, children, hint,
 }: { label: string; children: React.ReactNode; hint?: React.ReactNode }) {
@@ -179,10 +152,6 @@ function Notice({ tone, children }: { tone: "ok" | "error"; children: React.Reac
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Account & security                                                         */
-/* -------------------------------------------------------------------------- */
-
 function SecurityTab({ email, isVerified }: { email: string; isVerified: boolean }) {
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -204,8 +173,7 @@ function SecurityTab({ email, isVerified }: { email: string; isVerified: boolean
     setSaving(true);
     try {
       await authApi.changePassword({ old_password: oldPassword, new_password: newPassword });
-      // ADR-045 §4 (IR-642): the change has ended every session, this one
-      // included, so the next request would fail. Sign out here and say why.
+      // ADR-045 §4: the change ended every session, this one included.
       logout();
       navigate("/login", { replace: true, state: { reason: "password_changed" } });
       return;
@@ -276,10 +244,6 @@ function SecurityTab({ email, isVerified }: { email: string; isVerified: boolean
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Data privacy & consent                                                     */
-/* -------------------------------------------------------------------------- */
-
 function PrivacyTab({ user }: { user: NonNullable<ReturnType<typeof useAuth>["user"]> }) {
   return (
     <div className="space-y-4">
@@ -307,9 +271,7 @@ function PrivacyTab({ user }: { user: NonNullable<ReturnType<typeof useAuth>["us
           </div>
         </div>
 
-        {/* Read-only by design. `consent_given` is read-only server-side and
-            FR-M6-06 records it at registration. Withdrawing it means deleting
-            the account (ADR-051 decision 18), which the panel below offers. */}
+        {/* Read-only server-side; withdrawing consent means deleting the account (ADR-051 decision 18). */}
         <p className="text-small text-ink-quiet mt-3">
           Consent is recorded once, when your account is created. Withdrawing it means deleting your
           account, which you can ask for below.
@@ -325,10 +287,6 @@ function PrivacyTab({ user }: { user: NonNullable<ReturnType<typeof useAuth>["us
     </div>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Role & access                                                              */
-/* -------------------------------------------------------------------------- */
 
 function RoleTab({ user }: { user: NonNullable<ReturnType<typeof useAuth>["user"]> }) {
   const capabilities = ROLE_CAPABILITIES[user.role_name ?? ""] ?? [];

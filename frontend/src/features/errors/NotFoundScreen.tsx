@@ -15,17 +15,12 @@ interface NotFoundScreenProps {
 }
 
 /**
- * Nothing to show at this address (IR-745).
- *
- * One wording for "does not exist" and "exists but is not yours to see",
- * because the API answers both with the same 404 and never says which
- * (IR-153). Saying "you don't have access" would confirm that someone else's
- * draft exists, so this screen never does.
+ * One wording for "does not exist" and "not yours to see": the API answers both with the same 404
+ * (IR-153), and saying "no access" would confirm that someone's draft exists.
  */
 export function NotFoundScreen({ subject }: NotFoundScreenProps) {
   const navigate = useNavigate();
-  // The first entry of a session has the key "default": there is no page in
-  // IRIS to go back to, and Back would leave the site instead.
+  // A session's first entry has the key "default", and Back would leave the site.
   const canGoBack = useLocation().key !== "default";
   const thing = subject ? subject.toLowerCase() : "page";
 

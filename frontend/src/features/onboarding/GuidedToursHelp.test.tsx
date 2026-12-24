@@ -1,7 +1,4 @@
-/**
- * Settings › Help's "Don't show tours again" (IR-1349, AC 4): the same account
- * setting as each tour card's tickbox, saved as soon as it changes.
- */
+/** "Don't show tours again" (IR-1349): the same setting as each tour card's tickbox. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ROLES } from "@/lib/constants";
