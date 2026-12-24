@@ -485,6 +485,13 @@ python manage.py eval_retrieval --questions <set.json> --dry-run   # recall@10 (
                                    # them and says which are built. Two are, both off by default
                                    # (IR-395's fusion pair); asking for an unbuilt one is refused
 
+python manage.py build_unilink_profiles --dry-run        # what reading open proposals and published
+                                   # papers for UniLink would cost (IR-1455). Sends nothing. A real
+                                   # run needs --max-cost USD, AI_UNILINK_ENABLED and enforced
+                                   # admission; unchanged text is skipped and the access rule is asked
+                                   # again before every send. --record N narrows it. Verified 2026-12-24
+                                   # with --dry-run on a throwaway database: 2 made-up open proposals
+                                   # priced, 3 closed ones skipped. No real run: ADR-081/082 are Proposed
 python manage.py eval_runtime_retrieval --questions <set.json> --dry-run
                                    # recall@10 on the AI runtime's own search (IR-1433, ADR-079 §12):
                                    # each question is one runtime run, searched with hybrid_search as

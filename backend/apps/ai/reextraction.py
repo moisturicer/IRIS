@@ -175,6 +175,7 @@ def rollback(record_ids: Sequence[int]) -> int:
 
     from apps.ai.extraction.gate import permits
     from apps.ai.models import ChunkSet, DocumentChunk
+    from apps.ai.unilink.profiles import queue_on_commit
     from apps.documents.models import PdfExtraction
     from apps.records.models import Record
 
@@ -201,5 +202,6 @@ def rollback(record_ids: Sequence[int]) -> int:
             DocumentChunk.objects.filter(
                 chunk_set=previous, deleted_at__gte=active.created_at
             ).update(deleted_at=None)
+            queue_on_commit(record_id)
             restored += 1
     return restored

@@ -28,6 +28,8 @@ class AiConfig(AppConfig):
         verify_inference_configuration()
         verify_novelty_configuration()
 
+        from apps.ai.unilink import signals  # noqa: F401
+
         from django.db.models.signals import pre_migrate
 
         from apps.ai.grants.migration_guard import refuse_runtime_login

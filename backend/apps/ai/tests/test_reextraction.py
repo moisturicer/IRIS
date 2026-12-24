@@ -192,6 +192,22 @@ def test_rollback_restores_the_previous_chunk_set_and_its_tombstoned_chunks(pric
 
 
 @pytest.mark.django_db(transaction=True)
+def test_a_rollback_has_unilink_read_the_restored_text(priced, queued, settings, monkeypatch):
+    settings.AI_UNILINK_ENABLED = True
+    read = []
+    monkeypatch.setattr("apps.ai.tasks.build_work_profile.delay", read.append)
+    record = _record(extractor="unstructured")
+    read.clear()
+    for number, active in enumerate((False, True)):
+        ChunkSet.objects.create(record=record, extraction_hash=str(number), strategy_id="s", options={},
+                                content_hash=str(number), is_active=active)
+
+    _run("--rollback", "--record", str(record.pk))
+
+    assert read == [record.pk]
+
+
+@pytest.mark.django_db(transaction=True)
 def test_rollback_names_its_records_and_leaves_an_unread_paper_alone(priced, queued):
     with pytest.raises(CommandError, match="--record"):
         _run("--rollback")
