@@ -1,18 +1,7 @@
 /**
- * The System Admin's Account Deletion Requests page (ADR-051 §8-§9, IR-788).
- *
- * Lists pending requests with who asked and when, and what still blocks each
- * one in plain words. Confirm stays disabled while anything blocks it, and
- * says RDCO or the person must clear it. Reject needs a reason, which the
- * person receives. Confirm asks first and says it can't be undone.
- *
- * Every control comes from the request's `capabilities`, so the screen
- * compares no role names. A decision the server refuses (someone else got
- * there first, or a blocker appeared) shows the server's own reason.
- *
- *   GET  /users/deletion-requests/               (paged; ?page=N)
- *   POST /users/deletion-requests/<id>/confirm/
- *   POST /users/deletion-requests/<id>/reject/   {reason}
+ * The System Admin's Account Deletion Requests page (ADR-051 §8-§9). Confirm stays disabled while
+ * anything blocks it; Reject needs a reason. Every control comes from the request's `capabilities`, so the
+ * screen compares no role names, and a refused decision shows the server's own reason.
  */
 import { useId, useState, type FormEvent } from "react";
 import { accountsApi, type AccountDeletionRequest } from "@/api/accounts";
@@ -170,7 +159,6 @@ function RequestCard({
 }
 
 export default function AccountDeletionRequestsPage() {
-  // The API pages; "Load more" reads the next page and appends it (IR-1100).
   const read = usePagedRead(
     (page, signal) => accountsApi.deletionRequests({ signal, ...pageParam(page) }).then(({ data }) => toPage(data)),
     [],

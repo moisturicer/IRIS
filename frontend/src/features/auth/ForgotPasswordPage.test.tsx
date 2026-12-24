@@ -1,10 +1,6 @@
 /**
- * Asking for a password-reset email (IR-642, ADR-045 §7).
- *
- * The server answers every address the same way, so this screen can only ever
- * say "if this address is eligible"; what it controls is everything around
- * that answer -- the pending state, the cooldown, and what a failure means.
- * Queries go through the accessible tree only.
+ * Asking for a password-reset email (ADR-045 §7). The server answers every address alike; this covers the
+ * pending state, the cooldown and what a failure means.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";

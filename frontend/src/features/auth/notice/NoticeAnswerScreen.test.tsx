@@ -1,7 +1,6 @@
 /**
- * The notice a signed-in person answers before anything else (ADR-054 decision
- * 3, IR-790), asserted through the route guard that shows it, so what is
- * checked is what a person reaching any page actually sees.
+ * The notice a signed-in person answers first (ADR-054 decision 3), asserted through the route guard that
+ * shows it.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
@@ -16,14 +15,12 @@ import { expectNoBlockingA11yViolations } from "@/test/axe";
 import { makeUser, validToken } from "@/test/authFixtures";
 import { renderScreen, screen, userEvent, waitFor, within } from "@/test/render";
 
-// The server sends the whole notice as `text`, and that is what is shown (IR-800).
 const NOTICE = {
   version: 5,
   text: "IRIS data notice\n\nWhat IRIS keeps\nYour name.\nYour CIT-U email.\n\nWho sees it\n- RDCO staff",
   published_at: "2026-11-02T08:00:00Z",
 };
 
-/** The notice has loaded once its text is on screen. */
 const shown = (text: RegExp) => screen.findByText(text);
 
 const agreement = () => screen.getByRole("checkbox", { name: /I have read the data notice/ });
@@ -43,8 +40,7 @@ function renderGuard() {
 }
 
 beforeEach(() => {
-  // A refresh while the notice is unanswered: the session is good, the account
-  // could not load, and the notice is required.
+  // A refresh while unanswered: the session is good, the account could not load, the notice is required.
   useAuthStore.setState({
     user: null,
     accessToken: validToken(),

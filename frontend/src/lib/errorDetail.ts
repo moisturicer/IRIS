@@ -7,8 +7,7 @@ export function errorDetail(err: unknown, fallback: string): string {
   } } | null)?.response;
   const detail = response?.data?.detail;
   if (response?.status === 429) {
-    // ADR-045's answers, registration's included (IR-705), carry the wait in the
-    // body as `retry_after` as well as in the header (IR-804).
+    // ADR-045's answers carry the wait in the body as `retry_after` too (IR-705, IR-804).
     const retryAfter = response.data?.retry_after
       ?? response.headers?.["retry-after"] ?? response.headers?.["Retry-After"];
     let seconds = typeof retryAfter === "string" || typeof retryAfter === "number" ? Number(retryAfter) : NaN;
@@ -35,9 +34,8 @@ function messagesIn(value: unknown): string[] {
 }
 
 /**
- * The server's messages for the named fields of a refused form (DRF's
- * `{field: ["message", ...]}`), in field order and joined, or `null` when it
- * named none of them. A list field's per-item errors (`{"0": [...]}`) count.
+ * The server's messages for the named fields of a refused form (DRF `{field: [...]}`), joined, or `null`
+ * if it named none. Per-item list errors (`{"0": [...]}`) count.
  */
 export function fieldError(err: unknown, ...fields: string[]): string | null {
   const data = (err as { response?: { data?: Record<string, unknown> } } | null)?.response?.data;

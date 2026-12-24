@@ -1,10 +1,4 @@
-/**
- * IR-1078: the Sessions list names who failed and its failure state has a
- * working Try again.
- *
- * IR-1028: revoking asks through ConfirmDialog, never the browser's confirm()
- * or alert(), and reports success and failure in a toast.
- */
+/** IR-1078: failure names who failed, with Try again. IR-1028: revoking asks through ConfirmDialog. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ActiveSession } from "@/api/accounts";

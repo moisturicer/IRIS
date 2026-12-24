@@ -1,9 +1,4 @@
-/**
- * Your own Profile page (IR-933): what other signed-in people see of you.
- * Editing it is in Settings (IR-1304), so the page has no edit control.
- * Asserted through the accessible tree. The page reads the signed-in user;
- * another person's profile is IR-700.
- */
+/** Your own Profile page (IR-933): a preview; editing is in Settings (IR-1304). */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { peopleApi } from "@/api/people";
@@ -221,7 +216,6 @@ describe("the profile", () => {
   });
 });
 
-// IR-1304: editing is in Settings, so this page is only the preview.
 describe("the preview", () => {
   it("has no way to edit: no Edit profile link or button, and no link to the old edit page", () => {
     renderScreen(<ProfilePage />, { route: "/profile" });

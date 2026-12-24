@@ -1,7 +1,3 @@
-/**
- * The clearance strip (IR-1083, audit spec §4.4): one line per office, the
- * server's words, a tone and an icon that never stand in for them.
- */
 import { describe, expect, it } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";

@@ -1,8 +1,6 @@
 /**
- * Field and metadata contrast (IR-1074, D1; audit A11Y-01, A11Y-02, A11Y-10).
- * jsdom cannot measure colour, so the ratios are computed here from the token
- * values, and the source is read as text so a hand-built field cannot keep a
- * Rule Stone outline. The visible check at 1440 and 390 px stays manual.
+ * Field and metadata contrast (IR-1074). jsdom cannot measure colour, so ratios are computed from token
+ * values, and source is read as text so a hand-built field cannot keep a Rule Stone outline.
  */
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -19,7 +17,6 @@ const theme = resolveConfig(tailwindConfig).theme;
 const colors = theme.colors as Record<string, unknown>;
 const stone = colors.stone as Record<string, string>;
 
-/** WCAG 2.x relative luminance of a `#rrggbb` colour. */
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;

@@ -19,7 +19,6 @@ import { useCallList, useDeleteCall, useReportCallFailure } from "./callActions"
 import { OpportunityFormDialog } from "./OpportunityFormDialog";
 import { formatDueDate } from "./opportunityUtils";
 
-/** A status's tone, by what it means: waiting is in hand, rejected needs the poster. */
 const STATUS_TONE: Record<CallStatus, string> = {
   pending:   TONES.active,
   confirmed: TONES.settled,
@@ -27,14 +26,8 @@ const STATUS_TONE: Record<CallStatus, string> = {
 };
 
 /**
- * My Calls (IR-765): every Call the viewer posted, in every status, so an
- * Adviser sees where each stands. A rejected one shows RDCO's reason; the
- * poster can edit it, which sends it to RDCO again, or delete it. A request
- * whose paper deadline passes before RDCO decides is deleted, not expired
- * (ADR-050 amendment of 2026-11-15), and its poster gets a notice.
- *
- * Edit and Delete come from each Call's `can_edit` and `can_delete`.
- * Outcomes are toasts; nothing grows inside the list.
+ * My Calls (IR-765): every Call the viewer posted, in every status. Editing a rejected one sends it to
+ * RDCO again. Edit and Delete come from `can_edit` / `can_delete`.
  */
 const readMine = () => opportunitiesApi.mine();
 

@@ -10,22 +10,15 @@ import type {
 const PUBLIC_CONFIG = { headers: { "X-IRIS-Protocol": "public-1" } } as const;
 
 export const aiApi = {
-  /** Whether answers will be generated or retrieval-only, and how many records are indexed. */
   status: () => apiClient.get<AIStatus>("/ai/status/"),
 
-  /**
-   * A record's AI Overview, generated once and cached server-side (IR-334).
-   * Replaces firing `ask()` from the paper view on every mount.
-   */
+  /** Generated once and cached server-side (IR-334). */
   overview: (recordId: number, retry = false) =>
     apiClient.get<RecordOverviewResponse>(`/ai/records/${recordId}/overview/`, {
       params: retry ? { retry: true } : undefined,
     }),
 
-  /**
-   * Conversations Django answered before IR-957, read-only: the AI runtime
-   * keeps its own. Listed, read and deleted through the owner-scoped API.
-   */
+  /** Conversations Django answered before IR-957: read-only, owner-scoped. */
   conversations: {
     list: (params?: { record?: number }) =>
       apiClient.get<ConversationSummary[]>("/ai/conversations/", { params }),

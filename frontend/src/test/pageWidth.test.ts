@@ -1,12 +1,6 @@
 /**
- * No page sets its own outer width (IR-519, IR-522).
- *
- * Pages each picked a cap -- 1152, 1200, 1400px -- which is how the app came
- * to leave wide empty margins at 90% zoom on some screens and not others.
- * The width now comes from one place: `PageContainer`, chosen per route by
- * `AppShell`. A page-sized cap written into a page brings the old problem
- * back, so this scans for one. Dialogs and reading columns use smaller caps
- * (`max-w-2xl`, `max-w-prose`) and are not caught.
+ * No page sets its own outer width (IR-519): it comes from `PageContainer`, chosen per route by `AppShell`.
+ * Smaller caps for dialogs and reading columns are not caught.
  */
 import { describe, expect, it } from "vitest";
 

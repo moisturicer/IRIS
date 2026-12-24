@@ -12,15 +12,10 @@ import type {
 
 
 /**
- * Reviewer seats (ADR-032 §4, IR-415). The server re-checks every act: a
- * 404 is a record the caller cannot see, a 403 an act they may not do, and
- * a 400 one that is not possible now. Each answers with the seat it touched.
- *
- * My Reviews (IR-268) puts *Claim* and *Assign* on its rows; Paper View
- * records *Open review*.
+ * Reviewer seats (ADR-032 §4). The server re-checks every act: a 404 is a record the caller cannot see,
+ * a 403 an act they may not do, a 400 one that is not possible now.
  */
 export const seatsApi = {
-  /** An office member takes an unclaimed record from their office's pool. */
   claim: (assignmentId: number) =>
     apiClient.post<ReviewerSeat>(`/assignments/${assignmentId}/claim/`),
   /** Who a coordinator may assign: their office's members, marked when already seated (IR-268). */
@@ -32,10 +27,10 @@ export const seatsApi = {
   /** Who a seat holder may add: their office's members, marked when already seated (IR-269). */
   addReviewerOptions: (assignmentId: number) =>
     apiClient.get<AddReviewerOptions>(`/assignments/${assignmentId}/add-reviewer/`),
-  /** A seat holder brings in a colleague from their own office. Never another office: that is routing. */
+  /** Never another office: that is routing. */
   addReviewer: (assignmentId: number, reviewerId: number) =>
     apiClient.post<ReviewerSeat>(`/assignments/${assignmentId}/add-reviewer/`, { reviewer: reviewerId }),
-  /** *Open review*: the holder's seat moves to `in_review` and records when. Idempotent. */
+  /** The holder's seat moves to `in_review` and records when. Idempotent. */
   open: (seatId: number) => apiClient.post<ReviewerSeat>(`/seats/${seatId}/open/`),
   /** A coordinator moves an unfinished seat to another member, saying why (IR-623); answers with the new seat. */
   reassign: (seatId: number, reviewerId: number, reason: string) =>
@@ -51,10 +46,7 @@ export const seatsApi = {
 };
 
 export const reviewsApi = {
-  /**
-   * One tab of My Reviews (IR-268), with every tab's count. Each tab is a
-   * server-side question, so the counts stay honest and Done can page.
-   */
+  /** Each tab is a server-side question, so the counts stay honest and Done can page. */
   mine: ({ tab, outcome, office, cursor, sort, overdue }: MyReviewsQuery) =>
     apiClient.get<MyReviewsPage>("/reviews/mine/", {
       params: {
@@ -81,11 +73,7 @@ export const reviewsApi = {
   /** A coordinator's console of their office's open work (IR-623). Refused (403) to anyone else. */
   office: (office: string | null) =>
     apiClient.get<OfficeConsole>("/reviews/office/", { params: office ? { office } : {} }),
-  /**
-   * The caller's saved replies (IR-877), by title. Private: another
-   * person's reply is a 404, and inserting one is the comment box's own
-   * doing, so the server never hears that a reply was used.
-   */
+  /** The caller's saved replies (IR-877). Private: another person's reply is a 404. */
   savedReplies: () => apiClient.get<SavedRepliesPage>("/reviews/saved-replies/"),
   createSavedReply: (body: { title: string; body: string }) =>
     apiClient.post<SavedReply>("/reviews/saved-replies/", body),

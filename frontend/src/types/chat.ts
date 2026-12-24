@@ -1,10 +1,6 @@
 /**
- * Chat-screen message shape, shared by Ask IRIS and Paper Chat (IR-298).
- *
- * A thin view over the backend's Conversation/Turn wire shapes
- * (`types/ai.ts`) rather than a second source of truth: a live answer maps
- * straight onto one of these, and so does a replayed Turn, which is what
- * lets both surfaces render through the same `ChatMessageBubble`.
+ * Chat message shape shared by Ask IRIS and Paper Chat (IR-298): live answers and replayed Turns both map
+ * onto it.
  */
 import type { ExactCount } from "@/features/ai/counts/breakdown";
 import type { StatedValues } from "@/features/ai/values/statedValues";
@@ -34,20 +30,9 @@ export interface ChatMessage {
   id:         string;
   role:       ChatRole;
   content:    string;
-  /**
-   * The Passages this reply cited (IR-284). A live answer's citations carry
-   * the quote and the record's title; a replayed Turn's carry only the
-   * pointer (record, chunk, page) until IR-299 re-resolves the text.
-   */
+  /** The Passages this reply cited (IR-284); a replayed Turn carries only pointers (IR-299). */
   citations?: ChatCitation[];
-  /**
-   * The Record cards for those Passages, as the answer returned them.
-   *
-   * Stored with the reply rather than held in screen state: state reset to
-   * `[]` on every conversation switch and did not survive a reload, so the
-   * sources panel showed passages whose authors had gone missing — or, worse,
-   * cards left over from the previous conversation.
-   */
+  /** Stored with the reply: screen state was lost on reload and could show another conversation's cards. */
   sources?:   SemanticSearchResult[];
   /** True when retrieval fell back to keyword matching for this reply. */
   degraded?:  boolean;
@@ -57,19 +42,9 @@ export interface ChatMessage {
    * user message, and for an assistant message in an unscoped Conversation.
    */
   widened?:   boolean;
-  /**
-   * The standalone question retrieval actually searched with, when this
-   * reply answered a rewritten follow-up (IR-296/IR-383). Undefined when
-   * resolution did not run or changed nothing -- the reader then saw
-   * exactly what they typed searched.
-   */
+  /** The rewritten question retrieval searched with (IR-296, IR-383); undefined when nothing changed. */
   resolvedQuestion?: string | null;
-  /**
-   * True when the stream that produced this reply never reached its
-   * terminal event — the connection dropped, the vendor timed out, the
-   * server restarted (IR-328) — so `content` is whatever text arrived
-   * before the cutoff, not the model's complete answer (IR-329).
-   */
+  /** The stream never reached its terminal event, so `content` may be cut short (IR-328, IR-329). */
   partial?:   boolean;
   /**
    * The approved reasoning summary (IR-596), shown collapsed above the answer.

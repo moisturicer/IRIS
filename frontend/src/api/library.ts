@@ -1,7 +1,7 @@
 import { apiClient } from "./client";
 import type { PageRegion, RecordListItem } from "@/types/records";
 
-/** `core.enums.ReadingStatus` (IR-566, ADR-044 §2). */
+/** Mirrors `core.enums.ReadingStatus`. */
 export type ReadingStatus = "want_to_read" | "reading" | "completed";
 
 /**
@@ -32,7 +32,6 @@ export interface FolderEntry {
   updated_at: string;
 }
 
-/** What filing a Record answers: the folder, and the save filing made or kept. */
 export interface FilingEntry {
   folder: FolderEntry;
   save:   SavedRecordEntry;
@@ -97,7 +96,6 @@ export interface ReadingPosition {
   updated_at: string;
 }
 
-/** What a highlight is saved from: the passage, and the revision the paper was opened at. */
 export interface HighlightDraft {
   manuscript_revision: string;
   page:    number;
@@ -141,7 +139,7 @@ export const libraryApi = {
   /** Idempotent: 204 whether or not it was saved. */
   unsave: (recordId: number) => apiClient.delete(`/library/saves/${recordId}/`),
 
-  /** The reader's own folders, oldest first, with the account limit (IR-572). */
+  /** Oldest first (IR-572). */
   folders: () => apiClient.get<{ results: FolderEntry[]; limit: number }>("/library/folders/"),
   /** Creating a name the reader already has, ignoring case, returns that folder. */
   createFolder: (name: string) => apiClient.post<FolderEntry>("/library/folders/", { name }),
@@ -156,7 +154,7 @@ export const libraryApi = {
   removeFromFolder: (folderId: number, recordId: number) =>
     apiClient.delete(`/library/folders/${folderId}/records/${recordId}/`),
 
-  /** The papers the reader opened, most recent first, at most 50 (IR-756). */
+  /** Most recent first, at most 50. */
   history: () => apiClient.get<{ results: ReadingHistoryEntry[] }>("/library/history/"),
   /**
    * The paper view says the reader opened this Record. Idempotent; a 404 for a

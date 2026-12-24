@@ -19,12 +19,8 @@ interface ConfirmDialogProps {
 /** Closing is refused while confirming; one function, so `Modal` keeps its listener. */
 const STAY_OPEN = () => {};
 
-// The buttons are `Button`'s own variants (IR-359), so a destructive confirm
-// carries the same maroon, glyph and named verb here as anywhere else.
-//
-// Built on `Modal` (IR-412, spec §4.13): a dialog labelled by its title, focus
-// kept inside it, Escape to cancel, and focus back on the opener after. While
-// confirming, neither Escape nor the backdrop can close it, as Cancel cannot.
+// Built on `Modal` (IR-412, spec §4.13). While confirming, neither Escape nor the backdrop can close it,
+// as Cancel cannot.
 export function ConfirmDialog({
   open,
   title,

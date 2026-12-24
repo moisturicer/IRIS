@@ -1,10 +1,6 @@
 /**
- * The browser's own login lock and the session-end messages (IR-916, NFR-S6).
- *
- * The lock is per identifier and per tab (`sessionStorage`), counted before the
- * server is asked, so a wrong password typed three times stops the form without
- * a request. The lock's expiry is read against the clock, so these tests move
- * the clock rather than waiting.
+ * The browser's own login lock and the session-end messages (IR-916, NFR-S6). The lock is per identifier
+ * and tab, and its expiry is read against the clock, so tests move the clock.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

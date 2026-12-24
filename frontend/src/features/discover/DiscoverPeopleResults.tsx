@@ -17,13 +17,8 @@ interface DiscoverPeopleResultsProps {
 const ROLE_OPTIONS = ["Student", "Adviser", "Faculty", "ITSO", "IERC", "KTTO", "RDCO"];
 
 /**
- * Each filter's width from `sm` up (IR-1313). A native select with no width is
- * as wide as its longest current option, so College grew when its list arrived
- * and Department resized on every College choice, moving Role along. Each is
- * sized to show the longest name it can hold in full (accounts migration 0003;
- * the Full Text Rule), measured in Chromium: "College of Management, Business &
- * Accountancy" needs 400px, "English & Applied Linguistics" 249px, "All roles"
- * 103px (Role keeps its old 9rem). Below `sm` each fills the row, as before.
+ * Fixed widths from `sm` up, each holding its longest option, so the boxes don't resize as lists load
+ * (IR-1313). Below `sm` each fills the row.
  */
 const PEOPLE_FILTER_WIDTHS = {
   college:    "sm:w-[26rem]",
@@ -41,7 +36,7 @@ function hasNamedOptions(value: unknown): value is { results: { id: number; name
       && "name" in option && typeof option.name === "string");
 }
 
-/** The chosen option's name, for the box's hover title (a phone's row can be narrower than a long name). */
+/** For the hover title: a phone's box can be narrower than a long name. */
 function nameOf(options: { id: number; name: string }[], value: string, all: string) {
   return options.find((option) => String(option.id) === value)?.name ?? all;
 }
@@ -89,10 +84,7 @@ function PersonResult({ person }: { person: PeopleSearchResult }) {
   );
 }
 
-/**
- * Matching public people, as a filtered directory. It is Discover's People tab
- * and nowhere else: a search on the Papers tab never shows people (IR-1082).
- */
+/** Discover's People tab only: a Papers search never shows people (IR-1082). */
 export function DiscoverPeopleResults({ query }: DiscoverPeopleResultsProps) {
   const [college, setCollege] = useState("");
   const [department, setDepartment] = useState("");

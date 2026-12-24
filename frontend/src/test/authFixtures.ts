@@ -1,22 +1,8 @@
-/**
- * Signed-in users and the tokens that carry them (IR-236).
- *
- * Lives in `src/test/` for the same reason `render.tsx` does: two suites — the
- * route guard's and the login screen's — need the same KTTO reviewer, and a
- * fixture copied into both drifts silently. When a third suite needs a
- * different role it adds an argument here rather than a second copy.
- */
+/** Signed-in users and their tokens (IR-236), shared so two suites' fixtures don't drift. */
 import { ROLES, type RoleName } from "@/lib/constants";
 import type { User } from "@/types/auth";
 
-/**
- * A JWT the guard will accept or reject on `exp` alone.
- *
- * The signature is the literal string "signature" and that is fine: nothing in
- * the browser verifies one. `decodeJwtPayload` reads the claims, the Django API
- * is the real boundary (NFR-S4), and a test that signed its tokens properly
- * would be testing a guarantee this code does not make.
- */
+/** A JWT the guard judges on `exp` alone; nothing in the browser verifies the signature (NFR-S4). */
 export function makeToken(payload: Record<string, unknown>): string {
   const encode = (value: unknown) =>
     btoa(JSON.stringify(value)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -26,21 +12,15 @@ export function makeToken(payload: Record<string, unknown>): string {
 /** Seconds-since-epoch, which is the unit `exp` is in. */
 const secondsFromNow = (offset: number) => Math.floor(Date.now() / 1000) + offset;
 
-/** A token whose `exp` is an hour away. */
 export function validToken(claims: Record<string, unknown> = {}): string {
   return makeToken({ user_id: 7, role_id: 3, exp: secondsFromNow(3600), ...claims });
 }
 
-/** A token whose `exp` passed an hour ago. */
 export function expiredToken(claims: Record<string, unknown> = {}): string {
   return makeToken({ user_id: 7, role_id: 3, exp: secondsFromNow(-3600), ...claims });
 }
 
-/**
- * A KTTO reviewer — an office role, so it exercises the interesting paths: it
- * may open the review queue, and it is not Django staff, so the role check
- * actually runs rather than being bypassed.
- */
+/** A KTTO reviewer: may open the review queue and is not Django staff, so the role check really runs. */
 export function makeUser(overrides: Partial<User> = {}): User {
   return {
     id: 7,

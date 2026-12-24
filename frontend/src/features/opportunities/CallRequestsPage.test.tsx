@@ -1,7 +1,4 @@
-/**
- * RDCO's Call requests (IR-765). Every query goes through the accessible
- * tree; every control is fed from the Call's own `can_*` flags.
- */
+/** RDCO's Call requests (IR-765); every control is fed from the Call's `can_*` flags. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ToastContainer } from "@/components/ui/Toast";
@@ -57,7 +54,6 @@ describe("Call requests", () => {
     ]) {
       expect(within(row).getByText(text)).toBeInTheDocument();
     }
-    // About in full, not clamped to two lines.
     expect(within(row).getByText(/Short papers welcome\./)).toBeInTheDocument();
     expect(within(row).getByRole("link", { name: /https:\/\/example\.org\/call/ })).toHaveAttribute("target", "_blank");
     expect(within(row).getByText(/Ana Reyes, Nov 10, 2026/)).toBeInTheDocument();

@@ -1,8 +1,4 @@
-/**
- * The shared empty state (IR-405). Discover kept a private copy because the
- * shared one had no way to offer a next step; this one carries an action slot
- * and an error tone, so there is one empty state again.
- */
+/** The shared empty state (IR-405), with an action slot and an error tone. */
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";

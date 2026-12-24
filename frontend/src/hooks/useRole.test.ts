@@ -1,8 +1,4 @@
-/**
- * `useRole`'s flags decide what a screen offers (IR-916), so each role is
- * pinned against the whole set: a flag that is true for the wrong role shows a
- * control to someone the server will then refuse. UX only; the API re-checks.
- */
+/** `useRole`'s flags decide what a screen offers, so each role is pinned against the whole set (IR-916). */
 import { beforeEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
@@ -33,7 +29,6 @@ describe("useRole", () => {
     expect(Object.values(flags.named).some(Boolean)).toBe(false);
   });
 
-  // role, the one named flag it sets, reviewer, staff
   it.each<[RoleName, string, boolean, boolean]>([
     [ROLES.STUDENT, "isStudent", false, false],
     [ROLES.ADVISER, "isAdviser", true, false],
@@ -49,7 +44,6 @@ describe("useRole", () => {
     expect(flags.isReviewer).toBe(reviewer);
     expect(flags.isStaff).toBe(staff);
     expect(flags.isDjangoStaff).toBe(false);
-    // Exactly the one named flag for this role, and none other.
     const set = Object.entries(flags.named).filter(([, on]) => on).map(([name]) => name);
     expect(set).toEqual(flag ? [flag] : []);
   });
@@ -68,7 +62,6 @@ describe("useRole", () => {
 
     expect(flags.isDjangoStaff).toBe(true);
     expect(flags.isStaff).toBe(true);
-    // The named flag still says what the account's role is.
     expect(flags.named.isStudent).toBe(true);
   });
 

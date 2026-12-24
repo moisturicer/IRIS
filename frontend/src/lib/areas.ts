@@ -1,7 +1,6 @@
 /**
- * Which Areas a picker offers (IR-1397): every Area RDCO hasn't retired, plus
- * any retired one the paper, Call or reader already has, so keeping it is
- * still possible. Discover's filter is not a picker and lists them all.
+ * The Areas a picker offers (IR-1397): every unretired one, plus a retired one already chosen. Discover's
+ * filter is not a picker and lists them all.
  */
 import type { Classification } from "@/types/records";
 

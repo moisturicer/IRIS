@@ -1,13 +1,6 @@
 /**
- * Shown to a signed-in user who has no role yet. Replaces the app shell: no
- * sidebar, no navigation, only the Dossier entry frame (IR-537, IR-710), under
- * an "Account status" tab, with no lede and no masthead cross-link: the reader
- * is already signed in, and Sign out is on the sheet.
- *
- * Every registration creates a role request that RDCO approves or declines,
- * and `role_request` on the user's own payload says which of the two it is
- * still waiting on, so the screen tells pending from declined. It promises no
- * turnaround time: nothing on the server backs one.
+ * Shown to a signed-in user with no role yet, in place of the app shell (IR-537). `role_request` tells
+ * pending from declined. It promises no turnaround: nothing on the server backs one.
  */
 import { useId } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -15,7 +8,6 @@ import { EntryFrame, EntryTab } from "@/components/auth/EntryFrame";
 import { Button } from "@/components/ui/Button";
 import type { OwnRoleRequest } from "@/types/auth";
 
-/** "a Student", "an Adviser". */
 function withArticle(role: string): string {
   return `${/^[aeiou]/i.test(role) ? "an" : "a"} ${role}`;
 }
@@ -38,8 +30,7 @@ function standingOf(request: OwnRoleRequest | null | undefined, email: string): 
       message: `Your request to join as ${withArticle(request.requested_role)} was not approved. Contact an administrator if you think this is a mistake.`,
     };
   }
-  // No request: registered without a role, or approved and the role later
-  // taken away. Neither "reviewing" nor "declined" would be true.
+  // Neither "reviewing" nor "declined" would be true with no request.
   return {
     title: "No role assigned",
     message: "Your account doesn't have a role yet, so there is nothing for IRIS to open. Contact an administrator to have one assigned.",
@@ -52,7 +43,6 @@ export function PendingApprovalPage() {
 
   const handleLogout = () => signOut();
 
-  // The route guard renders this only for a signed-in user (IR-537).
   if (!user) return null;
 
   const request = user.role_request;

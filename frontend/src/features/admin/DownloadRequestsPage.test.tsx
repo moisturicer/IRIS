@@ -1,7 +1,6 @@
 /**
- * IR-688: RDCO's download-request queue shows the reader's note and each
- * grant's expiry, asks for a note on decline and revoke, and offers Revoke only
- * on a grant the server says is still live (ADR-048, decisions 4 and 7).
+ * IR-688: the queue shows the reader's note and each grant's expiry, and offers Revoke only on a grant
+ * the server says is live (ADR-048).
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -127,7 +126,6 @@ describe("paging (IR-1100)", () => {
   const first = request({ id: 1, record_title: "First page paper" });
   const second = request({ id: 2, record_title: "Second page paper" });
 
-  /** A server with more than one page of requests. */
   function twoPages() {
     listDownloadRequests.mockImplementation((params: { page?: number }) =>
       Promise.resolve({

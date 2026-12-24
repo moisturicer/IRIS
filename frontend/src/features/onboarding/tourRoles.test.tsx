@@ -1,8 +1,6 @@
 /**
- * A tour for another role (IR-1392), with a stand-in Adviser tour added to
- * the table: the hook starts it for its role alone, and Help lists each role
- * its own tours only (IR-1385 AC 2). The real reviewers' tours are tested in
- * `features/review/reviewerTours.test.tsx` (IR-1393).
+ * A stand-in Adviser tour: the hook starts it for its role alone, and Help lists each role its own
+ * (IR-1385 AC 2).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -18,7 +16,6 @@ import { usePageTour } from "./usePageTour";
 
 vi.mock("./tourPages", async (importOriginal) => {
   const real = await importOriginal<typeof import("./tourPages")>();
-  // A stand-in Adviser tour, on top of the real table and its real rules.
   const extra = { key: "setup", page: "Stand-in", label: "Stand-in tour", href: "/stand-in?tour=setup", roles: ["Adviser"] } as unknown as (typeof real.PAGE_TOURS)[number];
   type Reader = Parameters<typeof real.toursFor>[0];
   const forExtra = (reader: Reader) => reader.role != null && extra.roles.includes(reader.role);

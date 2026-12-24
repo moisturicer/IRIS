@@ -1,16 +1,6 @@
 /**
- * Guidelines (ADR-063 decision 7, IR-974): what each record type needs, and the
- * Templates to follow. Everything here is open to anyone signed in, only reads,
- * and every Template arrives as a download.
- *
- *   GET /documents/guidelines/                                every record type, in order
- *   GET /documents/record-types/<id>/manuscript-template/     a download
- *   GET /documents/slots/<id>/template/                       a download
- *   GET /documents/adviser-templates/                         Advisers' shown Templates
- *   GET /documents/adviser-templates/<id>/file/               a download
- *
- * The server lists only requirements RDCO shows, and only Templates whose
- * Adviser is still an active Adviser, so nothing hidden reaches this page.
+ * Guidelines (ADR-063 decision 7): read-only, open to anyone signed in. The server lists only requirements
+ * RDCO shows and Templates of Advisers who are still active.
  */
 import { apiClient } from "./client";
 

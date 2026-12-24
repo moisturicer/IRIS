@@ -1,12 +1,7 @@
 /**
- * My Templates (ADR-063 decision 8, IR-975): the proposal Templates an Adviser
- * shares, in any number and in the Adviser's order. Each has a title, a short
- * plain-text description (line breaks kept, links clickable) and a file: PDF,
- * Word, spreadsheet or image, up to 50 MB, which people always download.
- *
- * The list is the Adviser's own: nobody else, RDCO included, can change or
- * remove one. Everyone signed in can see them while the Adviser is an active
- * Adviser. Every change is saved at once and audited by the server.
+ * My Templates (ADR-063 decision 8): the proposal Templates an Adviser shares, in their order, up to 50 MB
+ * each. Only the Adviser can change them; everyone signed in sees them while the Adviser is active. Every
+ * change saves at once and is audited.
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { myTemplatesApi, type MyTemplate, type TemplateFields } from "@/api/myTemplates";
@@ -29,7 +24,7 @@ const MAX_TITLE = 200;
 const MAX_DESCRIPTION = 2000;
 const FILE_RULES = "PDF, Word, spreadsheet or image, up to 50 MB. People download it.";
 
-/** Only a list of Templates is usable; anything else is a failed read (CODING_STANDARDS F1). */
+/** Anything else is a failed read (CODING_STANDARDS F1). */
 function isTemplateList(data: unknown): data is MyTemplate[] {
   return Array.isArray(data) && data.every(
     (t) => t && typeof t.id === "number" && typeof t.title === "string" && typeof t.file_name === "string",
@@ -39,7 +34,6 @@ function isTemplateList(data: unknown): data is MyTemplate[] {
 type Outcome = { kind: "done" | "failed"; text: string } | null;
 type Act = (work: () => Promise<unknown>, done: string, fallback: string) => Promise<boolean>;
 
-/** Why a chosen file can't be sent, before sending it. */
 function fileProblem(file: File | null): string | null {
   if (!file) return "Choose a file.";
   if (file.size > MAX_TEMPLATE_BYTES) return `${file.name} is over the 50 MB limit.`;
@@ -55,7 +49,6 @@ export default function MyTemplatesPage() {
     if (read.status === "ready" && isTemplateList(read.data)) setTemplates(read.data);
   }, [read.status, read.data]);
 
-  /** Re-read after a change, keeping the list on screen meanwhile. */
   const refresh = async () => {
     try {
       const { data } = await myTemplatesApi.list();
@@ -118,7 +111,7 @@ function TemplateList({ templates, act }: { templates: MyTemplate[]; act: Act })
   const titleId = useId();
   const [removing, setRemoving] = useState<MyTemplate | null>(null);
   const [busy, setBusy] = useState(false);
-  /* One move at a time: a second built from the list before the first saved would send a stale order. */
+  /* One at a time: a second move built before the first saved would send a stale order. */
   const [moving, setMoving] = useState(false);
 
   const move = async (index: number, by: -1 | 1) => {
@@ -236,7 +229,7 @@ function TemplateRow({
   );
 }
 
-/** The current file, to download or replace. A Template always has one. */
+/** A Template always has a file. */
 function FileControls({ template, act }: { template: MyTemplate; act: Act }) {
   const input = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<string | null>(null);

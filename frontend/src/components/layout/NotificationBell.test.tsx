@@ -1,16 +1,6 @@
 /**
- * Unread notifications belong to one signed-in session (IR-746).
- *
- * The bell reads a store shared across the whole tab. Before this, signing
- * out left that store full, so the next person to sign in on the same tab saw
- * the previous account's notification text and record links until their own
- * fetch replaced it -- or for good, if that fetch failed. A fetch started by
- * the previous session could also land after the switch and overwrite the
- * new account's list.
- *
- * Only the network is mocked: the auth store and the notifications store are
- * the real ones, because the defect lives in how the two meet. Every query
- * goes through the accessible tree, by role and accessible name.
+ * Unread notifications belong to one signed-in session (IR-746): signing out must empty the shared store,
+ * and a fetch started by the previous session must not fill the next one's. Only the network is mocked.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
@@ -51,12 +41,10 @@ function notification(id: number, message: string, record: number | null = null)
   };
 }
 
-/** A list response, as the API client resolves it. */
 function page(results: Notification[]) {
   return { data: { count: results.length, results } } as never;
 }
 
-/** A promise the test settles by hand, to land a response at a chosen moment. */
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason: unknown) => void;
@@ -67,11 +55,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-/**
- * Node's `process`, where an unhandled rejection is reported. Vitest runs
- * these tests in Node, but `tsconfig.json` loads no Node types (the app ships
- * to a browser), so only the two methods this file needs are declared.
- */
+/** Vitest runs in Node, but `tsconfig.json` loads no Node types, so declare just these two methods. */
 type RejectionListener = (reason: unknown) => void;
 const nodeProcess = (
   globalThis as unknown as {
@@ -86,16 +70,12 @@ function signIn(id: number) {
   act(() => useAuthStore.getState().login(makeUser({ id }), validToken({ user_id: id })));
 }
 
-/**
- * What `AppShell` does: own the one unread fetch (IR-370). A bell on its own
- * fetches nothing, so the tests below mount the owner beside it.
- */
+/** `AppShell` owns the one unread fetch (IR-370); a bell alone fetches nothing. */
 function FetchOwner() {
   useUnreadNotificationsFetch();
   return null;
 }
 
-/** The fetch owner and `count` bells, as a page with several bells has. */
 function renderBell(count = 1) {
   return render(
     <MemoryRouter>
@@ -117,8 +97,7 @@ afterEach(() => {
 });
 
 
-// IR-1092 (audit RES-02): the bell was 34px square. jsdom has no layout, so the
-// size the markup asks for is what is checked; from `md` the compact size returns.
+// IR-1092: jsdom has no layout, so the size the markup asks for is what is checked.
 describe("the bell's touch targets (IR-1092)", () => {
   it("is a 44px square on a phone and compact from md", () => {
     useNotificationsStore.setState({ items: [], unreadCount: 0 });
@@ -152,8 +131,6 @@ describe("the bell's touch targets (IR-1092)", () => {
   });
 });
 
-// IR-1137: the popover is a labelled dialog of the latest three, and hands
-// focus back to the bell when it closes.
 describe("the bell's popover (IR-1137)", () => {
   const four = () => [1, 2, 3, 4].map((id) => notification(id, `Update ${id}`));
 
@@ -396,7 +373,6 @@ describe("NotificationBell across a change of account in one tab", () => {
       expect(within(dialog).queryByText("Account A's manuscript was returned")).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Notifications" })).toBeInTheDocument();
 
-      // Give a rejection that nothing handled time to surface.
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(unhandled).not.toHaveBeenCalled();
     } finally {

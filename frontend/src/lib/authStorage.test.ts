@@ -1,15 +1,6 @@
 /**
- * What the browser's own storage holds of a sign-in: nothing (ADR-072, IR-1222).
- *
- * The refresh token lives in an HttpOnly cookie the server sets, which page
- * scripts can't read, and the access token only in memory. A token left in
- * `localStorage` or `sessionStorage` is a live-looking credential for the next
- * person on a shared lab machine, so every key the app has ever written one to
- * is named here and asserted gone on sign-in and after `logout` and
- * `clearTokens`, the paths the UI and the 401 handler take.
- *
- * Rewritten for IR-1222 on purpose: the earlier version asserted that the
- * refresh token round-tripped through `sessionStorage`, which ADR-072 retires.
+ * The browser's storage holds no token (ADR-072, IR-1222): one left behind is a live-looking credential for
+ * the next person on a shared PC. Every key ever used is asserted gone.
  */
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -20,12 +11,9 @@ import { makeUser } from "@/test/authFixtures";
 /** The `sessionStorage` key ADR-072 retires. */
 const LEGACY_KEY = "iris_refresh_token";
 
-// Every key a refresh or access token was ever stored under: the
-// `sessionStorage` key ADR-072 retires, and two older orphans.
+// Every key a token was ever stored under.
 const TOKEN_KEYS = ["iris_refresh_token", "refresh_token", "access_token"];
-// What builds before the account library kept in this browser: history
-// (IR-756), status folders and own folders, and stars (IR-579). Every one is
-// deleted, never read or imported (ADR-044 amendments 2026-11-16).
+// Old browser-kept library keys (IR-756, IR-579): deleted, never read or imported (ADR-044).
 const OLD_LIBRARY_KEYS = ["iris_reading_history", "iris_record_collections", "iris_starred_records", "iris_saved_opportunities"];
 
 function storedEntries(): [string, string | null][] {
@@ -54,9 +42,7 @@ describe("clearAuthSession", () => {
     expect(sessionStorage.getItem(key)).toBeNull();
   });
 
-  // IR-579 changed this test on purpose: it used the old folders key as an
-  // example of storage that is not a credential, and that key is now deleted
-  // on sign-out (by the auth store, not here). A Discover preference stands in.
+  // A Discover preference stands in for storage that is not a credential.
   it("leaves storage that is not a credential alone", () => {
     localStorage.setItem("iris.discover.columns", "3");
     sessionStorage.setItem("iris_login_attempts:a@cit.edu", "2");

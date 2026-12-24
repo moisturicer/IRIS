@@ -67,8 +67,7 @@ export function PaperSaveDropdown({ record, variant = "icon", emphasis = "second
   const full = atFolderLimit(folders, folderLimit);
 
   const toggleFolder = (folderId: number, filed: boolean) => {
-    // Filing a paper saves it (a folder holds saved papers); taking it out of
-    // a folder leaves it saved.
+    // Filing saves the paper (a folder holds saved papers); taking it out leaves it saved.
     if (filed) void removeFromFolder(folderId, record.id);
     else void fileInFolder(folderId, record.id, record);
   };

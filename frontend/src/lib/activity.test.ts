@@ -1,10 +1,4 @@
-/**
- * The interface's half of the inactivity rule (IR-166, NFR-S2).
- *
- * The server decides when a session is idle; this module tells it how long the
- * user has been, and signs the interface out on the same figure so an
- * unattended screen stops showing what it showed.
- */
+/** The interface's half of the inactivity rule (IR-166, NFR-S2). */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {

@@ -1,18 +1,6 @@
 /**
- * What each role can actually do, in plain language.
- *
- * Derived from `backend/core/permissions.py` and the viewsets that use it --
- * NOT aspirational. Every line here corresponds to a permission class that is
- * enforced server-side today:
- *
- *   IsStudent / IsAdviser / IsKTTO / IsRDCO / IsITSO / IsIERC  — single role
- *   IsReviewer  = Adviser, KTTO, RDCO, ITSO, IERC
- *   IsStaff     = KTTO, RDCO, ITSO, IERC
- *   IsAdmin     = KTTO, RDCO (plus Django staff/superusers)
- *
- * If a permission changes there, change it here. A settings screen that
- * overstates what a role can do is worse than one that says nothing, because a
- * user will plan around it and then hit a 403.
+ * What each role can do, in plain words, derived from `backend/core/permissions.py`: only what is enforced
+ * server-side. If a permission changes there, change it here; overstating a role leads users into a 403.
  */
 export const ROLE_CAPABILITIES: Record<string, string[]> = {
   Student: [

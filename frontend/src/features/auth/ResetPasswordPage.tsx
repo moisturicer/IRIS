@@ -13,11 +13,8 @@ const INVALID_LINK =
 type FieldErrors = Partial<Record<"new_password" | "confirm_password", string>>;
 
 /**
- * Read the token from the fragment (ADR-045 §3). It lives only in this
- * component's memory from then on: never in storage, never in a URL another
- * page could see, and never sent anywhere until the person submits. Reading
- * has no side effect, so StrictMode's second mount in development still finds
- * it; `useStripFragment` removes it from the address bar after mounting.
+ * Read the token from the fragment (ADR-045 §3). It lives only in memory, is never stored or sent until
+ * submit, and reading has no side effect, so StrictMode's second mount still finds it.
  */
 function readTokenFromFragment(): string {
   const match = /^#token=([A-Za-z0-9_-]+)$/.exec(window.location.hash);
@@ -47,11 +44,8 @@ function PasswordToggle({ shown, label, onToggle }: { shown: boolean; label: str
 }
 
 /**
- * Choose a new password from an emailed link (IR-642, ADR-045 §7).
- *
- * Every link that cannot be used -- invalid, expired, used, revoked -- gets the
- * same guidance, because the server deliberately does not say which. Success
- * returns the person to sign-in: a reset never signs anyone in.
+ * Every unusable link gets the same guidance, because the server deliberately does not say which. A reset
+ * never signs anyone in.
  */
 export default function ResetPasswordPage() {
   useNoReferrer();
@@ -109,7 +103,7 @@ export default function ResetPasswordPage() {
         forget();
         setLinkInvalid(true);
       } else if (failure.kind === "validation") {
-        // The server is authoritative: its messages are shown as it wrote them.
+        // The server's messages, as it wrote them.
         setErrors({
           new_password: failure.errors.new_password?.join(" "),
           confirm_password: failure.errors.confirm_password?.join(" "),

@@ -1,11 +1,4 @@
-/**
- * Screens load on demand (IR-1248).
- *
- * Every screen is in a chunk of its own except the two a visit can open on,
- * Discover and Sign in: making the first screen lazy would add a second
- * download before anything can be drawn. A sidebar or account-menu link
- * prefetches its screen when hovered or focused, so the click finds it loaded.
- */
+/** Screens load on demand (IR-1248), except Discover and Sign in, which a visit can open on. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import loginSource from "@/features/auth/LoginPage.tsx?raw";

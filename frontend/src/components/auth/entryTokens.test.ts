@@ -1,17 +1,7 @@
 /**
- * The entry frame uses only IRIS tokens (IR-535; IR-533 "Tokens and palette").
- *
- * The palette guard (`src/test/palette.test.ts`) catches off-palette hue
- * families. It does not catch what the entry screens actually carried: hex
- * values, arbitrary-value classes such as `text-[9px]` and `bg-[#F3F3F3]`, inline
- * styles, gold as text or as a fill behind text (2.76:1 under white, 2.44:1 on
- * cream) and the cream canvas. This guard reads the entry frame's files as text
- * and fails naming each one.
- *
- * Tickets IR-537 to IR-540 added their screens here as they adopted the frame,
- * IR-706 the Dossier frame (`EntryFrame`) that replaced it, and IR-707 its
- * stepper (`EntrySteps`). IR-711 deleted the split frame (`AuthLayout`,
- * `AuthBrandPanel`), so only the Dossier frame and its screens remain.
+ * The entry frame uses only IRIS tokens (IR-535). `src/test/palette.test.ts` misses hex values,
+ * arbitrary-value classes, inline styles, gold as text and the cream canvas, so this reads the entry
+ * frame's files as text and fails naming each one.
  */
 import { describe, expect, it } from "vitest";
 
@@ -75,10 +65,8 @@ describe("what counts as a raw value", () => {
 });
 
 /**
- * Every animation that would still run under reduced motion: an `animate-`
- * utility not behind `motion-safe:` (IR-707: the sheet's settle and the step
- * cross-fade). `animate-spin` is exempt, because a spinner says work is in
- * progress and stopping it would say the opposite.
+ * Animations that would still run under reduced motion (IR-707). `animate-spin` is exempt: a stopped
+ * spinner would say the opposite.
  */
 function unsafeMotion(source: string): string[] {
   return [...source.matchAll(/(?<![\w-])((?:[\w-]+:)*)animate-([\w-]+)/g)]

@@ -1,14 +1,4 @@
-/**
- * "Also published in" (IR-1387, ADR-076): where else a paper appeared. Its
- * owners add entries; RDCO checks each before anyone else sees it.
- *
- *   GET    /records/<id>/external-publications/   the paper's entries (all of them to owners and RDCO)
- *   POST   /records/<id>/external-publications/   an owner adds one, waiting for RDCO
- *   PATCH  /records/publication-entries/<id>/     an owner's change waits; RDCO's stands
- *   DELETE /records/publication-entries/<id>/     an owner or RDCO removes it
- *   GET    /records/publication-entries/          RDCO's queue
- *   POST   /records/publication-entries/<id>/approve/ | decline/ {reason}
- */
+/** "Also published in" (IR-1387, ADR-076). Owners add entries; RDCO checks each before anyone else sees it. */
 import { apiClient } from "./client";
 
 export type EntryKind = "journal" | "conference" | "repository";
@@ -59,7 +49,6 @@ export const LEVEL_LABELS: Record<Exclude<EntryLevel, "">, string> = {
   international: "International",
 };
 
-/** A DOI as a link readers can follow. */
 export const doiHref = (doi: string) => `https://doi.org/${doi}`;
 
 export const publicationEntriesApi = {

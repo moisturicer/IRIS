@@ -1,9 +1,4 @@
-/**
- * `useAuth` is a window onto the auth store (IR-916). The store's own rules are
- * tested in `store/auth.store.test.ts` and `lib/authStorage.test.ts`; this pins
- * what a component sees through the hook, and that it re-renders when the
- * session changes under it.
- */
+/** `useAuth` is a window onto the auth store (IR-916); this pins what a component sees and that it re-renders. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 

@@ -1,50 +1,25 @@
 /**
- * Landing on the page a citation points at (IR-284, revised IR-335).
- *
- * A citation links to `/records/<id>?page=<n>`, and the paper view reads that
- * to open its embedded reader at that page. What counts as a page lives here
- * — the query string is whatever was typed into the address bar, so anything
- * that is not a positive whole number is ignored rather than passed through
- * to the reader — and so does the other end of the link, building it from a
- * citation, so the two halves cannot drift apart.
- *
- * **`paperHrefAtPage` (the `#page=N` fragment link to a raw PDF URL) is
- * gone, not merely renamed.** It stopped being just outdated and became
- * actively wrong once IR-334 put the manuscript behind `IsAuthenticated`: a
- * plain `<a href>` navigation carries no `Authorization` header — the bearer
- * token lives in memory, never a cookie — so a link built from it now 401s.
- * `PaperPdfReader` fetches the file through `apiClient` instead, and a
- * citation's job is to say which page and which chunk, not to shape a URL to
- * the file at all.
+ * Landing on the page a citation points at (IR-284, IR-335): reading `?page=<n>` and building the link live
+ * together so they cannot drift. Never link to the raw file: it needs the bearer token and would 401.
  */
 import { createContext, useContext } from "react";
 import type { ChatCitation, Citation } from "@/types/ai";
 
 /**
- * Whether `citation` carries the quote and title a live answer has, rather
- * than only the pointer a replayed Turn has until IR-299 re-resolves them.
- *
- * The one check both citation-rendering surfaces (the chat bubble and the
- * sources panel) need to decide whether there is a quote to show at all —
- * kept here, next to the other citation-shape helpers, so the two renderers
- * cannot drift into checking this differently.
+ * Whether `citation` carries its quote (a live answer), not only a replayed pointer (IR-299). Shared by the
+ * bubble and the sources panel.
  */
 export function hasCitationQuote(citation: ChatCitation): citation is Citation {
   return "text" in citation;
 }
 
-/**
- * A positive whole number read off the address, or null: a page, or the id
- * of a Conversation, Turn or citation marker (IR-578). Anything typed into
- * the address bar that is not one is ignored rather than passed on.
- */
+/** A positive whole number from the address, or null (IR-578). */
 export function addressNumber(raw: string | null): number | null {
   if (raw === null || raw.trim() === "") return null;
   const value = Number(raw);
   return Number.isInteger(value) && value > 0 ? value : null;
 }
 
-/** The page a citation asked for, or null when it named none we can use. */
 export function citedPage(raw: string | null): number | null {
   return addressNumber(raw);
 }
@@ -75,16 +50,8 @@ export function citationHref(
 }
 
 /**
- * What that link says.
- *
- * The record's name is in the link text rather than only beside it, so the
- * accessible name of every citation link is distinct — "Open" repeated eight
- * times tells a screen-reader user nothing about which source is which.
- *
- * `citation.record_title` is optional because a replayed citation (IR-298)
- * is a stored pointer with no title of its own — a caller in that position
- * always supplies `title` explicitly, and the fallback below only exists so
- * this never renders "Open undefined" if one somehow does not.
+ * The record's name is in the link text so each citation link has a distinct accessible name. A replayed
+ * citation has no `record_title`, so the caller supplies `title` (IR-298).
  */
 export function openCitationLabel(
   citation: Pick<Citation, "page"> & Partial<Pick<Citation, "record_title">>,
@@ -95,26 +62,12 @@ export function openCitationLabel(
 }
 
 /**
- * Router `state` for a `<Link>` built from `citationHref` (IR-335).
- *
- * Carries the citation itself, regions included, so the paper view can draw
- * the highlight the moment it renders — no second fetch per citation, the
- * same rule `apps/ai/presentation.py`'s module docstring already states for
- * the record card riding alongside an answer. A replayed citation with no
- * regions of its own still carries its page through the URL; this just adds
- * nothing to highlight with.
- *
- * A caller reads it back with `useLocation().state as CitationNavigationState
- * | null` — `null` on any navigation this link did not originate (a typed
- * URL, a bookmark, a page refresh), which is the graceful case `PaperPdfReader`
- * already handles: no regions, open the page anyway.
+ * Router `state` for a citation `<Link>` (IR-335): the citation with its regions, so the paper view can
+ * highlight without a second fetch. `null` after a typed URL or refresh: open the page without highlight.
  */
 export interface CitationNavigationState {
   citation: ChatCitation;
-  /**
-   * Where the citation was followed from, when that matters to the screen
-   * it lands on (IR-355). Absent everywhere but Paper Chat and the Overview.
-   */
+  /** Set only by Paper Chat and the Overview (IR-355). */
   origin?: CitationOrigin;
   /** The answer it was followed from (IR-578). */
   answer?: AnswerTurn;
@@ -161,36 +114,22 @@ export function citationNavigationState(
   };
 }
 
-/**
- * Which transcript the citations below were rendered in. The citation links
- * read it, so a transcript marks its own citations without every component
- * between it and the link passing the mark down; outside any provider it is
- * `null`, and a citation carries no origin.
- */
+/** Set by a transcript so its citation links carry the mark; `null` outside any provider. */
 export const CitationOriginContext = createContext<CitationOrigin | null>(null);
 
 /**
- * Whether this navigation followed a citation inside Paper Chat (IR-355).
- * `state` is `useLocation().state`: whatever the navigation that got here
- * left behind, which on a typed URL or a link elsewhere is nothing at all.
+ * Whether this navigation followed a citation inside Paper Chat (IR-355). `state` is
+ * `useLocation().state`.
  */
 export function followedFromPaperChat(state: unknown): boolean {
   return (state as CitationNavigationState | null)?.origin === "paper-chat";
 }
 
-/**
- * The Conversation the citations below belong to, and the answer, set by
- * the transcript and by each answer in it (IR-578). Either `null` and a
- * citation carries no way back to its answer.
- */
+/** The citations' Conversation and answer (IR-578); `null` means no way back to the answer. */
 export const CitationConversationContext = createContext<number | null>(null);
 export const CitationTurnContext = createContext<number | null>(null);
 
-/**
- * Where a citation rendered here links to, and the router state it carries.
- * The one place a citation link is built, so every surface carries its
- * origin and its answer the same way.
- */
+/** The one place a citation link is built. */
 export function useCitationLink(
   citation: ChatCitation | (Pick<Citation, "record_id" | "page"> & Partial<Pick<Citation, "record_title">>),
   /** False where the marker is not one of the answer's citations: no `cite` to re-read. */
@@ -216,9 +155,8 @@ function isChatCitation(citation: object): citation is ChatCitation {
 }
 
 /**
- * The answer a paper was opened from, read off its address (IR-578). `null`
- * unless it names a Conversation and a Turn; `marker` is null when the link
- * named no citation to re-resolve (a comparison's page link).
+ * The answer a paper was opened from, read off its address (IR-578). `marker` is null when the link named
+ * no citation to re-resolve (a comparison's page link).
  */
 export interface AnswerReference extends AnswerTurn {
   marker: number | null;

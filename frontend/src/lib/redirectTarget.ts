@@ -1,34 +1,13 @@
 /**
- * Where a sign-in is allowed to send you (IR-236).
- *
- * The route guard records the page an unauthenticated visitor asked for, and
- * the login screen navigates there once they sign in. That is a redirect whose
- * destination came from outside the code — a `?next=` on a link someone was
- * sent, or router state — so **every destination passes through here first**,
- * and there is deliberately only one of these functions. A second copy of this
- * rule, spelled slightly differently, is how an open redirector gets shipped.
- *
- * The rule itself: a destination is a path *inside this app*, or it is
- * discarded in favour of the caller's default. Nothing absolute, nothing
- * protocol-relative, nothing with a scheme, and not the auth screens
- * themselves.
+ * The one validator for where a sign-in may send you (IR-236). The destination comes from outside (`?next=`
+ * or router state), and a second copy of this rule is how an open redirector ships. In-app paths only:
+ * nothing absolute, protocol-relative, with a scheme, or an auth screen.
  */
 
-/**
- * Screens that are never a destination. Landing back on `/login` after signing
- * in is a loop, and `/signup` is the same mistake wearing a different name.
- */
+/** Landing back on an auth screen after signing in is a loop. */
 const AUTH_PATHS = new Set(["/login", "/signup"]);
 
-/**
- * The part of a location that identifies a page — path, query and fragment.
- *
- * A destination is all three or it is not the page someone asked for: the query
- * carries a queue's filters and the fragment carries the row they were pointed
- * at. Both `window.location` and react-router's `Location` satisfy this shape,
- * which is the point — the route guard and the idle-timeout redirect read from
- * different objects and must agree on what "the page they were on" means.
- */
+/** Path, query and fragment. The route guard and the idle-timeout redirect must agree on this. */
 export function wholePath(location: {
   pathname: string;
   search: string;
@@ -43,13 +22,8 @@ const LAST_C0_CONTROL = 0x1f;
 const DEL = 0x7f;
 
 /**
- * Remove the characters a browser drops from a URL before parsing it — tab,
- * newline, carriage return and the rest of the C0 controls, plus DEL.
- *
- * This matters more than it looks. `"/<tab>/evil.example"` fails a naive
- * `startsWith("//")` check and then navigates to `//evil.example` anyway,
- * because the browser removed the tab first. Validating a string the browser
- * will not act on is not validation.
+ * Removes what a browser drops from a URL before parsing (C0 controls and DEL): otherwise we validate a
+ * string the browser will not act on.
  */
 function stripUrlControlCharacters(value: string): string {
   let out = "";
@@ -60,34 +34,18 @@ function stripUrlControlCharacters(value: string): string {
   return out;
 }
 
-/**
- * Does this read as "same scheme, different host"?
- *
- * `//host` is the classic open-redirect payload, and `/\host` is the same thing
- * spelled with a backslash — WHATWG URL parsing treats the two alike for
- * http(s), so anything checking one must check the other.
- */
+/** `//host` and `/\host`: URL parsing treats the two alike for http(s). */
 function looksProtocolRelative(path: string): boolean {
   return path.startsWith("//") || path.startsWith("/\\");
 }
 
-/**
- * Return `candidate` as an in-app path to navigate to, or `null` if it is not
- * one. Callers fall back to their own default on `null` — this function never
- * invents a destination.
- *
- * Accepts `unknown` on purpose: the two real callers read it out of router
- * state and a query string, neither of which TypeScript can vouch for.
- */
+/** `candidate` as an in-app path, or `null`. Takes `unknown`: it comes from router state or a query string. */
 export function safeRedirectPath(candidate: unknown): string | null {
   if (typeof candidate !== "string") return null;
 
   const cleaned = stripUrlControlCharacters(candidate).trim();
 
-  // A destination starts at the app root. This rejects bare relative paths
-  // ("records/42", "../admin/audit"), which resolve against whatever the
-  // current URL happens to be, and every scheme — "https:", "javascript:",
-  // "data:" — in one line.
+  // Rejects relative paths and every scheme in one check.
   if (!cleaned.startsWith("/")) return null;
 
   // Both spellings of "same scheme, different host", refused up front so the
@@ -105,13 +63,8 @@ export function safeRedirectPath(candidate: unknown): string | null {
   // stops here.
   if (url.origin !== window.location.origin) return null;
 
-  // **Checked again, on the output this time, and this is not belt-and-braces.**
-  // `new URL` resolves `/..` by popping a segment, and popping the *empty
-  // leading* segment rewrites `/..//evil.example` into the pathname
-  // `//evil.example`. The input never started with `//` and the origin is still
-  // ours, so both checks above pass while the string handed back is
-  // protocol-relative. Validating what is returned is the only check that
-  // cannot be walked around by making the parser do the assembling.
+  // Checked again on the output, and needed: `new URL` resolves `/..//evil.example` into the pathname
+  // `//evil.example`, passing both checks above.
   if (looksProtocolRelative(url.pathname)) return null;
 
   if (AUTH_PATHS.has(url.pathname)) return null;

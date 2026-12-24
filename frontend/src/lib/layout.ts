@@ -1,19 +1,13 @@
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 /**
- * The app shell's three sidebar shapes (IR-1086, spec §4.7):
+ * The sidebar's three shapes (IR-1086, spec §4.7):
  *
- * - `drawer`  below 768 px: hidden, opened over the page from the phone bar.
- * - `rail`    768-1023 px: the 76 px icon rail, always on screen. The IRIS mark
- *             opens the full sidebar *over* the page, so the content is never
- *             squeezed (audit NAV-06).
+ * - `drawer` below 768 px: hidden, opened over the page from the phone bar.
+ * - `rail` 768-1023 px: the icon rail; the full sidebar opens over the page, never squeezing it.
  * - `desktop` from 1024 px: the full sidebar, or the rail if the reader chose it.
  *
- * Widths live in Tailwind (`w-rail` is 76 px in `tailwind.config.js`, `w-64` is
- * 256 px (IR-1276), `md` and `lg` are 768 and 1024 px); only behaviour that has to follow
- * a breakpoint reads the queries below, and they must match those classes.
- * `PHONE_QUERY` is also what the office console reads to draw cards instead of
- * a table (IR-1291).
+ * The queries below must match Tailwind's `md` and `lg`.
  */
 export const PHONE_QUERY = "(max-width: 767.98px)";
 const TABLET_QUERY = "(min-width: 768px) and (max-width: 1023.98px)";
@@ -31,13 +25,7 @@ export function useSidebarMode(): SidebarMode {
   return tablet ? "rail" : "desktop";
 }
 
-/**
- * Whether the sidebar is drawn as the icon rail right now.
- *
- * On a tablet the rail is the resting state and the full sidebar is open only
- * while the reader has opened it; the saved collapse preference is for the
- * desktop and is neither read nor written there.
- */
+/** On a tablet the rail is the resting state; the saved collapse preference is desktop-only. */
 export function isRail(mode: SidebarMode, open: boolean, preferCollapsed: boolean): boolean {
   if (mode === "drawer") return false;
   if (mode === "rail") return !open;

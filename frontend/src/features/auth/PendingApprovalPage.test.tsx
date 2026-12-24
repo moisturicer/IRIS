@@ -1,14 +1,4 @@
-/**
- * The pending-approval screen tells waiting from declined (IR-537).
- *
- * Every registration creates a role request RDCO approves or declines, and the
- * account has no role until it is approved. Before IR-537 the screen could not
- * tell the two apart, so a declined applicant read "Account Pending Approval"
- * indefinitely, under a promise of approval "within 1–2 business days" that
- * nothing backed. `role_request` on the user's own payload is what it reads now.
- *
- * Queries go through the accessible tree, as in `LoginPage.test.tsx`.
- */
+/** The pending-approval screen tells waiting from declined (IR-537), read from the user's `role_request`. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { authApi } from "@/api/auth";
@@ -40,7 +30,7 @@ function signInAs(roleRequest: OwnRoleRequest | null) {
 const PENDING: OwnRoleRequest = { status: "pending", requested_role: "Adviser" };
 const DECLINED: OwnRoleRequest = { status: "declined", requested_role: "Student" };
 
-/** Any promise of how long a decision takes. Only the server could back one, and it does not. */
+/** Any promise of turnaround: the server backs none. */
 const TURNAROUND = /\b(?:business days?|days?|hours?|weeks?|shortly|soon|typically)\b/i;
 
 afterEach(() => {
@@ -93,8 +83,6 @@ describe("a declined request", () => {
     expect(screen.queryByText(/reviewing/i)).not.toBeInTheDocument();
   });
 
-  // Was a check on the brand panel's declined copy (IR-537). The Dossier frame
-  // has no panel (IR-710), so the promise is now refused across the screen.
   it("promises nowhere that the account will open", () => {
     const { container } = signInAs(DECLINED);
     expect(container.textContent).not.toMatch(/opens once RDCO approves/);
@@ -120,9 +108,7 @@ describe("a declined request", () => {
 });
 
 describe("no request at all", () => {
-  // A user with no role and nothing asked for: registered without a role, or
-  // approved and later had the role taken away. Neither "reviewing" nor
-  // "declined" is true of them.
+  // Neither "reviewing" nor "declined" is true of a user with no role and no request.
   it("claims neither a review nor a decline", () => {
     signInAs(null);
 
@@ -156,11 +142,7 @@ describe("signing out", () => {
   });
 });
 
-/**
- * The Dossier frame, without its lede (IR-710, IR-704 stories 52-53). Replaces
- * IR-537's check for the split frame's `sr-only` heading and brand panel. The
- * reader is signed in, so the masthead offers no sign-in or register link.
- */
+/** The reader is signed in, so the masthead offers no sign-in or register link. */
 describe.each([
   { standing: "pending", request: PENDING, title: "Waiting for approval" },
   { standing: "declined", request: DECLINED, title: "Request not approved" },
@@ -200,8 +182,7 @@ describe.each([
 });
 
 describe("role_request", () => {
-  // Read by nothing but this screen (IR-537 acceptance criteria): it is an
-  // applicant's own state, and nothing else should start branching on it.
+  // An applicant's own state: nothing else should start branching on it (IR-537).
   const SOURCES = import.meta.glob<string>("/src/**/*.{ts,tsx}", {
     query: "?raw",
     import: "default",

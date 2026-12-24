@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error -- the config is plain JS and ships no declaration file
 import config from "../../tailwind.config.js";
 
-// Most sizes in this app are written inline as `text-[Npx]`, not taken from the
-// named scale, so the two are one ladder that has to move together. Raising the
-// scale alone leaves three quarters of the app behind (IR-452).
+// Most sizes are inline `text-[Npx]`, so raising only the named scale leaves them behind (IR-452).
 
 // 18px and up is heading territory, on Tailwind's own xl/2xl ladder.
 const BODY = { min: 11, max: 17 };
@@ -29,12 +27,7 @@ function inlineSizes(): Map<number, string[]> {
 
 type FontSize = [string, { lineHeight: string }];
 
-/**
- * The type roles (IR-405; spec §4.12). Named for what the text is rather than
- * how big it is, so a screen picks `text-title` for a dialog title and the
- * size follows. They sit beside the size ladder, not on it: two of them are
- * heading sizes, which the ladder deliberately stops short of.
- */
+/** The type roles (IR-405; spec §4.12) sit beside the size ladder, not on it. */
 const ROLES: Record<string, [number, number]> = {
   display: [28, 34],
   // A section heading in the reading column, above the 17 px `lg` inside it
@@ -94,8 +87,7 @@ describe("type scale", () => {
   });
 
   it("sets Discover titles in the face the paper view gives a title", () => {
-    // Since IR-407 (F2) Discover draws no title of its own: its page head is
-    // `PageHeader` and its results are `ResearchCard`, so the guard reads those.
+    // Discover draws no title of its own (IR-407), so the guard reads `PageHeader` and `ResearchCard`.
     for (const file of [
       "/src/components/shared/ResearchCard.tsx",
       "/src/components/layout/PageHeader.tsx",

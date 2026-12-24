@@ -1,24 +1,9 @@
 /**
- * The keyboard half of a modal dialog (IR-158).
- *
- * `Modal` had `role="dialog"` and `aria-modal` but no focus management, so Tab
- * walked straight out of the panel and into the page behind the backdrop. A
- * keyboard user could not stay inside a dialog that gates two irreversible
- * actions (reject confirmation, role approval).
- *
- * The wrap-around arithmetic lives here rather than in the component so it can
- * be tested without a DOM: `nextTrapFocus` is generic over the element type and
- * never inspects its arguments, only their identity and position. See
- * `focusTrap.test.ts`.
+ * The keyboard half of a modal dialog (IR-158). `nextTrapFocus` never inspects its elements, so it is
+ * testable without a DOM.
  */
 
-/**
- * Every element a user can Tab to, in document order.
- *
- * `:not([disabled])` drops inert controls; `tabindex="-1"` is excluded because
- * it means "focusable by script, not by Tab", which is exactly the distinction
- * this list needs to honour.
- */
+/** Every element a user can Tab to; `tabindex="-1"` means focusable by script only. */
 const TABBABLE = [
   "a[href]",
   "button:not([disabled])",
@@ -38,35 +23,21 @@ const TABBABLE = [
   .map((sel) => `${sel}:not([tabindex="-1"])`)
   .join(",");
 
-/** The tabbable elements inside `root`, in document order. */
 export function tabbableWithin(root: HTMLElement): HTMLElement[] {
   return oneStopPerRadioGroup(Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter((el) => {
-    // `offsetParent` is null for anything `display: none`, which keeps hidden
-    // panels (a collapsed section, a closed dropdown) out of the tab ring.
-    // `position: fixed` elements report null too, so they are let through on
-    // the strength of having a client rect instead.
+    // `offsetParent` is null for `display: none`, and also for `position: fixed`, which the client rect lets
+    // through.
     if (el.offsetParent === null && el.getClientRects().length === 0) return false;
-    // `visibility: hidden` keeps both its offsetParent and its client rects, so
-    // it survives the check above -- but browsers do not Tab to it, and neither
-    // should we. `getComputedStyle` is the only honest way to see this.
+    // `visibility: hidden` passes the check above, but browsers don't Tab to it.
     if (getComputedStyle(el).visibility === "hidden") return false;
     return !hiddenByClosedDetails(el);
   }));
 }
 
 /**
- * True when a closed `<details>` hides `el` (IR-516).
- *
- * Chrome hides a closed details' content without `display: none` -- the slot
- * gets `content-visibility: hidden` -- so the content keeps its client rects
- * and passes the layout check above. Listing it made Tab from MetadataForm's
- * closed *More details* aim at a hidden `<select>`, whose `focus()` silently
- * fails after the trap has already swallowed the key: Save was unreachable.
- *
- * The one part of a closed details that stays visible is its own summary,
- * which is the first `<summary>` child -- a later one is ordinary content.
- * Every closed details on the way up counts, so the summary of a details
- * nested inside a closed one is hidden too.
+ * True when a closed `<details>` hides `el` (IR-516). Chrome hides its content without `display: none`, so
+ * it passes the layout check, and focusing it silently fails after the trap has swallowed Tab. Only the
+ * first `<summary>` child stays visible; every closed ancestor counts.
  */
 function hiddenByClosedDetails(el: HTMLElement): boolean {
   for (let child: Element = el, parent = el.parentElement; parent; child = parent, parent = parent.parentElement) {
@@ -77,13 +48,8 @@ function hiddenByClosedDetails(el: HTMLElement): boolean {
 }
 
 /**
- * A radio group is one Tab stop, as browsers make it (IR-408).
- *
- * Tab lands on the group's checked radio, or on its first when none is
- * checked, and the arrow keys move within it. Because the trap above handles
- * Tab itself, listing every radio made Tab walk the group one option at a time
- * in any dialog: found in Publish's type choice, where Tab from Thesis /
- * Research went to Project instead of to the file picker.
+ * A radio group is one Tab stop, as browsers make it (IR-408): the checked radio, or the first. The trap
+ * handles Tab itself, so listing every radio would walk the group.
  */
 export function oneStopPerRadioGroup(elements: HTMLElement[]): HTMLElement[] {
   const isRadio = (el: HTMLElement): el is HTMLInputElement =>
@@ -99,15 +65,8 @@ export function oneStopPerRadioGroup(elements: HTMLElement[]): HTMLElement[] {
 }
 
 /**
- * Where Tab should land next, staying inside `focusables`.
- *
- * Returns `null` when there is nothing to focus, which tells the caller to let
- * the keypress through rather than swallowing Tab and stranding the user in a
- * dialog with no way out.
- *
- * When `current` is not in the list — focus has already escaped the dialog, or
- * nothing is focused yet — this pulls it back to the near end: the first element
- * going forward, the last going backward.
+ * Where Tab should land next, inside `focusables`. `null` when there is nothing to focus, so the keypress
+ * goes through. If focus has escaped, pull it back to the near end.
  */
 export function nextTrapFocus<T>(
   focusables: readonly T[],

@@ -9,31 +9,15 @@ import {
 } from "@/features/notifications/unread";
 import { cn } from "@/lib/utils";
 
-/** How many of the latest notifications the popover shows before deferring to the full page. */
 const PREVIEW_LIMIT = 3;
 
 /**
- * The notification bell, for phones: in the phone bar below `md`, and in Ask
- * IRIS's toolbar, which has no phone bar. From `md` the sidebar's
- * Notifications link carries the same count instead.
+ * The notification bell, for phones (phone bar and Ask IRIS's toolbar); from `md` the sidebar link
+ * carries the count.
  *
- * Complements NotificationsPage rather than replacing it: the page answers
- * "what has happened to my records?" (full history, filterable), the bell
- * answers "is there anything new right now?" without leaving the current
- * screen.
- *
- * The badge reads the shared `useNotificationsStore` -- deliberately NOT its
- * own fetch: `AppShell` fetches once for every bell on screen (IR-370). An
- * earlier version fetched independently and the two counters disagreed: marking
- * all read in the bell cleared the bell but left the sidebar showing the old
- * count until a page refresh. One source of truth, two surfaces.
- *
- * The popover's rows are the latest three of everything, settled ones muted
- * under their own pill, fetched when it opens (IR-1137); until they arrive, or
- * if the fetch fails, it shows the unread items the store already holds.
- *
- * Backend needed no changes: /notifications/?unread=true, mark-read and
- * mark-all-read all already existed.
+ * The badge reads the shared store, never its own fetch: `AppShell` fetches once for every bell (IR-370),
+ * so two counters cannot disagree. The popover shows the latest three of everything, fetched on open; until
+ * then, or if that fails, the store's unread items (IR-1137). Reads /notifications/?unread=true.
  */
 export function NotificationBell() {
   // AppShell owns the fetch (IR-370); the bell only reads the store.
@@ -54,7 +38,6 @@ export function NotificationBell() {
     if (returnFocus) triggerRef.current?.focus();
   };
 
-  // Newest first, whatever order either source came in.
   const latest = [...(recent ?? items)]
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .slice(0, PREVIEW_LIMIT);
@@ -79,8 +62,7 @@ export function NotificationBell() {
     return () => { live = false; };
   }, [open]);
 
-  // Close on outside click and on Escape -- a dropdown that traps the page is
-  // worse than no dropdown.
+  // A dropdown that traps the page is worse than none.
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: MouseEvent) {
@@ -99,10 +81,7 @@ export function NotificationBell() {
     };
   }, [open]);
 
-  // Optimistic: the bell is a glance surface, and a spinner would take longer
-  // than the information is worth. The store is the shared truth, so the
-  // sidebar badge moves at the same instant. "Mark all as read" lives on the
-  // Notifications page, not here.
+  // Optimistic: a spinner would outlast the glance. The store moves the sidebar badge at the same instant.
   const handleOpenItem = async (n: Notification) => {
     close(true);
     // Only a waiting item changes the count; opening a read or settled one does not.

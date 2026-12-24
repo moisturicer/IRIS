@@ -6,17 +6,12 @@ import { usePageTitleStore } from "@/store/pageTitle.store";
 
 const SUFFIX = "IRIS";
 
-/** "<page> · IRIS"; the bare product name when a page has no name yet. */
 export function formatDocumentTitle(page: string | null | undefined): string {
   const name = page?.trim();
   return name ? `${name} · ${SUFFIX}` : SUFFIX;
 }
 
-/**
- * Keeps `document.title` on the deepest route's name (IR-1073, WCAG 2.4.2):
- * its `handle.title`, unless the page on screen has
- * published something more specific through `usePageTitle`.
- */
+/** The deepest route's `handle.title`, unless the page published something more specific (IR-1073). */
 export function useRouteDocumentTitle(): void {
   const matches = useMatches();
   const override = usePageTitleStore((s) => s.override);
@@ -33,11 +28,7 @@ export function useRouteDocumentTitle(): void {
   }, [title]);
 }
 
-/**
- * Names the page more exactly than its route can: a paper's title, a
- * conversation's, a count. `null` or `undefined` leaves the route's own name.
- * It clears itself when the page goes, so one page's name never outlives it.
- */
+/** Names the page more exactly than its route can; cleared when the page goes. */
 export function usePageTitle(title: string | null | undefined): void {
   const set = usePageTitleStore((s) => s.set);
   useEffect(() => {

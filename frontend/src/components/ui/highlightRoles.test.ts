@@ -1,7 +1,6 @@
 /**
- * The highlight roles (IR-1097, D6): one look per kind of highlight, and no
- * look means two things. jsdom cannot measure colour, so the contrast of Ink
- * on the match yellow is computed here from the token values.
+ * The highlight roles (IR-1097): one look per kind of highlight. jsdom cannot measure colour, so contrast
+ * is computed from token values.
  */
 import { describe, expect, it } from "vitest";
 import resolveConfig from "tailwindcss/resolveConfig";
@@ -15,7 +14,6 @@ import { TONES } from "./statusTones";
 
 const colors = resolveConfig(tailwindConfig).theme.colors as Record<string, unknown>;
 
-/** WCAG 2.x relative luminance of a `#rrggbb` colour. */
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;

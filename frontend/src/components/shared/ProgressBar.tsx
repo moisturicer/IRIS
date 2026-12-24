@@ -1,11 +1,6 @@
 /**
- * A determinate progress bar (IR-471): the one bar `UploadDropzone`'s panel
- * and the Action-required banner's compact upload both draw, so the two cannot
- * drift apart in how they clamp, round, name or animate progress.
- *
- * The caller sizes it (`className` holds width, height and track colour) and
- * decides what sits beside it; the bar itself carries only the progressbar
- * semantics and the fill.
+ * The one determinate progress bar (IR-471), so uploads cannot drift in how they clamp, round, name or
+ * animate. The caller sizes it.
  */
 import { forwardRef } from "react";
 
@@ -17,13 +12,10 @@ export function toPercent(progress: number): number {
 }
 
 interface ProgressBarProps {
-  /** The bar's accessible name, e.g. "Uploading ethics.pdf". */
   label:     string;
-  /** Any number; clamped to 0–100 and rounded. */
   progress:  number;
   /** Size and track colour, e.g. "h-1.5 w-20 bg-selected". */
   className?: string;
-  /** Focusable from script only, for a caller that moves keyboard focus onto it. */
   focusable?: boolean;
 }
 
@@ -43,7 +35,7 @@ export const ProgressBar = forwardRef<HTMLSpanElement, ProgressBarProps>(functio
       tabIndex={focusable ? -1 : undefined}
       className={cn("block rounded-full overflow-hidden", className)}
     >
-      {/* Moved by transform, not width (01-design-system §0, motion). */}
+      {/* Moved by transform, not width. */}
       <span
         className="block h-full w-full origin-left rounded-full bg-action transition-transform duration-200 motion-reduce:transition-none"
         style={{ transform: `scaleX(${percent / 100})` }}

@@ -1,8 +1,4 @@
-/**
- * The reading-history store (IR-756, ADR-044 §Amendment 2026-11-01): one
- * session's history, read from the account, paused on the reader's word, and
- * fenced across account switches.
- */
+/** The reading-history store (IR-756, ADR-044): one session's history, pausable, fenced across accounts. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { libraryApi, type ReadingHistoryEntry } from "@/api/library";
@@ -128,7 +124,6 @@ describe("history store", () => {
     expect(useHistoryStore.getState().failure).toMatch(/could not pause/i);
   });
 
-  // IR-1331 replaces clearing everything with clearing the papers the reader chose, on purpose.
   it("removes only the chosen papers, and puts them back if the server refuses", async () => {
     await useHistoryStore.getState().refresh();
     const id = useHistoryStore.getState().items[0].recordId;

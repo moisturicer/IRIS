@@ -19,14 +19,7 @@ interface EntryErrorDialogProps {
   readonly returnTo?: HTMLElement | null;
 }
 
-/**
- * Why a sign-in or registration failed, said in front of the form (IR-1303).
- * It was an alert inside the form, which pushed every field down as it
- * appeared. The shell is the account-locked dialog's, so the entry screens
- * have one look for "this didn't work". It is an `alertdialog`: it interrupts,
- * and is answered only by closing it, with the X in its corner (IR-1327),
- * Escape or a click outside.
- */
+/** Why a sign-in or registration failed, in front of the form so the form never moves (IR-1303). */
 export function EntryErrorDialog({ error, onClose, returnTo }: EntryErrorDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -51,7 +44,6 @@ export function EntryErrorDialog({ error, onClose, returnTo }: EntryErrorDialogP
       >
         <DialogCloseX onClose={onClose} />
 
-        {/* The error glyph AuthAlert used, at the lock dialog's size. */}
         <div
           className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-action text-title font-bold text-action-ink"
           aria-hidden

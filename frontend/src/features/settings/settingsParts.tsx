@@ -1,9 +1,4 @@
-/**
- * The panel every Settings section sits in.
- *
- * Named by its title, so each panel is a landmark region. The title is
- * sentence case at a named size (DESIGN.md, the Named Size Rule).
- */
+/** The panel every Settings section sits in, named by its title so it is a landmark region. */
 import { useId, type ReactNode } from "react";
 import { TONES } from "@/components/ui/statusTones";
 import { cn } from "@/lib/utils";
@@ -21,7 +16,6 @@ export function Panel({
   );
 }
 
-/** A short outcome line inside a panel: `status` for news, `alert` for a failure. */
 export function Message({ tone, role, children }: { tone: "ok" | "error"; role: "status" | "alert"; children: ReactNode }) {
   return (
     <p

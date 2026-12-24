@@ -19,12 +19,8 @@ function formatRoles(roles: RoleName[]): string {
 }
 
 /**
- * A screen this role cannot open (IR-745).
- *
- * It names both roles because that is what someone asking RDCO for access
- * needs to say. It no longer claims the attempt was "logged to AuditLog":
- * this gate runs in the browser and writes nothing, so that line was untrue.
- * The API is the real boundary, and refuses on its own.
+ * A screen this role cannot open (IR-745). Both roles are named because someone asking RDCO for access
+ * needs them. The gate writes nothing, so it claims no logging; the API is the real boundary.
  */
 export function ForbiddenScreen({ authenticatedRole, requiredRoles }: ForbiddenScreenProps) {
   return (

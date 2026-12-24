@@ -1,8 +1,4 @@
-/**
- * The Users page: coordinator controls (IR-478; ADR-032 §4) and row actions in a
- * "⋯" menu with Lock behind a dialog that names the person (IR-1077). Every
- * query goes through the accessible tree.
- */
+/** The Users page: coordinator controls (IR-478) and row actions in a "⋯" menu (IR-1077). */
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -52,18 +48,16 @@ async function rowFor(email: string) {
 
 const actionsTrigger = (row: HTMLElement) => within(row).getByRole("button", { name: /^Actions for / });
 
-/** Opens a row's "⋯" menu and returns it. */
 async function openMenu(email: string) {
   await userEvent.click(actionsTrigger(await rowFor(email)));
   return screen.getByRole("menu");
 }
 
-/** Opens a row's menu and chooses an item by its name. */
 async function choose(email: string, item: string) {
   await userEvent.click(within(await openMenu(email)).getByRole("menuitem", { name: item }));
 }
 
-/** The names of a row's menu items, closing the menu again; none when the row has no menu. */
+/** Returns none when the row has no menu. */
 async function offered(email: string): Promise<string[]> {
   const row = await rowFor(email);
   if (!within(row).queryByRole("button", { name: /^Actions for / })) return [];
@@ -129,7 +123,6 @@ describe("the users table", () => {
 
     const table = await screen.findByRole("table", { name: "User accounts" });
     const headers = within(table).getAllByRole("columnheader");
-    // User, Role, Unit, Status and the actions (IR-1138, IR-1186).
     expect(headers).toHaveLength(5);
     for (const header of headers) expect(header).toHaveAttribute("scope", "col");
     expect(within(table).getByRole("columnheader", { name: "Actions" })).toBeInTheDocument();
@@ -389,7 +382,7 @@ describe("what each viewer is offered (IR-781)", () => {
   });
 });
 
-// A filled, destructive Lock on every row, your own included, was audit CMP-01.
+// Audit CMP-01: a destructive Lock on every row, your own included.
 describe("row actions in a menu (IR-1077)", () => {
   beforeEach(() => {
     signInAs("RDCO");

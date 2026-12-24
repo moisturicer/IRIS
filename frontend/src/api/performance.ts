@@ -1,12 +1,10 @@
 /**
- * Research performance by college and department (IR-1388): the System Admin
- * alone, counts only.
+ * Research performance: the System Admin alone, counts only (IR-1388).
  *
- *   GET /records/performance/?year=   year optional; "All years" sends none
+ * GET /records/performance/?year= (year optional; "All years" sends none)
  */
 import { apiClient } from "./client";
 
-/** One row's counts: a college, a department, or "No department on file". */
 export interface PerformanceCounts {
   name: string;
   papers: number;

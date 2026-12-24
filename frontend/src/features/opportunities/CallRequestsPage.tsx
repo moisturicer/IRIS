@@ -1,16 +1,7 @@
 /**
- * RDCO's Call Requests (ADR-050 decision 8, ADR-051; IR-765): every Adviser's
- * Call waiting for RDCO, oldest first, with all its fields.
- *
- * RDCO confirms one (it goes on the board), rejects one with a reason the
- * Adviser receives, or sets Featured. Every control comes from the Call's own
- * `can_*` flags, so the page compares no role names. A decision names the
- * version RDCO read (`updated_at`): a Call changed, decided or lapsed since
- * answers 409, and the page shows the server's words and reloads rather than
- * pretending it worked. Outcomes are toasts; nothing grows inside the list.
- *
- * Backend: GET /opportunities/requests/, POST /opportunities/<id>/confirm/,
- * POST /opportunities/<id>/reject/, PATCH /opportunities/<id>/ {is_featured}.
+ * RDCO's Call Requests (ADR-050 decision 8, IR-765): every Adviser's Call waiting, oldest first. Controls
+ * come from the Call's `can_*` flags. A decision names the version RDCO read (`updated_at`), so a Call
+ * changed since answers 409 and the page reloads.
  */
 import { useId, useState } from "react";
 
@@ -117,7 +108,6 @@ export default function CallRequestsPage() {
         </ol>
       )}
 
-      {/* Names the Adviser and the Call, so a slip on the wrong row is seen. */}
       <ConfirmDialog
         open={confirming !== null}
         title={confirming ? `Confirm ${confirming.title}?` : ""}
@@ -162,7 +152,6 @@ interface RequestRowProps {
   onToggleFeatured: () => void;
 }
 
-/** One request, every field shown, About in full. */
 function RequestRow({ call: o, featuring, onConfirm, onReject, onToggleFeatured }: RequestRowProps) {
   const titleId = useId();
   return (

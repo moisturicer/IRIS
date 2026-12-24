@@ -1,15 +1,7 @@
 /**
- * The student guided tours' steps (IR-1342), one builder per page.
- *
- * Like the Review tour's (`reviewTourSteps`), each builder writes only what is
- * on screen: a page passes what it has (whether Publish is offered, which tabs
- * exist), and a step whose target is not reachable when the tour runs, such as
- * the sidebar behind a phone's menu, drops out of the walk. Copy uses the words
- * the page's own controls use.
- *
- * Targets are DOM ids from `TOUR_TARGETS`. The pages put these ids on their
- * controls and the steps read them from here, so renaming one cannot silently
- * hide a step. Each page renders once per route, so the ids are fixed strings.
+ * The student tour steps, one builder per page (IR-1342). A builder writes only what is on screen, and an
+ * unreachable step drops out. Targets are ids from `TOUR_TARGETS`, shared with the pages, so a rename
+ * cannot silently hide a step.
  */
 import type { TourStep } from "@/components/tour/types";
 
@@ -71,9 +63,8 @@ const PAGES = [
 ];
 
 /**
- * `phone`: the shell is in its drawer mode, where the sidebar sits behind
- * Open menu. Open menu is in the page at every width (hidden by CSS from
- * `md`), so reachability alone cannot choose between the two.
+ * `phone`: the sidebar is behind Open menu, which is in the page at every width, so reachability alone
+ * cannot choose.
  */
 export function discoverTourSteps({ canPublish, phone }: { canPublish: boolean; phone: boolean }): TourStep[] {
   const at = TOUR_TARGETS.discover;
@@ -106,7 +97,6 @@ export function discoverTourSteps({ canPublish, phone }: { canPublish: boolean; 
 }
 
 export function libraryTourSteps({ tabs, canPublish, overview }: {
-  /** The tabs on screen, by their labels, in order. */
   tabs: { label: string; text: string }[];
   canPublish: boolean;
   /** The Overview tab is the one showing, so its cards are on screen. */
@@ -212,7 +202,7 @@ export function notificationsTourSteps(): TourStep[] {
   ];
 }
 
-/** `step`: the dialog's step on screen. Only the first has a type and a file to point at. */
+/** Only step one has a type and a file to point at. */
 export function publishTourSteps({ step }: { step: number }): TourStep[] {
   const at = TOUR_TARGETS.publish;
   const steps: TourStep[] = [

@@ -1,11 +1,6 @@
 /**
- * Choosing a new password from an emailed link (IR-642, ADR-045 §3, §7).
- *
- * The link carries its token in the URL fragment, which no server or proxy
- * log sees. The page reads it once, strips it from the address bar at once,
- * and spends it only when the person submits: opening the page -- or a mail
- * scanner prefetching it -- changes nothing. Queries go through the
- * accessible tree only.
+ * Choosing a new password from an emailed link (ADR-045 §3). The token is in the URL fragment, stripped at
+ * once and spent only on submit, so opening or prefetching the link changes nothing.
  */
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

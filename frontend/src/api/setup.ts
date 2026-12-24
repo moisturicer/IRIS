@@ -1,21 +1,6 @@
 /**
- * RDCO's Setup: each record type's Requirements, Templates and description
- * (ADR-063, IR-971). Every Setup route is RDCO-only on the server; Template
- * downloads are open to anyone signed in and always arrive as a file.
- *
- *   GET    /documents/setup/record-types/
- *   POST   /documents/setup/record-types/                          {name, description?}  (IR-1380)
- *   PATCH  /documents/setup/record-types/<id>/                     {description?, manuscript_description?, name?, retired?}
- *   PUT    /documents/setup/record-types/<id>/manuscript-template/ multipart `file`
- *   DELETE /documents/setup/record-types/<id>/manuscript-template/
- *   POST   /documents/setup/record-types/<id>/requirements/        {name, is_required, description}
- *   PUT    /documents/setup/record-types/<id>/requirements/order/  {order: [ids]}
- *   PATCH  /documents/setup/requirements/<id>/                     {name?, is_required?, description?}
- *   DELETE /documents/setup/requirements/<id>/                     -> {outcome: "hidden" | "deleted"}
- *   PUT    /documents/setup/requirements/<id>/template/            multipart `file`
- *   DELETE /documents/setup/requirements/<id>/template/
- *   GET    /documents/slots/<id>/template/                         a download
- *   GET    /documents/record-types/<id>/manuscript-template/       a download
+ * RDCO's Setup: each record type's Requirements, Templates and description (ADR-063). Every Setup route
+ * is RDCO-only on the server; Template downloads are open to anyone signed in and always arrive as a file.
  */
 import type { IpKind } from "@/types/records";
 
@@ -30,7 +15,6 @@ export interface SetupRequirement {
   /** Which IP this is a document for, or "" (IR-1356). ITSO files its status on each paper. */
   ip_kind?: IpKind | "";
   position: number;
-  /** Empty when there is no Template. */
   template_name: string;
   /** A paper has a file in it, or a request asked for it: removing hides it. */
   in_use: boolean;
@@ -51,7 +35,7 @@ export interface SetupRecordType {
 
 export type RequirementFields = Pick<SetupRequirement, "name" | "is_required" | "description" | "ip_kind">;
 
-/** The file types a Template may be (decision 8), for the file picker. */
+/** Decision 8, for the file picker. */
 export const TEMPLATE_ACCEPT = ".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.png,.jpg,.jpeg";
 
 function fileForm(file: File): FormData {
@@ -72,7 +56,6 @@ export interface SetupArea {
 }
 
 export const setupApi = {
-  /** RDCO's Areas (IR-1397): GET/POST /documents/setup/areas/, PATCH …/<id>/ {name?, retired?}. */
   areas: (options: { signal?: AbortSignal } = {}) =>
     apiClient.get<SetupArea[]>("/documents/setup/areas/", options),
   addArea: (name: string) => apiClient.post<SetupArea>("/documents/setup/areas/", { name }),
@@ -84,12 +67,12 @@ export const setupApi = {
 
   describe: (recordTypeId: number, changes: {
     description?: string; manuscript_description?: string;
-    /** A type RDCO added only (IR-1380). */
+    /** Only a type RDCO added (IR-1380). */
     name?: string; retired?: boolean;
   }) =>
     apiClient.patch<SetupRecordType>(`/documents/setup/record-types/${recordTypeId}/`, changes),
 
-  /** A record type of RDCO's own, which follows the Thesis / Research rules (IR-1380). */
+  /** Follows the Thesis / Research rules (IR-1380). */
   addRecordType: (fields: { name: string; description?: string }) =>
     apiClient.post<SetupRecordType>("/documents/setup/record-types/", fields),
 

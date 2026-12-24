@@ -1,10 +1,6 @@
 /**
- * Building `ChatMessage`s from the two shapes a chat surface actually gets:
- * a live answer, and a replayed Turn (IR-298).
- *
- * Shared by Ask IRIS and Paper Chat, which are one Conversation model behind
- * two screens (ADR-019) — a second copy of this mapping is how one screen
- * would quietly render a replayed Turn differently from the other.
+ * `ChatMessage`s from a live answer or a replayed Turn (IR-298), shared by Ask IRIS and Paper Chat
+ * (ADR-019) so the two cannot render a Turn differently.
  */
 import type { ChatMessage } from "@/types/chat";
 import type { ConversationTurn } from "@/types/ai";
@@ -52,9 +48,8 @@ export function turnToMessages(turn: ConversationTurn): ChatMessage[] {
 }
 
 /**
- * A cut-off answer is retried by asking its question again, which lands at the
- * end of the transcript: so only the latest one offers it (IR-907). A run that
- * ended unanswered keeps its own Retry wherever it is (IR-548).
+ * A retried cut-off answer lands at the end, so only the latest offers it (IR-907). An unanswered run keeps
+ * its own Retry wherever it is (IR-548).
  */
 export function retryOffered(message: ChatMessage, latestId: string | undefined): boolean {
   return !(message.partial && !message.endedRun) || message.id === latestId;

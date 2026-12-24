@@ -1,9 +1,4 @@
-/**
- * The page head (IR-405). About twenty screens use it, so its contract stays
- * as it was: a title, an optional description and an actions area. What
- * changes is its look (spec §4.12): the title is set in the display face, and
- * the actions wrap under the title on a phone instead of squeezing it.
- */
+/** The page head (IR-405; spec §4.12): the title in the display face, actions wrapping under it on a phone. */
 import { describe, expect, it } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";

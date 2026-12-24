@@ -10,14 +10,8 @@ import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { refreshSession } from "@/api/client";
 
 /**
- * Restores the session from sessionStorage (refresh token) before the router
- * evaluates protected routes, so a hard refresh on /admin/users shows 403
- * instead of bouncing to login.
- *
- * Also the interface's half of the 30-minute inactivity rule (IR-166): it
- * listens for input for the whole app, and while someone is signed in it signs
- * them out when they have been idle that long. The redirect is a full page
- * load, so nothing the screen showed survives it.
+ * Restores the session before the router evaluates protected routes, so a hard refresh shows 403
+ * instead of bouncing to login. Also the interface's half of the 30-minute inactivity rule (IR-166).
  */
 const LIVE_DEPS = { token: () => useAuthStore.getState().accessToken, refresh: refreshSession };
 
@@ -56,10 +50,8 @@ export function AuthBootstrap({ children }: { children: React.ReactNode }) {
     return () => stopLive();
   }, [isAuthenticated]);
 
-  // The account itself (IR-1289): RDCO approving or declining a role request,
-  // or an admin changing the role, says `account`; a tab shown again checks
-  // too. The new role reaches the store, so the pending screen, sidebar and
-  // routes follow it, and the stream reopens to hear the new role's channel.
+  // `account` hints and a shown tab re-read the account (IR-1289), so a changed role reaches the sidebar,
+  // routes and the stream's role channel.
   const reloadAccount = useCallback(() => {
     authApi.me()
       .then(({ data }) => {

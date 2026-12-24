@@ -1,16 +1,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * An element's content-box width, kept current by a `ResizeObserver`
- * (IR-352). 0 until it is measured, and wherever it cannot be (jsdom).
- *
- * Returns a callback ref rather than taking a `RefObject`, so an element
- * that unmounts and comes back -- a reader recovering from an error, say --
- * is observed afresh instead of the observer watching the detached one.
- *
- * The first measurement applies at once. Later ones wait until the width
- * has held for `settleMs`, since a window drag reports every frame and
- * whatever depends on the width may be expensive to redo.
+ * Content-box width via `ResizeObserver` (IR-352); 0 until measured. A callback ref, so a remounted element
+ * is observed afresh. After the first, measurements wait `settleMs`, since a drag reports every frame.
  */
 export function useElementWidth<T extends HTMLElement>(
   settleMs = 0,

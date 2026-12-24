@@ -1,19 +1,7 @@
 /**
- * The retired pipeline vocabulary stays retired (IR-274).
- *
- * The fixed pipeline's five stage values and the stored `declined` were
- * migrated to `in_review` by IR-260 and removed by IR-274 (ADR-032 §13). A
- * screen that still switches on one would silently fall through to its default,
- * because the server never sends it again, so this fails the build first.
- *
- * Repo-wide: every non-test `.ts` and `.tsx` file under `src/`. It replaces
- * IR-259's `workflowVocabulary.test.ts`, which guarded only that ticket's
- * screens. Comments are stripped first: a comment explaining what used to
- * happen is not a read.
- *
- * `declined` survives as a role-request, download-request, clearance and
- * review-decision value, so only its *pipeline* reading is banned: compared
- * with `pipeline_status`, or named through `PIPELINE_STATUS`.
+ * The retired pipeline values stay retired (IR-274, ADR-032 §13): the server never sends them, so a switch
+ * on one silently falls through. Comments are stripped first. `declined` is still a value elsewhere, so
+ * only its pipeline reading is banned.
  */
 import { describe, expect, it } from "vitest";
 
@@ -35,12 +23,10 @@ const SOURCES: Record<string, string> = Object.fromEntries(
     .map(([path, source]) => [path.slice(1), source]),
 );
 
-/** Code only: block and line comments removed, strings and code kept. */
 function code(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
 }
 
-/** Every retired read in `source`, as "<what>: <text>". */
 function retiredReads(source: string): string[] {
   const text = code(source);
   const found: string[] = [];

@@ -30,23 +30,10 @@ export const STAFF_ROLES: RoleName[] = [
   ROLES.IERC,
 ];
 
-export const REQUEST_QUEUE_ROLES: RoleName[] = [
-  ROLES.KTTO,
-  ROLES.RDCO,
-];
-
-export const AUDIT_LOG_ROLES: RoleName[] = [
-  ROLES.RDCO,
-];
-
 /**
- * Record pipeline statuses — match `PipelineStatus` in Django (`core/enums.py`).
- *
- * One value for a record in review, whoever holds it (ADR-021 §4). The fixed
- * pipeline's five stage values and the stored `declined` were migrated away by
- * IR-260 and removed by IR-274; a revision request is `workflow_state`
- * `awaiting_resubmission`, never a status. `lib/pipelineVocabulary.test.ts`
- * fails the build if one is read again.
+ * Match `PipelineStatus` in Django (`core/enums.py`). One value for a record in review, whoever holds it
+ * (ADR-021 §4); a revision request is `workflow_state`, never a status.
+ * `lib/pipelineVocabulary.test.ts` fails the build if a retired stage value is read.
  */
 export const PIPELINE_STATUS = {
   DRAFT:          "draft",

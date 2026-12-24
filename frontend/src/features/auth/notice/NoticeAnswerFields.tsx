@@ -1,23 +1,17 @@
 import { useId } from "react";
 
 /**
- * The server's data notice and the two answers it asks for (ADR-054 decisions
- * 1-3, 5-7; IR-790). One component, so registration and the signed-in notice
- * screen show the same notice and the same questions.
- *
- * The text is shown as the server sent it, as plain text with its line breaks:
- * a notice is pasted by RDCO or the System Admin (ADR-051 decision 17), so it
- * is never parsed as markup.
+ * The server's data notice and the two answers it asks for (ADR-054 decisions 1-7), shared by registration
+ * and the notice screen. The text is shown as plain text and never parsed as markup (ADR-051 decision 17).
  */
 
-/** Which papers a No becoming a Yes covers (ADR-054 decision 13, IR-791). */
 export type PapersChoice = "all" | "from_now";
 
 export interface NoticeAnswers {
   agree: boolean;
   /** null until the person picks one: neither answer is preselected. */
   ai: boolean | null;
-  /** Asked only when a No becomes a Yes; null until chosen, never assumed. */
+  /** Asked only when a No becomes a Yes; never assumed. */
   papers: PapersChoice | null;
 }
 
@@ -33,12 +27,10 @@ export const AGREE_REQUIRED = "Agree to the data-privacy agreement to continue."
 export const AI_REQUIRED = "Choose Yes or No.";
 export const PAPERS_REQUIRED = "Choose which papers your Yes covers.";
 
-/** A No becoming a Yes, the one change that asks which papers (ADR-054 decision 13). */
 export function asksWhichPapers(previousAi: boolean | null | undefined, value: NoticeAnswers): boolean {
   return previousAi === false && value.ai === true;
 }
 
-/** What a form shows when an answer is missing. */
 export function missingAnswers(value: NoticeAnswers, previousAi?: boolean | null): NoticeAnswerErrors {
   return {
     ...(value.agree ? {} : { agree: AGREE_REQUIRED }),
@@ -57,7 +49,6 @@ export function NoticeAnswerFields({
   value: NoticeAnswers;
   onChange: (next: NoticeAnswers) => void;
   errors?: NoticeAnswerErrors;
-  /** The person's last answer on AI; a No there makes a Yes here ask which papers. */
   previousAi?: boolean | null;
 }) {
   const agreeId = useId();
@@ -130,10 +121,6 @@ export function NoticeAnswerFields({
   );
 }
 
-/**
- * The two choices a No becoming a Yes asks, neither preselected (ADR-054
- * decision 13). The notice screen and Settings both ask it, in these words.
- */
 export function WhichPapers({
   value, onChange, error,
 }: { value: PapersChoice | null; onChange: (next: PapersChoice) => void; error?: string }) {

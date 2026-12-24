@@ -14,20 +14,11 @@ const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 const PHOTO_TYPES = ["image/jpeg", "image/png"];
 const AVATAR = 80;
 
-/**
- * A photo change not yet saved: a newly framed photo, or taking the photo off.
- * Settings' Profile section holds it and sends it with Save, so Discard changes drops it.
- */
+/** Held until Save, so Discard changes drops it. */
 export type PhotoChange =
   | { kind: "upload"; file: File; crop: CropRect; image: ImageSize }
   | { kind: "remove" };
 
-/**
- * The profile photo in Settings' Profile section (IR-699, IR-1304): shown as a circle, or the
- * person's initials when there is none. Choosing a file opens the crop dialog;
- * the framed photo, or Remove photo, is shown here at once but saved only
- * with the page's Save.
- */
 export function PhotoField({
   user, change, onChange,
 }: { user: User; change: PhotoChange | null; onChange: (next: PhotoChange | null) => void }) {
@@ -39,15 +30,13 @@ export function PhotoField({
   const choose = (file: File | undefined) => {
     setError(null);
     if (!file) return;
-    // The server checks the file's content too (IR-695); this only saves a
-    // round trip for the obvious mistakes.
+    // The server checks content too; this only saves a round trip.
     if (!PHOTO_TYPES.includes(file.type)) return setError("Upload a JPEG or PNG image.");
     if (file.size > PHOTO_MAX_BYTES) return setError("The photo must be 2 MB or smaller.");
     setChosen(file);
   };
 
-  // Removing a photo framed but not saved just drops it, back to the saved one;
-  // removing the saved photo is a change of its own.
+  // Removing an unsaved photo just drops it.
   const remove = () => {
     setError(null);
     onChange(change?.kind === "upload" || !user.photo_url ? null : { kind: "remove" });
@@ -119,7 +108,7 @@ export function PhotoField({
   );
 }
 
-/** The framed photo, before it is saved: the same square the server will cut. */
+/** The same square the server will cut. */
 function FramedPreview({ change }: { change: Extract<PhotoChange, { kind: "upload" }> }) {
   const [src, setSrc] = useState<string | null>(null);
 

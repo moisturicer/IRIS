@@ -1,13 +1,6 @@
 /**
- * Settings' "May AI use your papers?" (ADR-054 decisions 11 to 13, IR-793).
- *
- * Shows the person's current answer and the notice version it was given
- * under, and lets them change it at any time. Yes to No reaches only forward:
- * earlier papers keep their Yes. No to Yes asks which papers, with neither
- * choice preselected, through the same `WhichPapers` the notice screen asks.
- *
- * The answer is the person's, never a paper's: each paper keeps the answer it
- * started with, and no screen offers a per-paper control.
+ * Settings' "May AI use your papers?" (ADR-054 decisions 11-13). Yes to No reaches only forward; No to Yes
+ * asks which papers. The answer is the person's, never a paper's: no screen offers a per-paper control.
  */
 import { useCallback, useEffect, useState } from "react";
 import { failureMessage } from "@/lib/readFailure";
@@ -73,7 +66,7 @@ export function AiAnswerPanel() {
   };
 
   const save = async () => {
-    // Only a No becoming a Yes asks which papers; a first answer has no earlier papers to cover.
+    // A first answer has no earlier papers to cover.
     const asksPapers = next && current === false;
     if (asksPapers && papers === null) {
       setPapersError(PAPERS_REQUIRED);

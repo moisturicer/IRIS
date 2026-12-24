@@ -1,12 +1,6 @@
 /**
- * Shared assertions for hostile-content render tests (IR-917).
- *
- * "Inert" means the rendered DOM could not run script or navigate somewhere the
- * app did not choose: no executable or embedding element, no inline event
- * handler, no link or form target on a script-capable scheme, no inline style
- * attribute carrying a `url(...)` / `expression(...)`. The check walks the
- * whole subtree, so it also covers what KaTeX writes through
- * `dangerouslySetInnerHTML`.
+ * Shared checks for hostile-content render tests (IR-917). "Inert" means nothing can run script or navigate
+ * off the app, across the whole subtree, including what KaTeX writes.
  */
 import { expect } from "vitest";
 
@@ -25,7 +19,7 @@ export interface InertOptions {
   allowTags?: string[];
 }
 
-/** Drop controls, spaces and NBSP (code points up to U+0020, and U+00A0): browsers ignore them inside a URL scheme. */
+/** Browsers ignore controls and spaces inside a URL scheme. */
 function normalizedUrl(value: string): string {
   return Array.from(value)
     .filter((char) => (char.codePointAt(0) ?? 0) > 0x20 && char !== " ")
@@ -60,7 +54,6 @@ export function expectInert(root: ParentNode, { allowTags = [] }: InertOptions =
   }
 }
 
-/** Every anchor in the subtree, as `{ href, text }`. */
 export function anchors(root: ParentNode): { href: string | null; text: string }[] {
   return Array.from(root.querySelectorAll("a")).map((a) => ({ href: a.getAttribute("href"), text: a.textContent ?? "" }));
 }

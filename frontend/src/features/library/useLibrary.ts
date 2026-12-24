@@ -5,11 +5,8 @@ import { useHistoryStore } from "@/store/history.store";
 import { useLibraryStore } from "@/store/library.store";
 
 /**
- * Load the signed-in reader's library once per session (IR-566).
- *
- * Keyed on `sessionEpoch` and `isAuthenticated`, so a reload that restores a
- * session, a sign-in and an account switch each load the right account's
- * saves. The store itself drops anything that answers for an older session.
+ * Keyed on the session, so reload, sign-in and account switch each load the right saves; the store drops
+ * answers for an older session.
  */
 export function useLibrary() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -26,11 +23,7 @@ export function useLibrary() {
   return { load, interrupted, retry };
 }
 
-/**
- * Read the signed-in reader's history and its setting (IR-756) each time My
- * Library mounts, so a paper opened on another device since is there. Keyed on
- * the session too; the store drops an answer for an older one.
- */
+/** Re-read on each mount, so a paper opened on another device is there. */
 export function useReadingHistory() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const sessionEpoch = useAuthStore((s) => s.sessionEpoch);

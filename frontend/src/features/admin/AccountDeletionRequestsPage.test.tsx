@@ -1,9 +1,6 @@
 /**
- * IR-788: the System Admin's Account Deletion Requests page. Who asked and
- * when, what blocks each request in plain words, Confirm disabled while
- * anything blocks it, Reject with a required reason, Confirm asking first,
- * and a stale decision showing the server's refusal. Controls come from the
- * request's capabilities; the page compares no role names.
+ * IR-788: the System Admin's Account Deletion Requests page. Controls come from the request's
+ * capabilities; the page compares no role names.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -58,7 +55,6 @@ describe("AccountDeletionRequestsPage paging (IR-1100)", () => {
   const first = request({ id: 1, user: { id: 1, name: "First Page Person", email: "one@cit.edu", role: "Student" } });
   const second = request({ id: 2, user: { id: 2, name: "Second Page Person", email: "two@cit.edu", role: "Student" } });
 
-  /** A server with more than one page of requests. */
   function twoPages() {
     deletionRequests.mockImplementation((opts?: { page?: number }) =>
       Promise.resolve({

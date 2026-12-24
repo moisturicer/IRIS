@@ -1,8 +1,6 @@
 /**
- * The Reported comments page (IR-693): RDCO and the System Admin read every
- * comment with an open report, then remove it with a reason or dismiss its
- * reports (ADR-032 §7, amendment 2026-10-31; decisions 2026-11-15). Queried
- * through the accessible tree only.
+ * The Reported comments page (IR-693, ADR-032 §7): remove a reported comment with a reason, or dismiss
+ * its reports.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

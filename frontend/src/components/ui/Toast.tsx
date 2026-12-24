@@ -3,14 +3,8 @@ import { useUIStore, type Toast } from "@/store/ui.store";
 
 type Kind = Toast["type"];
 
-// A kind is carried three ways (IR-359): its tone, its glyph, and a word a
-// screen reader hears before the message. Success is an Ink outline on white
-// and error a maroon outline (IR-1097, IR-1290), but the word is what a screen reader hears.
-//
-// A toast floats over whatever is on the page, so its tone must be opaque
-// (IR-558): the quiet tone has no fill of its own, and an outline over page
-// text would let that text show through. `info` takes the `overlay` role and
-// the quiet tone's text and outline.
+// A kind is carried three ways (IR-359): tone, glyph and a word a screen reader hears. The tone must be
+// opaque (IR-558), or page text shows through a floating toast.
 const INFO_TONE = "bg-overlay text-ink ring-1 ring-divider";
 const KIND: Record<Kind, { tone: string; icon: string; word: string; dismiss: string }> = {
   success: {

@@ -1,7 +1,4 @@
-/**
- * My Calls (IR-765): a poster sees where each of their Calls stands, reads
- * RDCO's reason on a rejected one, and edits it to send it again, or deletes it.
- */
+/** My Calls (IR-765). */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ToastContainer } from "@/components/ui/Toast";

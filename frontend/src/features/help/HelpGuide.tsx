@@ -8,14 +8,8 @@ import { useAuthStore } from "@/store/auth.store";
 import { sectionsFor } from "./helpSections";
 
 /**
- * Help (IR-745): a contents list, and a section per task.
- *
- * Settings' Help section since IR-1245, at `/settings?tab=help`; it was a page
- * of its own at `/help`, which now redirects here, keeping the fragment.
- *
- * A reader sees only the sections for screens they can open, decided by the
- * same rules as the sidebar. Each section has a stable anchor, so another
- * screen can link straight to it (`/settings?tab=help#ask-iris`).
+ * Help: a contents list and a section per task, Settings' section at `/settings?tab=help` (IR-1245). A
+ * reader sees only the sections for screens they can open. Anchors are stable for deep links.
  */
 export function HelpGuide() {
   const user = useAuthStore((s) => s.user);
@@ -29,8 +23,7 @@ export function HelpGuide() {
   }, [hash]);
 
   return (
-    // Two columns only where Settings' content column leaves room for both
-    // the contents and a readable measure (IR-1245).
+    // Two columns only where there is room for contents and a readable measure (IR-1245).
     <div className="xl:grid xl:grid-cols-[12rem_minmax(0,68ch)] xl:gap-8">
       <nav aria-label="Help contents" className="mb-section-lg xl:sticky xl:top-6 xl:mb-0 xl:self-start">
         <h3 className="px-3 text-label font-semibold text-ink-quiet">On this page</h3>

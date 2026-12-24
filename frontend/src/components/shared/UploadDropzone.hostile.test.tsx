@@ -1,10 +1,6 @@
 /**
- * A hostile file name in the upload zone (IR-917).
- *
- * The name is chosen by whoever made the file and reaches the page in three
- * places: the refusal text, the "Uploading <name>" line and its progress bar
- * label. React writes all three as text or attribute values; these tests keep
- * it that way if anyone moves to a string template.
+ * A hostile file name (IR-917) reaches the refusal text, the "Uploading <name>" line and the progress bar
+ * label; React escapes all three, and these tests keep it that way.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 

@@ -30,47 +30,27 @@ import {
 } from "./opportunityUtils";
 
 interface OpportunityFormDialogProps {
-  /** The call being edited, or null to post a new one. */
   opportunity: Opportunity | null;
   onClose: () => void;
-  /** The saved call as the server returned it. */
   onSaved: (saved: Opportunity, created: boolean) => void;
-  /**
-   * Whether to offer "Feature this call": RDCO alone (ADR-050 decision 12).
-   * The page passes the Call's own `can_feature`, or the board's for a new
-   * one. The server ignores Featured from anyone else either way.
-   */
+  /** RDCO alone (ADR-050 decision 12); the server ignores Featured from anyone else. */
   canFeature: boolean;
 }
 
-/** Closing is refused while saving, so a half-sent change is never abandoned. */
+/** So a half-sent change is never abandoned. */
 const STAY_OPEN = () => {};
 
-/** The fields in the order they appear, so the first error can take focus. */
+/** In screen order, so the first error can take focus. */
 const FIELD_ORDER: DraftField[] = [
   "opportunity_type", "title", "description", "due_date", "location", "areas",
   "external_url", "start_date", "end_date", "registration_fee", "is_featured",
 ];
 
 /**
- * Post a call, or edit one (IR-530).
- *
- * A sheet rather than a page: posting is a short task done from the board, and
- * the board should still be there, unchanged, when it is done. The same form
- * edits, opened on the call's saved values.
- *
- * The browser checks only that the required fields are filled (IR-760). The
- * server decides; whatever it rejects comes back against its field. Whether
- * this viewer may post or edit at all is the server's `can_post` / `can_edit`, read by the page before offering this.
- *
- * A Journal or Book Chapter has no event: choosing one hides the start and
- * end dates and fills an empty location with "Online", which the poster can
- * change (ADR-050 decision 4, IR-764).
- *
- * A field's error sits under the field. A refusal that belongs to no field,
- * and a save that didn't reach the server, are toasts, so nothing in the
- * sheet moves; one that can be retried offers Try again, which submits the
- * still-open form again (IR-764).
+ * Post or edit a call (IR-530), in a sheet so the board stays. The browser checks only required fields
+ * (IR-760); the server decides and its refusals come back against their fields. A Journal or Book Chapter
+ * has no event: the dates hide and an empty location fills with "Online" (ADR-050 decision 4). Refusals
+ * that belong to no field, and unreached saves, are toasts.
  */
 export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeature }: OpportunityFormDialogProps) {
   const editing = opportunity !== null;
@@ -92,11 +72,11 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
     areasError: useId(),
   };
 
-  // The Areas a Call can carry: Classifications only (ADR-050 amendment 1).
+  // Classifications only (ADR-050 amendment 1).
   const [areas, setAreas] = useState<Classification[] | null | "failed">(null);
   useEffect(() => {
     let cancelled = false;
-    // A wrong-shaped answer reads as a failure, never as a form stuck loading.
+    // A wrong shape reads as a failure, never a form stuck loading.
     recordsApi.classifications()
       .then(({ data }) => { if (!cancelled) setAreas(data?.results ?? []); })
       .catch(() => { if (!cancelled) setAreas("failed"); });
@@ -105,16 +85,14 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
 
   const set = <K extends DraftField>(field: K, value: OpportunityDraft[K]) => {
     setDraft((d) => ({ ...d, [field]: value }));
-    // An error describes the value that was there; once it changes, the
-    // message is stale until the next submit says otherwise.
+    // The message describes the old value.
     if (errors[field]) setErrors((e) => ({ ...e, [field]: undefined }));
   };
 
   const focusFirstError = (found: DraftErrors) => {
     const first = FIELD_ORDER.find((f) => found[f]);
     if (!first) return;
-    // Every field carries its draft key as `name`, so the first invalid one
-    // can be found without a ref per field.
+    // `name` is the draft key, so the first invalid field needs no ref.
     requestAnimationFrame(() => {
       formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
     });
@@ -139,8 +117,6 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
         : await opportunitiesApi.create(input);
       onSaved(data, !editing);
     } catch (err) {
-      // Read structurally, as PublishDialog does: anything with a response
-      // carries the server's verdict, and a network failure has none.
       const response = (err as { response?: { status?: number; data?: unknown } })?.response;
       const status = response?.status;
       if (status === 400) {
@@ -210,7 +186,6 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
           onChange={(e) => {
             const type = e.target.value as Exclude<OpportunityDraft["opportunity_type"], "">;
             setDraft((d) => withType(d, type));
-            // Filling the location answers its error, if it had one.
             setErrors((found) => ({ ...found, opportunity_type: undefined, location: undefined }));
           }}
           error={errors.opportunity_type}
@@ -292,8 +267,7 @@ export function OpportunityFormDialog({ opportunity, onClose, onSaved, canFeatur
                 <label key={area.id} className="flex items-center gap-2 min-h-11 sm:min-h-0 text-small text-ink-quiet">
                   <input
                     type="checkbox"
-                    // The first box carries the field's name, so a missing
-                    // Area can take focus like any other field.
+                    // So a missing Area can take focus like any field.
                     name={i === 0 ? "areas" : undefined}
                     checked={draft.areas.includes(area.id)}
                     onChange={(e) => set(

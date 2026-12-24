@@ -1,9 +1,4 @@
-/**
- * Help (IR-745): a reader sees help only for screens they can open, plus the
- * review overview and "Still stuck?", which everyone sees.
- *
- * Queries go through the accessible tree, by role and accessible name.
- */
+/** Help (IR-745): a reader sees help only for screens they can open, plus the sections everyone sees. */
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ROLES } from "@/lib/constants";
@@ -28,7 +23,7 @@ describe("Help", () => {
   it("lists its sections as contents that link to each one", async () => {
     const { container } = renderAs({ role_name: ROLES.STUDENT, can_author: true });
 
-    // No title of its own since IR-1245: it is a section of Settings, whose title it sits under.
+    // No title of its own: it sits under Settings' (IR-1245).
     const contents = screen.getByRole("navigation", { name: "Help contents" });
     expect(within(contents).getByRole("link", { name: "Asking IRIS" })).toHaveAttribute("href", "#ask-iris");
     expect(section("Asking IRIS")).toHaveAttribute("id", "ask-iris");
@@ -62,7 +57,6 @@ describe("Help", () => {
     expect(within(publishing).getByText(/outside AI companies/)).toBeInTheDocument();
     expect(within(publishing).getByText(/doesn.t end the embargo/)).toBeInTheDocument();
     expect(within(publishing).getByText(/Only your Adviser or RDCO can release it/)).toBeInTheDocument();
-    // IR-974: what each record type needs, and its Templates.
     expect(within(publishing).getByRole("link", { name: "Guidelines" })).toHaveAttribute("href", "/guidelines");
   });
 
@@ -76,8 +70,7 @@ describe("Help", () => {
     expect(within(stuck).queryByRole("link")).not.toBeInTheDocument();
   });
 
-  // Changed deliberately by IR-1413 (ADR-078): the Adviser sends to the offices
-  // or straight to RDCO, and RDCO reviews last.
+  // IR-1413 (ADR-078): the Adviser sends to the offices or straight to RDCO, and RDCO reviews last.
   it("says the Adviser sends to the offices or RDCO, RDCO reviews last and only RDCO publishes", () => {
     renderAs({ role_name: ROLES.STUDENT, can_author: true });
 
@@ -87,8 +80,7 @@ describe("Help", () => {
     expect(within(workflow).getByText(/Only RDCO can publish a paper/)).toBeInTheDocument();
     expect(within(workflow).queryByText(/accept and publish/)).not.toBeInTheDocument();
     expect(within(workflow).queryByText(/When the last one finishes/)).not.toBeInTheDocument();
-    // IR-1355 changed this deliberately: ITSO reviews IP and patents.
-    // Changed again by IR-1413: the sentence no longer says RDCO asks ITSO.
+    // ITSO reviews IP and patents (IR-1355).
     expect(within(workflow).getByText(/ITSO reviews intellectual property and patents/)).toBeInTheDocument();
   });
 
@@ -101,7 +93,7 @@ describe("Help", () => {
     renderAs({ role_name: ROLES.ITSO, review_access: { my_reviews: true, offices: ["itso"], is_coordinator: false } });
 
     expect(section("Reviewing records")).toBeInTheDocument();
-    // Workflow analytics is RDCO's alone since IR-1216.
+    // RDCO's alone (IR-1216).
     expect(section("Workflow analytics")).not.toBeInTheDocument();
     expect(section("Coordinating your office")).not.toBeInTheDocument();
     expect(section("Publishing your research")).not.toBeInTheDocument();
@@ -153,7 +145,7 @@ describe("Guided tours (IR-1342, AC 5)", () => {
     expect(within(tours).getByRole("checkbox", { name: "Don't show tours again" })).toBeChecked();
   });
 
-  // RDCO left this list in IR-1394: every RDCO account has the Setup tour.
+  // RDCO is absent: every RDCO account has the Setup tour (IR-1394).
   it.each([
     ["an Adviser", ROLES.ADVISER],
     ["an office role", ROLES.ITSO],

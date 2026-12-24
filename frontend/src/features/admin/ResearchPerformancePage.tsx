@@ -1,13 +1,9 @@
 /**
- * The System Admin's Research performance page (IR-1388).
+ * The System Admin's Research performance page (IR-1388): counts only, no paper or person named. A paper
+ * counts once per owner department and once per college, so totals can exceed the papers counted, and the
+ * page says so.
  *
- * How each college and department is doing in research, ranked by papers
- * published, with a year filter. Counts only: no paper and no person is
- * named. A paper counts once for each of its owners' departments and once per
- * college, so department totals can add up to more than the papers counted;
- * the page says so before the table.
- *
- *   GET /records/performance/?year=
+ * GET /records/performance/?year=
  */
 import { Fragment, useId, useState } from "react";
 

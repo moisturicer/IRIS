@@ -19,18 +19,9 @@ import { PhotoField, type PhotoChange } from "@/features/profile/PhotoField";
 import { Message } from "./settingsParts";
 
 /**
- * The form in Settings' Profile tab (IR-1304; it was IR-933's Edit profile
- * page): the name and the optional Profile fields (IR-699: photo, bio, research
- * interests). Editing is an account action, so it lives in Settings; the Profile
- * page is only what other people see. The middle initial and the ORCID iD are
- * not edited here: the Profile shows neither as a field of its own.
- *
- * Every optional field may be left empty, which is how a person keeps it off
- * their Profile: there is no privacy switch. A new or removed photo is shown at
- * once but, like the name and the text fields, saved only by Save, which sends
- * each changed part as the request the API takes for it. Discard changes puts
- * back everything saved, the photo included. Save and Discard both wait for a
- * change, and Save leaves the person on the tab, saying it saved.
+ * Settings' Profile tab (IR-1304): name, photo, bio and interests. Every optional field may be left empty,
+ * which keeps it off the Profile: there is no privacy switch. Photo changes, like the rest, apply only on
+ * Save, and Discard changes puts everything back.
  */
 
 const HINT = "text-small text-ink-quiet mt-1";
@@ -71,7 +62,6 @@ export function ProfileTab() {
   if (!user) return null;
   const dirty = nameDirty || fieldsDirty || !!photoChange;
 
-  /** Puts back everything saved: the text fields, the interests and any chosen photo. */
   const discard = () => {
     setFirstName(user.first_name);
     setLastName(user.last_name);
@@ -91,8 +81,7 @@ export function ProfileTab() {
       return;
     }
     setSaving(true);
-    // Each request answers with the account as it now is; the photo request
-    // answers with its URL only, so it is laid onto the latest of those.
+    // The photo request answers with its URL only, so lay it onto the latest account.
     let latest = user;
     try {
       if (nameDirty) {
@@ -120,8 +109,7 @@ export function ProfileTab() {
         updateUser({ ...latest, photo_url: null });
         setPhotoChange(null);
       }
-      // The name was sent trimmed, so the fields show it trimmed: otherwise the
-      // saved name would still look like an unsaved change.
+      // Sent trimmed, so show it trimmed or it looks unsaved.
       setFirstName(firstName.trim());
       setLastName(lastName.trim());
       setSaved(true);
@@ -220,7 +208,6 @@ export function ProfileTab() {
   );
 }
 
-/** A titled group in the form, divided from the next by one hairline (none above the first). */
 function Section({
   id, title, caption, children,
 }: { id: string; title: string; caption: string; children: ReactNode }) {
@@ -233,8 +220,6 @@ function Section({
   );
 }
 
-/* -------------------------------------------------------------------------- */
-
 function InterestsField({ interests, onChange }: { interests: string[]; onChange: (next: string[]) => void }) {
   const inputId = useId();
   const hintId = useId();
@@ -243,8 +228,7 @@ function InterestsField({ interests, onChange }: { interests: string[]; onChange
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const atLimit = interests.length >= MAX_INTERESTS;
 
-  // Suggestions follow what is typed, a moment after typing stops, so a word
-  // typed quickly asks the server once rather than once per letter.
+  // Debounced, so a quickly typed word asks the server once.
   useEffect(() => {
     const q = draft.trim();
     if (!q || atLimit) { setSuggestions([]); return; }
@@ -265,7 +249,7 @@ function InterestsField({ interests, onChange }: { interests: string[]; onChange
     setSuggestions([]);
   };
 
-  // The server sends up to ten; five beside a text box is enough to choose from.
+  // Five is enough to choose from.
   const offered = suggestions.filter((s) => !interests.some((t) => sameInterest(t, s))).slice(0, 5);
 
   return (

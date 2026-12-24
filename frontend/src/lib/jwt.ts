@@ -1,4 +1,4 @@
-/** Claims embedded in IRIS access tokens (SRS / SDD Module 6). */
+/** Claims embedded in IRIS access tokens. */
 export interface JwtPayload {
   user_id?:    number;
   role_id?:    number;

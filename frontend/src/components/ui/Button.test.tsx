@@ -1,9 +1,4 @@
-/**
- * The danger variant (IR-359). Its colour is maroon like the primary button's,
- * so what makes a destructive action unmistakable is not the colour: it is the
- * verb on the label, which the caller writes, and the warning glyph, which the
- * variant adds on its own.
- */
+/** The danger variant (IR-359): same maroon as primary, so the verb and the warning glyph mark it. */
 import { describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
 
@@ -142,13 +137,7 @@ describe("Button disabled state", () => {
   });
 });
 
-/**
- * Every size is 44px on a touch pointer (IR-1092, audit RES-02). `touch:` is the
- * `(pointer: coarse)` media query, not a window width, so a tablet or a phone
- * gets it whatever its size and a mouse never does. jsdom has no layout, so
- * this asserts the class each size asks for; the measured size is the browser
- * check recorded on the PR.
- */
+/** `touch:` is `(pointer: coarse)` (IR-1092). jsdom has no layout, so assert the class. */
 describe("Button touch size (IR-1092)", () => {
   // `page` and `full` are already `min-h-11` at every width.
   it.each(["sm", "md", "lg"] as const)("makes %s at least 44px tall on a touch pointer", (size) => {
@@ -170,11 +159,6 @@ describe("Button touch size (IR-1092)", () => {
   });
 });
 
-/**
- * A navigation action is a link, not a button (IR-538, IR-213's decision), but
- * it looks like one. `ButtonLink` renders an anchor through the same variant
- * and size steps, so no caller copies the button's classes onto an `<a>`.
- */
 describe("ButtonLink", () => {
   it("renders a link with the label as its accessible name, and reaches its destination", async () => {
     renderScreen(

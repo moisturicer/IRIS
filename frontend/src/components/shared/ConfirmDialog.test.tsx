@@ -1,7 +1,6 @@
 /**
- * The confirm dialog (IR-359). A destructive confirm is maroon like any other,
- * so it must still ask, name the action on its button, and carry the danger
- * glyph -- and a non-destructive confirm must not.
+ * The confirm dialog (IR-359): a destructive confirm must name the action on its button and carry the
+ * danger glyph, and a non-destructive one must not.
  */
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";

@@ -145,9 +145,8 @@ describe("the person's AI answer", () => {
 });
 
 /*
- * jsdom computes no layout, so a 360 px render is the same tree as any other
- * (see reflow360.test.tsx). What would push a control off a phone is a row
- * that can't wrap or a clamp on the words, so that is what is asserted.
+ * jsdom computes no layout, so assert what would push a control off a phone: a row that can't wrap or a
+ * clamp on the words.
  */
 describe("at 360 px", () => {
   it("wraps the panel's button rows and clips none of its words", async () => {

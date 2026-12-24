@@ -1,9 +1,4 @@
-/**
- * Every retired URL lands where the table says (spec §4.1).
- *
- * A path with a parameter is followed with a sample value, which must reach
- * the destination unchanged: `/records/7/documents` lands on record 7.
- */
+/** Every retired URL lands where the table says (spec §4.1), with path params unchanged. */
 import { describe, expect, it } from "vitest";
 import { useLocation, useRoutes } from "react-router-dom";
 
@@ -23,7 +18,6 @@ function App() {
   return useRoutes([...redirectRoutes, { path: "*", element: <Landing /> }]);
 }
 
-/** Each `:param` filled with a sample value. */
 const sample = (pattern: string) => pattern.replace(/:\w+/g, "7");
 
 describe("retired URLs", () => {
@@ -34,8 +28,7 @@ describe("retired URLs", () => {
   });
 });
 
-// IR-1245: Help became a Settings section. An old link to one of its sections
-// keeps the section, so it still lands on what it pointed at.
+// IR-1245: an old link to a Help section keeps the section.
 describe("an old link into Help", () => {
   function LandingWithHash() {
     const { pathname, search, hash } = useLocation();
@@ -52,8 +45,7 @@ describe("an old link into Help", () => {
   });
 });
 
-// IR-1304: editing your profile moved from its own page into Settings, so a
-// bookmark or an old Help link to /profile/edit lands on Settings' Profile tab.
+// IR-1304: /profile/edit lands on Settings' Profile tab.
 describe("an old link to Edit profile", () => {
   it("lands on Settings' Profile tab", async () => {
     renderScreen(<App />, { route: "/profile/edit" });
@@ -62,9 +54,8 @@ describe("an old link to Edit profile", () => {
   });
 });
 
-// ADR-063 decision 9 (IR-972): the Notices page became Setup's Notice section,
-// which is RDCO's. The System Admin, who reads publications in the Audit Log,
-// lands there instead, filtered to them.
+// ADR-063 decision 9 (IR-972): Notices became Setup's Notice section (RDCO's). The System Admin lands in
+// the Audit Log, filtered to publications.
 describe("an old link to the Notices page", () => {
   it.each([
     [ROLES.RDCO, "/rdco/setup?section=notice"],

@@ -1,8 +1,4 @@
-/**
- * The Template a requested document offers its owner (IR-1381, ADR-022
- * Amendment 11): the requester's own file where they gave one, otherwise
- * RDCO's Template for the slot (ADR-063 decision 8), otherwise nothing.
- */
+/** The requester's own file where they gave one, else RDCO's Template for the slot (ADR-022 Amendment 11). */
 import { recordsApi } from "@/api/records";
 import type { GuidelineRequirement } from "@/api/guidelines";
 import { RequirementTemplate } from "@/features/guidelines/requirementGuide";

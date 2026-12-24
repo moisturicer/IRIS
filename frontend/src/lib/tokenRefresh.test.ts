@@ -1,33 +1,15 @@
 /**
- * Tests for the refresh-deduplication seam (IR-159).
- *
- * Runs under vitest: `npm test` from `frontend/` (IR-210). This file predates
- * the runner and was executed by a hand-written esbuild-plus-node incantation;
- * its assertions are unchanged, only the harness around them is now real.
- * esbuild is already present as a Vite dependency, so this adds nothing to
- * package.json. The assertions are hand-rolled rather than `node:assert` on
- * purpose: `npm run build` runs `tsc` across `src/`, there is no `@types/node`,
- * and a test file that breaks the production build would be a bad trade for four
- * lines of convenience. When a runner lands, each `test(...)` becomes an `it(...)`.
- *
- * Why this deserves a test at all: with ROTATE_REFRESH_TOKENS and
- * BLACKLIST_AFTER_ROTATION both enabled server-side, a *second* concurrent
- * refresh presents a token the first has already blacklisted. It fails, and the
- * user is logged out mid-session. That is the "random logouts" symptom, and it
- * only appears when two requests 401 at once -- exactly what a dashboard firing
- * parallel calls does. Clicking around will not surface it.
+ * Tests the refresh gate (IR-159). A second concurrent refresh presents a token the first has already
+ * blacklisted and logs the user out; clicking around will not surface it.
  */
 import { refreshOnce, withRefreshLock, __resetRefreshState, type RefreshedTokens } from "./tokenRefresh";
 import { afterEach, beforeEach, describe, test, vi } from "vitest";
 
-// The hand-rolled harness called this before every case; vitest needs it
-// said once, here, or the cases leak refresh state into each other.
+// Without this the cases leak refresh state into each other.
 beforeEach(() => {
   __resetRefreshState();
 });
 
-
-// --- the smallest assert that does the job ---------------------------------
 
 function assertEqual<T>(actual: T, expected: T, what: string) {
   if (actual !== expected) {
@@ -54,8 +36,6 @@ async function assertRejects(p: Promise<unknown>, match: string, what: string) {
   throw new Error(`${what}: resolved, expected a rejection`);
 }
 
-// --- harness ---------------------------------------------------------------
-
 /** A refresh that resolves only when we say so, and counts its invocations. */
 function deferredRefresh() {
   let calls = 0;
@@ -77,8 +57,6 @@ function deferredRefresh() {
     fail: (e: Error) => fail(e),
   };
 }
-
-// --- cases -----------------------------------------------------------------
 
 test("concurrent callers share one in-flight refresh", async () => {
   const r = deferredRefresh();
@@ -136,9 +114,7 @@ test("the gate reopens after a failure so a fresh login can refresh again", asyn
   assertEqual((await b).access, "recovered", "the gate stayed shut after a failure");
 });
 
-// --- report ----------------------------------------------------------------
-
-// --- tabs take turns (ADR-072 decision 6) ----------------------------------
+// ADR-072 decision 6: tabs take turns.
 
 describe("withRefreshLock", () => {
   afterEach(() => vi.unstubAllGlobals());

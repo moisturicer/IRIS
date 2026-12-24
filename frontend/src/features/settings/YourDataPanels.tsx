@@ -1,9 +1,6 @@
 /**
- * Settings' self-service for a person's own data (ADR-051 §8 and decision 13,
- * IR-787): download a copy of it, and ask for the account to be deleted.
- *
- * Both act on the signed-in account only. The server takes no id for either,
- * so nothing here can name someone else's account.
+ * Self-service for a person's own data (ADR-051 §8, IR-787). The server takes no id, so nothing here can
+ * name someone else's account.
  */
 import { useCallback, useEffect, useState } from "react";
 import { accountsApi, type MyDeletionRequest } from "@/api/accounts";
@@ -15,10 +12,6 @@ import { formatDate } from "@/lib/utils";
 import { Message, Panel } from "./settingsParts";
 
 const FILE_NAME = "iris-my-data.json";
-
-/* -------------------------------------------------------------------------- */
-/* Download my data                                                           */
-/* -------------------------------------------------------------------------- */
 
 type DownloadState = "idle" | "preparing" | "saved" | "failed";
 
@@ -80,11 +73,7 @@ export function DownloadMyDataPanel() {
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Delete my account                                                          */
-/* -------------------------------------------------------------------------- */
-
-/** What a confirmed deletion does, per ADR-051 decision 11. Shown before anyone confirms. */
+/** ADR-051 decision 11. Shown before anyone confirms. */
 function WhatDeletionDoes() {
   return (
     <div className="grid gap-4 sm:grid-cols-2">

@@ -57,11 +57,8 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
    */
   const sessionExpired = useRef(false);
   /**
-   * A live region that is inserted *already* carrying its text is generally not
-   * announced -- NVDA and JAWS announce changes to a region they were already
-   * observing. `Skeleton` (IR-158) documents this and solves it the same way:
-   * paint the region empty, fill it on the next tick, and the mutation is what
-   * gets read out.
+   * A live region inserted already carrying its text is generally not announced, so paint it empty and
+   * fill it on the next tick.
    */
   const [announceWait, setAnnounceWait] = useState(false);
   useEffect(() => setAnnounceWait(true), []);
@@ -74,12 +71,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
         aria-busy="true"
         className="flex min-h-[40vh] items-center justify-center"
       >
-        {/*
-          The spinner is `aria-hidden` decoration, so without this span the
-          waiting state is a blank, silent page -- indistinguishable from one
-          that failed to load. The text is the announcement; matching
-          `Skeleton`'s wording keeps every wait in the product sounding alike.
-        */}
+        {/* Without this span the wait is a silent page. Wording matches `Skeleton`. */}
         <span className="sr-only">{announceWait ? "Loading…" : ""}</span>
         <Spinner size="md" onRetry={reloadPage} />
       </div>
@@ -98,10 +90,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
       sessionExpired.current = true;
       useAuthStore.getState().logout();
     } else {
-      // Cleared on every valid token, so the flag cannot latch: a render that
-      // momentarily saw an expired token -- one racing the silent refresh in
-      // `api/client.ts`, say -- must not pin this guard to "session expired"
-      // for the life of the mount.
+      // Cleared on every valid token, so a momentary expired one (racing the silent refresh) cannot latch.
       sessionExpired.current = false;
     }
   }
@@ -153,10 +142,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     return <Outlet />;
   }
 
-  // No role yet: an applicant RDCO has not approved, or one it declined. That
-  // is where their account stands, not a page they may not open, so every
-  // gate shows the pending screen rather than "Access Denied" (IR-537). It
-  // lived in AppShell before, behind this guard, where it never rendered.
+  // No role yet, pending or declined: every gate shows the pending screen, not "Access Denied" (IR-537).
   if (user && user.role == null && !user.role_name) {
     return <PendingApprovalPage />;
   }

@@ -1,7 +1,4 @@
-/**
- * Generic paginated DataTable.
- * Wraps TanStack Table (react-table v8) for server-side pagination.
- */
+/** Server-side paginated table on TanStack Table v8. */
 import {
   useReactTable,
   getCoreRowModel,
@@ -39,7 +36,7 @@ export function DataTable<T>({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    // Server-side -- disable internal pagination
+    // Server-side pagination.
     manualPagination: true,
     pageCount: Math.ceil(totalCount / pageSize),
   });
@@ -115,7 +112,6 @@ export function DataTable<T>({
         </table>
       </div>
 
-      {/* Pagination bar */}
       {totalCount > 0 && (
         <div className="flex items-center justify-between px-4 py-3 border-t border-divider text-small text-ink-quiet">
           <span>{start}-{end} of {totalCount}</span>

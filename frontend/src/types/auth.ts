@@ -1,9 +1,8 @@
 import type { RoleName } from "@/lib/constants";
 
 /**
- * One Adviser in the picker, from `GET /users/advisers/` (IR-587). Narrower
- * than `User` on purpose: every signed-in user can read this list, so the
- * server sends only what the IR-540 data notice names -- no account state.
+ * One Adviser in the picker (IR-587). Narrower than `User` on purpose: every signed-in user can read this,
+ * so only what the data notice names (IR-540) is sent.
  */
 export type AdviserOption = Pick<
   User,
@@ -28,12 +27,7 @@ export interface User {
   /** RA 10173 consent, recorded at registration (FR-M6-06). Read-only. */
   consent_given:  boolean;
   date_joined:    string;
-  /**
-   * Affiliation, read-only and derived server-side. A student's college comes
-   * through StudentProfile.course -> Department -> College; an adviser carries
-   * college and department directly. Empty string when the user has neither
-   * profile (staff roles), never null -- so the UI can render it unguarded.
-   */
+  /** Affiliation, derived server-side. Empty string, never null, for staff. */
   college_name:    string;
   department_name: string;
   course_name:     string;
@@ -44,24 +38,16 @@ export interface User {
    */
   review_access?:  ReviewAccess;
   /**
-   * Whether the user may start a record (IR-1096): the server's answer, the
-   * rule `IsAuthor` enforces. Publish and My Library's research tabs read it
-   * through `canAuthor()`; nothing derives it from `role_name`. Own payload
-   * only.
+   * Whether the user may start a record (IR-1096), the `IsAuthor` rule. Never derive it from `role_name`.
+   * Own payload only.
    */
   can_author?:     boolean;
   /**
-   * The user's latest role request while they have no role (IR-537): what the
-   * pending screen reads to tell waiting from declined. `null` once a role is
-   * held, or when nothing was asked for. Own payload only, like
-   * `review_access`, and read by nothing but `PendingApprovalPage`.
+   * The latest role request while the user has no role (IR-537); read only by `PendingApprovalPage`.
+   * Own payload only.
    */
   role_request?:   OwnRoleRequest | null;
-  /**
-   * Profile fields the person sets in Settings (IR-695, IR-699). Optional on
-   * the type until IR-695 ships them; the contract is the comment on IR-695.
-   * Empty is `""`, `[]` and `null` respectively.
-   */
+  /** Profile fields set in Settings (IR-695, IR-699). Empty is `""`, `[]` and `null`. */
   bio?:                string;
   research_interests?: string[];
   /** Relative to the API base, fetched with auth as a blob. Never an open media URL. */

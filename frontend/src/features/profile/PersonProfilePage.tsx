@@ -16,14 +16,8 @@ import { PersonProfileView } from "./PersonProfileView";
 import { usePersonProfile } from "./usePersonProfile";
 
 /**
- * `/people/:id`: another person's Profile (IR-700), read from the draft IR-696
- * contract (`api/people.ts`).
- *
- * Two rules are the real ones: your own id goes to your own Profile, where Edit
- * profile lives; and a person the server hides (suspended, a System Admin,
- * missing) gets the same not-found screen as an address that matches nothing,
- * so the page never confirms that a hidden account exists. Until IR-696 ships
- * every id answers 404 and so lands there.
+ * `/people/:id` (IR-700). Your own id goes to your own Profile, and a hidden person gets the same
+ * not-found screen as any bad address, so hidden accounts are never confirmed.
  */
 export default function PersonProfilePage() {
   const { user } = useAuth();
@@ -36,7 +30,7 @@ export default function PersonProfilePage() {
 
 function PersonProfile({ id }: { id: number }) {
   const { state, retry, more, refresh } = usePersonProfile(id);
-  // Read again when the tab is shown, never on a hint (ADR-073 amendment 2026-11-28, IR-1351).
+  // Never on a hint (ADR-073).
   useFocusRefresh(refresh);
 
   switch (state.kind) {
@@ -62,7 +56,6 @@ function PersonProfile({ id }: { id: number }) {
   }
 }
 
-/** The header and two sections in the page's own shape, announced once as loading. */
 function ProfileSkeleton() {
   return (
     <LoadingRegion label="Loading profile…" className="max-w-4xl">
