@@ -1,4 +1,3 @@
-from typing import Generator
 from ai.infrastructure.settings import settings
 from ai.domain.ports import LLMProvider, EmbeddingProvider
 from ai.infrastructure.openai_adapter import OpenAILLMProvider, OpenAIEmbeddingProvider
