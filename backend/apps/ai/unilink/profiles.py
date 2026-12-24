@@ -39,8 +39,9 @@ logger = logging.getLogger(__name__)
 PROPOSAL = "proposal"
 PAPER = "paper"
 
-#: A reading still marked running after this lost its worker.
-CLAIM_TIMEOUT = timedelta(hours=1)
+#: A reading that sent nothing for this long lost its worker. One call waits
+#: at most `LLM_TIMEOUT_SECONDS` (two minutes).
+CLAIM_TIMEOUT = timedelta(minutes=10)
 UNEXPECTED = "unexpected_error"
 TOO_LONG = "too_long"
 
@@ -175,7 +176,8 @@ def build(record_id: int) -> Result:
 
     def allowed() -> bool:
         """Asked before every send: the rule, the same text, and still our turn."""
-        return WorkProfile.objects.filter(pk=profile.pk).exists() and source_of(record_id) == source
+        alive = WorkProfile.objects.filter(pk=profile.pk).update(updated_at=timezone.now())
+        return bool(alive) and source_of(record_id) == source
 
     usage: dict = {}
     asked = {"allowed": allowed, "run_key": f"unilink-profile:{profile.pk}", "usage": usage}
