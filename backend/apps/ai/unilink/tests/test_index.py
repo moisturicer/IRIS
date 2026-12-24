@@ -18,7 +18,7 @@ from apps.ai.providers.fakes import DeterministicEmbeddingProvider
 from apps.ai.providers.voyage import VoyageError
 from apps.ai.tests.corpus import DIMENSIONS, make_user
 from apps.ai.unilink.formats import MODEL_UNAVAILABLE, NO_LONGER_ALLOWED, StepFailed
-from apps.ai.unilink.index import by_meaning, by_words, index_profile, main_items
+from apps.ai.unilink.index import by_meaning, by_words, index_missing, index_profile, main_items
 from apps.records.models import Record
 
 from .builders import add_item, needing, offering, open_proposal, profile_of, published_paper
@@ -225,4 +225,25 @@ def test_the_configured_embedder_is_used_when_none_is_given():
     item, embedder = offering("River sensors", LEVELS), Embedder()
     with use_composition_root(CompositionRoot(embedder=embedder)):
         assert index_profile(item.profile_id) == 1
+    assert len(embedder.sent) == 1
+
+
+# -- catching up ---------------------------------------------------------------
+
+
+def test_catching_up_skips_refused_readings_without_using_up_its_limit():
+    closed, first, second = offering("Closed", LEVELS), offering("Sensors", LEVELS), offering("Kites", KITES)
+    Record.objects.filter(pk=closed.profile.proposal_id).update(ai_consent=False)
+    with use_composition_root(CompositionRoot(embedder=Embedder())):
+        index_missing(Record.objects.all(), limit=1)
+        assert vectors_of(first).exists() and not vectors_of(second).exists()
+        index_missing(Record.objects.all(), limit=1)
+    assert vectors_of(second).exists() and not vectors_of(closed).exists()
+
+
+def test_catching_up_stops_at_the_first_outage():
+    offering("Sensors", LEVELS), offering("Kites", KITES)
+    embedder = Embedder(fails=VoyageError("down", kind=ErrorKind.TIMEOUT))
+    with use_composition_root(CompositionRoot(embedder=embedder)):
+        index_missing(Record.objects.all())
     assert len(embedder.sent) == 1

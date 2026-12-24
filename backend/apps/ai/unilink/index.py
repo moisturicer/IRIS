@@ -33,6 +33,7 @@ from core.enums import PUBLICLY_VISIBLE_STATUSES
 
 from .formats import MODEL_UNAVAILABLE, NO_LONGER_ALLOWED, StepFailed, denial, sending_while
 from .quotes import find_quote
+from .types import Work
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,11 @@ MAX_QUERY_WORDS = 100
 def item_text(item: ProfileItem) -> str:
     """What an item is found by: what it is, and the sentence it came from."""
     return f"{item.text}\n{item.quote}"
+
+
+def own_words(record: Record) -> Work:
+    """A Record's title and abstract as they may be sent and quoted: with no email address."""
+    return Work(record.title, record.abstract or "").without_emails()
 
 
 def main_items(kind: str) -> QuerySet:
@@ -96,10 +102,15 @@ def index_missing(records: QuerySet, limit: int = 20) -> None:
     waiting = ProfileItem.objects.filter(
         Q(profile__proposal__in=ids) | Q(profile__paper__in=ids),
         section=ProfileItem.Section.MAIN, profile__state=StepState.DONE).exclude(pk__in=held)
-    for profile_id in waiting.order_by("profile_id").values_list("profile_id", flat=True).distinct()[:limit]:
+    done = 0
+    for profile_id in waiting.order_by("profile_id").values_list("profile_id", flat=True).distinct():
+        if done == limit:
+            return
         try:
             index_profile(profile_id)
+            done += 1
         except StepFailed as exc:
+            # One that may not be sent costs nothing, so it doesn't use up the limit.
             if exc.reason != NO_LONGER_ALLOWED:
                 logger.warning("UniLink left some readings without vectors: %s", exc.reason)
                 return
@@ -125,8 +136,8 @@ def _may_be_sent(profile: WorkProfile, items: list[ProfileItem]) -> bool:
         return (record.pipeline_status in PUBLICLY_VISIBLE_STATUSES
                 and bool(composition_root().vendor_permits()(record)))
     # A sentence its owner has since removed isn't theirs to send any more.
-    return decision_for_proposal(record).allowed and all(
-        find_quote(item.quote, record.title, record.abstract) for item in items)
+    now = own_words(record)
+    return decision_for_proposal(record).allowed and all(find_quote(item.quote, now.title, now.text) for item in items)
 
 
 def _store(profile: WorkProfile, space, items: list[ProfileItem], vectors: list[list[float]]) -> int:

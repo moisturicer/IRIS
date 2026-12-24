@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from apps.ai import tasks
 from apps.ai.composition import CompositionRoot, use_composition_root
-from apps.ai.models import Match, MatchPair, MatchRun, PairNotice, UniLinkSubmission
+from apps.ai.models import Match, MatchPair, MatchRun, PairNotice, ProfileItemEmbedding, UniLinkSubmission
 from apps.ai.providers.openai_compatible import LLMUnavailable
 from apps.ai.tests.corpus import make_user
 from apps.ai.unilink import opening
@@ -229,6 +229,7 @@ def test_a_typed_idea_tells_nobody(ana, ben):
 def jobs(monkeypatch):
     queued = []
     monkeypatch.setattr("apps.ai.tasks.build_work_profile.delay", lambda pk: queued.append(("read", pk)))
+    monkeypatch.setattr("apps.ai.tasks.index_work_profile.delay", lambda pk: queued.append(("index", pk)))
     monkeypatch.setattr("apps.ai.tasks.match_open_proposal.delay", lambda pk: queued.append(("match", pk)))
     return queued
 
@@ -250,7 +251,22 @@ def test_a_proposal_that_was_read_is_matched_next(flood, jobs, monkeypatch):
         jobs.clear()
         monkeypatch.setattr("apps.ai.unilink.profiles.build", lambda pk, outcome=outcome: Result(outcome))
         tasks.build_work_profile(flood.pk)
-        assert jobs == [("match", flood.pk)] * queued
+        assert jobs == [("index", flood.pk), ("match", flood.pk)] * queued
+
+
+def test_a_saved_reading_can_be_found_by_meaning(ben):
+    river = stations(ben)
+    with use_composition_root(CompositionRoot(llm=ScriptedModel(), embedder=Embedder(), reranker=Reranker())):
+        tasks.index_work_profile(river.pk)
+    assert ProfileItemEmbedding.objects.filter(item__profile__proposal=river).count() == 1
+
+
+def test_a_closed_proposals_reading_is_not_sent_for_vectors(ben):
+    river = stations(ben)
+    Record.objects.filter(pk=river.pk).update(proposal_visibility="private")
+    with use_composition_root(CompositionRoot(llm=ScriptedModel(), embedder=Embedder(), reranker=Reranker())):
+        tasks.index_work_profile(river.pk)
+    assert not ProfileItemEmbedding.objects.exists()
 
 
 def test_one_read_for_its_owners_own_search_is_matched_too(flood, ana, jobs, monkeypatch):
@@ -261,7 +277,7 @@ def test_one_read_for_its_owners_own_search_is_matched_too(flood, ana, jobs, mon
     monkeypatch.setattr(running, "_match", lambda submission, profile: None)
     mine = UniLinkSubmission.objects.create(owner=ana, kind="proposal", proposal=flood)
     running.run(mine.pk)
-    assert jobs == [("match", flood.pk)]
+    assert jobs == [("index", flood.pk), ("match", flood.pk)]
 
 
 def stopped(record, *, state="failed", noted=None):

@@ -1,7 +1,9 @@
 import logging
 
 from celery import shared_task
+from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
@@ -225,6 +227,7 @@ def build_work_profile(self, record_id: int):
     if result.try_later and self.request.retries < self.max_retries:
         raise self.retry(countdown=60 * 2 ** self.request.retries)
     if result.outcome in (Outcome.SAVED, Outcome.UNCHANGED):
+        index_work_profile.delay(record_id)
         match_open_proposal.delay(record_id)
     return {"record_id": record_id, "outcome": result.outcome.value, "reason": result.reason}
 
@@ -423,6 +426,28 @@ def expire_stuck_unilink_runs():
     expire_stuck()
     for record_id in unfinished():
         match_open_proposal.delay(record_id)
+
+
+@shared_task(bind=True, max_retries=3, ignore_result=True)
+def index_work_profile(self, record_id: int):
+    """Give a saved reading its search vectors, so other teams' searches can find it by meaning (IR-1454)."""
+    from apps.ai.models import WorkProfile
+    from apps.ai.unilink.formats import BUSY, MODEL_UNAVAILABLE, NO_LONGER_ALLOWED, StepFailed
+    from apps.ai.unilink.index import index_profile
+
+    if not settings.AI_UNILINK_ENABLED:
+        return
+    profile = WorkProfile.objects.filter(
+        Q(proposal_id=record_id) | Q(paper_id=record_id), state="done").order_by("-pk").first()
+    if profile is None:
+        return
+    try:
+        index_profile(profile.pk)
+    except StepFailed as exc:
+        if exc.reason in (BUSY, MODEL_UNAVAILABLE) and self.request.retries < self.max_retries:
+            raise self.retry(countdown=60 * 2 ** self.request.retries)
+        if exc.reason != NO_LONGER_ALLOWED:
+            logger.warning("UniLink could not index record %s: %s", record_id, exc.reason)
 
 
 @shared_task(bind=True, max_retries=3, ignore_result=True)

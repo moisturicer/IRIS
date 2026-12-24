@@ -23,7 +23,7 @@ from apps.ai.policy import decision_for_proposal
 from apps.records.models import Record
 
 from .formats import NO_LONGER_ALLOWED, StepFailed
-from .index import index_missing
+from .index import index_missing, own_words
 from .judge import Asked, Judged, judge, judge_model
 from .papers import Linked, Papers, best_links, checked, relate
 from .prompts import JUDGE_PROMPT_VERSION
@@ -103,7 +103,7 @@ def similar_projects(
     user, title: str, text: str, *, still_open: Callable[[], bool] = lambda: True,
 ) -> list[SimilarProject]:
     """Published papers close to a text, for `service.analyse` to compare its plan with."""
-    found = Papers(user.pk).closest(Work(title, text), allowed=still_open)
+    found = Papers(user.pk).closest(Work(title, text).without_emails(), allowed=still_open)
     return [SimilarProject(one.record_id, one.title, one.abstract) for one in found if one.abstract]
 
 
@@ -135,11 +135,11 @@ class _Asker:
         if self.profile.submission_id:
             typed = UniLinkSubmission.objects.filter(
                 pk=self.profile.submission_id, owner_id=self.reader_id).first()
-            return Work(typed.title, typed.text) if typed else None
+            return Work(typed.title, typed.text).without_emails() if typed else None
         record = Record.objects.select_related("record_type").filter(pk=self.profile.proposal_id).first()
         if record is None or not decision_for_proposal(record).allowed:
             return None
-        return Work(record.title, record.abstract)
+        return own_words(record)
 
     def lock(self) -> None:
         """Hold what the result belongs to, until the transaction ends."""

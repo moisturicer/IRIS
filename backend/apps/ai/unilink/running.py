@@ -104,8 +104,9 @@ def _read_proposal(submission: UniLinkSubmission) -> WorkProfile:
         raise StepFailed(READ_STEP, result.reason)
     if result.outcome == profiles.Outcome.SAVED:
         # Read here first, so the job that would have told other teams found it taken.
-        from apps.ai.tasks import match_open_proposal
+        from apps.ai.tasks import index_work_profile, match_open_proposal
 
+        index_work_profile.delay(submission.proposal_id)
         match_open_proposal.delay(submission.proposal_id)
     profile = WorkProfile.objects.filter(
         proposal_id=submission.proposal_id, state=StepState.DONE).order_by("-pk").first()
