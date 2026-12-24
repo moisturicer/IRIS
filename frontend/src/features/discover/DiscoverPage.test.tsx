@@ -106,6 +106,8 @@ vi.mock("@/api/records", () => ({
     notInterested: vi.fn(() => Promise.resolve({ data: undefined })),
     undoNotInterested: vi.fn(() => Promise.resolve({ data: undefined })),
     resetInterests: vi.fn(() => Promise.resolve({ data: { classifications: [], psced: [] } })),
+    // No Proposal is open unless a test says so (`DiscoverProposals.test.tsx`).
+    proposals: vi.fn(() => page([])),
     facets: vi.fn(() => Promise.resolve({ data: { years: [2026, 2009] } })),
     classifications: vi.fn(() => page([{ id: 7, name: "Applied Research" }])),
     pscedList: vi.fn(() => page([{ id: 3, name: "Engineering" }])),

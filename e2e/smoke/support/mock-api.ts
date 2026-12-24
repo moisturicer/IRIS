@@ -35,6 +35,8 @@ export const test = base.extend<{ api: MockApi }>({
     // The sidebar asks once per session whether UniLink is on (IR-1458). Off,
     // as shipped, its routes answer 404.
     handlers.set("GET /ai/unilink/submissions/", { reply: { detail: "Not found." }, status: 404 });
+    // Discover asks whether any Proposal is open (IR-1459). None is, so there is no tab.
+    handlers.set("GET /records/proposals/", { reply: { count: 0, next: null, previous: null, results: [] }, status: 200 });
     const seen: string[] = [];
     const unmocked: string[] = [];
 
