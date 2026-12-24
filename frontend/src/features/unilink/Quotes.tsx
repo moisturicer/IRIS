@@ -1,0 +1,20 @@
+/** One sentence, word for word. Nothing is drawn for an empty one. */
+export function Quote({ who, children }: { who: string; children: string }) {
+  if (!children) return null;
+  return (
+    <figure className="min-w-0">
+      <figcaption className="text-small font-medium text-ink-quiet">{who}</figcaption>
+      <blockquote className="mt-0.5 break-words text-body text-ink">“{children}”</blockquote>
+    </figure>
+  );
+}
+
+/** Two sentences beside each other, one under the other on a phone. */
+export function QuotePair({ yours, theirs, theirLabel }: { yours: string; theirs: string; theirLabel: string }) {
+  return (
+    <div className="grid gap-x-8 gap-y-3 rounded-card bg-disabled-surface px-4 py-3 md:grid-cols-2">
+      <Quote who="You wrote">{yours}</Quote>
+      <Quote who={theirLabel}>{theirs}</Quote>
+    </div>
+  );
+}

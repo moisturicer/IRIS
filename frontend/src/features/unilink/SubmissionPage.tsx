@@ -1,4 +1,4 @@
-/** One of your submissions: where its search is, and what you sent (IR-1458). */
+/** One of your submissions: where its search is, what was found, and what you sent (IR-1458). */
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -10,6 +10,7 @@ import { pathFor } from "@/lib/access";
 import { cn, formatDate } from "@/lib/utils";
 
 import { DeleteSubmission } from "./DeleteSubmission";
+import { Results } from "./Results";
 import { StoppedNotice } from "./StoppedNotice";
 import { SubmissionProgress } from "./SubmissionProgress";
 import { useSubmission } from "./useSubmission";
@@ -45,7 +46,7 @@ function OneSubmission({ id }: { id: string }) {
       <div className="space-y-section-lg">
         {submission.state === "failed" && <StoppedNotice submission={submission} />}
         {!isFinished(submission.state) && <SubmissionProgress state={submission.state} />}
-        {submission.state === "done" && <p role="status" className="text-body text-ink">This search has finished.</p>}
+        <Results submission={submission} />
         <section aria-labelledby="unilink-sent" className="border-t border-divider pt-section-lg">
           <h2 id="unilink-sent" className="font-display text-title font-semibold text-ink">What you sent</h2>
           {submission.proposal ? (

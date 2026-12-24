@@ -38,7 +38,9 @@ export function StoppedNotice({ submission }: { submission: Submission }) {
       <h2 id="unilink-stopped" className="flex items-start gap-2 text-heading font-semibold text-attention">
         <i className="fas fa-circle-exclamation mt-1" aria-hidden />{title}
       </h2>
-      <p className="mt-1 text-body text-ink">{next}</p>
+      <p className="mt-1 text-body text-ink">
+        {next}{submission.gaps && " What was found before it stopped is below."}
+      </p>
       {failure && <p role="alert" className="mt-3 text-small text-attention">{failure}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         {again && <Button type="button" size="page" loading={sending} onClick={() => void searchAgain()}>Search again</Button>}

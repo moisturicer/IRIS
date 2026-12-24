@@ -192,6 +192,39 @@ const UNILINK_ROW = {
   created_at: when("12-20"), updated_at: when("12-20"),
 };
 
+/** What it had found before it stopped: a gap, a team that fits both ways, and a paper. */
+const UNILINK_FOUND = {
+  gaps: [{
+    id: 1, type: "data", text: "observed water levels", importance: "critical", found_by: "implied",
+    quote: "We will validate the forecast against observed water levels.",
+    plain: "Real measurements of how high the river was.", question: "Where will the observed water levels come from?",
+  }],
+  offers: [{ id: 9, type: "data", text: "Rainfall records", quote: "We already run twelve rain gauges." }],
+  matches: [{
+    other_field: true,
+    proposal: {
+      id: 40, title: "Scour around bridge piers during the rainy season", abstract: "A study of bridges in flood season.",
+      classification_name: "Civil Engineering", authors: ["Ben Sample", "Cora Sample"],
+    },
+    pairs: [
+      {
+        direction: "they_offer", item: 1, verdict: "partial", reason: "Their gauge readings are observed water levels.",
+        concern: "Only six bridges are covered.", your_quote: "We will validate the forecast against observed water levels.",
+        their_quote: "We record hourly river gauge readings at six bridges.",
+      },
+      {
+        direction: "they_need", item: 9, verdict: "full", reason: "", concern: "",
+        your_quote: "We already run twelve rain gauges.", their_quote: "Rainfall will be taken from existing gauges.",
+      },
+    ],
+  }],
+  papers: [{
+    label: "builds_on", project_quote: "We want to forecast river floods a day ahead.",
+    paper_quote: "Longer lead times are left for future work.", reason: "It leaves day-ahead forecasts open.",
+    paper: { id: 70, title: "Short-range flood nowcasting", authors: ["Dee Sample"], year: 2024 },
+  }],
+};
+
 /** One open call, so the board draws its filters as it does with data. */
 export const OPPORTUNITY = {
   id: 1, opportunity_type: "conference", type_display: "Conference",
@@ -630,7 +663,7 @@ export const SCREENS: Screen[] = [
     id: "unilink-submission", path: `/unilink/${UNILINK_ROW.id}`, route: "/unilink/:id", role: "Student",
     mocks: wrap("Student", (api) => {
       api.on("GET", "/ai/unilink/submissions/", { count: 1, next: null, previous: null, results: [UNILINK_ROW] });
-      api.on("GET", `/ai/unilink/submissions/${UNILINK_ROW.id}/`, { ...UNILINK_ROW, text: UNILINK_ROW.excerpt });
+      api.on("GET", `/ai/unilink/submissions/${UNILINK_ROW.id}/`, { ...UNILINK_ROW, text: UNILINK_ROW.excerpt, ...UNILINK_FOUND });
     }),
     heading: UNILINK_ROW.title,
     primary: (p) => p.getByRole("button", { name: "Search again" }), primaryLabel: "Search again",
