@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Callable, Optional, TypeVar
+from contextlib import contextmanager
+from typing import Callable, Collection, Iterator, Optional, TypeVar
 
 from apps.ai.admission import errors, scope
 from apps.ai.admission.errors import AdmissionDenied
@@ -18,8 +19,8 @@ from apps.ai.providers.ports import LLMProvider
 from apps.ai.resilience.circuit import CircuitOpen
 
 from .types import (
-    EditedGap, EditedIdea, EditReply, GeneralNeed, Importance, ItemType,
-    QuotedItem, ReadReply, Requirement, RequirementsReply, UsualNeed,
+    Coverage, EditedGap, EditedIdea, EditReply, GeneralNeed, Importance, ItemType,
+    QuotedItem, ReadReply, Requirement, RequirementsReply, UsualNeed, Verdict,
 )
 
 T = TypeVar("T")
@@ -51,6 +52,18 @@ class _NoLongerAllowed(AdmissionDenied):
         super().__init__(NO_LONGER_ALLOWED)
 
 
+@contextmanager
+def sending_while(allowed: Callable[[], bool]) -> Iterator[None]:
+    """Refuse to send unless ``allowed()``, asked now and before every physical attempt."""
+    def check(_model=None) -> None:
+        if not allowed():
+            raise _NoLongerAllowed()
+
+    check()
+    with scope.before_send(check):
+        yield
+
+
 def ask(
     llm: LLMProvider,
     step: str,
@@ -65,17 +78,12 @@ def ask(
     ``allowed`` is asked before each call, and again by the provider just
     before every physical attempt, its own retries and fallbacks included.
     """
-    def check(_model=None) -> None:
-        if not allowed():
-            raise _NoLongerAllowed()
-
     for last_try in (False, True):
         try:
-            check()
-            with scope.before_send(check):
+            with sending_while(allowed):
                 reply = llm.generate(system, user)
         except AdmissionDenied as exc:
-            raise StepFailed(step, _denial(exc.reason)) from exc
+            raise StepFailed(step, denial(exc.reason)) from exc
         except (LLMUnavailable, CircuitOpen) as exc:
             raise StepFailed(step, MODEL_UNAVAILABLE) from exc
         try:
@@ -86,7 +94,8 @@ def ask(
     raise AssertionError("unreachable")
 
 
-def _denial(reason: str) -> str:
+def denial(reason: str) -> str:
+    """The step's reason for one admission refusal."""
     if reason == NO_LONGER_ALLOWED:
         return NO_LONGER_ALLOWED
     if reason in (errors.LANE_BUSY, errors.ACCOUNT_BUSY):
@@ -94,7 +103,7 @@ def _denial(reason: str) -> str:
     return SPENDING_REFUSED
 
 
-# -- the three replies --------------------------------------------------------
+# -- the replies --------------------------------------------------------------
 
 
 def parse_read(reply: str, *, need_problem: bool = True) -> ReadReply:
@@ -160,6 +169,24 @@ def parse_edit(reply: str) -> EditReply:
     )
 
 
+def parse_verdicts(reply: str, name: str, labels: Collection[str]) -> dict[str, Verdict]:
+    """Each label's verdict, unchecked. ``name`` is ``offer`` or ``need``.
+
+    A label rated twice gets nothing, because the reply contradicts itself, and one
+    left out is missing here. A reply that rates none of them is refused.
+    """
+    rated: dict[str, Verdict] = {}
+    entries = [item for item in _objects(_object(reply), "verdicts") if _known(item.get(name), labels)]
+    if not entries:
+        raise BadReply("no verdict for anything that was asked about")
+    for item in entries:
+        label = item[name]
+        rated[label] = Verdict() if label in rated else Verdict(
+            _coverage(item.get("coverage")), _text(item.get("need_quote")) or "", _text(item.get("offer_quote")) or "",
+            _text(item.get("reason")) or "", _text(item.get("concern")) or "")
+    return rated
+
+
 # -- the parts ----------------------------------------------------------------
 
 
@@ -212,6 +239,17 @@ def _item_type(value: object) -> Optional[ItemType]:
         return ItemType(value)
     except ValueError:
         return None
+
+
+def _coverage(value: object) -> Coverage:
+    try:
+        return Coverage(value)
+    except ValueError:
+        return Coverage.NONE
+
+
+def _known(label: object, labels: Collection[str]) -> bool:
+    return isinstance(label, str) and label in labels
 
 
 def _text(value: object) -> Optional[str]:
