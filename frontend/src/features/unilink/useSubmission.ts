@@ -16,7 +16,10 @@ const SLOW_AFTER_MS = 120_000;
 function asSubmission(data: Submission): Submission {
   if (!data || typeof data.id !== "string" || typeof data.state !== "string") throw new Error("Not a submission");
   const list = <T,>(value: T[] | null): T[] | null => (Array.isArray(value) ? value : null);
-  return { ...data, gaps: list(data.gaps), offers: list(data.offers), matches: list(data.matches), papers: list(data.papers) };
+  return {
+    ...data, gaps: list(data.gaps), offers: list(data.offers), more: list(data.more),
+    matches: list(data.matches), papers: list(data.papers),
+  };
 }
 
 /** One of your submissions, asked for again while its search is running and the tab is in view. */

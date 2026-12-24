@@ -1,5 +1,5 @@
 /** Made-up UniLink answers for tests, in the shapes `apps/ai/unilink/serializers.py` returns. */
-import type { Gap, Match, MatchPair, Offer, PaperFound, Submission, SubmissionRow } from "@/types/unilink";
+import type { Consideration, Gap, Match, MatchPair, Offer, PaperFound, Submission, SubmissionRow } from "@/types/unilink";
 
 const AT = "2026-12-24T03:00:00Z";
 export const IDEA =
@@ -15,7 +15,7 @@ export function makeRow(over: Partial<SubmissionRow> = {}): SubmissionRow {
 export function makeSubmission(over: Partial<Submission> = {}): Submission {
   return {
     id: "11111111-1111-4111-8111-111111111111", kind: "text", title: "Flood warnings", text: IDEA,
-    proposal: null, state: "extracting", reason: "", gaps: null, offers: null, matches: null, papers: null,
+    proposal: null, state: "extracting", reason: "", gaps: null, offers: null, more: null, matches: null, papers: null,
     created_at: AT, updated_at: AT, ...over,
   };
 }
@@ -55,6 +55,13 @@ export function makePaper(over: Partial<PaperFound> = {}): PaperFound {
     label: "builds_on", project_quote: "We want to forecast river floods a day ahead.",
     paper_quote: "Longer lead times are left for future work.", reason: "It leaves day-ahead forecasts open.",
     paper: { id: 70, title: "Short-range flood nowcasting", authors: ["Dee Sample"], year: 2024 }, ...over,
+  };
+}
+
+export function makeIdea(over: Partial<Consideration> = {}): Consideration {
+  return {
+    id: 20, kind: "need", type: "", text: "upkeep", quote: "", question: "Who will look after it once the project ends?",
+    found_by: "general", seen_in: [], ...over,
   };
 }
 

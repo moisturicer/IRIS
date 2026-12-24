@@ -6,18 +6,20 @@ import { FOCUS_RING } from "@/components/ui/interaction";
 import { cn } from "@/lib/utils";
 import type { Gap, PaperFound, Submission } from "@/types/unilink";
 
+import { MoreToConsider } from "./MoreToConsider";
 import { Quote, QuotePair } from "./Quotes";
 import { Teams } from "./Teams";
 import { isFinished, typeLabel } from "./words";
 
 /** What a search found, each part as soon as it is ready. */
 export function Results({ submission }: { submission: Submission }) {
-  const { gaps, offers, matches, papers, state } = submission;
+  const { gaps, offers, more, matches, papers, state } = submission;
   return (
     <>
       {gaps && <Gaps gaps={gaps} />}
       {matches && <Teams matches={matches} gaps={gaps ?? []} offers={offers ?? []} />}
       {papers && <Papers papers={papers} />}
+      {more && more.length > 0 && <MoreToConsider items={more} />}
       {isFinished(state) && <p role="status" className="sr-only">The search has ended.</p>}
     </>
   );
