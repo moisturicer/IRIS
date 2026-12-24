@@ -19,6 +19,7 @@ import { profileApi } from "@/api/profile";
 import { ROLES, type RoleName } from "@/lib/constants";
 import { useAuthStore } from "@/store/auth.store";
 import { useUIStore } from "@/store/ui.store";
+import { useUniLinkStore } from "@/store/unilink.store";
 import { ReviewAccessRoute } from "@/components/auth/ReviewAccessRoute";
 
 import { queueCountsChanged } from "@/lib/queueCounts";
@@ -125,6 +126,8 @@ beforeEach(() => {
   vi.mocked(notificationsApi.list).mockResolvedValue({ data: { results: [] } } as never);
   vi.mocked(authApi.logout).mockResolvedValue({} as never);
   useUIStore.setState({ sidebarOpen: false, sidebarCollapsed: false });
+  // Off, as shipped; `router/unilinkSwitch.test.tsx` covers it on (IR-1458).
+  useUniLinkStore.setState({ availability: "off" });
 });
 
 afterEach(() => {

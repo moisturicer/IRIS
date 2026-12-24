@@ -1,6 +1,7 @@
 import { createBrowserRouter, type RouteObject } from "react-router-dom";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { ReviewAccessRoute } from "@/components/auth/ReviewAccessRoute";
+import { UniLinkRoute } from "@/components/auth/UniLinkRoute";
 import { RouteTitle } from "@/components/layout/RouteTitle";
 import { pathFor, rolesFor } from "@/lib/access";
 import { redirectRoutes } from "./redirects";
@@ -26,7 +27,7 @@ import {
   ImportRecordsPage, MyCallsPage, MyLibraryPage, MyReviewsPage, MyTemplatesPage, NotificationsPage,
   OfficeConsolePage, PaperViewPage, PersonProfilePage, ProfilePage, RAGChatPage, ReportedCommentsPage,
   ResearchPerformancePage, ResendVerificationPage, ResetPasswordPage, RetentionPage, ReviewAnalyticsPage, RoleRequestsPage,
-  SettingsPage, SetupPage, SignupPage, UserListPage, VerifyEmailPage,
+  SettingsPage, SetupPage, SignupPage, UniLinkPage, UniLinkSubmissionPage, UserListPage, VerifyEmailPage,
 } from "./lazyScreens";
 
 export const routes: RouteObject[] = [{
@@ -117,6 +118,14 @@ export const routes: RouteObject[] = [{
                 path: "conversations/:conversationId",
                 element: <DeferredPage message="Opening Ask IRIS"><RAGChatPage /></DeferredPage>,
               },
+            ],
+          },
+          {
+            // Page not found while UniLink is switched off (ADR-082 §14).
+            path: "unilink", element: <UniLinkRoute />, handle: { title: "UniLink" },
+            children: [
+              { index: true, element: <DeferredPage message="Opening UniLink"><UniLinkPage /></DeferredPage> },
+              { path: ":id", element: <DeferredPage message="Opening your submission"><UniLinkSubmissionPage /></DeferredPage> },
             ],
           },
           // Profile is the preview of what others see; editing it is in Settings

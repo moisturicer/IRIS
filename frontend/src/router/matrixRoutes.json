@@ -36,6 +36,8 @@
   "/review/office",
   "/settings",
   "/signup",
+  "/unilink",
+  "/unilink/:id",
   "/verify-email",
   "/verify-email/resend"
 ]

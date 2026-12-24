@@ -32,6 +32,9 @@ export const test = base.extend<{ api: MockApi }>({
     // server to hold it open, so it answers 503 and the client backs off
     // quietly; pages still load and refetch on focus as they would.
     handlers.set("GET /live/", { reply: { detail: "smoke: no live stream" }, status: 503 });
+    // The sidebar asks once per session whether UniLink is on (IR-1458). Off,
+    // as shipped, its routes answer 404.
+    handlers.set("GET /ai/unilink/submissions/", { reply: { detail: "Not found." }, status: 404 });
     const seen: string[] = [];
     const unmocked: string[] = [];
 
