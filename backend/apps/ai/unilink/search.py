@@ -25,7 +25,7 @@ from apps.ai.retrieval.fusion import fuse_by_rank
 from apps.records.models import Record, RecordOwner
 
 from .formats import NO_LONGER_ALLOWED, StepFailed, denial, sending_while
-from .index import by_meaning, by_words, main_items
+from .index import by_meaning, by_words, main_items, own_words
 from .quotes import find_quote
 
 logger = logging.getLogger(__name__)
@@ -104,10 +104,13 @@ class OtherTeams:
         return tuple(one for one in now if one is not None)
 
     def _as_it_is(self, one: Found, record: Optional[Record]) -> Optional[Found]:
-        if record is None or find_quote(one.quote, record.title, record.abstract) is None:
+        if record is None:
+            return None
+        work = own_words(record)
+        if find_quote(one.quote, work.title, work.text) is None:
             return None
         known = self._field is not None and record.classification_id is not None
-        return replace(one, title=record.title, abstract=record.abstract,
+        return replace(one, title=work.title, abstract=work.text,
                        other_field=known and record.classification_id != self._field)
 
 

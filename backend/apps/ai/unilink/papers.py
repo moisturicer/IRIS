@@ -25,7 +25,7 @@ from apps.records.models import Record
 from core.enums import PUBLICLY_VISIBLE_STATUSES, RecordTypeName
 
 from .formats import ask, parse_links, sending_while
-from .index import any_word, by_meaning, by_words, main_items
+from .index import any_word, by_meaning, by_words, main_items, own_words
 from .prompts import LINK_SYSTEM, link_prompt
 from .quotes import find_quote
 from .search import MAX_CANDIDATES, MAX_JUDGED, ask_about, give_up_or_raise
@@ -113,9 +113,10 @@ class Papers:
         for item in main_items(ProfileItem.Kind.OPEN_END).filter(
                 profile__paper__in=list(records)).select_related("profile"):
             ends.setdefault(item.profile.paper_id, []).append(item)
+        words = {pk: own_words(record) for pk, record in records.items()}
         return tuple(
-            Paper(pk, records[pk].title, records[pk].abstract or "", self._sentences(ends.get(pk, ())))
-            for pk in wanted if pk in records)
+            Paper(pk, words[pk].title, words[pk].text, self._sentences(ends.get(pk, ())))
+            for pk in wanted if pk in words)
 
     def _sentences(self, items: Iterable[ProfileItem]) -> tuple[str, ...]:
         """The nearest to the project first. A paper says what is left at its end, so later ones win next."""
