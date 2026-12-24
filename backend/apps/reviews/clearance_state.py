@@ -1,19 +1,8 @@
 """What the clearance payload says, derived once (IR-139).
 
 The thesis contribution is *clearance-aware resubmission*: when one office
-declines, only that office's clearance resets and the others survive. That is
-implemented in `services.resubmit_record`, and until this module existed it was
-**unobservable** — the API never said which clearances had survived, so a user
-could not see it and an evaluator could not count it.
-
-**One rule, one place.** `PaperViewPage` used to decide `preserved` in
-TypeScript, from a different rule than the one the server applies. Two
-definitions of the same word is how a screen ends up confidently wrong, so the
-rule lives here and the client reads the answer.
-
-Nothing here needs the declarative transition table (IR-136). `route[]` does,
-which is why it is the one acceptance criterion this module deliberately does
-not serve — an invented stage order would be worse than an absent one.
+declines, only that office's clearance resets and the others survive. The rule
+lives here and the client reads the answer, so there is no second definition.
 """
 
 from __future__ import annotations
@@ -222,25 +211,3 @@ def resubmission_payload(record, *, clearances: Iterable, latest_decline_stage: 
             )
         ],
     }
-
-
-def peer_summary(clearances: Iterable, *, excluding: Optional[str] = None) -> list[dict[str, Any]]:
-    """The other offices' clearance state, for a reviewer deciding their own.
-
-    `excluding` drops the viewer's own office, so a KTTO reviewer sees what ITSO
-    and IERC have done and not a row telling them what they already know.
-
-    Peer *status* only — never the peer's comment. A reviewer forming a view
-    should see that a peer has decided without reading their reasoning first,
-    which is what keeps the parallel clearances independent enough to compare.
-    """
-    return [
-        {
-            "office": c.office,
-            "office_label": c.get_office_display(),
-            "status": c.status,
-            "status_label": c.get_status_display(),
-        }
-        for c in clearances
-        if c.office != excluding
-    ]

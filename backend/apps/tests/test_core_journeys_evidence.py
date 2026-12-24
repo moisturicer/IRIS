@@ -1,8 +1,7 @@
 """
 A core-journeys run whose stack never starts still keeps its evidence (IR-1362).
 
-The step used to write into a folder only Playwright creates, and hid the
-failure. Its script is run here against a stub `docker`.
+Its script is run here against a stub `docker`.
 
 No database and no Django settings -- it reads files.
 """

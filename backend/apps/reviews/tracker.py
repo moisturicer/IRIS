@@ -2,21 +2,19 @@
 The Review & Routing Tracker, and the derived `workflow_state` (IR-258).
 
 ADR-021 §4 and §14; the field-by-field mapping is §8 of
-`docs/workflow_routing_architecture.md`. Everything here is **read** from rows
-IR-257 dual-writes -- `RecordAssignment`, `RoutingEvent`, `ResubmissionRequest`
--- plus the `Review` and `RecordClearance` history the pipeline already keeps.
-Nothing here writes, and nothing the frontend shows is worked out on the client.
+`docs/workflow_routing_architecture.md`. Everything here is **read** from
+`RecordAssignment`, `RoutingEvent`, `ResubmissionRequest`, `Review` and
+`RecordClearance`. Nothing here writes, and nothing the frontend shows is worked
+out on the client.
 
 **`workflow_state` is derived in one function and never stored.**
 `derive_workflow_state` takes the facts as arguments, so the precedence -- the
 part ADR-021 says must not be reordered -- is one readable block. Open
-`DocumentRequest` rows (ADR-022, IR-262) are what make a record
-`awaiting_document`.
+`DocumentRequest` rows (ADR-022) are what make a record `awaiting_document`.
 
 **What a viewer may do is not decided here.** Record detail carries each act's
 own flag (`routing`, `decision`, `office_review`, `revision`), computed by the
-module that performs it. The legacy `can_act`, which answered for the retired
-fixed pipeline's review form, was deleted with it (IR-274).
+module that performs it.
 """
 
 from __future__ import annotations
@@ -72,7 +70,7 @@ def party_for_stage(stage) -> Optional[Party]:
 
 #: Which parties a role can staff (ADR-021 §1). An Adviser staffs `adviser`
 #: only on a record whose `adviser` is that user -- `staffable_parties` applies
-#: that per-record condition. RDCO no longer staffs the retired intake.
+#: that per-record condition.
 ROLE_TO_PARTIES = {
     RoleName.ADVISER: frozenset({Party.ADVISER}),
     RoleName.RDCO: frozenset({Party.RDCO}),
@@ -81,9 +79,8 @@ ROLE_TO_PARTIES = {
     RoleName.KTTO: frozenset({Party.KTTO}),
 }
 
-#: The migration from which routing history exists. IR-257's backfill wrote no
-#: `RoutingEvent` (§6: the old model never recorded who sent a record where, and
-#: the migration does not invent it), so history before it is honestly absent.
+#: The migration from which routing history exists: the backfill wrote no
+#: `RoutingEvent`, since who routed a record where was never recorded before.
 SHADOW_BACKFILL_MIGRATION = ("reviews", "0008_backfill_shadow_assignments")
 
 _CLEARING_OFFICES = frozenset(str(o) for o in Office)
@@ -294,8 +291,8 @@ def workflow_facts(records) -> dict[int, dict[str, Any]]:
 #: one's name (ADR-032 §2-§3; `CONTEXT.md` *Archived*, *Unlisted*).
 _READER_LABELS = {
     str(PipelineStatus.REJECTED): "Archived",
-    # A Proposal's resting state once its Adviser accepts it (ADR-032 §2;
-    # IR-271). Only a Proposal is ever stored at `approved`.
+    # A Proposal's resting state once its Adviser accepts it (ADR-032 §2). Only
+    # a Proposal is ever stored at `approved`.
     str(PipelineStatus.APPROVED): "Accepted",
 }
 
@@ -303,8 +300,8 @@ _READER_LABELS = {
 def record_state_label(record, state: str) -> str:
     """
     `workflow_state_label` for this record. A Thesis/Research or Project at
-    `completed` was accepted by RDCO and kept unlisted (IR-270); a Proposal at
-    `completed` is the retired *complete* act's, and keeps its name.
+    `completed` was accepted by RDCO and kept unlisted; a Proposal at `completed`
+    is the retired *complete* act's, and keeps its name.
     """
     proposal = lifecycle.type_name_of(record) == RecordTypeName.PROPOSAL
     if state == PipelineStatus.COMPLETED and not proposal:
@@ -500,11 +497,9 @@ def _party_rows(
         .select_related("closed_by_decision__record").order_by("opened_at", "pk")
     ):
         assignments[a.party] = a  # last one wins: the party's latest turn
-    # The adviser-first model's rule for the RDCO row applies while a record
-    # is in review (stored `in_review`, IR-261), and once a Decision closed it
-    # (IR-270): an Adviser's rejection never involved RDCO. A record the retired
-    # fixed pipeline finished says nothing about which model reviewed it, so
-    # it keeps that pipeline's reading of the RDCO row.
+    # The adviser-first rule for the RDCO row applies while a record is in review,
+    # and once a Decision closed it: an Adviser's rejection never involved RDCO.
+    # A record the retired fixed pipeline finished keeps that pipeline's reading.
     new_model = record.pipeline_status == PipelineStatus.IN_REVIEW or any(
         a.closed_by_decision_id is not None for a in assignments.values()
     )
@@ -703,8 +698,7 @@ def _resubmissions(record, *, staff: bool, readable: bool) -> list[dict]:
             # The `declined` review carrying this request, one of `reviews`:
             # the same act, which a timeline shows once (IR-412).
             "review": r.review_id,
-            # The version it was made against: its review's (IR-272). Null
-            # for a request made before IR-416 recorded versions.
+            # The version it was made against: its review's. Null on older requests.
             "version": r.review.version.number if r.review.version_id else None,
             "requested_by": _name(r.requested_by) if readable else None,
             "created_at": _iso(r.created_at),
@@ -825,7 +819,7 @@ def tracker_payload(record, user) -> dict[str, Any]:
                 "comment": r.comment,
                 "reviewed_by_name": _name(r.reviewed_by),
                 "created_at": _iso(r.created_at),
-                # The version it was made against; null before IR-416.
+                # The version it was made against; null on older reviews.
                 "version": r.version.number if r.version else None,
             }
             for r in reviews

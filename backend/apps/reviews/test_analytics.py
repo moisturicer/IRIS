@@ -295,8 +295,8 @@ class AnalyticsEndpointTests(APITestCase):
         return self.client.get(reverse("reviews-analytics"), params)
 
     def test_one_offices_figures_are_reproduced_from_the_log(self):
-        # IR-1216: only RDCO opens the page, so one office's figures are read
-        # as RDCO narrowed to that office, the same payload an office got before.
+        # Only RDCO opens the page (IR-1216), so an office's figures are read as
+        # RDCO narrowed to that office.
         for record, hours in zip(self.records, (10, 20, 30, 40, 50)):
             self.turn(record, "itso", 0, hours)
             self.turn(record, "ierc", 0, 1)

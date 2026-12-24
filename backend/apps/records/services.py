@@ -1,11 +1,16 @@
+import csv
+import io
+import os
 import re
 from datetime import date
 
 import pyexcel
 from django.contrib.postgres.search import SearchVector
+from django.db import transaction
+from django.utils import timezone
 from core.enums import RecordTypeName
 from core.text_limits import too_long, too_long_message
-from .models import Record, RecordOwner, RecordView
+from .models import Record, RecordOwner, RecordView, Classification, PSCEDClassification, RecordType
 
 
 def update_search_vector(record: Record):
@@ -34,7 +39,6 @@ def set_primary_owner(record: Record, user) -> RecordOwner:
     one set in one transaction, with the paper's ownership rows locked, so the
     paper never has zero or two. Returns the new Contact person's row.
     """
-    from django.db import transaction
 
     with transaction.atomic():
         rows = list(RecordOwner.objects.select_for_update().filter(record=record).order_by("pk"))
@@ -57,7 +61,6 @@ def soft_delete_record(record: Record, deleted_by, *, reason=None):
     the flag, who did it and when -- is not workflow data and stays here. Two
     writes rather than one, both inside `apply()`'s transaction.
     """
-    from django.utils import timezone
     from . import lifecycle
 
     lifecycle.apply(record, lifecycle.WorkflowEvent.SOFT_DELETE, deleted_by, reason=reason)
@@ -74,9 +77,8 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
     """
     Parse a .xls or .xlsx spreadsheet and return (rows, errors).
     Uses pyexcel with its pyexcel-xls / pyexcel-xlsx plugins (see
-    requirements/base.txt). pyexcel is imported at module level, not caught
-    here: a missing dependency is a broken deployment, and reporting it as a
-    skipped row is what hid it until IR-315.
+    requirements/base.txt), imported at module level: a missing dependency is a
+    broken deployment, not a skipped row.
 
     Expected columns (header row 1 — case-insensitive):
       Title, Abstract, Year Accomplished, Year Completed,
@@ -102,7 +104,6 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
     rows   : one dict per data row, cells as text, with its sheet ``row_num``
     errors : human-readable strings for a file that could not be read
     """
-    import os
 
     file_name = getattr(file, "name", "upload.xlsx")
     ext = os.path.splitext(file_name)[1].lower()
@@ -112,9 +113,6 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
         if ext == ".csv":
             # A CSV is read here, not by pyexcel: it must be UTF-8 (a BOM from
             # Excel is fine), and the cells are text like a sheet's (IR-1138).
-            import csv
-            import io
-
             text = file.read()
             text = text.decode("utf-8-sig") if isinstance(text, bytes) else text
             all_rows = [tuple(r) for r in csv.reader(io.StringIO(text))]
@@ -126,7 +124,6 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
 
     rows_iter = iter(all_rows)
 
-    # --- Read and index the header row --------------------------------------
     try:
         raw_headers = next(rows_iter)
     except StopIteration:
@@ -138,7 +135,6 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
         if h is not None
     }
 
-    # --- Helper closures ----------------------------------------------------
     def get_col(row: tuple, name: str) -> str | None:
         idx = header_map.get(name.lower())
         if idx is None or idx >= len(row):
@@ -149,22 +145,19 @@ def parse_excel_import(file) -> tuple[list[dict], list[str]]:
     def parse_bool(val: str | None) -> bool:
         return str(val).strip().upper() in ("TRUE", "YES", "1", "Y") if val else False
 
-    # --- Parse data rows ----------------------------------------------------
     records: list[dict] = []
     errors:  list[str]  = []
 
     for row_num, row in enumerate(rows_iter, start=2):
-        # Stop on END OF RECORDS sentinel
         first_cell = row[0] if row else None
         if first_cell and str(first_cell).strip().upper() == "END OF RECORDS":
             break
 
-        # Skip blank rows
         if all(cell is None or str(cell).strip() == "" for cell in row):
             continue
 
         authors_raw = get_col(row, "authors") or ""
-        # Commas as before, or semicolons, which a CSV can hold unquoted (IR-1138).
+        # Semicolons too, which a CSV can hold unquoted.
         authors = [a.strip() for a in re.split(r"[;,]", authors_raw) if a.strip()]
 
         records.append({
@@ -199,8 +192,6 @@ class ImportChoices:
     """
 
     def __init__(self):
-        from .models import Classification, PSCEDClassification, RecordType
-
         # A retired type takes no new paper, imported ones included (IR-1380).
         self.record_types = {t.name.lower(): t for t in RecordType.objects.filter(retired_at__isnull=True)}
         # A retired Area takes no new paper either (IR-1397).
@@ -338,7 +329,6 @@ def queue_manuscript_extraction(record: Record) -> None:
     API, except an owner's revised manuscript, which is sent when its new
     version is submitted (IR-273).
     """
-    from django.db import transaction
 
     from apps.documents.sources import reset_manuscript
 

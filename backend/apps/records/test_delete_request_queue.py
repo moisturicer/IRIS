@@ -6,22 +6,6 @@ status to restore, and moves the record to `pending_delete`, so RDCO reviews it
 before anything is removed. The queue itself is read and decided only; its
 direct POST and PATCH are gone (`test_request_visibility.py` asserts the 405s).
 
-**What the retired POST did, pinned in CI before it went** (commit 4c64592,
-run 38031335537, all three passing). A request filed through it:
-
-* put nothing on hold -- the record stayed `published` and no previous status
-  was recorded;
-* on approve, soft-deleted a record nobody had put on hold;
-* on decline, answered **400** ("'restore' is not a legal transition from
-  'published'") **after** the request row had already been saved as
-  `declined`, because the view writes the row before asking the lifecycle and
-  does not run in a transaction. The record stayed put, the request said
-  declined, and no notification went out.
-
-Those tests went with the route. This file now holds the path that remains,
-which `test_workflow_characterisation.py` also covers today -- IR-260 deletes
-that file, so the journey is restated here rather than left to it.
-
 **Seam: the API.**
 """
 

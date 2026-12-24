@@ -280,9 +280,7 @@ def test_unauthorized_uploader_is_refused_before_parsing(manuscript, monkeypatch
 def test_general_attachment_non_pdf_policy_is_word_png_or_jpg(manuscript):
     """An office's own file need not be a PDF, but it is Word, PNG or JPG.
 
-    Changed deliberately by IR-1220: this asserted that a .txt file was
-    accepted, the "any type" ADR-032 §10 allowed until its 2026-11-18
-    amendment. test_supplementary_file_types.py covers the types in full.
+    `test_supplementary_file_types.py` covers the types in full.
     """
     from django.core.files.uploadedfile import SimpleUploadedFile
     from apps.documents.tests.test_record_document_authorization import seat_on

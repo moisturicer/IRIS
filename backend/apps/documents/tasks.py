@@ -1,20 +1,11 @@
 """PDF extraction: a PDF in, structure out (IR-107, ADR-056).
 
-What this module used to be is worth recording, because it explains the shape
-it has now. It held a three-tier extractor chain — ``unstructured``, PyMuPDF,
-Tesseract — tried in order, each catching ``ImportError`` and falling through
-to the next. None of the three libraries was declared in any requirements
-file, so on a clean install all three fell through and extraction raised. It
-was scaffolding, and its own module docstring said so.
-
-It is replaced by one call to the Extractor ``apps.ai.extraction`` chooses
-(IR-838); this task never names a vendor. **There is no fallback extractor.**
-A second extractor produces documents
-without the structure this pipeline exists to consume, which means the
-fallback path silently yields chunks with no regions and citations that
-cannot be highlighted. Failing and retrying is the honest behaviour: the
-Celery retry below is what covers a vendor that is briefly down.
-
+One call to the Extractor ``apps.ai.extraction`` chooses (IR-838); this task
+never names a vendor. **There is no fallback extractor.** A second one would
+produce documents without the structure this pipeline exists to consume,
+silently yielding chunks with no regions and citations that cannot be
+highlighted. Failing and retrying is the honest behaviour: the Celery retry
+below is what covers a vendor that is briefly down.
 Only a transient failure retries (IR-839): an unavailable Extractor, after 1,
 3 and 9 minutes. Anything else, an unexpected exception included, fails once.
 
@@ -26,10 +17,13 @@ table shape, coordinate origin, what counts as a failure — lives in
 
 import logging
 import os
+import uuid
 from typing import TYPE_CHECKING
 
 from celery import Task, shared_task
 from celery.exceptions import SoftTimeLimitExceeded
+from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 from .phases import ExtractionPhase
 
@@ -68,8 +62,6 @@ def _locked_extraction(extraction_id):
 
 
 def _run_extraction(self, extraction_id, source_revision):
-    import uuid
-    from django.db import transaction
     from apps.ai.admission.errors import AdmissionDenied
     from apps.ai.extraction import (
         ExtractionError, Failure, classify, current_extractor,
@@ -182,8 +174,6 @@ class ExtractionTask(Task):
     def apply_async(self, args=None, kwargs=None, **options):
         from apps.ai.extraction import current_extractor
 
-        from django.conf import settings
-
         # The evidence read and the formula crops run inside the same attempt
         # (IR-1053, IR-1102), each under the evidence wall limit.
         evidence = 2 * (settings.PDF_EVIDENCE_WALL_SECONDS or 0)
@@ -219,19 +209,16 @@ def _queue_chunking_if_manuscript(extraction: "PdfExtraction") -> None:
         pinned = str(extraction.source_revision) if extraction.source_revision else None
         _queue_chunk_extraction(extraction.pk, pinned)
         if extraction.figures.exists():
-            from django.db import transaction
             from apps.ai.tasks import describe_extraction_figures
 
             transaction.on_commit(lambda: describe_extraction_figures.delay(extraction.pk, pinned))
         if extraction.formulas.exists():
-            from django.db import transaction
             from apps.ai.tasks import transcribe_extraction_formulas
 
             transaction.on_commit(lambda: transcribe_extraction_formulas.delay(extraction.pk, pinned))
 
 
 def _queue_chunk_extraction(extraction_id: int, source_revision=None) -> None:
-    from django.db import transaction
     from apps.ai.tasks import chunk_extraction
 
     transaction.on_commit(lambda: chunk_extraction.delay(extraction_id, source_revision))

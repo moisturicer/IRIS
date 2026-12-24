@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from django.db.models import Exists, OuterRef
 from rest_framework import generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -22,7 +23,6 @@ class NotificationListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        from django.db.models import Exists, OuterRef
         user = self.request.user
         # Stamp anything whose task has ended since this was last looked at.
         settle_for(user)

@@ -1,16 +1,9 @@
 """
 The Proposal *complete* act is gone (IR-271 retired it, IR-274 removed it).
 
-**History.** IR-267 let the assigned Adviser, as well as RDCO, mark an approved
-Proposal completed (`approved` -> `completed`, ADR-021 §3). ADR-032 §2 retired
-the act: "research finished" now lives in the Thesis or Project the Proposal
-continues as (§6), so `approved` -- shown as *Accepted* -- is a Proposal's
-resting state. IR-271 made `/records/<id>/complete/` refuse every record;
-IR-274 deleted the route and both of IR-267's authority checks with it. RDCO
-keeps a Thesis or Project unlisted through the decide action (IR-270).
-
-**An existing `completed` Proposal keeps its value** and still reads as
-*Completed*.
+ADR-032 §2 retired the act, so `approved` (shown as *Accepted*) is a
+Proposal's resting state. An existing `completed` Proposal keeps its value and
+still reads as *Completed*.
 """
 
 from unittest import mock

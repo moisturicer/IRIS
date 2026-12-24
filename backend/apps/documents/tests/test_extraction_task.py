@@ -1,7 +1,7 @@
 """The extraction task end to end, against the in-memory extractor (IR-107).
 
-The seam is the ``StructuredExtractor`` port, so none of this needs a Docling
-container: ``InMemoryExtractor`` returning a canned document exercises
+The seam is the ``StructuredExtractor`` port, so none of this calls a vendor:
+``InMemoryExtractor`` returning a canned document exercises
 everything the task actually does — the status transitions, the two derived
 outputs, the error path and the retry.
 
@@ -197,10 +197,7 @@ def test_a_successful_extraction_does_not_queue_chunking(
     """A supplementary upload (an Ethics Clearance form, a Patent Draft --
     everything ``UploadSlot`` seeds today) must never reach the RAG corpus.
 
-    IR-239 moved the reason: this row is skipped because its ``kind`` says
-    supplementary, not because ``extract_pdf_text`` is a task that never
-    chunks. The ``extraction`` fixture leaves ``kind`` at its default, which
-    is exactly the supplementary case."""
+    This row is skipped because its ``kind`` says supplementary."""
     _run(InMemoryExtractor(DOCUMENT), upload.id)
 
     assert queued_chunkings == []

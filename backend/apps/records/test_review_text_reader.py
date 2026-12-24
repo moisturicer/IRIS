@@ -414,8 +414,8 @@ def test_table_of_contents_lines_and_captions_are_not_headings(read):
 
 
 def test_a_paper_with_no_headings_is_one_document_and_says_why(read):
-    # Changed deliberately (IR-871, fail safe): no headings is one of the
-    # shapes that make sections untrustworthy, so the paper is one section.
+    # No headings is one of the shapes that make sections untrustworthy
+    # (IR-871), so the paper is one section.
     reading = read(pdf([[("para", ["Just one paragraph of text here."])]], running_head=None))
     assert keys(reading) == ["document"]
     assert {"code": "sections_unreliable", "reasons": ["no_headings"]} in reading["warnings"]

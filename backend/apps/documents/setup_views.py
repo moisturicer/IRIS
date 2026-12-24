@@ -10,6 +10,7 @@ are not audited (decision 11).
 
 from __future__ import annotations
 
+from django.db.models import Exists, OuterRef
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
@@ -88,8 +89,6 @@ def requirement_payload(slot, in_use: bool | None = None) -> dict:
 
 
 def record_type_payload(record_type) -> dict:
-    from django.db.models import Exists, OuterRef
-
     from apps.documents.models import DocumentRequestItem, RecordUpload
 
     slots = setup.listed_slots(record_type.pk).annotate(

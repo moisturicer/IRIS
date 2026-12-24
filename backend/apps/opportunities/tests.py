@@ -4,11 +4,6 @@ Tests for apps.opportunities (IR-121).
 Written alongside the endpoints, not after: IR-120 found six endpoints in this
 codebase enforcing less than they declared, so the permission matrix here is
 pinned per-action rather than assumed from reading get_permissions().
-
-No pytest is configured for this repo -- these use rest_framework's APITestCase.
-Run with:
-
-    docker compose exec -T backend python manage.py test apps.opportunities
 """
 from datetime import date, timedelta
 
@@ -136,8 +131,7 @@ class OpportunityPermissionTests(APITestCase):
 
         Every Adviser shares a role bucket with every other Adviser, so a
         role-only check would let any of them rewrite or delete a colleague's
-        call. Caught by review: the first version of `IsOpportunityPoster` had
-        no `has_object_permission` at all.
+        call.
         """
         theirs = make_opportunity(title="Adviser's Own Call", posted_by=self.adviser)
         url = reverse("opportunity-detail", args=[theirs.pk])
@@ -287,14 +281,7 @@ class OpportunityCapabilityTests(APITestCase):
 class OpportunityVisibilityTests(APITestCase):
     """
     A Call stays listed, marked closed, until it is Over (ADR-050 decision 7).
-
-    **Updated deliberately by IR-761.** These pinned the 30-day rule the Over
-    rule replaces, and read the machine's date where the server now reads
-    Manila's. `test_call_states.py` pins each boundary day.
-
-    **Updated deliberately by IR-762:** `test_featured_sorts_before_a_sooner_deadline`
-    is removed. Featured no longer moves a Call (ADR-050 decision 12), and
-    `test_call_review.FeaturedTests` pins the new order.
+    `test_call_states.py` pins each boundary day.
     """
 
     def setUp(self):

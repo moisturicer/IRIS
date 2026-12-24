@@ -1,6 +1,5 @@
 """
-ITSO's release of an IP-marked paper (ADR-052 decisions 11 to 13, IR-813;
-ITSO, which handles IP, since IR-1355; it was KTTO).
+ITSO's release of an IP-marked paper (ADR-052 decisions 11 to 13).
 
 The only place that writes `Record.ip_released_*`, so every release is audited.
 The mark itself stays: the paper is still IP, and only what the disclosure check

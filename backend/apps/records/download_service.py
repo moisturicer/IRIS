@@ -15,7 +15,7 @@ from apps.notifications.services import notify_download_reviewed, notify_downloa
 from core.enums import RequestStatus
 from core.permissions import is_record_owner, is_record_participant, office_parties_of
 
-from .models import DOWNLOAD_NOTE_MAX_LENGTH as NOTE_MAX_LENGTH
+from .models import DOWNLOAD_NOTE_MAX_LENGTH as NOTE_MAX_LENGTH, Record
 from .models import DownloadRequest
 from .watermark import CopyIdentity
 
@@ -259,7 +259,6 @@ def reader_request_rows(user) -> list[dict]:
     carries the paper page's state and its action; every other row is history.
     A pending request may always be withdrawn.
     """
-    from .models import Record
 
     requests = list(
         DownloadRequest.objects.filter(requested_by=user, record__in=Record.objects.visible_to(user))

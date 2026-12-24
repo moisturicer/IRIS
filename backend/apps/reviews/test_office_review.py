@@ -103,10 +103,8 @@ class OfficeReviewTestBase(RoutingTestBase):
         return response
 
     def found(self, record, as_user, comment="Consent forms do not cover minors."):
-        """
-        A finding as offices recorded one before ADR-078 §6. Changed deliberately
-        by IR-1413: no act records one now, so this writes it as that act did,
-        for the tests of how a finding already in a record's history reads.
+        """A finding as offices recorded one before ADR-078 §6; no act records
+        one now, so this writes it directly.
         """
         return legacy_finding(record, as_user, comment)
 
@@ -202,8 +200,7 @@ class TwoSeatsTests(OfficeReviewTestBase):
 
 class FindingTests(OfficeReviewTestBase):
 
-    # Changed deliberately by IR-1413: "a finding requires a comment" became
-    # "a finding is refused" (ADR-078 §6); the office requests changes instead.
+    # A finding is refused (ADR-078 §6); the office requests changes instead.
     def test_a_finding_is_refused_and_nothing_is_written(self):
         record = self.routed(Party.IERC)
         seat = self.opened_seat(record, Party.IERC, self.ierc)
@@ -305,8 +302,6 @@ class OfficeCompletionNotifiesRdcoTests(OfficeReviewTestBase):
             record=record, recipient=self.owner, message__contains="IERC finished",
         ).exists())
 
-        # Changed deliberately by IR-1413: the second reviewer clears, where it
-        # recorded a finding, which offices no longer do (ADR-078 §6).
         with self.captureOnCommitCallbacks(execute=True):
             self.cleared(record, self.ierc2)
         self.assertTrue(Notification.objects.filter(
@@ -448,7 +443,7 @@ class RefusalTests(OfficeReviewTestBase):
         seat.refresh_from_db()
         self.assertEqual(seat.state, SeatState.ASSIGNED)
 
-    # Changed deliberately by IR-1413: only Clear is left to block (ADR-078 §6).
+    # Only Clear is left to block (ADR-078 §6).
     def test_an_open_document_request_of_its_own_office_blocks_its_clear(self):
         record = self.routed(Party.IERC, Party.ITSO)
         self.opened_seat(record, Party.IERC, self.ierc)
@@ -468,7 +463,7 @@ class RefusalTests(OfficeReviewTestBase):
         self.cleared(record, self.ierc)
 
     def test_a_record_not_in_review_is_refused(self):
-        """IR-274: this was asked of a record still holding a fixed-pipeline status. Those statuses are gone; the refusal they exercised -- a record not in review -- is asked of a published record instead."""
+        """A record not in review is refused."""
         record = self.routed(Party.ITSO)
         self.opened_seat(record, Party.ITSO, self.itso)
         record.pipeline_status = PipelineStatus.PUBLISHED

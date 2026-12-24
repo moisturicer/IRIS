@@ -1,11 +1,9 @@
 """
 `GET /records/facets/` -- the filter choices Discover offers (IR-560).
 
-Discover's Year menu used to be built from the cards loaded so far, so a year
-held only by Records beyond the first page was never offered and those Records
-could not be reached by filtering. The choices now come from the whole
-catalogue Discover lists: `visible_to(user)` narrowed to the public statuses,
-the same queryset as `list`.
+The choices come from the whole catalogue Discover lists, not the cards loaded
+so far: `visible_to(user)` narrowed to the public statuses, the same queryset
+as `list`.
 
 The years are the completion year the `year_from`/`year_to` filters
 read (IR-1316), so every offered year returns at least one Record.

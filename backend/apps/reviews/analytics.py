@@ -115,10 +115,6 @@ def _replay(events):
     return done, started, entries
 
 
-def _hours(delta):
-    return round(delta.total_seconds() / 3600, 1)
-
-
 def _p90(values):
     """Nearest rank: the smallest value at or above 90% of the sorted list."""
     return sorted(values)[math.ceil(0.9 * len(values)) - 1]

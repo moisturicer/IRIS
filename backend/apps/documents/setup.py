@@ -30,7 +30,7 @@ from django.utils import timezone
 
 from apps.audit.models import AuditEvent
 from apps.audit.services import create_audit_event
-from core.enums import RequirementRemoval
+from core.enums import RequirementRemoval, IpKind
 
 from . import template_rules as rules
 from .models import UploadSlot
@@ -125,7 +125,6 @@ def _lock_type(record_type):
 
 def _ip_kind(value) -> str:
     """An IP kind or blank: which IP a Requirement is a document for (IR-1356, ADR-077)."""
-    from core.enums import IpKind
 
     kind = value or ""
     if kind not in ("", *IpKind.values):

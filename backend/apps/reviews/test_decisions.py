@@ -296,11 +296,9 @@ class RdcoOutcomeTests(DecisionTestBase):
 
 class OpenWorkClosesTests(DecisionTestBase):
     """
-    Changed deliberately by IR-1413 (ADR-078 §3): RDCO now decides only once
-    every office has cleared, so a Decision can no longer cut an office's
-    round short. What it still closes is RDCO's own open work: a colleague's
-    unfinished seat and RDCO's own document request. Each test keeps what it
-    checked, on that work.
+    RDCO decides only once every office has cleared (ADR-078 §3), so what a
+    Decision closes is RDCO's own open work: a colleague's unfinished seat and
+    RDCO's own document request.
     """
 
     def busy_rdco(self):
@@ -496,11 +494,11 @@ class RefusalTests(DecisionTestBase):
         self.assertEqual(record.pipeline_status, PipelineStatus.IN_REVIEW)
 
     def test_a_record_not_in_review_is_refused(self):
-        """IR-274: this was asked of a record still holding a fixed-pipeline status. Those statuses are gone; the refusal they exercised -- a record not in review -- is asked of a draft record instead."""
+        """A record not in review is refused."""
         record = self.make_record()
         self.assertEqual(record.pipeline_status, PipelineStatus.DRAFT)
         response = self.decide(record, self.adviser, "publish", token="x")
-        # A 404 since IR-1227: a draft is its creator's alone (IR-1227, ADR-009 decision 6), so the Adviser it names cannot see it.
+        # A 404: a draft is its creator's alone (IR-1227), so its Adviser can't see it.
         self.assertIn(
             response.status_code,
             (status.HTTP_400_BAD_REQUEST, status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND),
@@ -534,9 +532,7 @@ class StaleTests(DecisionTestBase):
         record = self.at_rdco()
         released_embargo(record.pk)
         token = self.token(record, self.rdco)
-        # While RDCO's dialog is open, RDCO's colleague joins and asks for a
-        # document. Changed deliberately by IR-1413: it used to send the record
-        # to IERC, which now refuses the Decision outright (ADR-078 §3).
+        # While RDCO's dialog is open, a colleague joins and asks for a document.
         rdco = RecordAssignment.objects.get(record=record, party=Party.RDCO, state=AssignmentState.ACTIVE)
         seats.add_reviewer(rdco, self.rdco, self.rdco2)
         DocumentRequest.objects.create(

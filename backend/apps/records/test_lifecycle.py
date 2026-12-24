@@ -2,15 +2,12 @@
 Tests for the record-level transition table (IR-136, ADR-002 as amended
 2026-09-09; rewritten for IR-274).
 
-**What the table is now.** IR-274 deleted the fixed review pipeline: the
-`STAGES` registry, every review edge and the resolvers that routed a record
-between stages. Review is assignments, seats and Decisions, tested at the HTTP
-seam in `apps/reviews/` (`test_routing`, `test_office_review`,
-`test_decisions`, `test_revisions`, `test_new_version`). What remains here is
-the record-owned edges -- requesting deletion, soft deletion, restoring -- the
-ADR-005 configuration seam that can override them, ADR-004's resubmission
-policy, and the deciding parties the tracker reads.
-
+**What the table is.** Review is assignments, seats and Decisions, tested at
+the HTTP seam in `apps/reviews/` (`test_routing`, `test_office_review`,
+`test_decisions`, `test_revisions`, `test_new_version`). The table holds only
+the record-owned edges: requesting deletion, soft deletion and restoring. Also
+here: the ADR-005 configuration seam that can override them, ADR-004's
+resubmission policy, and the deciding parties the tracker reads.
 These are properties of the table, invisible to a behavioural test, and each
 one is something a later change could silently break while every workflow test
 stayed green.
@@ -250,9 +247,7 @@ class PolicyIsRecordedTests(SimpleTestCase):
 
     ADR-004 requires that the arm a run used be recoverable afterwards, and this
     branch records it with `logger.info` in `new_version`. That line is only
-    a record if something is listening: before this ticket there was no `LOGGING`
-    setting at all, the root logger sat at WARNING with no handlers, and the line
-    was composed and dropped.
+    a record if something is listening.
 
     Deliberately asserts on the *configuration* rather than capturing a log.
     `assertLogs` attaches its own handler and lowers the level itself, so a test
@@ -306,10 +301,7 @@ class PolicyIsNotReachableThroughTheApiTests(SimpleTestCase):
     #: Both spellings of the policy, plus the table it lives in.
     #:
     #: Underscores are stripped from the haystack before matching, so one needle
-    #: catches `resubmission_policy` *and* `ResubmissionPolicy` — the earlier
-    #: version lowercased only, which missed the class entirely: a serializer
-    #: could import the enum and expose `ChoiceField(choices=...)` under any
-    #: field name and the guard would have passed it.
+    #: catches `resubmission_policy` and `ResubmissionPolicy` alike.
     #:
     #: `WORKFLOW_TABLE` is here because reading the policy is not the only way to
     #: reach it — an endpoint writing the table wholesale would set the policy

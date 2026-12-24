@@ -10,14 +10,8 @@ class NumberInFilter(django_filters.BaseInFilter, django_filters.NumberFilter):
 
 
 class RecordFilter(django_filters.FilterSet):
-    # ?id=3,7,12 — resolve a set of ids in one call.
-    #
-    # This exists so client-held id lists (My Library's saved records, which
-    # live in localStorage) resolve through the *list* queryset, which applies
-    # publicly_visible(). Resolving them one-by-one through the detail route
-    # would bypass that: get_queryset() only filters on `list`, so `retrieve`
-    # still returns any record to any authenticated user. Ids that fail the
-    # predicate simply drop out of the response.
+    # ?id=3,7,12: resolve client-held ids in one call, through the list queryset,
+    # so ids the reader may not see just drop out.
     id              = NumberInFilter(field_name="id", lookup_expr="in")
     year_from       = django_filters.NumberFilter(method="filter_completed")
     year_to         = django_filters.NumberFilter(method="filter_completed")
@@ -25,7 +19,7 @@ class RecordFilter(django_filters.FilterSet):
     psced           = django_filters.NumberFilter(field_name="psced_id")
     record_type     = django_filters.NumberFilter(field_name="record_type_id")
     is_ip           = django_filters.BooleanFilter()
-    # FR-M5-05: by IP kind, now the kinds of Filed or Approved IP documents (IR-1356, ADR-077).
+    # By IP kind: the kinds of Filed or Approved IP documents (ADR-077).
     ip_type         = django_filters.CharFilter(method="filter_ip_kind")
     pipeline_status = django_filters.CharFilter()
     department      = django_filters.NumberFilter(

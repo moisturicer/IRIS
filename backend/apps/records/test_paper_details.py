@@ -117,8 +117,7 @@ class PaperDetailsTests(DecisionTestBase):
         people = self.details(record, self.owner)["participants"]
         self.assertEqual([p["id"] for p in people], [self.owner.pk, self.adviser.pk, self.rdco.pk])
 
-    # Changed deliberately by IR-1355: ITSO handles IP and patents, and KTTO
-    # commercialization, so the two flags now point at different offices.
+    # ITSO handles IP and patents, KTTO commercialization (IR-1355).
     def test_the_ip_flag_points_at_itso_and_the_commercial_flag_at_ktto(self):
         record = self.routed(Party.ITSO)
         record.is_ip = record.for_commercialization = True
@@ -142,7 +141,6 @@ class PaperDetailsTests(DecisionTestBase):
         ierc.due_at, ierc.document_pause_started_at = past, timezone.now()
         ierc.save(update_fields=["due_at", "document_pause_started_at"])
         details = self.details(record, self.owner)
-        # IR-1355 changed this deliberately: the IP flag now points at ITSO.
         self.assertEqual([f["office"] for f in details["author_flags"]], [Party.ITSO, Party.IERC])
         self.assertTrue(all(f["label"] and f["hint"] for f in details["author_flags"]))
         dues = {d["party"]: d for d in details["due_dates"]}

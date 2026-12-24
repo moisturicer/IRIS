@@ -17,9 +17,6 @@ Two rules this suite follows deliberately:
     then gets 200, 404 or 400 depends on fixtures and payloads that have nothing
     to do with authorization. Asserting 200 would couple this suite to every
     serializer in the project and make it fail for reasons it does not test.
-
-Run:
-    docker compose exec -T backend python manage.py test apps.tests.test_authorization_matrix
 """
 from django.urls import reverse
 from rest_framework.test import APITestCase
@@ -138,12 +135,7 @@ class AuthorizationMatrixTests(APITestCase):
     # --- audit ------------------------------------------------------------
 
     def test_audit_log_is_the_system_admin_s_alone(self):
-        """
-        The headline case. The view used DRF's `IsAdminUser`, which reads
-        `is_staff` -- so all four offices could read it. IR-165 narrowed it to
-        RDCO; IR-781 moved it to the System Admin (ADR-051 §3), and RDCO is
-        refused now, deliberately.
-        """
+        """The System Admin's alone (ADR-051 §3, IR-781); RDCO is refused too."""
         self.assert_only(["System Admin"], "get", reverse("audit-list"))
 
     # --- account administration -------------------------------------------
@@ -163,10 +155,8 @@ class AuthorizationMatrixTests(APITestCase):
 
     def test_user_list_is_rdco_and_the_system_admin_only(self):
         """
-        `ADMIN_ROLES` was {KTTO, RDCO}. The 2026-09-06 role-screen review
-        narrowed account administration to RDCO: KTTO is a technology-transfer
-        office and has no reason to manage user accounts. IR-781 added the
-        System Admin, which gives office roles (ADR-051 §4, amended).
+        ADR-051 §4 (amended): RDCO and the System Admin. KTTO, a
+        technology-transfer office, has no reason to manage user accounts.
         """
         self.assert_only(["RDCO", "System Admin"], "get", reverse("user-list"))
 
@@ -277,22 +267,15 @@ class OwnershipMatrixTests(APITestCase):
     def test_a_student_cannot_submit_another_students_draft(self):
         url = reverse("record-submit", args=[self.record.pk])
 
-        # 404, not 403, since IR-153: the record is a draft, so
-        # `Record.objects.visible_to(stranger)` excludes it and `get_object()`
-        # raises before `IsOwnerOrStaff` runs. The refusal asserted here is the
-        # same refusal; only its code changed, and it changed to the one that
-        # does not confirm the draft exists. Updated deliberately -- see the
-        # docstring on SubmitOwnershipTests.
+        # 404, not 403 (IR-153): `visible_to(stranger)` excludes the draft, so
+        # `get_object()` raises first and nothing confirms the draft exists.
         self.client.force_authenticate(self.stranger)
         self.assertEqual(
             self.client.post(url, {}, format="json").status_code, 404,
             "a non-owning Student must not submit someone else's draft",
         )
 
-        # Widened from `!= 403` to cover both refusal codes: with visibility
-        # filtering in the queryset, a 404 is now just as much a refusal as a
-        # 403, and this half of the assertion exists to prove the owner is *not*
-        # refused.
+        # A 404 is as much a refusal as a 403; the owner must get neither.
         self.client.force_authenticate(self.owner)
         self.assertNotIn(
             self.client.post(url, {}, format="json").status_code, (403, 404),
@@ -300,13 +283,8 @@ class OwnershipMatrixTests(APITestCase):
         )
 
     # --- the review gates (rewritten for IR-274) --------------------------
-    #
-    # These asserted the fixed pipeline's `_can_review` and
-    # `_can_submit_clearance` against stage values. Both predicates were
-    # deleted with the pipeline; the same three questions are now asked of the
-    # adviser-first acts, over HTTP. A refusal is a 403 where the caller may
-    # read the record and a 404 where it may not -- the second is IR-153's
-    # rule, and is just as much a refusal.
+    # The adviser-first acts, over HTTP. A refusal is a 403 where the caller may
+    # read the record and a 404 where it may not (IR-153).
 
     def in_review(self):
         record = Record.objects.create(

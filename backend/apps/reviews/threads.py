@@ -242,13 +242,6 @@ def resolve_refusal(thread, user, record) -> Optional[str]:
     return None
 
 
-def may_answer(thread, user, record) -> bool:
-    return (
-        is_reviewer_thread(thread) and not thread.is_draft
-        and thread.state == ThreadState.OPEN and is_record_owner(user, record)
-    )
-
-
 # --- the acts ------------------------------------------------------------------------
 
 def _thread(record, user, thread_id) -> ReviewComment:

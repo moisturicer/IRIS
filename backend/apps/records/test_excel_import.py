@@ -1,11 +1,8 @@
 """
 `POST /records/import_excel/` with a real .xlsx, through the HTTP boundary (IR-315).
 
-The importer needs `pyexcel`, which requirements/base.txt never declared -- only
-its plugins were -- so every upload answered "pyexcel is not installed" in
-production. The tests that should have shown it were skipped behind a
-`find_spec("pyexcel")` guard and were later deleted with the fixed-stage suites
-(IR-260). Nothing here is skipped: a missing dependency must fail the build.
+The importer needs `pyexcel`. Nothing here is skipped: a missing dependency
+must fail the build.
 """
 from datetime import date
 from io import BytesIO

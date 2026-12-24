@@ -4,19 +4,9 @@ IR-233: clearance-aware resubmission, pinned at the API so it survives IR-255.
 **Why this module stands alone.** It tests the clearance-aware revision path
 independently of the retired fixed-pipeline characterisation suite.
 
-**What reproducing the report found (2026-09-15).** The Record in the report is
-seed_demo's `[DEMO] Declined by IERC, ITSO and KTTO preserved`. The backend log
-shows the owner's first resubmission refused with a 400. Its 77-byte body is
-exactly the upload guard's `{"detail":"Please upload at least one updated
-document before resubmitting."}`. The Record never left `declined`. The paper
-view kept showing the IERC decline in both the clearance track and the review
-history, and showed the refusal as a small red line under the button. After an
-upload, the next resubmission succeeded: IERC reset to pending, and ITSO and
-KTTO stayed cleared and preserved. **So the clearance-aware transition works.
-The upload guard refused a resubmission that had no revision, and the paper
-view made the refusal look like a second decline.**
-
-That is why this module has three tests, not one:
+**A reported refusal (2026-09-15).** The upload guard refused a resubmission
+that had no revision, and the paper view made the refusal look like a second
+decline. So this module has three tests:
 
 - **No revision.** The resubmission is refused and the Record still awaits
   resubmission. That is the reported click path under ADR-021 §11.

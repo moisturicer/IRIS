@@ -2,6 +2,9 @@ import zipfile
 import os
 from io import BytesIO
 
+from django.conf import settings
+from django.core.mail import send_mail
+
 
 def build_zip(files: list) -> BytesIO:
     """
@@ -32,8 +35,6 @@ def send_email_async(subject: str, message: str, recipient_list: list):
         )
     except Exception:
         # Broker unavailable — send synchronously as a last resort.
-        from django.core.mail import send_mail
-        from django.conf import settings
         try:
             send_mail(
                 subject=subject,

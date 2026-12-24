@@ -5,13 +5,8 @@ cannot support them. That is right on a laptop with no Postgres running, and
 wrong in CI, where "the database went away" must be a red build rather than a
 green one.
 
-Until 2026-09-06 it was wrong in CI too: the workflow ran `pytest` with no
-database service, `conftest.py` skipped every `TransactionTestCase` — which
-`APITestCase` is — and the whole authorization suite was collected, skipped,
-and reported green. IR-165 added the service; `-ra` then made the skips
-*visible*. Visible is not fatal, and a gate that cannot fail is not a gate, so
-this module supplies the missing half: with ``IRIS_REQUIRE_DB`` set, an
-environment that would have skipped fails instead.
+So with ``IRIS_REQUIRE_DB`` set, an environment that would have skipped fails
+instead (IR-163): a gate that cannot fail is not a gate.
 
 The decision is a pure function of three booleans so it can be tested without
 the very environment it is deciding about — see `apps/tests/test_harness.py`.

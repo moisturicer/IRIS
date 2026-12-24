@@ -2,11 +2,7 @@
 Who may delete a record, and what a delete does in each state (IR-508, ADR-032
 §10 Amendment of 2026-10-11).
 
-Until IR-508 `DELETE /records/<id>/` was `IsOwnerOrStaff`: any office could
-soft-delete a student's draft outright, or file a delete request on accepted
-work with the office member recorded as the requester. A second delete on a
-record already awaiting RDCO's decision soft-deleted it outright, skipping the
-decision. Settled with the project lead:
+Settled with the project lead:
 
 1. only an owner deletes -- any owner, never an office or the Adviser;
 2. each status keeps its act -- a draft or rejected record goes now, a record

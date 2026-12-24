@@ -203,7 +203,7 @@ class BlockedWhileOpenTests(RevisionTestBase):
         detail = self.detail(record, self.adviser)
         self.assertIn("Waiting on the author", detail["revision"]["decision_blocked"])
 
-    # Changed deliberately by IR-1413: only Clear is left to refuse (ADR-078 §6).
+    # Only Clear is left to refuse (ADR-078 §6).
     def test_the_asking_office_may_not_clear(self):
         """Decision 4: every seat of the asking office, not only the asker."""
         record = self.routed(Party.IERC, Party.ITSO)
@@ -222,8 +222,6 @@ class BlockedWhileOpenTests(RevisionTestBase):
         flags = self.detail(record, self.ierc2)["office_review"]
         self.assertIn("IERC has asked the author for a revision", flags["blocked"])
 
-    # Changed deliberately by IR-1413: KTTO clears where it recorded a finding,
-    # which offices no longer do (ADR-078 §6).
     def test_another_office_may_still_clear(self):
         """Its outcome survives the new version (ADR-003), so nothing is gained by refusing it."""
         record = self.routed(Party.IERC, Party.ITSO, Party.KTTO)
@@ -417,7 +415,7 @@ class WhoMayAskTests(RevisionTestBase):
         self.assertEqual(self.ask(record, self.itso).status_code, status.HTTP_403_FORBIDDEN)
 
     def test_a_record_not_in_review_is_refused(self):
-        """IR-274: this was asked of a record still holding a fixed-pipeline status. Those statuses are gone; the refusal they exercised -- a record not in review -- is asked of a published record instead."""
+        """A record not in review is refused."""
         record = self.new_model()
         self.adviser_seat(record)
         record.pipeline_status = PipelineStatus.PUBLISHED

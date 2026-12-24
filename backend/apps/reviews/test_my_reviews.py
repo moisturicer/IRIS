@@ -267,7 +267,7 @@ class DoneTests(MyReviewsTestBase):
         self.office_review(cleared, self.itso, "cleared")
         found = self.routed(Party.ITSO)
         self.opened(self.seat(found, Party.ITSO, self.itso))
-        # Changed deliberately by IR-1413: a finding from before ADR-078 §6, which no act records now.
+        # A finding from before ADR-078 §6; no act records one now.
         legacy_finding(found, self.itso)
 
         page = self.page(self.itso, tab="done", outcome="finding")
@@ -284,7 +284,7 @@ class DoneTests(MyReviewsTestBase):
         self.office_review(cleared, self.itso, "cleared")
         found = self.routed(Party.ITSO)
         self.opened(self.seat(found, Party.ITSO, self.itso))
-        # Changed deliberately by IR-1413: a finding from before ADR-078 §6, which no act records now.
+        # A finding from before ADR-078 §6; no act records one now.
         legacy_finding(found, self.itso)
         old = self.legacy(PipelineStatus.IN_REVIEW)
         self.legacy_review(old, self.itso, "itso", "declined")
@@ -333,12 +333,10 @@ class DoneTests(MyReviewsTestBase):
 
     def test_an_intake_decision_is_rdcos(self):
         record = self.legacy(PipelineStatus.IN_REVIEW)
-        # `intake`, not `rdco_intake`: IR-274's `reviews.0016` rewrote the old
-        # spelling, which no longer exists, to this one.
+        # `reviews.0016` rewrote the old `rdco_intake` to `intake` (IR-274).
         self.legacy_review(record, self.rdco, "intake", "approved")
         row = self.rows(self.rdco, tab="done")[0]
-        # Deliberately changed by IR-260: a historical intake review is labelled
-        # "Intake (retired)" (ADR-032 §13; the card's "Intake history" criterion).
+        # A historical intake review is labelled "Intake (retired)" (ADR-032 §13).
         self.assertEqual((row["party"], row["party_label"], row["outcome"]), ("rdco", "Intake (retired)", "accepted"))
 
     def test_a_seat_done_without_a_verdict_of_its_own_has_no_outcome(self):
@@ -362,7 +360,7 @@ class DoneTests(MyReviewsTestBase):
         response = self.route(record, self.rdco, [{"party": Party.ITSO}])
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.opened(self.seat(record, Party.ITSO, self.itso))
-        # Changed deliberately by IR-1413: a finding from before ADR-078 §6, which no act records now.
+        # A finding from before ADR-078 §6; no act records one now.
         legacy_finding(record, self.itso)
 
         outcomes = [r["outcome"] for r in self.rows(self.itso, tab="done")]
@@ -451,12 +449,7 @@ class CoordinatorTests(MyReviewsTestBase):
                 self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
 
-# --- Retired by IR-274: the old pipeline's queue -----------------------------------------
-#
-# `OldPipelineTests` pinned that a record still on the fixed pipeline appeared in
-# To review where the retired `/reviews/pending/` had put it, as a `legacy` row
-# naming its stage (ADR-032 §9 Amendment). IR-260 migrated every such record to
-# `in_review`, and IR-274 deleted the branch. What remains true is asserted here.
+# --- the old pipeline's queue is gone (IR-274) -----------------------------------------
 
 class NoOldPipelineQueueTests(MyReviewsTestBase):
 

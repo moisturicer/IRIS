@@ -29,7 +29,7 @@ from rest_framework import serializers
 from apps.audit import workflow as audit
 from core.enums import EmbargoState, PipelineStatus
 
-from .lifecycle import type_name_of
+from .lifecycle import type_name_of, follows_research_rules
 from .models import Record, UnlistedPublication
 
 #: The note is read in a notification and an email, so it is bounded.
@@ -50,7 +50,6 @@ def was_published_from_unlisted(record: Record) -> bool:
 
 def is_unlisted(record: Record) -> bool:
     """A paper RDCO kept unlisted: any type but a Proposal, which never is."""
-    from .lifecycle import follows_research_rules
 
     return (
         record.pipeline_status == PipelineStatus.COMPLETED

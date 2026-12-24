@@ -1,11 +1,4 @@
-"""
-Tests for apps.accounts.
-
-No pytest is configured for this repo -- these use rest_framework's APITestCase.
-Run with:
-
-    docker compose exec -T backend python manage.py test apps.accounts.tests
-"""
+"""Tests for apps.accounts."""
 from contextlib import contextmanager
 
 from django.db.models.signals import pre_save

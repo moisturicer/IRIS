@@ -6,8 +6,7 @@ Three guarantees, and they fail for different reasons:
 1. **The enums match the database.** Every `TextChoices` value equals what the
    corresponding model field actually stores. This is what makes the refactor a
    source-only change -- a value renamed in the enum fails here before a
-   migration is ever written. (IR-274 did retire `rdco_intake` in favour of
-   `intake`, and wrote the data migration that rewrites the stored rows.)
+   migration is ever written.
 
 2. **No bare vocabulary literal remains in application source.** The scan is
    AST-based rather than textual, so a status word appearing in a comment or a
@@ -15,10 +14,7 @@ Three guarantees, and they fail for different reasons:
    here because these modules are heavily commented and half the prose mentions
    the statuses by name.
 
-3. **`ktto_review` is absent.** It was already absent when IR-135 started (the
-   grep returned nothing); this pins it so it cannot come back. The frontend's
-   `StatusBadge.tsx` still carries the key, which is the drift that prompted the
-   ticket -- out of scope here, since labels come from the API (P1-05).
+3. **`ktto_review` is absent**, pinned so it cannot come back.
 
 The scan deliberately skips migrations and tests. **Migrations are frozen
 history**: a data migration that wrote `"approved"` in April must keep saying
@@ -355,11 +351,9 @@ class VocabularyIsSingleSourcedTests(SimpleTestCase):
 
     def test_the_retired_pipeline_vocabulary_is_absent_from_app_source(self):
         """
-        **Updated deliberately by IR-274.** The fixed pipeline's five stage
-        statuses, the stored `declined` and the `rdco_intake` stage left the
-        enums, so they also left `GOVERNED_VALUES` -- and the scan above would
-        no longer notice one typed back in by hand. This scan bans them as
-        string constants in live app source instead.
+        The retired pipeline values left the enums, so they also left
+        `GOVERNED_VALUES`; this scan bans them as string constants in live app
+        source instead.
 
         `declined` is still a review decision, a clearance and a request
         status, so only its *pipeline* meaning is asserted gone (from the enum,
@@ -389,8 +383,7 @@ class VocabularyIsSingleSourcedTests(SimpleTestCase):
 
     def test_ktto_review_is_absent_from_live_backend_code(self):
         """
-        Never a current backend value. It survives in the frontend's StatusBadge
-        map, which is the drift IR-135 was written from.
+        Never a current backend value.
 
         **Migrations are exempt and must stay exempt.** `records/0001_initial`
         names `ktto_review` in its `choices` because that is what the field
@@ -489,10 +482,8 @@ class EnumsMatchTheDatabaseTests(TestCase):
         of the pipeline vocabulary -- a typo here silently empties Discover.
         """
         self.assertTrue(set(PUBLICLY_VISIBLE_STATUSES) <= {s.value for s in PipelineStatus})
-        # Rule change, IR-264 (ADR-021 §13): 3 -> 1. Published only; approved and
-        # completed Proposals left the public catalogue. Changed deliberately --
-        # a Proposal status creeping back in here would put it in Discover and
-        # Ask IRIS again.
+        # ADR-021 §13: published only. A Proposal status creeping back in here
+        # would put it in Discover and Ask IRIS again.
         self.assertEqual(tuple(PUBLICLY_VISIBLE_STATUSES), (PipelineStatus.PUBLISHED,))
 
     def test_delete_review_statuses_still_cover_accepted_proposals(self):

@@ -1,11 +1,6 @@
 """The starting Requirement labels, and that a label never blocks (ADR-063 decision 3, IR-971).
 
-**Rewritten on purpose in IR-971.** IR-118 asserted that no slot may be
-Required, because the `0003` seed marked 37 of 41 slots Required, nothing
-enforced it, and the red badges asked students for documents they couldn't
-produce. ADR-063 (accepted 2026-11-08) brings the label back under a rule that
-keeps IR-118's point: **a label informs and never blocks submitting**. So the
-property this file guards moves from "nothing is Required" to:
+A label informs and never blocks submitting (ADR-063). This file guards:
 
 1. the labels are exactly ADR-063 decision 12's, as ADR-066 decisions 21-22
    amend it (the IP slots and the Commercialization Assessment leave the

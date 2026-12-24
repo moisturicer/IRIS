@@ -74,9 +74,8 @@ class OpportunityQuerySet(models.QuerySet):
 class Opportunity(models.Model):
     """A call for papers, posted in IRIS by RDCO or an Adviser (ADR-050)."""
 
-    # ADR-050 decision 2. Grants, funding windows and internal CIT-U calls are
-    # off the board (decision 1); migration 0002 deleted them, each with a copy
-    # in a CALL_DELETED audit event (decision 16).
+    # ADR-050 decision 2. Grants, funding windows and internal calls are off the
+    # board (decision 1).
     TYPE_CONFERENCE   = "conference"
     TYPE_CONGRESS     = "congress"
     TYPE_SYMPOSIUM    = "symposium"

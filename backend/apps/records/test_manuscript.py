@@ -1,10 +1,6 @@
 """GET /records/<id>/manuscript/ (IR-334, ADR-031).
 
-Replaces a link that has been dead since IR-152: `RecordSerializer` emitted
-`abstract_file` as `/media/...`, and nothing has served that path since IR-152
-removed both the nginx `/media/` block and Django's `DEBUG` `static()` route.
-Every "View Paper" button and every citation that followed a page link hit a
-404. This endpoint is what a citation opens instead.
+What a citation opens: nothing serves `/media/` (IR-152).
 """
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -124,8 +120,7 @@ class ManuscriptEndpointTests(APITestCase):
 
 
 class AbstractFileUrlPointsAtTheServedEndpointTests(APITestCase):
-    """The detail serializer used to echo the stored `/media/` path straight
-    back. This is what replaced it (IR-334)."""
+    """The detail serializer links this endpoint, never the stored `/media/` path (IR-334)."""
 
     def setUp(self):
         self.record_type = RecordType.objects.get_or_create(name="Thesis / Research")[0]

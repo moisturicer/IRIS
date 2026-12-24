@@ -461,11 +461,7 @@ class OfficeCompletionTests(SeatTestBase):
         self.assertFalse(seats.office_complete(pool))
 
     def test_a_record_not_in_review_is_never_completed_by_a_seat(self):
-        """
-        IR-274: this asked it of a record on the fixed pipeline, whose
-        assignments `shadow.sync()` owned. Both are gone; the guard remains for
-        any record not in review, asked here of a published one.
-        """
+        """The guard holds for any record not in review, asked here of a published one."""
         self.record.pipeline_status = PipelineStatus.PUBLISHED
         self.record.save(update_fields=["pipeline_status"])
 
@@ -549,7 +545,7 @@ class CoordinatorGrantTests(SeatTestBase):
         )
 
     def test_the_system_admin_grants_and_revokes_it(self):
-        """RDCO did, until IR-781 gave office roles and this flag to the System Admin."""
+        """The System Admin grants it, not RDCO (IR-781)."""
         response = self.grant(self.sysadmin, self.itso2)
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.itso2.refresh_from_db()
@@ -610,7 +606,6 @@ class ParticipationTests(SeatTestBase):
 
         self.assertTrue(data["is_participant"])
         # Nothing left to act on, which is exactly the case IR-411 lost.
-        # (`can_act`, the retired review form's flag, was deleted by IR-274.)
         self.assertNotIn("can_act", data)
         self.assertEqual(data["can_request_document"], [])
         self.assertEqual(

@@ -29,9 +29,7 @@ Once a session is found idle it is ended for good; fresh activity does not
 revive it. The refresh token's 7-day lifetime remains the absolute limit.
 
 An ended session records why (IR-645), and its refusal says so: a user who
-signed out in another tab is not told they were away too long. A session
-ended before the reason was recorded has none, and reads as idle -- the
-message it had before.
+ended before the reason was recorded has none, and reads as idle.
 """
 
 from datetime import timedelta
@@ -84,8 +82,7 @@ def _idle_refusal():
 
 
 #: The 401 ``code`` and message for each reason. Idle, null and an unknown
-#: session fall through to `_idle_refusal`, so the wire format they had before
-#: IR-645 is unchanged.
+#: session fall through to `_idle_refusal`.
 _REFUSALS = {
     SessionEndReason.LOGOUT: ("session_ended", "This session was signed out."),
     SessionEndReason.LOCKED: ("account_locked", "You were signed out because your account was locked."),

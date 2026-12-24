@@ -253,9 +253,7 @@ class OneContinuationTests(ContinuationTestBase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Record.objects.create(title="A second child", derived_from=proposal)
 
-    # Changed deliberately for IR-1389: a deleted, never-submitted draft used to
-    # hold the Proposal's one continuation for good, so the Continue buttons
-    # never came back. Only a live continuation counts now (ADR-032 §6 as amended).
+    # Only a live continuation counts (ADR-032 §6 as amended, IR-1389).
     def test_a_discarded_draft_lets_the_proposal_be_continued_again(self):
         proposal = self.accepted_proposal()
         first = self.continue_as(proposal, self.owner).data["id"]
@@ -341,8 +339,7 @@ class WhoMayContinueTests(ContinuationTestBase):
     def test_it_continues_as_a_thesis_or_a_project_never_a_proposal(self):
         proposal = self.accepted_proposal()
 
-        # Changed deliberately for IR-1380: a Proposal may continue as any type
-        # but a Proposal, RDCO's own types included, so the refusal says that.
+        # A Proposal may continue as any type but a Proposal (IR-1380).
         self.assert_refused(
             self.continue_as(proposal, self.owner, PROPOSAL), status.HTTP_400_BAD_REQUEST,
             "A proposal continues as any record type but another Proposal.",

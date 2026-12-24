@@ -2,10 +2,8 @@
 The requesting party withdraws (IR-263, ADR-022 §4).
 
 §4: the requesting party may withdraw an open request; it closes and stays in
-the history. It no longer accepts or rejects an upload: a sent document is
-supplied (ADR-022 Amendment 10, IR-1338), so the Accept and Reject tests that
-were here are gone with `PATCH /document-request-items/<id>/`. A rejection made
-before then is still on file, and the tests that read one set it up directly.
+the history. A sent document is supplied as is (ADR-022 Amendment 10, IR-1338);
+a rejection from before then is still on file, and tests set it up directly.
 
 §Amendment 2: the requesting party cannot fulfil its own request. Only the
 Record's owners answer an item, so a staff upload against a `request_item` is
@@ -146,11 +144,8 @@ class OnlyTheRequestingPartyTests(DecisionTestBase):
 
     def test_the_party_is_what_counts_not_the_person(self):
         """
-        Another IERC reviewer withdraws a request a colleague made: it is
-        IERC's, not theirs. Changed deliberately by IR-1226 (ADR-022
-        Amendment 7): they act once seated on IERC's review. An unseated
-        IERC member no longer does. (By IR-1338 it withdraws: the
-        Accept it was shown with is gone.)
+        Another IERC reviewer withdraws a colleague's request: it is IERC's, not
+        theirs. They act once seated on IERC's review (ADR-022 Amendment 7).
         """
         from apps.documents.tests.test_record_document_authorization import seat_on
         from apps.records.test_tracker import make_user

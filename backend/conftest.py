@@ -82,25 +82,9 @@ def _configure_pdf_test_limits():
             setattr(settings, key, value)
 
 
-#: Every Django test that logs anyone in pays for a password hash, and PBKDF2
-#: is slow *on purpose* -- ~0.22s per call on a developer laptop, more on a
-#: throttled shared runner. `WorkflowCharacterisationBase.setUpTestData` alone
-#: builds six users, which is the 1.4-1.8s of *setup* that `--durations`
-#: attributes to the first test of each such class. Multiplied across the
-#: suite's classes this is the dominant cost: locally it takes apps/reviews
-#: plus the authorization matrix from 55s to 14s. How much of IR-251's
-#: 4h31m *CI* run it accounts for is not yet measured -- that number comes
-#: from the first green run on a runner, not from this laptop.
-#:
-#: `apps/records/test_seed_demo.py` already reached this conclusion for one
-#: module and fixed it there with `@override_settings`; this hoists the same
-#: decision to the whole suite rather than leaving it as a thing each module
-#: rediscovers.
-#:
-#: This is not weakening a gate. Nothing in the suite asserts which algorithm
-#: hashed a password -- `check_password` round-trips through whatever hasher
-#: is configured -- and the setting is a test-environment value that never
-#: reaches a deployment, where `config/settings/` keeps Django's default.
+#: PBKDF2 is slow on purpose and dominates test setup, so tests use a cheap
+#: hasher (IR-251). Nothing asserts the algorithm, and deployments keep
+#: Django's default.
 FAST_PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
@@ -134,23 +118,10 @@ def _use_fast_password_hashing() -> None:
     reset_hashers(setting="PASSWORD_HASHERS")
 
 
-#: What `.delay()` publishes to during the test run. IR-251's measured cause of
-#: the 4h31m CI run: CI runs no Redis, so `CELERY_BROKER_URL` falls back to
-#: `redis://localhost:6379`, nothing listens there, and every `.delay()` blocks
-#: for ~20s retrying the result backend before raising. `send_email_async`
-#: catches that and sends synchronously, so the suite still passed -- it just
-#: paid ~20s per notification, and the workflow tests fire hundreds.
-#: Measured on the characterisation module, with the cheap hasher above: all 31
-#: tests in ~2 minutes with a reachable broker, 14 of 31 after 11 minutes without.
-#:
-#: Celery's in-process transport is the one `apps/ai/tests/test_celery_routing.py`
-#: already uses. A published task sits in memory and nothing consumes it, which
-#: is what every test except that one wants: none asserts that an email was
-#: delivered through the fallback (nothing reads `mail.outbox`), and tests that
-#: care about email patch `send_email_async` at the boundary. It also makes a
-#: run independent of whether the machine happens to have a Redis -- the
-#: backend container has one and CI does not, which is how the same suite took
-#: 20 minutes in one and hours in the other.
+#: CI runs no Redis, where every `.delay()` blocks ~20s retrying the result
+#: backend before failing (IR-251). The in-memory transport leaves published
+#: tasks unconsumed and makes a run independent of whether Redis is up. Tests
+#: that care about email patch `send_email_async` at the boundary.
 TEST_CELERY_BROKER_URL = "memory://"
 TEST_CELERY_RESULT_BACKEND = "cache+memory://"
 
@@ -167,8 +138,7 @@ def _use_in_process_celery_broker() -> None:
 
     **Why the check inspects built objects, not configuration.** Once the
     environment is written, reading `conf.broker_url` back can only return what
-    was just written -- the first version of this check compared exactly that,
-    and could never fail (found in review of #89/#90). What can still go wrong
+    was just written, so it could never fail. What can still go wrong
     is Celery having *already built* a Redis backend or connection before this
     ran, and caching it: then the configuration says memory while `.delay()`
     still blocks on Redis. So the check asks the app what it actually built.
@@ -245,10 +215,8 @@ def _use_local_memory_cache() -> None:
 def _each_test_starts_with_no_request_counts():
     """Empty the cache DRF's throttles count in before every test (IR-999).
 
-    The counts used to leak from one test to the next unnoticed, because every
-    window was an hour or a day. A per-minute burst fills within one fast run of
-    tests that all sign in from 127.0.0.1, so a later test was refused for what
-    earlier tests had done. A test about throttling makes its own requests.
+    A per-minute burst fills within one fast run of tests that all sign in from
+    127.0.0.1. A test about throttling makes its own requests.
     """
     try:
         from django.conf import settings

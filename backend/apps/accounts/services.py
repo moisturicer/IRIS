@@ -13,7 +13,6 @@ def approve_role_request(role_request: RoleRequest, reviewed_by: User):
     role_request.reviewed_by = reviewed_by
     role_request.save(update_fields=["status", "reviewed_by"])
 
-    # Notify the user that their account is now active
     login_url = f"{settings.FRONTEND_URL}/login"
     send_email_async(
         subject="Your IRIS account has been approved",

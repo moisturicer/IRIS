@@ -2,12 +2,9 @@
 A notification failure is logged, and mark-read only touches your own
 notifications (IR-300).
 
-Two defects survived the IR-260 cutover (the card numbers them D7 and D8,
-after its original eight-defect list). D7: every notify function in
-`services.py` swallowed its exception with a bare `pass`, so a dropped notice
-left nothing in the logs. D8: `PATCH /notifications/<id>/read/` looked the id
-up with no scope, so an unknown id was a 500 and anyone could mark someone
-else's notification read. Both are driven through the HTTP API.
+D7: a failing notify function is logged, never swallowed, and the caller still
+succeeds. D8: `PATCH /notifications/<id>/read/` resolves the id within the
+caller's own scope. Both are driven through the HTTP API.
 
 The scope the three endpoints share is `Notification.objects.visible_to(user)`.
 A user with no role -- `admin@cit.edu` is one -- used to match
