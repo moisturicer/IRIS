@@ -1,8 +1,5 @@
-"""Listings and topic counts as a stored Turn shows them (IR-546, IR-547).
-
-The research lane that screened them is retired (IR-957); a Turn it wrote
-still reads through `reader_view`, which rebuilds the wording from the
-candidates this reader may see now, so it never counts a paper not visible.
+"""Listings and topic counts as a stored Turn shows them. `reader_view` rebuilds the
+wording from the candidates this reader may see now.
 """
 
 from __future__ import annotations
@@ -13,9 +10,8 @@ from typing import Optional
 from apps.ai.answers.events import EXCLUDED, INCLUDED, UNASSESSED, UNCERTAIN
 from apps.ai.models.chunk import DocumentChunk
 
-#: At most this many distinct Records are screened for one ordinary listing.
-#: A constant on purpose: changing it needs measured screening recall, latency
-#: and cost on human-labelled pilot data (IR-546), not an environment edit.
+# Most distinct Records screened for one listing. A constant on purpose: changing it
+# needs measured recall, latency and cost on human-labelled data.
 CANDIDATE_LIMIT = 20
 
 LIST_WORDING = "These are matches found, not a complete list of the papers you can see."
@@ -84,7 +80,6 @@ class Outcome:
 
     @property
     def completeness(self) -> str:
-        """`inconclusive` only when nothing was assessed at all."""
         return "inconclusive" if self.candidates and not self.judged else "matches_found"
 
     @property
@@ -141,7 +136,6 @@ class Outcome:
         return " ".join([counted, provenance, COUNT_SCOPE, *notes])
 
     def topic_count(self) -> dict:
-        """The count's figures and provenance, always derived from the candidates."""
         return {
             **self.topic, "basis": COUNT_BASIS,
             "matches": self.count(INCLUDED), "assessed": self.judged,
@@ -151,7 +145,6 @@ class Outcome:
         }
 
     def wire(self) -> dict:
-        """The listing a reader receives, and what a Turn stores (ids only)."""
         wire = {
             "completeness": self.completeness,
             "wording": self.wording(),

@@ -193,8 +193,6 @@ class TestCitationMarkerNormalisation:
         )
 
     def test_a_normalised_variant_still_resolves_to_its_source(self):
-        """The point of normalising: parsing sees the canonical form, and the
-        citation matches the source the prompt numbered."""
         chunk = RetrievedChunk(
             chunk_id=7,
             record_id=3,
@@ -285,8 +283,6 @@ class _FakeClient:
 
 class TestTheAdapterDelegatesToItsDialect:
     def test_an_adapter_built_with_no_dialect_gets_the_default(self):
-        """Which is what it sent unconditionally before dialects existed --
-        the refactor is invisible to every existing caller."""
         assert OpenAICompatibleAdapter().dialect is DEFAULT_DIALECT
 
     def test_the_request_extras_are_the_dialect_s(self):
@@ -321,13 +317,8 @@ class TestTheAdapterDelegatesToItsDialect:
 
 class TestTheGrammarIsSharedWithTheParser:
     def test_the_dialect_and_the_parser_read_the_same_marker_grammar(self):
-        """One definition, not two that agree today (IR-382 code review).
-
-        The bracket set and the suffix bound were each widened after a live
-        failure. Two copies is two places for the next widening to reach only
-        one of -- and a dialect that normalised a marker the parser no longer
-        matched would drop the citation silently, which is the exact failure
-        both widenings were for.
+        """Two copies of the grammar would let a dialect normalise a marker the parser no
+        longer matches, dropping the citation silently.
         """
         from apps.ai.answers import citations
 

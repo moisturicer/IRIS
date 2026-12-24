@@ -1,9 +1,5 @@
-"""A delivered answer keeps the Markdown the model wrote (IR-1280).
-
-An answer still failing its checks after every repair is delivered whole, with
-unbindable citations removed and unsupported sentences marked (IR-995). That
-used to rejoin its lines with single newlines and strip their indentation, so
-paragraphs, sections and nested lists reached the reader as one block.
+"""A delivered answer keeps the Markdown the model wrote (IR-1280), also after
+unbindable citations are removed when every repair fails (IR-995).
 """
 
 import sys

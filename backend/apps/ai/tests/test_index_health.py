@@ -1,13 +1,6 @@
 """Does the vector index return the neighbours an exact scan would (IR-442)?
 
-The question this answers came from a real miss: a question naming a paper
-almost word for word was answered "the sources do not contain this", because
-the approximate index scan never reached that paper's passages. Nothing
-noticed, because a retrieval miss reads as a fluent, plausible refusal.
-
-The recall arithmetic and the title probe are pure and tested without a
-database or a vendor. `measure_index_recall` needs real pgvector, so it
-carries `db_required` and skips cleanly where there is none.
+A retrieval miss reads as a plausible refusal, so nothing else notices it.
 """
 
 import pytest
@@ -52,14 +45,12 @@ class RecallArithmeticTests:
         assert recall_at_k([], [1, 2]) == 1.0
 
     def test_a_short_approximate_result_loses_recall(self):
-        """The failure this exists to catch: the scan stops early and returns
-        fewer rows than asked for."""
+        """The scan stops early and returns fewer rows than asked for."""
         assert recall_at_k([1, 2, 3, 4], [1]) == 0.25
 
 
 class OverviewQuestionTests:
-    """The probe asks what a reader asks. Pinned because the measurement is
-    only meaningful if the question is the one that failed."""
+    """The probe asks what a reader asks, the question that failed."""
 
     def test_it_wraps_the_title_the_way_a_reader_would(self):
         assert overview_question("A Thesis") == (
@@ -133,13 +124,8 @@ def space():
 
 
 def _record_with_vectors(space, title, count, seed=0):
-    """A record with ``count`` chunks, each given a well-separated random
-    vector.
-
-    Not the deterministic fake: its vectors for similar strings sit almost on
-    top of each other, so the true top-k is a near-tie and an exact and an
-    approximate scan disagree legitimately. That measures the fixture, not
-    the index.
+    """Well-separated random vectors: the deterministic fake's sit nearly on top of
+    each other, so exact and approximate scans would disagree legitimately.
     """
     import random as _random
 
@@ -176,12 +162,8 @@ def _record_with_vectors(space, title, count, seed=0):
 
 
 class PlannerContextTests:
-    """The two contexts that make the comparison mean anything.
-
-    Both were written after the bug they describe. `SET LOCAL` survives a
-    nested `atomic()`, so inside a test's outer transaction the flags outlived
-    the block: a leaked `enable_indexscan = off` made the approximate side run
-    exactly too, scoring 1.0 whatever the index did.
+    """`SET LOCAL` survives a nested `atomic()`: a leaked `enable_indexscan = off` made
+    the approximate side run exactly and score 1.0.
     """
 
     pytestmark = db
@@ -267,8 +249,7 @@ class IndexRecallTests:
         assert result.recall == 1.0
 
     def test_it_records_the_depth_it_measured_at(self, space, settings):
-        """The number is only interpretable beside the depth that produced
-        it — that is the whole lesson of IR-440."""
+        """Only interpretable beside the depth that produced it (IR-440)."""
         settings.AI_HNSW_EF_SEARCH = 123
         _record_with_vectors(space, "A Thesis", 2)
 
@@ -331,9 +312,7 @@ class CommandGateTests:
             call_command("check_vector_index", "--titles")
 
     def test_it_says_so_when_nothing_is_indexed(self):
-        """An empty deployment is not a healthy one — it is an unindexed one,
-        and reporting success there would be the same silent pass this whole
-        ticket exists to remove."""
+        """An unindexed deployment is not a healthy one."""
         from django.core.management import CommandError, call_command
 
         EmbeddingSpace.objects.all().delete()

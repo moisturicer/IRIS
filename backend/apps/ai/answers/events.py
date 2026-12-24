@@ -21,8 +21,7 @@ from .citations import Citation, GroundedAnswer
 
 
 class AnswerEvent:
-    """Common base so a caller can type-check what `answer_stream` yields
-    without importing every concrete event."""
+    """Common base of the streamed events."""
 
     name: ClassVar[str]
 
@@ -34,8 +33,7 @@ class RetrievalStarted(AnswerEvent):
 
 @dataclass(frozen=True)
 class RetrievalFinished(AnswerEvent):
-    """What retrieval found, before the gate or the model see it -- enough
-    for a reader-facing "Found N passages from M papers"."""
+    """What retrieval found, before the gate or the model see it."""
 
     passage_count: int
     record_count: int
@@ -50,16 +48,8 @@ class GenerationStarted(AnswerEvent):
 
 @dataclass(frozen=True)
 class ReasoningDelta(AnswerEvent):
-    """One increment of the model's reasoning (IR-327) -- structurally
-    distinct from `TextDelta` at every layer downstream, per the vendor's own
-    separate `reasoning` channel (IR-325's `StreamDelta.reasoning`) and per
-    the defensive `<think>...</think>` split in `apps/ai/answers/reasoning.py`
-    for the known leak into the text channel. Never concatenated into the
-    answer, never scanned for citation markers, never persisted as
-    `Turn.answer`. Its text *is* persisted, on `Turn.reasoning` (IR-381) --
-    a different column with a different reader: a collapsed panel beside the
-    answer, never the answer itself. `Turn.had_reasoning` survives alongside
-    it for the Turns written before the text was stored.
+    """One increment of reasoning. Never concatenated into the answer, scanned for
+    markers or persisted as `Turn.answer`.
     """
 
     text: str
@@ -68,14 +58,8 @@ class ReasoningDelta(AnswerEvent):
 
 @dataclass(frozen=True)
 class TextDelta(AnswerEvent):
-    """One increment of the model's answer, exactly as written.
-
-    Carries a citation marker -- `[1]`, or the lenticular form a model
-    actually emits -- as raw, unparsed text. `parse_citations` runs once,
-    against the fully accumulated answer, never per delta: it rewrites
-    matched markers in place and reasons about a marker's *complete*
-    bracketed span (`apps/ai/answers/citations.py`), neither of which is a
-    sound operation on a partial buffer that might end mid-marker.
+    """One increment of the answer, markers unparsed: `parse_citations` needs complete
+    markers, so it runs once on the full text.
     """
 
     text: str
@@ -90,16 +74,13 @@ class CitationsResolved(AnswerEvent):
 
 @dataclass(frozen=True)
 class Done(AnswerEvent):
-    """The stream is over. Carries the same `GroundedAnswer` the synchronous
-    `answer()` would have returned, so a caller can persist a Turn or shape a
-    final response identically to the non-streaming path."""
+    """The stream is over, with the same `GroundedAnswer` `answer()` returns."""
 
     answer: GroundedAnswer
     name: ClassVar[str] = "done"
 
 
-#: A candidate's state in a listing. `pending` is only ever a preview: it
-#: establishes no match and counts as none (IR-546).
+# `pending` is only a preview: it establishes no match and counts as none.
 PENDING, INCLUDED, EXCLUDED, UNCERTAIN, UNASSESSED = (
     "pending", "included", "excluded", "uncertain", "unassessed",
 )
@@ -108,11 +89,10 @@ CANDIDATE_STATES = (PENDING, INCLUDED, EXCLUDED, UNCERTAIN, UNASSESSED)
 
 @dataclass(frozen=True)
 class CandidatesSelected(AnswerEvent):
-    """The candidates a listing will screen, before any is judged (IR-546).
+    """The candidates a listing will screen, before any is judged.
 
-    Each row is `{record_id, title, state: "pending"}` and names a Record the
-    reader may see. `more_available` is true only when retrieval found more
-    than `limit`; false never means nothing else exists.
+    Every row names a Record the reader may see. `more_available` False never means
+    nothing else exists.
     """
 
     candidates: tuple[dict, ...]
@@ -130,11 +110,7 @@ class CandidatesSelected(AnswerEvent):
 
 @dataclass(frozen=True)
 class CandidatesUpdated(AnswerEvent):
-    """New states for candidates already announced, by stable `record_id`.
-
-    Rows carry a state and nothing else: no quote, no model text. The quoted
-    support is in the final listing, after access is checked once more.
-    """
+    """New states for announced candidates: state only, no quote or model text."""
 
     candidates: tuple[dict, ...]
     name: ClassVar[str] = "candidates_updated"
@@ -145,10 +121,8 @@ class CandidatesUpdated(AnswerEvent):
 
 @dataclass(frozen=True)
 class AgentStep(AnswerEvent):
-    """One research-planner step (IR-504): names, codes and counts, no content.
-
-    A step is sent `running` before it starts and again with its outcome;
-    `position` ties the two together.
+    """One research-planner step: names, codes and counts, no content. Sent `running`
+    first and again with its outcome.
     """
 
     position: int
@@ -163,7 +137,6 @@ class AgentStep(AnswerEvent):
 
     @classmethod
     def of(cls, position: int, step, *, coverage=None, found=None) -> "AgentStep":
-        """From an audit `Step`, which carries no content either."""
         return cls(position, step.kind, step.status, tool=step.tool, duplicate=step.duplicate,
                    latency_ms=step.latency_ms, coverage=coverage, found=found)
 

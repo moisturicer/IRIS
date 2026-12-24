@@ -1,7 +1,6 @@
-"""Reservations against real Postgres, through the `admission` alias (IR-545).
+"""Reservations against real Postgres, through the `admission` alias.
 
-Transactional: a reservation commits on its own connection, which is the
-property under test, so these tests cannot run inside a rolled-back one.
+Transactional: a reservation commits on its own connection, which is under test.
 """
 
 import time
@@ -328,7 +327,7 @@ def test_the_campaign_command_reports_spend_against_both_ceilings():
 
 
 def test_a_refusal_tied_to_one_model_does_not_stop_the_rest_of_the_run(settings):
-    # Review finding: an unpriced rerank must not block the answer after it.
+    # An unpriced rerank must not block the answer after it.
     with scope.run(scope.new_run("ask:mixed")) as run:
         with pytest.raises(errors.AdmissionDenied):
             ledger.admit(_request(models=("rerank-unpriced",)))

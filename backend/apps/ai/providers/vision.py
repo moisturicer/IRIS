@@ -1,8 +1,5 @@
-"""A provider that can be shown one image (IR-852).
-
-Separate and abstract, like `ToolCallingLLM`: every decorator on a task's
-chain implements it, so none -- admission above all -- can be skipped by a
-default body.
+"""A provider that can be shown one image. Abstract, so no decorator, admission
+above all, can be skipped by a default.
 """
 
 from __future__ import annotations

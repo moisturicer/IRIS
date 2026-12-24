@@ -1,13 +1,9 @@
-"""An independent process that admits provider attempts (IR-545).
+"""An independent process that admits provider attempts, sharing nothing with the
+test process but Postgres.
 
-Run by `test_shared_processes.py` as ``python -m apps.ai.admission.tests.probe
-MODE COUNT START_AT``, with its limits in the environment, against the test
-database. It shares nothing with the test process but Postgres, which is the
-point: any agreement between them is the shared store's doing.
-
-MODE ``spend`` admits and settles; ``hold`` admits and keeps every attempt
-open; ``crash`` admits once and dies without settling. Prints one JSON line:
-how many were admitted and why the rest were refused.
+Run as `python -m apps.ai.admission.tests.probe MODE COUNT START_AT` with limits
+in the environment. MODE `spend` admits and settles, `hold` keeps every attempt
+open, `crash` admits once and dies. Prints one JSON line.
 """
 
 import json

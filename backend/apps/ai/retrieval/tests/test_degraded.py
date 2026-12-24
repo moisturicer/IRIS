@@ -1,9 +1,4 @@
-"""Degrading to full-text search when the vendor is out (IR-132).
-
-Failure is injected through the port rather than by mocking a call sequence:
-what matters is that an unreachable vendor produces keyword results and a flag,
-not which method was called in which order.
-"""
+"""Degrading to full-text search when the vendor is out."""
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -86,10 +81,7 @@ class FullTextFallbackTests:
         assert FullTextRetriever().retrieve("sampling", reader).degraded is True
 
     def test_it_applies_the_same_visibility_predicate_as_the_vector_path(self, reader):
-        """The answer must not depend on whether the vendor happened to be up.
-        The record-level module this guarded against filtered on
-        `publicly_visible()`, a different and narrower rule; IR-285 deleted it,
-        and this keeps asserting the property that made deleting it safe."""
+        """What a reader sees must not depend on the vendor being up."""
         from apps.accounts.models import Role
 
         role = Role.objects.get_or_create(name=ROLE_STUDENT)[0]
@@ -125,9 +117,7 @@ class FullTextFallbackTests:
         assert FullTextRetriever().retrieve("   ", reader).passages == ()
 
     def test_a_passage_holding_some_of_the_question_still_matches(self, reader):
-        """Pins `rank > 0` against the `@@` rewrite IR-393 rejected: `@@` on
-        `plainto_tsquery` demands every term, and would silently narrow the
-        fallback."""
+        """Pins `rank > 0`: `@@` demands every term and would narrow the fallback."""
         make_record("Thesis", reader, ["weekly pond measurements"])
 
         found = FullTextRetriever().retrieve("pond sampling", reader)
@@ -182,16 +172,7 @@ class DegradationTests:
             DegradableRetriever(_Failing(ValueError("bad query"))).retrieve("q", reader)
 
     def test_the_degraded_result_is_the_same_type_as_a_healthy_one(self, reader):
-        """One type from both paths, so a caller needs no special case.
-
-        Rewritten by IR-279: this asserted `isinstance(results, list)` and
-        indexed the result directly, which was the `RetrievedChunks` subclass
-        the flag used to ride on. It also credited the list shape to ADR-008,
-        which says nothing about return types -- only that the fallback is FTS
-        and that the degraded state is *visible*. Being a list was never the
-        requirement, and it is what lost the flag; one type from both paths is
-        the part worth asserting, and that is what is asserted now.
-        """
+        """One result type from both paths, so callers need no special case."""
         make_record("Thesis", reader, ["weekly pond sampling"])
         degraded = DegradableRetriever(_Failing(CircuitOpen("open"))).retrieve(
             "sampling", reader

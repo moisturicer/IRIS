@@ -1,10 +1,4 @@
-"""A structured completion record for every model call (IR-387).
-
-No vendor account and no Django settings needed: `CompletionLoggingLLMProvider`
-wraps a plain `LLMProvider` fake and a `Profile` built by hand, so these
-assert the decorator's own behaviour directly rather than through
-`profile_for`'s settings resolution (that seam is `test_fallback.py`'s).
-"""
+"""A structured completion record for every model call. No vendor or settings needed."""
 
 from __future__ import annotations
 
@@ -27,18 +21,8 @@ from apps.ai.resilience.circuit import CircuitOpen
 from apps.ai.resilience.llm import FallbackLLMProvider
 
 
-#: `apps` sets `propagate: False` in `config/settings/base.py`, so records
-#: logged under it never reach the root logger caplog captures at by default.
-#:
-#: This toggles `apps`'s own propagation back on for the test, rather than
-#: attaching `caplog.handler` directly to this module's logger (the older
-#: fixture shape `apps/ai/answers/tests/test_service.py` uses): pytest 9
-#: changed `caplog` to auto-attach its handler to every *non-propagating*
-#: logger it finds -- `apps` included -- specifically to fix this exact
-#: problem, so a manual attachment here would double-deliver every record
-#: under pytest 9 while still being required for pytest 8, which has no such
-#: fix. Restoring propagation instead works unchanged on both: the record
-#: reaches root -- where caplog always attaches -- exactly once either way.
+# `apps` does not propagate, so it is turned on for the test. Attaching
+# `caplog.handler` instead would double-deliver under pytest 9.
 _APPS_LOGGER = "apps"
 
 
@@ -146,8 +130,7 @@ class GenerateFailureTests:
         assert record.model == "first"
 
     def test_an_open_circuit_logs_circuit_open_not_unknown(self, caplog):
-        """`CircuitOpen` carries no `.kind` -- nothing was tried, so this must
-        not be mislabelled the same as an unclassified vendor failure."""
+        """`CircuitOpen` has no `.kind` and must not read as an unclassified failure."""
         caplog.set_level("INFO", logger=LOGGER_NAME)
         llm = CompletionLoggingLLMProvider(
             _ScriptedLLM(failure=CircuitOpen("breaker open")), _profile()
@@ -160,9 +143,6 @@ class GenerateFailureTests:
 
 
 class FallbackFiredTests:
-    """`fallback_fired` and the post-fallback model are read off the wrapped
-    provider, the same way `answers/service.py` already does (IR-385)."""
-
     def test_no_fallback_reports_the_configured_model_and_false(self, caplog):
         caplog.set_level("INFO", logger=LOGGER_NAME)
         llm = CompletionLoggingLLMProvider(_ScriptedLLM(model="first"), _profile("first"))
@@ -191,12 +171,9 @@ class FallbackFiredTests:
     def test_exhausting_the_list_names_the_last_model_tried_not_the_first(
         self, caplog
     ):
-        """`FallbackLLMProvider.last_model_used` is set only on success, so a
-        call where every model failed cannot be read through it -- that
-        would report the model configured first as the one whose failure
-        this record describes, when it was actually the last one tried
-        (IR-387: 'the model actually used ... not the one configured
-        first' applies to a failed call too, not only a successful one)."""
+        """`last_model_used` is set only on success, so reading it here would blame the
+        first model for the last one's failure.
+        """
         caplog.set_level("INFO", logger=LOGGER_NAME)
         first = _ScriptedLLM(
             model="first", failure=LLMUnavailable("down", kind=ErrorKind.RATE_LIMIT)

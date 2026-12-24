@@ -1,29 +1,9 @@
-"""Why retrieval returned what it returned (IR-459).
+"""Why retrieval returned what it returned, so a refusal can be diagnosed.
 
-"Nothing was found", "everything was withheld by the disclosure gate" and
-"retrieval raised" used to collapse into one empty list and one `no_sources`
-answer, so a refusal could not be diagnosed. ADR-034 §2 already needs that
-distinction and could not make it.
-
-**The outcome is computed over the selection stage only.** Let ``S`` be the set
-presented to final selection -- what the retriever returned. The recall-stage
-counts are diagnostics and take no part in classification: tying the two
-together left a reachable state with no applicable outcome, because with the
-no-op reranker a hundred candidates are recalled, only the trimmed handful
-reaches the gate, and if all of those are withheld then the withheld count is
-nowhere near the candidate count and every outcome value is false.
-
-**Where a count cannot be observed it is absent, not zero.** A stage that did
-not run on this path reports ``None`` for every bucket -- the degraded path has
-no reranker and so no recall stage at all. A gate that ran and removed nothing
-reports an empty set, which is a different fact.
-
-**A chunk is never counted as withheld because it *would* have been removed.**
-Records the visibility predicate removed are never candidates and are never
-exposed, internally or otherwise -- `TwoStageRetriever` narrows by
-``visible_to(user)`` before anything is scored, so they never reach a bucket.
-
-No reader-visible change and no API change: nothing here is serialized.
+The outcome is computed over the selection stage only (what the retriever
+returned); recall-stage counts never classify. A count that cannot be observed is
+None, not zero. Records `visible_to` removes are never candidates and never reach
+a bucket. Nothing here is serialized.
 """
 
 from __future__ import annotations
@@ -31,9 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar, Iterable, Optional
 
-#: The six outcomes, in precedence order. Strings rather than an enum, the
-#: same call `ports.VECTOR` makes: these end up in a log line, where a name is
-#: what is wanted.
+# The six outcomes.
 FAILED = "failed"
 EMPTY = "empty"
 WITHHELD_ALL = "withheld_all"
@@ -41,7 +19,7 @@ NONE_RELEVANT = "none_relevant"
 FOUND_RELEVANT = "found_relevant"
 FOUND_UNASSESSED = "found_unassessed"
 
-#: Precedence order, which is also the order `classify` tests them in.
+# Precedence order, the order `classify` tests in.
 OUTCOMES: tuple[str, ...] = (
     FAILED,
     EMPTY,
@@ -57,26 +35,16 @@ def _ids(value: Optional[Iterable[int]]) -> Optional[frozenset[int]]:
 
 
 def chunk_ids(chunks: Iterable) -> frozenset[int]:
-    """The chunk ids of some passages, which is what a bucket holds."""
     return frozenset(chunk.chunk_id for chunk in chunks)
 
 
 @dataclass(frozen=True)
 class ChunkBuckets:
-    """Sets of chunk ids, never events, over one stage of retrieval.
+    """Sets of chunk ids over one stage of retrieval.
 
-    The first four are **terminal and mutually exclusive**: a chunk the stage
-    observed landed in exactly one of them. ``gate_evaluated`` is not one of
-    them -- it is the set the disclosure gate actually ran on, which overlaps
-    ``withheld`` by definition.
-
-    Sets rather than integers because disjointness is then a property a test
-    can assert directly instead of inferring from four numbers that happen to
-    add up. ``counts`` is what a log line wants.
-
-    ``None`` means *not observable on this path*. ``below_floor`` is ``None``
-    everywhere today: no relevance floor exists until IR-396, so there is no
-    stage that could have measured one.
+    The first four are terminal and mutually exclusive; `gate_evaluated` is what the
+    disclosure gate ran on and overlaps `withheld`. None means not observable on this
+    path.
     """
 
     withheld: Optional[frozenset[int]] = None
@@ -85,8 +53,6 @@ class ChunkBuckets:
     not_selected: Optional[frozenset[int]] = None
     gate_evaluated: Optional[frozenset[int]] = None
 
-    #: The buckets that partition. Named rather than described so a bucket
-    #: added later has to be classified as terminal or not.
     TERMINAL: ClassVar[tuple[str, ...]] = (
         "withheld",
         "below_floor",
@@ -100,7 +66,6 @@ class ChunkBuckets:
 
     @property
     def counts(self) -> dict[str, Optional[int]]:
-        """Each bucket's size, or ``None`` where it was not observable."""
         names = (*self.TERMINAL, "gate_evaluated")
         return {
             name: (None if getattr(self, name) is None else len(getattr(self, name)))
@@ -109,11 +74,7 @@ class ChunkBuckets:
 
     @property
     def observed(self) -> frozenset[int]:
-        """Every chunk this stage could place -- the union of the terminal
-        buckets it observed. Absent buckets contribute nothing, which is what
-        makes exhaustiveness a claim about what the implementation can see
-        rather than about the whole corpus.
-        """
+        """The union of the terminal buckets this stage observed."""
         seen: frozenset[int] = frozenset()
         for name in self.TERMINAL:
             bucket = getattr(self, name)
@@ -136,17 +97,7 @@ class ChunkBuckets:
 
 @dataclass(frozen=True)
 class RetrievalConfiguration:
-    """What the counts mean depends on how retrieval was configured.
-
-    Recorded beside them rather than reconstructed later: ``withheld`` of 8 out
-    of 8 means one thing under a recall limit of 100 and a transmitting
-    reranker and another under a no-op one, and a reader of a log line has no
-    way to tell which run they are looking at.
-
-    Every field is optional because each stage fills in what it knows: the
-    selection stage has a source cap and no recall limit, and the degraded
-    path has neither a reranker nor a space.
-    """
+    """How retrieval was configured, without which the counts cannot be read."""
 
     mode: Optional[str] = None
     degraded: Optional[bool] = None
@@ -160,8 +111,7 @@ class RetrievalConfiguration:
 
     @property
     def summary(self) -> dict[str, object]:
-        """Only what this stage actually knows, so a log line does not read as
-        a configuration of nulls."""
+        """Only what this stage knows."""
         return {
             name: getattr(self, name)
             for name in self.__dataclass_fields__
@@ -171,11 +121,7 @@ class RetrievalConfiguration:
 
 @dataclass(frozen=True)
 class StageDiagnostics:
-    """One stage's buckets and the configuration that gives them meaning.
-
-    The default is every bucket absent, which is the honest report from a path
-    where the stage does not exist.
-    """
+    """One stage's buckets and configuration; all absent where the stage does not exist."""
 
     buckets: ChunkBuckets = ChunkBuckets()
     configuration: RetrievalConfiguration = RetrievalConfiguration()
@@ -190,9 +136,9 @@ class StageDiagnostics:
 
     @property
     def log_summary(self) -> dict[str, object]:
-        """`summary` without the withheld count, which no log line may carry
-        (IR-460): it is the one number that says relevant work exists and was
-        refused."""
+        """`summary` without the withheld count, which no log line may carry: it says
+        relevant work exists and was refused.
+        """
         counts = {k: v for k, v in self.buckets.counts.items() if k != "withheld"}
         return {"counts": counts, "config": self.configuration.summary}
 
@@ -203,19 +149,10 @@ def classify(
     *,
     relevance_assessed: bool = False,
 ) -> str:
-    """The one outcome for this retrieval. Total and mutually exclusive.
+    """The one outcome for this retrieval.
 
-    ``presented`` is ``S``, the chunk ids handed to final selection, or
-    ``None`` when retrieval raised and there is no ``S`` to speak of.
-
-    The chain is the precedence in `OUTCOMES`, and every branch returns, so
-    there is no combination of inputs with no outcome and none with two.
-
-    ``relevance_assessed`` says whether a relevance signal was available at
-    all. It is ``False`` everywhere today, so evidence that survived the gate
-    is ``found_unassessed`` -- **unassessed, never irrelevant**. That makes
-    ``none_relevant`` unreachable until IR-396 builds the floor, which is why
-    this does not wait for that ticket.
+    `presented` is None when retrieval raised. With no relevance signal, surviving
+    evidence is `found_unassessed`, never irrelevant.
     """
     if presented is None:
         return FAILED
@@ -228,8 +165,7 @@ def classify(
         return WITHHELD_ALL
 
     if not (buckets.kept or frozenset()):
-        # Survivors existed and none was kept. Only a relevance floor can do
-        # that, so this is where the floor's outcome lands when one exists.
+        # Survivors existed and none was kept: only a relevance floor can do that.
         return NONE_RELEVANT
 
     return FOUND_RELEVANT if relevance_assessed else FOUND_UNASSESSED
@@ -237,15 +173,7 @@ def classify(
 
 @dataclass(frozen=True)
 class RetrievalDiagnostics:
-    """The whole retrieval, classified.
-
-    ``outcome`` is computed over ``selection`` alone. ``recall`` rides along as
-    a diagnostic and never enters the classification -- see this module's
-    docstring for the reachable state that tying them together produced.
-
-    ``degraded`` is kept as its own field rather than derived: nothing in the
-    counts says the vendor was out.
-    """
+    """The whole retrieval, classified. `degraded` cannot be derived from the counts."""
 
     outcome: str
     selection: StageDiagnostics = StageDiagnostics()
@@ -254,13 +182,12 @@ class RetrievalDiagnostics:
 
     @classmethod
     def failed(cls) -> "RetrievalDiagnostics":
-        """Retrieval raised, so there is no ``S`` and no bucket was filled."""
+        """Retrieval raised, so no bucket was filled."""
         return cls(outcome=FAILED)
 
     @property
     def summary(self) -> dict[str, object]:
-        """The outcome, then each stage -- every count. For a test or a
-        debugger; a log line takes `log_summary`."""
+        """Every count, for a test or debugger; a log line takes `log_summary`."""
         return {
             "outcome": self.outcome,
             "degraded": self.degraded,
@@ -270,7 +197,7 @@ class RetrievalDiagnostics:
 
     @property
     def log_summary(self) -> dict[str, object]:
-        """What an ordinary log line carries: no withheld count (IR-460)."""
+        """What an ordinary log line carries: no withheld count."""
         return {
             "outcome": self.outcome,
             "degraded": self.degraded,

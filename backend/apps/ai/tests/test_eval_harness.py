@@ -1,12 +1,7 @@
-"""A run, end to end, with the deterministic fakes (IR-133 / IR-394).
+"""A run end to end with deterministic fakes (IR-133, IR-394).
 
-Here rather than in `apps/ai/evaluation/tests/` because a run needs the corpus
-builder in `corpus.py` and the `space`/`embedder` fixtures next door -- the same
-corpus the HTTP-boundary suites drive, so the harness cannot end up measuring a
-corpus nobody else tests against.
-
-No vendor account: IR-394's criterion is that a run against the fakes is part of
-the normal test suite, and that a real run is a command nobody automates.
+Here, not in `evaluation/tests/`, to share the corpus and fixtures the HTTP
+suites drive.
 """
 
 import json
@@ -119,8 +114,7 @@ def test_the_right_quote_under_the_wrong_record_scores_zero(corpus, reader, embe
 
 
 def test_the_two_measures_are_not_the_same_number(corpus, reader, embedder):
-    """IR-394's reason for the second measure: a passage retrieval found can be
-    discarded before the model sees it, and retrieval recall cannot see that."""
+    """A passage retrieval found can be discarded before the model sees it (IR-394)."""
     question_set = load_question_set(SYNTHETIC_SET)
     report = run(
         _root(embedder),
@@ -133,8 +127,7 @@ def test_the_two_measures_are_not_the_same_number(corpus, reader, embedder):
 
 
 def test_the_disclosure_gate_shows_up_in_the_final_set_measure(corpus, reader, embedder):
-    """A gate refusing every record is what a corpus with no embargo answers gets
-    (ADR-052), and it must be visible as a final-set number, not a silent zero."""
+    """A gate refusing every record must show as a final-set number, not a silent zero."""
     report = run(
         _root(embedder, permits=lambda record: False),
         load_question_set(SYNTHETIC_SET),
@@ -388,14 +381,8 @@ def test_the_command_records_the_technique_configuration_in_the_results_file(
 
 
 def test_the_command_refuses_a_technique_that_is_not_built_yet(corpus, reader):
-    """Measuring the baseline under a results file claiming otherwise is the
-    one failure the registry exists to prevent.
-
-    Named on `relevance_cut_off` rather than `fusion`: this test was written
-    against fusion while nothing implemented it, and IR-395 landed
-    `AI_RETRIEVAL_FUSION_ENABLED`, so fusion is now a technique the harness
-    can really run. The property is about an *unbuilt* technique, so it moved
-    to one that still is (IR-396) rather than being deleted.
+    """Measuring a baseline under a results file claiming otherwise is what the
+    registry prevents. Uses a technique not yet built (IR-396).
     """
     with pytest.raises(CommandError, match="IR-396"):
         call_command(

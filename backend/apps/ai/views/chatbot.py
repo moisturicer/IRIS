@@ -1,11 +1,7 @@
-"""What is left of Django's Ask IRIS endpoints after IR-957.
+"""What is left of Django's Ask IRIS endpoints (ADR-049).
 
-Every reader question is answered by the AI runtime (ADR-049 §27). The routes
-that used to answer -- `/ask/`, `/ask/stream/`, a queued run's retry and
-`/search/` -- answer 410 Gone through `RetiredAnswerView`, so no second path
-reads corpus text. What stays reads only what a reader already owns: the
-journal of a queued question asked before the switch, its cancel, and the
-deployment status.
+The answering and search routes return 410 Gone, so no second path reads corpus
+text. The rest reads only what a reader already owns, plus deployment status.
 """
 from django.http import Http404
 
@@ -22,7 +18,7 @@ from apps.ai.grants.reads import research_records
 
 
 class AIQueryBurstThrottle(UserRateThrottle):
-    """Ask IRIS's per-minute burst (IR-999); `AIQueryThrottle` is its daily backstop."""
+    """Ask IRIS's per-minute burst; `AIQueryThrottle` is its daily backstop."""
 
     scope = "ai_query_burst"
 
@@ -122,8 +118,7 @@ class AIStatusView(APIView):
         try:
             space = get_active_embedding_space()
         except ImproperlyConfigured:
-            # Not an error to report on: a deployment that has not indexed
-            # yet has no active space, and saying so is this endpoint's job.
+            # A deployment that has not indexed yet has no active space.
             space = None
 
         indexed_records = 0
@@ -154,9 +149,7 @@ class AIStatusView(APIView):
                     }
                 ),
                 "generative": composition_root().generation_configured(),
-                # Counted through `visible_to`, like everything else on this
-                # path: a raw corpus total would tell an asker how many
-                # records exist that they cannot see.
+                # Through `visible_to`: a raw total would reveal records the asker cannot see.
                 "indexed_records": indexed_records,
             }
         )

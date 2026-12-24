@@ -1,8 +1,4 @@
-"""Numbering sources in, parsing markers back out (IR-131).
-
-Pure -- no vendor, no database. This is where a citation's correctness lives,
-so it has to be testable without an account.
-"""
+"""Numbering sources in, parsing markers back out. Pure."""
 
 from dataclasses import dataclass
 
@@ -24,8 +20,7 @@ def chunk(n, content="a passage", page=1, title="A Thesis", path=("A Thesis", "3
 
 @dataclass
 class _Turn:
-    """Stands in for `apps.ai.models.Turn` (IR-297): `build_prompt` reads
-    only `question` and `answer`."""
+    """Stands in for `Turn`: `build_prompt` reads only `question` and `answer`."""
 
     question: str
     answer: str = ""
@@ -45,8 +40,7 @@ class PromptAssemblyTests:
         assert "weekly pond sampling" in build_prompt("weekly pond sampling", [chunk(1)])
 
     def test_each_source_carries_its_context_path(self):
-        """So the model can see which section a passage came from -- the same
-        trail that tells two identically titled sections apart (IR-112)."""
+        """So the model can tell two identically titled sections apart."""
         prompt = build_prompt("q?", [chunk(1, path=("Thesis", "3 Method", "3.2 Sampling"))])
         assert "Thesis > 3 Method > 3.2 Sampling" in prompt
 
@@ -140,8 +134,7 @@ class CitationParsingTests:
 
 
 class HallucinatedMarkerTests:
-    """Models invent [7] when handed four sources. Rendering it shows a reader
-    a citation that points at nothing, which reads as evidence."""
+    """Models invent [7] when handed four sources, which would read as evidence."""
 
     def test_a_marker_beyond_the_supplied_sources_is_dropped_from_the_text(self):
         text, citations = parse_citations("Yes [7].", [chunk(1)])
@@ -168,12 +161,7 @@ class HallucinatedMarkerTests:
 
 
 class NonAsciiMarkerTests:
-    """A model is not bound by the bracket the prompt asks for.
-
-    gpt-oss-120b, the configured default, cites with the CJK lenticular form.
-    Against an ASCII-only pattern that resolved to nothing: no citations, and
-    the raw marker left in the text where a reader would see it.
-    """
+    """gpt-oss-120b cites with `【1】`, which an ASCII-only pattern silently missed."""
 
     def test_a_lenticular_marker_resolves(self):
         text, citations = parse_citations("Drying took 3 days【1】.", [chunk(1)])
@@ -194,22 +182,15 @@ class NonAsciiMarkerTests:
         assert [c.marker for c in citations] == [1, 2]
 
     def test_a_mismatched_bracket_pair_is_not_a_citation(self):
-        """`[1】` is not a citation style any model produces, and treating it
-        as one would mean the pattern accepts shapes nobody writes."""
+        """`[1】` is not a style any model produces."""
         text, citations = parse_citations("Yes [1】.", [chunk(1)])
         assert citations == ()
         assert text == "Yes [1】."
 
 
 class TrailingSuffixMarkerTests:
-    """gpt-oss-120b sometimes appends an OpenAI-style file/line-range suffix
-    to a lenticular marker -- `【1†L1-L5】` rather than `【1】`.
-
-    Observed live, 2026-09-20, in a manual end-to-end verification session
-    against a real corpus (MeshKV, record 54): every citation in an answer
-    using this form resolved to nothing -- `citations: []` on the wire -- with
-    the raw marker left sitting in the reader's text. The strings below are
-    the actual markers the model produced that run, not invented cases.
+    """gpt-oss-120b sometimes appends a suffix: `【1†L1-L5】`. The strings here were
+    observed in a live run.
     """
 
     def test_a_marker_with_a_line_range_suffix_resolves(self):
@@ -227,10 +208,7 @@ class TrailingSuffixMarkerTests:
         assert [c.marker for c in citations] == [1, 2]
 
     def test_the_ascii_bracket_form_with_a_suffix_also_resolves(self):
-        """Only the lenticular form has been observed carrying a suffix, but
-        nothing in the prompt tells the model which bracket style gets one --
-        tolerating it on all three keeps the alternatives symmetric rather
-        than encoding an assumption about which shape appears next."""
+        """Tolerated on all three bracket styles, though observed only on one."""
         text, citations = parse_citations("Yes [1†L1-L4].", [chunk(1)])
         assert [c.marker for c in citations] == [1]
         assert "[1]" in text
@@ -241,20 +219,13 @@ class TrailingSuffixMarkerTests:
         assert "7" not in text
 
     def test_existing_plain_markers_are_unaffected(self):
-        """The suffix is optional trailing content, not a new marker shape --
-        a marker with nothing after the number must parse exactly as before."""
         text, citations = parse_citations("Drying took 3 days【1】.", [chunk(1)])
         assert [c.marker for c in citations] == [1]
         assert "【" not in text and "[1]" in text
 
     def test_an_unclosed_marker_does_not_eat_the_sentence_after_it(self):
-        """The regression this suffix allowance nearly shipped.
-
-        With the suffix excluding only *closing* brackets, an unclosed `【`
-        ran across the prose to the next close: `A【1†L1-L5 and more prose
-        【2】` resolved to `A[1]`, deleting the model's own words and
-        swallowing the genuine second marker. Dropping a citation is this
-        module's failure direction; eating a sentence is not.
+        """With the suffix excluding only closing brackets, an unclosed `【` ran to the next
+        close, deleting prose and the genuine second marker.
         """
         text, citations = parse_citations(
             "A【1†L1-L5 and more prose 【2】 end", [chunk(1), chunk(2)]
@@ -263,23 +234,15 @@ class TrailingSuffixMarkerTests:
         assert [c.marker for c in citations] == [2], "the closed marker resolves"
 
     def test_a_suffix_cannot_span_a_bracket_of_any_style(self):
-        """A suffix stops at the next bracket character, opening or closing,
-        of any of the three styles -- so no marker's suffix can reach into
-        another marker and consume it.
-
-        The malformed `【1†see [` never closes and resolves to nothing. The
-        `[2]` sitting inside it is a well-formed marker in its own right, so
-        it does resolve -- which is the safe outcome: the reader keeps every
-        word, and the only thing cited is something that genuinely looks like
-        a citation.
+        """A suffix stops at any bracket. The `[2]` inside an unclosed marker still
+        resolves, and every word is kept.
         """
         text, citations = parse_citations("A【1†see [2]】 end", [chunk(1), chunk(2)])
         assert [c.marker for c in citations] == [2]
         assert "see" in text and "【1†" in text, "nothing is eaten"
 
     def test_a_suffix_longer_than_the_bound_is_not_a_citation(self):
-        """The length bound keeps a pathological input from matching at all
-        rather than letting it consume an unbounded run of text."""
+        """A bounded length stops pathological input consuming unbounded text."""
         _, citations = parse_citations(f"A【1†{'x' * 200}】 end", [chunk(1)])
         assert citations == ()
 
@@ -290,40 +253,29 @@ class GroundedAnswerTests:
         assert answer.is_grounded is True
 
     def test_an_uncited_answer_is_not_grounded(self):
-        """Not necessarily wrong -- "the sources do not cover this" is the
-        right response to an unanswerable question -- but a caller should be
-        able to tell before presenting it as evidence."""
+        """An uncited answer may be right, but a caller must be able to tell."""
         answer = GroundedAnswer(text="The sources do not cover this.", citations=())
         assert answer.is_grounded is False
 
 
 class UnresolvedMarkerDetectionTests:
-    """The loose net that makes the *next* format drift visible.
-
-    Not a resolver and not allowed to become one: it reports what tried to be
-    a citation and failed, so a log line can name the new shape instead of a
-    person finding it by reading transcripts, which is how the previous two
-    were caught.
-    """
+    """The loose net that makes the next marker format drift visible; not a resolver."""
 
     def test_a_resolved_marker_is_not_reported_as_unresolved(self):
-        """The trap this function is written around: a resolved marker is
-        rewritten to canonical `[n]`, which the loose pattern matches happily.
-        Matching on spans of the raw answer rather than the cleaned text is
-        what stops every healthy answer becoming an alert."""
+        """A resolved marker is rewritten to `[n]`, which the loose pattern matches, so
+        overlap must be judged on spans of the raw answer.
+        """
         assert unresolved_marker_candidates("Yes [1] and also【2】.") == ()
 
     def test_a_suffixed_marker_now_supported_is_not_reported(self):
         assert unresolved_marker_candidates("TAKV spreads traffic【1†L1-L5】.") == ()
 
     def test_an_unsupported_bracket_style_is_reported(self):
-        """The shape of a future drift: something citation-like that `_MARKER`
-        deliberately does not accept."""
+        """A future drift: citation-like, and not accepted by `_MARKER`."""
         assert unresolved_marker_candidates("Yes (1) and <2>.") == ("(1)", "<2>")
 
     def test_a_marker_whose_suffix_exceeds_the_bound_is_reported(self):
-        """`_MARKER` bounds its suffix at 64 characters, so a longer one stops
-        being a citation -- and this is what makes that silent refusal loud."""
+        """A suffix over 64 characters is refused, and this makes that loud."""
         answer = f"Yes【1†{'x' * 200}】."
         candidates = unresolved_marker_candidates(answer)
         assert len(candidates) == 1 and candidates[0].startswith("【1†xxx")
@@ -332,20 +284,17 @@ class UnresolvedMarkerDetectionTests:
         assert unresolved_marker_candidates("Yes [1】.") == ("[1】",)
 
     def test_ordinary_prose_with_numbers_is_not_reported(self):
-        """False positives are affordable here but not free -- a detector that
-        fires on every year and every measurement is one nobody reads."""
+        """A detector that fires on every year is one nobody reads."""
         prose = "Drying took (3 days) in 2026, at a cost of (2026) pesos, per Table 4."
         assert unresolved_marker_candidates(prose) == ()
 
     def test_the_leading_digit_limit_is_real(self):
-        """Stated in the docstring rather than discovered later: a marker that
-        does not lead with its number is invisible to this."""
+        """A marker not leading with its number is invisible to this."""
         assert unresolved_marker_candidates("Yes [ref:1].") == ()
 
 
 class PresentationContractTests:
-    """The prompt carries the formatting contract (IR-426). Only the presence
-    of the instruction can be asserted -- compliance cannot."""
+    """Only the presence of the instruction can be asserted, not compliance."""
 
     def test_it_asks_for_markdown(self):
         from apps.ai.answers.citations import SYSTEM_PROMPT
@@ -409,9 +358,7 @@ class ImageStrippingTests:
         assert "[the docs](https://x.test)" in text
 
     def test_only_an_image_the_system_handed_over_survives(self):
-        """IR-845: the rule is "no image the system did not hand you"
-        (ADR-056 §12). Nothing hands one over until IR-293, so every
-        caller still strips them all."""
+        """No image the system did not hand over (ADR-056); nothing hands one over yet."""
         from apps.ai.answers.citations import strip_images
 
         handed = "/api/v1/records/7/figures/3/"
@@ -428,8 +375,7 @@ class ImageStrippingTests:
 
 
 class MathDelimiterTests:
-    """The model writes LaTeX-style delimiters whatever the prompt says; the
-    renderer reads only `$` and `$$`, so they are converted (IR-427)."""
+    """The model writes LaTeX delimiters; the renderer reads only `$` and `$$`."""
 
     def test_inline_parens_become_dollar_math(self):
         text, _ = parse_citations(r"Here \(n_h\) is the imbalance [1].", [chunk(1)])

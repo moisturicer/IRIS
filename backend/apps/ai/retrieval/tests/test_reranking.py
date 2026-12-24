@@ -1,14 +1,5 @@
-"""Reranking wired into retrieval (IR-130).
-
-Three properties, and the order they happen in is the point:
-
-1. recall is **widened** before reranking, because reranking whatever stage 2
-   already narrowed to achieves nothing;
-2. anything the disclosure policy refuses is dropped **before** the reranker
-   is called, never filtered out of its results -- filtering afterwards means
-   the content has already left the deployment;
-3. swapping `NoOpReranker` for a real one is configuration, not a code path,
-   which is what lets IR-133 measure whether reranking earns its cost.
+"""Reranking wired into retrieval: recall is widened first, refused content is
+dropped before the reranker is called, and switching it off is configuration.
 """
 
 import pytest
@@ -166,9 +157,7 @@ class DisclosureGateTests:
     def test_a_local_reranker_is_not_gated_because_nothing_leaves(
         self, embedder, space, reader
     ):
-        """The gate exists to stop content reaching a commercial vendor.
-        `NoOpReranker` makes no outbound call, so withholding candidates from
-        it protects nobody and costs recall."""
+        """`NoOpReranker` sends nothing, so gating it only costs recall."""
         make_record("IP Work", reader, embedder, space, ["a secret passage"], is_ip=True)
 
         results = RerankingRetriever(
@@ -180,9 +169,7 @@ class DisclosureGateTests:
     def test_permitted_content_still_reaches_a_transmitting_reranker(
         self, embedder, space, reader
     ):
-        """The gate must be capable of *allowing*, or the test above would pass
-        against a gate that refuses everything for the wrong reason. The real
-        gate's own table is in `apps/ai/tests/test_embargo_every_way_out.py`."""
+        """The gate must be able to allow, or the refusal test proves nothing."""
         make_record("Open Work", reader, embedder, space, ["an open passage"])
         spy = _TransmittingReranker()
 
@@ -208,8 +195,6 @@ class SubstitutabilityTests:
             assert len(results.passages) == 2
 
     def test_a_real_reranker_puts_the_best_match_first(self, embedder, space, reader):
-        """IR-133 measures whether reranking earns its cost; both arms have to
-        be reachable the same way for that comparison to mean anything."""
         make_record("Thesis", reader, embedder, space,
                     ["budget narrative", "weekly pond sampling"])
         inner = TwoStageRetriever(embedder)

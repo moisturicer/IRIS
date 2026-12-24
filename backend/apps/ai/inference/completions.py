@@ -1,33 +1,8 @@
-"""A structured completion record for every model call (IR-387).
+"""One structured completion record per model call, success or failure.
 
-Diagnosing a bad answer becomes one query instead of reading four modules'
-logs. Every call through a Profile's provider emits one record, on success and
-on failure, naming the Inference task, the vendor, the model that actually
-answered (which after a fallback is not the model configured first), whether
-a fallback fired, whether reasoning arrived, and on failure the error kind.
-
-**Structured logs, not a table.** Nothing yet needs a join a log query cannot
-answer, and a table would add a migration and a retention policy for no
-reader that exists yet -- it becomes one when IR-330 needs to join usage
-against Turns. `LOGGER_NAME` is its own logger so an operator can route or
-filter this stream independently of `apps.ai`'s other logging, and `extra`
-carries the fields as LogRecord attributes for a handler that reads them
-structurally, alongside the formatted message for one that does not.
-
-**No Record content, no question text, no answer text, no reasoning text.**
-This wraps the `LLMProvider` port, which only ever sees `system`/`user`
-strings and returns text -- neither is read here, only measured: whether
-reasoning arrived, which model answered. Token counts and cost are also
-absent, by design -- they are IR-330's, and implementing them here would be a
-second implementation to reconcile against that ticket's.
-
-**Wraps the built stack, not `build_profile_llm`'s return value.**
-`build_profile_llm` already returns a bare `FallbackLLMProvider` for a
-Profile with same-vendor fallback models (IR-385), and existing tests assert
-that type directly (`apps/ai/inference/tests/test_fallback.py`,
-`test_profiles.py`). This decorator wraps *around* that, at
-`CompositionRoot.llm_for` -- the one place every production caller reaches a
-task's model through -- so `build_profile_llm`'s own contract is untouched.
+No record content, question, answer or reasoning text: only which model answered
+and whether reasoning arrived. Token counts and cost are IR-330's. Wraps at
+`CompositionRoot.llm_for`, so `build_profile_llm`'s return type is unchanged.
 """
 
 from __future__ import annotations
@@ -52,24 +27,12 @@ from .profiles import Profile
 LOGGER_NAME = "apps.ai.inference.completions"
 logger = logging.getLogger(LOGGER_NAME)
 
-#: What `error_kind` reads when the call was refused before it was made --
-#: the breaker's own signal, not one of `ErrorKind`'s vendor-failure kinds.
-#: `CircuitOpen` carries no `.kind`, because nothing was tried (see its own
-#: docstring), so this names the refusal instead of mislabelling it unknown.
+# `error_kind` for a call the breaker refused before it was made.
 CIRCUIT_OPEN = "circuit_open"
 
 
 class CompletionLoggingLLMProvider(LLMProvider, ToolCallingLLM, ImageDescribingLLM):
-    """Emits one structured completion record per call (IR-387).
-
-    Wraps whichever provider `build_profile_llm` built for `profile` -- a
-    lone adapter, or a `FallbackLLMProvider` walking a same-vendor model list
-    -- and reads back what happened rather than re-deciding any of it:
-    `fallback_fired` and the post-fallback model both come from comparing the
-    model that actually answered to `profile.model`, the one configured
-    first, the same comparison `answers/service.py:_model_that_answered`
-    already makes for the same reason.
-    """
+    """One structured completion record per call to `profile`'s provider."""
 
     def __init__(self, provider: LLMProvider, profile: Profile) -> None:
         self._provider = provider
@@ -89,26 +52,14 @@ class CompletionLoggingLLMProvider(LLMProvider, ToolCallingLLM, ImageDescribingL
         return self._model_used()
 
     def _model_used(self) -> str:
-        """Which model answered a clean call.
-
-        `last_model_used` exists only on `FallbackLLMProvider`, and only
-        once a call has actually returned; for a lone provider, or before
-        any call has run, `.model` is the only model there ever was.
-        """
+        """Which model answered a clean call; `.model` for a lone provider."""
         return getattr(self._provider, "last_model_used", None) or getattr(
             self._provider, "model", self._profile.model
         )
 
     def _model_attempted(self) -> str:
-        """Which model raised the failure just caught.
-
-        `FallbackLLMProvider.last_model_used` is set only on success
-        (`resilience/llm.py`'s own docstring) -- on total exhaustion it is
-        stale or unset, which would blame the model configured first for a
-        failure a *later* model in the list actually raised.
-        `last_attempted_model` is set before every attempt, so it names the
-        model whose exception this record is describing, the same
-        distinction `error_kind` already makes explicit.
+        """Which model raised the failure. `last_model_used` is set only on success, so
+        `last_attempted_model` is read first.
         """
         return (
             getattr(self._provider, "last_attempted_model", None)
@@ -164,8 +115,7 @@ class CompletionLoggingLLMProvider(LLMProvider, ToolCallingLLM, ImageDescribingL
                 error_kind=self._error_kind(exc),
             )
             raise
-        # `generate()` never carries reasoning -- the port only returns text;
-        # `StreamDelta.reasoning` is `stream()`'s own channel (see ports.py).
+        # `generate()` returns text only; reasoning is `stream()`'s channel.
         self._record(model=self._model_used(), reasoning_present=False, error_kind=None)
         return text
 
@@ -198,10 +148,7 @@ class CompletionLoggingLLMProvider(LLMProvider, ToolCallingLLM, ImageDescribingL
         *,
         timeout_seconds: Optional[float] = None,
     ) -> ToolCompletion:
-        """One record per tool-offering call, with the same fields as
-        `generate`'s -- which model answered, whether reasoning arrived, and
-        on failure the error kind. The completion's text, reasoning and tool
-        arguments are read for presence only and never written."""
+        """As `generate`; completion content is read for presence only, never written."""
         try:
             completion = require_tool_calling(self._provider).complete_with_tools(
                 system, user, tools, timeout_seconds=timeout_seconds
@@ -227,7 +174,6 @@ class CompletionLoggingLLMProvider(LLMProvider, ToolCallingLLM, ImageDescribingL
         *,
         timeout_seconds: Optional[float] = None,
     ) -> ToolCompletion:
-        """One record per call, as `complete_with_tools` writes it."""
         try:
             completion = require_tool_calling(self._provider).converse_with_tools(
                 messages, tools, timeout_seconds=timeout_seconds

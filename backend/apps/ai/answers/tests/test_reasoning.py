@@ -1,10 +1,4 @@
-"""`ThinkTagFilter` (IR-327): defending against reasoning that leaks into the
-text channel.
-
-Pure and vendor-free, like `citations.py`'s own tests: this is a streaming
-text splitter, not an HTTP concern, so it is tested without a Conversation, a
-request or a fake LLM.
-"""
+"""`ThinkTagFilter`: reasoning leaked into the text channel."""
 
 from apps.ai.answers.reasoning import ThinkTagFilter
 
@@ -66,9 +60,7 @@ class SplitAcrossChunksTests:
         assert reasoning == "secret"
 
     def test_ordinary_text_that_merely_contains_a_lone_angle_bracket_is_not_held_forever(self):
-        """A caller that never closes with `flush()` should still see text that
-        was never actually the start of a tag -- only a genuine prefix of
-        `<think>`/`</think>` is worth withholding."""
+        """Only a genuine prefix of `<think>` or `</think>` is worth withholding."""
         f = ThinkTagFilter()
         text, reasoning = f.feed("5 < 10 and 10 > 5")
         assert text == "5 < 10 and 10 > 5"
@@ -77,10 +69,7 @@ class SplitAcrossChunksTests:
 
 class UnterminatedTagTests:
     def test_reasoning_still_streams_live_even_if_the_tag_never_closes(self):
-        """Content already known to be inside `<think>` is reasoning as soon
-        as it arrives -- it does not wait for `</think>` to be classified,
-        which is what lets a reader see "Thinking..." progress live rather
-        than only after the whole (possibly truncated) block is in."""
+        """Text inside `<think>` streams as reasoning without waiting for the close."""
         f = ThinkTagFilter()
         text, reasoning = f.feed("<think>never finishes")
         assert text == ""
@@ -88,10 +77,7 @@ class UnterminatedTagTests:
         assert f.flush() == ("", "")
 
     def test_a_trailing_partial_close_tag_resolves_as_reasoning_on_flush(self):
-        """The vendor behaviour this exists for: the stream can end (or
-        fail) mid-tag. Whatever fragment was withheld while it might still
-        have completed `</think>` must not leak into the stored answer --
-        `flush()` resolves it as reasoning, since a `<think>` was open."""
+        """A stream ending mid close tag must not leak the fragment into the answer."""
         f = ThinkTagFilter()
         text, reasoning = f.feed("<think>secret</thi")
         assert text == ""
@@ -101,9 +87,7 @@ class UnterminatedTagTests:
         assert flushed_reasoning == "</thi"
 
     def test_flush_releases_a_false_positive_tag_prefix_as_text(self):
-        """A `<` near the end of a chunk that never turns into `<think>`
-        must not vanish -- once the stream ends, whatever was withheld
-        waiting to see if a tag was starting comes back as ordinary text."""
+        """A `<` that never becomes `<think>` must not vanish."""
         f = ThinkTagFilter()
         text, reasoning = f.feed("5 is less than 10, written <t")
         assert text == "5 is less than 10, written "

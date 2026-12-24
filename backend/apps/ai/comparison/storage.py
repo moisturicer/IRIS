@@ -1,4 +1,3 @@
-"""Conversation evidence is a pointer, never a second copy of Passage text."""
 import copy
 import hashlib
 import re
@@ -49,7 +48,6 @@ def _normalized(text):
 
 
 def reader_view(comparison, user):
-    """Withhold all comparison content if one supplied paper is no longer safe."""
     if not isinstance(comparison, dict):
         return None
     comparison = copy.deepcopy(comparison)

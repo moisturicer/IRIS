@@ -1,10 +1,5 @@
-"""The `answer` task reaches the model its Profile names (IR-378).
-
-Driven through the HTTP boundary, the primary seam for this work: what a
-Profile is *for* is which model a reader's question ends up at, and that is
-only observable where the request is shaped. No vendor account and no network
--- `openai.OpenAI` is replaced by a recorder, so the assertion is on the
-request the adapter built.
+"""The `answer` task reaches the model its Profile names (IR-378), asserted on the
+request the adapter built; `openai.OpenAI` is a recorder.
 """
 
 from __future__ import annotations
@@ -33,23 +28,8 @@ def _clean_breaker_registry():
 
 @pytest.fixture
 def completion_logs(caplog):
-    """`caplog`, actually wired to the completion logger (IR-387).
-
-    `apps` sets `propagate: False` in `config/settings/base.py`, so records
-    logged under it never reach the root logger caplog captures at by
-    default.
-
-    This toggles `apps`'s own propagation back on for the test rather than
-    attaching `caplog.handler` directly to the completion logger (the older
-    fixture shape `apps/ai/answers/tests/test_service.py`'s `service_logs`
-    uses): pytest 9 changed `caplog` to auto-attach its handler to every
-    *non-propagating* logger it finds -- `apps` included -- specifically to
-    fix this exact problem, so a manual attachment here would
-    double-deliver every record under pytest 9 while still being required
-    for pytest 8, which has no such fix. Restoring propagation instead
-    works unchanged on both: the record reaches root -- where caplog
-    always attaches -- exactly once either way. A caller reads
-    `caplog.records` as usual once the test body has run.
+    """`apps` logs don't propagate, so restore propagation (IR-387). Attaching
+    `caplog.handler` instead would double-deliver under pytest 9.
     """
     apps_logger = logging.getLogger("apps")
     original_propagate = apps_logger.propagate
@@ -94,12 +74,7 @@ def vendor(monkeypatch):
 
 
 def _root(embedder):
-    """A root with fake retrieval and a real, unwrapped LLM seam.
-
-    `llm` is deliberately left unset -- an injected provider bypasses Profile
-    resolution, which is the property under test here rather than a property
-    to reuse.
-    """
+    """`llm` is left unset: an injected provider bypasses Profile resolution, under test here."""
     return CompositionRoot(
         embedder=embedder,
         reranker=ScriptedReranker(),

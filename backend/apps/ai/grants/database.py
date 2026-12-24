@@ -1,6 +1,5 @@
-"""Verified identity inside PostgreSQL (IR-717, ADR-049 §7).
-
-A grant binds to one transaction; it ends at commit or rollback.
+"""Verified identity inside PostgreSQL (ADR-049). A grant binds to one transaction
+and ends at commit or rollback.
 """
 
 from __future__ import annotations

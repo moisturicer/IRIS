@@ -1,5 +1,3 @@
-"""Every chunk of a record's active ChunkSet, in document order (IR-431)."""
-
 from __future__ import annotations
 
 from apps.ai.models import ChunkSet
@@ -8,7 +6,7 @@ from apps.ai.retrieval.ports import RetrievedChunk
 
 
 def whole_paper(chunk_set: ChunkSet) -> tuple[RetrievedChunk, ...]:
-    """The chunk set as numbered sources for `build_prompt`, nothing ranked."""
+    """The whole chunk set in document order, as sources for `build_prompt`."""
     record = chunk_set.record
     chunks = chunk_set.chunks.filter(deleted_at__isnull=True).order_by("sequence")
     return tuple(

@@ -1,9 +1,4 @@
-"""Resilience decorators around `LLMProvider` (IR-321).
-
-No vendor account anywhere here: every provider is a small fake that raises a
-classified `LLMUnavailable`, the same exception the real adapter raises
-(IR-320), so these tests exercise exactly what a caller catches.
-"""
+"""Resilience decorators around `LLMProvider`, with fake providers."""
 
 from __future__ import annotations
 
@@ -34,8 +29,7 @@ class _Sleeper:
 
 
 class _ScriptedLLM(LLMProvider):
-    """Fails with a given kind for its first ``fail_times`` calls, then
-    answers -- or never answers, when ``fail_times`` is ``None``."""
+    """Fails with `kind` for the first `fail_times` calls (forever when None), then answers."""
 
     def __init__(self, model="scripted-model", kind=ErrorKind.NETWORK, fail_times=0):
         self.model = model
@@ -74,8 +68,7 @@ class RetryingLLMProviderTests:
         assert provider.generate("s", "u") == "answer from scripted-model"
 
     def test_it_is_bounded_to_the_interactive_attempt_count_by_default(self):
-        """Not `retry_with_backoff`'s own default of 3 -- a person is waiting
-        on this call (IR-321's "one retry bound, not 3")."""
+        """A person is waiting, so fewer tries than `retry_with_backoff`'s default."""
         llm = _ScriptedLLM(kind=ErrorKind.NETWORK, fail_times=None)
         provider = RetryingLLMProvider(llm, sleep=_Sleeper())
 
@@ -88,9 +81,7 @@ class RetryingLLMProviderTests:
         [ErrorKind.AUTH, ErrorKind.RATE_LIMIT, ErrorKind.CONTEXT_OVERFLOW, ErrorKind.UNKNOWN],
     )
     def test_kinds_other_than_network_and_timeout_are_never_retried(self, kind):
-        """A bad key, an over-long prompt, a spent rate limit and an
-        unclassified failure all fail the same way again -- asking twice
-        costs latency for nothing, and for `rate_limit` makes it worse."""
+        """These fail the same way again, and retrying a rate limit makes it worse."""
         llm = _ScriptedLLM(kind=kind, fail_times=None)
         provider = RetryingLLMProvider(llm, attempts=3, sleep=_Sleeper())
 
@@ -125,11 +116,7 @@ class CircuitBreakingLLMProviderTests:
         assert llm.calls == 2
 
     def test_it_proxies_last_model_used_and_last_attempted_model(self):
-        """`build_task_llm` (IR-386) puts this breaker *around* a task's
-        whole `FallbackLLMProvider` rather than inside it one model at a
-        time, so a completion record (IR-387) reading these off whatever
-        `CompositionRoot.llm_for` hands out needs them to reach one level
-        in -- the same reason `.model` and `.dialect` already do."""
+        """The breaker wraps the whole fallback list, so these must reach one level in."""
         primary = _ScriptedLLM(model="primary", kind=ErrorKind.RATE_LIMIT, fail_times=None)
         spare = _ScriptedLLM(model="spare")
         inner = FallbackLLMProvider([primary, spare])
@@ -156,11 +143,9 @@ class SwitchableFailureTests:
             assert is_switchable_failure(LLMUnavailable("x", kind=kind))
 
     def test_auth_context_overflow_and_unknown_are_not_switchable(self):
-        """Auth gives up immediately rather than silently trying a second
-        key -- regressing this would reopen the ADR-036 "no silent
-        fall-through" failure mode. Context overflow and an unclassified
-        failure both fail identically against a second provider, so
-        switching would hide a real error behind another attempt."""
+        """Another provider would fail identically, and switching on auth would silently
+        fall through (ADR-036).
+        """
         for kind in (ErrorKind.AUTH, ErrorKind.CONTEXT_OVERFLOW, ErrorKind.UNKNOWN):
             assert not is_switchable_failure(LLMUnavailable("x", kind=kind))
 
@@ -187,9 +172,7 @@ class FallbackLLMProviderTests:
         assert provider.last_model_used == "fallback"
 
     def test_an_auth_failure_gives_up_without_trying_the_next_provider(self):
-        """Never silently retries a bad key against a second account --
-        that would hide a real misconfiguration behind an apparently
-        working answer (ADR-036's "no silent fall-through" rule)."""
+        """A bad key must not be hidden behind a second account (ADR-036)."""
         primary = _ScriptedLLM(model="primary", kind=ErrorKind.AUTH, fail_times=None)
         fallback = _ScriptedLLM(model="fallback")
         provider = FallbackLLMProvider([primary, fallback])
@@ -211,9 +194,6 @@ class FallbackLLMProviderTests:
             FallbackLLMProvider([])
 
     def test_last_attempted_model_names_the_one_that_answered(self):
-        """On success, the last attempt and the answering model agree --
-        `last_attempted_model` is not a second, diverging source of truth
-        for this case, only for the one `last_model_used` cannot cover."""
         primary = _ScriptedLLM(model="primary")
         provider = FallbackLLMProvider([primary])
 
@@ -223,10 +203,7 @@ class FallbackLLMProviderTests:
         assert provider.last_attempted_model == provider.last_model_used
 
     def test_last_attempted_model_survives_total_exhaustion(self):
-        """`last_model_used` is set only on success (see the class
-        docstring), so it cannot name the model an exhausted list's failure
-        belongs to -- IR-387 needs exactly that for a completion record
-        built from the exception."""
+        """An exhausted list's failure must still name a model."""
         primary = _ScriptedLLM(model="primary", kind=ErrorKind.NETWORK, fail_times=None)
         fallback = _ScriptedLLM(model="fallback", kind=ErrorKind.NETWORK, fail_times=None)
         provider = FallbackLLMProvider([primary, fallback])
@@ -246,10 +223,7 @@ class BreakerRegistryTests:
         assert breaker_for("groq") is not breaker_for("openrouter")
 
     def test_state_survives_a_fresh_composition_root(self):
-        """`composition_root()` builds a new `CompositionRoot()` per request
-        when nothing is installed -- a breaker built inside `llm_for()` would
-        never accumulate a failure past that one request. The registry is
-        what makes the failure count below actually add up."""
+        """A per-root breaker would never accumulate failures across requests."""
         llm = _ScriptedLLM(kind=ErrorKind.NETWORK, fail_times=None)
         breaker = breaker_for("shared-key")
         breaker._failure_threshold = 2  # noqa: SLF001 -- test-only introspection
@@ -265,10 +239,7 @@ class BreakerRegistryTests:
 
 
 class BuildTaskLLMTests:
-    """`build_task_llm` is what an Inference task's Profile is built with
-    (IR-386): one breaker for the whole model list, keyed on the caller's own
-    scope rather than on any one model's identity.
-    """
+    """`build_task_llm`: one breaker for the whole model list, keyed on the caller's scope."""
 
     def test_a_single_config_is_wrapped_in_one_breaker(self):
         provider = build_task_llm(
@@ -306,8 +277,7 @@ class BuildTaskLLMTests:
         assert first._breaker is second._breaker  # noqa: SLF001
 
     def test_two_breaker_keys_stay_independent_even_at_the_same_model(self):
-        """The scenario IR-386 names: two tasks configured identically at the
-        same vendor and model must not end up sharing a breaker."""
+        """Two tasks on the same vendor and model must not share a breaker."""
         config = [LLMProviderConfig(base_url="https://a.test", api_key="k", model="m")]
 
         answer = build_task_llm(config, breaker_key="task:answer")
@@ -317,10 +287,7 @@ class BuildTaskLLMTests:
 
 
 class FallbackExhaustionOpensTheBreakerTests:
-    """The breaker built around a fallback list only sees a failure when the
-    whole list is exhausted -- not when the first model in it fails and a
-    later one answers (IR-386's "not the first model's failure" rule).
-    """
+    """Only exhausting the whole list counts against the breaker."""
 
     def test_one_models_failure_with_a_working_fallback_does_not_open_it(self):
         primary = _ScriptedLLM(model="primary", kind=ErrorKind.RATE_LIMIT, fail_times=None)
@@ -354,9 +321,7 @@ class FallbackExhaustionOpensTheBreakerTests:
 
 
 class OneTasksBreakerLeavesAnotherUntouchedTests:
-    """The acceptance criterion in its own terms: tripping one task's breaker
-    must not refuse another task's calls, even against the same fake vendor
-    behaviour (IR-386)."""
+    """Tripping one task's breaker must not refuse another task's calls."""
 
     def test_an_open_breaker_on_one_key_does_not_affect_another(self):
         down = _ScriptedLLM(kind=ErrorKind.NETWORK, fail_times=None)
@@ -379,11 +344,7 @@ class OneTasksBreakerLeavesAnotherUntouchedTests:
         assert summary_provider.generate("s", "u") == "answer from healthy"
 
     def test_reset_clears_every_tasks_breaker_not_just_one(self):
-        """`reset_llm_breakers` is a blanket clear of the whole registry
-        (see its own docstring) -- it needs no per-task awareness to already
-        cover task-keyed breakers, but a regression that scoped it to one
-        namespace would leak state between tests, so this pins the promise
-        down explicitly."""
+        """A reset scoped to one namespace would leak state between tests."""
         for key in ("task:answer", "task:summary"):
             breaker = breaker_for(key)
             breaker._failure_threshold = 1  # noqa: SLF001

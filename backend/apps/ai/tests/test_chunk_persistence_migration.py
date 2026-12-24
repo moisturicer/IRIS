@@ -1,30 +1,9 @@
-"""Migration 0004 tested against a database that already has data in it
-(IR-89 F) — not only an empty one.
+"""Migration 0004 against a database that already has data (IR-89 F): the
+placeholder `DocumentChunk` it deletes is provably empty, and unrelated data
+survives.
 
-The tricky part of this migration is that it deletes the field-less
-``DocumentChunk`` placeholder from migration 0001 and creates a real model
-of the same name. This test's job is to demonstrate that deletion is safe
-because the placeholder is provably empty on a deployment that predates
-this migration: it creates other data (a Record, a RecordEmbedding) at the
-pre-migration state, migrates forward, and confirms that unrelated data
-survives untouched while the placeholder table is gone and the real one
-exists in its place.
-
-Needs a live Postgres with pgvector — ``db_required`` skips this cleanly
-wherever one is not reachable, same as the rest of this app's migration
-tests. ``transaction=True`` is required: the migration executor manages its
-own transactions, which do not compose with pytest-django's default
-per-test wrapping transaction.
-
-Note on ``Record``: this test rewinds **only the ``ai`` app**, so the
-``records_record`` table stays at its latest schema throughout. The historical
-``records.Record`` class from ``project_state`` therefore does *not* match that
-table -- it predates ``records/0009``, whose ``requested_itso/ierc/ktto`` columns
-are ``NOT NULL`` with the database default dropped after backfill, so an INSERT
-through the historical class omits them and Postgres rejects the row. The
-current model is the one that matches the live table, so unrelated fixture data
-is created through it. This was latent from 2026-09-03 until IR-165 gave CI a
-database and the suite actually ran.
+Only the `ai` app is rewound, so `records_record` stays at its latest schema:
+create the Record with the current model, not the historical class.
 """
 
 import pytest

@@ -1,23 +1,6 @@
-"""Migration 0007 against a database that already holds vectors (IR-280).
-
-Not only an empty one. An empty database is the case this migration was
-*written* for — the ticket's whole argument is that no real vector exists
-yet — and it is exactly the case that would have hidden the defect: a
-stored 1536-vector cannot be cast into a 1024 column, and Postgres refuses
-the whole ``ALTER`` with "expected 1024 dimensions, not 1536". Found by the
-pre-existing 0003 and 0004 migration tests, which create such a row and
-then migrate forward.
-
-So the behaviour under test is the deliberate one: vectors belonging to a
-superseded space are **deleted**, because a vector from a model IRIS no
-longer calls is not comparable with one from the model it does, and
-comparing them does not error — it returns rows, ranked plausibly, and
-wrong.
-
-Follows the same shape as ``test_embedding_space_migration.py``: Django's
-``MigrationExecutor`` with historical model classes, ``transaction=True``
-because the executor manages its own transactions, and a ``finally`` that
-puts the database back on current history for the rest of the session.
+"""Migration 0007 against a database that already holds vectors (IR-280): a
+1536-vector can't be cast into a 1024 column, so a superseded space's vectors
+are **deleted** deliberately.
 """
 
 import pytest

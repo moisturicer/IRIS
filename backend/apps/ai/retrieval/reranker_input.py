@@ -1,11 +1,8 @@
-"""What the reranker reads for each candidate (IR-1125, ADR-033 §5).
+"""What the reranker reads for each candidate (ADR-033).
 
-A chunk has two texts: ``embedded`` (trail, words, and a Figure's AI-written
-description), which vector search reads, and ``content`` (only what the paper
-printed), which readers see. An uncaptioned Figure has blank ``content``, so
-reading only ``content`` makes it uncitable. Each mode is one IR-1125 arm.
-
-Pure: no Django, no database, no vendor.
+A chunk has `embedded` text (with a Figure's AI-written description) and `content`
+(only what the paper printed). An uncaptioned Figure has blank `content`, so
+reading only that makes it uncitable. Pure.
 """
 
 from __future__ import annotations
@@ -17,18 +14,17 @@ EMBEDDED = "embedded"
 DESCRIBED = "described"
 FALLBACK = "fallback"
 
-#: In IR-1125's arm order: today, A, B, C.
+# Today's behaviour, then arms A, B, C.
 READS = (TODAY, EMBEDDED, DESCRIBED, FALLBACK)
 ARM_LABELS = {TODAY: "today", EMBEDDED: "A", DESCRIBED: "B", FALLBACK: "C"}
 
-#: How arm B marks text no author wrote.
+# How arm B marks text no author wrote.
 AI_LABEL = "AI-written description:"
 
 FIGURE = "image"
 
 
 def _body(passage) -> str:
-    """The embedded text without its section trail."""
     text = passage.embedded or ""
     trail = PATH_SEPARATOR.join(passage.context_path or ())
     prefix = f"{trail}{TRAIL_JOIN}" if trail else ""
@@ -42,10 +38,8 @@ def is_figure(passage) -> bool:
 
 
 def ai_description(passage) -> str:
-    """A lone Figure chunk's description, recovered from its embedded text.
-
-    Empty for any other chunk, or when the body does not begin with the shown
-    text: then nothing can be told apart from what the paper printed.
+    """A lone Figure chunk's description, from its embedded text. Empty when it cannot
+    be told apart from what the paper printed.
     """
     if not is_figure(passage):
         return ""
@@ -75,10 +69,8 @@ def reranker_text(passage, reads: str) -> str:
 
 
 def changes_expected(passage, reads: str) -> bool:
-    """Whether ``reads`` is meant to differ from today on ``passage``.
-
-    Decision rule 4: an arm that differs where this says it should not is a
-    defect, not a result. Arm A is meant to change every chunk.
+    """Whether `reads` is meant to differ from today on `passage`; an arm differing
+    elsewhere is a defect.
     """
     if reads == TODAY:
         return False

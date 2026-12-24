@@ -1,10 +1,6 @@
 """EmbeddingSpace: the model and its two accessors (IR-109).
 
-Needs Django and a live database — the partial unique constraint this
-model relies on is enforced by Postgres, not by application code, so it can
-only be demonstrated against a real database. Marked ``db_required``:
-``conftest.py`` skips these cleanly wherever no database is reachable,
-rather than reporting a pass it cannot back up.
+The one-active constraint is Postgres's, so these need a real database.
 """
 
 import pytest
@@ -23,12 +19,7 @@ pytestmark = [pytest.mark.db_required, pytest.mark.django_db]
 
 @pytest.fixture(autouse=True)
 def _no_seeded_active_space():
-    """Migration 0003 seeds one active row from settings on every fresh
-    database — correct for a real deployment bootstrapping itself, but every
-    test below is exercising the active/retired invariant from a genuinely
-    empty table. Clear it so the seed doesn't collide with a test's own
-    ``state=active`` row or make "none is active" untrue before the test
-    runs anything."""
+    """Migration 0003 seeds an active row; these tests start from an empty table."""
     EmbeddingSpace.objects.all().delete()
 
 
@@ -60,9 +51,7 @@ def test_a_retired_space_is_not_returned_as_active():
 
 
 def test_multiple_retired_spaces_may_coexist():
-    """Only 'active' is constrained to at most one row — history accumulates
-    freely in 'retired', which is what makes a model change reversible
-    rather than destructive."""
+    """Only 'active' is unique, so a model change stays reversible."""
     EmbeddingSpace.objects.create(model_id="a", dimensions=100, state=EmbeddingSpaceState.RETIRED)
     EmbeddingSpace.objects.create(model_id="b", dimensions=200, state=EmbeddingSpaceState.RETIRED)
 
@@ -70,9 +59,7 @@ def test_multiple_retired_spaces_may_coexist():
 
 
 def test_the_database_rejects_a_second_active_space():
-    """The invariant this model exists to enforce must not be bypassable by
-    application code — it is a database constraint, demonstrated here by
-    trying to violate it directly through the ORM."""
+    """A database constraint, so application code can't bypass it."""
     EmbeddingSpace.objects.create(model_id="a", dimensions=100, state=EmbeddingSpaceState.ACTIVE)
 
     with pytest.raises(IntegrityError):
@@ -98,9 +85,7 @@ def test_assert_embedding_space_consistent_raises_on_a_dimension_mismatch():
 
 @pytest.mark.parametrize("context", ["indexing", "query"])
 def test_assert_embedding_space_consistent_names_the_caller_in_the_error(context):
-    """The error must say which side drifted, not just that a mismatch
-    exists — that is what makes it actionable rather than a generic
-    assertion failure."""
+    """The error must say which side drifted."""
     EmbeddingSpace.objects.create(
         model_id="voyage-context-4", dimensions=1024, state=EmbeddingSpaceState.ACTIVE
     )

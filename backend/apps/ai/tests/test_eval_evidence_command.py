@@ -1,11 +1,4 @@
-"""`eval_evidence` measures and records nothing else (IR-464, ADR-035 §10).
-
-The curated instrument creates no `Conversation`, no `Turn` and no shadow row,
-and calls no model — the properties that keep it a different instrument from
-IR-466's shadow pilot. Written in the spirit of
-`test_one_retrieval_stack.py` and the no-gateway test: it fails if that stops
-being true.
-"""
+"""`eval_evidence` records nothing and calls no model (IR-464, ADR-035 §10)."""
 
 import json
 
@@ -70,8 +63,7 @@ def test_the_command_creates_no_conversation_and_no_turn(tmp_path, capsys):
 
 @override_settings(AI_EVIDENCE_INSTITUTION_TERMS=("CIT-U",))
 def test_the_command_calls_no_model(tmp_path, monkeypatch):
-    """No vendor call and no provider construction: a run costs nothing, which
-    is what lets it run on any checkout."""
+    """No vendor call or provider construction, so a run costs nothing."""
     import apps.ai.composition as composition
 
     def explode(*args, **kwargs):

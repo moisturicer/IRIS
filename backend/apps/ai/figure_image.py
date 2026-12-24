@@ -1,4 +1,4 @@
-"""Shrink an image to what the answering model is sent: a Figure (IR-1440) or a reader's own (IR-1444)."""
+"""Shrink an image to what the answering model is sent: a Figure or a reader's own."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from PIL import Image, ImageOps
 
-#: Approved 2026-12-22: 1,568 px on the long side.
+# Approved 2026-12-22, long side.
 MAX_EDGE = 1568
 #: The model counts one token per 28 px square, so this also bounds the price of an image.
 PATCH = 28

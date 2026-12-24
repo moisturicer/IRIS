@@ -1,51 +1,19 @@
-"""Activating a verified Embedding Space, and returning to the one before (IR-739).
+"""Activating a verified Embedding Space, and rolling back to the one before
+(ADR-049).
 
-ADR-049 §23: a model upgrade is built beside the live index (IR-752), checked,
-and only then promoted, atomically, without mixing vectors or mutating the
-active index. The previous revision is kept for a deliberate rollback, subject
-to current access, deletion and disclosure.
+Activation is one row flipping: record and passage vectors both carry a space id,
+so retiring one space and activating another in one transaction moves both. No
+vector is written or deleted.
 
-**What activation is.** One row flipping. Record summary vectors and Passage
-vectors both carry a space identity (``RecordSpaceEmbedding`` and
-``ChunkEmbedding``), and every reader names the one space it resolved at the
-start of its request, so retiring the old active space and activating the new
-one in a single transaction moves both levels together. No vector is written,
-copied or deleted by a promotion or a rollback.
+Verification runs before the flip and again inside the transaction under row
+locks. It refuses a space in the wrong state, a width or metric mismatch, a query
+provider that cannot name its model and width, a missing or stale summary or
+passage vector on a readable Record, or an index that misses what an exact scan
+finds. Records the disclosure gate refuses are owed nothing.
 
-**What it refuses.** Verification runs before the flip and again inside the
-transaction, under a row lock on every space, so a writer that finishes just
-before the lock is counted and one that arrives after waits for it:
-
-- the space is not in a state the move allows (promotion takes a pending space;
-  rollback takes the one the last activation replaced);
-- its width is not the columns' or its metric is not cosine, or a stored
-  vector's width is not its own;
-- the provider that would embed queries for it does not name its model or
-  width (ADR-015 rule 3: a query must be embedded by the model the documents
-  were);
-- a Record that readers can use has no summary vector, a stale one (its title
-  or abstract changed), or, for a promotion, an unverified one;
-- a Passage of a current chunk set has no vector, or the chunk set is not the
-  Record's current Manuscript revision;
-- the space's vector indexes do not find what an exact scan does.
-
-"Records that readers can use" excludes Records that are deleted or that the
-disclosure gate refuses (ADR-052): they are never embedded and no reader can
-return them, so requiring a vector for them would make every corpus holding one
-unpromotable.
-
-**Rollback cannot resurrect anything.** It reactivates a space; it reads no
-more than the space already held. Readers still apply ``visible_to``, the
-active chunk set and tombstones to every row they return, whichever space
-serves them, so a source revoked, deleted or embargoed after the promotion is
-as unreachable through the old space as through the new one. A rollback target
-that fell behind (Records added since it retired exist only in the newer space)
-is refused naming the shortfall, and ``reopen_rollback_target`` returns it to
-``pending`` so IR-752's build can catch it up before a second attempt.
-
-**Not here.** Building a space and the schema expansion are IR-752. Executing
-an upgrade against production is a deliberate operational act this module does
-not perform.
+Rollback cannot resurrect anything: readers still apply visibility, the active
+chunk set and tombstones. A target that fell behind is refused until
+`reopen_rollback_target` lets a build catch it up.
 """
 
 from __future__ import annotations
@@ -69,16 +37,14 @@ __all__ = [
     "rollback_target",
 ]
 
-#: A promotion waits this long for a writer's row lock, then refuses and changes
-#: nothing; an operator retries. Not a reader limit: readers take no lock.
+# A promotion waits this long for a writer's row lock, then refuses and changes
+# nothing. Readers take no lock.
 LOCK_TIMEOUT_MS = 10_000
 
 _UNSET = object()
 
 
 class ActivationRefused(PromotionRefused):
-    """Activation was refused; ``verdict`` says every reason, and nothing changed."""
-
     def __init__(self, verdict: "Verdict") -> None:
         self.verdict = verdict
         super().__init__(verdict.message())
@@ -92,13 +58,11 @@ class Refusal:
 
 @dataclass
 class Verdict:
-    """What verification found. ``ok`` is the only thing a caller needs to act on."""
-
     space_id: int
     kind: str
     current_active_id: Optional[int]
     refusals: list = field(default_factory=list)
-    #: Plain numbers an operator can read; never a record title or a vector.
+    # Plain numbers only, never a record title or a vector.
     checks: dict = field(default_factory=dict)
 
     @property
@@ -137,9 +101,6 @@ class ActivationResult:
         }
 
 
-# -- history -------------------------------------------------------------------
-
-
 def _latest_activation():
     from apps.ai.models import EmbeddingSpaceActivation
 
@@ -147,11 +108,8 @@ def _latest_activation():
 
 
 def rollback_target():
-    """The compatible previous revision a deliberate rollback returns to, or ``None``.
-
-    The space the newest activation replaced, and only while that activation is
-    still what is live: if the active space was changed some other way the
-    history no longer describes it and nothing is offered.
+    """The space the newest activation replaced, or None. Offered only while that
+    activation is still what is live.
     """
     from apps.ai.models import EmbeddingSpace, EmbeddingSpaceState
 
@@ -163,12 +121,8 @@ def rollback_target():
 
 
 def reopen_rollback_target() -> "object":
-    """Return the rollback target to ``pending`` so a build can catch it up.
-
-    A retired space is read by nothing and is not built into (IR-752 refuses
-    it), so a target that fell behind could never become complete. Reopening is
-    the one deliberate way back to a buildable state: it changes a state and
-    deletes nothing, and the space still has to pass verification to go live.
+    """Return the rollback target to `pending` so a build can catch it up. It must still
+    pass verification to go live.
     """
     from apps.ai.models import EmbeddingSpace, EmbeddingSpaceState
 
@@ -184,9 +138,6 @@ def reopen_rollback_target() -> "object":
         EmbeddingSpace.objects.filter(pk=locked.pk).update(state=EmbeddingSpaceState.PENDING)
         locked.refresh_from_db()
     return locked
-
-
-# -- verification --------------------------------------------------------------
 
 
 def _default_provider_factory(model_id: str):
@@ -209,7 +160,6 @@ def _owed_records():
 
 
 def _stale_revisions(owed) -> list:
-    """Records whose active chunk set is not their current Manuscript revision."""
     from apps.ai.models.chunk import ChunkSet
     from apps.documents.models import PdfExtraction
 
@@ -247,9 +197,8 @@ def _coverage(space, kind: str, verdict: Verdict) -> None:
             stale += 1
     shortfalls = [s for s in records_missing_vectors(space.pk) if s.record_id in owed_ids]
     revisions = _stale_revisions(owed)
-    # An unverified vector has no recorded text to compare. A rollback restores
-    # what was serving readers, so it is let through and counted; a promotion
-    # rests on a build that records its hash, so a missing one is a defect.
+    # A rollback restores what was serving, so an unverified vector is let through and
+    # counted; a promotion refuses it.
     refuse_unverified = kind != "rollback"
 
     verdict.checks.update(
@@ -359,7 +308,6 @@ def check_activation(
     min_recall: Optional[float] = None,
     probes: Optional[int] = None,
 ) -> Verdict:
-    """Everything that must hold for ``space`` to go live. Read-only, calls no vendor."""
     from apps.ai.index_health import DEFAULT_MIN_RECALL, DEFAULT_PROBES
     from apps.ai.models import EmbeddingSpace, EmbeddingSpaceState
 
@@ -375,9 +323,6 @@ def check_activation(
             probes=DEFAULT_PROBES if probes is None else probes,
         )
     return verdict
-
-
-# -- the flip --------------------------------------------------------------------
 
 
 def _record_activation(kind: str, space, previous, actor: str, report: dict):
@@ -402,16 +347,11 @@ def activate_space(
     probes: Optional[int] = None,
     lock_timeout_ms: int = LOCK_TIMEOUT_MS,
 ) -> ActivationResult:
-    """Verify ``space_id`` and, unless ``dry_run``, make it the active space.
+    """Verify `space_id` and, unless `dry_run`, make it the active space.
 
-    ``kind="rollback"`` takes the space the newest activation replaced and no
-    other. ``expect_active`` is the active space id the caller looked at; if the
-    live one differs by the time the lock is held the move is refused, so two
-    operators acting on the same picture cannot both land.
-
-    Atomic: the previous active space is retired, the target activated and the
-    history row written in one transaction. Any failure rolls all of it back and
-    the previous space stays active and untouched.
+    `kind="rollback"` takes only the space the newest activation replaced. If the
+    active space is no longer `expect_active`, the move is refused, so two operators
+    cannot both land. Any failure rolls back everything.
     """
     from apps.ai.models import EmbeddingSpace, EmbeddingSpaceState
 
@@ -439,8 +379,8 @@ def activate_space(
         with transaction.atomic():
             with connection.cursor() as cursor:
                 cursor.execute("SET LOCAL lock_timeout = %s", [f"{int(lock_timeout_ms)}ms"])
-            # Every space row, in a fixed order: concurrent activations serialize
-            # here, and a writer holding a share lock on one finishes first.
+            # Every space row in a fixed order: activations serialize here, and a writer's share
+            # lock finishes first.
             locked = {s.pk: s for s in EmbeddingSpace.objects.select_for_update().order_by("pk")}
             target = locked.get(space.pk)
             current = next((s for s in locked.values() if s.state == EmbeddingSpaceState.ACTIVE), None)
@@ -478,11 +418,8 @@ def _refused(verdict: Verdict, code: str, detail: str) -> Verdict:
     return refused
 
 
-# -- the reader's search and citation, before and after ----------------------------
-
-
 class _StoredVectorQuery:
-    """A query embedder that returns one stored vector, so a probe calls no vendor."""
+    """Returns one stored vector as the query, so a probe calls no vendor."""
 
     def __init__(self, vector, model_id: str, dimensions: int) -> None:
         self._vector, self.model_id, self.dimensions = vector, model_id, dimensions
@@ -492,13 +429,11 @@ class _StoredVectorQuery:
 
 
 def reader_probe(space, user, *, samples: int = 5, limit: int = 5) -> dict:
-    """Search as ``user`` in ``space`` and check every citation is a current, readable one.
+    """Search as `user` in `space` and check every citation is current and readable.
 
-    Each probe uses a chunk vector already stored in the space as the query, so
-    it costs nothing and is deterministic. A returned passage passes only if it
-    belongs to the space asked, to the Record's active chunk set (current
-    version, not a tombstone), and to a Record the reader may research (``research_records``, the one read entry point). ``found``
-    counts probes whose own chunk came back; it is reported, not required.
+    Each probe queries with a stored chunk vector. A passage passes only if it is in
+    the asked space, the active chunk set, and a Record in `research_records`. `found`
+    is reported, not required.
     """
     from apps.ai.grants.reads import research_records
     from apps.ai.models.chunk import ChunkEmbedding

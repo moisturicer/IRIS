@@ -1,9 +1,4 @@
-"""Every answer state has an explicit wire presentation (IR-458).
-
-`answer_mode` used to fall back to "generative" for anything it did not know,
-which showed a cut-off `partial` fragment as a finished answer. The fallback is
-now `unavailable`, and this file is what stops a new state from relying on it.
-"""
+"""Every answer state has an explicit wire presentation; an unknown one reads `unavailable` (IR-458)."""
 import pytest
 
 from apps.ai.models import Turn

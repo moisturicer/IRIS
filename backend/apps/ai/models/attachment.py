@@ -7,17 +7,13 @@ from django.db import models
 
 
 class ChatAttachment(models.Model):
-    """
-    The small copy IRIS drew, never the file as uploaded.
-
-    Django writes and serves it. The AI runtime binds it to a Conversation when
-    the question is sent, reads it for the model and deletes it with the
-    Conversation, always as its owner (row policy in `ai/0053`).
+    """The small copy IRIS drew, never the upload. The AI runtime binds, reads and
+    deletes it as its owner (row policy in `ai/0053`).
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="chat_attachments")
-    #: The runtime's Conversation (`iris_ai.conversation`) it was sent in; NULL until then.
+    # The runtime's Conversation it was sent in; NULL until then.
     conversation_id = models.UUIDField(null=True, blank=True)
     data = models.BinaryField()
     media_type = models.CharField(max_length=20)

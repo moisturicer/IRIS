@@ -1,18 +1,8 @@
-"""Voyage as the embedding and reranking provider (IR-128, ADR-015).
+"""Voyage as the embedding and reranking provider (ADR-015).
 
-One vendor for both stages, no alternative in scope. `httpx`, matching the
-extraction client rather than adding a second HTTP stack.
-
-**What this module deliberately does not do.** No retries, no circuit breaker,
-no rate limiting, no caching. Those are a decorator stack composed *around*
-the ports (IR-132), not behaviour baked into an adapter -- an adapter that
-retries internally cannot be tested for the failure it hides, and a fake would
-have to grow the same machinery to stay a substitute.
-
-**Nothing here decides whether content may be sent.** That is the disclosure
-policy's job (IR-127), applied by the caller before a candidate reaches this
-module. An adapter that consulted the gate itself would put the security
-decision in the layer most likely to be swapped out.
+No retries, breaking, rate limiting or caching: those compose around the ports.
+Nothing here decides whether content may be sent; the caller applies the
+disclosure gate first.
 """
 
 from __future__ import annotations
@@ -29,31 +19,18 @@ from .deadline import bounded
 
 _BASE_URL = "https://api.voyageai.com/v1"
 
-#: ADR-015: 120,000 input tokens per request with auto-chunking enabled,
-#: 32,000 without. The conservative figure is used because auto-chunking is
-#: not requested -- IRIS does its own chunking and does not want the vendor
-#: silently re-splitting a passage whose regions are already persisted.
-#:
-#: Held ~3% below the cap rather than at it (IR-287). The headroom used to be
-#: hidden in the estimator, which rounded a word count up by 1.4; the
-#: estimator now counts exactly, with ``add_special_tokens=False``, so it
-#: reports the text's own cost and not whatever wrapping Voyage adds around
-#: it. Sitting exactly on the cap with an exact count leaves nothing for that
-#: difference, and the failure mode is a 400 on a full batch.
+# ADR-015: 32,000 input tokens per request without auto-chunking, which is not
+# requested because it would re-split passages whose regions are persisted. Held
+# ~3% below, since the exact count excludes whatever wrapping Voyage adds and going
+# over is a 400.
 _VENDOR_TOKEN_CAP = 32_000
 _EMBED_TOKEN_BUDGET = 31_000
 
-#: `voyage-context-4` is served from the *contextualized* endpoint, not the
-#: flat `/embeddings` one (IR-281). Every embedding call this adapter makes
-#: goes here, including the single-text ones: the flat endpoint serves the
-#: standard models, and sending a contextualized model's traffic to it
-#: discards the sibling-chunk context that is the entire reason ADR-015 chose
-#: this model. One path also means one place where the request shape, the
-#: batching rule and the short-response guard live.
+# `voyage-context-4` is served from the contextualized endpoint. The flat
+# `/embeddings` one would discard the sibling-chunk context (ADR-015).
 _CONTEXTUALIZED_PATH = "/contextualizedembeddings"
 
-#: Voyage's asymmetric input types. The whole reason `embed_documents` and
-#: `embed_query` are separate methods (ADR-015 rule 3).
+# Voyage's asymmetric input types (ADR-015 rule 3).
 _DOCUMENT = "document"
 _QUERY = "query"
 
@@ -61,14 +38,7 @@ Transport = Callable[[str, dict[str, Any]], dict[str, Any]]
 
 
 class VoyageError(RuntimeError):
-    """A Voyage call failed. Raised rather than swallowed so the resilience
-    decorators in IR-132 have something to catch.
-
-    ``kind`` adds *why*, without widening that boundary (IR-320): every
-    existing catch site still just catches ``VoyageError``, and a caller that
-    wants to branch on the reason reads ``.kind`` rather than a Voyage-specific
-    exception this type would otherwise have to grow one of.
-    """
+    """A Voyage call failed; `kind` says why."""
 
     def __init__(self, message: str, kind: ErrorKind = ErrorKind.UNKNOWN) -> None:
         super().__init__(message)
@@ -89,24 +59,15 @@ def _api_key() -> str:
 
 
 def _classify_transport_error(exc: httpx.HTTPError) -> ClassifiedError:
-    """Classify a failure that never got a response back (IR-320).
-
-    ``httpx.TimeoutException`` is the one subtype worth distinguishing from
-    every other transport failure -- a dropped connection, a DNS failure, a
-    reset -- which all mean the same thing to a caller: the wire, not the
-    vendor's application logic, is where this failed.
-    """
+    """Classify a failure that never got a response."""
     if isinstance(exc, httpx.TimeoutException):
         return ClassifiedError(ErrorKind.TIMEOUT, exc)
     return ClassifiedError(ErrorKind.NETWORK, exc)
 
 
 def _classify_response(response: httpx.Response) -> ErrorKind:
-    """Classify a failure the vendor did answer, just with an error status.
-
-    Read by status code alone, not a parsed error body: Voyage's error-body
-    shape is not documented here and guessing at one risks silently mis-typing
-    a real failure. The status code is the one thing this can trust.
+    """Classify an error status by the code alone: Voyage's error body is undocumented
+    and guessing at it risks mis-typing a failure.
     """
     return classify_status_code(response.status_code, None, response.text)
 
@@ -119,9 +80,8 @@ def _post(path: str, payload: dict[str, Any]) -> dict[str, Any]:
 
         raise DeadlineExceeded("the research run's deadline has passed")
     key = _api_key()
-    # IR-545: one admitted physical attempt per request. Voyage bills input
-    # tokens only, and reports them. Imported here: the ledger needs the app
-    # registry, and this module is imported by tests that have none.
+    # One admitted attempt per request. Imported here because the ledger needs the app
+    # registry and tests import this module without one.
     import json
 
     from apps.ai.admission.ledger import Request, account_for, provider_attempt
@@ -166,13 +126,7 @@ def _post(path: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 
 class VoyageEmbeddingProvider(EmbeddingProvider):
-    """`voyage-context-4` by default, 1024 dimensions (ADR-015).
-
-    ``transport`` is injectable so the request *shaping* -- which input type is
-    sent, how texts are batched -- is testable without a network or an account.
-    The wire call itself is one function and stays untested, which is the same
-    trade the extraction client makes.
-    """
+    """`voyage-context-4`, 1024 dimensions (ADR-015). `transport` is injectable for tests."""
 
     def __init__(
         self,
@@ -181,13 +135,8 @@ class VoyageEmbeddingProvider(EmbeddingProvider):
         transport: Optional[Transport] = None,
     ) -> None:
         self._model = model or getattr(settings, "VOYAGE_EMBED_MODEL", "voyage-context-4")
-        # Not a setting of its own (IR-280). What this asks Voyage to emit
-        # and what the vector columns can hold are the same number, and the
-        # moment they are two settings they can disagree — `VOYAGE_EMBED_
-        # DIMENSIONS=512` would have produced 512-vectors for a 1024 column,
-        # which is the bug class this ticket exists to close, one hop along.
-        # Explicit `dimensions` stays, because a test embedding at 4 is how
-        # the request shaping is asserted without an account.
+        # Not a setting: what Voyage is asked to emit and what the vector columns hold must
+        # be one number. Explicit `dimensions` is for tests.
         from apps.ai.models import VECTOR_COLUMN_DIMENSIONS
 
         self._dimensions = dimensions or VECTOR_COLUMN_DIMENSIONS
@@ -204,13 +153,8 @@ class VoyageEmbeddingProvider(EmbeddingProvider):
     def _embed_grouped(
         self, documents: Sequence[Sequence[str]], input_type: str
     ) -> list[list[list[float]]]:
-        """One request shape for every embedding call this adapter makes.
-
-        ``inputs`` is a list of documents, each a list of that document's
-        chunks — the contextualized endpoint's own shape. A caller with
-        standalone texts passes each as a one-chunk document, which is what
-        makes ``embed_documents`` and ``embed_query`` thin wrappers rather
-        than a second wire format to keep in step with this one.
+        """The one request shape for every embedding call. `inputs` is a list of documents,
+        each a list of its chunks.
         """
         grouped = [list(document) for document in documents]
         vectors: list[list[list[float]]] = []
@@ -247,9 +191,8 @@ class VoyageEmbeddingProvider(EmbeddingProvider):
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
         if not texts:
             return []          # no empty request to a metered API
-        # Each text is its own single-chunk document: it has no siblings, and
-        # inventing some by bundling unrelated records into one group would
-        # contextualize each vector against text it has nothing to do with.
+        # Each text is its own one-chunk document: bundling unrelated records would
+        # contextualize them against each other.
         grouped = self._embed_grouped([[text] for text in texts], _DOCUMENT)
         return [vectors[0] for vectors in grouped]
 
@@ -272,7 +215,7 @@ class VoyageEmbeddingProvider(EmbeddingProvider):
 
 
 class VoyageReranker(Reranker):
-    """`rerank-3` by default (ADR-015, pinned 2026-09-20). Reads text, never a vector."""
+    """`rerank-3` by default (ADR-015). Reads text, never a vector."""
 
     def __init__(
         self, model: Optional[str] = None, transport: Optional[Transport] = None

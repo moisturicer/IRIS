@@ -1,8 +1,5 @@
-"""Turning stored rectangles into drawable ones (IR-334).
-
-Pure: no database, no Django. The rule under test is the one a reader feels —
-a highlight lands on the passage, or no highlight is drawn at all. There is no
-third outcome, and a box in the wrong place is the failure this guards.
+"""Turning stored rectangles into drawable ones (IR-334): a highlight lands on the
+passage, or none is drawn. A box in the wrong place is the failure.
 """
 
 from apps.ai.regions import Region, normalized_regions, regions_wire
@@ -44,9 +41,7 @@ class NormalizationTests:
         )
 
     def test_coordinates_outside_the_page_are_clamped_rather_than_dropped(self):
-        """A rect a few points past the trim edge is a real passage slightly
-        mismeasured, not a wrong one. Clamping keeps the highlight on the
-        text; dropping it would lose a real citation's mark."""
+        """A rect just past the trim edge is a real passage slightly mismeasured: clamp, don't drop."""
         (region,) = normalized_regions(
             [box(left=-10.0, right=700.0)], LETTER
         )
@@ -68,9 +63,7 @@ class NothingIsBetterThanWrongTests:
         assert normalized_regions([box(top=158.4, bottom=79.2)], LETTER) == ()
 
     def test_a_rectangle_on_a_page_of_unknown_size_is_not_sent(self):
-        """Without the page's size there is no honest way to normalize it, and
-        guessing a size puts the box somewhere arbitrary. The page itself
-        still travels separately, so the citation still opens correctly."""
+        """Without the page size a box can't be placed; the citation still opens on the page."""
         assert normalized_regions([box(page=9)], LETTER) == ()
 
     def test_a_page_recorded_with_zero_width_is_not_sent(self):

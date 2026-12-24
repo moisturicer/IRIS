@@ -1,9 +1,5 @@
-"""GET /api/v1/ai/records/<id>/overview/ (IR-334, IR-435).
-
-`PaperAiOverview` used to fire `/ai/ask/` on every mount -- a paid vendor
-call on every page view, for an answer that cannot change until the record is
-re-chunked. The tests pin down that the endpoint queues generation once and
-never waits for the vendor call inside a reader's request.
+"""GET /api/v1/ai/records/<id>/overview/ (IR-334, IR-435): generation is queued once
+and a reader's request never waits on the vendor.
 """
 
 import pytest
@@ -264,11 +260,7 @@ class LostClaimsAreRecoveredTests:
 
 
 class SummaryRunsAsItsOwnInferenceTaskTests:
-    """IR-380: the overview stops borrowing the answer path's model.
-
-    Driven through the endpoint rather than at `overview_for`, because the
-    property that matters is which model a page view actually reaches.
-    """
+    """IR-380: the overview does not borrow the answer path's model."""
 
     @pytest.fixture
     def built_configs(self, monkeypatch):

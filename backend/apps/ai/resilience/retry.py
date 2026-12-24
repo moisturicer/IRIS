@@ -1,12 +1,5 @@
-"""Bounded retry with backoff (IR-132).
-
-A slow or flaky vendor should cost a few extra seconds, not an unbounded wait
-and not a thundering herd. ``sleep`` is injected so the tests assert the
-*schedule* rather than living through it.
-
-Deliberately does **not** retry everything. A refusal the vendor will repeat --
-a bad key, a malformed request, a rate limit -- is not made better by asking
-again, and retrying a rate limit specifically makes the outage worse.
+"""Bounded retry with backoff. Refusals the vendor will repeat are not retried, and
+retrying a rate limit makes the outage worse.
 """
 
 from __future__ import annotations
@@ -26,24 +19,11 @@ def retry_with_backoff(
     give_up_on_kind: Sequence[object] = (),
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
-    """Call ``operation``, retrying transient failures with doubling delays.
+    """Call `operation`, retrying transient failures with doubling delays.
 
-    ``give_up_on`` wins over ``retry_on``, so a caller can say "retry network
-    errors, but never a rate limit" without having to enumerate every network
-    error. The last failure is re-raised rather than wrapped: the caller's
-    circuit breaker needs to see the real exception to count it.
-
-    ``give_up_on_kind`` is the same idea read a different way (IR-320): the
-    vendor boundary raises one exception type for many failures
-    (``LLMUnavailable``, ``VoyageError``), so a bad key and a dropped
-    connection cannot be told apart by ``give_up_on``'s exception-type list --
-    only by the ``.kind`` the boundary already attached. This module stays
-    generic and does not import that vocabulary; a caller passes the members
-    it wants to give up on (typically from ``apps.ai.providers.errors
-    .ErrorKind``), and an exception with no ``.kind`` attribute -- anything
-    not raised by a classified adapter boundary -- never matches, so passing
-    this for a plain exception type is a no-op. Checked alongside
-    ``give_up_on``, with the same "wins over retry" precedence.
+    `give_up_on` and `give_up_on_kind` win over `retry_on`. The kind form matches the
+    `.kind` adapters attach, since they raise one exception type for many failures.
+    The last failure is re-raised unwrapped, so the breaker sees it.
     """
     if attempts < 1:
         raise ValueError(f"attempts must be at least 1, got {attempts}")

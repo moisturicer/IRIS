@@ -1,22 +1,13 @@
-"""May this record's content leave the deployment? (IR-127, ADR-052)
+"""May this record's content leave the deployment? (ADR-015, ADR-052)
 
-[ADR-015] §Security Impact puts a gate in front of every outbound call to a
-commercial AI vendor, and this is it. Anything refused here is **not sent to
-Voyage and is not AI-processed by any provider** -- there is no local model to
-fall back to (ADR-008 rejected one, and ADR-015's original local lane was
-removed the same day for contradicting that). A refusal degrades to the same
-PostgreSQL full-text path a vendor outage degrades to.
+Refused content is sent to no AI provider; answers degrade to full-text search.
 
-Four facts, kept independent because a single combined flag is how a case goes
-missing: IP status, embargo, consent (ADR-015), and publication (ADR-052 as
-amended 2026-11-21, IR-1252: only a published paper reaches the AI, because Ask
-IRIS should see what users can see). An IP mark refuses until ITSO releases it
-(ADR-052 §11-13), and that release opens nothing else.
+Four independent facts: IP status, embargo, consent and publication. An IP mark
+refuses until ITSO releases it, which opens nothing else.
 
-Pure -- no database, no network, no clock. **It reads an embargo's state and
-never its date** (ADR-052 §9): text sent to a vendor cannot be recalled, so a
-date passing must not be what sends it. The decision is a value, not a side
-effect; enforcing it is the caller's job (D and E).
+Pure. It reads an embargo's state, never its date: sent text cannot be recalled,
+so a date passing must not be what sends it. Enforcing the decision is the
+caller's job.
 """
 
 from __future__ import annotations
@@ -28,8 +19,7 @@ from core.enums import EmbargoState
 
 
 class Reason(enum.Enum):
-    """Why a disclosure was refused. One member per independent input, plus
-    the unknown case, so a caller can log precisely what to fix."""
+    """Why a disclosure was refused, one member per input plus unknown."""
 
     UNRELEASED_IP = "unreleased_ip"
     EMBARGOED = "embargoed"
@@ -56,21 +46,14 @@ _EXPLANATIONS = {
 
 @dataclass(frozen=True)
 class DisclosureInputs:
-    """The governing facts, as values rather than as a ``Record``.
-
-    Taking facts rather than a model keeps this testable without a database
-    and keeps the policy usable for a chunk, a record, or anything else that
-    can answer these three questions.
-    """
+    """The governing facts as values, testable without a database."""
 
     is_ip: bool
     embargo: EmbargoState
     consent_given: bool
-    #: ITSO's release of the mark (KTTO's until IR-1355). Defaults to unreleased, so a caller that
-    #: forgets it is refused rather than let through.
+    # ITSO's release of the mark; defaults to unreleased so a forgetful caller is refused.
     ip_released: bool = False
-    #: Published and not deleted (IR-1252). Defaults to unpublished, so a caller
-    #: that forgets it is refused rather than let through.
+    # Published and not deleted; defaults to unpublished so a forgetful caller is refused.
     published: bool = False
 
 
@@ -84,7 +67,6 @@ class Decision:
         return self.allowed
 
     def explain(self) -> str:
-        """A sentence a caller can log, so every call site does not invent one."""
         if self.allowed:
             return "disclosure permitted"
         causes = "; ".join(_EXPLANATIONS[reason] for reason in self.reasons)
@@ -92,8 +74,7 @@ class Decision:
 
 
 def _embargo_reason(embargo: EmbargoState) -> Reason | None:
-    """ADR-052 §3 as amended for IR-882. Only a release allows, so anything
-    unrecognised refuses as unknown rather than reading as permission."""
+    """Only a release allows; anything unrecognised refuses as unknown (ADR-052)."""
     if embargo == EmbargoState.RELEASED:
         return None
     if embargo == EmbargoState.ACTIVE:
@@ -102,10 +83,8 @@ def _embargo_reason(embargo: EmbargoState) -> Reason | None:
 
 
 def may_disclose(inputs: DisclosureInputs) -> Decision:
-    """Decide whether this content may be sent to a commercial AI vendor.
-
-    Every failing input is reported, not just the first: a refusal naming one
-    cause sends the reader to fix one thing and be refused again.
+    """Decide whether this content may be sent to a commercial AI vendor. Every failing
+    input is reported, not just the first.
     """
     reasons: list[Reason] = []
 

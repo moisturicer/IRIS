@@ -1,10 +1,8 @@
-"""Formulas as exact LaTeX (IR-1102, ADR-067 §Amendment).
+"""Formulas as exact LaTeX (ADR-067).
 
-Each stored Formula crop is read by the formula transcription model, which
-returns LaTeX and a one-line description. A refused, unreadable or unavailable
-call leaves the formula as its crop: the Extractor's OCR text is never used.
-Readers are shown the LaTeX; with ``AI_FORMULA_TEXT_INDEXED`` on, the LaTeX and
-description are also searchable.
+A refused or failed call leaves the formula as its crop; the Extractor's OCR text
+is never used. Readers see the LaTeX; `AI_FORMULA_TEXT_INDEXED` makes it and its
+description searchable.
 """
 
 from __future__ import annotations

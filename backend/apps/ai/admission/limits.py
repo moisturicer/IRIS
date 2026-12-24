@@ -1,10 +1,7 @@
-"""The admission settings, read and checked (IR-545, ADR-041).
+"""The admission settings, read and checked (ADR-041).
 
-**Fail closed.** No limit has a default. With `AI_PROVIDER_ADMISSION=enforce`
-and any limit unset, `read_limits()` raises `NotConfigured` and every paid
-attempt is refused. A *malformed* value is different: it stops Django at
-startup (`verify_admission_configuration`), because it is a typo rather than
-a decision nobody has made yet.
+Fail closed: no limit has a default, and an unset one refuses all paid work. A
+malformed one stops Django at startup.
 """
 
 from __future__ import annotations
@@ -22,7 +19,6 @@ OFF = "off"
 ENFORCE = "enforce"
 MODES = (OFF, ENFORCE)
 
-#: Every limit setting, in the order an operator would fill them in.
 CAMPAIGN_SETTINGS = (
     "AI_ADMISSION_CAMPAIGN_MAX_ATTEMPTS",
     "AI_ADMISSION_CAMPAIGN_MAX_INPUT_TOKENS",
@@ -49,9 +45,8 @@ REQUIRED_SETTINGS = (
     "AI_ADMISSION_QUEUE_PER_USER",
 )
 
-#: What an off-campus read costs: Unstructured's flat price per page (IR-983),
-#: held as one credit a page. Required only for extraction, so an unset one
-#: refuses extraction and nothing else.
+# Unstructured's price per page. Required only for extraction, so unset refuses
+# only that.
 EXTRACTION_SETTINGS = ("AI_ADMISSION_EXTRACTION_UNSTRUCTURED_USD_PER_PAGE",)
 
 
@@ -70,7 +65,6 @@ class Ceiling:
     active_ms: Optional[int] = None
 
     def scaled(self, fraction: float) -> "Ceiling":
-        """The share of this ceiling spendable before the reserve, rounded down."""
         return Ceiling(
             attempts=math.floor(self.attempts * fraction),
             input_tokens=math.floor(self.input_tokens * fraction),
@@ -91,7 +85,7 @@ class LongPrompt:
 
 @dataclass(frozen=True)
 class Price:
-    """US$ per million tokens -- numerically, micro-dollars per token."""
+    """US$ per million tokens, which is micro-dollars per token."""
 
     input: float
     output: float
@@ -120,7 +114,6 @@ class Limits:
 
     @property
     def spendable(self) -> Ceiling:
-        """The campaign less its protected reserve, unless that is released."""
         if self.reserve_released:
             return self.campaign
         return self.campaign.scaled(1 - self.reserve_fraction)
@@ -219,7 +212,6 @@ def _micros(usd: float) -> int:
 
 
 def read_limits() -> Limits:
-    """Every limit, or `NotConfigured` naming the unset ones."""
     missing = [name for name in REQUIRED_SETTINGS if not _raw(name)]
     if missing:
         raise NotConfigured(", ".join(missing))
@@ -259,8 +251,7 @@ def read_limits() -> Limits:
 
 @dataclass(frozen=True)
 class ExtractionPrice:
-    """A credit's price and the credits one page may cost. Unstructured bills
-    a flat price per page, held as one credit a page (IR-983)."""
+    """Unstructured bills a flat price per page, held as one credit a page."""
 
     credit_usd: Decimal
     credits_per_page: Decimal
@@ -293,7 +284,6 @@ def selected_extractor() -> str:
 
 
 def read_extraction_price() -> ExtractionPrice:
-    """Unstructured's price per page, or `NotConfigured` naming the unset setting."""
     missing = [name for name in EXTRACTION_SETTINGS if not _raw(name)]
     if missing:
         raise NotConfigured(", ".join(missing))
@@ -317,10 +307,8 @@ def output_cap() -> Optional[int]:
 
 
 def verify_admission_configuration() -> None:
-    """Startup check, from `AiConfig.ready()`.
-
-    Refuses an unknown mode and a malformed limit under `enforce`. Unset
-    limits are *not* a startup error -- they refuse paid work instead.
+    """Startup check: refuses an unknown mode or a malformed limit. Unset limits refuse
+    paid work instead.
     """
     if mode() not in MODES:
         raise ImproperlyConfigured(

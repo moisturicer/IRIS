@@ -1,21 +1,7 @@
-"""Degrading to full-text search when the vendor is unreachable (IR-132).
+"""Degrading to full-text search when the vendor is unreachable (ADR-008).
 
-ADR-008 already chose the fallback: PostgreSQL full-text search, the same path
-the system used before vectors existed. This wires it to the circuit breaker so
-a Voyage outage degrades search instead of taking the feature down.
-
-**The degraded path uses the same visibility predicate as the healthy one.**
-There used to be a second record-level FTS module filtered by
-`publicly_visible()` -- a *different*, narrower predicate -- and reusing it
-here would have meant the answer a reader gets depends on whether the vendor
-happened to be up. ADR-014 rejected that, so this fallback searches chunks
-through `visible_to(user)` like everything else. IR-285 then deleted the other
-module outright, so the choice is no longer available to make wrongly.
-
-**The indication reaches the caller as data, in the result itself.** It used
-to ride on a `list` subclass so that a caller could iterate unchanged; that
-ergonomic is what let `RerankingRetriever` drop it (IR-279). It is now a field
-on `RetrievalResult`, which a decorator has to work to lose.
+The degraded path uses the same `visible_to(user)` predicate as the healthy one,
+so what a reader may see never depends on the vendor being up (ADR-014).
 """
 
 from __future__ import annotations
@@ -41,37 +27,17 @@ logger = logging.getLogger(__name__)
 
 
 def is_vendor_unavailable(exc: BaseException) -> bool:
-    """The two failures this module can name without importing an adapter
-    (IR-132): IRIS's own resilience signals, raised only when a vendor call
-    was refused outright (an open circuit) or already over its own budget (a
-    spent rate limit).
-
-    Exported so a composition root can extend it with a vendor-specific
-    ``.kind`` check -- a raw ``VoyageError`` is not always one of these two,
-    see ``composition._vendor_failures`` (IR-320) -- without duplicating this
-    half of the decision.
+    """The failures nameable without importing an adapter: an open circuit or a spent
+    rate limit. A composition root extends this for vendor errors.
     """
     return isinstance(exc, (CircuitOpen, RateLimited))
 
 
 class FullTextRetriever(Retriever):
-    """Chunk-level FTS, visibility-filtered exactly like the vector path.
+    """Chunk-level full-text search, visibility-filtered like the vector path.
 
-    Reads `DocumentChunk.search_vector`, the stored column a trigger keeps
-    current (IR-393, ADR-033 §2), instead of building one per chunk per query.
-    The query is otherwise unchanged, and so are the answers.
-
-    `rank > 0` is kept rather than the `@@` match the GIN index could answer,
-    because they are not the same predicate: `ts_rank` does not consult `@@`,
-    so it scores a passage holding *some* of a multi-word question's terms
-    while `@@` on `plainto_tsquery` demands all of them. On the development
-    corpus, "pond sampling" returned 20 passages under `rank > 0` and none
-    under `@@`. The index is here for the hybrid retrieval that follows.
-
-    ``record``, like `TwoStageRetriever`'s, narrows the search to one Record
-    (IR-298) -- constructed by the composition root, not threaded through
-    `retrieve`, so a degraded Paper Chat answer keeps its scope instead of
-    quietly widening because the vendor happened to be down.
+    `rank > 0`, not the `@@` match: `@@` demands every query term, `ts_rank` scores a
+    passage holding some. `record` narrows to one Record on the degraded path too.
     """
 
     def __init__(
@@ -81,9 +47,9 @@ class FullTextRetriever(Retriever):
         trial_variant: Optional[str] = None,
     ) -> None:
         self._record = record
-        # A set of Record ids (IR-500), intersected with `visible_to`.
+        # A set of Record ids, intersected with `visible_to`.
         self._records = records
-        # Evaluation only (IR-1051): read a trial chunk set instead.
+        # Evaluation only: read a trial chunk set instead.
         self._trial_variant = trial_variant
 
     def retrieve(self, question: str, user, limit: int = 20):
@@ -136,19 +102,8 @@ class FullTextRetriever(Retriever):
 class DegradableRetriever(Retriever):
     """Tries the vector path; falls back to full text when the vendor is out.
 
-    Only falls back for failures that mean *the vendor is unavailable* --
-    an open circuit, an exhausted rate limit, a network or timeout failure. A
-    bug in our own query is not a vendor outage, and silently returning
-    keyword results for it would hide the bug behind slightly worse answers,
-    which is how a defect survives a release. Nor is every vendor error an
-    outage (IR-320): an auth failure or a rejected oversized prompt will fail
-    identically against full text, so degrading past them would hide a real
-    problem the same way.
-
-    ``degrade_on`` is a predicate rather than a tuple of exception types,
-    because that distinction cannot be made by type alone -- a single vendor
-    exception (``VoyageError``) can be either kind of failure, and only its
-    ``.kind`` attribute says which.
+    A bug of ours, an auth failure or an oversized prompt is not an outage and must
+    surface. `degrade_on` is a predicate because one vendor exception can be either.
     """
 
     def __init__(
@@ -172,7 +127,4 @@ class DegradableRetriever(Retriever):
             )
             return self._fallback.retrieve(question, user, limit=limit)
 
-        # Returned as it came: the primary is a `Retriever`, so its result
-        # already says how it was produced. Rewrapping it here is what would
-        # overwrite that.
         return results

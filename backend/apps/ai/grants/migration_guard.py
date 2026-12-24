@@ -1,6 +1,5 @@
-"""Migrations never run as a research runtime login (IR-718, ADR-049 §7).
-
-Checked on every `migrate`, forward or back, via `pre_migrate`.
+"""Migrations never run as a research runtime login (ADR-049). Checked on every
+`migrate`, via `pre_migrate`.
 """
 
 from __future__ import annotations
@@ -31,7 +30,6 @@ def runtime_role_of_login(cursor) -> str | None:
 
 
 def refuse_runtime_login(sender=None, using="default", **kwargs) -> None:
-    """`pre_migrate` receiver."""
     with connections[using].cursor() as cursor:
         role = runtime_role_of_login(cursor)
     if role is not None:

@@ -1,10 +1,5 @@
-"""The shared token bucket (IR-132).
-
-Tested against a fake Redis that implements the two operations the bucket
-actually uses. That is deliberate rather than lazy: the property under test is
-that the *state lives outside the process*, and a fake store shared between two
-bucket instances demonstrates that far more directly than one real Redis and
-one process ever could.
+"""The shared token bucket, against a fake Redis: two instances sharing one store
+show the state lives outside the process.
 """
 
 import pytest
@@ -70,8 +65,7 @@ class BucketTests:
         bucket.spend(100)  # a new window, a fresh budget
 
     def test_a_refused_spend_does_not_consume_the_budget(self):
-        """Otherwise a caller that is over the limit keeps burning the window
-        it is already locked out of, and never recovers within it."""
+        """Otherwise a caller over the limit burns its window and never recovers."""
         redis = FakeRedis()
         bucket = TokenBucket(redis, Lane.QUERY, budget=100, window_seconds=60)
         bucket.spend(95)
@@ -82,12 +76,7 @@ class BucketTests:
 
 
 class SharedAcrossReplicasTests:
-    """The reason this is Redis and not a counter.
-
-    The reference implementation ADR-015 borrows from holds counters in process
-    memory, which is correct with one process and wrong with four: the account
-    sees four times the intended rate.
-    """
+    """In-process counters would let four replicas spend four times the rate."""
 
     def test_two_instances_sharing_a_store_share_one_budget(self):
         redis = FakeRedis()
@@ -99,9 +88,7 @@ class SharedAcrossReplicasTests:
             replica_two.spend(60)
 
     def test_a_process_local_counter_would_have_allowed_it(self):
-        """Stated as a test so the property is not merely asserted in a
-        comment: two buckets with *separate* stores do not see each other,
-        which is exactly the bug."""
+        """Separate stores do not see each other, which is the bug."""
         one = TokenBucket(FakeRedis(), Lane.QUERY, budget=100, window_seconds=60)
         two = TokenBucket(FakeRedis(), Lane.QUERY, budget=100, window_seconds=60)
 
@@ -110,8 +97,7 @@ class SharedAcrossReplicasTests:
 
 
 class LaneTests:
-    """A bulkhead: a bulk backfill must not starve someone waiting on an
-    answer."""
+    """A backfill must not starve someone waiting on an answer."""
 
     def test_the_lanes_hold_separate_budgets(self):
         redis = FakeRedis()
@@ -131,8 +117,6 @@ class LaneTests:
         query.spend(10)
 
     def test_the_query_lane_is_given_the_larger_share(self):
-        """ADR-015's priority rule, expressed as configuration rather than
-        left to whoever sets the environment variables."""
         assert lane_budget(Lane.QUERY, total=1000) > lane_budget(Lane.INGESTION, total=1000)
 
     def test_the_lane_budgets_do_not_exceed_the_account_budget(self):

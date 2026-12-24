@@ -1,1 +1,1 @@
-"""Delegated research grants (IR-717, ADR-049 §6-7)."""
+"""Delegated research grants (ADR-049)."""

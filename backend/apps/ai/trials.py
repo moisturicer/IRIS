@@ -1,20 +1,12 @@
-"""Trial chunk sets: measure a chunking variant beside the live one (IR-1051).
+"""Trial chunk sets: measure a chunking variant beside the live one.
 
-A trial set is a ChunkSet with ``trial_variant`` set. A database constraint
-keeps it inactive, so no reader path (they all read ``is_active=True``) ever
-sees it. Only ``CompositionRoot.for_trial`` retrieves from it, and only
-``eval_retrieval --variant`` uses that.
+A trial set has `trial_variant` set and a constraint keeps it inactive, so no
+reader path sees it; only evaluation retrieves from it.
 
-A variant is ``<extractor>:<strategy>:<options>``. A blank extractor or
-strategy means "what production uses". Options are comma-separated
-``key=value`` pairs: the ChunkingOptions fields, plus ``trail=on|off|shuffled``
-for the heading-trail test (Kuehlkamp et al. 2026, arXiv 2610.10170), and
-``windows=count|section`` for how long papers are cut for embedding (IR-1056).
-
-Trial sets are built from the stored extraction, so there is no vendor
-re-read. A chunk whose text already has a vector for that record in the
-space reuses it. Only new text is embedded, so a variant identical to the
-active set costs nothing.
+A variant is `<extractor>:<strategy>:<options>`; blank means production's. Options
+are ChunkingOptions fields plus `trail=on|off|shuffled` and
+`windows=count|section`. Built from the stored extraction, reusing vectors for
+unchanged text, so only new text is embedded.
 """
 
 from __future__ import annotations
@@ -88,7 +80,7 @@ class Variant:
 
 
 def parse_variant(text: str) -> Variant:
-    """``name=<extractor>:<strategy>:<options>``."""
+    """`name=<extractor>:<strategy>:<options>`"""
     name, sep, spec = text.partition("=")
     if not sep or not _NAME.match(name):
         raise VariantError(
@@ -121,9 +113,6 @@ def parse_variant(text: str) -> Variant:
     return Variant(name, extractor, strategy, tuple(sorted(options)))
 
 
-# -- the heading trail -------------------------------------------------------
-
-
 def _body(chunk) -> str:
     prefix = PATH_SEPARATOR.join(chunk.context_path)
     if prefix and chunk.text.startswith(prefix + TRAIL_JOIN):
@@ -132,11 +121,10 @@ def _body(chunk) -> str:
 
 
 def with_trail(chunk_set: ChunkSet, mode: str) -> ChunkSet:
-    """``chunk_set`` with its heading trails kept, dropped, or shuffled.
+    """`chunk_set` with heading trails kept, dropped or shuffled.
 
-    Shuffled is the placebo: every chunk keeps a real trail, just not its
-    own, under a permutation seeded by the set's hash so a rebuild matches.
-    A heading-only chunk keeps its text when the trail is dropped.
+    Shuffled is the placebo, seeded by the set's hash so a rebuild matches. A
+    heading-only chunk keeps its text when dropped.
     """
     if mode == "on" or not chunk_set.chunks:
         return chunk_set
@@ -154,9 +142,6 @@ def with_trail(chunk_set: ChunkSet, mode: str) -> ChunkSet:
         ))
     chunks = tuple(chunks)
     return replace(chunk_set, chunks=chunks, content_hash=chunkset_hash(chunks))
-
-
-# -- the plan ------------------------------------------------------------------
 
 
 @dataclass
@@ -249,10 +234,8 @@ def _check_spec(variant: Variant) -> None:
 
 def plan_trial(variant: Variant, *, space_id: int,
                base: Optional[ChunkingOptions] = None) -> TrialPlan:
-    """Chunk every record with an active set under ``variant``, in memory.
-
-    Writes nothing and calls no vendor. A record whose stored extraction is
-    missing, unreadable, or from another extractor is skipped and named.
+    """Chunk every record with an active set under `variant`, in memory. Writes nothing,
+    calls no vendor, and names the records it skips.
     """
     from apps.ai.figure_descriptions import with_descriptions
     from apps.ai.formula_transcriptions import with_formulas
@@ -304,9 +287,6 @@ def plan_trial(variant: Variant, *, space_id: int,
     return plan
 
 
-# -- writing and embedding --------------------------------------------------
-
-
 @dataclass
 class TrialBuild:
     written: int = 0
@@ -324,7 +304,7 @@ def _options_json(chunk_set: ChunkSet, variant: Variant) -> dict:
 
 
 def _write_set(record_plan: RecordPlan, variant: Variant):
-    """The trial row for this record, reused when its content is unchanged."""
+    """The record's trial row, reused when its content is unchanged."""
     from django.db import transaction
 
     from apps.ai.models.chunk import ChunkSet as ChunkSetModel
@@ -402,8 +382,7 @@ def _embed_rest(row, space, provider, active_hash: str, windows: str) -> tuple[i
         _require_disclosure(Record.objects.get(pk=row.record_id))
     except EmbeddingRefused as exc:
         return 0, str(exc)
-    # Fenced on the active set's version: a trial is derived from the same
-    # source, so a change there stops the send here too.
+    # Fenced on the active set's version, since a trial derives from the same source.
     versions = {Dependency.passage(row.record_id, active_hash)}
     try:
         with OutboundGuard(principal=None, permits=default_permits).fence(lambda: versions):
@@ -454,9 +433,6 @@ def build_trial(plan: TrialPlan, *, provider=None) -> TrialBuild:
             if refused:
                 outcome.refused[record_plan.record_id] = refused
     return outcome
-
-
-# -- cleanup and provenance -------------------------------------------------
 
 
 def delete_trial_sets(variant: Optional[str] = None, *, dry_run: bool = False) -> dict:

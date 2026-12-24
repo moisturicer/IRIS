@@ -1,8 +1,4 @@
-"""research-8: repository questions are answered from the repository or declined (IR-1004).
-
-IR-995's F12 run: reader b was answered from general knowledge where the papers it
-can see say nothing, and repairs mentioned the draft the reader never saw.
-"""
+"""research-8: repository questions are answered from the repository or declined (IR-1004)."""
 
 import dataclasses
 import sys

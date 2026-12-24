@@ -1,10 +1,5 @@
-"""The vision tasks are reached only through the composition root (IR-378,
-IR-852, IR-1102).
-
-ADR-056 §10 gives `describe_figure` its one caller, `figure_describer()`, and
-ADR-067's amendment gives `transcribe_formula` its one, `formula_transcriber()`.
-A file scan rather than a Django test, like `test_one_retrieval_stack.py`: what
-is asserted is that no other module reaches for either.
+"""The vision tasks are reached only through the composition root. A file scan
+asserts no other module reaches for them.
 """
 
 import pathlib

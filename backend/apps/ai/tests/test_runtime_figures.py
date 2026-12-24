@@ -1,7 +1,4 @@
-"""Figures as Django serves them to the AI runtime (IR-1440, ADR-049).
-
-Every refusal must be the 404 of a Figure that does not exist, whoever asks.
-"""
+"""Figures as Django serves them to the AI runtime (IR-1440, ADR-049): every refusal is the same 404."""
 
 import base64
 import uuid

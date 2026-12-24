@@ -1,14 +1,5 @@
-"""A misconfigured Inference task fails at startup, not on a question (IR-379).
-
-Two shapes of mistake, and one non-mistake. A typo in a task name and a
-configured task with no key both take the deployment down; a task nobody
-configured is simply off, which is what lets this suite run on a machine with
-no vendor account at all.
-
-The rules are asserted as pure functions over crafted inputs -- the only way a
-fail-fast path gets verified without booting Django once per broken
-environment. One test does boot it, in a subprocess, to prove the check runs
-at startup rather than on first use.
+"""A misconfigured Inference task fails at startup, not on a question. An
+unconfigured task is simply off.
 """
 
 from __future__ import annotations
@@ -70,8 +61,6 @@ class UnknownTaskNameTests:
         assert unknown_task_problems(names) == ()
 
     def test_the_flat_llm_variables_are_not_task_names(self):
-        """These predate per-task configuration and still configure the one
-        account the flat settings describe."""
         assert unknown_task_problems([
             "LLM_BASE_URL",
             "LLM_API_KEY",
@@ -81,9 +70,7 @@ class UnknownTaskNameTests:
         ]) == ()
 
     def test_the_retired_cross_vendor_namespace_is_refused(self):
-        """IR-385 deleted the second vendor, so `LLM_FALLBACK_API_KEY` is a
-        key for a vendor nothing will call. It was a reserved segment while
-        it still worked; now it is a refusal naming what replaced it."""
+        """`LLM_FALLBACK_API_KEY` configures a vendor nothing will call, so it is refused."""
         problems = unknown_task_problems([
             "LLM_FALLBACK_BASE_URL",
             "LLM_FALLBACK_API_KEY",
@@ -95,11 +82,7 @@ class UnknownTaskNameTests:
         assert "LLM_FALLBACK_BASE_URL" in problem
 
     def test_the_retired_resolution_namespace_is_refused_with_its_rename(self):
-        """IR-383 moved resolution onto the `resolve` task. A leftover
-        `LLM_RESOLUTION_MODEL` configures nothing, and the value it most
-        likely still holds is the withdrawn model that broke every
-        follow-up -- so it is a refusal naming the replacement, not a
-        reserved segment that is quietly ignored."""
+        """A leftover `LLM_RESOLUTION_MODEL` likely holds a withdrawn model, so it is refused."""
         (problem,) = unknown_task_problems(["LLM_RESOLUTION_MODEL"])
 
         assert "LLM_RESOLUTION_MODEL" in problem
@@ -184,8 +167,7 @@ class BothRulesTogetherTests:
 
 
 class WhereATypoLivesTests:
-    """A mistyped name never becomes a Django setting -- nothing reads it --
-    so the scan has to look at the environment it was typed into."""
+    """A mistyped name never becomes a Django setting, so the environment is scanned."""
 
     pytestmark = pytest.mark.django_required
 
@@ -195,13 +177,8 @@ class WhereATypoLivesTests:
         assert "LLM_ANWSER_MODEL" in configured_environment()
 
     def test_a_dotenv_variable_is_seen(self, monkeypatch):
-        """Reached through the repository python-decouple already parsed, so
-        there is no second opinion about quoting or comments.
-
-        The repository this session actually loaded is not assumed: CI has no
-        ``backend/.env``, so decouple falls back to ``RepositoryEmpty``, which
-        carries no ``.data`` at all. Substituting a fake one covers both --
-        this session's own repository is never mutated.
+        """CI has no `backend/.env`, so decouple's repository has no `.data`; a fake covers
+        both.
         """
         from decouple import config
 
@@ -293,10 +270,7 @@ class StartupTests:
         assert "ANWSER" in result.stderr + result.stdout
 
     def test_manage_py_check_passes_with_no_vendor_keys_at_all(self):
-        """Running IRIS must not become conditional on having an account.
-
-        Nothing configured, which is what a fresh checkout looks like: the
-        shipped `LLM_MODEL` default is not a model anybody chose, so it does
+        """Nothing configured, like a fresh checkout: the shipped `LLM_MODEL` default does
         not make `answer` a configured task.
         """
         result = self._check(LLM_API_KEY="", LLM_ANSWER_API_KEY="", LLM_MODEL="")
@@ -304,10 +278,7 @@ class StartupTests:
         assert result.returncode == 0, result.stderr
 
     def test_manage_py_check_refuses_the_flat_settings_without_a_key(self):
-        """`answer` inherits the flat keys, so a model set there is a
-        configured task like any other -- this is the shape a long-standing
-        deployment actually has, and it was the reported failure: a reader's
-        question, not a deploy, discovering the missing key."""
+        """`answer` inherits the flat keys, so a model set there is a configured task."""
         result = self._check(LLM_MODEL="some-model", LLM_API_KEY="")
 
         assert result.returncode != 0

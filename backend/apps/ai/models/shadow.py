@@ -1,8 +1,5 @@
-"""The evidence decision's shadow record (IR-466, ADR-035 §10).
-
-One row per Turn: pending -> running -> completed / failed / skipped, moved
-only by `apps.ai.evidence.shadow`. Holds no model text, and cascades from the
-Turn so a deleted Conversation takes it along.
+"""The evidence decision's shadow record (ADR-035): one row per Turn, no model text,
+cascading from the Turn.
 """
 
 from django.db import models

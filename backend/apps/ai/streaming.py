@@ -1,8 +1,5 @@
-"""SSE that streams under ASGI too (IR-504).
-
-Django buffers a sync stream to the end under ASGI. Here the generator runs
-in one call on the request's own thread, so its DB connection and context
-variables stay together, and each chunk reaches the loop as it is made.
+"""SSE that streams under ASGI too, where Django buffers a sync stream. The generator
+runs on the request's own thread, keeping its DB connection and context variables.
 """
 
 from __future__ import annotations

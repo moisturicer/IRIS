@@ -1,14 +1,5 @@
-"""The headline test for IR-129, and the reason `Retriever` is a seam at all.
-
-Given a user and a corpus containing chunks they cannot read, retrieval must
-never return one -- not ranked lower, not filtered afterwards, **never
-returned**. Asserted at the seam across every visibility ground
-`Record.objects.visible_to` distinguishes, because a citation that points at a
-record the reader cannot open is a confidentiality breach rather than a bug.
-
-Runs against a deterministic fake embedder, so it needs no vendor account. A
-security test that only runs where a paid API key is configured is a security
-test that does not run.
+"""Retrieval must never return a chunk the user cannot read, not even ranked lower
+(IR-129), across every ground `Record.objects.visible_to` distinguishes.
 """
 
 import pytest
@@ -36,12 +27,7 @@ DIMENSIONS = VECTOR_COLUMN_DIMENSIONS
 
 @pytest.fixture
 def space(db):
-    """The active space, not a new one.
-
-    `one_active_embedding_space` is a database constraint: exactly one row may
-    be active, which is what stops indexing and querying silently disagreeing.
-    A test that created its own would be testing a state production forbids.
-    """
+    """The seeded active space: the database allows exactly one."""
     existing = EmbeddingSpace.objects.filter(state="active").first()
     if existing is not None:
         return existing

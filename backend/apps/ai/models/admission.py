@@ -1,29 +1,16 @@
-"""What every paid provider attempt reserved and was charged (IR-545, ADR-041).
+"""What every paid provider attempt reserved and was charged (ADR-041).
 
-Two tables, both written only through the `admission` database alias so a
-reservation commits on its own, whatever transaction its caller is inside.
-
-`ProviderCampaign` is one spending ceiling and its running totals. Its row is
-the lock: every admission takes it ``FOR UPDATE``, so two processes, workers or
-replicas cannot both read "one attempt left" and both spend it.
-
-`ProviderReservation` is one physical attempt -- one HTTP request to a vendor,
-including a retry or a fallback model. It is written *before* the request is
-sent, holding the worst case the request could cost, and settled afterwards
-to what the vendor reported. An attempt whose usage never comes back keeps
-its reservation as its charge: unknown is conservative, not zero.
-
-The campaign's ``charged_*`` columns are the sum of every reservation's
-``charge_*`` columns, kept in step inside the same transaction; a test checks
-the invariant.
+Both tables are written only through the `admission` alias, so a reservation
+commits whatever transaction the caller is in. The campaign row is the lock. A
+reservation holds the worst case, written before sending; unreported usage stays
+at it. Campaign `charged_*` totals equal the sum of reservation charges.
 """
 
 from django.db import models
 
 OPEN = "open"
 SETTLED = "settled"
-#: Its lease ran out with no settlement: the worker died or stalled. Charged
-#: at its reservation, and no longer holding a concurrency slot.
+# Lease ran out unsettled: charged at its reservation, no longer holding a slot.
 ABANDONED = "abandoned"
 #: Admitted, then never sent: nothing to pay for.
 RELEASED = "released"
@@ -56,20 +43,17 @@ class ProviderReservation(models.Model):
     )
     #: The workload that caused the call: chat, research, ingestion, ...
     lane = models.CharField(max_length=32)
-    #: A digest of the vendor endpoint and key, never the key itself. Two
-    #: lanes or tasks sharing a credential share this, and its limit.
+    # A digest of the vendor endpoint and key, never the key; shared credentials share a limit.
     account = models.CharField(max_length=32)
     #: `embed`, `rerank`, `llm` or `decision`.
     operation = models.CharField(max_length=16)
     model = models.CharField(max_length=128)
-    #: The run that owns the call (``ask:<uuid>`` for a queued question), or
-    #: blank outside one. Per-run caps sum over it.
+    # The run that owns the call (`ask:<uuid>`), or blank; per-run caps sum over it.
     run_key = models.CharField(max_length=64, blank=True)
     work_key = models.CharField(max_length=64, blank=True, db_index=True)
     state = models.CharField(max_length=16, choices=_STATES, default=OPEN)
     created_at = models.DateTimeField()
-    #: Until this moment the attempt may still be talking to the vendor, so
-    #: it holds its concurrency slot. Renewed while a stream is still arriving.
+    # Holds a concurrency slot until then; renewed while a stream still arrives.
     lease_expires_at = models.DateTimeField()
     settled_at = models.DateTimeField(null=True, blank=True)
     #: Whether the request was actually handed to the transport. An attempt
@@ -86,15 +70,14 @@ class ProviderReservation(models.Model):
     charge_output_tokens = models.BigIntegerField()
     charge_cost_micros = models.BigIntegerField()
     charge_active_ms = models.BigIntegerField()
-    #: Of the charged input, what the vendor served from its prompt cache; null when
-    #: unreported. Recorded for measurement only: the charge is never discounted (IR-953).
+    # Input served from the vendor's prompt cache, null when unreported. Measurement
+    # only: the charge is never discounted.
     cached_input_tokens = models.BigIntegerField(null=True, blank=True)
-    #: 1 while it counts as a physical attempt; 0 once released unsent.
+    # 1 while it counts as an attempt; 0 once released unsent.
     charge_attempts = models.PositiveSmallIntegerField(default=1)
-    #: The runtime that wrote the row and alone settles it (IR-725).
+    # The runtime that wrote the row and alone settles it.
     owner = models.CharField(max_length=16, default=DJANGO, db_default=DJANGO)
-    #: Why the attempt was made (answer, repair, compaction, ...) and the
-    #: prompt or contract version it ran under. Never a prompt body.
+    # Why the attempt was made and under which prompt version. Never a prompt body.
     purpose = models.CharField(max_length=32, blank=True, default="", db_default="")
     purpose_version = models.CharField(max_length=64, blank=True, default="", db_default="")
 
