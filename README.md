@@ -4,7 +4,7 @@ IRIS is the research and intellectual-property disclosure system of **Cebu Insti
 
 It is a four-person capstone thesis with a commercial track. The thesis contribution is the **review workflow**, and **Ask IRIS**, the cited question-answering over the institution's own papers, is thesis-critical too.
 
-**Live:** https://iris-citu.duckdns.org/ · **Decisions:** [`docs/adr/`](docs/adr/README.md) · **Issue tracker:** [Jira project `IR`](https://citiris.atlassian.net/browse/IR) · **Thesis documents:** [IRIS Software Engineering](https://docs.google.com/document/d/11x7HHxNPOQNLI91OU1QJ-aPWFKvK1yDwb4p-PaFHVcE/edit?usp=sharing)
+**Live:** https://iris-citu.duckdns.org/ · **Decisions:** [`docs/adr/`](docs/adr/README.md) · **Issue tracker:** [Jira project `IR`](https://citiris.atlassian.net/browse/IR) (team only; [public ticket list](docs/jira-tickets.md)) · **Thesis documents:** [IRIS Software Engineering](https://docs.google.com/document/d/11x7HHxNPOQNLI91OU1QJ-aPWFKvK1yDwb4p-PaFHVcE/edit?usp=sharing)
 
 ---
 
@@ -402,7 +402,8 @@ When these sources disagree, the higher one wins and the lower one is corrected:
 | [Evaluation](docs/evaluation/README.md) | Retrieval and answer-quality evaluation |
 | [Deployment](deploy/README.md) | Server setup and updates |
 | [Changelog](CHANGELOG.md) | Version history |
-| [Jira project `IR`](https://citiris.atlassian.net/browse/IR) | The backlog and board |
+| [Jira project `IR`](https://citiris.atlassian.net/browse/IR) | The backlog and board; needs a Jira account |
+| [Jira tickets](docs/jira-tickets.md) | Every ticket's title, type and status, for readers without a Jira account |
 | [IRIS Software Engineering](https://docs.google.com/document/d/11x7HHxNPOQNLI91OU1QJ-aPWFKvK1yDwb4p-PaFHVcE/edit?usp=sharing) (Google Doc) | The team's software engineering documents for the thesis |
 
 `docs/SRS.md` and `docs/SDD.md` are frozen thesis deliverables (2026-09-03). They are not maintained and are not an authority for engineering work.
