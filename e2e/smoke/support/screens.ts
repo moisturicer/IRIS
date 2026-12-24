@@ -293,6 +293,22 @@ const AUDIT_EVENT = {
   record: 101, record_title: LONG_TITLE, metadata: {}, created_at: when("11-05"),
 };
 
+/** Discover with one published paper. */
+function discover(api: MockApi) {
+  shell(api, "Student");
+  api.on("GET", "/records/classifications/", paginated([{ id: 1, name: "Agriculture" }]));
+  api.on("GET", "/records/psced-classifications/", paginated([]));
+  api.on("GET", "/records/record-types/", paginated([{ id: 1, name: "Thesis / Research" }]));
+  api.on("GET", "/colleges/", paginated([]));
+  api.on("GET", "/records/facets/", { years: [2025] });
+  api.on("GET", "/records/interests/", { classifications: [], psced: [] });
+  api.on("GET", "/records/", paginated([PAPER]));
+  api.on("GET", "/users/search/", { count: 0, next: null, results: [] });
+  api.on("GET", "/library/saves/", { results: [] });
+  // IR-572: folders are read with the saves.
+  api.on("GET", "/library/folders/", { results: [], limit: 10 });
+}
+
 // Ask IRIS runs on the AI runtime (IR-957): its history, and the conversation an address opens.
 const askIrisMocks = wrap("Student", (api) => {
   api.on("GET", "/ai/runtime/conversations", { protocol: "runs-reader-1", conversations: [] });
@@ -366,22 +382,20 @@ export const SCREENS: Screen[] = [
   // --- every signed-in role -------------------------------------------------
   {
     id: "discover", path: "/", route: "/", role: "Student",
-    mocks: (api) => {
-      shell(api, "Student");
-      api.on("GET", "/records/classifications/", paginated([{ id: 1, name: "Agriculture" }]));
-      api.on("GET", "/records/psced-classifications/", paginated([]));
-      api.on("GET", "/records/record-types/", paginated([{ id: 1, name: "Thesis / Research" }]));
-      api.on("GET", "/colleges/", paginated([]));
-      api.on("GET", "/records/facets/", { years: [2025] });
-      api.on("GET", "/records/interests/", { classifications: [], psced: [] });
-      api.on("GET", "/records/", paginated([PAPER]));
-      api.on("GET", "/users/search/", { count: 0, next: null, results: [] });
-      api.on("GET", "/library/saves/", { results: [] });
-      // IR-572: folders are read with the saves.
-      api.on("GET", "/library/folders/", { results: [], limit: 10 });
-    },
+    mocks: discover,
     heading: "Discover",
     primary: (p) => p.getByRole("button", { name: "Publish" }), primaryLabel: "Publish",
+  },
+  {
+    // The Proposals tab (IR-1459): an open Proposal, as a card.
+    id: "discover-proposals", path: "/", route: "/", role: "Student",
+    mocks: (api) => {
+      discover(api);
+      api.on("GET", "/records/proposals/", paginated([UNILINK_FOUND.matches[0].proposal]));
+    },
+    open: async (p) => { await p.getByRole("tab", { name: "Proposals" }).click(); },
+    heading: "Discover",
+    primary: (p) => p.getByRole("button", { name: /^Scour around bridge piers/ }), primaryLabel: "A proposal's title",
   },
   {
     id: "paper-view", path: `/records/${PAPER.id}`, route: "/records/:id", role: "Student",
