@@ -108,6 +108,20 @@ JUDGE_NEEDS_SYSTEM = (
 )
 
 
+LINK_SYSTEM = (
+    "You decide how a new project relates to each published paper.\n"
+    + _DATA_RULE
+    + "builds_on: the project does something the paper leaves open, or extends its method, data or result.\n"
+    "related: same topic, but the project takes nothing from the paper further.\n"
+    "none: neither.\n"
+    "Most papers on the same topic are only related.\n"
+    "For builds_on, quote one sentence from each text, word for word. If you cannot, answer related.\n"
+    "Their order means nothing. Give every paper a label. Return only JSON, in this form:\n"
+    '{"links": [{"paper": "p1", "label": "builds_on", "paper_quote": "...", "project_quote": "...",\n'
+    '   "reason": "..."}]}'
+)
+
+
 def fenced(label: str, content: str) -> str:
     """``content`` between markers it can't forge: they hold a digest of it."""
     mark = hashlib.sha256(content.encode()).hexdigest()[:12]
@@ -141,6 +155,12 @@ def judge_prompt(one: str, many: str, ours: dict, project: Work, theirs: Iterabl
         fenced(f"THE {one}", _lines([ours])),
         fenced(f"THE PROJECT WITH THE {one}", f"{project.title}\n\n{project.text}"),
         fenced(f"THE {many}", _lines(theirs)),
+    ])
+
+
+def link_prompt(project: Work, papers: Iterable[dict]) -> str:
+    return "\n\n".join([
+        fenced("THE PROJECT", f"{project.title}\n\n{project.text}"), fenced("THE PAPERS", _lines(papers)),
     ])
 
 

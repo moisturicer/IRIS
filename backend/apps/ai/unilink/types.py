@@ -213,3 +213,22 @@ class Verdict:
     offer_quote: str = ""
     reason: str = ""
     concern: str = ""
+
+
+# -- relating a project to a published paper (IR-1456) ------------------------
+
+
+class Relation(Enum):
+    BUILDS_ON = "builds_on"
+    RELATED = "related"
+    NONE = "none"
+
+
+@dataclass(frozen=True)
+class Link:
+    """How a project relates to one paper."""
+
+    relation: Relation = Relation.NONE
+    project_quote: str = ""
+    paper_quote: str = ""
+    reason: str = ""

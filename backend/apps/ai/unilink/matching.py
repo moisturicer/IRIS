@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from apps.ai.admission import scope
 from apps.ai.models.unilink import (
-    Match, MatchPair, MatchRun, ProfileItem, StepState, UniLinkSubmission, WorkProfile,
+    Match, MatchPair, MatchRun, PaperLink, ProfileItem, StepState, UniLinkSubmission, WorkProfile,
 )
 from apps.ai.policy import decision_for_proposal
 from apps.records.models import Record
@@ -25,11 +25,12 @@ from apps.records.models import Record
 from .formats import NO_LONGER_ALLOWED, StepFailed
 from .index import index_missing
 from .judge import Asked, Judged, judge, judge_model
+from .papers import Linked, Papers, best_links, checked, relate
 from .prompts import JUDGE_PROMPT_VERSION
 from .quotes import find_quote
 from .ranking import Rated, Suggestion, choose
 from .search import MAX_CANDIDATES, MAX_JUDGED, OtherTeams, Searcher
-from .types import Work
+from .types import SimilarProject, Work
 
 STEP = "match"
 UNEXPECTED = "unexpected_error"
@@ -65,6 +66,47 @@ def find_matches(
     return run
 
 
+def link_papers(
+    profile: WorkProfile, *, user=None, submission: Optional[UniLinkSubmission] = None,
+    still_open: Callable[[], bool] = lambda: True,
+) -> None:
+    """Save up to three published papers the project could build on, or that are related.
+
+    They belong to the typed idea, or to the Proposal itself whoever asked, and replace
+    the ones from last time. Raises `StepFailed`, and then last time's stay.
+    ``submission`` only keeps the call the same as `find_matches`.
+    """
+    asker = _Asker(profile, user, still_open)
+    with scope.run(scope.new_run()):
+        _require(asker.allowed)
+        llm, papers = judge_model(), Papers(asker.reader_id)
+        index_missing(papers.records())
+        found = papers.closest(asker.work, allowed=asker.allowed)
+        linked = relate(asker.work, found, llm=llm, papers=papers, allowed=asker.allowed)
+    subject = {"submission_id": profile.submission_id, "proposal_id": profile.proposal_id}
+    with transaction.atomic():
+        asker.lock()
+        _require(asker.allowed)
+        # A paper withdrawn or read again meanwhile: its quote is checked once more.
+        now = {one.record_id: one for one in papers.still_open(one.paper for one in linked)}
+        linked = [Linked(now[one.paper.record_id], checked(one.link, asker.work, now[one.paper.record_id]))
+                  for one in linked if one.paper.record_id in now]
+        PaperLink.objects.filter(**subject).delete()
+        PaperLink.objects.bulk_create(
+            PaperLink(paper_id=one.paper.record_id, label=one.link.relation.value, position=position,
+                      project_quote=one.link.project_quote, paper_quote=one.link.paper_quote,
+                      reason=one.link.reason, **subject)
+            for position, one in enumerate(best_links(linked)))
+
+
+def similar_projects(
+    user, title: str, text: str, *, still_open: Callable[[], bool] = lambda: True,
+) -> list[SimilarProject]:
+    """Published papers close to a text, for `service.analyse` to compare its plan with."""
+    found = Papers(user.pk).closest(Work(title, text), allowed=still_open)
+    return [SimilarProject(one.record_id, one.title, one.abstract) for one in found if one.abstract]
+
+
 class _Asker:
     """Whoever a run is for, and whether their text may still be sent."""
 
@@ -98,6 +140,13 @@ class _Asker:
         if record is None or not decision_for_proposal(record).allowed:
             return None
         return Work(record.title, record.abstract)
+
+    def lock(self) -> None:
+        """Hold what the result belongs to, until the transaction ends."""
+        if self.profile.submission_id:
+            UniLinkSubmission.objects.select_for_update(no_key=True).filter(pk=self.profile.submission_id).first()
+        else:
+            Record.objects.select_for_update(no_key=True).filter(pk=self.profile.proposal_id).first()
 
     def allowed(self) -> bool:
         """Asked before every send. An edited text ends the run: what was read in it is out of date."""
@@ -142,7 +191,7 @@ def _save(run: MatchRun, asker: _Asker, teams: OtherTeams, judged: list[tuple[Pr
     with transaction.atomic():
         # Removing or re-reading a Proposal takes the same locks, so no pair outlives its items.
         if asker.profile.submission_id:
-            UniLinkSubmission.objects.select_for_update(no_key=True).filter(pk=asker.profile.submission_id).first()
+            asker.lock()
         proposals = {one.found.proposal_id for _, one in judged} | {asker.profile.proposal_id} - {None}
         list(Record.objects.select_for_update(no_key=True).filter(pk__in=proposals).order_by("pk"))
         _require(asker.allowed)

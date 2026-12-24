@@ -16,7 +16,7 @@ from typing import Optional
 
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db import transaction
-from django.db.models import F, FloatField, QuerySet, Value
+from django.db.models import F, FloatField, Q, QuerySet, Value
 from django.db.models.expressions import ExpressionWrapper
 from django.utils import timezone
 from pgvector.django import CosineDistance
@@ -86,21 +86,22 @@ def index_profile(profile_id: int, *, embedder: Optional[EmbeddingProvider] = No
 
 
 def index_missing(records: QuerySet, limit: int = 20) -> None:
-    """Index these Proposals' readings that have none yet, as after an outage or a new space.
+    """Index these Proposals' or papers' readings that have none yet, as after an outage or a new space.
 
     Best effort: whatever is still missing is found by word.
     """
     space = _checked_space(composition_root().embedder())
     held = ProfileItemEmbedding.objects.filter(space=space).values("item_id")
+    ids = records.values("pk")
     waiting = ProfileItem.objects.filter(
-        section=ProfileItem.Section.MAIN, profile__state=StepState.DONE,
-        profile__proposal__in=records.values("pk")).exclude(pk__in=held)
+        Q(profile__proposal__in=ids) | Q(profile__paper__in=ids),
+        section=ProfileItem.Section.MAIN, profile__state=StepState.DONE).exclude(pk__in=held)
     for profile_id in waiting.order_by("profile_id").values_list("profile_id", flat=True).distinct()[:limit]:
         try:
             index_profile(profile_id)
         except StepFailed as exc:
             if exc.reason != NO_LONGER_ALLOWED:
-                logger.warning("UniLink left some proposals without vectors: %s", exc.reason)
+                logger.warning("UniLink left some readings without vectors: %s", exc.reason)
                 return
 
 
@@ -150,16 +151,21 @@ def _store(profile: WorkProfile, space, items: list[ProfileItem], vectors: list[
 # -- searching -----------------------------------------------------------------
 
 
+def any_word(text: str) -> Optional[SearchQuery]:
+    """A search for any of the first words of ``text``, or ``None`` if it has none."""
+    words = list(dict.fromkeys(re.findall(r"\w+", text.lower())))[:MAX_QUERY_WORDS]
+    return SearchQuery(" | ".join(words), search_type="raw", config=CONFIG) if words else None
+
+
 def by_words(items: QuerySet, text: str, limit: int) -> list[int]:
     """Ids of the ``items`` that share words with ``text``, best first.
 
     Any shared word counts. Asking for all of them, as Ask IRIS does, would find
     nothing: a need and the offer that fills it are written by different teams.
     """
-    words = list(dict.fromkeys(re.findall(r"\w+", text.lower())))[:MAX_QUERY_WORDS]
-    if not words:
+    query = any_word(text)
+    if query is None:
         return []
-    query = SearchQuery(" | ".join(words), search_type="raw", config=CONFIG)
     vector = SearchVector("text", "quote", config=CONFIG)
     return list(
         items.annotate(words=vector).filter(words=query)

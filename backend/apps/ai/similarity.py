@@ -167,6 +167,14 @@ def related_published_research(record: Record, user) -> Optional[list[SimilarRec
     )
 
 
+def nearest_to(vector: list[float], space, candidates, limit: int) -> list[SimilarRecord]:
+    """The ``candidates`` nearest to a vector made for this search and never stored (IR-1456).
+
+    ``candidates`` already carries the caller's access rule, as in ``_nearest``.
+    """
+    return _nearest_rows(vector, RecordSpaceEmbedding.objects.filter(space_id=space.pk), candidates, limit)
+
+
 def verify_novelty_configuration() -> None:
     """Refuse to start with a threshold no cosine similarity can mean (IR-312).
 
@@ -212,14 +220,19 @@ def _nearest(
     # it, a half-finished re-index compares one model's vector against
     # whatever preceded it and returns rankings that look ordinary and mean
     # nothing: the failure the Embedding Space exists to prevent.
+    held = RecordSpaceEmbedding.objects.filter(space_id=seed.space_id).exclude(record_id=seed.record_id)
+    return _nearest_rows(seed.embedding, held, candidates, limit, min_similarity)
+
+
+def _nearest_rows(
+    vector, held, candidates, limit: int, min_similarity: Optional[float] = None,
+) -> list[SimilarRecord]:
+    """The one distance query. ``held`` is one Embedding Space's vectors."""
     rows = (
-        RecordSpaceEmbedding.objects.filter(
-            record__in=candidates.values("pk"), space_id=seed.space_id
-        )
-        .exclude(record_id=seed.record_id)
+        held.filter(record__in=candidates.values("pk"))
         .select_related("record", "record__classification")
         .prefetch_related("record__authors")
-        .annotate(distance=CosineDistance("embedding", seed.embedding))
+        .annotate(distance=CosineDistance("embedding", vector))
     )
     if min_similarity is not None:
         rows = rows.filter(distance__lte=1.0 - min_similarity)
