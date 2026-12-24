@@ -107,6 +107,9 @@ def test_a_paid_run_must_name_the_models_the_deployment_uses(cache, tmp_path, se
 def test_all_three_systems_rehearse_from_the_loaded_corpus_to_the_report(cache, tmp_path, db, monkeypatch):
     monkeypatch.setitem(connection.settings_dict, "NAME", "test_iris_unilink_eval")
     call_command("load_unilink_corpus", cache=str(cache), lock=str(cache / "corpus.lock.json"), stdout=StringIO())
+    with connection.cursor() as cursor:
+        # A test's rows are never committed, so nothing else tells Postgres how many there are.
+        cursor.execute("ANALYZE records_record")
     read = eval_unilink.Command._read_inputs
 
     def fewer(self):

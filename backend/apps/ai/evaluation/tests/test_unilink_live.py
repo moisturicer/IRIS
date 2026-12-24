@@ -1,6 +1,7 @@
 """UniLink run by its evaluation through the product's own code (IR-1457). Every text here is made up."""
 
 import json
+import re
 
 import pytest
 from django.db import connection
@@ -147,15 +148,26 @@ def test_gaps_alone_are_found_in_the_text_given_and_not_the_stored_one(unilink, 
     assert not any("river level" in text for text in model.sent)
 
 
-def test_the_same_offers_are_judged_again(unilink):
+def test_the_same_offers_are_judged_again(unilink, model, monkeypatch):
+    says = {"River stations": "full", "Rainfall radar": "partial", "Old manuscripts": "none"}
+    judge = model._judge
+
+    def by_title(user):
+        # By what an offer says: UniLink shows them in a new random order each time.
+        reply, titles = judge(user), re.findall(r'"title": "([^"]+)"', user)
+        for verdict, title in zip(reply["verdicts"], titles, strict=True):
+            verdict["coverage"] = says[title]
+        return reply
+
+    monkeypatch.setattr(model, "_judge", by_title, raising=False)
     stored = run_input(unilink, ITEM, POOL, PAPERS)
     by_key = {d.key: d for d in POOL}
     offers = [(v["offer"], by_key[v["key"]]) for v in stored["verdicts"]]
     [gap] = unilink.find_gaps(ITEM)
-    # The rehearsal model rates by place, so the same first offer is "full" wherever it was put.
-    assert unilink.judge(ITEM, gap, offers) == [v["coverage"] for v in stored["verdicts"]]
-    turned = unilink.judge(ITEM, gap, offers[::-1])
-    assert sorted(turned) == ["full", "none", "partial"]
+    expected = [says[by_key[v["key"]].title] for v in stored["verdicts"]]
+    assert expected == [v["coverage"] for v in stored["verdicts"]] and len(expected) == 3
+    assert unilink.judge(ITEM, gap, offers) == expected
+    assert unilink.judge(ITEM, gap, offers[::-1]) == expected[::-1]
 
 
 def test_the_products_search_ranks_a_benchmarks_papers_and_leaves_nothing_behind(unilink):
