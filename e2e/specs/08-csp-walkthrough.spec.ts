@@ -1,17 +1,10 @@
-// IR-823 · The Content-Security-Policy walk-through: every main screen, as each
-// account type that reaches it, records any violation the browser reports.
+// IR-823 — The Content-Security-Policy walk-through: opens every main screen, as each
+// account type that reaches it, behind the real nginx and Django, and fails on any
+// `securitypolicyviolation` event or CSP console message, workers' included. Each test
+// writes what it saw to test-results/csp-walkthrough/<test>.json.
 //
-// IR-663 shipped the policy report-only, to be enforced once a walk-through of
-// the main screens showed no violation. This is that walk-through, made
-// repeatable: it opens each screen in a real Chromium behind the real nginx and
-// Django and collects every `securitypolicyviolation` event (fired for
-// report-only and enforced policies alike) and every CSP console message,
-// workers' included. Each test writes what it saw to
-// test-results/csp-walkthrough/<test>.json, and fails on any violation.
-//
-// Papers are made by the spec itself: one published with a real manuscript, so
-// Paper View draws the PDF with pdf.js and its worker, and one left in review at
-// its Adviser, so the review workspace is walked too.
+// The spec makes one published paper with a real manuscript, so Paper View draws it
+// with pdf.js and its worker, and one left in review, so the review workspace is walked.
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { as, signInBrowser, type Client } from "../support/api";

@@ -1,13 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// IR-904: the smoke tier. A handful of specs against the BUILT frontend with
-// every /api request answered by the test itself (smoke/support/mock-api.ts),
-// so it needs no database, no worker and no Compose stack and can gate every
-// pull request that touches frontend/. The full-stack journeys (playwright.config.ts)
-// stay a hand-started run on a pinned build (IR-631); nothing here replaces them.
+// IR-904: the smoke tier. Specs run against the BUILT frontend with every /api
+// request answered by the test itself (smoke/support/mock-api.ts), so it needs no
+// Compose stack and can gate every pull request. The full-stack journeys
+// (playwright.config.ts) stay a hand-started run (IR-631).
 //
-// Unlike the journeys, specs here are independent and the server is a static
-// file server, so they run in parallel. Still no retries: a smoke test that
+// Specs are independent, so they run in parallel. No retries: a smoke test that
 // passes on its second attempt has not passed.
 
 const port = Number(process.env.SMOKE_PORT ?? "4173");

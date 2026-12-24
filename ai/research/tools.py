@@ -2,7 +2,7 @@
 
 One transaction per call under the run's grant; the row policy decides
 what is readable. Handles resolve only in their run, until expiry, on the
-source they were read from. Keyword search only; providers stay gated.
+source they were read from.
 """
 
 from __future__ import annotations

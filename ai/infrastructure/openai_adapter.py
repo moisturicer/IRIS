@@ -246,10 +246,7 @@ def _json(response: httpx.Response):
 
 
 class OpenAIEmbeddingProvider(EmbeddingProvider):
-    """OpenAI is not asymmetric: the same model embeds a document and a
-    query the same way. Both port methods are implemented, and both route
-    through the same batched call — the two-method shape exists for the
-    port's contract, not because this particular provider needs it."""
+    """OpenAI embeds a document and a query the same way; both methods exist for the port's contract."""
 
     def __init__(self):
         self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)

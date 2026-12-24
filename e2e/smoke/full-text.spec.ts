@@ -51,18 +51,14 @@ test.describe("justified reading text", () => {
   }
 });
 
-// Every screen, with the signed-in account's name and email made long, and
-// every title the API answers with made long too (IR-1219). Measured at a wide
-// screen, then a phone, then a laptop, in one page, so the text is checked
-// after it re-wraps as the window narrows and widens again.
-// What counts as cut: text a box hides at its edge (clipped sideways, or
-// pushed past a box that hides its overflow), text clamped to a few lines, or
-// text that spills out of the bottom of a box too short for it.
-// The allowed cuts (DESIGN.md, "The six allowed cuts") pass only on their
-// own terms: a clamp with a Show more that reveals it, a preview paragraph in
-// a card that links to the paper, one line whose whole text shows on hover
-// (`title`), and decoration hidden from screen readers.
-// Which clamps exist at all is held by the guard test (fullTextRule.test.ts).
+// Every screen, with the account's name and email and every title made long (IR-1219).
+// Measured wide, then phone, then laptop, in one page, so the text is checked after it
+// re-wraps both ways.
+// Cut means: hidden at a box's edge, clamped to a few lines, or spilling out of the
+// bottom of a box too short for it. DESIGN.md's allowed cuts pass only on their own
+// terms: a clamp with a Show more, a preview that links to the paper, one line whose
+// whole text is in `title`, and decoration hidden from screen readers.
+// Which clamps exist at all is held by fullTextRule.test.ts.
 const WIDTHS = [1745, 360, 1280];
 
 const LONG_TITLE_TAIL =

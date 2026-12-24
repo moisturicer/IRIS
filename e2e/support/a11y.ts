@@ -1,14 +1,10 @@
-// Targeted automated accessibility for a journey's key screens (IR-631 Q16).
-// Fails on serious and critical only, the same bar as the frontend's vitest
-// axe checks. A real browser, so colour contrast IS checked here, unlike
-// jsdom; screen-reader use and judgement calls stay in IR-414's manual pass.
+// Automated accessibility for a journey's key screens (IR-631 Q16). Fails on serious
+// and critical only, as the frontend's vitest axe checks do, but in a real browser, so
+// colour contrast is checked too.
 //
-// Findings are COLLECTED, not asserted where they are found. Journeys run in
-// serial mode, where one failed test skips every test after it; asserting an
-// axe finding in the middle of a journey would hide whether the workflow
-// steps after it work. Each spec ends with `a11y.assertClean()` as its own
-// test, so an accessibility defect is still a failed check -- just a separate
-// one from the workflow's.
+// Findings are collected, not asserted where they are found: journeys are serial, so a
+// failure midway would skip every later workflow step. Each spec ends with
+// `a11y.assertClean()` as its own test.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import { measureOverflow } from "./viewport";
@@ -21,11 +17,8 @@ import { measureOverflow } from "./viewport";
  * the same bar. With `testInfo`, every violation is attached as `axe-<label>.json`.
  */
 export async function axeScan(page: Page, label: string, testInfo?: TestInfo) {
-  // Contrast is judged on the settled screen. A screen that fades in (the
-  // sign-up step's `animate-step-fade`) measures blended, too-pale colours if
-  // scanned mid-fade, which no reader sees once it has appeared. Only finite
-  // animations and transitions are awaited, for 3 s at most, so an endless
-  // one (a spinner, a skeleton) cannot hang the scan.
+  // Mid-fade, colours measure too pale. Only finite animations are awaited, for 3 s at
+  // most, so an endless one (a spinner, a skeleton) cannot hang the scan.
   await page.evaluate(async () => {
     const finite = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
     const ended = Promise.all(finite.map((a) => a.finished.catch(() => undefined)));
@@ -67,12 +60,9 @@ export class A11yLedger {
   async reflow360(page: Page, label: string) {
     const previous = page.viewportSize();
     await page.setViewportSize({ width: 360, height: 740 });
-    // Reflow is judged on the settled layout. The app shell animates its margin
-    // for 200 ms when the window narrows past `md`, and the sidebar's old
-    // margin pushes the page sideways until it finishes: a measurement taken
-    // straight after the resize reports that, which no one loading the page at
-    // 360px ever sees (IR-934). Only transitions are awaited, and for 3 s at most:
-    // an endless animation (a spinner, a skeleton) must not hang the check.
+    // The app shell animates its margin for 200 ms when the window narrows past `md`,
+    // which pushes the page sideways until it finishes (IR-934). Only transitions are
+    // awaited, for 3 s at most: an endless animation must not hang the check.
     await page.evaluate(async () => {
       const ended = Promise.all(
         document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined)),
