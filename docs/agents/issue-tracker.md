@@ -34,7 +34,7 @@ The file carries **no credentials**. Each team member authenticates separately t
 
 > **`editJiraIssue` echoes the whole issue.** It has no `responseFields`, so every edit returns the full description, and moving 19 issues to a new parent returned 19 full descriptions. Batch changes into fewer edits where you can. No slimmer edit and no bulk-edit operation turned up in `discover` (checked 2026-11-05, IR-927); if one appears later, replace this note.
 
-**If the MCP server is unavailable**, fall back to drafting: write the ticket as markdown under `docs/jira-sync/drafts/<effort-slug>/`, following the precedent in `docs/jira-sync/`, and tell the user a human must transfer it. **Never claim an issue was created when it was only drafted.**
+**If the MCP server is unavailable**, fall back to drafting: write the ticket as markdown under `docs/jira-sync/drafts/<effort-slug>/` and tell the user a human must transfer it. **Never claim an issue was created when it was only drafted.**
 
 ---
 
@@ -68,7 +68,7 @@ These statuses already exist in project `IR`; **no new status is required**.
 
 Every active ticket carries `s2-active` and one or more `area-*` labels covering every system area it touches — verified 2026-09-03: 17 of 57 issues legitimately carry more than one (epics, and cross-cutting stories like IR-60 "Object-level authorization on records and documents", which is both `area-backend` and `area-security`). **Do not invent labels** — this table is the taxonomy.
 
-**Simplified 2026-09-03** (verified against all 57 live issues, view `evidence`). Dropped seven values that were never applied to a real issue and had no other purpose in this doc set: `superseded` `duplicate` `merged` `deferred` `historical` (the "Legacy class" group folded `delivered` — its one real member — into Lifecycle) `post-mvp` `post-semester`. [`docs/jira-sync/00-reconciliation-plan.md`](../jira-sync/00-reconciliation-plan.md) §2's own rule was "a card exists only for work that will be pulled this semester; deferred work gets no card" — so these disposition labels were never actually the mechanism, omission was. `not-ready` and `do-not-build` stay despite zero current uses: both are mapping targets for triage roles in [`triage-labels.md`](triage-labels.md) and `not-ready` is the Not Ready state marker above — they're reserved, not dead.
+**Simplified 2026-09-03** (verified against all 57 live issues, view `evidence`). Dropped seven values that were never applied to a real issue and had no other purpose in this doc set: `superseded` `duplicate` `merged` `deferred` `historical` (the "Legacy class" group folded `delivered` — its one real member — into Lifecycle) `post-mvp` `post-semester`. The original reconciliation plan's own rule was "a card exists only for work that will be pulled this semester; deferred work gets no card" — so these disposition labels were never actually the mechanism, omission was. `not-ready` and `do-not-build` stay despite zero current uses: both are mapping targets for triage roles in [`triage-labels.md`](triage-labels.md) and `not-ready` is the Not Ready state marker above — they're reserved, not dead.
 
 **`thesis-critical` items are protected from scope cuts.** If capacity slips, cut **supporting frontend work** first — never the workflow contribution, its measurement, or RAG.
 
