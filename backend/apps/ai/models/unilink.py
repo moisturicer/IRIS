@@ -56,6 +56,13 @@ class UniLinkSubmission(models.Model):
     )
     title = models.CharField(max_length=500, blank=True)
     text = models.TextField(blank=True)
+    keywords = models.CharField(max_length=500, blank=True, default="")
+    #: What the team says it has for others, and what it needs. Read with the text.
+    have = models.TextField(blank=True, default="")
+    need = models.TextField(blank=True, default="")
+    #: Names, as typed. For the owner's page only: `submissions.typed_words` leaves them out.
+    proponents = models.CharField(max_length=1000, blank=True, default="")
+    adviser = models.CharField(max_length=250, blank=True, default="")
     state = models.CharField(max_length=10, choices=State.choices, default=State.QUEUED)
     #: A code saying why it failed.
     reason = models.CharField(max_length=60, blank=True)

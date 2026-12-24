@@ -192,6 +192,12 @@ const UNILINK_ROW = {
   created_at: when("12-20"), updated_at: when("12-20"),
 };
 
+/** The parts of it only its own page shows (IR-1469). */
+const UNILINK_TYPED = {
+  text: `${UNILINK_ROW.excerpt} We already run twelve rain gauges.`, keywords: "Floods, Early warning, Rainfall",
+  have: "We already run twelve rain gauges.", need: "", proponents: "Mia Sample, Juan Sample", adviser: "Ana Sample",
+};
+
 /** What it had found before it stopped: a gap, a team that fits both ways, and a paper. */
 const UNILINK_FOUND = {
   gaps: [{
@@ -208,7 +214,7 @@ const UNILINK_FOUND = {
   matches: [{
     other_field: true,
     proposal: {
-      id: 40, title: "Scour around bridge piers during the rainy season", abstract: "A study of bridges in flood season.",
+      id: 40, title: "Scour around bridge piers during the rainy season", abstract: "A study of bridges in flood season. We record hourly river gauge readings at six bridges.",
       classification_name: "Civil Engineering", authors: ["Ben Sample", "Cora Sample"], pipeline_status: "in_review",
       status_label: "Proposal · In development — not institutionally approved research",
     },
@@ -227,7 +233,10 @@ const UNILINK_FOUND = {
   papers: [{
     label: "builds_on", project_quote: "We want to forecast river floods a day ahead.",
     paper_quote: "Longer lead times are left for future work.", reason: "It leaves day-ahead forecasts open.",
-    paper: { id: 70, title: "Short-range flood nowcasting", authors: ["Dee Sample"], year: 2024 },
+    paper: {
+      id: 70, title: "Short-range flood nowcasting", authors: ["Dee Sample"], year: 2024, classification_name: "Civil Engineering",
+      abstract: "We nowcast floods an hour ahead from radar. Longer lead times are left for future work.",
+    },
   }],
 };
 
@@ -704,17 +713,27 @@ export const SCREENS: Screen[] = [
         id: 12, title: UNILINK_ROW.title, record_type_name: "Proposal", authors: [], pipeline_status: "in_review",
       }]);
     }),
-    heading: "UniLink",
-    primary: (p) => p.getByRole("button", { name: "Find gaps and partners" }), primaryLabel: "Find gaps and partners",
+    heading: "Find a team",
+    primary: (p) => p.getByRole("button", { name: "Find teams" }), primaryLabel: "Find teams",
   },
   {
     id: "unilink-submission", path: `/unilink/${UNILINK_ROW.id}`, route: "/unilink/:id", role: "Student",
     mocks: wrap("Student", (api) => {
       api.on("GET", "/ai/unilink/submissions/", { count: 1, next: null, previous: null, results: [UNILINK_ROW] });
-      api.on("GET", `/ai/unilink/submissions/${UNILINK_ROW.id}/`, { ...UNILINK_ROW, text: UNILINK_ROW.excerpt, ...UNILINK_FOUND });
+      api.on("GET", `/ai/unilink/submissions/${UNILINK_ROW.id}/`, { ...UNILINK_ROW, ...UNILINK_TYPED, ...UNILINK_FOUND });
     }),
     heading: UNILINK_ROW.title,
     primary: (p) => p.getByRole("button", { name: "Search again" }), primaryLabel: "Search again",
+  },
+  {
+    // A team found for it, opened in the same place at its own address (IR-1469).
+    id: "unilink-team", path: `/unilink/${UNILINK_ROW.id}?team=40`, route: "/unilink/:id", role: "Student",
+    mocks: wrap("Student", (api) => {
+      api.on("GET", "/ai/unilink/submissions/", { count: 1, next: null, previous: null, results: [UNILINK_ROW] });
+      api.on("GET", `/ai/unilink/submissions/${UNILINK_ROW.id}/`, { ...UNILINK_ROW, ...UNILINK_TYPED, ...UNILINK_FOUND, state: "done", reason: "" });
+    }),
+    heading: UNILINK_FOUND.matches[0].proposal.title,
+    primary: (p) => p.getByRole("link", { name: "Your proposal" }), primaryLabel: "Back to your proposal",
   },
   {
     // Another person's Profile (IR-700), read from the draft IR-696 contract.

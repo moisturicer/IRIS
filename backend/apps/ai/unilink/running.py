@@ -27,8 +27,7 @@ from .matching import find_matches, link_papers, similar_projects
 from .prompts import PROMPT_VERSION
 from .reading import STEP as READ_STEP
 from .service import analyse
-from .submissions import OPEN_STATES, State
-from .types import Work
+from .submissions import OPEN_STATES, State, typed_words
 
 logger = logging.getLogger(__name__)
 
@@ -120,7 +119,7 @@ def _read_text(submission: UniLinkSubmission) -> WorkProfile:
     if saved:
         return saved
     usage: dict = {}
-    work = Work(submission.title, submission.text).without_emails()
+    work = typed_words(submission)
     still_open, run_key = partial(_keep_alive, submission.pk), f"unilink-submission:{submission.pk}"
     with scope.run(scope.new_run(run_key)):
         similar = similar_projects(submission.owner, work.title, work.text, still_open=still_open)

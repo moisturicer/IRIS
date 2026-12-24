@@ -30,6 +30,7 @@ from .prompts import JUDGE_PROMPT_VERSION
 from .quotes import find_quote
 from .ranking import Rated, Suggestion, choose
 from .search import MAX_CANDIDATES, MAX_JUDGED, OtherTeams, Searcher
+from .submissions import typed_words
 from .types import SimilarProject, Work
 
 STEP = "match"
@@ -135,7 +136,7 @@ class _Asker:
         if self.profile.submission_id:
             typed = UniLinkSubmission.objects.filter(
                 pk=self.profile.submission_id, owner_id=self.reader_id).first()
-            return Work(typed.title, typed.text).without_emails() if typed else None
+            return typed_words(typed) if typed else None
         record = Record.objects.select_related("record_type").filter(pk=self.profile.proposal_id).first()
         if record is None or not decision_for_proposal(record).allowed:
             return None

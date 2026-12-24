@@ -38,6 +38,7 @@ Two more things have no written basis:
 6. **A user's typed text may be sent to a model, and the page says so before it is sent.** It is that person's own text and their own act, as a question in Ask IRIS is. A person who hasn't answered the data notice must answer first. One who answered No may still use it, as they may ask Ask IRIS a question (the rule of [ADR-080](080-readers-attach-images-in-ask-iris.md) decision 8).
    - **Its vectors are never stored.** They are made for the search and dropped, and the database refuses to hold them.
    - **It tells nobody.** The teams it matches get no notice.
+   - **What is sent and what is only kept (IR-1469).** The page also takes keywords, what the team has, what it needs, and the names of the proponents and the adviser. The first three are read and sent with the description. The names are kept for the maker's own page and are never sent.
 
 7. **No training.** Neither typed text nor a Proposal is used to train or tune a model, or to evaluate UniLink. The evaluation uses public UK and US award summaries.
 
