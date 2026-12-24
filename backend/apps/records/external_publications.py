@@ -27,12 +27,13 @@ from datetime import date
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from core.enums import (
     ExternalPublicationKind, ExternalPublicationLevel, ExternalPublicationState, PipelineStatus,
 )
-from core.permissions import ROLE_RDCO, get_role_name, is_record_owner
+from core.permissions import ROLE_RDCO, get_role_name, is_record_owner, is_record_participant
 
 from .lifecycle import follows_research_rules, type_name_of
 
@@ -246,7 +247,6 @@ def entries_for(record, viewer) -> list[dict]:
     anyone else, and to its reviewers also the ones going with the submission,
     with where they stand (IR-1412).
     """
-    from core.permissions import is_record_participant
 
     full = is_rdco(viewer) or is_record_owner(viewer, record)
     entries = list(record.external_publications.select_related("record"))
@@ -264,7 +264,6 @@ def entries_for(record, viewer) -> list[dict]:
 
 def waiting_queue() -> list[dict]:
     """RDCO's list: every entry with something waiting, on a paper that may have entries."""
-    from django.db.models import Q
 
     entries = (
         ExternalPublication.objects.filter(

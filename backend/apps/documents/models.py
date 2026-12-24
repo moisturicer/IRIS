@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 import uuid
 from pathlib import Path
 from django.utils import timezone
@@ -548,7 +548,6 @@ class DocumentRequest(models.Model):
         # Request and clock move together, including fulfillment and a
         # rejected upload reopening a request. Bulk workflow withdrawals
         # close assignments too, so they do not leave a running clock.
-        from django.db import transaction
         from apps.records.models import Record
         from apps.reviews.deadlines import sync_document_pause
         from apps.reviews.models import RecordAssignment

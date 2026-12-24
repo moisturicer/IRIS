@@ -27,6 +27,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
@@ -91,7 +92,6 @@ def lookup(record, user) -> Lookup:
 def draw(record_id: int, user_id: int, sha256: str) -> str:
     """The task's body: draw the first page of the file ``user`` is served,
     if it is still the one with ``sha256``. Returns what happened."""
-    from django.contrib.auth import get_user_model
 
     from apps.documents.pdf_evidence import sandbox
 

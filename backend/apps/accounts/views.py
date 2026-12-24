@@ -1,7 +1,9 @@
 import re
 
 from django.conf import settings
+from django.contrib.auth import authenticate
 from django.db import transaction
+from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -23,21 +25,27 @@ from core.permissions import (
     STAFF_ROLES,
     is_system_admin,
     role_change_refusal,
+    office_parties_of,
 )
 from core.pagination import LargeResultsPagination
 from core.text_limits import too_long, too_long_message
 from core.throttling import UserBurstThrottle
+from core.utils import send_email_async
 from apps.audit.services import create_audit_event
 from apps.audit import retention
 from apps.audit.models import AuditEvent
-from . import people_search, profile, public_profile, sign_in_audit
-from .models import User, College, Department, Course, RoleRequest, SystemSetting, UserSession
+from . import people_search, profile, public_profile, sign_in_audit, unverified
+from .models import (
+    User, College, Department, Course, RoleRequest, SystemSetting, UserSession, Role,
+    AccountDeletionRequest,
+)
 from . import refresh_cookie
-from .authentication import IdleAwareTokenRefreshSerializer
+from .authentication import IdleAwareTokenRefreshSerializer, CredentialsChanged
 from .serializers import (
     UserSerializer, UserListSerializer, AdviserOptionSerializer, MeSerializer, PhotoUploadSerializer, RegisterSerializer, ChangePasswordSerializer,
     CollegeSerializer, DepartmentSerializer, CourseSerializer,
     RoleRequestSerializer, SystemSettingSerializer, NoticeAnswerSerializer, PublishNoticeSerializer, AiAnswerChangeSerializer,
+    MyDeletionRequestSerializer, AccountDeletionRequestSerializer,
 )
 from . import ai_answer
 from .models import DataNotice, NoticeDraft
@@ -47,8 +55,8 @@ from .notice import (
     requires_answer, version_payload,
 )
 from .models import RecoveryPurpose
-from .recovery import service as recovery_service
-from .recovery.views import INVALID_LINK
+from .recovery import service as recovery_service, limits
+from .recovery.views import INVALID_LINK, rate_limited
 from .services import approve_role_request, decline_role_request
 
 #: RDCO's account acts leave a System Admin's account alone (ADR-051 §5).
@@ -80,11 +88,6 @@ class RegisterView(generics.CreateAPIView):
     throttle_classes   = [RegisterBurstThrottle, RegisterThrottle]
 
     def perform_create(self, serializer):
-        from rest_framework.exceptions import ValidationError
-
-        from . import unverified
-        from .recovery import limits
-
         email = serializer.validated_data["email"]
         with transaction.atomic():
             unverified.lock_address(email)
@@ -104,7 +107,6 @@ class RegisterView(generics.CreateAPIView):
 
             role_name = getattr(serializer, "_role_name", None)
             if role_name:
-                from .models import Role
                 try:
                     role = Role.objects.get(name=role_name)
                     RoleRequest.objects.create(user=user, requested_role=role)
@@ -118,9 +120,6 @@ class RegisterView(generics.CreateAPIView):
             recovery_service.admit_request(RecoveryPurpose.EMAIL_VERIFICATION, user.email)
 
     def handle_exception(self, exc):
-        from .recovery import limits
-        from .recovery.views import rate_limited
-
         if isinstance(exc, limits.Throttled):
             return rate_limited(exc.retry_after)  # ADR-045's retry guidance
         return super().handle_exception(exc)
@@ -132,7 +131,6 @@ class LoginView(APIView):
 
     @transaction.atomic
     def post(self, request):
-        from django.contrib.auth import authenticate
         # Refused before authenticate: not a credential attempt, so it is
         # neither audited nor counted towards the lock.
         malformed = Response(
@@ -466,7 +464,6 @@ class ChangePasswordView(APIView):
             user = User.objects.select_for_update().get(pk=request.user.pk)
             require_eligible_account(user)
             if user.credential_version != request.user.credential_version:
-                from .authentication import CredentialsChanged
                 raise CredentialsChanged()
             sid = request.auth.get("sid") if request.auth else None
             if sid:
@@ -781,7 +778,6 @@ class ChangeUserRoleView(APIView):
     permission_classes = [IsAuthenticated, IsAccountAdmin]
 
     def patch(self, request, pk):
-        from .models import Role
         # An unverified account is a 404 to RDCO, as in UserDetailView (ADR-051
         # decision 22, IR-705); the System Admin still sees it.
         user = get_object_or_404(_verified_unless_system_admin(request.user, User.objects.all()), pk=pk)
@@ -812,8 +808,6 @@ class ChangeUserRoleView(APIView):
             metadata={"target_user": user.email, "new_role": role.name},
         )
 
-        from core.utils import send_email_async
-        from django.conf import settings
         send_email_async(
             subject="[IRIS] Your role has been updated",
             message=(
@@ -842,8 +836,6 @@ class OfficeCoordinatorView(APIView):
     permission_classes = [IsAuthenticated, IsSystemAdmin]
 
     def patch(self, request, pk):
-        from core.permissions import office_parties_of
-
         user = User.objects.filter(pk=pk).select_related("role").first()
         if user is None:
             return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
@@ -906,7 +898,6 @@ class LockedUsersView(generics.ListAPIView):
     permission_classes = [IsAuthenticated, IsAdmin]
 
     def get_queryset(self):
-        from django.db.models import Q
         q = Q(is_locked=True)
 
         try:
@@ -1042,7 +1033,6 @@ class ActiveSessionsView(APIView):
 
     def get(self, request):
         from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
-        from django.utils import timezone
 
         sessions = (
             OutstandingToken.objects
@@ -1184,15 +1174,11 @@ class MyDeletionRequestView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        from .models import AccountDeletionRequest
-        from .serializers import MyDeletionRequestSerializer
-
         latest = AccountDeletionRequest.objects.filter(user=request.user).order_by("-created_at", "-pk").first()
         return Response({"request": MyDeletionRequestSerializer(latest).data if latest else None})
 
     def post(self, request):
         from .deletion import service
-        from .serializers import MyDeletionRequestSerializer
 
         try:
             made = service.request_deletion(request.user)
@@ -1202,7 +1188,6 @@ class MyDeletionRequestView(APIView):
 
     def delete(self, request):
         from .deletion import service
-        from .serializers import MyDeletionRequestSerializer
 
         try:
             cancelled = service.cancel_deletion(request.user)
@@ -1217,11 +1202,9 @@ class AccountDeletionRequestListView(generics.ListAPIView):
     pagination_class   = LargeResultsPagination
 
     def get_serializer_class(self):
-        from .serializers import AccountDeletionRequestSerializer
         return AccountDeletionRequestSerializer
 
     def get_queryset(self):
-        from .models import AccountDeletionRequest
         return (
             AccountDeletionRequest.objects.filter(status=RequestStatus.PENDING)
             .select_related("user", "user__role").order_by("created_at", "pk")
@@ -1241,7 +1224,6 @@ class AccountDeletionDecisionView(APIView):
 
     def post(self, request, pk):
         from .deletion import service
-        from .serializers import AccountDeletionRequestSerializer
 
         try:
             if self.action == "confirm":

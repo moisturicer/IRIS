@@ -43,7 +43,7 @@ from apps.accounts.notice import answer_notice, current_notice_number
 # migration that marks existing accounts as well as before it.
 from apps.accounts.tours import TOUR_KEYS
 from apps.records.ai_answer import store_on_new_draft
-from apps.documents.models import RecordUpload, UploadSlot
+from apps.documents.models import RecordUpload, UploadSlot, IpDocumentStatus
 from apps.records import lifecycle
 from apps.records.embargo import mark_released, set_embargo
 from apps.records.models import (
@@ -360,7 +360,6 @@ class Command(BaseCommand):
 
     def _seed_ip_document(self, record, ip_document, itso):
         """The paper's IP document, sent, with ITSO's status on it (IR-1356). Idempotent."""
-        from apps.documents.models import IpDocumentStatus
 
         if ip_document is None or IpDocumentStatus.objects.filter(record=record).exists():
             return

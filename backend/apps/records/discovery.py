@@ -16,7 +16,7 @@ from core.enums import PUBLICLY_VISIBLE_STATUSES
 
 from .models import (
     Classification, DiscoveryDismissal, DiscoveryFeedSnapshot, DiscoveryInterests,
-    PSCEDClassification, Record,
+    PSCEDClassification, Record, refuse_newly_retired,
 )
 from .filters import RecordFilter
 from .serializers import RecordListSerializer
@@ -64,7 +64,6 @@ def put_interests(user, data):
     psced_ids = _validated_ids(data, "psced_ids", PSCEDClassification)
     interests = _locked_interests(user)
     # A retired Area already chosen may stay; a newly chosen one is refused (IR-1397).
-    from .models import refuse_newly_retired
 
     refusal = refuse_newly_retired(
         Classification.objects.filter(pk__in=classification_ids),

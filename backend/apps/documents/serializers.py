@@ -1,5 +1,8 @@
 from rest_framework import serializers
-from .models import RecordUpload, UploadSlot, UploadStatus, UploadReview, RecordFile, PdfExtraction
+from .models import (
+    RecordUpload, UploadSlot, UploadReview, RecordFile, PdfExtraction,
+    DocumentRequestItem, UploadSeen,
+)
 
 
 class UploadSlotSerializer(serializers.ModelSerializer):
@@ -8,12 +11,6 @@ class UploadSlotSerializer(serializers.ModelSerializer):
         #: `template_name` is empty when the slot has no Template; the file
         #: itself is fetched from `slots/<id>/template/`, always as a download.
         fields = ["id", "name", "record_type", "is_required", "description", "position", "template_name"]
-
-
-class UploadStatusSerializer(serializers.ModelSerializer):
-    class Meta:
-        model  = UploadStatus
-        fields = ["id", "name"]
 
 
 class UploadReviewSerializer(serializers.ModelSerializer):
@@ -119,8 +116,6 @@ class SlotWithUploadsSerializer(serializers.ModelSerializer):
         if "_new_upload_ids" not in self.context:
             new: frozenset[int] = frozenset()
             if request is not None and not self._owner_reads(record_id, request):
-                from .models import DocumentRequestItem, UploadSeen
-
                 supplied = (
                     DocumentRequestItem.objects
                     .filter(request__record_id=record_id, upload__isnull=False, upload__sent_at__isnull=False)

@@ -7,8 +7,11 @@ from django.db import transaction
 from rest_framework import serializers
 from core.enums import RequestStatus, RoleName
 from . import profile
-from .models import User, College, Department, Course, RoleRequest, SystemSetting
-from .notice import answer_notice, require_current
+from .models import (
+    User, College, Department, Course, RoleRequest, SystemSetting, StudentProfile,
+    AdviserProfile,
+)
+from .notice import answer_notice, require_current, NOTICE_TEXT_MAX_LENGTH, normalize_notice_text
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -355,10 +358,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         # Create role-specific profile rows immediately so data is not lost
         if role_name == RoleName.STUDENT and course_id:
-            from .models import StudentProfile
             StudentProfile.objects.create(user=user, course_id=course_id)
         elif role_name == RoleName.ADVISER:
-            from .models import AdviserProfile
             AdviserProfile.objects.create(
                 user=user,
                 college_id=college_id,
@@ -587,8 +588,6 @@ class PublishNoticeSerializer(serializers.Serializer):
     text = serializers.CharField(trim_whitespace=False, allow_blank=True)
 
     def validate_text(self, value):
-        from .notice import NOTICE_TEXT_MAX_LENGTH, normalize_notice_text
-
         if "\x00" in value:
             raise serializers.ValidationError("The notice can't contain a null character.")
         text = normalize_notice_text(value)

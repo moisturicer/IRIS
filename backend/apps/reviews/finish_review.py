@@ -64,7 +64,7 @@ from core.permissions import may_read_review
 from core.text_limits import too_long, too_long_message
 
 from . import decisions, mentions, office_review, revisions, routing, seats
-from .models import ReviewComment, ReviewerSeat, ReviewRound
+from .models import ReviewComment, ReviewerSeat, ReviewRound, Review
 
 #: Verdicts that send the caller's draft document requests (ADR-022 Amendment 9).
 SENDS_DOCUMENT_REQUESTS = (ReviewVerdict.REQUEST_REVISION, ReviewVerdict.COMMENT_ONLY)
@@ -99,7 +99,6 @@ def _take_verdict(record, actor, verdict, summary, *, to, suggested_offices, tok
     wrote. Routing and office review return no Review, so theirs is the one
     this act wrote under the record lock: newer than any row that was there.
     """
-    from .models import Review
 
     before = Review.objects.filter(record=record).order_by("-pk").values_list("pk", flat=True).first() or 0
     if verdict == ReviewVerdict.REQUEST_REVISION:

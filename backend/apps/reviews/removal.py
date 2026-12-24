@@ -110,7 +110,6 @@ def discard_drafts(record, user, party) -> int:
     comments went.
     """
     from apps.documents.models import DocumentRequest
-    from core.enums import DocumentRequestState
 
     if user is None:
         return 0

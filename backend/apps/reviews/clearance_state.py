@@ -211,25 +211,3 @@ def resubmission_payload(record, *, clearances: Iterable, latest_decline_stage: 
             )
         ],
     }
-
-
-def peer_summary(clearances: Iterable, *, excluding: Optional[str] = None) -> list[dict[str, Any]]:
-    """The other offices' clearance state, for a reviewer deciding their own.
-
-    `excluding` drops the viewer's own office, so a KTTO reviewer sees what ITSO
-    and IERC have done and not a row telling them what they already know.
-
-    Peer *status* only — never the peer's comment. A reviewer forming a view
-    should see that a peer has decided without reading their reasoning first,
-    which is what keeps the parallel clearances independent enough to compare.
-    """
-    return [
-        {
-            "office": c.office,
-            "office_label": c.get_office_display(),
-            "status": c.status,
-            "status_label": c.get_status_display(),
-        }
-        for c in clearances
-        if c.office != excluding
-    ]
