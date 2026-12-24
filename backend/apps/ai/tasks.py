@@ -416,10 +416,13 @@ def run_unilink_submission(self, submission_id: str):
 
 @shared_task(ignore_result=True)
 def expire_stuck_unilink_runs():
-    """End UniLink runs whose worker died, with a reason (IR-1454)."""
+    """End UniLink runs whose worker died, and pick up matching that stopped partway (IR-1454)."""
+    from apps.ai.unilink.opening import unfinished
     from apps.ai.unilink.running import expire_stuck
 
     expire_stuck()
+    for record_id in unfinished():
+        match_open_proposal.delay(record_id)
 
 
 @shared_task(bind=True, max_retries=3, ignore_result=True)
