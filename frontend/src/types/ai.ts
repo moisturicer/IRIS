@@ -243,18 +243,6 @@ export interface ConversationTurn {
   reasoning_summary?: string;
 }
 
-/** A Conversation without its Turns — the shape a sidebar lists (IR-295). */
-export interface ConversationSummary {
-  id:            number;
-  title:         string;
-  record:        number | null;
-  record_title:  string | null;
-  turn_count:    number;
-  created_at:    string;
-  updated_at:    string;
-}
-
-/** One Conversation with its full transcript (IR-295). */
 /** A Conversation's latest queued run while no Turn shows for it (IR-548): follow it again, or offer Retry. */
 export interface LatestAskRun {
   id:            string;
@@ -265,7 +253,15 @@ export interface LatestAskRun {
   last_sequence: number;
 }
 
-export interface ConversationDetail extends ConversationSummary {
+/** One Conversation with its full transcript (IR-295). */
+export interface ConversationDetail {
+  id:            number;
+  title:         string;
+  record:        number | null;
+  record_title:  string | null;
+  turn_count:    number;
+  created_at:    string;
+  updated_at:    string;
   turns: ConversationTurn[];
   latest_run?: LatestAskRun | null;
 }
