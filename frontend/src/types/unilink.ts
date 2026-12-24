@@ -17,6 +17,25 @@ interface SubmissionBase {
   updated_at: string;
 }
 
+/** Typed beside an idea (IR-1469). The two with names never leave IRIS. */
+export interface Details {
+  keywords: string;
+  have: string;
+  need: string;
+  proponents: string;
+  adviser: string;
+}
+
+/** Your own Proposal, as your submission's page shows it. */
+export interface OwnProposal {
+  id: number;
+  title: string;
+  abstract: string;
+  authors: string[];
+  adviser: string;
+  classification_name: string;
+}
+
 export interface SubmissionRow extends SubmissionBase {
   excerpt: string;
 }
@@ -64,7 +83,11 @@ export interface PaperFound {
   project_quote: string;
   paper_quote: string;
   reason: string;
-  paper: { id: number; title: string; authors: string[]; year: number | null };
+  paper: {
+    id: number; title: string; authors: string[]; year: number | null;
+    /** Absent where only the paper's card is needed. */
+    abstract?: string; classification_name?: string;
+  };
 }
 
 /** A looser idea: never matched on, and never shown to another team (ADR-082 decision 4). */
@@ -81,8 +104,9 @@ export interface Consideration {
 }
 
 /** Each list is `null` until it is ready, and empty when nothing was found. */
-export interface Submission extends SubmissionBase {
+export interface Submission extends Omit<SubmissionBase, "proposal">, Details {
   text: string;
+  proposal: OwnProposal | null;
   gaps: Gap[] | null;
   offers: Offer[] | null;
   more: Consideration[] | null;
@@ -90,4 +114,4 @@ export interface Submission extends SubmissionBase {
   papers: PaperFound[] | null;
 }
 
-export type NewSubmission = { title: string; text: string } | { proposal: number };
+export type NewSubmission = ({ title: string; text: string } & Partial<Details>) | { proposal: number };

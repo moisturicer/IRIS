@@ -3,15 +3,15 @@ import { useNavigate } from "react-router-dom";
 
 import { unilinkApi } from "@/api/unilink";
 import { Button } from "@/components/ui/Button";
-import { pathFor, submissionPath } from "@/lib/access";
+import { submissionPath } from "@/lib/access";
 import { fieldError } from "@/lib/errorDetail";
 import { failureMessage } from "@/lib/readFailure";
 import type { Submission } from "@/types/unilink";
 
-import { notOpenSteps, whyStopped } from "./words";
+import { asSent, draftOf, notOpenSteps, whyStopped } from "./words";
 
 /** Why a search stopped and what to do next. */
-export function StoppedNotice({ submission }: { submission: Submission }) {
+export function StoppedNotice({ submission, onEdit }: { submission: Submission; onEdit?: () => void }) {
   const navigate = useNavigate();
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -21,8 +21,7 @@ export function StoppedNotice({ submission }: { submission: Submission }) {
     setSending(true);
     setFailure(null);
     try {
-      const { data } = await unilinkApi.submit(
-        submission.proposal ? { proposal: submission.proposal.id } : { title: submission.title, text: submission.text });
+      const { data } = await unilinkApi.submit(submission.proposal ? { proposal: submission.proposal.id } : asSent(draftOf(submission)));
       navigate(submissionPath(data.id));
     } catch (err) {
       const reasons = (err as { response?: { data?: { reasons?: unknown } } }).response?.data?.reasons;
@@ -34,23 +33,18 @@ export function StoppedNotice({ submission }: { submission: Submission }) {
   };
 
   return (
-    <section aria-labelledby="unilink-stopped" className="rounded-card border border-divider bg-surface p-card">
-      <h2 id="unilink-stopped" className="flex items-start gap-2 text-heading font-semibold text-attention">
+    <div className="mt-2">
+      <h3 className="flex items-start gap-2 text-heading font-semibold text-attention">
         <i className="fas fa-circle-exclamation mt-1" aria-hidden />{title}
-      </h2>
+      </h3>
       <p className="mt-1 text-body text-ink">
-        {next}{submission.gaps && " What was found before it stopped is below."}
+        {next}{(submission.gaps || submission.matches) && " What was found before it stopped is still here."}
       </p>
       {failure && <p role="alert" className="mt-3 text-small text-attention">{failure}</p>}
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {again && <Button type="button" size="page" loading={sending} onClick={() => void searchAgain()}>Search again</Button>}
-        {submission.kind === "text" && (
-          <Button type="button" size="page" variant={again ? "outline" : "primary"}
-            onClick={() => navigate(pathFor("unilink"), { state: { draft: { title: submission.title, text: submission.text } } })}>
-            Edit your text
-          </Button>
-        )}
+        {onEdit && <Button type="button" size="page" variant={again ? "outline" : "primary"} onClick={onEdit}>Edit your proposal</Button>}
       </div>
-    </section>
+    </div>
   );
 }

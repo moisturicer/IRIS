@@ -77,7 +77,9 @@ export function AppShell() {
   // A record lays out its own bar and workspace (IR-569); its Overview uses
   // the frame's gutter under that bar, and the reader and review fill the window.
   const isRecord = /^\/records\/\d+\/?$/.test(pathname);
-  const isFullBleed = isAskIris || isRecord;
+  // A UniLink proposal is laid out like a record: its own bar, and a sidebar (IR-1469).
+  const isUniLinkProposal = /^\/unilink\/[^/]+\/?$/.test(pathname);
+  const isFullBleed = isAskIris || isRecord || isUniLinkProposal;
   // Ask IRIS fills the window exactly (`h-screen`) and its toolbar carries the
   // bell on a phone, so a bar above it would push the composer off screen.
   const showPhoneBar = !isAskIris;

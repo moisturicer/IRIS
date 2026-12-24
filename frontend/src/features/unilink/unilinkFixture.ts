@@ -1,5 +1,5 @@
 /** Made-up UniLink answers for tests, in the shapes `apps/ai/unilink/serializers.py` returns. */
-import type { Consideration, Gap, Match, MatchPair, Offer, PaperFound, Submission, SubmissionRow } from "@/types/unilink";
+import type { Consideration, Gap, Match, MatchPair, Offer, OwnProposal, PaperFound, Submission, SubmissionRow } from "@/types/unilink";
 
 const AT = "2026-12-24T03:00:00Z";
 export const IDEA =
@@ -15,6 +15,7 @@ export function makeRow(over: Partial<SubmissionRow> = {}): SubmissionRow {
 export function makeSubmission(over: Partial<Submission> = {}): Submission {
   return {
     id: "11111111-1111-4111-8111-111111111111", kind: "text", title: "Flood warnings", text: IDEA,
+    keywords: "", have: "", need: "", proponents: "", adviser: "",
     proposal: null, state: "extracting", reason: "", gaps: null, offers: null, more: null, matches: null, papers: null,
     created_at: AT, updated_at: AT, ...over,
   };
@@ -55,7 +56,7 @@ export function makePaper(over: Partial<PaperFound> = {}): PaperFound {
   return {
     label: "builds_on", project_quote: "We want to forecast river floods a day ahead.",
     paper_quote: "Longer lead times are left for future work.", reason: "It leaves day-ahead forecasts open.",
-    paper: { id: 70, title: "Short-range flood nowcasting", authors: ["Dee Sample"], year: 2024 }, ...over,
+    paper: { id: 70, title: "Short-range flood nowcasting", authors: ["Dee Sample"], year: 2024, abstract: "We nowcast floods an hour ahead. Longer lead times are left for future work.", classification_name: "Engineering" }, ...over,
   };
 }
 
@@ -65,6 +66,10 @@ export function makeIdea(over: Partial<Consideration> = {}): Consideration {
     found_by: "general", seen_in: [], ...over,
   };
 }
+
+export const OWN: OwnProposal = {
+  id: 12, title: "Floods on small rivers", abstract: IDEA, authors: ["Mia Sample"], adviser: "Ana Sample", classification_name: "Engineering",
+};
 
 /** An error as axios rejects it. */
 export const refused = (status: number, data: unknown = {}) => ({ response: { status, data, headers: {} } });

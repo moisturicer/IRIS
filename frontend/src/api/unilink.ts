@@ -4,7 +4,7 @@
  * isn't yours.
  *
  *   GET    /ai/unilink/submissions/        your own, newest first, paged
- *   POST   /ai/unilink/submissions/        {title, text} or {proposal}; 202
+ *   POST   /ai/unilink/submissions/        {title, text, ...details} or {proposal}; 202
  *   GET    /ai/unilink/submissions/<id>/   one of your own, with what was found
  *   DELETE /ai/unilink/submissions/<id>/
  */

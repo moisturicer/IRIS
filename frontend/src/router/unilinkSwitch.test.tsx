@@ -35,7 +35,7 @@ afterEach(() => {
 it("opens from the menu while UniLink is on", async () => {
   serve(() => Promise.resolve({ data: { count: 0, results: [], next: null } }));
   visit("/unilink");
-  expect(await screen.findByRole("heading", { level: 1, name: "UniLink" }, { timeout: 5_000 })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "Find a team" }, { timeout: 5_000 })).toBeInTheDocument();
   expect(sidebar().getByRole("link", { name: "UniLink" })).toHaveAttribute("aria-current", "page");
 });
 

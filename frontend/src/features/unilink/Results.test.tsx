@@ -1,135 +1,305 @@
-/** What a search found: gaps, teams and papers (IR-1458, part 2). */
+/** What a search found: the cards, the sidebar and the cited sentences (IR-1458, IR-1469). */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Route, Routes } from "react-router-dom";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 
 import { unilinkApi } from "@/api/unilink";
-import type { Submission } from "@/types/unilink";
+import type { Consideration, Submission } from "@/types/unilink";
 import { expectNoBlockingA11yViolations } from "@/test/axe";
-import { renderScreen, screen, userEvent, within } from "@/test/render";
+import { render, screen, userEvent, waitFor, within } from "@/test/render";
 
 import SubmissionPage from "./SubmissionPage";
-import { GAP, makeMatch, makePaper, makeSubmission, OFFER, THEY_NEED, THEY_OFFER } from "./unilinkFixture";
+import { GAP, IDEA, makeIdea, makeMatch, makePaper, makeSubmission, OFFER, OWN, THEY_NEED, THEY_OFFER } from "./unilinkFixture";
 
 vi.mock("@/api/unilink", () => ({ unilinkApi: { get: vi.fn(), submit: vi.fn(), remove: vi.fn() } }));
 
-async function open(over: Partial<Submission>) {
-  vi.mocked(unilinkApi.get).mockResolvedValue({ data: makeSubmission({ state: "done", ...over }) } as never);
-  const view = renderScreen(<Routes><Route path="/unilink/:id" element={<SubmissionPage />} /></Routes>, { route: "/unilink/one" });
-  await screen.findByRole("heading", { level: 1, name: "Flood warnings" });
-  return view;
+const TEAM = "Scour around bridge piers";
+const TEXT = { have: OFFER.quote, need: "We need a drone." };
+const withTheirWords = makeMatch({ proposal: { ...makeMatch().proposal, abstract: `A study of bridges in flood season. ${THEY_OFFER.their_quote}` } });
+
+async function open(over: Partial<Submission>, address = "/unilink/one") {
+  vi.mocked(unilinkApi.get).mockResolvedValue({ data: makeSubmission({ state: "done", ...TEXT, ...over }) } as never);
+  const router = createMemoryRouter(
+    [{ path: "/unilink", element: <h1>Start</h1> }, { path: "/unilink/:id", element: <SubmissionPage /> }], { initialEntries: [address] });
+  const view = render(<RouterProvider router={router} />);
+  await screen.findByRole("heading", { level: 1 });
+  return { router, ...view };
 }
-const list = (name: string) => screen.getByRole("list", { name });
-const heading = (name: string) => screen.queryByRole("heading", { name });
+const found = (over: Partial<Submission> = {}) => ({ gaps: [GAP], offers: [OFFER], matches: [makeMatch()], papers: [makePaper()], more: [], ...over });
+const sidebar = (name = "Your plan") => within(screen.getByRole("complementary", { name }));
+const list = (name: string) => within(screen.getByRole("list", { name }));
+const title = () => screen.getByRole("heading", { level: 1 });
+const marked = () => document.querySelector("mark");
 
-const HAVE = "Teams that may have what you need";
-const WANT = "Teams that may want what you have";
+beforeEach(() => { vi.resetAllMocks(); vi.stubGlobal("scrollTo", vi.fn()); });
 
-beforeEach(() => { vi.resetAllMocks(); });
-
-describe("gaps", () => {
-  it("shows them as questions, with the sentence that raised each, while teams are still being looked for", async () => {
-    await open({ state: "matching", gaps: [GAP], offers: [OFFER] });
-    const gaps = within(list("Questions about your project"));
-    expect(gaps.getByRole("heading", { name: GAP.question })).toBeInTheDocument();
-    expect(within(gaps.getByRole("figure")).getByRole("blockquote")).toHaveTextContent(GAP.quote);
-    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Looking for teams and papers");
-    expect(heading("No match yet")).not.toBeInTheDocument();
-    expect(heading("Published papers")).not.toBeInTheDocument();
-  });
-
-  it("says so when there are none", async () => {
-    await open({ gaps: [], offers: [], matches: [], papers: [] });
-    expect(screen.getByText(/No clear gaps found/)).toBeInTheDocument();
-    expect(screen.queryByText(/questions above/)).not.toBeInTheDocument();
-  });
-});
-
-describe("teams", () => {
-  it("shows a team's reason, concern, field and both sentences", async () => {
-    const { container } = await open({ gaps: [GAP], offers: [OFFER], matches: [makeMatch({ other_field: true })], papers: [makePaper()] });
-    const team = within(list(HAVE));
-    expect(team.getByRole("heading", { name: "Scour around bridge piers" })).toBeInTheDocument();
-    expect(team.getByText("Ben Sample, Cora Sample · Engineering")).toBeInTheDocument();
-    expect(team.getByText("From another field")).toBeInTheDocument();
-    const [yours, theirs] = team.getAllByRole("figure");
-    expect(yours).toHaveTextContent(`You wrote“${THEY_OFFER.your_quote}”`);
-    expect(theirs).toHaveTextContent(`They wrote“${THEY_OFFER.their_quote}”`);
-    expect(team.getByText(THEY_OFFER.reason)).toHaveTextContent(/^Why it may fit in part:/);
-    expect(team.getByText(THEY_OFFER.concern)).toHaveTextContent(/^Check first:/);
+describe("the cards", () => {
+  it("say why a team is here, whose proposal it is, and that it isn't approved research", async () => {
+    const { container } = await open(found({ matches: [makeMatch({ other_field: true })], gaps: [GAP, { ...GAP, id: 2 }] }));
+    const card = within(list("Teams that may fit").getByRole("article", { name: TEAM }));
+    expect(card.getByText("May have 1 of the 2 things you need")).toBeInTheDocument();
+    expect(card.getByText("From another field")).toBeInTheDocument();
+    expect(card.getByText("Ben Sample, Cora Sample")).toBeInTheDocument();
+    expect(card.getByText(/not institutionally approved research/)).toBeInTheDocument();
+    expect(screen.getByText("1 team may fit")).toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);
   });
 
-  it("doesn't mark a team from the same field", async () => {
-    await open({ gaps: [GAP], offers: [], matches: [makeMatch()], papers: [] });
-    expect(screen.queryByText("From another field")).not.toBeInTheDocument();
-  });
-
-  it("keeps teams that may want what you have apart, in their own words only", async () => {
+  it("put teams that may have something first, and never say what a team lacks", async () => {
     const wants = makeMatch({ pairs: [THEY_NEED], proposal: { ...makeMatch().proposal, id: 41, title: "Crop water use" } });
-    await open({ gaps: [GAP], offers: [OFFER], matches: [makeMatch(), wants], papers: [] });
-    expect(within(list(HAVE)).queryByText("Crop water use")).not.toBeInTheDocument();
-    const team = within(list(WANT));
-    expect(team.getByRole("heading", { name: "Crop water use" })).toBeInTheDocument();
-    expect(team.getAllByRole("figure")[1]).toHaveTextContent(THEY_NEED.their_quote);
-    expect(team.queryByText(/missing|lack|need/i)).not.toBeInTheDocument();
+    await open(found({ matches: [wants, makeMatch()] }));
+    const cards = list("Teams that may fit").getAllByRole("article");
+    expect(cards[0]).toHaveAccessibleName(TEAM);
+    expect(cards[1]).toHaveTextContent("May want your rainfall records");
+    expect(cards[1]).not.toHaveTextContent(/missing|lack|they need/i);
   });
 
-  it("shows a team that fits both ways once", async () => {
-    await open({ gaps: [GAP], offers: [OFFER], matches: [makeMatch({ pairs: [THEY_NEED, THEY_OFFER] })], papers: [] });
-    expect(screen.getAllByRole("heading", { name: "Scour around bridge piers" })).toHaveLength(1);
-    expect(within(list(HAVE)).getByRole("heading", { name: "They may also want what you have" })).toBeInTheDocument();
-    expect(heading(WANT)).not.toBeInTheDocument();
+  it("list a team that fits both ways once", async () => {
+    await open(found({ matches: [makeMatch({ pairs: [THEY_NEED, THEY_OFFER] })] }));
+    const cards = list("Teams that may fit").getAllByRole("article");
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toHaveTextContent("May want what you have");
   });
 
-  it("opens the team's proposal card from its title, and returns to it", async () => {
-    await open({ gaps: [GAP], offers: [], matches: [makeMatch()], papers: [] });
-    expect(screen.queryByText("A study of bridges in flood season.")).not.toBeInTheDocument();
-    const title = screen.getByRole("button", { name: "Scour around bridge piers" });
-    await userEvent.click(title);
-    const card = within(screen.getByRole("dialog", { name: "Scour around bridge piers" }));
-    expect(card.getByText("A study of bridges in flood season.")).toBeInTheDocument();
-    expect(card.getByText("Proposal · In development — not institutionally approved research")).toBeInTheDocument();
-    await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(title).toHaveFocus();
-  });
-
-  it("says No match yet when nothing fits, and keeps the gaps", async () => {
-    await open({ gaps: [GAP], offers: [], matches: [], papers: [] });
-    expect(heading("No match yet")).toBeInTheDocument();
-    expect(heading(GAP.question)).toBeInTheDocument();
-  });
-});
-
-describe("papers", () => {
-  it("marks each as could build on or related, never as continuing it", async () => {
-    await open({
-      gaps: [GAP], offers: [], matches: [],
-      papers: [makePaper(), makePaper({ label: "related", paper_quote: "", project_quote: "", paper: { id: 71, title: "River maps", authors: [], year: null } })],
-    });
-    const papers = within(list("Published papers"));
-    const [first, second] = papers.getAllByRole("listitem");
-    expect(within(first).getByRole("link", { name: "Short-range flood nowcasting" })).toHaveAttribute("href", "/records/70");
-    expect(within(first).getByText("Could build on")).toBeInTheDocument();
-    expect(within(second).getByText("Related")).toBeInTheDocument();
+  it("say a paper could be built on or is related, never that you continue it", async () => {
+    const related = makePaper({ label: "related", paper: { id: 71, title: "River maps", authors: [], year: null } });
+    await open(found({ papers: [makePaper(), related] }));
+    const papers = list("Published papers");
+    expect(within(papers.getByRole("article", { name: "Short-range flood nowcasting" })).getByText("You could build on this")).toBeInTheDocument();
+    expect(within(papers.getByRole("article", { name: "River maps" })).getByText("Related work")).toBeInTheDocument();
     expect(papers.queryByText(/continue/i)).not.toBeInTheDocument();
   });
 
-  it("says so when there are none", async () => {
-    await open({ gaps: [GAP], offers: [], matches: [], papers: [] });
+  it("say what to do when nothing fits, and keep the plan", async () => {
+    await open(found({ matches: [], papers: [] }));
+    expect(screen.getByText(/No open proposal fits yet/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit your proposal" })).toBeInTheDocument();
     expect(screen.getByText("No paper in IRIS was close enough to show.")).toBeInTheDocument();
+    expect(sidebar().getByRole("button", { name: "Observed water levels" })).toBeInTheDocument();
+  });
+
+  it("keep what was found when a search stopped before the papers", async () => {
+    await open(found({ state: "failed", reason: "busy", papers: null }));
+    expect(screen.getByText(/What was found before it stopped is still here\./)).toBeInTheDocument();
+    expect(list("Teams that may fit").getByRole("article", { name: TEAM })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Published papers" })).not.toBeInTheDocument();
+  });
+
+  it("leave out a part of the wrong shape and keep the rest", async () => {
+    await open(found({ matches: { oops: 1 } as never }));
+    expect(screen.queryByRole("heading", { name: "Teams that may fit" })).not.toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Published papers" })).toBeInTheDocument();
   });
 });
 
-it("keeps what was found when a search stopped before the papers", async () => {
-  await open({ state: "failed", reason: "busy", gaps: [GAP], offers: [], matches: [makeMatch()], papers: null });
-  expect(screen.getByText(/What was found before it stopped is below\./)).toBeInTheDocument();
-  expect(list(HAVE)).toBeInTheDocument();
-  expect(heading("Published papers")).not.toBeInTheDocument();
+describe("Your plan", () => {
+  it("shows needs while teams are still being looked for, without counting teams", async () => {
+    await open({ state: "matching", gaps: [GAP], offers: [OFFER] });
+    expect(sidebar().getByRole("button", { name: "Observed water levels" })).toBeInTheDocument();
+    expect(sidebar().queryByText(/No team/)).not.toBeInTheDocument();
+  });
+
+  it("puts what the plan depends on first, marks it, and opens a line for the sentence and the teams", async () => {
+    await open(found({ gaps: [{ ...GAP, id: 2, importance: "helpful", text: "a drone", quote: "We need a drone." }, GAP] }));
+    const needs = within(sidebar().getByRole("list", { name: "You need" }));
+    const [first, second] = needs.getAllByRole("listitem");
+    expect(first).toHaveTextContent(/^Observed water levels1Key · 1 team/);
+    expect(second).toHaveTextContent(/^A drone2No team/);
+    await userEvent.click(needs.getByRole("button", { name: "Observed water levels", expanded: false }));
+    expect(needs.getAllByText(GAP.plain)[0]).toBeVisible();
+    expect(needs.getAllByRole("blockquote")[0]).toHaveTextContent(GAP.quote);
+    expect(needs.getByRole("link", { name: TEAM })).toHaveAttribute("href", "/unilink/one?team=40");
+  });
+
+  it("says so when there is no clear need", async () => {
+    await open(found({ gaps: [], offers: [], matches: [], papers: [] }));
+    expect(sidebar().getByText(/No clear need found/)).toBeInTheDocument();
+  });
+
+  it("closes to a button, and opens again", async () => {
+    await open(found());
+    await userEvent.click(screen.getByRole("button", { name: "Close the sidebar" }));
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Your plan" })).toHaveFocus());
+    await userEvent.click(screen.getByRole("button", { name: "Your plan" }));
+    expect(sidebar().getByText("AI can be wrong. Check the sources.")).toBeInTheDocument();
+  });
 });
 
-it("leaves out a part of the wrong shape and keeps the rest", async () => {
-  await open({ gaps: [GAP], offers: [], matches: { oops: 1 } as never, papers: [makePaper()] });
-  expect(heading(GAP.question)).toBeInTheDocument();
-  expect(list("Published papers")).toBeInTheDocument();
+describe("a team's page", () => {
+  it("shows only their own words, and keeps what the AI says to the sidebar", async () => {
+    const { container } = await open(found({ matches: [makeMatch({ pairs: [THEY_OFFER, THEY_OFFER, THEY_NEED] })] }));
+    await userEvent.click(screen.getByRole("link", { name: TEAM }));
+    expect(title()).toHaveAccessibleName(TEAM);
+    expect(title()).toHaveFocus();
+    expect(screen.getByRole("region", { name: "Abstract" })).toHaveTextContent("A study of bridges in flood season.");
+    expect(screen.getByRole("navigation", { name: "Results" })).toHaveTextContent("1 of 2");
+    const have = within(sidebar("How you fit").getByRole("list", { name: "They may have" }));
+    expect(have.getAllByRole("listitem")).toHaveLength(1);
+    expect(have.getByRole("listitem")).toHaveTextContent(/^Observed water levels12Partly · Check first/);
+    await userEvent.click(have.getByRole("button", { name: "Observed water levels" }));
+    expect(have.getByText(THEY_OFFER.reason)).toBeVisible();
+    expect(have.getAllByRole("blockquote").map((one) => one.textContent)).toEqual([`“${THEY_OFFER.their_quote}”1`, `“${THEY_OFFER.your_quote}”2`]);
+    const want = within(sidebar("How you fit").getByRole("list", { name: "They may want" }));
+    await userEvent.click(want.getByRole("button", { name: "Rainfall records" }));
+    expect(want.getAllByRole("blockquote")).toHaveLength(2);
+    expect(want.queryByText(/missing|lack|need/i)).not.toBeInTheDocument();
+    await expectNoBlockingA11yViolations(container);
+  });
+
+  it("has its own address, and Back returns to the card it was opened from", async () => {
+    const { router } = await open(found());
+    await userEvent.click(screen.getByRole("link", { name: TEAM }));
+    expect(router.state.location.search).toBe("?team=40");
+    await userEvent.click(screen.getByRole("link", { name: "Next result" }));
+    expect(title()).toHaveAccessibleName("Short-range flood nowcasting");
+    await router.navigate(-1);
+    await waitFor(() => expect(title()).toHaveAccessibleName("Flood warnings"));
+    expect(screen.getByRole("link", { name: "Short-range flood nowcasting" })).toHaveFocus();
+  });
+
+  it("opens straight from its address", async () => {
+    await open(found(), "/unilink/one?team=40");
+    expect(title()).toHaveAccessibleName(TEAM);
+  });
+
+  it("leads to your proposal when that team isn't there any more", async () => {
+    const { router } = await open(found(), "/unilink/one?team=999");
+    expect(title()).toHaveAccessibleName("Flood warnings");
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("writes a first message in their own words, which IRIS doesn't send", async () => {
+    await open(found({ matches: [makeMatch({ pairs: [THEY_OFFER, THEY_NEED] })] }), "/unilink/one?team=40");
+    await userEvent.click(screen.getByRole("button", { name: "Write to this team" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Write to this team" }));
+    expect(dialog.getByText(/IRIS doesn't send this.*Ben Sample and Cora Sample/)).toBeInTheDocument();
+    const message = dialog.getByRole<HTMLTextAreaElement>("textbox", { name: "Your message" });
+    expect(message.value).toContain(`This part stood out: "${THEY_OFFER.their_quote}"`);
+    expect(message.value).toContain("are looking for observed water levels");
+    expect(message.value).toContain("We have rainfall records");
+    const write = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: write } });
+    await userEvent.click(dialog.getByRole("button", { name: "Copy message" }));
+    expect(write).toHaveBeenCalledExactlyOnceWith(message.value);
+    expect(await dialog.findByText("Copied.")).toBeInTheDocument();
+  });
+});
+
+describe("a paper's page", () => {
+  it("says why, shows both sentences, and opens the paper", async () => {
+    await open(found(), "/unilink/one?paper=70");
+    const why = sidebar("Why this paper");
+    expect(why.getByText("It leaves day-ahead forecasts open.")).toBeInTheDocument();
+    expect(why.getAllByRole("blockquote")).toHaveLength(2);
+    expect(why.getByRole("link", { name: "Open the paper" })).toHaveAttribute("href", "/records/70");
+  });
+});
+
+describe("a number", () => {
+  it("goes to the sentence, and Escape returns to the number", async () => {
+    await open(found());
+    const number = sidebar().getAllByRole("button", { name: `Source 1, your proposal: ${GAP.quote}` })[0];
+    await userEvent.click(number);
+    expect(marked()).toHaveTextContent(GAP.quote);
+    expect(marked()).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(marked()).toBeNull());
+    expect(number).toHaveFocus();
+  });
+
+  it("turns the page to your proposal from a team's, and Back leads to the team again", async () => {
+    await open(found({ matches: [withTheirWords] }), "/unilink/one?team=40");
+    const fit = sidebar("How you fit");
+    await userEvent.click(fit.getAllByRole("button", { name: /^Source 1, their proposal/ })[0]);
+    expect(title()).toHaveAccessibleName(TEAM);
+    expect(marked()).toHaveTextContent(THEY_OFFER.their_quote);
+    await userEvent.click(fit.getAllByRole("button", { name: /^Source 2, your proposal/ })[0]);
+    expect(title()).toHaveAccessibleName("Flood warnings");
+    expect(marked()).toHaveTextContent(THEY_OFFER.your_quote);
+    expect(sidebar("How you fit")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: `Back to ${TEAM}` }));
+    await waitFor(() => expect(title()).toHaveAccessibleName(TEAM));
+    expect(marked()).toBeNull();
+  });
+
+  it("finds a sentence that a line break cuts, and one in what you have", async () => {
+    await open(found({ text: IDEA.replace("validate the", "validate\nthe") }));
+    await userEvent.click(sidebar().getAllByRole("button", { name: /^Source 1/ })[0]);
+    expect(within(screen.getByRole("region", { name: "Abstract" })).getByText(/validate\s+the forecast/)).toBe(marked());
+    await userEvent.click(sidebar().getAllByRole("button", { name: /^Source 2/ })[0]);
+    expect(screen.getByRole("region", { name: "What you have" })).toContainElement(marked());
+  });
+
+  it("shows the words themselves when they aren't in the text on the page", async () => {
+    await open(found(), "/unilink/one?team=40");
+    await userEvent.click(sidebar("How you fit").getAllByRole("button", { name: /^Source 1, their proposal/ })[0]);
+    expect(screen.getByText(/The cited words, from outside the text above/)).toBeInTheDocument();
+    expect(marked()).toHaveTextContent(THEY_OFFER.their_quote);
+  });
+});
+
+describe("More to consider", () => {
+  const ideas = () => within(sidebar().getByRole("list", { name: /More to consider/ })).getAllByRole("listitem");
+
+  it("is apart, says these are looser, and names what backs each", async () => {
+    await open(found({ more: [
+      makeIdea({ id: 1, found_by: "similar", seen_in: [{ id: 1, title: "River maps" }, { id: 2, title: "Dam study" }] }),
+      makeIdea({ id: 2, found_by: "similar" }), makeIdea({ id: 3 }), makeIdea({ id: 4, quote: "We need a drone." }),
+      makeIdea({ id: 5, kind: "offer", text: "a trained model", question: "", quote: "" }),
+    ] }));
+    await userEvent.click(sidebar().getByRole("button", { name: "More to consider (5)" }));
+    expect(sidebar().getByText("Looser ideas that may not apply. No team was found from them.")).toBeInTheDocument();
+    const asked = "Who will look after it once the project ends?";
+    expect(ideas().map((one) => one.textContent)).toEqual([
+      `${asked}Seen in River maps; Dam study`, `${asked}Similar projects usually need this`, `${asked}Common to most projects`,
+      `${asked}Guessed from your text3`, "Could you offer a trained model?Common to most projects",
+    ]);
+  });
+
+  it("isn't drawn when there is nothing to put in it", async () => {
+    await open(found());
+    expect(sidebar().queryByText(/More to consider/)).not.toBeInTheDocument();
+  });
+
+  it("adds the chosen ideas to what you typed", async () => {
+    const more: Consideration[] = [makeIdea({ id: 1 }), makeIdea({ id: 2, text: "a boat" }), makeIdea({ id: 3, kind: "offer", text: "a trained model" })];
+    const { router } = await open(found({ more }));
+    await userEvent.click(sidebar().getByRole("button", { name: "More to consider (3)" }));
+    const add = sidebar().getByRole("button", { name: "Add to your proposal" });
+    expect(add).toBeDisabled();
+    for (const box of sidebar().getAllByRole("checkbox")) await userEvent.click(box);
+    await userEvent.click(add);
+    expect(router.state.location.pathname).toBe("/unilink");
+    expect(router.state.location.state).toMatchObject({
+      draft: { text: IDEA, need: "We need a drone. We also need upkeep and a boat.", have: `${OFFER.quote} We also have a trained model.` },
+    });
+  });
+
+  it("only lists them for a proposal in IRIS, which has no such fields", async () => {
+    await open(found({ kind: "proposal", title: "", text: "", proposal: OWN, more: [makeIdea()] }));
+    await userEvent.click(sidebar().getByRole("button", { name: "More to consider (1)" }));
+    expect(sidebar().queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+});
+
+describe("where there is no room beside the page", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  });
+
+  it("starts closed, opens over the page, and tucks away while a sentence is read", async () => {
+    const { container } = await open(found());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Your plan" }));
+    const over = within(screen.getByRole("dialog", { name: "Your plan" }));
+    await expectNoBlockingA11yViolations(container);
+    await userEvent.click(over.getAllByRole("button", { name: /^Source 1/ })[0]);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(marked()).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Your plan: back to the summary" }));
+    expect(await screen.findByRole("dialog", { name: "Your plan" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Your plan" })).toHaveFocus();
+  });
 });

@@ -1,49 +1,77 @@
 import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { CHECKBOX } from "@/components/ui/fieldClasses";
+import { FOCUS_RING } from "@/components/ui/interaction";
+import { cn } from "@/lib/utils";
 import type { Consideration } from "@/types/unilink";
 
-import { Quote } from "./Quotes";
-import { Part } from "./Results";
-import { typeLabel } from "./words";
+import { Cite } from "./Cite";
+import { MINE } from "./sources";
+import { withIdeas, type Draft } from "./words";
 
-const FIRST = 5;
+interface MoreToConsiderProps {
+  items: Consideration[];
+  /** Opens the form with the chosen ideas added. Not for a Proposal in IRIS, which has no such fields. */
+  onAdd?: (change: (draft: Draft) => Draft) => void;
+}
 
 /** Looser ideas, for the reader alone. None is left out for being generic (ADR-082 decision 4). */
-export function MoreToConsider({ items }: { items: Consideration[] }) {
-  const [all, setAll] = useState(false);
-  const listId = useId();
+export function MoreToConsider({ items, onAdd }: MoreToConsiderProps) {
+  const [open, setOpen] = useState(false);
+  const [chosen, setChosen] = useState<number[]>([]);
+  const id = useId();
+  const picked = (kind: Consideration["kind"]) => items.filter((item) => item.kind === kind && chosen.includes(item.id)).map((item) => item.text);
+  const toggle = (item: number) => setChosen((now) => (now.includes(item) ? now.filter((one) => one !== item) : [...now, item]));
+
   return (
-    <Part id="unilink-more" title="More to consider"
-      intro="Looser ideas that may not apply to you. They weren't used to find teams, and no other team sees them.">
-      <ul id={listId} aria-labelledby="unilink-more" className="divide-y divide-divider">
-        {(all ? items : items.slice(0, FIRST)).map((item) => (
-          <li key={item.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
-            <p className="break-words text-body font-medium text-ink">
-              {item.kind === "offer" ? `You may be able to offer: ${item.text}` : item.question || item.text}
-            </p>
-            <Backing item={item} />
-          </li>
-        ))}
-      </ul>
-      {items.length > FIRST && (
-        <Button type="button" variant="outline" className="mt-4" aria-expanded={all} aria-controls={listId} onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${items.length}`}
-        </Button>
-      )}
-    </Part>
+    <section className="mt-5 border-t border-divider pt-1">
+      <h3>
+        <button type="button" id={id} aria-expanded={open} aria-controls={`${id}-ideas`} onClick={() => setOpen(!open)}
+          className={cn("flex min-h-11 w-full items-center gap-2 rounded-control text-left text-small font-semibold text-ink-quiet hover:text-ink", FOCUS_RING)}>
+          <i className={cn("fas fa-chevron-right w-4 text-2xs transition-transform duration-150 motion-reduce:transition-none", open && "rotate-90")} aria-hidden />
+          More to consider ({items.length})
+        </button>
+      </h3>
+      <div id={`${id}-ideas`} hidden={!open}>
+        <p className="pl-6 text-small text-ink-quiet">Looser ideas that may not apply. No team was found from them.</p>
+        <ul aria-labelledby={id} className="mt-1 divide-y divide-divider/70 pl-6">
+          {items.map((item) => (
+            <li key={item.id} className="flex items-start gap-1 py-2.5">
+              {onAdd ? (
+                <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
+                  <input type="checkbox" className={`${CHECKBOX} mt-0.5 shrink-0`} checked={chosen.includes(item.id)} onChange={() => toggle(item.id)} />
+                  <Idea item={item} />
+                </label>
+              ) : <Idea item={item} />}
+              <Cite owner={MINE} quote={item.quote} />
+            </li>
+          ))}
+        </ul>
+        {onAdd && (
+          <Button type="button" variant="outline" className="ml-6 mt-2" disabled={chosen.length === 0}
+            onClick={() => onAdd((draft) => withIdeas(draft, picked("need"), picked("offer")))}>
+            Add to your proposal
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Idea({ item }: { item: Consideration }) {
+  return (
+    <span className="min-w-0 flex-1 break-words text-small text-ink">
+      {item.kind === "offer" ? `Could you offer ${item.text.replace(/^(An?|The) /, (article) => article.toLowerCase())}?` : item.question || item.text}
+      <span className="block text-2xs text-ink-quiet">{backing(item)}</span>
+    </span>
   );
 }
 
 /** What an idea rests on, strongest first. */
-function Backing({ item }: { item: Consideration }) {
-  const type = typeLabel(item.type);
-  const lead = type ? `${type} · ` : "";
+function backing(item: Consideration): string {
   const titles = (item.seen_in ?? []).map((project) => project.title);
-  if (titles.length > 0) {
-    return <p className="break-words text-small text-ink-quiet">{lead}Seen in similar projects: {titles.join("; ")}</p>;
-  }
-  if (item.found_by === "similar") return <p className="text-small text-ink-quiet">{lead}Similar projects usually need this</p>;
-  if (item.quote) return <Quote who={`${lead}You wrote`}>{item.quote}</Quote>;
-  return <p className="text-small text-ink-quiet">{lead}Common to most projects</p>;
+  if (titles.length > 0) return `Seen in ${titles.join("; ")}`;
+  if (item.found_by === "similar") return "Similar projects usually need this";
+  return item.quote ? "Guessed from your text" : "Common to most projects";
 }

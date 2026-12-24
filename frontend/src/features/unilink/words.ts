@@ -1,8 +1,31 @@
-import type { Submission, SubmissionRow, SubmissionState } from "@/types/unilink";
+import type { Details, NewSubmission, Submission, SubmissionRow, SubmissionState } from "@/types/unilink";
 
 /** `core/text_limits.py`: the server refuses anything longer. */
 export const MAX_TEXT = 10_000;
 export const MAX_TITLE = 500;
+
+/** What the form holds, and what Edit gives back to it. */
+export interface Draft extends Details { title: string; text: string }
+export const EMPTY_DRAFT: Draft = { title: "", text: "", keywords: "", have: "", need: "", proponents: "", adviser: "" };
+
+/** Everything typed for a submission, to edit or to send again. */
+export function draftOf({ title, text, keywords, have, need, proponents, adviser }: Submission): Draft {
+  return {
+    title, text, keywords: keywords ?? "", have: have ?? "", need: need ?? "",
+    proponents: proponents ?? "", adviser: adviser ?? "",
+  };
+}
+
+/** A draft as it is sent: spaces trimmed, and empty details left out. */
+export function asSent({ title, text, ...details }: Draft): NewSubmission {
+  const filled = Object.entries(details).map(([name, value]) => [name, value.trim()]).filter(([, value]) => value);
+  return { title: title.trim(), text, ...Object.fromEntries(filled) };
+}
+
+/** Everything the AI reads shares one limit (`serializers.py`). */
+export function readLength({ text, keywords, have, need }: Draft): number {
+  return text.length + keywords.length + have.length + need.length;
+}
 
 export function isFinished(state: SubmissionState): boolean {
   return state === "done" || state === "failed";
@@ -18,6 +41,38 @@ const STATE_LABEL: Record<SubmissionState, string> = {
 
 export function stateLabel(state: SubmissionState): string {
   return STATE_LABEL[state] ?? "In progress";
+}
+
+const PROGRESS: Partial<Record<SubmissionState, string>> = {
+  queued: "Waiting to start", extracting: "Reading your proposal", matching: "Finding teams",
+};
+
+/** Where a running search is, as a sentence's start. */
+export function progressLabel(state: SubmissionState): string {
+  return PROGRESS[state] ?? "Searching";
+}
+
+/** Your proposal's state, in a few words beside its label. */
+export function statusLine(submission: Submission, teams: number): string {
+  if (!isFinished(submission.state)) return progressLabel(submission.state);
+  if (submission.state === "failed") return "Search stopped";
+  if (submission.matches === null) return "";
+  return teams === 0 ? "No team fits yet" : teams === 1 ? "1 team may fit" : `${teams} teams may fit`;
+}
+
+/** Never "continues": that is a real link (ADR-082 §11). */
+export const aboutPaper = (label: string) => (label === "builds_on" ? "You could build on this" : "Related work");
+
+export const withoutArticle = (text: string) => text.replace(/^(?:an?|the|our)\s+/i, "");
+export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+/** "a, b and c" */
+export const listed = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
+/** A draft with looser ideas added to what you have and need. */
+export function withIdeas(draft: Draft, needs: string[], offers: string[]): Draft {
+  const add = (text: string, verb: string, items: string[]) =>
+    [text.trim(), items.length > 0 && `We also ${verb} ${listed(items)}.`].filter(Boolean).join(" ");
+  return { ...draft, need: add(draft.need, "need", needs), have: add(draft.have, "have", offers) };
 }
 
 /** What to call a submission: its own title, or the start of what was typed. */
@@ -65,7 +120,7 @@ export function whyStopped(reason: string, kind: Submission["kind"]): Stopped {
     case "too_long":
       return {
         title: "This is too long to read",
-        next: kind === "proposal" ? "Shorten the proposal's abstract, or paste a shorter version as text." : "Shorten it, then send it again.",
+        next: kind === "proposal" ? "Shorten the proposal's abstract, or type a shorter version." : "Shorten it, then send it again.",
         again: false,
       };
     case "out_of_date":
@@ -77,16 +132,6 @@ export function whyStopped(reason: string, kind: Submission["kind"]): Stopped {
         again: true,
       };
     default:
-      return { title: "Something went wrong in IRIS", next: "Search again. If it stops a second time, try rewording what you sent.", again: true };
+      return { title: "Something went wrong in IRIS", next: "Search again. If it stops a second time, try rewording it.", again: true };
   }
-}
-
-const TYPE_LABEL: Record<string, string> = {
-  data: "Data", equipment: "Equipment", method: "Method", expertise: "Expertise",
-  access: "Access", software: "Software", channel: "Way to reach people",
-};
-
-/** `null` for a type this page doesn't know, or none. */
-export function typeLabel(type: string): string | null {
-  return TYPE_LABEL[type] ?? null;
 }

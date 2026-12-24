@@ -134,7 +134,7 @@ async function cutText(page: Page): Promise<string[]> {
       if (clamp && el.id && document.querySelector(`[aria-controls~="${el.id}"][aria-expanded="false"]`)) continue;
       if (clipped && !clamp && !past && !spilled && el.title === (el.textContent ?? "").trim()) continue;
       const preview = el.tagName === "P" && !el.closest("a, h1, h2, h3, h4");
-      if (clamp && preview && el.closest("article, li")?.querySelector('a[href^="/records/"]')) continue;
+      if (clamp && preview && el.closest("article, li")?.querySelector('a[href^="/records/"], a[href^="/unilink/"]')) continue;
       const kind = clamp ? "clamped" : clipped ? "clipped" : past ? "past its box" : "spilled out of its box";
       found.push(`${kind}: <${el.tagName.toLowerCase()} class="${el.className}"> "${(el.textContent ?? "").trim().slice(0, 60)}"`);
     }

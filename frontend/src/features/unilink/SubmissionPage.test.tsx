@@ -1,4 +1,4 @@
-/** One submission: its progress, why it stopped, and what was sent (IR-1458, part 1). */
+/** One proposal's page: its search, why it stopped, and what was sent (IR-1458, IR-1469). */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -9,7 +9,7 @@ import { expectNoBlockingA11yViolations } from "@/test/axe";
 import { render, screen, userEvent, waitFor } from "@/test/render";
 
 import SubmissionPage from "./SubmissionPage";
-import { IDEA, makeRow, makeSubmission, refused } from "./unilinkFixture";
+import { IDEA, makeRow, makeSubmission, OWN, refused } from "./unilinkFixture";
 import { POLL_MS } from "./useSubmission";
 
 vi.mock("@/api/unilink", () => ({ unilinkApi: { list: vi.fn(), get: vi.fn(), submit: vi.fn(), remove: vi.fn() } }));
@@ -28,11 +28,11 @@ beforeEach(() => { vi.resetAllMocks(); });
 afterEach(() => { vi.useRealTimers(); });
 
 describe("a running search", () => {
-  it("shows the step it is on and says the page can be left", async () => {
+  it("says what it is doing, and that the page can be left", async () => {
     api.get.mockResolvedValue(answer());
     const { container } = open();
     expect(await screen.findByRole("heading", { level: 1, name: "Flood warnings" })).toBeInTheDocument();
-    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Reading it and looking for gaps");
+    expect(screen.getByRole("status")).toHaveTextContent("Your proposal · Reading your proposal");
     expect(screen.getByText(/You can leave this page/)).toBeInTheDocument();
     expect(screen.getByText(IDEA)).toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);
@@ -46,13 +46,13 @@ describe("a running search", () => {
       .mockResolvedValue(answer({ state: "done" }));
     open();
     await act(() => vi.advanceTimersByTimeAsync(0));
-    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Waiting to start");
+    expect(screen.getByRole("status")).toHaveTextContent("Waiting to start");
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
-    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Waiting to start");
+    expect(screen.getByRole("status")).toHaveTextContent("Waiting to start");
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
-    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Looking for teams and papers");
+    expect(screen.getByRole("status")).toHaveTextContent("Finding teams");
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
-    expect(screen.queryByRole("heading", { name: "Searching" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/You can leave this page/)).not.toBeInTheDocument();
     const asked = api.get.mock.calls.length;
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS * 20));
     expect(api.get).toHaveBeenCalledTimes(asked);
@@ -78,20 +78,20 @@ describe("a search that stopped", () => {
     await userEvent.click(screen.getByRole("button", { name: "Search again" }));
     expect(api.submit).toHaveBeenCalledExactlyOnceWith({ title: "Flood warnings", text: IDEA });
     await waitFor(() => expect(router.state.location.pathname).toBe("/unilink/two"));
-    expect(await screen.findByRole("heading", { name: "Searching" })).toBeInTheDocument();
+    expect(await screen.findByText(/You can leave this page/)).toBeInTheDocument();
   });
 
   it("offers editing, not the same search, for a text that is too long to read", async () => {
-    api.get.mockResolvedValue(answer({ state: "failed", reason: "too_long" }));
+    api.get.mockResolvedValue(answer({ state: "failed", reason: "too_long", need: "We need water levels." }));
     const { router } = open();
-    await userEvent.click(await screen.findByRole("button", { name: "Edit your text" }));
-    expect(router.state.location.state).toEqual({ draft: { title: "Flood warnings", text: IDEA } });
+    await userEvent.click(await screen.findByRole("button", { name: "Edit your proposal" }));
+    expect(router.state.location.state).toMatchObject({ draft: { title: "Flood warnings", text: IDEA, need: "We need water levels." } });
   });
 
   it("offers no pointless repeat of a text that is too long", async () => {
     api.get.mockResolvedValue(answer({ state: "failed", reason: "too_long" }));
     open();
-    await screen.findByRole("button", { name: "Edit your text" });
+    await screen.findByRole("button", { name: "Edit your proposal" });
     expect(screen.queryByRole("button", { name: "Search again" })).not.toBeInTheDocument();
   });
 
@@ -102,12 +102,13 @@ describe("a search that stopped", () => {
     ["a_new_code", "Something went wrong in IRIS"],
   ])("explains %s for a proposal", async (reason, title) => {
     api.get.mockResolvedValue(answer({
-      state: "failed", reason, kind: "proposal", title: "", text: "", proposal: { id: 12, title: "Floods on small rivers" },
+      state: "failed", reason, kind: "proposal", title: "", text: "", proposal: OWN,
     }));
     open();
     expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Edit your text" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Floods on small rivers" })).toHaveAttribute("href", "/records/12");
+    expect(screen.queryByRole("button", { name: "Edit your proposal" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open in IRIS" })).toHaveAttribute("href", "/records/12");
   });
 });
 
@@ -120,7 +121,7 @@ it("shows the same screen for someone else's submission as for a missing one", a
 it("offers another try when the answer has the wrong shape", async () => {
   api.get.mockResolvedValue({ data: { count: 0, results: [] } } as never);
   open();
-  expect(await screen.findByRole("alert")).toHaveTextContent("Your submission didn't load");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Your proposal didn't load");
   expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
 });
 
@@ -131,4 +132,29 @@ it("returns to the list after deleting", async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
   await userEvent.click(screen.getAllByRole("button", { name: "Delete" }).at(-1)!);
   await waitFor(() => expect(router.state.location.pathname).toBe("/unilink"));
+});
+
+describe("the proposal itself", () => {
+  const people = () => screen.getAllByRole("list", { name: "People" })[0];
+
+  it("shows everything that was typed, the names included", async () => {
+    api.get.mockResolvedValue(answer({
+      state: "done", keywords: "Floods, Sensors", have: "We have rain gauges.", proponents: "Mia Sample, Juan Sample", adviser: "Ana Sample",
+    }));
+    open();
+    await screen.findByRole("heading", { level: 1, name: "Flood warnings" });
+    expect(people()).toHaveTextContent(/Mia Sample.*Juan Sample.*Ana Sample · Adviser/);
+    expect(screen.getByRole("list", { name: "Area and keywords" })).toHaveTextContent("FloodsSensors");
+    expect(screen.getByRole("region", { name: "What you have" })).toHaveTextContent("We have rain gauges.");
+    expect(screen.getByRole("region", { name: "What you need" })).toHaveTextContent("You didn't say.");
+  });
+
+  it("shows a proposal in IRIS with its own details", async () => {
+    api.get.mockResolvedValue(answer({ state: "done", kind: "proposal", title: "", text: "", proposal: OWN }));
+    open();
+    await screen.findByRole("heading", { level: 1, name: OWN.title });
+    expect(people()).toHaveTextContent(/Mia Sample.*Ana Sample · Adviser/);
+    expect(screen.getByRole("region", { name: "Abstract" })).toHaveTextContent(IDEA);
+    expect(screen.queryByRole("region", { name: "What you need" })).not.toBeInTheDocument();
+  });
 });
