@@ -26,10 +26,6 @@ COUNT_SCOPE = (
     "catalogue metadata count and not a count of every paper you can see. "
     "Other relevant papers may exist beyond the selected candidates."
 )
-OBSERVED_NOTE = (
-    "Observed for this run only. A run that reused earlier verdicts does not show how a "
-    "fresh model call performs or what capacity exists."
-)
 
 
 @dataclass(frozen=True)

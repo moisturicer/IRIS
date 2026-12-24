@@ -10,9 +10,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Iterable, Optional, Sequence
 
-# Every stub upload in the development database is exactly these bytes. Stubs never
-# chunk, so they are skipped anyway; this lets the report say why.
-STUB_PDF_BYTES = b"%PDF-1.7 fake bytes"
 
 # A file at or under this size cannot be a real submission. Used only to label a
 # skip.

@@ -513,19 +513,6 @@ def build_task_llm(
     return CircuitBreakingLLMProvider(combined, breaker=breaker_for(breaker_key))
 
 
-def _configured_providers() -> list[LLMProviderConfig]:
-    """The single provider the flat `LLM_*` settings describe."""
-    from django.conf import settings
-
-    return [
-        LLMProviderConfig(
-            base_url=getattr(settings, "LLM_BASE_URL", None),
-            api_key=getattr(settings, "LLM_API_KEY", None),
-            model=getattr(settings, "LLM_MODEL", None),
-        )
-    ]
-
-
 def any_provider_reachable() -> bool:
     """Whether the `answer` task's breaker is not open. Calls no vendor.
 

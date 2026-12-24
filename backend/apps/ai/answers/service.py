@@ -18,7 +18,6 @@ from apps.ai.retrieval.ports import RetrievedChunk
 if TYPE_CHECKING:
     pass
 
-from apps.ai.providers.dialects import DEFAULT_DIALECT, VendorDialect
 
 from .citations import (
     SYSTEM_PROMPT,
@@ -30,11 +29,6 @@ from .reasoning import without_leaked_reasoning
 
 logger = logging.getLogger(__name__)
 
-UNAVAILABLE_TEXT = (
-    "The answering model is unavailable right now, so this has not been "
-    "answered. The sources found for the question are listed below and can be "
-    "read directly."
-)
 
 # What the model is told to say when the sources do not cover the question.
 NO_ANSWER_HINT = "the sources do not"
@@ -65,7 +59,7 @@ def generate_cited(
         return None
 
     raw = without_leaked_reasoning(raw)
-    if _produced_nothing(raw):
+    if not raw.strip():
         logger.warning("answer generation produced no text")
         return None
 
@@ -73,30 +67,6 @@ def generate_cited(
     _warn_if_citations_went_missing(raw, text, citations)
     _warn_if_images_were_stripped(raw)
     return text, citations
-
-
-def _produced_nothing(raw: str | Sequence[str]) -> bool:
-    """Whether the model wrote no answer at all, over one reply or a stream's parts.
-
-    One predicate for both paths, so a reasoning-only stream is never saved as a
-    blank answer.
-    """
-    return not "".join(raw).strip()
-
-
-def _parse(
-    raw_parts: Sequence[str],
-    sources: Sequence[RetrievedChunk],
-    dialect: VendorDialect = DEFAULT_DIALECT,
-) -> tuple[str, str, tuple]:
-    """Join and citation-parse a stream's text, once.
-
-    Vendor marker variants are normalised here, not per delta: a marker split across
-    two deltas would match neither.
-    """
-    raw = dialect.normalize_citation_markers("".join(raw_parts))
-    text, citations = parse_citations(raw, sources)
-    return raw, text, citations
 
 
 def _warn_if_images_were_stripped(raw: str) -> None:

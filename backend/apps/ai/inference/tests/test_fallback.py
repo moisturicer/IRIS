@@ -203,10 +203,3 @@ class TheCrossVendorPathIsDeletedNotDisabledTests:
         import apps.ai.resilience.llm as resilience
 
         assert not hasattr(resilience, "cross_vendor_fallback_config")
-
-    def test_the_flat_settings_describe_exactly_one_account(self, settings):
-        from apps.ai.resilience.llm import _configured_providers
-
-        settings.LLM_FALLBACK_API_KEY = "a-second-account-key"
-
-        assert len(_configured_providers()) == 1

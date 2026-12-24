@@ -78,15 +78,6 @@ class TokenBucket:
             )
         return key
 
-    def adjust(self, tokens: int, key: str) -> None:
-        """Correct the window ``key`` (as `spend` returned it) by ``tokens``,
-        never refusing: the tokens were already paid for."""
-        if not tokens:
-            return
-        self._store.incrby(key, tokens)
-        self._store.expire(key, self._window * 2)
-
-
 def bucket_for(lane: Lane, store: Optional[_Store] = None) -> TokenBucket:
     """The configured bucket for a lane, on a raw Redis client: `django.core.cache`
     cannot increment and set an expiry atomically.

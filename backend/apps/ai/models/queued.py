@@ -21,8 +21,7 @@ EXPIRED = "expired"
 #: The asker stopped it (IR-548). No Turn, and nothing written after.
 CANCELLED = "cancelled"
 TERMINAL_STATES = frozenset({SUCCEEDED, PARTIAL, FAILED, EXPIRED, CANCELLED})
-# Ended without an answer, so retryable. Not `partial`, which already wrote a Turn.
-RETRYABLE_STATES = frozenset({FAILED, EXPIRED, CANCELLED})
+
 
 _RUN_STATES = [
     (s, s.title()) for s in (QUEUED, RUNNING, SUCCEEDED, PARTIAL, FAILED, EXPIRED, CANCELLED)
