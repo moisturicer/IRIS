@@ -14,9 +14,6 @@ import { ConversationSidebar, SIDEBAR_MAX, type HistorySearch, type RenameConver
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
-// The read-only list of Django's earlier conversations asks for nothing here.
-vi.mock("./EarlierConversations", () => ({ EarlierConversationList: () => null }));
-
 const search: HistorySearch = {
   text: "", onText: () => undefined, query: "", state: "ready", onRetry: () => undefined, hasMore: false, loadingMore: false, onMore: () => undefined,
 };

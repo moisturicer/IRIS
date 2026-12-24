@@ -2,8 +2,6 @@
  * The reading surfaces' control sizes and styles (IR-569): 44px on touch, 36px beside a pointer, read from the
  * `reading` container so Ask IRIS beside the paper changes them too. `readingStandards.test.ts` guards them.
  */
-import { SELECTED } from "@/components/ui/highlightRoles";
-
 /** 44px on touch, 36px beside a pointer. */
 export const CONTROL_SIZE = "min-h-11 reading-split:min-h-9";
 
@@ -19,9 +17,6 @@ export const CONTROL_BASE = `inline-flex items-center gap-1.5 ${CONTROL_SIZE} ${
 
 /** At rest: outlined, so the page has one filled thing at a time. */
 export const CONTROL_OUTLINE = "border border-field text-ink-quiet hover:bg-selected/60 hover:text-ink";
-
-/** Switched on: an Ink outline on white, never maroon (IR-1097). */
-export const CONTROL_ON = `border ${SELECTED} hover:bg-selected/20`;
 
 /** The one filled control (Send). */
 export const CONTROL_FILLED = "bg-action border border-action-line text-action-ink hover:bg-action-hover disabled:border-divider/70 disabled:bg-disabled-surface disabled:text-ink-quiet disabled:cursor-not-allowed";

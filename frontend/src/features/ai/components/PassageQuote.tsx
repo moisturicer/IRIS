@@ -1,14 +1,8 @@
-import { Link } from "react-router-dom";
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import type { ChatCitation, Citation } from "@/types/ai";
-import { openCitationLabel, useCitationLink } from "@/lib/citedPage";
 import { MAX_FORMULA_CHARS } from "./mathLimit";
 
-/**
- * The pieces every surface that shows a Passage needs (IR-284): the quote block and the link carry what
- * a reader is promised, the exact words and a way to their page.
- */
+/** A Passage's exact words (IR-284), and the notices shown under an answer. */
 
 const DISPLAY_MATH = /\$\$([\s\S]+?)\$\$/g;
 
@@ -55,51 +49,6 @@ export function PassageQuote({ text, className = "" }: { text: string; className
     >
       {withMathRendered(text)}
     </blockquote>
-  );
-}
-
-/**
- * The way to the page the quote came from.
- *
- * `title` overrides the record's name when a caller holds a better one — the
- * sources panel has the record card, whose title is the canonical one, while
- * the citation carries the title retrieval saw.
- *
- * `citation` only needs `record_id` and `page` to build the link, so a
- * replayed citation (IR-298) — a stored pointer with no title of its own —
- * can pass one through with `title` supplied explicitly instead.
- *
- * When `citation` is a full `Citation` or `ReplayedCitation` (every real
- * caller today), it also rides along as router `state` (IR-335), so the
- * paper view can draw its highlight with no second fetch. A caller passing a
- * bare `{record_id, page}` literal simply carries nothing to highlight with —
- * the link still opens the right page.
- */
-export function OpenPassageLink({
-  citation,
-  title,
-  className = "",
-}: {
-  citation:
-    | ChatCitation
-    | (Pick<Citation, "record_id" | "page"> & Partial<Pick<Citation, "record_title">>);
-  title?: string;
-  className?: string;
-}) {
-  const { to, state } = useCitationLink(citation);
-  return (
-    <Link
-      to={to}
-      state={state}
-      className={
-        "inline-flex items-center gap-1.5 text-xs font-semibold text-accent " +
-        "hover:underline " +
-        className
-      }
-    >
-      {openCitationLabel(citation, title)}
-      <i className="fas fa-arrow-right text-2xs" aria-hidden />
-    </Link>
   );
 }
 

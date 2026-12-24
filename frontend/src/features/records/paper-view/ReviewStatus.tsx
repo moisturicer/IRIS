@@ -6,7 +6,7 @@ import type { Carryover, RecordTracker, TrackerPartyRow, TrackerPartyState } fro
 import { RailHeading } from "./headings";
 
 /** Parties never asked are not part of this review: nothing to say of them. */
-const UNASKED: ReadonlySet<TrackerPartyState> = new Set(["not_requested", "not_required"]);
+export const UNASKED: ReadonlySet<TrackerPartyState> = new Set(["not_requested", "not_required"]);
 
 /** The submitter holds the record; no party's seats are what it waits on. */
 const SUBMITTER_HOLDS: ReadonlySet<RecordTracker["workflow_state"]> = new Set([

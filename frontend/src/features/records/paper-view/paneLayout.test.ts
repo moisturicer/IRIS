@@ -14,7 +14,6 @@ import {
   READER_TOOLBAR_TOP_PX,
   READING_HEADER_PX,
   READING_PANE_HEIGHT,
-  READING_PANE_TOP,
   READING_SPLIT_PX,
   READING_WIDE_PX,
   readingTier,
@@ -23,7 +22,6 @@ import {
 describe("pane offsets", () => {
   it("puts the panes 12px under the reading header", () => {
     expect(PANE_TOP_PX).toBe(READING_HEADER_PX + 12);
-    expect(READING_PANE_TOP).toBe(`reading-wide:top-[${PANE_TOP_PX}px]`);
     expect(OVERVIEW_ASIDE_TOP).toBe(`overview-wide:top-[${PANE_TOP_PX}px]`);
   });
 

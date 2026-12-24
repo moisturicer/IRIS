@@ -6,11 +6,8 @@ import { cn, formatDate, joinLabels } from "@/lib/utils";
 import type { PaperDueDate, PaperPerson, Readiness, ReadinessItem, RecordDetail, RecordTracker, TrackerPartyRow, TrackerPartyState, TrackerResubmission, TrackerSeat } from "@/types/records";
 
 import { ReadinessFacts } from "./ReadinessPanel";
-import { dueText } from "./ReviewStatus";
+import { dueText, UNASKED } from "./ReviewStatus";
 import { readinessFacts } from "./yourPart";
-
-/** Parties never asked are not part of this review, as on the status strip. */
-const UNASKED: ReadonlySet<TrackerPartyState> = new Set(["not_requested", "not_required"]);
 
 /** A glyph beside each state's words, never instead of them. */
 const STATE_ICON: Partial<Record<TrackerPartyState, string>> = {

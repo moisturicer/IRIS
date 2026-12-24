@@ -23,27 +23,6 @@ export function AskIrisMark({ className = "w-5 h-5", title }: IconProps) {
   return <AskIrisGlyph className={className} title={title} />;
 }
 
-export function GroundedCitationIcon({ className = "w-4 h-4", title }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...a11y(title)}
-    >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="currentColor" fillOpacity="0.07" />
-      <polyline points="14 2 14 8 20 8" />
-      {/* Emerald check is the one hue that must not inherit — "verified" reads
-          as green regardless of the surrounding text colour. */}
-      <path d="M8.75 13.25l2.25 2.25 4.25-4.25" stroke="#6B0F12" strokeWidth="2.2" />
-    </svg>
-  );
-}
-
 /** Sets the I of its bubble in type while an answer is written; fades instead under reduced motion. */
 export function SynthesisIcon({
   className = "w-4 h-4",

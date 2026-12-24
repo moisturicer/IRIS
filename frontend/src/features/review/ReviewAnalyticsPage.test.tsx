@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoBlockingA11yViolations } from "@/test/axe";
-import { act, renderScreen, screen, waitFor, within } from "@/test/render";
+import { act, fireEvent, renderScreen, screen, waitFor, within } from "@/test/render";
 import type { WorkflowAnalytics } from "@/types/reviews";
 
 import ReviewAnalyticsPage from "./ReviewAnalyticsPage";
@@ -179,7 +179,6 @@ describe("ReviewAnalyticsPage", () => {
     const from = screen.getByLabelText("From");
     const to = screen.getByLabelText("To");
     // Native date values are set as complete dates.
-    const { fireEvent } = await import("@testing-library/react");
     fireEvent.change(from, { target: { value: "2026-11-10" } });
     await waitFor(() => expect(analytics).toHaveBeenLastCalledWith(
       { office: "", from: "2026-11-10", to: "" }));

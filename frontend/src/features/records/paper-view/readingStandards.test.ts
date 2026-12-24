@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import {
   CONTROL_BASE,
   CONTROL_FILLED,
-  CONTROL_ON,
   CONTROL_OUTLINE,
   CONTROL_SHAPE,
   CONTROL_SIZE,
@@ -37,8 +36,8 @@ describe("the control scale", () => {
     expect(CONTROL_BASE).toContain(CONTROL_SHAPE);
   });
 
-  it("has one filled state, one tint and one outline, each with a border so they size alike", () => {
-    for (const state of [CONTROL_FILLED, CONTROL_ON, CONTROL_OUTLINE]) {
+  it("has one filled state and one outline, each with a border so they size alike", () => {
+    for (const state of [CONTROL_FILLED, CONTROL_OUTLINE]) {
       expect(state).toMatch(/\bborder\b/);
     }
   });

@@ -3,16 +3,14 @@
  * never continued.
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { aiApi } from "@/api/ai";
 import { usePageTitle } from "@/hooks/useDocumentTitle";
-import { conversationPath } from "@/lib/askHandoff";
 import { CitationConversationContext } from "@/lib/citedPage";
 import { newChatMessage, turnToMessages } from "@/lib/chatMessages";
 import { failureMessage, readFailureKind } from "@/lib/readFailure";
 import { Button } from "@/components/ui/Button";
 import type { ChatMessage } from "@/types/chat";
-import type { ConversationDetail, ConversationSummary } from "@/types/ai";
+import type { ConversationDetail } from "@/types/ai";
 import { ChatMessageList } from "./ChatMessageList";
 
 const UNANSWERED =
@@ -69,27 +67,4 @@ export function EarlierConversation({ id }: { id: number }) {
       </div>
     </CitationConversationContext.Provider>}
   </div>;
-}
-
-/** Links to the reader's earlier conversations, shown only when there are any. */
-export function EarlierConversationList() {
-  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
-
-  useEffect(() => {
-    let current = true;
-    aiApi.conversations.list().then(({ data }) => { if (current) setConversations(data); }, () => undefined);
-    return () => { current = false; };
-  }, []);
-
-  if (conversations.length === 0) return null;
-  return <details className="shrink-0 border-t border-divider px-3 py-2 text-sm">
-    <summary className="min-h-11 cursor-pointer py-2 text-ink">Earlier conversations ({conversations.length})</summary>
-    <ul className="mt-2 space-y-1">
-      {conversations.map(c => <li key={c.id} className="min-w-0">
-        <Link to={conversationPath(c.id)} className="inline-flex min-h-11 items-center break-words text-accent underline [overflow-wrap:anywhere]">
-          {c.title || "Untitled conversation"}
-        </Link>
-      </li>)}
-    </ul>
-  </details>;
 }
