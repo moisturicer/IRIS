@@ -20,6 +20,7 @@ from apps.records.views_proposals import ProposalSummarySerializer
 from .profiles import PAPER, allowed_as
 from .quotes import find_quote
 from .submissions import State
+from .types import Work
 
 Kind, Section, Direction = ProfileItem.Kind, ProfileItem.Section, MatchPair.Direction
 
@@ -136,7 +137,9 @@ def _pair(pair: MatchPair, proposal: Record) -> Optional[dict]:
     yours, theirs = (pair.need, pair.offer) if they_offer else (pair.offer, pair.need)
     your_quote, their_quote = (
         (pair.need_quote, pair.offer_quote) if they_offer else (pair.offer_quote, pair.need_quote))
-    if theirs.section != Section.MAIN or not find_quote(their_quote, proposal.title, proposal.abstract or ""):
+    # The same text that was read, so a quote with "[email]" in it still counts.
+    said = Work(proposal.title, proposal.abstract or "").without_emails()
+    if theirs.section != Section.MAIN or not find_quote(their_quote, said.title, said.text):
         return None
     return {
         "direction": pair.direction, "item": yours.pk, "verdict": pair.verdict,
