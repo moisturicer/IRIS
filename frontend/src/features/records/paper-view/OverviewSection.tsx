@@ -12,6 +12,8 @@ import { RelatedWorks } from "./RelatedWorks";
 import { isReaderFacing } from "./readerFacing";
 import { isProposal } from "@/features/publish/draft";
 import { AlsoPublishedIn } from "./AlsoPublishedIn";
+import { PapersToBuildOn, ProposalsBuildingOn } from "./BuildOn";
+import { useBuildOn } from "./useBuildOn";
 
 interface OverviewSectionProps {
   record: RecordDetail;
@@ -44,6 +46,7 @@ export function OverviewSection({
 }: OverviewSectionProps) {
   // What a reader of a published paper uses; a paper in review shows only its review (IR-1401).
   const readerFacing = isReaderFacing(record);
+  const buildOn = useBuildOn(record);
 
   return (
     <>
@@ -94,13 +97,20 @@ export function OverviewSection({
         }}
       />
 
+      {!readerFacing && <PapersToBuildOn state={buildOn} userIsOwner={userIsOwner} />}
+
       {/* The Novelty check (IR-312): the owner's own Proposal only,
           per ADR-029's 2026-09-26 amendment, item 9. */}
       {userIsOwner && record.record_type_name === "Proposal" && (
-        <RelatedPublishedResearch recordId={record.id} />
+        <RelatedPublishedResearch
+          recordId={record.id}
+          shownAbove={buildOn.kind === "loading" ? null : buildOn.kind === "ready" ? buildOn.papers.map(({ paper }) => paper.id) : undefined}
+        />
       )}
 
       {readerFacing && <RelatedWorks recordId={record.id} />}
+
+      {readerFacing && <ProposalsBuildingOn state={buildOn} />}
 
       {/* Public comments belong to published papers' Overview only. */}
       {record.pipeline_status === "published" && (

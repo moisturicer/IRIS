@@ -10,10 +10,15 @@ export function Quote({ who, children }: { who: string; children: string }) {
 }
 
 /** Two sentences beside each other, one under the other on a phone. */
-export function QuotePair({ yours, theirs, theirLabel }: { yours: string; theirs: string; theirLabel: string }) {
+export function QuotePair({ yours, yourLabel = "You wrote", theirs, theirLabel }: {
+  yours: string;
+  yourLabel?: string;
+  theirs: string;
+  theirLabel: string;
+}) {
   return (
     <div className="grid gap-x-8 gap-y-3 rounded-card bg-disabled-surface px-4 py-3 md:grid-cols-2">
-      <Quote who="You wrote">{yours}</Quote>
+      <Quote who={yourLabel}>{yours}</Quote>
       <Quote who={theirLabel}>{theirs}</Quote>
     </div>
   );

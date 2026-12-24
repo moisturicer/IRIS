@@ -22,7 +22,15 @@ type State =
   | { kind: "ready"; items: SemanticSearchResult[]; threshold: number }
   | { kind: "failed" };
 
-export function RelatedPublishedResearch({ recordId }: { recordId: number }) {
+interface RelatedPublishedResearchProps {
+  recordId: number;
+  /** Papers the page already lists under "Papers to build on"; `null` while that isn't known. */
+  shownAbove?: number[] | null;
+}
+
+const NONE: number[] = [];
+
+export function RelatedPublishedResearch({ recordId, shownAbove = NONE }: RelatedPublishedResearchProps) {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
@@ -46,10 +54,16 @@ export function RelatedPublishedResearch({ recordId }: { recordId: number }) {
     };
   }, [recordId]);
 
+  const waiting = state.kind === "loading" || (state.kind === "ready" && shownAbove === null);
+  const items = state.kind === "ready" && shownAbove ? state.items : [];
+  // A paper is listed once on the page (IR-1459); its figure is still said here.
+  const listed = items.filter((item) => !shownAbove?.includes(item.id));
+  const above = items.filter((item) => shownAbove?.includes(item.id));
+
   return (
     <section>
       <SectionHeading>Related published research</SectionHeading>
-      {state.kind === "loading" && (
+      {waiting && (
         <div
           className="h-16 rounded-card ring-1 ring-divider bg-surface animate-pulse motion-reduce:animate-none"
           aria-hidden
@@ -70,21 +84,26 @@ export function RelatedPublishedResearch({ recordId }: { recordId: number }) {
           once it has been indexed.
         </p>
       )}
-      {state.kind === "ready" && state.items.length === 0 && (
+      {state.kind === "ready" && !waiting && items.length === 0 && (
         <p className="text-sm text-ink-quiet">
           No published research here is {Math.round(state.threshold * 100)}% or more similar
           to this proposal. This compares indexed records only, so it is not a guarantee the
           idea is new.
         </p>
       )}
-      {state.kind === "ready" && state.items.length > 0 && (
+      {above.map((item) => (
+        <p key={item.id} className="mb-3 break-words text-sm text-ink-quiet">
+          “{item.title}”, listed above, is {Math.round(item.score * 100)}% similar to this proposal.
+        </p>
+      ))}
+      {listed.length > 0 && (
         <>
           <p className="text-sm text-ink-quiet mb-3">
             Published work at your institution that is close to this proposal. Read it to judge whether
             your idea has already been done here.
           </p>
           <ul className="space-y-2">
-            {state.items.map((item) => (
+            {listed.map((item) => (
               <li key={item.id}>
                 <Link
                   to={`/records/${item.id}`}
