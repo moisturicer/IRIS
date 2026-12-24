@@ -293,6 +293,31 @@ const AUDIT_EVENT = {
   record: 101, record_title: LONG_TITLE, metadata: {}, created_at: when("11-05"),
 };
 
+/** Paper View on the smoke paper, with everything it reads. */
+function paperView(api: MockApi) {
+  api.on("GET", `/records/${PAPER.id}/`, PAPER_DETAIL);
+  api.on("POST", `/records/${PAPER.id}/increment_access/`, {});
+  // "Also published in" (IR-1387): the Record details card reads it.
+  api.on("GET", `/records/${PAPER.id}/external-publications/`, []);
+  api.on("GET", `/records/${PAPER.id}/comments/`, { comments: [], count: 0 });
+  api.on("GET", "/library/saves/", { results: [] });
+  // IR-572: folders are read with the saves.
+  api.on("GET", "/library/folders/", { results: [], limit: 10 });
+  api.on("GET", `/library/highlights/${PAPER.id}/`, { results: [] });
+  api.on("GET", `/ai/records/${PAPER.id}/overview/`, { state: "not_indexed", overview: null });
+  api.on("GET", `/records/${PAPER.id}/similar/`, { results: [] });
+  // Review threads (IR-875): the review workspace reads them beside the tracker.
+  api.on("GET", `/records/${PAPER.id}/review-comments/`, []);
+  // The response to reviewers (IR-876), read beside the threads.
+  api.on("GET", `/records/${PAPER.id}/response-letters/`, []);
+  // A participant's Review opens on its Documents tab (IR-1203), which reads these.
+  api.on("GET", `/documents/records/${PAPER.id}/slots/`, []);
+  // Its rows read their labels and Templates from Guidelines (IR-973).
+  api.on("GET", "/documents/guidelines/", GUIDELINES);
+  api.on("GET", "/documents/files/", []);
+  api.on("GET", `/records/${PAPER.id}/document-requests/`, []);
+}
+
 /** Discover with one published paper. */
 function discover(api: MockApi) {
   shell(api, "Student");
@@ -399,31 +424,34 @@ export const SCREENS: Screen[] = [
   },
   {
     id: "paper-view", path: `/records/${PAPER.id}`, route: "/records/:id", role: "Student",
-    mocks: wrap("Student", (api) => {
-      api.on("GET", `/records/${PAPER.id}/`, PAPER_DETAIL);
-      api.on("POST", `/records/${PAPER.id}/increment_access/`, {});
-      // "Also published in" (IR-1387): the Record details card reads it.
-      api.on("GET", `/records/${PAPER.id}/external-publications/`, []);
-      api.on("GET", `/records/${PAPER.id}/comments/`, { comments: [], count: 0 });
-      api.on("GET", "/library/saves/", { results: [] });
-      // IR-572: folders are read with the saves.
-      api.on("GET", "/library/folders/", { results: [], limit: 10 });
-      api.on("GET", `/library/highlights/${PAPER.id}/`, { results: [] });
-      api.on("GET", `/ai/records/${PAPER.id}/overview/`, { state: "not_indexed", overview: null });
-      api.on("GET", `/records/${PAPER.id}/similar/`, { results: [] });
-      // Review threads (IR-875): the review workspace reads them beside the tracker.
-      api.on("GET", `/records/${PAPER.id}/review-comments/`, []);
-      // The response to reviewers (IR-876), read beside the threads.
-      api.on("GET", `/records/${PAPER.id}/response-letters/`, []);
-      // A participant's Review opens on its Documents tab (IR-1203), which reads these.
-      api.on("GET", `/documents/records/${PAPER.id}/slots/`, []);
-      // Its rows read their labels and Templates from Guidelines (IR-973).
-      api.on("GET", "/documents/guidelines/", GUIDELINES);
-      api.on("GET", "/documents/files/", []);
-      api.on("GET", `/records/${PAPER.id}/document-requests/`, []);
-    }),
+    mocks: wrap("Student", paperView),
     heading: PAPER.title,
     primary: (p) => p.getByRole("button", { name: /Cite/ }).first(), primaryLabel: "Cite",
+  },
+  {
+    // UniLink on (IR-1459): the owner's open Proposal, with a paper it could build on.
+    id: "proposal-build-on", path: `/records/${PAPER.id}`, route: "/records/:id", role: "Student",
+    mocks: wrap("Student", (api) => {
+      paperView(api);
+      api.on("GET", "/ai/unilink/submissions/", paginated([UNILINK_ROW]));
+      api.on("GET", `/records/${PAPER.id}/`, {
+        ...PAPER_DETAIL, record_type: "Proposal", record_type_name: "Proposal", pipeline_status: "in_review",
+        workflow_state: "under_review", workflow_state_label: "Under review", stage_label: "Under review",
+        is_participant: true,
+        owners: [{ id: 1, user: 1, email: "student@cit.edu", full_name: "Sam Student", is_primary: true }], capabilities: ["set_visibility"],
+        proposal_visibility: "discoverable",
+        visibility_consent: "Any signed-in user can see this proposal's title, abstract, Area and authors.",
+      });
+      api.on("GET", `/records/${PAPER.id}/tracker/`, {
+        record_id: PAPER.id, record_type: "Proposal", workflow_state: "under_review", workflow_state_label: "Under review",
+        current_holders: [], parties: [], routing_history: [], routing_recorded_from: null,
+        reviews: [], versions: [], review_comments: [], resubmissions: [],
+      });
+      api.on("GET", `/records/${PAPER.id}/related-research/`, { checked: true, results: [], threshold: 0.7 });
+      api.on("GET", `/records/${PAPER.id}/build-on/`, { papers: UNILINK_FOUND.papers });
+    }),
+    heading: PAPER.title,
+    primary: (p) => p.getByRole("link", { name: "Short-range flood nowcasting" }), primaryLabel: "A paper to build on",
   },
   {
     // IR-1206: the owner's Review is the reviewers' frame -- Back and the title

@@ -27,7 +27,7 @@ const STANDARD_CAP = 1440;
 const WORKSPACE = (id: string) => id.startsWith("ask-iris") || id.startsWith("paper-view-");
 
 /** The record Overview keeps its 1600px cap (`wide-left`, IR-1144), as its owner chose. */
-const CAP: Record<string, number> = { "paper-view": 1600 };
+const CAP: Record<string, number> = { "paper-view": 1600, "proposal-build-on": 1600 };
 
 interface Frame { left: number; right: number; mainLeft: number; mainRight: number; gutter: number }
 
