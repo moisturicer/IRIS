@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import re
 from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
@@ -106,12 +108,24 @@ class EditReply:
 # -- what goes in and what comes out, checked against the text ---------------
 
 
+#: Someone may type one into an idea or an abstract.
+_EMAIL = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+
+
 @dataclass(frozen=True)
 class Work:
     """The text being read: an idea, a proposal or a paper."""
 
     title: str
     text: str
+
+    @property
+    def text_hash(self) -> str:
+        return hashlib.sha256(f"{self.title}\n\n{self.text}".encode()).hexdigest()
+
+    def without_emails(self) -> Work:
+        """What may be sent to a vendor: no one's email address is (IR-1454)."""
+        return Work(*(_EMAIL.sub("[email]", part) for part in (self.title, self.text)))
 
 
 @dataclass(frozen=True)

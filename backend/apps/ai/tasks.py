@@ -397,3 +397,20 @@ def delete_unsent_attachments():
     ChatAttachment.objects.filter(
         conversation_id__isnull=True, created_at__lt=timezone.now() - timedelta(hours=UNSENT_ATTACHMENT_HOURS),
     ).delete()
+
+
+@shared_task(bind=True, max_retries=5, ignore_result=True)
+def run_unilink_submission(self, submission_id: str):
+    """Read one submitted idea or Proposal and find its matches (IR-1454)."""
+    from apps.ai.unilink.running import run
+
+    if not run(submission_id, last_try=self.request.retries >= self.max_retries):
+        raise self.retry(countdown=60)
+
+
+@shared_task(ignore_result=True)
+def expire_stuck_unilink_runs():
+    """End UniLink runs whose worker died, with a reason (IR-1454)."""
+    from apps.ai.unilink.running import expire_stuck
+
+    expire_stuck()
