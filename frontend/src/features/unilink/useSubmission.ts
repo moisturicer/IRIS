@@ -12,10 +12,11 @@ export const POLL_MS = 4_000;
 export const SLOW_POLL_MS = 15_000;
 const SLOW_AFTER_MS = 120_000;
 
-/** Anything else is a failed read (CODING_STANDARDS F1). */
+/** Not a submission is a failed read; a list of the wrong shape is one that isn't ready (CODING_STANDARDS F1). */
 function asSubmission(data: Submission): Submission {
   if (!data || typeof data.id !== "string" || typeof data.state !== "string") throw new Error("Not a submission");
-  return data;
+  const list = <T,>(value: T[] | null): T[] | null => (Array.isArray(value) ? value : null);
+  return { ...data, gaps: list(data.gaps), offers: list(data.offers), matches: list(data.matches), papers: list(data.papers) };
 }
 
 /** One of your submissions, asked for again while its search is running and the tab is in view. */

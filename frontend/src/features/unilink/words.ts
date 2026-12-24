@@ -80,3 +80,13 @@ export function whyStopped(reason: string, kind: Submission["kind"]): Stopped {
       return { title: "Something went wrong in IRIS", next: "Search again. If it stops a second time, try rewording what you sent.", again: true };
   }
 }
+
+const TYPE_LABEL: Record<string, string> = {
+  data: "Data", equipment: "Equipment", method: "Method", expertise: "Expertise",
+  access: "Access", software: "Software", channel: "Way to reach people",
+};
+
+/** `null` for a type this page doesn't know, or none. */
+export function typeLabel(type: string): string | null {
+  return TYPE_LABEL[type] ?? null;
+}
