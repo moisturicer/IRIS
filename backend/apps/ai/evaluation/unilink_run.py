@@ -194,7 +194,7 @@ class Step:
     """Work every cell shares, done before the first of them."""
 
     planned: tuple[PlannedCall, ...]
-    work: Callable[[], None]
+    work: Callable[[], dict | None]
 
 
 def prepare(steps: Sequence[Step], run: RunFile, meter: Meter, *, call_cap: int) -> None:
@@ -205,10 +205,21 @@ def prepare(steps: Sequence[Step], run: RunFile, meter: Meter, *, call_cap: int)
                              f"limit {call_cap}. Resume with a higher limit.")
         spent = meter.usd()
         try:
-            step.work()
+            made = step.work() or {}
         except Exception as exc:  # noqa: BLE001 - every system needs this, so nothing can go on without it
-            raise RunError(f"preparing failed with {type(exc).__name__}. Check the vendor, then resume.") from exc
-        run.add({"key": PREPARE, "result": {}, "usd": meter.usd() - spent})
+            raise RunError(f"preparing failed with {_why(exc)}. Check the vendor, then resume.") from exc
+        run.add({"key": PREPARE, "result": made, "usd": meter.usd() - spent})
+
+
+def _why(exc: Exception) -> str:
+    """The error's name, and UniLink's reason code if it has one. Never its text, which may quote a vendor."""
+    reason = getattr(exc, "reason", None)
+    return f"{type(exc).__name__} ({reason})" if isinstance(reason, str) and reason else type(exc).__name__
+
+
+def unread(run: "RunFile") -> list[str]:
+    """Projects UniLink couldn't read, and so could never suggest."""
+    return sorted({key for row in run.lines if row["key"] == PREPARE for key in row["result"].get("unread", ())})
 
 
 def collect(cells: Sequence[Cell], run: RunFile, meter: Meter, *, call_cap: int,
@@ -229,7 +240,7 @@ def collect(cells: Sequence[Cell], run: RunFile, meter: Meter, *, call_cap: int,
             raise
         except Exception as exc:  # noqa: BLE001 - any vendor failure is a result, not a crash
             in_a_row += 1
-            row = {"key": cell.key, "error": type(exc).__name__}
+            row = {"key": cell.key, "error": _why(exc)}
         run.add({**row, "usd": meter.usd() - spent})
         say(f"{cell.key}: {row.get('error', 'done')}")
         if in_a_row >= STOP_AFTER:

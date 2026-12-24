@@ -5,8 +5,7 @@ import json
 import pytest
 
 from apps.ai.evaluation.unilink_systems import (
-    Answer, Document, EvalInput, FoundGap, OnePrompt, Similarity, Suggestion, SystemUnavailable,
-    Vectors, Verdict, run_input, unilink_system,
+    Answer, Document, EvalInput, FoundGap, OnePrompt, Similarity, Suggestion, Vectors, Verdict, run_input,
 )
 from apps.ai.providers.fakes import DeterministicEmbeddingProvider, ScriptedLLM
 
@@ -81,6 +80,13 @@ def one_prompt(text):
     return OnePrompt(vectors(), ScriptedLLM(text), "vendor/model", "embedder")
 
 
+def test_one_prompt_gets_a_second_try_after_a_broken_reply_and_no_third(monkeypatch):
+    replies = ["Sorry,", "no.", reply()]
+    asked = []
+    monkeypatch.setattr(ScriptedLLM, "generate", lambda self, system, user: asked.append(user) or replies.pop(0))
+    assert run_input(one_prompt(""), ITEM, POOL, PAPERS)["teams"] == () and len(asked) == 2
+
+
 def test_one_prompt_makes_one_call_and_ignores_numbers_it_was_not_given():
     system = one_prompt(f"Here you are:\n```json\n{reply()}\n```")
     stored = run_input(system, ITEM, POOL, PAPERS)
@@ -103,11 +109,6 @@ def test_a_summary_cannot_close_its_own_fence():
     run_input(system, ITEM, [sneaky], PAPERS)
     sent = system.llm.calls[0][1]
     assert sent.count("</text>") == sent.count("<text>") == 4
-
-
-def test_no_stand_in_runs_in_unilinks_place():
-    with pytest.raises(SystemUnavailable, match="IR-1455.*IR-1456"):
-        unilink_system()
 
 
 def test_gaps_are_capped():

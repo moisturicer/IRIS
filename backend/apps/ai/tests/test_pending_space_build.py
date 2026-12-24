@@ -322,14 +322,16 @@ class ReadersStayOnTheActiveSpaceTests:
         the readers onto it, through `record_vectors` (which takes the space) and
         `similarity` (which seeds from it); activation counts it. Any other
         module naming the table is a reader that has not shown it names a space,
-        and must be added here deliberately."""
+        and must be added here deliberately. `unilink_live` reads nothing from it:
+        it empties it, in UniLink's evaluation database only (IR-1457)."""
         import ast
         from testing.source_files import python_sources
 
         apps_ai = pathlib.Path(__file__).resolve().parents[1]
         allowed = {"space_build.py", "indexing.py", "embedding.py", "__init__.py",
                    "backfill.py", "check_vector_index.py",
-                   "record_vectors.py", "similarity.py", "space_activation.py"}
+                   "record_vectors.py", "similarity.py", "space_activation.py",
+                   "unilink_live.py"}
         named = []
         for path in python_sources(apps_ai):
             if "tests" in path.parts or "migrations" in path.parts:
