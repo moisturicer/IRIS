@@ -13,6 +13,7 @@ import type {
   PublicComment, PublicCommentReportReason, PublicCommentsResponse,
 } from "@/types/records";
 import type { SemanticSearchResult } from "@/types/ai";
+import type { PaperFound } from "@/types/unilink";
 
 export interface ManuscriptMatch {
   id: number;
@@ -382,6 +383,9 @@ export const recordsApi = {
   /** Open Discoverable Proposals as summary cards, newest first, for any signed-in user (ADR-032 §8). */
   proposals:      (params: { search?: string; classification?: string; page?: number; page_size?: number } = {}) =>
     apiClient.get<PaginatedResponse<ProposalSummary>>("/records/proposals/", { params }),
+  /** What UniLink links a record to (IR-1454): papers on an open Proposal, open Proposals' cards on a paper. 404 while UniLink is off. */
+  buildOn:        (id: number) =>
+    apiClient.get<{ papers?: PaperFound[]; proposals?: { proposal: ProposalSummary }[] }>(`/records/${id}/build-on/`),
   /** An owner lets other users find their Proposal, or stops that at once (ADR-032 §8, IR-1453). */
   setVisibility:  (id: number, value: ProposalVisibility) =>
     apiClient.put<{ proposal_visibility: ProposalVisibility }>(`/records/${id}/visibility/`, { proposal_visibility: value }),
