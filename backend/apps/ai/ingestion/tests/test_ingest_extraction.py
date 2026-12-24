@@ -346,6 +346,25 @@ def test_a_chunking_run_queues_the_vectors_it_leaves_owing(
     ).pk
 
 
+def test_a_published_papers_new_text_is_queued_for_unilink(monkeypatch, settings, space, upload, extraction):
+    """IR-1455: once per new text, and never while UniLink is off."""
+    from apps.ai.tests.corpus import released_for_ai
+
+    Record.objects.filter(pk=upload.record_id).update(pipeline_status="published")
+    released_for_ai(upload.record)
+    queued = []
+    for task in ("embed_chunk_set", "generate_record_overview"):
+        monkeypatch.setattr(f"apps.ai.tasks.{task}.delay", lambda *args, **kwargs: None)
+    monkeypatch.setattr("apps.ai.tasks.build_work_profile.delay", queued.append)
+
+    settings.AI_UNILINK_ENABLED = True
+    for _ in range(2):
+        with TestCase.captureOnCommitCallbacks(execute=True):
+            chunk_extraction.apply(args=[extraction.id])
+
+    assert queued == [upload.record_id]
+
+
 def test_a_re_run_that_writes_nothing_queues_no_embedding(
     monkeypatch, space, upload, extraction
 ):

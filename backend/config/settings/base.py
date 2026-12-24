@@ -373,6 +373,8 @@ CELERY_TASK_ROUTES = {
     "apps.ai.tasks.build_embedding_space": {"queue": "embedding"},
     "apps.ai.tasks.generate_record_overview": {"queue": "embedding"},
     "apps.ai.tasks.generate_paper_brief": {"queue": "embedding"},
+    # IR-1455: UniLink reads one open proposal or published paper.
+    "apps.ai.tasks.build_work_profile": {"queue": "embedding"},
     # IR-466: its own concurrency-1 worker, apart from reader work.
 }
 
@@ -786,7 +788,7 @@ LLM_TRANSCRIBE_FORMULA_PROVIDER_ONLY = config("LLM_TRANSCRIBE_FORMULA_PROVIDER_O
 LLM_TRANSCRIBE_FORMULA_PROVIDER_PINS = config("LLM_TRANSCRIBE_FORMULA_PROVIDER_PINS", default="")
 
 # UniLink's model tasks (IR-1455). Off until a model is set; all required once
-# IR-1453's AI_UNILINK_ENABLED is on.
+# AI_UNILINK_ENABLED is on.
 LLM_UNILINK_READ_VENDOR = config("LLM_UNILINK_READ_VENDOR", default="")
 LLM_UNILINK_READ_BASE_URL = config("LLM_UNILINK_READ_BASE_URL", default="")
 LLM_UNILINK_READ_API_KEY = config("LLM_UNILINK_READ_API_KEY", default="")
