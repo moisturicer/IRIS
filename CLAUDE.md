@@ -511,9 +511,10 @@ python manage.py load_unilink_corpus --cache DIR --lock ../docs/evaluation/unili
 python manage.py eval_unilink --lock LOCK --cache DIR --side development --model V/M --marker-model O/M --price V/M=IN,OUT
                                    # IR-1457: UniLink against similarity and one prompt. Prints an estimate and
                                    # sends nothing; --run needs --call-cap and enforced admission; --score reads
-                                   # stored files only. The test side runs once, after --freeze. UniLink isn't
-                                   # connected until IR-1456 merges. Verified 2026-12-24: estimate, and a run with
-                                   # --providers fake. No paid run. Guide: docs/evaluation/unilink/README.md
+                                   # stored files only. The test side runs once, after --freeze. UniLink runs
+                                   # through the product's own code, so only in the iris_unilink_eval* database.
+                                   # Verified 2026-12-24: estimate, and all three systems with --providers fake.
+                                   # No paid run. Guide: docs/evaluation/unilink/README.md
 python manage.py unilink_sheets --practice ../docs/evaluation/unilink/practice-v1.json --raters R1,R2,R3 --out DIR
                                    # IR-1457: blind offline rating pages; --read DIR FILES reports agreement and
                                    # time. Verified 2026-12-24 on the made-up practice items; nobody has rated yet

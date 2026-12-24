@@ -12,6 +12,9 @@ Three systems answer the same inputs over the same pool: similarity, one prompt 
 sees the 50 nearest projects, and UniLink. `--providers fake` runs the whole path with
 stand-ins for the vendors, to rehearse the rating sheets. It measures nothing.
 
+UniLink runs through the product's own code, in the database `load_unilink_corpus` filled.
+A paid run also needs `AI_UNILINK_ENABLED=True` and UniLink's own model settings.
+
 **The test set runs once.** It needs a freeze (`--freeze`) of the code, models and lock,
 every hidden need checked by a person and every volunteer idea in place, and a second
 test run is refused. Public awards only: never a finding about CIT-U research (ADR-023).
@@ -20,15 +23,15 @@ test run is refused. Public awards only: never a finding about CIT-U research (A
 from __future__ import annotations
 
 import hashlib
-import json
-import re
 import uuid
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.test.utils import override_settings
 
 from apps.ai.evaluation import unilink_benchmarks as benchmarks
 from apps.ai.evaluation import unilink_corpus as corpora
@@ -42,15 +45,18 @@ from apps.ai.management.commands.unilink_sheets import read_folder
 
 NEEDS_UNILINK = {runs.HIDDEN, runs.MARKS, runs.REPEAT, runs.SEARCH}
 #: What a freeze covers: the three systems, and the pass marks and scoring.
-FROZEN_CODE = ("apps/ai/unilink", "apps/ai/evaluation/unilink_systems.py", "apps/ai/evaluation/unilink_run.py",
+UNILINK_CODE = "apps/ai/unilink"
+FROZEN_CODE = (UNILINK_CODE, "apps/ai/retrieval/fusion.py", "apps/ai/similarity.py", "apps/ai/indexing.py",
+               "apps/ai/evaluation/unilink_database.py", "apps/ai/evaluation/unilink_live.py",
+               "apps/ai/evaluation/unilink_systems.py", "apps/ai/evaluation/unilink_run.py",
                "apps/ai/evaluation/unilink.py", "apps/ai/evaluation/stats.py",
                "apps/ai/evaluation/unilink_sheets.py", "apps/ai/management/commands/eval_unilink.py")
 
 
-def frozen_digest() -> str:
+def frozen_digest(names=FROZEN_CODE) -> str:
     """The code a freeze covers, so a later commit to anything else doesn't break it."""
     found, base = hashlib.sha256(), Path(settings.BASE_DIR)
-    for name in FROZEN_CODE:
+    for name in names:
         path = base / name
         for file in [path] if path.is_file() else sorted(path.rglob("*.py")) if path.is_dir() else ():
             if "tests" not in file.parts:
@@ -73,23 +79,6 @@ class LedgerMeter(runs.Meter):
 
     def usd(self):
         return sum(row["cost_usd"] for row in self.attempts.since(self.cursor))
-
-
-class FakeModel:
-    """Suggests the first three projects and copies real sentences, so the sheets have content."""
-
-    def generate(self, system, user):
-        if system == runs.MARK_SYSTEM:
-            return '{"named": false}'
-        ours, *theirs = [text.split("\n\n", 1)[-1].split(". ")[0] for text in
-                         re.findall(r"<text>(.*?)</text>", user.partition("\n\nPAPERS\n")[0], re.S)]
-        return json.dumps({
-            "offers": [{"type": "data", "what": "Made-up offer for a rehearsal", "quote": ours}],
-            "gaps": [{"type": "data", "what": "Made-up gap for a rehearsal", "quote": ours, "question": "?"}],
-            "teams": [{"number": i, "gap": 1, "reason": "Made-up reason for a rehearsal",
-                       "input_quote": ours, "their_quote": theirs[i - 1]}
-                      for i in range(1, min(3, len(theirs)) + 1)],
-            "papers": [{"number": 1, "reason": "Made-up reason for a rehearsal"}]})
 
 
 class Command(BaseCommand):
@@ -121,13 +110,15 @@ class Command(BaseCommand):
         parser.add_argument("--out", metavar="RUN", help="The new run file. Holds quotes: keep it out of the repository.")
         parser.add_argument("--report", metavar="PATH")
         parser.add_argument("--lane", default="chat")
+        parser.add_argument("--read-again", action="store_true",
+                            help="Drop another model's saved readings and pay to read every project again.")
         parser.add_argument("--sheet", metavar="DIR", help="With --score: the folder unilink_sheets wrote for this run.")
         parser.add_argument("--ratings", nargs="+", default=[], metavar="FILE", help="The files raters sent back.")
         parser.add_argument("--marks-sheet", metavar="DIR", help="The same for unilink_sheets --marks.")
         parser.add_argument("--marks-ratings", nargs="+", default=[], metavar="FILE")
 
     def handle(self, *args, **options):
-        self.options, self.cache = options, Path(options["cache"])
+        self.options, self.cache, self.vendors = options, Path(options["cache"]), nullcontext()
         self.lock = load_json(options["lock"])
         try:
             if options["score"]:
@@ -138,7 +129,8 @@ class Command(BaseCommand):
             self._build()
             if not (options["run"] or options["resume"]):
                 return self._estimate()
-            self._run()
+            with self.vendors:
+                self._run()
         except (runs.RunError, corpora.CorpusError, MeasureError, systems.SystemUnavailable,
                 sheets.SheetError) as exc:
             raise CommandError(str(exc)) from None
@@ -194,7 +186,7 @@ class Command(BaseCommand):
             ONE_PROMPT: systems.OnePrompt(vectors, model, o["model"], o["embed_model"]),
         }
         if UNILINK in self.names:
-            built[UNILINK] = systems.unilink_system() if live else _Planned(plan)
+            built[UNILINK] = self._unilink(plan) if live else _Planned(plan)
         chosen = [built[name] for name in SYSTEMS if name in self.names]
         ours = built.get(UNILINK)
         self.skipped = [s for s in self.stages if s in NEEDS_UNILINK and ours is None]
@@ -204,16 +196,18 @@ class Command(BaseCommand):
         if runs.MAIN in on:
             self.cells += runs.main_cells(chosen, self.inputs, self.pool, self.papers)
             # Every system shares one set of vectors. Only projects are read for what they offer.
-            self._prepare(built[SIMILARITY], [*self.pool, *self.papers], vectors.batch)
+            alike = built[SIMILARITY]
+            self._prepare(alike.planned_once, alike.prepare, [*self.pool, *self.papers], vectors.batch)
             if ours:
-                self._prepare(ours, self.pool, 1)
+                self._prepare(plan.planned_once, ours.prepare, self.pool, 1)
+        if ours and {runs.MAIN, runs.HIDDEN} & set(on):
+            self._prepare(plan.planned_papers, ours.prepare_papers, self.papers, 1)
         if runs.HIDDEN in on:
             self.cells += runs.hidden_cells(ours, plan.gap_calls, self.awards)
             if runs.MARKS in on:
                 self.cells += runs.mark_cells(marker, o["marker_model"], self.awards)
         if runs.REPEAT in on and runs.MAIN in on:
-            again = [systems.PlannedCall(systems.CHAT, o["model"], 1500, 1200)] * plan.gaps
-            self.cells += runs.repeat_cells(ours, lambda item: again, self.inputs, self.pool)
+            self.cells += runs.repeat_cells(ours, lambda item: plan.judge_calls(item) * systems.MAX_GAPS, self.inputs, self.pool)
         if runs.SEARCH in on:
             self.queries = self._queries("cpr")
             documents = self._documents("cpr", self.queries)
@@ -223,16 +217,34 @@ class Command(BaseCommand):
             found = list(self._documents("scholarcatalyst", self.questions).values())
             pair = [s for s in chosen if s.name in (SIMILARITY, UNILINK)]
             if pair:
-                self._prepare(built[SIMILARITY], found, vectors.batch)
-            self.cells += runs.paper_cells(pair, self._paper_calls, self.questions, found)
+                self._prepare(built[SIMILARITY].planned_once, built[SIMILARITY].prepare, found, vectors.batch)
+            if ours:
+                self._prepare(plan.planned_papers, ours.prepare_papers, found, 1)
+            self.cells += runs.paper_cells(pair, lambda system, q: self._paper_calls(plan, system, q), self.questions, found)
 
-    def _prepare(self, system, documents, size):
-        # A resumed run reads what the first try kept here.
-        folder = Path(self.options["resume"] or self.options["out"] or "unused").with_suffix(".work")
+    def _prepare(self, planned, work, documents, size):
         for start in range(0, len(documents), size):
             some = documents[start:start + size]
-            self.steps.append(runs.Step(tuple(system.planned_once(some)),
-                                        lambda some=some: system.prepare(some, folder)))
+            self.steps.append(runs.Step(tuple(planned(some)), lambda some=some: work(some)))
+
+    def _unilink(self, plan):
+        from apps.ai.evaluation.unilink_live import UniLink
+
+        o = self.options
+        return UniLink(plan, self.papers, cache=self.cache, read_again=o["read_again"], made_by={
+            "code": frozen_digest([UNILINK_CODE]), "providers": o["providers"], "model": o["model"], "embed": o["embed_model"]})
+
+    def _same_models(self):
+        """UniLink uses the deployment's own settings, so they must name the models this run says it measures."""
+        o = self.options
+        if not settings.AI_UNILINK_ENABLED:
+            raise CommandError("UniLink is switched off here. Set AI_UNILINK_ENABLED=True for this run.")
+        for task, profile in _unilink_profiles():
+            if profile.models != (o["model"],):
+                raise CommandError(f"--model says {o['model']}, but {task.settings_prefix}_MODEL and its fallbacks say "
+                                   f"{', '.join(filter(None, profile.models)) or 'nothing'}")
+        if settings.VOYAGE_RERANK_MODEL != o["rerank_model"]:
+            raise CommandError(f"--rerank-model says {o['rerank_model']}, but this deployment uses {settings.VOYAGE_RERANK_MODEL}")
 
     @property
     def once(self):
@@ -245,25 +257,33 @@ class Command(BaseCommand):
                 systems.PlannedCall(systems.EMBED, o["embed_model"], systems.tokens(query.text)),
                 systems.PlannedCall(systems.RERANK, o["rerank_model"], given // 3)]
 
-    def _paper_calls(self, system, query):
-        asked = [systems.PlannedCall(systems.EMBED, self.options["embed_model"], systems.tokens(query.text))]
-        return asked if system.name == SIMILARITY else [
-            *asked, systems.PlannedCall(systems.CHAT, self.options["model"], 4500, 1000)]
+    def _paper_calls(self, plan, system, query):
+        calls = plan.paper_calls(systems.EvalInput(query.key, "", query.text, ""))
+        return calls[:1] if system.name == SIMILARITY else calls
 
     def _providers(self):
         if self.options["providers"] == "fake":
+            from apps.ai.evaluation.unilink_rehearsal import RehearsalModel
             from apps.ai.providers.fakes import DeterministicEmbeddingProvider
 
-            return DeterministicEmbeddingProvider(), FakeModel(), FakeModel()
+            embedder, model = DeterministicEmbeddingProvider(), RehearsalModel()
+            self.vendors = _rehearsing(embedder, model)
+            return embedder, model, model
         from apps.ai.composition import composition_root
+        from apps.ai.inference import InferenceTask
         from apps.ai.management.commands.eval_answer_quality import admission_limits, admitted_model
 
         admission_limits()
         o, embedder = self.options, composition_root().embedder()
         if embedder.model_id != o["embed_model"]:
             raise CommandError(f"--embed-model says {o['embed_model']}, but this deployment embeds with {embedder.model_id}")
-        return (embedder,
-                admitted_model(model=o["model"], max_tokens=2000, lane=o["lane"]),
+        if UNILINK in self.names:
+            # The same account, limits and retries as UniLink's, so only the method differs.
+            self._same_models()
+            strong = composition_root().llm_for(InferenceTask.UNILINK_JUDGE)
+        else:
+            strong = admitted_model(model=o["model"], max_tokens=2000, lane=o["lane"])
+        return (embedder, strong,
                 admitted_model(model=o["marker_model"], max_tokens=200, lane=o["lane"]))
 
     # ── the estimate ──
@@ -294,7 +314,7 @@ class Command(BaseCommand):
 
     def _notes(self):
         if UNILINK in self.names:
-            self.stdout.write("UniLink's calls are planned from IR-1455 and IR-1456: five gaps, every offer judged twice.")
+            self.stdout.write("UniLink's calls are planned at their fullest: five needs and five offers searched, and every pair judged twice. A garbled reply asked again is not counted.")
         for note in self.waiting:
             self.stdout.write(self.style.WARNING(note))
         if self.skipped:
@@ -309,8 +329,16 @@ class Command(BaseCommand):
                 "systems": self.names, "stages": self.stages, "inputs_each": o["inputs_each"],
                 "providers": o["providers"],
                 "models": {"strong": o["model"], "marker": o["marker_model"], "embed": o["embed_model"],
-                           "rerank": o["rerank_model"]},
+                           "rerank": o["rerank_model"], **self._settings()},
                 "ideas": corpora.checksum("ideas", Path(ideas).read_text(encoding="utf-8")) if ideas else None}
+
+    def _settings(self):
+        """What else shapes a real UniLink's replies. Never a key."""
+        if self.options["providers"] != "real" or UNILINK not in self.names:
+            return {}
+        return {"unilink": {task.value: [profile.vendor.value, list(profile.models), profile.max_output_tokens,
+                                         list(profile.provider_only), [[m, list(p)] for m, p in profile.model_provider_pins]]
+                            for task, profile in _unilink_profiles()}}
 
     def _run(self):
         o, pins = self.options, self._pins()
@@ -346,14 +374,22 @@ class Command(BaseCommand):
         left, done = runs.unfinished(run), run.results()
         self.stdout.write(f"{sum(c.key in done for c in self.cells)} of {len(self.cells)} cells done, {meter.calls()} calls, "
                           f"US${meter.usd():.2f} -> {path}")
+        if runs.unread(run):
+            self.stdout.write(self.style.WARNING(_unread(run)))
         if left:
             self.stdout.write(self.style.WARNING(f"{len(left)} cells failed once. Resume to try them again."))
 
     def _admitted(self, cell, run_id):
-        """Each cell is one admitted run, so admission's own per-run ceiling holds for it."""
+        """Each cell is one admitted run, so admission's own per-run ceiling holds for it.
+
+        UniLink's whole run opens its own: one for reading and one for matching, as for a user.
+        """
         from apps.ai.admission import scope
 
         def work(done):
+            if cell.key.startswith(f"{runs.MAIN}|{UNILINK}|"):
+                with scope.workload(self.options["lane"]):
+                    return cell.work(done)
             with scope.workload(self.options["lane"]), scope.run(scope.new_run(f"eval-unilink:{run_id}:{cell.key}")):
                 return cell.work(done)
         return replace(cell, work=work)
@@ -363,7 +399,7 @@ class Command(BaseCommand):
 
         def work():
             with scope.workload(self.options["lane"]), scope.run(scope.new_run(f"eval-unilink:{run_id}:{uuid.uuid4().hex}")):
-                step.work()
+                return step.work()
         return replace(step, work=work)
 
     def _fits(self):
@@ -399,7 +435,6 @@ class Command(BaseCommand):
         if path.exists():
             raise CommandError(f"{path} exists. A freeze is made once.")
         self._build()
-        systems.unilink_system()
         if self.options["side"] != corpora.TEST or self.waiting:
             raise CommandError("; ".join(self.waiting) or "freeze the test side: --side test")
         write_json(path, {**self._frozen_pins(), "commit": git_commit(),
@@ -441,6 +476,8 @@ class Command(BaseCommand):
             _, key, ratings = read_folder(self.options["marks_sheet"], self.options["marks_ratings"])
             people["marks"], note = sheets.marks_by_hand(key, ratings, run)
             notes = [note]
+        if runs.unread(run):
+            notes.append(_unread(run))
         if run.header["pins"]["code"] != frozen_digest():
             notes.append("The scoring code or a system changed after this run was made.")
         scored, text = runs.report(run, picks, people)
@@ -453,6 +490,28 @@ class Command(BaseCommand):
         self.stdout.write(text)
 
 
+def _unilink_profiles():
+    from apps.ai.inference import InferenceTask, profile_for
+
+    return [(task, profile_for(task))
+            for task in (InferenceTask.UNILINK_READ, InferenceTask.UNILINK_GAPS, InferenceTask.UNILINK_JUDGE)]
+
+
+@contextmanager
+def _rehearsing(embedder, model):
+    """UniLink switched on with stand-ins for every vendor, for this block only."""
+    from apps.ai.composition import CompositionRoot, use_composition_root
+    from apps.ai.providers.fakes import ScriptedReranker
+
+    root = CompositionRoot(embedder=embedder, reranker=ScriptedReranker(), llm=model)
+    with override_settings(AI_UNILINK_ENABLED=True), use_composition_root(root):
+        yield
+
+
+def _unread(run) -> str:
+    return f"UniLink couldn't read {len(runs.unread(run))} projects, so it could never suggest them."
+
+
 class _Planned:
     """UniLink for the estimate: its planned calls and nothing that runs."""
 
@@ -460,3 +519,8 @@ class _Planned:
 
     def __init__(self, plan):
         self.planned, self.planned_once = plan.planned, plan.planned_once
+
+    def prepare(self, documents):
+        raise NotImplementedError("an estimate runs nothing")
+
+    prepare_papers = prepare
