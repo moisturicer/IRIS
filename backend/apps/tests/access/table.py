@@ -238,6 +238,8 @@ RECORDS: dict[str, Entry | Shadowed] = {
         "GET": _case(row(ANON, HIDE, OK, OK, OK, OK, OK, OK, HIDE, HIDE), kwargs=RECORD),
     }),
     "record-similar": Entry({"GET": _case(READS_RECORD, kwargs=RECORD)}),
+    # UniLink's papers and Proposals (IR-1454): whoever can open the Record.
+    "record-build-on": Entry({"GET": _case(READS_RECORD, kwargs=RECORD)}),
     # ADR-029: novelty results belong only to the Proposal's owner.
     "record-related-research": Entry({
         "GET": _case(row(ANON, HIDE, OK, HIDE, HIDE, HIDE, HIDE, HIDE, HIDE, HIDE), kwargs=RECORD),
@@ -907,6 +909,20 @@ AI = {
     # A reader's own image for a question (IR-1444, ADR-080): `attachment` is the owner's.
     "ai-attachments": Entry({"POST": _case(SIGNED_IN, data={}, format="multipart")}),
     "ai-attachment": Entry({m: _case(PRIVATE, kwargs={"pk": Ref("attachment")}) for m in ("GET", "DELETE")}),
+    # UniLink (IR-1454, ADR-082 §5): what a person sends is theirs alone, so office
+    # staff and the System Admin get a missing one's 404. Fired with the switch on;
+    # off, every route is a 404 (`test_unilink_switch.py`).
+    "ai-unilink-submissions": Entry({
+        "GET": _case(SIGNED_IN),
+        "POST": [
+            _case(SIGNED_IN, data={"text": "We study floods. We need river levels."}),
+            # `record` is the owner's Thesis: a 400 for them. Its Adviser and the
+            # offices can open it, and still can't start from it.
+            _case(PRIVATE, data={"proposal": Ref("record")}, objects=("record",)),
+        ],
+    }),
+    "ai-unilink-submission": Entry({
+        m: _case(PRIVATE, kwargs={"pk": Ref("unilink_submission")}) for m in ("GET", "DELETE")}),
     "ai-reader-path": Entry({"GET": _case(SIGNED_IN)}),
     "ai-embed-record": Entry({"POST": _case(OFFICE_ONLY, kwargs=RECORD, data={})}),
     "ai-embed-all": Entry({"POST": _case(OFFICE_ONLY, data={})}),

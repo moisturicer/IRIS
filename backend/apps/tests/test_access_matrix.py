@@ -165,6 +165,7 @@ class AccessMatrixTests(APITestCase):
         from apps.ai.tests.corpus import root_with
 
         with ExitStack() as stack:
+            stack.enter_context(override_settings(AI_UNILINK_ENABLED=True))
             if app == "ai":
                 # The runtime edge refuses everyone while its switch is off
                 # (IR-863); on, its row says who it authenticates.

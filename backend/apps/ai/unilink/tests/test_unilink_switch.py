@@ -74,7 +74,6 @@ def test_a_shared_view_can_ask_the_switch():
 
 
 def test_every_unilink_route_has_the_switch():
-    # Empty until IR-1454 adds the routes; this is what holds them to it.
     assert unguarded(get_resolver().url_patterns) == []
     for view in (Forgotten, WrongOrder):
         assert unguarded([path("ai/unilink/example/", view.as_view())]) == ["ai/unilink/example/"]
