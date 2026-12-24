@@ -448,18 +448,18 @@ def unilink_submissions(user) -> list[dict]:
     rows = list(UniLinkSubmission.objects.filter(owner=user).order_by("created_at", "id"))
     titles = _readable_titles(user, {row.proposal_id for row in rows if row.proposal_id})
     return [
-        {
-            "title": row.title,
-            "text": row.text,
-            "keywords": row.keywords,
-            "have": row.have,
-            "need": row.need,
-            "proponents": row.proponents,
-            "adviser": row.adviser,
-            "proposal": _paper(row.proposal_id, titles) if row.proposal_id else None,
-            "state": row.state,
-            "created_at": row.created_at,
-        }
+        dict(
+            title=row.title,
+            text=row.text,
+            keywords=row.keywords,
+            have=row.have,
+            need=row.need,
+            proponents=row.proponents,
+            adviser=row.adviser,
+            proposal=_paper(row.proposal_id, titles) if row.proposal_id else None,
+            state=row.state,
+            created_at=row.created_at,
+        )
         for row in rows
     ]
 

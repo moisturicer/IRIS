@@ -15,8 +15,6 @@ EXCERPT_LENGTH = 200
 ONE_OR_THE_OTHER = "Send your idea as text, or name one of your proposals, not both."
 TITLE_IS_THE_PROPOSALS = "A proposal keeps its own title."
 DETAILS_ARE_THE_PROPOSALS = "A proposal keeps its own details."
-#: Typed beside the idea. The names among them are never sent to a model.
-DETAILS = ("keywords", "have", "need", "proponents", "adviser")
 TOO_SHORT = "Write at least two sentences about your idea."
 
 #: A full stop here doesn't end a sentence: always, before a small letter, and before a number.
@@ -57,7 +55,7 @@ class SubmitSerializer(serializers.Serializer):
             raise serializers.ValidationError({"detail": ONE_OR_THE_OTHER})
         if "proposal" in attrs and attrs.get("title"):
             raise serializers.ValidationError({"title": [TITLE_IS_THE_PROPOSALS]})
-        if "proposal" in attrs and any(attrs.get(name) for name in DETAILS):
+        if "proposal" in attrs and any(value for name, value in attrs.items() if name != "proposal"):
             raise serializers.ValidationError({"detail": DETAILS_ARE_THE_PROPOSALS})
         # They are read as one text, so they share its limit.
         if too_long("".join(attrs.get(name, "") for name in ("text", "keywords", "have", "need"))):
@@ -86,7 +84,10 @@ class SubmissionSerializer(serializers.ModelSerializer):
 
 class SubmissionDetailSerializer(SubmissionSerializer):
     class Meta(SubmissionSerializer.Meta):
-        fields = ["id", "kind", "title", "text", *DETAILS, "proposal", "state", "reason", "created_at", "updated_at"]
+        fields = [
+            "id", "kind", "title", "text", "keywords", "have", "need", "proponents", "adviser",
+            "proposal", "state", "reason", "created_at", "updated_at",
+        ]
 
     def get_proposal(self, submission):
         """The owner's own Proposal, as its page shows it."""
@@ -94,9 +95,9 @@ class SubmissionDetailSerializer(SubmissionSerializer):
         if proposal is None:
             return None
         adviser = proposal.adviser
-        return {
-            "id": proposal.pk, "title": proposal.title, "abstract": proposal.abstract or "",
-            "authors": [author.name for author in proposal.authors.all()],
-            "adviser": (adviser.get_full_name() or adviser.email) if adviser else "",
-            "classification_name": proposal.classification.name if proposal.classification else "",
-        }
+        return dict(
+            id=proposal.pk, title=proposal.title, abstract=proposal.abstract or "",
+            authors=[author.name for author in proposal.authors.all()],
+            adviser=(adviser.get_full_name() or adviser.email) if adviser else "",
+            classification_name=proposal.classification.name if proposal.classification else "",
+        )
