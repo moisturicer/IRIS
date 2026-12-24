@@ -21,7 +21,7 @@ This document tracks what we can build **now** against the SRS/SDD and current b
 | Account locked modal | `AccountLockedModal` · 15 min countdown | Figure 6 · FR-M1-01 |
 | Forgot password stub | Toast on “Forgot password?” | Future FR |
 | Auth session helpers | `lib/authSession.ts` | FR-M1-01 attempt tracking |
-| Shared lib | `constants.ts`, `utils.ts`, `signupData.ts` | — |
+| Shared lib | `constants.ts`, `utils.ts` | — |
 
 ### Auth flow — modals & alerts (done)
 

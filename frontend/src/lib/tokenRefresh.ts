@@ -39,11 +39,6 @@ export function refreshOnce(doRefresh: RefreshFn): Promise<RefreshedTokens> {
   return inFlight;
 }
 
-/** True while a refresh is in flight. Exposed for diagnostics, not control flow. */
-export function isRefreshing(): boolean {
-  return inFlight !== null;
-}
-
 /** Used by tests, and on logout so the old session's refresh cannot resolve into the next one. */
 export function __resetRefreshState(): void {
   inFlight = null;

@@ -103,10 +103,6 @@ const FILTER_SECTIONS: Record<Exclude<ResearchFilter, "all">, readonly ResearchS
   finished: ["finished", "deleting", "archived"],
 };
 
-export function inFilter(section: ResearchSection, filter: ResearchFilter): boolean {
-  return filter === "all" || FILTER_SECTIONS[filter].includes(section.id);
-}
-
 export interface FilterGroup {
   id:    Exclude<ResearchFilter, "all">;
   title: string;

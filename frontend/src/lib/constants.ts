@@ -30,15 +30,6 @@ export const STAFF_ROLES: RoleName[] = [
   ROLES.IERC,
 ];
 
-export const REQUEST_QUEUE_ROLES: RoleName[] = [
-  ROLES.KTTO,
-  ROLES.RDCO,
-];
-
-export const AUDIT_LOG_ROLES: RoleName[] = [
-  ROLES.RDCO,
-];
-
 /**
  * Match `PipelineStatus` in Django (`core/enums.py`). One value for a record in review, whoever holds it
  * (ADR-021 §4); a revision request is `workflow_state`, never a status.

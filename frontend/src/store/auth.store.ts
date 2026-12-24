@@ -8,7 +8,6 @@ import { clearAuthSession } from "@/lib/authStorage";
 import { forgetSessionAccount, rememberSessionAccount } from "@/lib/authSession";
 import { __resetRefreshState, refreshOnce, withRefreshLock } from "@/lib/tokenRefresh";
 import { clearOldBrowserLibrary } from "@/lib/recordLibrary";
-import { REVIEWER_ROLES, STAFF_ROLES, type RoleName } from "@/lib/constants";
 
 /** The server's answer to a refresh with no cookie: signed out, not a session that ended (ADR-072). */
 export const NO_SESSION = "no_session";
@@ -177,5 +176,3 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 }));
 
 export const useRole    = () => useAuthStore((s) => s.user?.role_name ?? null);
-export const useIsReviewer = () => useAuthStore((s) => REVIEWER_ROLES.includes(s.user?.role_name as RoleName));
-export const useIsStaff    = () => useAuthStore((s) => STAFF_ROLES.includes(s.user?.role_name as RoleName));

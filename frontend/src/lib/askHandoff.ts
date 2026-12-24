@@ -3,7 +3,7 @@
  * kept in shared or bookmarked history, and nothing is sent until the reader presses Send.
  */
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 export const ASK_PATH = "/ai";
 
@@ -21,14 +21,6 @@ interface HandoffState {
 
 export function askHandoffState(question: string): HandoffState {
   return { draft: question };
-}
-
-export function useAskIrisHandoff() {
-  const navigate = useNavigate();
-  return useCallback(
-    (question: string) => navigate(ASK_PATH, { state: askHandoffState(question) }),
-    [navigate],
-  );
 }
 
 /**

@@ -203,44 +203,6 @@ export interface RecordOverview {
   generated_at:  string;
 }
 
-export interface AIAnswer {
-  comparison?: AnswerComparison;
-  turn_id?: number;
-  reasoning_summary?: string;
-  listing?: AnswerListing;
-  /** Answer text, or null when nothing in the corpus matched. */
-  answer:    string | null;
-  /**
-   * The Passages the answer cited, in marker order. Always readable by the
-   * asker — retrieval never returns a passage from a Record they may not open.
-   */
-  citations: Citation[];
-  /** The retrieved records themselves, so the UI need not re-fetch each one. */
-  sources:   SemanticSearchResult[];
-  /** Informational note (e.g. no model reachable, or no matches). */
-  message:   string | null;
-  mode:      AIAnswerMode;
-  /** True when retrieval fell back to keyword matching because the vendor was out. */
-  degraded:  boolean;
-  /**
-   * The Conversation this Turn was appended to, or null for a one-off
-   * question that stored nothing (IR-295).
-   */
-  conversation_id: number | null;
-  /**
-   * What retrieval actually searched with, when a follow-up was rewritten
-   * into a standalone question (IR-296). Null whenever resolution did not
-   * run or changed nothing.
-   */
-  resolved_question: string | null;
-  /**
-   * True when this answer left its Conversation's Record scope because the
-   * caller asked to search all papers instead of just the one being read
-   * (IR-298, ADR-026 §9). Always false with no scope to have left.
-   */
-  widened: boolean;
-}
-
 /** A citation of a chunk no longer live (IR-295, IR-299): pointers only, never the quoted text or title. */
 export interface ReplayedCitation {
   marker:    number;
@@ -306,15 +268,4 @@ export interface LatestAskRun {
 export interface ConversationDetail extends ConversationSummary {
   turns: ConversationTurn[];
   latest_run?: LatestAskRun | null;
-}
-
-export interface EmbeddingJobStatus {
-  id:               number;
-  record:           number;
-  record_title:     string;
-  status:           "queued" | "running" | "done" | "failed";
-  error:            string | null;
-  celery_task_id:   string | null;
-  created_at:       string;
-  completed_at:     string | null;
 }

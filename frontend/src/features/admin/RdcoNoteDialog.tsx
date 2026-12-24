@@ -16,9 +16,6 @@ const KINDS = {
   reason: { noun: "Reason", maxLength: 2000,            field: "reason" },
 } as const;
 export type NoteKind = keyof typeof KINDS;
-/** Matches `ReasonSerializer`. */
-export const REASON_MAX_LENGTH = KINDS.reason.maxLength;
-
 /** For decisions made before notes existed (IR-688, IR-1099). */
 export const NO_NOTE = "No note recorded";
 
