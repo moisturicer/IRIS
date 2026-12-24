@@ -197,6 +197,20 @@ class TestTextIsReadOnce:
             updated_at=timezone.now() - CLAIM_TIMEOUT - timedelta(minutes=1))
         assert read(proposal, READ, GAPS, EDIT)[0].outcome is Outcome.SAVED
 
+    def test_a_long_reading_that_is_still_sending_is_not_taken_over(self):
+        proposal = flood_proposal()
+        late = timezone.now() - CLAIM_TIMEOUT - timedelta(minutes=1)
+        second = []
+
+        class Slow(ScriptedModel):
+            def generate(self, system, user):
+                second.append(build(proposal.pk).outcome)
+                WorkProfile.objects.update(updated_at=late)  # this call took a long time
+                return super().generate(system, user)
+
+        assert read(proposal, Slow(READ, GAPS, EDIT))[0].outcome is Outcome.SAVED
+        assert second == [Outcome.IN_PROGRESS] * 3
+
 
 class Interrupted(ScriptedModel):
     """Runs ``act`` while answering call number ``during``."""
