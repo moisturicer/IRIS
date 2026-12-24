@@ -272,8 +272,8 @@ def campaign_remaining(limits):
     return remaining
 
 
-def admitted_grader(*, model, max_tokens, lane, run_id, rubric=aq.RUBRIC):
-    """The pinned grader on the answer task's vendor account, each call admitted."""
+def admitted_model(*, model, max_tokens, lane):
+    """A named model on the answer task's vendor account, each call admitted."""
     from apps.ai.admission.limits import output_cap
     from apps.ai.admission.llm import AdmittedLLMProvider
     from apps.ai.inference.profiles import DataPolicy, profile_for
@@ -289,8 +289,13 @@ def admitted_grader(*, model, max_tokens, lane, run_id, rubric=aq.RUBRIC):
         dialect=dialect_for(answer.vendor.value, (),
                             answer.data_policy is DataPolicy.ZERO_RETENTION),
         max_tokens=min(max_tokens, cap or max_tokens), bounded_attempts=True)
-    return AdmittedGrader(AdmittedLLMProvider(adapter, lane=lane), model=model, lane=lane,
-                          run_key=f"eval-grade:{run_id}", rubric=rubric)
+    return AdmittedLLMProvider(adapter, lane=lane)
+
+
+def admitted_grader(*, model, max_tokens, lane, run_id, rubric=aq.RUBRIC):
+    """The pinned grader on the answer task's vendor account, each call admitted."""
+    return AdmittedGrader(admitted_model(model=model, max_tokens=max_tokens, lane=lane),
+                          model=model, lane=lane, run_key=f"eval-grade:{run_id}", rubric=rubric)
 
 
 def _scope(case, access):
