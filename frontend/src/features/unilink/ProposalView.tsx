@@ -1,4 +1,4 @@
-import { forwardRef, type ReactNode, type RefObject } from "react";
+import { forwardRef, Fragment, type ReactNode, type RefObject } from "react";
 
 import { FOCUS_RING } from "@/components/ui/interaction";
 import { ProposalStatusLabel } from "@/features/discover/ProposalCard";
@@ -120,17 +120,15 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
           </p>
         )}
       </section>
-      {doc.details && (
-        <div className="mt-6 grid gap-6 border-t border-divider pt-5 reading-split:grid-cols-2">
-          {([["have", "What you have"], ["need", "What you need"]] as const).map(([name, heading]) => (
-            <section key={name} aria-labelledby={`unilink-${name}`} className="min-w-0">
-              <h2 id={`unilink-${name}`} className={HEADING}>{heading}</h2>
-              <p className={cn("mt-2 whitespace-pre-line break-words text-body", blocks[name] ? "text-ink" : "text-ink-quiet")}>
-                {blocks[name] ? words(name) : "You didn't say."}
-              </p>
-            </section>
+      {(blocks.have || blocks.need) && (
+        <div role="group" aria-label="What you offer and need"><dl className="mt-5 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-divider pt-4">
+          {([["have", "Offers"], ["need", "Needs"]] as const).filter(([name]) => blocks[name]).map(([name, label]) => (
+            <Fragment key={name}>
+              <dt className="pt-0.5 text-small font-semibold text-ink-quiet">{label}</dt>
+              <dd className="whitespace-pre-line break-words text-body text-ink">{words(name)}</dd>
+            </Fragment>
           ))}
-        </div>
+        </dl></div>
       )}
     </>
   );

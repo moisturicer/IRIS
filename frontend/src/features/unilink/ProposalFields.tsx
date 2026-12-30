@@ -1,9 +1,11 @@
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 
 import { FieldError } from "@/components/ui/FieldError";
 import { FieldLabel } from "@/components/ui/FieldLabel";
 import { fieldClasses } from "@/components/ui/fieldClasses";
 import { Input } from "@/components/ui/Input";
+import { FOCUS_RING } from "@/components/ui/interaction";
+import { cn } from "@/lib/utils";
 
 import { MAX_TEXT, MAX_TITLE, readLength, type Draft } from "./words";
 
@@ -45,7 +47,7 @@ export function ProposalFields({ id, draft, onChange, textError, textRef, titleR
         {textError && <FieldError id={`${id}-error`}>{textError}</FieldError>}
         {length > NEAR && (
           <p id={`${id}-count`} className={`mt-1 text-small tabular-nums ${length > MAX_TEXT ? "font-semibold text-attention" : "text-ink-quiet"}`}>
-            {count.format(length)} of {count.format(MAX_TEXT)} characters, with what you have and need
+            {count.format(length)} of {count.format(MAX_TEXT)} characters, with what you offer and need
           </p>
         )}
       </div>
@@ -62,29 +64,33 @@ export function ProposalFields({ id, draft, onChange, textError, textRef, titleR
 }
 
 const QUESTIONS = [
-  { name: "have", label: "What do you have that could help another team?", example: "We have hourly rainfall records." },
-  { name: "need", label: "What do you need?", example: "We need observed water levels." },
+  { name: "have", label: "What you can offer", example: "Hourly rainfall records from twelve gauges" },
+  { name: "need", label: "What you need", example: "Observed river water levels" },
 ] as const;
 
-/** Asked however the proposal is added: a sheet has no place for either. */
+/** Optional, and folded away: a sheet has no place for either. */
 export function HaveAndNeed({ id, draft, onChange }: FieldsProps) {
+  const [open, setOpen] = useState(Boolean(draft.have || draft.need));
+  const shown = open || Boolean(draft.have || draft.need);
   return (
-    <section aria-labelledby={`${id}-both`} className="border-t border-divider pt-section-lg">
-      <h2 id={`${id}-both`} className="font-display text-title font-semibold text-ink">What you have and need</h2>
-      <p className="mt-1 max-w-prose text-body text-ink-quiet">
-        A proposal sheet doesn&apos;t ask for these, and they help most in finding a team. Write full sentences.
-      </p>
-      <div className="mt-4 space-y-4">
-        {QUESTIONS.map(({ name, label, example }) => (
-          <div key={name}>
-            <FieldLabel htmlFor={`${id}-${name}`} label={label} optional className="mb-1" />
-            <textarea id={`${id}-${name}`} rows={3} value={draft[name]} aria-describedby={`${id}-${name}-example`}
-              onChange={(event) => onChange({ [name]: event.target.value })}
-              className={`${fieldClasses(false)} resize-y bg-surface text-base sm:text-control`} />
-            <p id={`${id}-${name}-example`} className="mt-1 text-small text-ink-quiet">For example: “{example}”</p>
-          </div>
-        ))}
-      </div>
-    </section>
+    <div className="border-t border-divider pt-5">
+      {!shown ? (
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={false}
+          className={cn("inline-flex min-h-11 items-center gap-2 rounded-control text-control font-semibold text-accent hover:underline", FOCUS_RING)}>
+          <i className="fas fa-plus text-small" aria-hidden />Add what you can offer or need
+        </button>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {QUESTIONS.map(({ name, label, example }) => (
+            <div key={name}>
+              <FieldLabel htmlFor={`${id}-${name}`} label={label} optional className="mb-1" />
+              <textarea id={`${id}-${name}`} rows={3} value={draft[name]} placeholder={example}
+                onChange={(event) => onChange({ [name]: event.target.value })}
+                className={`${fieldClasses(false)} resize-y bg-surface text-base sm:text-control`} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

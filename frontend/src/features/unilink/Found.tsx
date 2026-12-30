@@ -7,7 +7,7 @@ import type { Match, Submission } from "@/types/unilink";
 
 import { StoppedNotice } from "./StoppedNotice";
 import { offered, paperKey, papersOf, teamKey, teamsOf, wanted } from "./sources";
-import { aboutPaper, isFinished, progressLabel, withoutArticle } from "./words";
+import { aboutPaper, isFinished, progressLabel } from "./words";
 
 /** The id of a result's row, so coming back to the page can return to it. */
 export const rowId = (owner: string) => `unilink-${owner}`;
@@ -21,12 +21,9 @@ export function whyHere(submission: Submission, match: Match): string[] {
   const wants = wanted(match);
   const why: string[] = [];
   if (has > 0) {
-    why.push(all <= 1 ? "May have what you need" : has >= all ? `May have all ${all} things you need` : `May have ${has} of the ${all} things you need`);
+    why.push(all <= 1 ? "Fits your need" : `Fits ${has} of ${all} needs`);
   }
-  if (wants.length > 0) {
-    const item = submission.offers?.find((offer) => offer.id === wants[0].item)?.text;
-    why.push(item && has === 0 ? `May want your ${withoutArticle(item)}` : "May want what you have");
-  }
+  if (wants.length > 0) why.push("Wants your offer");
   return why;
 }
 

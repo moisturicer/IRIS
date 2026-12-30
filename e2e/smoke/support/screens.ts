@@ -708,13 +708,20 @@ export const SCREENS: Screen[] = [
     // UniLink switched on (IR-1458): your proposals and past submissions, with long titles.
     id: "unilink", path: "/unilink", route: "/unilink", role: "Student",
     mocks: wrap("Student", (api) => {
-      api.on("GET", "/ai/unilink/submissions/", { count: 1, next: null, previous: null, results: [UNILINK_ROW] });
-      api.on("GET", "/records/mine/", [{
-        id: 12, title: UNILINK_ROW.title, record_type_name: "Proposal", authors: [], pipeline_status: "in_review",
-      }]);
+      api.on("GET", "/ai/unilink/submissions/", { count: 2, next: null, previous: null, results: [
+        { ...UNILINK_ROW, id: "22222222-2222-4222-8222-222222222222", kind: "proposal", title: "", state: "done", reason: "",
+          proposal: { id: 14, title: "Scour around bridge piers during the rainy season" } },
+        UNILINK_ROW,
+      ] });
+      api.on("GET", "/records/mine/", [
+        { id: 12, title: "Low-cost soil moisture sensing for upland vegetable farms", record_type_name: "Proposal", authors: [],
+          pipeline_status: "in_review", workflow_state_label: "With your Adviser" },
+        { id: 14, title: "Scour around bridge piers during the rainy season", record_type_name: "Proposal", authors: [],
+          pipeline_status: "in_review", workflow_state_label: "Accepted" },
+      ]);
     }),
     heading: "Find a team",
-    primary: (p) => p.getByRole("button", { name: "Find teams" }), primaryLabel: "Find teams",
+    primary: (p) => p.getByRole("button", { name: "Find teams", exact: true }), primaryLabel: "Find teams",
   },
   {
     id: "unilink-submission", path: `/unilink/${UNILINK_ROW.id}`, route: "/unilink/:id", role: "Student",

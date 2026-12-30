@@ -12,20 +12,18 @@ import { cn } from "@/lib/utils";
 import type { SubmissionRow } from "@/types/unilink";
 
 import { HaveAndNeed, ProposalFields } from "./ProposalFields";
-import { OwnProposals, refusalOf, type Refusal } from "./OwnProposals";
 import { readSheet, SheetError, SHEET_PROBLEM } from "./sheet";
 import { asSent, EMPTY_DRAFT, MAX_TEXT, readLength, type Draft } from "./words";
 
-type Way = "upload" | "type" | "iris";
+type Way = "upload" | "type";
 const WAYS: { way: Way; icon: string; label: string }[] = [
   { way: "upload", icon: "fa-file-arrow-up", label: "Upload a PDF" },
   { way: "type", icon: "fa-pen", label: "Type it" },
-  { way: "iris", icon: "fa-folder-open", label: "Use one in IRIS" },
 ];
 const HEADING = "font-display text-title font-semibold text-ink";
 const count = new Intl.NumberFormat("en");
 
-/** Three ways to add a proposal. Changing the way never clears what was typed. */
+/** Two ways to add a proposal. Changing the way never clears what was typed. */
 export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (submission: SubmissionRow) => void }) {
   const [way, setWay] = useState<Way>(initial ? "type" : "upload");
   const [draft, setDraft] = useState<Draft>({ ...EMPTY_DRAFT, ...initial });
@@ -33,8 +31,6 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
   const [reading, setReading] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [textError, setTextError] = useState<string | null>(null);
-  const [chosen, setChosen] = useState<number | null>(null);
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const textBox = useRef<HTMLTextAreaElement>(null);
@@ -72,10 +68,7 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
     event.preventDefault();
     if (sending || reading) return;
     setFailure(null);
-    setRefusal(null);
-    if (way === "iris") {
-      if (chosen === null) return setFailure("Choose one of your proposals first.");
-    } else if (way === "upload" && !file) {
+    if (way === "upload" && !file) {
       setFileError("Choose your proposal sheet first.");
       return drop.current?.querySelector<HTMLElement>("[role=button]")?.focus();
     } else {
@@ -85,11 +78,10 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
     }
     setSending(true);
     try {
-      const { data } = await unilinkApi.submit(way === "iris" ? { proposal: chosen! } : asSent(draft));
+      const { data } = await unilinkApi.submit(asSent(draft));
       onSent(data);
     } catch (error) {
       setSending(false);
-      if (way === "iris") return setRefusal(refusalOf(chosen!, error));
       const refused = fieldError(error, "text");
       if (refused) refuse(refused);
       else setFailure(fieldError(error, "title", "keywords", "have", "need", "proponents", "adviser")
@@ -102,7 +94,7 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
     <form onSubmit={(event) => void send(event)} noValidate aria-label="Your proposal" className="min-w-0">
       <fieldset>
         <legend className="sr-only">How do you want to add your proposal?</legend>
-        <div className="grid grid-cols-3 gap-0.5 rounded-control bg-selected p-0.5 sm:inline-grid">
+        <div className="grid grid-cols-2 gap-0.5 rounded-control bg-selected p-0.5 sm:inline-grid">
           {WAYS.map((one) => (
             <label key={one.way} className={cn(
               "relative flex min-h-11 cursor-pointer flex-col items-center justify-center gap-x-2 gap-y-1 rounded-control px-2 py-2 text-center text-small font-semibold sm:flex-row sm:px-5",
@@ -118,13 +110,6 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
       </fieldset>
 
       <div className="mt-6 space-y-section-lg">
-        {way === "iris" && (
-          <section aria-labelledby={`${id}-own`}>
-            <h2 id={`${id}-own`} className={HEADING}>Your proposals in IRIS</h2>
-            <OwnProposals chosen={chosen} onChoose={(one) => { setChosen(one); setRefusal(null); setFailure(null); }} refusal={refusal} labelledBy={`${id}-own`} />
-          </section>
-        )}
-
         {way === "upload" && !file && (
           <div ref={drop}>
             <UploadDropzone onFiles={(files) => void take(files)} accept=".pdf,application/pdf" disabled={reading !== null}
@@ -157,10 +142,10 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
           </section>
         )}
 
-        {way !== "iris" && <HaveAndNeed id={id} draft={draft} onChange={change} />}
+        <HaveAndNeed id={id} draft={draft} onChange={change} />
 
         <div className="border-t border-divider pt-5">
-          <OutsideNotice way={way} />
+          <OutsideNotice />
           {failure && <p role="alert" className={`mt-4 ${WARNING_NOTICE}`}><i className="fas fa-circle-exclamation mt-1" aria-hidden />{failure}</p>}
           <Button type="submit" size="page" loading={sending} className="mt-4 w-full sm:w-auto">{sending ? "Starting…" : "Find teams"}</Button>
         </div>
@@ -170,22 +155,16 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
 }
 
 /** Said before anything is sent (ADR-082 §6). */
-function OutsideNotice({ way }: { way: Way }) {
-  const iris = way === "iris";
+function OutsideNotice() {
   return (
     <p className="flex max-w-prose items-start gap-2.5 text-small text-ink">
       <i className="fas fa-arrow-up-right-from-square mt-1 text-ink-quiet" aria-hidden />
       <span>
         <strong className="font-semibold">
-          {iris ? "This sends the proposal's title and abstract to an outside AI service."
-            : "This sends your title, description, keywords, and what you have and need to an outside AI service."}
+          This sends your title, description, keywords, and what you offer and need to an outside AI service.
         </strong>{" "}
-        {iris ? "Only you can see the results." : (
-          <>
-            The proponents&apos; and adviser&apos;s names stay in IRIS. Leave out anything secret, such as an invention you haven&apos;t
-            protected. Only you can see this page. Other teams can find only proposals submitted in IRIS.
-          </>
-        )}
+        The proponents&apos; and adviser&apos;s names stay in IRIS. Leave out anything secret, such as an invention you haven&apos;t
+        protected. Only you can see this page. Other teams can find only proposals submitted in IRIS.
       </span>
     </p>
   );

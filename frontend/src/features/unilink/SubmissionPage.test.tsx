@@ -145,8 +145,9 @@ describe("the proposal itself", () => {
     await screen.findByRole("heading", { level: 1, name: "Flood warnings" });
     expect(people()).toHaveTextContent(/Mia Sample.*Juan Sample.*Ana Sample · Adviser/);
     expect(screen.getByRole("list", { name: "Area and keywords" })).toHaveTextContent("FloodsSensors");
-    expect(screen.getByRole("region", { name: "What you have" })).toHaveTextContent("We have rain gauges.");
-    expect(screen.getByRole("region", { name: "What you need" })).toHaveTextContent("You didn't say.");
+    const details = screen.getByLabelText("What you offer and need");
+    expect(details).toHaveTextContent("OffersWe have rain gauges.");
+    expect(details).not.toHaveTextContent("Needs");
   });
 
   it("shows a proposal in IRIS with its own details", async () => {
