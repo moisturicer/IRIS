@@ -15,7 +15,7 @@ export const CitationsContext = createContext<Citations>({ sources: [], active: 
 
 const whose = (owner: Owner) => (owner === MINE ? "your proposal" : owner.startsWith("paper") ? "the paper" : "their proposal");
 
-/** A sentence's number, drawn as Ask IRIS draws one. It goes to the sentence. */
+/** A sentence's number, as a small round badge. It goes to the sentence. */
 export function Cite({ owner, quote }: { owner: Owner; quote: string }) {
   const { sources, active, follow } = useContext(CitationsContext);
   const number = sources.findIndex((source) => source.owner === owner && source.quote === quote) + 1;
@@ -27,10 +27,10 @@ export function Cite({ owner, quote }: { owner: Owner; quote: string }) {
       title={quote}
       onClick={(event) => follow(number, event.currentTarget)}
       className={cn(
-        "relative z-10 mx-0.5 rounded-control px-0.5 align-super text-[0.72em] font-semibold leading-none tabular-nums text-accent",
-        "after:absolute after:-inset-x-1 after:-inset-y-2 after:content-['']",
-        "decoration-accent/50 underline-offset-2 transition-colors duration-150 hover:bg-action/[0.07] hover:underline focus-visible:underline motion-reduce:transition-none",
-        active === number && "bg-action/[0.07] underline",
+        "relative z-10 ml-1 inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-full px-1 align-middle",
+        "text-label font-semibold leading-none tabular-nums transition-colors duration-150 motion-reduce:transition-none",
+        "after:absolute after:-inset-1.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+        active === number ? "bg-accent text-action-ink" : "bg-accent/10 text-accent hover:bg-accent/20",
       )}
     >
       {number}
@@ -38,12 +38,18 @@ export function Cite({ owner, quote }: { owner: Owner; quote: string }) {
   );
 }
 
-/** The sentence itself, with its number. Nothing is drawn for an empty one. */
-export function Quoted({ owner, quote }: { owner: Owner; quote: string }) {
+/** The sentence itself under who wrote it, with its number. Nothing is drawn for an empty one. */
+export function Quoted({ owner, quote, label }: { owner: Owner; quote: string; label?: string }) {
   if (!quote) return null;
+  const mine = owner === MINE;
   return (
-    <blockquote className="break-words text-small text-ink">
-      “{quote}”<Cite owner={owner} quote={quote} />
-    </blockquote>
+    <figure className="rounded-control border border-divider bg-surface px-3 py-2.5">
+      <figcaption className="flex items-center gap-1.5 text-2xs font-semibold text-ink-quiet">
+        <i className={cn("fas text-label", mine ? "fa-user" : owner.startsWith("paper") ? "fa-book-open" : "fa-users")} aria-hidden />
+        <span className="min-w-0 break-words">{label ?? (mine ? "Your proposal" : owner.startsWith("paper") ? "The paper" : "Their proposal")}</span>
+        <span className="ml-auto shrink-0"><Cite owner={owner} quote={quote} /></span>
+      </figcaption>
+      <blockquote className="mt-1 break-words text-small leading-6 text-ink">{quote}</blockquote>
+    </figure>
   );
 }

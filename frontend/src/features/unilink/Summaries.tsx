@@ -33,7 +33,7 @@ export function PlanSummary({ submission, onAdd }: { submission: Submission; onA
               return (
                 <Line key={`n${gap.id}`} kind="need" key_={gap.importance === "critical"} text={capital(gap.text)}
                   cites={<Cite owner={MINE} quote={gap.quote} />} tags={[teams && count(matches)]}>
-                  {gap.plain && <p>{gap.plain}</p>}
+                  {gap.plain && <p className="text-ink-quiet">{gap.plain}</p>}
                   <Quoted owner={MINE} quote={gap.quote} />
                   <TeamLinks matches={matches} />
                 </Line>
@@ -69,9 +69,13 @@ export function TeamSummary({ submission, match }: { submission: Submission; mat
     <Line key={`${pair.direction}-${pair.item}-${pair.their_quote}`} kind={pair.direction === "they_offer" ? "need" : "offer"} text={name(pair)}
       cites={<><Cite owner={owner} quote={pair.their_quote} /><Cite owner={MINE} quote={pair.your_quote} /></>}
       tags={[pair.direction === "they_offer" && pair.verdict === "partial" && "Partial", pair.concern && <span key="v" className="font-semibold text-attention">Verify</span>]}>
-      {pair.reason && <p>{pair.reason}</p>}
-      {pair.concern && <p><strong className="font-semibold">Verify:</strong> {pair.concern}</p>}
-      <Quoted owner={owner} quote={pair.their_quote} />
+      {pair.reason && <p className="text-ink-quiet">{pair.reason}</p>}
+      {pair.concern && (
+        <p className="flex items-start gap-2 rounded-control bg-review-wash px-3 py-2 text-ink">
+          <i className="fas fa-triangle-exclamation mt-1 text-2xs text-review" aria-hidden /><span><strong className="font-semibold">Verify:</strong> {pair.concern}</span>
+        </p>
+      )}
+      <Quoted owner={owner} quote={pair.their_quote} label={match.proposal.title} />
       <Quoted owner={MINE} quote={pair.your_quote} />
     </Line>
   );
@@ -87,7 +91,7 @@ export function PaperSummary({ found }: { found: PaperFound }) {
     <Part title={aboutPaper(found.label)}>
       <p className="mt-1 break-words text-body text-ink">{found.reason}</p>
       <div className="mt-3 space-y-2">
-        <Quoted owner={paperKey(found)} quote={found.paper_quote} />
+        <Quoted owner={paperKey(found)} quote={found.paper_quote} label={found.paper.title} />
         <Quoted owner={MINE} quote={found.project_quote} />
       </div>
     </Part>
@@ -139,7 +143,7 @@ function Line({ kind, key_ = false, text, cites, tags, children }: {
         )}
         <i className={cn("fas fa-chevron-down mt-1.5 text-2xs text-ink-quiet transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
       </div>
-      <div id={`${id}-more`} hidden={!open} className="space-y-2 break-words pb-3 pl-[3.375rem] text-small text-ink">{children}</div>
+      <div id={`${id}-more`} hidden={!open} className="space-y-2.5 break-words pb-4 pl-[3.375rem] text-small text-ink">{children}</div>
     </li>
   );
 }
@@ -147,11 +151,16 @@ function Line({ kind, key_ = false, text, cites, tags, children }: {
 function TeamLinks({ matches }: { matches: Match[] }) {
   if (matches.length === 0) return null;
   return (
-    <ul aria-label="Teams" className="space-y-1">
+    <ul aria-label="Teams" className="divide-y divide-divider overflow-hidden rounded-control border border-divider bg-surface">
       {matches.map(({ proposal }) => (
         <li key={proposal.id}>
-          <Link to={teamAddress(proposal.id)} className={cn("rounded-control font-medium text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent", FOCUS_RING)}>
-            {proposal.title}
+          <Link to={teamAddress(proposal.id)}
+            className={cn("group/team flex min-h-11 items-center gap-2.5 px-3 py-2 font-medium text-ink hover:bg-selected", COLOUR_TRANSITION, FOCUS_RING)}>
+            <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+              <i className="fas fa-users text-label" />
+            </span>
+            <span className="min-w-0 flex-1 break-words">{proposal.title}</span>
+            <i className="fas fa-arrow-right text-2xs text-ink-quiet transition-transform duration-150 group-hover/team:translate-x-0.5 group-hover/team:text-accent motion-reduce:transition-none" aria-hidden />
           </Link>
         </li>
       ))}

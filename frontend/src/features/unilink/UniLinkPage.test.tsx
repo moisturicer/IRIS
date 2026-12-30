@@ -161,8 +161,15 @@ describe("typing a proposal", () => {
   });
 });
 
+describe("the page", () => {
+  it("links to the open proposals on Discover", () => {
+    open();
+    expect(screen.getByRole("link", { name: "Browse open proposals" })).toHaveAttribute("href", "/?tab=proposals");
+  });
+});
+
 describe("your proposals in IRIS", () => {
-  const iris = async () => within(await screen.findByRole("list", { name: "In IRIS" }));
+  const iris = async () => within(await screen.findByRole("list", { name: "Submitted in IRIS" }));
   const start = async () => userEvent.click((await iris()).getByRole("button", { name: `Find teams for ${PROPOSAL.title}` }));
 
   it("lists your proposals only, says what is sent, and starts a search for one", async () => {
@@ -171,7 +178,7 @@ describe("your proposals in IRIS", () => {
     const list = await iris();
     expect(list.getAllByRole("listitem")).toHaveLength(1);
     expect(list.getByRole("link", { name: `Edit ${PROPOSAL.title} in IRIS` })).toHaveAttribute("href", "/records/12");
-    expect(screen.getByText("Find teams sends the title and abstract to an outside AI service.")).toBeInTheDocument();
+    expect(screen.getByText(/Find teams sends the title and abstract to an outside AI service\./)).toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);
     await start();
     expect(api.submit).toHaveBeenCalledExactlyOnceWith({ proposal: 12 });
@@ -232,7 +239,7 @@ describe("proposals added here", () => {
   it("lists them with their state, and names an untitled one by its text", async () => {
     api.list.mockResolvedValue(rows(makeRow({ id: "a" }), makeRow({ id: "b", title: "", state: "done" })));
     open();
-    const list = within(await screen.findByRole("list", { name: "Added here" }));
+    const list = within(await screen.findByRole("list", { name: "Private drafts" }));
     expect(list.getByRole("link", { name: "Flood warnings" })).toHaveAttribute("href", "/unilink/a");
     expect(list.getByRole("link", { name: IDEA })).toHaveAttribute("href", "/unilink/b");
     expect(list.getByText("Reading")).toBeInTheDocument();

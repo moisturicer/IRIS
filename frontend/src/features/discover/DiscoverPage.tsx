@@ -178,7 +178,8 @@ export default function DiscoverPage() {
     setSearchInput((typed) => (typed.trim() === query.q ? typed : query.q));
   }, [query.q]);
 
-  const [tab, setTab] = useState("research");
+  // UniLink links straight to the Proposals tab.
+  const [tab, setTab] = useState(() => (searchParams.get("tab") === "proposals" ? "proposals" : "research"));
   // Whether any Proposal is open, whatever is searched for: with none there is
   // no tab. A failed read leaves Discover as it was.
   const [hasProposals, setHasProposals] = useState(false);

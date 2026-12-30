@@ -1,4 +1,4 @@
-import { forwardRef, Fragment, type ReactNode, type RefObject } from "react";
+import { forwardRef, type ReactNode, type RefObject } from "react";
 
 import { FOCUS_RING } from "@/components/ui/interaction";
 import { ProposalStatusLabel } from "@/features/discover/ProposalCard";
@@ -62,6 +62,10 @@ export function docOf(submission: Submission, shown: Shown, line: string, teams 
 }
 
 const HEADING = "font-display text-title font-semibold text-ink";
+const EXCHANGE = [
+  { name: "have", label: "You can offer", icon: "fa-hand-holding" },
+  { name: "need", label: "You're looking for", icon: "fa-magnifying-glass" },
+] as const;
 const BODY = "whitespace-pre-line break-words text-base leading-7 text-ink";
 
 interface ProposalViewProps {
@@ -89,6 +93,21 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
   const words = (name: keyof typeof blocks): ReactNode => {
     const cut = place === name && cited ? cutAt(blocks[name], cited) : null;
     return cut ? <>{cut[0]}{mark(cut[1])}{cut[2]}</> : blocks[name];
+  };
+
+  // One point a sentence, so a short list reads as one; a cited sentence keeps its mark.
+  const points = (name: "have" | "need"): ReactNode[] => {
+    const text = blocks[name];
+    const cut = place === name && cited ? cutAt(text, cited) : null;
+    const sentences = text.split(/(?<=[.!?])\s+|\n+/).map((one) => one.trim()).filter(Boolean);
+    if (!cut) return sentences;
+    const inOne = sentences.findIndex((one) => cutAt(one, cited!));
+    if (inOne < 0) return [words(name)];
+    return sentences.map((one, at) => {
+      if (at !== inOne) return one;
+      const [before, hit, after] = cutAt(one, cited!)!;
+      return <>{before}{mark(hit)}{after}</>;
+    });
   };
 
   return (
@@ -121,14 +140,29 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
         )}
       </section>
       {(blocks.have || blocks.need) && (
-        <div role="group" aria-label="What you offer and need"><dl className="mt-5 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-divider pt-4">
-          {([["have", "Offers"], ["need", "Needs"]] as const).filter(([name]) => blocks[name]).map(([name, label]) => (
-            <Fragment key={name}>
-              <dt className="pt-0.5 text-small font-semibold text-ink-quiet">{label}</dt>
-              <dd className="whitespace-pre-line break-words text-body text-ink">{words(name)}</dd>
-            </Fragment>
-          ))}
-        </dl></div>
+        <section aria-labelledby="unilink-exchange" className="mt-6 border-t border-divider pt-5">
+          <h2 id="unilink-exchange" className={HEADING}>What you bring and look for</h2>
+          <p className="mt-1 text-small text-ink-quiet">In your own words. UniLink matches these against other teams.</p>
+          <div className="mt-3 grid gap-3">
+            {EXCHANGE.filter(({ name }) => blocks[name]).map(({ name, label, icon }) => (
+              <div key={name} role="group" aria-label={label} className="min-w-0 rounded-card border border-divider bg-surface p-4">
+                <p className="flex items-center gap-2 text-small font-semibold text-ink">
+                  <span aria-hidden className={cn("flex h-7 w-7 items-center justify-center rounded-full",
+                    name === "need" ? "bg-accent/10 text-accent" : "bg-disabled-surface text-ink-quiet")}><i className={`fas ${icon} text-2xs`} /></span>
+                  {label}
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {points(name).map((point, at) => (
+                    <li key={at} className="flex gap-2.5 break-words text-body text-ink">
+                      <span aria-hidden className="mt-[0.7rem] h-1 w-1 shrink-0 rounded-full bg-ink-quiet" />
+                      <span className="min-w-0">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
     </>
   );

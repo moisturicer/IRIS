@@ -55,8 +55,8 @@ export function ProposalList() {
 
   return (
     <div className="space-y-6">
-      <Group id="unilink-iris" icon="fa-building-columns" title="In IRIS"
-        note="Find teams sends the title and abstract to an outside AI service.">
+      <Group id="unilink-iris" icon="fa-building-columns" title="Submitted in IRIS"
+        note="Proposals in IRIS's review. Other teams can find them once they're open. Find teams sends the title and abstract to an outside AI service.">
         {mine.status === "loading" ? <Skeleton rows={2} label="Loading your proposals…" onRetry={mine.retry} />
           : !mine.data ? <LoadFailedAlert message={failureMessage(mine.error, { lead: "Your proposals didn't load." })} onRetry={mine.retry} />
           : mine.data.length === 0 ? <Empty>None yet. Proposals you submit in IRIS appear here.</Empty>
@@ -66,7 +66,8 @@ export function ProposalList() {
             </ul>
           )}
       </Group>
-      <Group id="unilink-typed" icon="fa-file-lines" title="Added here" note="Typed or uploaded. Only you can see these.">
+      <Group id="unilink-typed" icon="fa-lock" title="Private drafts"
+        note="Typed or uploaded here only to search with. Only you can see them, and other teams can't find them.">
         {searches.status === "loading" ? <Skeleton rows={2} label="Loading your proposals…" onRetry={searches.retry} />
           : searches.status !== "ready" ? <LoadFailedAlert message={failureMessage(searches.error, { lead: "Your proposals didn't load." })} onRetry={searches.retry} />
           : typed.length === 0 ? <Empty>None yet. A proposal you add is kept here until you delete it.</Empty>
@@ -75,7 +76,7 @@ export function ProposalList() {
               {typed.map((item) => (
                 <Card key={item.id} kind="typed">
                   <Title to={submissionPath(item.id)}>{submissionName(item)}</Title>
-                  <Meta><State row={item} />{formatDate(item.created_at)}</Meta>
+                  <Meta><Kind iris={false} /><State row={item} />{formatDate(item.created_at)}</Meta>
                   <Aside><DeleteSubmission item={item} iconOnly onDeleted={searches.refresh} /></Aside>
                 </Card>
               ))}
@@ -107,7 +108,7 @@ function IrisRow({ proposal, search }: { proposal: MyResearchItem; search?: Subm
   return (
     <Card kind="iris">
       {search ? <Title to={submissionPath(search.id)}>{proposal.title}</Title> : <p className="break-words text-body font-medium text-ink">{proposal.title}</p>}
-      <Meta>{search && <State row={search} />}{proposal.workflow_state_label}</Meta>
+      <Meta><Kind iris />{search && <State row={search} />}{proposal.workflow_state_label}</Meta>
       <Aside>
         <Link to={`/records/${proposal.id}`} aria-label={`Edit ${proposal.title} in IRIS`} title="Edit in IRIS"
           className={cn("flex h-9 w-9 items-center justify-center rounded-control text-ink-quiet hover:bg-selected hover:text-ink touch:h-11 touch:w-11", COLOUR_TRANSITION, FOCUS_RING)}>
@@ -154,7 +155,7 @@ function Card({ kind, children }: { kind: "iris" | "typed"; children: ReactNode 
       kind === "iris" ? "border-accent/30 hover:border-accent/60" : "border-divider hover:border-field")}>
       <span aria-hidden className={cn("row-span-2 flex h-9 w-9 items-center justify-center rounded-control",
         kind === "iris" ? "bg-accent/10 text-accent" : "bg-disabled-surface text-ink-quiet")}>
-        <i className={`fas ${kind === "iris" ? "fa-building-columns" : "fa-file-lines"} text-small`} />
+        <i className={`fas ${kind === "iris" ? "fa-building-columns" : "fa-lock"} text-small`} />
       </span>
       {children}
     </li>
@@ -179,6 +180,15 @@ function Aside({ children }: { children: ReactNode }) {
 
 function State({ row }: { row: SubmissionRow }) {
   return <Badge variant={STATE_TONE[row.state]}>{stateLabel(row.state)}</Badge>;
+}
+
+/** Who can see it, said on every card. */
+function Kind({ iris }: { iris: boolean }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1 text-2xs font-semibold", iris ? "text-accent" : "text-ink-quiet")}>
+      <i className={`fas ${iris ? "fa-building-columns" : "fa-lock"} text-label`} aria-hidden />{iris ? "In IRIS" : "Private"}
+    </span>
+  );
 }
 
 function Empty({ children }: { children: ReactNode }) {

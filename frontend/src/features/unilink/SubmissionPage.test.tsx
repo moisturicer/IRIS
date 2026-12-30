@@ -6,7 +6,7 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { unilinkApi } from "@/api/unilink";
 import type { Submission } from "@/types/unilink";
 import { expectNoBlockingA11yViolations } from "@/test/axe";
-import { render, screen, userEvent, waitFor } from "@/test/render";
+import { render, screen, userEvent, waitFor, within } from "@/test/render";
 
 import SubmissionPage from "./SubmissionPage";
 import { IDEA, makeRow, makeSubmission, OWN, refused } from "./unilinkFixture";
@@ -145,9 +145,9 @@ describe("the proposal itself", () => {
     await screen.findByRole("heading", { level: 1, name: "Flood warnings" });
     expect(people()).toHaveTextContent(/Mia Sample.*Juan Sample.*Ana Sample · Adviser/);
     expect(screen.getByRole("list", { name: "Area and keywords" })).toHaveTextContent("FloodsSensors");
-    const details = screen.getByLabelText("What you offer and need");
-    expect(details).toHaveTextContent("OffersWe have rain gauges.");
-    expect(details).not.toHaveTextContent("Needs");
+    const details = screen.getByRole("region", { name: "What you bring and look for" });
+    expect(within(details).getByRole("group", { name: "You can offer" })).toHaveTextContent("We have rain gauges.");
+    expect(within(details).queryByRole("group", { name: "You're looking for" })).not.toBeInTheDocument();
   });
 
   it("shows a proposal in IRIS with its own details", async () => {

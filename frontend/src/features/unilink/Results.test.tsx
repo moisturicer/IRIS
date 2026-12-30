@@ -139,7 +139,7 @@ describe("a team's page", () => {
     expect(fit.getAllByRole("listitem")[0]).toHaveTextContent(/^NeedObserved water levels12Partial · Verify/);
     await userEvent.click(have.getByRole("button", { name: "Need Observed water levels" }));
     expect(have.getByText(THEY_OFFER.reason)).toBeVisible();
-    expect(have.getAllByRole("blockquote").map((one) => one.textContent)).toEqual([`“${THEY_OFFER.their_quote}”1`, `“${THEY_OFFER.your_quote}”2`]);
+    expect(have.getAllByRole("figure").map((one) => one.textContent)).toEqual([`${TEAM}1${THEY_OFFER.their_quote}`, `Your proposal2${THEY_OFFER.your_quote}`]);
     await userEvent.click(want.getByRole("button", { name: "Offer Rainfall records" }));
     expect(want.getAllByRole("blockquote")).toHaveLength(2);
     expect(want.queryByText(/missing|lack/i)).not.toBeInTheDocument();
@@ -227,7 +227,7 @@ describe("a number", () => {
     await userEvent.click(sidebar().getAllByRole("button", { name: /^Source 1/ })[0]);
     expect(within(screen.getByRole("region", { name: "Abstract" })).getByText(/validate\s+the forecast/)).toBe(marked());
     await userEvent.click(sidebar().getAllByRole("button", { name: /^Source 2/ })[0]);
-    expect(screen.getByLabelText("What you offer and need")).toContainElement(marked());
+    expect(screen.getByRole("group", { name: "You can offer" })).toContainElement(marked());
   });
 
   it("shows the words themselves when they aren't in the text on the page", async () => {
