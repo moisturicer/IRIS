@@ -88,7 +88,8 @@ function Workspace({ submission }: { submission: Submission }) {
   const source = cite ? sources[cite - 1] : null;
   const onPage: Shown = source?.owner === MINE ? { kind: "mine", owner: MINE } : shown;
 
-  const doc = docOf(submission, onPage, statusLine(submission, results.filter((one) => one.kind === "team").length));
+  const teamCount = results.filter((one) => one.kind === "team").length;
+  const doc = docOf(submission, onPage, statusLine(submission, teamCount), teamCount);
   const about = docOf(submission, shown, "");
   usePageTitle(about.title);
 

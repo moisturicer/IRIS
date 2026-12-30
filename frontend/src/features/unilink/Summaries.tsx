@@ -3,6 +3,7 @@ import { Fragment, useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
+import { TONES } from "@/components/ui/statusTones";
 import { cn } from "@/lib/utils";
 import type { Match, MatchPair, PaperFound, Submission } from "@/types/unilink";
 
@@ -31,7 +32,8 @@ export function PlanSummary({ submission, onAdd }: { submission: Submission; onA
               const matches = forNeed(gap.id);
               return (
                 <Line key={gap.id} text={capital(gap.text)} cites={<Cite owner={MINE} quote={gap.quote} />}
-                  tags={[gap.importance === "critical" && "Key", teams && (matches.length ? counted(matches) : "No team")]}>
+                  tags={[gap.importance === "critical" && <strong key="key" className="font-semibold text-ink">Key</strong>,
+                    teams && (matches.length ? counted(matches) : <span key="none" className={cn("rounded-full px-1.5", TONES.attention)}>No team</span>)]}>
                   {gap.plain && <p>{gap.plain}</p>}
                   <Quoted owner={MINE} quote={gap.quote} />
                   <TeamLinks matches={matches} />

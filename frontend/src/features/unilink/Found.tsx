@@ -27,7 +27,6 @@ export function whyHere(submission: Submission, match: Match): string[] {
     const item = submission.offers?.find((offer) => offer.id === wants[0].item)?.text;
     why.push(item && has === 0 ? `May want your ${withoutArticle(item)}` : "May want what you have");
   }
-  if (match.other_field) why.push("From another field");
   return why;
 }
 
@@ -39,7 +38,7 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
   return (
     <>
       {(submission.matches || state !== "done") && (
-        <section aria-labelledby="unilink-teams" className="mt-section-lg border-t border-divider pt-section-lg">
+        <section aria-labelledby="unilink-teams" className="scroll-mt-20 mt-section-lg border-t border-divider pt-section-lg">
           <h2 id="unilink-teams" className={HEADING}>Teams that may fit</h2>
           {!isFinished(state) && (
             <p className="mt-2 flex items-start gap-2.5 text-body text-ink">
@@ -59,7 +58,7 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
               {teams.map((match) => (
                 <li key={match.proposal.id} id={rowId(teamKey(match))}>
                   <ResearchCard compact headingLevel={3} href={`?team=${match.proposal.id}`} title={match.proposal.title}
-                    eyebrow={<Eyebrow area={match.proposal.classification_name} why={whyHere(submission, match)} />}
+                    eyebrow={<Eyebrow area={match.proposal.classification_name} other={match.other_field} why={whyHere(submission, match)} />}
                     byline={(match.proposal.authors ?? []).join(", ") || undefined}
                     summary={match.proposal.abstract || undefined}
                     status={<ProposalStatusLabel proposal={match.proposal} />} />
@@ -93,10 +92,11 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
   );
 }
 
-function Eyebrow({ area, why }: { area?: string | null; why: string[] }): ReactNode {
+function Eyebrow({ area, other = false, why }: { area?: string | null; other?: boolean; why: string[] }): ReactNode {
   return (
     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-      {area && <span className="text-accent">{area}</span>}
+      {area && <span className="text-accent">{area}{other && <span className="text-ink-quiet"> · another field</span>}</span>}
+      {!area && other && <span className="text-ink-quiet">Another field</span>}
       {why.map((one) => <span key={one} className="inline-flex rounded-control bg-disabled-surface px-1.5 py-0.5 text-label font-medium text-ink-quiet">{one}</span>)}
     </span>
   );

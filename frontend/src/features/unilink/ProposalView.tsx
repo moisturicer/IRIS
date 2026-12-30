@@ -9,7 +9,8 @@ import { cutAt, type Shown } from "./sources";
 import { submissionName } from "./words";
 
 interface Doc {
-  label: ReactNode;
+  /** Where it stands, under its details. */
+  status: ReactNode;
   title: string;
   people: string[];
   adviser: string;
@@ -22,31 +23,40 @@ interface Doc {
 const list = (text: string) => (text ?? "").split(/[,;]/).map((one) => one.trim()).filter(Boolean);
 
 /** One shape for your proposal, another team's and a published paper. */
-export function docOf(submission: Submission, shown: Shown, status: string): Doc {
+export function docOf(submission: Submission, shown: Shown, line: string, teams = 0): Doc {
   if (shown.kind === "team") {
     const { proposal } = shown.match;
     return {
-      label: <ProposalStatusLabel proposal={proposal} />, title: proposal.title, people: proposal.authors ?? [], adviser: "",
+      status: <ProposalStatusLabel proposal={proposal} />, title: proposal.title, people: proposal.authors ?? [], adviser: "",
       tags: [proposal.classification_name].filter(Boolean) as string[], text: proposal.abstract ?? "",
     };
   }
   if (shown.kind === "paper") {
     const { paper } = shown.found;
     return {
-      label: "Published paper", title: paper.title, people: paper.authors ?? [], adviser: "",
+      status: <span className="text-ink-quiet"><i className="fas fa-book-open mr-1.5 text-2xs" aria-hidden />Published paper</span>, title: paper.title, people: paper.authors ?? [], adviser: "",
       tags: [paper.classification_name, paper.year && String(paper.year)].filter(Boolean) as string[], text: paper.abstract ?? "",
     };
   }
-  const label = <span role="status">Your proposal{status && <> · <strong className="font-semibold text-ink">{status}</strong></>}</span>;
+  // Found teams are a jump away; any other state is said as it is.
+  const status = (
+    <span role="status" className="text-ink-quiet">
+      {teams > 0 ? (
+        <a href="#unilink-teams" className={cn("inline-flex items-center gap-1.5 rounded-control font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent", FOCUS_RING)}>
+          {line}<i className="fas fa-arrow-down text-2xs" aria-hidden />
+        </a>
+      ) : line}
+    </span>
+  );
   const own = submission.proposal;
   if (own) {
     return {
-      label, title: own.title, people: own.authors ?? [], adviser: own.adviser ?? "",
+      status, title: own.title, people: own.authors ?? [], adviser: own.adviser ?? "",
       tags: [own.classification_name].filter(Boolean), text: own.abstract ?? "",
     };
   }
   return {
-    label, title: submissionName(submission), people: list(submission.proponents), adviser: submission.adviser ?? "",
+    status, title: submissionName(submission), people: list(submission.proponents), adviser: submission.adviser ?? "",
     tags: list(submission.keywords), text: submission.text, details: { have: submission.have ?? "", need: submission.need ?? "" },
   };
 }
@@ -84,8 +94,7 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
   return (
     <>
       <header>
-        <div className="text-small text-ink-quiet">{doc.label}</div>
-        <h1 ref={title} tabIndex={-1} className="mt-1 text-balance break-words font-display text-title font-semibold text-ink focus:outline-none sm:text-display">
+        <h1 ref={title} tabIndex={-1} className="text-balance break-words font-display text-title font-semibold text-ink focus:outline-none sm:text-display">
           {doc.title}
         </h1>
         {(doc.people.length > 0 || doc.adviser) && (
@@ -99,6 +108,7 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
             {doc.tags.map((tag) => <li key={tag} className="break-words rounded-control bg-disabled-surface px-2 py-0.5 text-small text-ink-quiet">{tag}</li>)}
           </ul>
         )}
+        {doc.status && <div className="mt-4 text-small">{doc.status}</div>}
       </header>
       <section aria-labelledby="unilink-abstract" className="mt-6 border-t border-divider pt-5">
         <h2 id="unilink-abstract" className={HEADING}>Abstract</h2>

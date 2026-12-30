@@ -32,7 +32,7 @@ describe("a running search", () => {
     api.get.mockResolvedValue(answer());
     const { container } = open();
     expect(await screen.findByRole("heading", { level: 1, name: "Flood warnings" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Your proposal · Reading your proposal");
+    expect(screen.getByRole("status")).toHaveTextContent("Reading your proposal");
     expect(screen.getByText(/You can leave this page/)).toBeInTheDocument();
     expect(screen.getByText(IDEA)).toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);

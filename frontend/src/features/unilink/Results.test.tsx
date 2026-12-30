@@ -37,10 +37,10 @@ describe("the cards", () => {
     const { container } = await open(found({ matches: [makeMatch({ other_field: true })], gaps: [GAP, { ...GAP, id: 2 }] }));
     const card = within(list("Teams that may fit").getByRole("article", { name: TEAM }));
     expect(card.getByText("May have 1 of the 2 things you need")).toBeInTheDocument();
-    expect(card.getByText("From another field")).toBeInTheDocument();
+    expect(list("Teams that may fit").getByRole("article", { name: TEAM })).toHaveTextContent("Engineering · another field");
     expect(card.getByText("Ben Sample, Cora Sample")).toBeInTheDocument();
     expect(card.getByText(/not institutionally approved research/)).toBeInTheDocument();
-    expect(screen.getByText("1 team may fit")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "1 team may fit" })).toHaveAttribute("href", "#unilink-teams");
     await expectNoBlockingA11yViolations(container);
   });
 
