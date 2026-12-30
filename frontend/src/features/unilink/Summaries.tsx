@@ -101,8 +101,9 @@ export function PaperSummary({ found }: { found: PaperFound }) {
 function Part({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
     <section className="mt-5 first:mt-0">
-      <h3 className="flex items-baseline justify-between text-small font-semibold text-ink-quiet">
-        {title}{aside && <span className="text-2xs font-medium">{aside}</span>}
+      <h3 className="flex items-center gap-2 text-small font-semibold text-ink">
+        <i className="fas fa-link text-2xs text-accent" aria-hidden />{title}
+        {aside && <span className="ml-auto text-2xs font-medium text-ink-quiet">{aside}</span>}
       </h3>
       {children}
     </section>
@@ -124,7 +125,7 @@ function Line({ kind, key_ = false, text, cites, tags, children }: {
   const shown = tags.filter(Boolean);
   return (
     <li>
-      <div className="group relative flex min-h-11 items-start gap-2.5 py-2.5">
+      <div className={cn("group relative flex min-h-11 items-start gap-2.5 py-2.5")}>
         <button type="button" aria-expanded={open} aria-controls={`${id}-more`} aria-labelledby={`${id}-kind ${id}-text`} onClick={() => setOpen(!open)}
           className={cn("mt-px w-11 shrink-0 text-left after:absolute after:inset-0 after:rounded-control after:content-['']",
             "focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus")}>
@@ -143,7 +144,7 @@ function Line({ kind, key_ = false, text, cites, tags, children }: {
         )}
         <i className={cn("fas fa-chevron-down mt-1.5 text-2xs text-ink-quiet transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
       </div>
-      <div id={`${id}-more`} hidden={!open} className="space-y-2.5 break-words pb-4 pl-[3.375rem] text-small text-ink">{children}</div>
+      <div id={`${id}-more`} hidden={!open} className="mb-3 space-y-2.5 break-words rounded-control bg-selected p-3 text-small text-ink">{children}</div>
     </li>
   );
 }

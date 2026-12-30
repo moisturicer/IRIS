@@ -25,12 +25,13 @@ export function MoreToConsider({ items, onAdd }: MoreToConsiderProps) {
   const toggle = (item: number) => setChosen((now) => (now.includes(item) ? now.filter((one) => one !== item) : [...now, item]));
 
   return (
-    <section className="mt-5 border-t border-divider pt-1">
+    <section className="mt-6 rounded-control border border-dashed border-field px-3 pb-1">
       <h3>
         <button type="button" id={id} aria-expanded={open} aria-controls={`${id}-ideas`} onClick={() => setOpen(!open)}
           className={cn("flex min-h-11 w-full items-center gap-2 rounded-control text-left text-small font-semibold text-ink-quiet hover:text-ink", FOCUS_RING)}>
-          <i className={cn("fas fa-chevron-right w-4 text-2xs transition-transform duration-150 motion-reduce:transition-none", open && "rotate-90")} aria-hidden />
-          More to consider ({items.length})
+          <i className="fas fa-lightbulb w-4 text-small" aria-hidden />
+          <span className="flex-1">More to consider ({items.length})</span>
+          <i className={cn("fas fa-chevron-down text-2xs transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
         </button>
       </h3>
       <div id={`${id}-ideas`} hidden={!open}>

@@ -5,6 +5,7 @@ import { ProposalStatusLabel } from "@/features/discover/ProposalCard";
 import { cn } from "@/lib/utils";
 import type { Submission } from "@/types/unilink";
 
+import { SectionHead } from "./SectionHead";
 import { cutAt, type Shown } from "./sources";
 import { submissionName } from "./words";
 
@@ -61,7 +62,6 @@ export function docOf(submission: Submission, shown: Shown, line: string, teams 
   };
 }
 
-const HEADING = "font-display text-title font-semibold text-ink";
 const EXCHANGE = [
   { name: "have", label: "You can offer", icon: "fa-hand-holding" },
   { name: "need", label: "You're looking for", icon: "fa-magnifying-glass" },
@@ -129,9 +129,9 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
         )}
         {doc.status && <div className="mt-4 text-small">{doc.status}</div>}
       </header>
-      <section aria-labelledby="unilink-abstract" className="mt-6 border-t border-divider pt-5">
-        <h2 id="unilink-abstract" className={HEADING}>Abstract</h2>
-        <p className={cn("text-justified mt-2", BODY)}>{doc.text ? words("text") : "There is no abstract."}</p>
+      <section aria-labelledby="unilink-abstract" className="mt-8 border-t border-divider pt-6">
+        <SectionHead id="unilink-abstract" icon="fa-align-left" title="Abstract" />
+        <p className={cn("text-justified mt-3", BODY)}>{doc.text ? words("text") : "There is no abstract."}</p>
         {/* Some cited words, such as a paper's closing lines, aren't in what is shown here. */}
         {cited && !place && (
           <p className={cn("mt-4 border-t border-divider pt-4", BODY)}>
@@ -140,9 +140,10 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
         )}
       </section>
       {(blocks.have || blocks.need) && (
-        <section aria-labelledby="unilink-exchange" className="mt-6 border-t border-divider pt-5">
-          <h2 id="unilink-exchange" className={HEADING}>What you bring and look for</h2>
-          <p className="mt-1 text-small text-ink-quiet">In your own words. UniLink matches these against other teams.</p>
+        <section aria-labelledby="unilink-exchange" className="mt-8 border-t border-divider pt-6">
+          <SectionHead id="unilink-exchange" icon="fa-right-left" title="What you bring and look for">
+            In your own words. UniLink matches these against other teams.
+          </SectionHead>
           <div className="mt-3 grid gap-3">
             {EXCHANGE.filter(({ name }) => blocks[name]).map(({ name, label, icon }) => (
               <div key={name} role="group" aria-label={label} className="min-w-0 rounded-card border border-divider bg-surface p-4">

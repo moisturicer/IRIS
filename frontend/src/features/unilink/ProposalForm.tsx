@@ -20,7 +20,6 @@ const WAYS: { way: Way; icon: string; label: string }[] = [
   { way: "upload", icon: "fa-file-arrow-up", label: "Upload a PDF" },
   { way: "type", icon: "fa-pen", label: "Type it" },
 ];
-const HEADING = "font-display text-title font-semibold text-ink";
 const count = new Intl.NumberFormat("en");
 
 /** Two ways to add a proposal. Changing the way never clears what was typed. */
@@ -124,7 +123,7 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
 
         {filling && (
           <section aria-labelledby={`${id}-proposal`}>
-            <h2 id={`${id}-proposal`} className={HEADING}>Your proposal</h2>
+            <h3 id={`${id}-proposal`} className="font-display text-heading font-semibold text-ink">Proposal details</h3>
             {way === "upload" && (
               <div className="mt-3">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-divider bg-surface py-2 pl-4 pr-2">
@@ -157,8 +156,8 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
 /** Said before anything is sent (ADR-082 §6). */
 function OutsideNotice() {
   return (
-    <p className="flex max-w-prose items-start gap-2.5 text-small text-ink">
-      <i className="fas fa-arrow-up-right-from-square mt-1 text-ink-quiet" aria-hidden />
+    <p className="flex items-start gap-2.5 rounded-control bg-selected px-3 py-2.5 text-small text-ink">
+      <i className="fas fa-circle-info mt-1 text-ink-quiet" aria-hidden />
       <span>
         <strong className="font-semibold">
           This sends your title, description, keywords, and what you offer and need to an outside AI service.

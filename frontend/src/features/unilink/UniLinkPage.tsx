@@ -11,6 +11,7 @@ import { submissionPath } from "@/lib/access";
 
 import { ProposalForm } from "./ProposalForm";
 import { ProposalList } from "./ProposalList";
+import { SectionHead } from "./SectionHead";
 import type { Draft } from "./words";
 
 export default function UniLinkPage() {
@@ -27,11 +28,13 @@ export default function UniLinkPage() {
             <i className="fas fa-compass text-small" aria-hidden />Browse open proposals
           </ButtonLink>
         )} />
-      <div className="grid gap-section-lg lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <ProposalForm initial={draft} onSent={(submission) => navigate(submissionPath(submission.id))} />
-        <section aria-labelledby="unilink-past"
-          className="min-w-0 border-t border-divider pt-section-lg lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-          <h2 id="unilink-past" className="mb-4 font-display text-title font-semibold text-ink">Your proposals</h2>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <section aria-labelledby="unilink-add" className="min-w-0 rounded-card border border-divider bg-surface p-4 sm:p-6">
+          <SectionHead id="unilink-add" icon="fa-plus" tone="accent" title="Add a proposal">Upload its sheet or type it, then find teams.</SectionHead>
+          <div className="mt-5"><ProposalForm initial={draft} onSent={(submission) => navigate(submissionPath(submission.id))} /></div>
+        </section>
+        <section aria-labelledby="unilink-past" className="min-w-0 self-start rounded-card bg-selected p-4 sm:p-5">
+          <div className="mb-4"><SectionHead id="unilink-past" icon="fa-folder-open" title="Your proposals" /></div>
           <ProposalList />
         </section>
       </div>
