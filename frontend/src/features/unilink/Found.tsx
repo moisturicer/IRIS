@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { Match, Submission } from "@/types/unilink";
 
 import { KindTag } from "./KindTag";
-import { SectionHead } from "./SectionHead";
+import { PANEL, SectionHead } from "./SectionHead";
 import { StoppedNotice } from "./StoppedNotice";
 import { offered, paperKey, pairName, papersOf, strongest, teamKey, teamsOf, wanted } from "./sources";
 import { aboutPaper, isFinished, statusLine, STEPS } from "./words";
@@ -15,8 +15,11 @@ import { aboutPaper, isFinished, statusLine, STEPS } from "./words";
 /** The id of a result's row, so coming back to the page can return to it. */
 export const rowId = (owner: string) => `unilink-${owner}`;
 
-/** Results sit on their own tinted band, so white cards stand off it. */
-const BAND = "mt-6 rounded-card bg-selected p-4 sm:p-5";
+const BAND = `mt-6 ${PANEL}`;
+/** White under the panel's text, for what isn't a result card. */
+const NOTE = "mt-4 rounded-card bg-surface p-4 text-body text-ink-quiet";
+/** A maroon focus ring would vanish on the panel. */
+const ON_PANEL = "[--iris-focus:var(--iris-action-ink)] [&_a::after]:ring-offset-binding";
 
 /** Discover's cards, for the teams and papers a search found. */
 export function Found({ submission, onEdit }: { submission: Submission; onEdit?: () => void }) {
@@ -28,21 +31,21 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
       <p role="status" className="sr-only">{statusLine(submission, teams.length)}</p>
       {(submission.matches || state !== "done") && (
         <section aria-labelledby="unilink-teams" className={cn("scroll-mt-20", BAND)}>
-          <SectionHead id="unilink-teams" icon="fa-users" tone="accent" title="Teams that may fit" count={teams.length || undefined}>
+          <SectionHead id="unilink-teams" icon="fa-users" tone="panel" title="Teams that may fit" count={teams.length || undefined}>
             {teams.length > 0 && "Picked by AI, which can be wrong. Open one to see the words behind it."}
           </SectionHead>
           {!isFinished(state) && <Progress state={state} />}
           {state === "failed" && <StoppedNotice submission={submission} onEdit={onEdit} />}
           {state === "done" && teams.length === 0 && (
-            <>
-              <p className="mt-2 text-body text-ink-quiet">No open proposal fits yet. New ones open over time, so search again later.</p>
+            <div className={NOTE}>
+              <p>No open proposal fits yet. New ones open over time, so search again later.</p>
               {onEdit && <Button type="button" variant="outline" size="page" className="mt-3" onClick={onEdit}>Edit your proposal</Button>}
-            </>
+            </div>
           )}
           {teams.length > 0 && (
             <ul aria-labelledby="unilink-teams" className="mt-4 grid gap-3">
               {teams.map((match) => (
-                <li key={match.proposal.id} id={rowId(teamKey(match))}>
+                <li key={match.proposal.id} id={rowId(teamKey(match))} className={ON_PANEL}>
                   <ResearchCard compact headingLevel={3} href={`?team=${match.proposal.id}`} title={match.proposal.title}
                     eyebrow={<Area name={match.proposal.classification_name} other={match.other_field} />}
                     reason={<Fits submission={submission} match={match} />}
@@ -57,15 +60,15 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
       )}
       {submission.papers && (
         <section aria-labelledby="unilink-papers" className={BAND}>
-          <SectionHead id="unilink-papers" icon="fa-book-open" title="Published papers" count={papers.length || undefined}>
+          <SectionHead id="unilink-papers" icon="fa-book-open" tone="panel" title="Published papers" count={papers.length || undefined}>
             {papers.length > 0 && "Finished research in IRIS, also picked by AI."}
           </SectionHead>
           {papers.length === 0 ? (
-            <p className="mt-2 text-body text-ink-quiet">No paper in IRIS was close enough to show.</p>
+            <p className={NOTE}>No paper in IRIS was close enough to show.</p>
           ) : (
             <ul aria-labelledby="unilink-papers" className="mt-4 grid gap-3">
               {papers.map((found) => (
-                <li key={found.paper.id} id={rowId(paperKey(found))}>
+                <li key={found.paper.id} id={rowId(paperKey(found))} className={ON_PANEL}>
                   <ResearchCard compact headingLevel={3} href={`?paper=${found.paper.id}`} title={found.paper.title}
                     eyebrow={<Area name={found.paper.classification_name} />}
                     reason={<p className="break-words text-body text-ink"><strong className="font-semibold">{aboutPaper(found.label)}:</strong> {found.reason}</p>}

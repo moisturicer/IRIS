@@ -144,6 +144,7 @@ describe("semantic themes (IR-1371)", () => {
       "pen-wash": "#FBEAEA",
       "pen-now": "#F5D5D6",
       "pen-ink": "#1C1917",
+      "binding": "#6B0F12",
       "paper": "#FFFFFF",
       "paper-ink": "#1C1917"
     });
@@ -160,7 +161,7 @@ describe("semantic themes (IR-1371)", () => {
     expect(dark.scrim).toBe("#000000");
     expect(dark.selected).toBe("#34302E");
     for (const palette of [light, dark]) expect(palette.divider).not.toBe(palette.field);
-    for (const role of ["paper", "paper-ink", "hl", "hl-now", "hl-ink", "pen", "pen-wash", "pen-now", "pen-ink"]) {
+    for (const role of ["binding", "paper", "paper-ink", "hl", "hl-now", "hl-ink", "pen", "pen-wash", "pen-now", "pen-ink"]) {
       expect(dark[role], role).toBe(light[role]);
     }
   });
@@ -439,6 +440,11 @@ describe("semantic themes (IR-1371)", () => {
       "pen",
       "pen-now",
       3
+    ],
+    [
+      "action-ink",
+      "binding",
+      4.5
     ],
     [
       "paper-ink",

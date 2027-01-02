@@ -44,6 +44,7 @@ The token foundation for [IR-1370](https://citiris.atlassian.net/browse/IR-1370)
 | `pen-wash` | #FBEAEA | #FBEAEA |
 | `pen-now` | #F5D5D6 | #F5D5D6 |
 | `pen-ink` | #1C1917 | #1C1917 |
+| `binding` | #6B0F12 | #6B0F12 |
 | `paper` | #FFFFFF | #FFFFFF |
 | `paper-ink` | #1C1917 | #1C1917 |
 
