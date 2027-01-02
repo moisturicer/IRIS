@@ -76,7 +76,7 @@ export function ProposalList() {
               {typed.map((item) => (
                 <Card key={item.id} kind="typed">
                   <Title to={submissionPath(item.id)}>{submissionName(item)}</Title>
-                  <Meta><Kind iris={false} /><State row={item} />{formatDate(item.created_at)}</Meta>
+                  <Meta><Kind iris={false} />{formatDate(item.created_at)}<State row={item} /></Meta>
                   <Aside><DeleteSubmission item={item} iconOnly onDeleted={searches.refresh} /></Aside>
                 </Card>
               ))}
@@ -108,7 +108,7 @@ function IrisRow({ proposal, search }: { proposal: MyResearchItem; search?: Subm
   return (
     <Card kind="iris">
       {search ? <Title to={submissionPath(search.id)}>{proposal.title}</Title> : <p className="break-words text-body font-medium text-ink">{proposal.title}</p>}
-      <Meta><Kind iris />{search && <State row={search} />}{proposal.workflow_state_label}</Meta>
+      <Meta><Kind iris />{proposal.workflow_state_label}{search && <State row={search} />}</Meta>
       <Aside>
         <Link to={`/records/${proposal.id}`} aria-label={`Edit ${proposal.title} in IRIS`} title="Edit in IRIS"
           className={cn("flex h-9 w-9 items-center justify-center rounded-control text-ink-quiet hover:bg-selected hover:text-ink touch:h-11 touch:w-11", COLOUR_TRANSITION, FOCUS_RING)}>

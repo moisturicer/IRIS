@@ -57,9 +57,9 @@ export function SidePanel({ title, about, open, onOpenChange, covering, tucked, 
   return (
     <>
       <button ref={setOpener} type="button" hidden={open} onClick={() => { onOpenChange(true); if (!covering) window.setTimeout(() => panel.current?.focus()); }}
-        className={cn("fixed bottom-5 right-5 z-30 min-h-14 items-center gap-2.5 rounded-full bg-action px-5 text-control font-semibold text-action-ink shadow-card-md",
-          "transition-colors duration-200 hover:bg-action-hover reading-split:right-8", open ? "hidden" : "inline-flex", FOCUS_RING)}>
-        <i className="fas fa-link" aria-hidden />{title}
+        className={cn("fixed bottom-5 right-5 z-30 min-h-14 items-center gap-2.5 rounded-full border border-field bg-surface px-5 text-control font-semibold text-ink shadow-card-md",
+          "transition-colors duration-200 hover:bg-disabled-surface reading-split:right-8", open ? "hidden" : "inline-flex", FOCUS_RING)}>
+        <i className="fas fa-link text-accent" aria-hidden />{title}
       </button>
       {open && (
         <aside ref={panel} tabIndex={-1} aria-labelledby={headingId} role={modal ? "dialog" : undefined} aria-modal={modal || undefined}

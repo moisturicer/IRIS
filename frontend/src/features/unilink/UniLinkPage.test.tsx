@@ -119,11 +119,15 @@ describe("typing a proposal", () => {
     expect(box()).toHaveValue("Floods.");
   });
 
-  it("folds away what you offer and need until asked", async () => {
+  it("asks for the title and description first, and opens the rest when asked", async () => {
     open();
     await way("Type it");
     expect(screen.queryByRole("textbox", { name: "What you need (optional)" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add what you can offer or need" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add keywords and names" }));
+    expect(field("Keywords (optional)")).toHaveFocus();
+    await userEvent.type(field("Keywords (optional)"), "a{Backspace}");
+    expect(field("Keywords (optional)")).toHaveFocus();
   });
 
   it("asks for a description when there is none, and sends nothing", async () => {
@@ -191,7 +195,7 @@ describe("your proposals in IRIS", () => {
     open();
     const list = await iris();
     expect(await list.findByRole("link", { name: PROPOSAL.title })).toHaveAttribute("href", "/unilink/p");
-    expect(list.getByText("Finished")).toBeInTheDocument();
+    expect(list.getByText("Search finished")).toBeInTheDocument();
     expect(list.queryByRole("button", { name: /Find teams/ })).not.toBeInTheDocument();
     expect(screen.getByText(/None yet\. A proposal you add/)).toBeInTheDocument();
   });
@@ -243,8 +247,8 @@ describe("proposals added here", () => {
     const list = within(await screen.findByRole("list", { name: "Private drafts" }));
     expect(list.getByRole("link", { name: "Flood warnings" })).toHaveAttribute("href", "/unilink/a");
     expect(list.getByRole("link", { name: IDEA })).toHaveAttribute("href", "/unilink/b");
-    expect(list.getByText("Reading")).toBeInTheDocument();
-    expect(list.getByText("Finished")).toBeInTheDocument();
+    expect(list.getByText("Searching")).toBeInTheDocument();
+    expect(list.getByText("Search finished")).toBeInTheDocument();
   });
 
   it("deletes one after asking", async () => {

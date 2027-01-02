@@ -31,23 +31,27 @@ export function isFinished(state: SubmissionState): boolean {
   return state === "done" || state === "failed";
 }
 
+/** Always names the search, so it isn't read as the proposal's own review. */
 const STATE_LABEL: Record<SubmissionState, string> = {
-  queued: "Waiting to start",
-  extracting: "Reading",
-  matching: "Finding teams",
-  done: "Finished",
-  failed: "Stopped",
+  queued: "Search waiting",
+  extracting: "Searching",
+  matching: "Searching",
+  done: "Search finished",
+  failed: "Search stopped",
 };
 
 export function stateLabel(state: SubmissionState): string {
-  return STATE_LABEL[state] ?? "In progress";
+  return STATE_LABEL[state] ?? "Searching";
 }
 
 const PROGRESS: Partial<Record<SubmissionState, string>> = {
   queued: "Waiting to start", extracting: "Reading your proposal", matching: "Finding teams",
 };
 
-export const STEPS = [["queued", "Waiting to start"], ["extracting", "Reading your proposal"], ["matching", "Finding teams"]] as const;
+/** Each step while it runs, and before or after. */
+export const STEPS = [
+  ["queued", "Waiting to start", "Start"], ["extracting", "Reading your proposal", "Read your proposal"], ["matching", "Finding teams", "Find teams"],
+] as const;
 
 /** Where a running search is, as a sentence's start. */
 export function progressLabel(state: SubmissionState): string {

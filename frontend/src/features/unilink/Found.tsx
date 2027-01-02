@@ -48,7 +48,7 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
                     reason={<Fits submission={submission} match={match} />}
                     byline={(match.proposal.authors ?? []).join(", ") || undefined}
                     summary={match.proposal.abstract || undefined}
-                    status={<ProposalStatusLabel proposal={match.proposal} />} />
+                    status={<ProposalStatusLabel proposal={match.proposal} quiet />} />
                 </li>
               ))}
             </ul>
@@ -88,11 +88,11 @@ function Progress({ state }: { state: Submission["state"] }) {
   return (
     <div className="mt-4 rounded-card border border-divider bg-surface p-4">
       <ol aria-label="Steps" className="space-y-2">
-        {STEPS.map(([step, label], index) => (
+        {STEPS.map(([step, now, otherwise], index) => (
           <li key={step} aria-current={index === at ? "step" : undefined}
             className={cn("flex items-center gap-2.5 text-body", index === at ? "font-semibold text-ink" : "text-ink-quiet")}>
-            <i className={cn("fas w-4 text-center text-small", index < at ? "fa-check" : index === at ? "fa-circle-notch animate-spin text-accent motion-reduce:animate-none" : "fa-minus")} aria-hidden />
-            {label}{index < at && <span className="sr-only"> (done)</span>}
+            <i className={cn("w-4 text-center text-small", index < at ? "fas fa-circle-check" : index === at ? "fas fa-circle-notch animate-spin text-accent motion-reduce:animate-none" : "far fa-circle")} aria-hidden />
+            {index === at ? now : otherwise}{index < at && <span className="sr-only"> (done)</span>}
           </li>
         ))}
       </ol>
@@ -110,12 +110,11 @@ function Fits({ submission, match }: { submission: Submission; match: Match }) {
         const names = [...new Set(pairs.map((pair) => pairName(submission, pair)))];
         if (names.length === 0) return null;
         return (
-          <li key={kind} className="flex items-start gap-2 text-body text-ink">
-            <span className="w-[4.5rem] shrink-0"><KindTag kind={kind} yours /></span>
+          <li key={kind} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-body text-ink">
+            <KindTag kind={kind} fit={pairs[0].verdict} />
             <span className="min-w-0 break-words font-medium">
               {names[0]}
               {names.length > 1 && <span className="font-normal text-ink-quiet"> and {names.length - 1} more</span>}
-              {kind === "need" && pairs[0].verdict === "partial" && <span className="whitespace-nowrap font-normal text-ink-quiet"> · Partly fits</span>}
             </span>
           </li>
         );

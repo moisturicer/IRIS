@@ -133,10 +133,9 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
               </div>
             )}
             <ProposalFields id={id} draft={draft} onChange={change} textError={textError} textRef={textBox} titleRef={titleBox} />
+            <div className="mt-4"><HaveAndNeed id={id} draft={draft} onChange={change} /></div>
           </section>
         )}
-
-        {filling && <HaveAndNeed id={id} draft={draft} onChange={change} />}
 
         <div className={filling ? "border-t border-divider pt-5" : undefined}>
           <OutsideNotice />

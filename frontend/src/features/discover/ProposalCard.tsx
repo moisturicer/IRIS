@@ -2,14 +2,15 @@ import { useState, type ReactNode } from "react";
 
 import { ResearchCard } from "@/components/shared/ResearchCard";
 import { Modal } from "@/components/ui/Modal";
+import { cn } from "@/lib/utils";
 import type { ProposalSummary } from "@/types/records";
 
 const authorsOf = (proposal: ProposalSummary) => (proposal.authors ?? []).join(", ");
 
 /** The server's words that this isn't approved research (ADR-032 §8). */
-export function ProposalStatusLabel({ proposal }: { proposal: ProposalSummary }) {
+export function ProposalStatusLabel({ proposal, quiet = false }: { proposal: ProposalSummary; /** Where something else on the card matters more. */ quiet?: boolean }) {
   return (
-    <span className="inline-flex items-start gap-1.5 text-small font-semibold text-ink">
+    <span className={cn("inline-flex items-start gap-1.5 text-small", quiet ? "text-ink-quiet" : "font-semibold text-ink")}>
       <i className="fas fa-hourglass-half mt-1 text-label text-ink-quiet" aria-hidden />
       <span className="min-w-0 break-words">{proposal.status_label}</span>
     </span>

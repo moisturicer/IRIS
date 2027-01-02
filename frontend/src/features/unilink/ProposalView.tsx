@@ -64,6 +64,8 @@ interface ProposalViewProps {
   cited: string | null;
   markRef: RefObject<HTMLElement>;
   onReturn: () => void;
+  /** Draws the way back beside the cited words. Without room, the tucked sidebar is the way back. */
+  showReturn?: boolean;
   /** Folds the text under one line, so what was found comes first. */
   folds?: boolean;
   /** What goes between the title and the text. */
@@ -71,7 +73,7 @@ interface ProposalViewProps {
 }
 
 /** A proposal or a paper, in its own words. Nothing here is written by AI. */
-export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(function ProposalView({ doc, cited, markRef, onReturn, folds = false, summary }, title) {
+export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(function ProposalView({ doc, cited, markRef, onReturn, showReturn = false, folds = false, summary }, title) {
   const [unfolded, setUnfolded] = useState(false);
   const open = !folds || unfolded || cited !== null;
   const blocks = { text: doc.text, have: doc.details?.have ?? "", need: doc.details?.need ?? "" };
@@ -81,8 +83,10 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
     <>
       <mark ref={markRef} tabIndex={-1} className="bg-accent/25 text-ink focus:outline-none">{words}</mark>
       <button type="button" onClick={onReturn}
-        className={cn("sr-only focus:not-sr-only focus:ml-2 focus:rounded-full focus:bg-action focus:px-3 focus:py-1 focus:text-small focus:font-semibold focus:text-action-ink", FOCUS_RING)}>
-        Back to the summary
+        className={cn(showReturn
+          ? "relative ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-field bg-surface px-2 align-middle text-small font-semibold leading-5 text-accent after:absolute after:-inset-1.5 after:content-[''] hover:bg-selected"
+          : "sr-only focus:not-sr-only focus:ml-2 focus:rounded-full focus:bg-action focus:px-3 focus:py-1 focus:text-small focus:font-semibold focus:text-action-ink", FOCUS_RING)}>
+        {showReturn && <i className="fas fa-reply text-label" aria-hidden />}{folds ? "Back to results" : "Back to the summary"}
       </button>
     </>
   );
@@ -128,8 +132,8 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
         {doc.status && <div className="mt-4 text-small">{doc.status}</div>}
       </header>
       {summary}
-      {folds && cited === null && (
-        <button type="button" aria-expanded={open} aria-controls="unilink-text" onClick={() => setUnfolded(!unfolded)}
+      {folds && (
+        <button type="button" aria-expanded={open} aria-controls="unilink-text" onClick={() => { setUnfolded(!open); if (cited !== null) onReturn(); }}
           className={cn("mt-4 flex min-h-11 w-full items-center gap-2.5 rounded-control border border-divider px-3 text-left text-small font-semibold text-ink hover:border-field hover:bg-disabled-surface", COLOUR_TRANSITION, FOCUS_RING)}>
           <i className="fas fa-align-left text-ink-quiet" aria-hidden />
           <span className="flex-1">Your abstract and details</span>

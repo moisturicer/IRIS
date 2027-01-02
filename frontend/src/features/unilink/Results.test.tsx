@@ -35,7 +35,7 @@ beforeEach(() => { vi.resetAllMocks(); vi.stubGlobal("scrollTo", vi.fn()); });
 describe("the cards", () => {
   it("name what fits and how well, whose proposal it is, and that it isn't approved research", async () => {
     const { container } = await open(found({ matches: [makeMatch({ other_field: true })], gaps: [GAP, { ...GAP, id: 2 }] }));
-    expect(list("Teams that may fit").getByRole("list", { name: "What fits" })).toHaveTextContent(/^Your needObserved water levels · Partly fits$/);
+    expect(list("Teams that may fit").getByRole("list", { name: "What fits" })).toHaveTextContent(/^Partly fits your needObserved water levels$/);
     const card = within(list("Teams that may fit").getByRole("article", { name: TEAM }));
     expect(list("Teams that may fit").getByRole("article", { name: TEAM })).toHaveTextContent("Engineering · another field");
     expect(card.getByText("Ben Sample, Cora Sample")).toBeInTheDocument();
@@ -49,7 +49,7 @@ describe("the cards", () => {
     await open(found({ matches: [wants, makeMatch()] }));
     const cards = list("Teams that may fit").getAllByRole("article");
     expect(cards[0]).toHaveAccessibleName(TEAM);
-    expect(cards[1]).toHaveTextContent("Your offerRainfall records");
+    expect(cards[1]).toHaveTextContent("Wants your offerRainfall records");
     expect(cards[1]).not.toHaveTextContent(/missing|lack|they need|partly/i);
   });
 
@@ -57,7 +57,7 @@ describe("the cards", () => {
     await open(found({ matches: [makeMatch({ pairs: [THEY_NEED, THEY_OFFER] })] }));
     const cards = list("Teams that may fit").getAllByRole("article");
     expect(cards).toHaveLength(1);
-    expect(cards[0]).toHaveTextContent("Your offerRainfall records");
+    expect(cards[0]).toHaveTextContent("Wants your offerRainfall records");
   });
 
   it("say a paper could be built on or is related, never that you continue it", async () => {
@@ -100,7 +100,7 @@ describe("Your plan", () => {
 
   it("puts what the plan depends on first, marks it, and opens a line for the sentence and the teams", async () => {
     await open(found({ gaps: [{ ...GAP, id: 2, importance: "helpful", text: "a drone", quote: "We need a drone." }, GAP] }));
-    const needs = within(sidebar().getByRole("list", { name: "Matched on" }));
+    const needs = within(sidebar().getByRole("list", { name: "Your needs and offers" }));
     const [first, second] = needs.getAllByRole("listitem");
     expect(first).toHaveTextContent(/^NeedObserved water levels1Key · 1 team/);
     expect(second).toHaveTextContent(/^NeedDrone2No team yet/);
@@ -136,11 +136,12 @@ describe("a team's page", () => {
     const fit = within(sidebar("How you fit").getByRole("list", { name: "Matched on" }));
     const [have, want] = fit.getAllByRole("listitem").map((one) => within(one));
     expect(fit.getAllByRole("listitem")).toHaveLength(2);
-    expect(fit.getAllByRole("listitem")[0]).toHaveTextContent(/^Your needObserved water levelsPartly fits · Verify/);
-    expect(have.getByRole("button", { name: "Your need Observed water levels", expanded: true })).toBeInTheDocument();
+    expect(fit.getAllByRole("listitem")[0]).toHaveTextContent(/^Partly fits your needObserved water levels/);
+    expect(have.getByRole("button", { name: "Partly fits your need Observed water levels", expanded: true })).toBeInTheDocument();
+    expect(have.getByText(/Only six bridges are covered/)).toHaveTextContent("Verify:");
     expect(have.getByText(THEY_OFFER.reason)).toBeVisible();
     expect(have.getAllByRole("figure").map((one) => one.textContent)).toEqual([`Their proposal1${THEY_OFFER.their_quote}`, `Your proposal2${THEY_OFFER.your_quote}`]);
-    await userEvent.click(want.getByRole("button", { name: "Your offer Rainfall records" }));
+    await userEvent.click(want.getByRole("button", { name: "Wants your offer Rainfall records" }));
     expect(want.getAllByRole("blockquote")).toHaveLength(2);
     expect(want.queryByText(/missing|lack/i)).not.toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);
@@ -294,6 +295,20 @@ describe("your own text", () => {
     await waitFor(() => expect(fold()).toHaveAttribute("aria-expanded", "false"));
     await userEvent.click(fold()!);
     expect(screen.getByRole("region", { name: "Abstract" })).toHaveTextContent(IDEA);
+    await userEvent.click(fold()!);
+    expect(screen.queryByRole("region", { name: "Abstract" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["the line that opens it", () => screen.getByRole("button", { name: "Your abstract and details" })],
+    ["the button beside the sentence", () => screen.getByRole("button", { name: "Back to results" })],
+    ["the same number", () => sidebar().getAllByRole("button", { name: /^Source 1/ })[0]],
+  ])("folds again after a citation, from %s", async (_name, control) => {
+    await open(found());
+    await userEvent.click(sidebar().getAllByRole("button", { name: /^Source 1/ })[0]);
+    await userEvent.click(control());
+    await waitFor(() => expect(marked()).toBeNull());
+    expect(screen.queryByRole("region", { name: "Abstract" })).not.toBeInTheDocument();
   });
 });
 

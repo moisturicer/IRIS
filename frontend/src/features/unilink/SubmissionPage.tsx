@@ -105,9 +105,11 @@ function Workspace({ submission }: { submission: Submission }) {
     else navigate(-1);
   }, [key, navigate, pathname, search]);
   const follow = useCallback((number: number, from: HTMLElement) => {
+    // The number being read leads back, as a second press of a switch does.
+    if (number === cite) return back();
     followedFrom.current = from;
     navigate(search || pathname, { state: { cite: number }, replace: cite !== null });
-  }, [cite, navigate, pathname, search]);
+  }, [back, cite, navigate, pathname, search]);
   const citations = useMemo(() => ({ sources, active: cite, follow }), [cite, follow, sources]);
 
   // Where the page and focus go as one view gives way to another.
@@ -191,7 +193,7 @@ function Workspace({ submission }: { submission: Submission }) {
                   <i className="fas fa-reply text-2xs" aria-hidden /><span className="min-w-0 break-words">Back to {about.title}</span>
                 </button>
               )}
-              <ProposalView ref={heading} doc={doc} cited={source?.quote ?? null} markRef={mark} onReturn={back} folds={shown.kind === "mine"}
+              <ProposalView ref={heading} doc={doc} cited={source?.quote ?? null} markRef={mark} onReturn={back} showReturn={!covering} folds={shown.kind === "mine"}
                 summary={inline && onPage.owner === shown.owner && panel && <InlinePanel title={panel.title} action={panel.action}>{panel.body}</InlinePanel>} />
               {shown.kind === "mine" && <Found submission={submission} onEdit={edit && (() => edit())} />}
             </div>

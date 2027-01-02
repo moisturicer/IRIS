@@ -9,7 +9,7 @@ import type { Match, MatchPair, PaperFound, Submission } from "@/types/unilink";
 import { Cite, Quoted } from "./Cite";
 import { MoreToConsider } from "./MoreToConsider";
 import { MINE, needsOf, offered, paperKey, pairName, strongest, teamKey, teamsOf, wanted } from "./sources";
-import { KindTag, type Kind } from "./KindTag";
+import { KindTag, type Fit, type Kind } from "./KindTag";
 import { aboutPaper, capital, withoutArticle, type Draft } from "./words";
 
 /** One list of what you need and offer, and how many teams each found. */
@@ -24,11 +24,11 @@ export function PlanSummary({ submission, onAdd }: { submission: Submission; onA
 
   return (
     <>
-      <Part title="Matched on">
+      <Part title="Your needs and offers">
         {needs.length + offers.length === 0 ? (
           <p className="py-2 text-body text-ink-quiet">Nothing clear yet. Say what you need, then search again.</p>
         ) : (
-          <Lines label="Matched on">
+          <Lines label="Your needs and offers">
             {needs.map((gap) => {
               const matches = forNeed(gap.id);
               return (
@@ -63,10 +63,10 @@ export function TeamSummary({ submission, match }: { submission: Submission; mat
   const owner = teamKey(match);
   const pairs = [...strongest(offered(match)), ...wanted(match)];
   const line = (pair: MatchPair, at: number) => (
-    <Line key={`${pair.direction}-${pair.item}-${pair.their_quote}`} kind={pair.direction === "they_offer" ? "need" : "offer"} yours text={pairName(submission, pair)}
+    <Line key={`${pair.direction}-${pair.item}-${pair.their_quote}`} kind={pair.direction === "they_offer" ? "need" : "offer"} fit={pair.verdict} text={pairName(submission, pair)}
       startOpen={at === 0}
       cites={<><Cite owner={owner} quote={pair.their_quote} /><Cite owner={MINE} quote={pair.your_quote} /></>}
-      tags={[pair.direction === "they_offer" && pair.verdict === "partial" && "Partly fits", pair.concern && <span key="v" className="font-semibold text-attention">Verify</span>]}>
+      tags={[pair.concern && <span key="v" className="font-semibold text-attention">Verify</span>]} hideTagsOpen>
       {pair.reason && <p className="text-ink-quiet">{pair.reason}</p>}
       {pair.concern && (
         <p className="flex items-start gap-2 rounded-control bg-review-wash px-3 py-2 text-ink">
@@ -122,21 +122,21 @@ function Named({ id, text, strong, children }: { id: string; text: string; stron
 }
 
 /** One row: what kind, what, its numbers, and a few words under it. The whole row opens it; the numbers stay their own buttons. */
-function Line({ kind, yours = false, text, cites, tags, startOpen = false, children }: {
-  kind: Kind; yours?: boolean; text: string; cites: ReactNode; tags: ReactNode[]; startOpen?: boolean; children: ReactNode;
+function Line({ kind, fit, text, cites, tags, startOpen = false, hideTagsOpen = false, children }: {
+  kind: Kind; fit?: Fit; text: string; cites: ReactNode; tags: ReactNode[]; startOpen?: boolean; /** What is inside says it again. */ hideTagsOpen?: boolean; children: ReactNode;
 }) {
   const [open, setOpen] = useState(startOpen);
   const id = useId();
-  const shown = tags.filter(Boolean);
+  const shown = open && hideTagsOpen ? [] : tags.filter(Boolean);
   return (
     <li>
-      <div className="group relative flex min-h-11 items-start gap-2.5 py-2.5">
+      <div className={cn("group relative flex min-h-11 items-start gap-2.5 py-2.5", fit && "flex-wrap gap-y-1 pr-6")}>
         <button type="button" aria-expanded={open} aria-controls={`${id}-more`} aria-labelledby={`${id}-kind ${id}-text ${id}-last`} onClick={() => setOpen(!open)}
           className={cn("mt-px shrink-0 text-left after:absolute after:inset-0 after:rounded-control after:content-['']",
             "focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus")}>
-          <span className={cn("block", yours ? "w-[4.5rem]" : "w-11")}><KindTag kind={kind} id={`${id}-kind`} yours={yours} /></span>
+          <span className={cn("block", !fit && "w-11")}><KindTag kind={kind} id={`${id}-kind`} fit={fit} /></span>
         </button>
-        <div className="min-w-0 flex-1">
+        <div className={cn("min-w-0 flex-1", fit && "basis-full")}>
           {/* Open, the sentences below carry the numbers. */}
           <Named id={id} text={text} strong={open}>{!open && cites}</Named>
           {shown.length > 0 && (
@@ -145,7 +145,7 @@ function Line({ kind, yours = false, text, cites, tags, startOpen = false, child
             </p>
           )}
         </div>
-        <i className={cn("fas fa-chevron-down mt-1.5 text-2xs text-ink-quiet transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
+        <i className={cn("fas fa-chevron-down mt-1.5 text-2xs text-ink-quiet transition-transform duration-150 motion-reduce:transition-none", fit && "absolute right-0 top-2.5", open && "rotate-180")} aria-hidden />
       </div>
       <div id={`${id}-more`} hidden={!open} className="mb-3 space-y-2.5 break-words text-small text-ink">{children}</div>
     </li>
