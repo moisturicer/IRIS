@@ -13,6 +13,8 @@ from apps.ai.policy import ProposalReason, decision_for_proposal
 from apps.records.models import Record
 from core.enums import RecordTypeName
 
+from .types import Work
+
 Kind, State = UniLinkSubmission.Kind, UniLinkSubmission.State
 
 #: Still being worked on.
@@ -31,13 +33,24 @@ class NotOpen(Exception):
         self.reasons = reasons
 
 
+def typed_words(submission: UniLinkSubmission) -> Work:
+    """What a model may read of a typed idea: never the proponents or the adviser (IR-1469)."""
+    parts = (
+        submission.text,
+        submission.keywords and f"Keywords: {submission.keywords}",
+        submission.have and f"What we have:\n{submission.have}",
+        submission.need and f"What we need:\n{submission.need}",
+    )
+    return Work(submission.title, "\n\n".join(part for part in parts if part)).without_emails()
+
+
 def mine(user) -> QuerySet[UniLinkSubmission]:
     """The submissions ``user`` may open: their own, and of a Proposal only while they own it."""
     theirs = Record.objects.owned_by(user)
     return (
         UniLinkSubmission.objects.filter(owner=user)
         .filter(Q(kind=Kind.TEXT) | Q(proposal__in=theirs))
-        .select_related("proposal").order_by("-created_at", "-pk")
+        .select_related("proposal__adviser", "proposal__classification").order_by("-created_at", "-pk")
     )
 
 
@@ -57,9 +70,11 @@ def own_open_proposal(user, record_id: int) -> Optional[Record]:
     return record
 
 
-def submit(user, *, title: str = "", text: str = "", proposal: Optional[Record] = None) -> UniLinkSubmission:
+def submit(
+    user, *, title: str = "", text: str = "", proposal: Optional[Record] = None, **details: str,
+) -> UniLinkSubmission:
     """Save it and start its run. The same thing sent again while its run is going is the same submission."""
-    fields = {"kind": Kind.PROPOSAL if proposal else Kind.TEXT, "title": title, "text": text, "proposal": proposal}
+    fields = {"kind": Kind.PROPOSAL if proposal else Kind.TEXT, "title": title, "text": text, "proposal": proposal, **details}
     with transaction.atomic():
         # Two clicks at once would otherwise both find nothing running.
         get_user_model().objects.select_for_update(no_key=True).get(pk=user.pk)

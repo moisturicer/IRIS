@@ -167,7 +167,7 @@ def _pair(pair: MatchPair, proposal: Record) -> Optional[dict]:
 def _papers(links: Iterable[PaperLink], user, *, with_reason: bool) -> list[dict]:
     links = list(links.select_related("proposal"))
     readable = (
-        research_records(user).select_related("record_type").prefetch_related("authors")
+        research_records(user).select_related("record_type", "classification").prefetch_related("authors")
         .in_bulk([link.paper_id for link in links])
     )
     return [
@@ -199,4 +199,6 @@ def _paper(paper: Record) -> dict:
     return {
         "id": paper.pk, "title": paper.title, "authors": [author.name for author in paper.authors.all()],
         "year": paper.year_accomplished or paper.year_completed or paper.publication_year,
+        "abstract": paper.abstract or "",
+        "classification_name": paper.classification.name if paper.classification else "",
     }

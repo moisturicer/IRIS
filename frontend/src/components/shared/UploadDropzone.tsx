@@ -28,6 +28,7 @@ import { forwardRef, useEffect, useRef, useState, type DragEvent, type KeyboardE
 import { ProgressBar, toPercent } from "@/components/shared/ProgressBar";
 import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 import { PILL_SECONDARY, SMALL_ACTION_PILL, SMALL_ACTION_TARGET } from "@/components/ui/pillStyles";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn, formatBytes } from "@/lib/utils";
 
 /** The upload the parent has in hand, if any. */
@@ -114,6 +115,8 @@ export function UploadDropzone({
   upload,
   compact = false,
 }: UploadDropzoneProps) {
+  // A finger can't drag a file in, so the prompt asks for a tap.
+  const touch = useMediaQuery("(pointer: coarse)");
   const [dragging, setDragging] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -217,8 +220,8 @@ export function UploadDropzone({
               ? cn(SMALL_ACTION_TARGET, "select-none")
               : cn(
                 "flex flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-6 py-10 select-none",
-                dragging ? "border-attention bg-selected" : "border-divider bg-disabled-surface",
-                !disabled && "hover:border-divider",
+                dragging ? "border-attention bg-selected" : "border-field bg-disabled-surface",
+                !disabled && "hover:border-ink-quiet",
               ),
             COLOUR_TRANSITION,
             FOCUS_RING,
@@ -237,9 +240,10 @@ export function UploadDropzone({
               {/* The name is the content, so it contains every word drawn on the zone (WCAG 2.5.3 Label in Name, IR-908); the label leads it. */}
               {label && <span className="sr-only">{label}</span>}
               <p className="text-body text-ink font-medium">
-                Drag and drop here, or <span className="text-attention underline underline-offset-2">browse</span>
+                {touch ? "Tap to " : "Drag and drop here, or "}
+                <span className="text-attention underline underline-offset-2">{touch ? `choose ${multiple ? "files" : "a file"}` : "browse"}</span>
               </p>
-              {shownHint && <p className="text-small text-ink-quiet">{shownHint}</p>}
+              {shownHint && <p className="text-balance text-center text-small text-ink-quiet">{shownHint}</p>}
             </>
           )}
           <input

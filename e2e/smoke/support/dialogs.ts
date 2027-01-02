@@ -348,8 +348,22 @@ export const DIALOGS: DialogCase[] = [
     dialog: anyDialog,
   },
   {
-    id: "another team's proposal", screen: "unilink-submission", sources: ["features/discover/ProposalCard.tsx"],
+    id: "another team's proposal", screen: "discover-proposals", sources: ["features/discover/ProposalCard.tsx"],
     open: async (page) => { await page.getByRole("button", { name: /^Scour around bridge piers/ }).first().click(); },
+    dialog: anyDialog,
+  },
+  {
+    // With no room beside the page, the sidebar covers it (IR-1469).
+    id: "the UniLink sidebar over the page", screen: "unilink-submission", viewport: { width: 600, height: 900 },
+    sources: ["features/unilink/SidePanel.tsx"],
+    open: async (page) => { await page.getByRole("button", { name: "Your plan" }).click(); },
+    dialog: (page) => page.getByRole("dialog", { name: "Your plan" }),
+  },
+  {
+    id: "write to a UniLink team", screen: "unilink-team", sources: ["features/unilink/WriteDialog.tsx"],
+    open: async (page) => {
+      await page.getByRole("button", { name: "Draft a message" }).click();
+    },
     dialog: anyDialog,
   },
   {

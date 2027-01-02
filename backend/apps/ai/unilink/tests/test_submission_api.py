@@ -9,6 +9,7 @@ from rest_framework.test import APIClient
 
 from apps.ai.models import UniLinkSubmission
 from apps.ai.tests.corpus import make_user, released_for_ai
+from apps.ai.unilink import submissions
 from apps.records.models import Record, RecordOwner, RecordType
 from core.enums import PipelineStatus, ProposalVisibility, RecordTypeName, RoleName
 
@@ -269,3 +270,48 @@ def test_the_limits_are_ten_an_hour_and_a_daily_one(settings):
     configured = settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]
     assert configured["unilink_submission"] == "10/hour"
     assert configured["unilink_submission_day"] == "30/day"
+
+
+# -- the details beside an idea (IR-1469) --------------------------------------
+
+DETAILS = {
+    "keywords": "Floods, Sensors", "have": "We have twelve rain gauges.", "need": "We need observed water levels.",
+    "proponents": "Mia Sample, Juan Sample", "adviser": "Ana Sample",
+}
+
+
+def test_the_details_are_kept_for_the_owners_page(owner, queued):
+    body = submit(owner, title="Floods", text=IDEA, **DETAILS).json()
+    page = client_for(owner).get(detail(body["id"])).json()
+    assert {name: page[name] for name in DETAILS} == DETAILS
+    assert not set(DETAILS) & set(body)
+
+
+def test_a_model_reads_what_you_have_and_need_and_no_name(owner, queued):
+    body = submit(owner, title="Floods", text=IDEA, **DETAILS).json()
+    read = submissions.typed_words(UniLinkSubmission.objects.get(pk=body["id"]))
+    assert all(DETAILS[name] in read.text for name in ("keywords", "have", "need")) and IDEA in read.text
+    assert "Sample" not in f"{read.title} {read.text}"
+
+
+def test_an_idea_with_no_details_is_read_as_before(owner, queued):
+    body = submit(owner, title="Floods", text=IDEA).json()
+    read = submissions.typed_words(UniLinkSubmission.objects.get(pk=body["id"]))
+    assert (read.title, read.text) == ("Floods", IDEA)
+
+
+def test_the_same_idea_with_a_new_need_is_a_new_search(owner, queued):
+    first = submit(owner, text=IDEA, need="We need water levels.")
+    assert submit(owner, text=IDEA, need="We need a drone.").json()["id"] != first.json()["id"]
+
+
+def test_what_is_read_together_shares_one_limit(owner, queued):
+    response = submit(owner, text=IDEA, have="x" * 6_000, need="y" * 6_000)
+    assert response.status_code == 400 and "10,000" in response.json()["text"][0]
+
+
+def test_a_proposal_takes_no_details_and_shows_its_own(owner, queued):
+    mine = proposal(owner, adviser=make_user("adviser@iris.test"))
+    assert submit(owner, proposal=mine.pk, need="We need a drone.").status_code == 400
+    page = client_for(owner).get(detail(submit(owner, proposal=mine.pk).json()["id"])).json()
+    assert page["proposal"]["abstract"] == IDEA and page["proposal"]["adviser"]

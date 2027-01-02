@@ -81,6 +81,12 @@ describe("the Proposals tab", () => {
     expect(shown).toBeInTheDocument();
   });
 
+  it("opens on the Proposals tab when UniLink links to it", async () => {
+    renderScreen(<DiscoverPage />, { route: "/?tab=proposals" });
+    expect(await screen.findByRole("tab", { name: "Proposals", selected: true })).toBeInTheDocument();
+    expect(await titles()).toEqual([RIVER.title, MANGO.title]);
+  });
+
   it("opens by keyboard, and arrow keys move between the tabs", async () => {
     renderScreen(<DiscoverPage />);
     const proposals = await screen.findByRole("tab", { name: "Proposals" });

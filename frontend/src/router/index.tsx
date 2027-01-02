@@ -125,7 +125,7 @@ export const routes: RouteObject[] = [{
             path: "unilink", element: <UniLinkRoute />, handle: { title: "UniLink" },
             children: [
               { index: true, element: <DeferredPage message="Opening UniLink"><UniLinkPage /></DeferredPage> },
-              { path: ":id", element: <DeferredPage message="Opening your submission"><UniLinkSubmissionPage /></DeferredPage> },
+              { path: ":id", element: <DeferredPage message="Opening your proposal"><UniLinkSubmissionPage /></DeferredPage> },
             ],
           },
           // Profile is the preview of what others see; editing it is in Settings

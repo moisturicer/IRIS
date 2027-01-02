@@ -22,9 +22,11 @@ const STANDARD_CAP = 1440;
 
 /**
  * Workspaces that fill the window, outside the frame by the owner's decision
- * (IR-1353): Ask IRIS, the PDF reader and the review workspace.
+ * (IR-1353): Ask IRIS, the PDF reader and the review workspace. A proposal in
+ * UniLink has a sidebar beside it as a paper does (IR-1469).
  */
-const WORKSPACE = (id: string) => id.startsWith("ask-iris") || id.startsWith("paper-view-");
+const WORKSPACE = (id: string) =>
+  id.startsWith("ask-iris") || id.startsWith("paper-view-") || ["unilink-submission", "unilink-team"].includes(id);
 
 /** The record Overview keeps its 1600px cap (`wide-left`, IR-1144), as its owner chose. */
 const CAP: Record<string, number> = { "paper-view": 1600, "proposal-build-on": 1600 };

@@ -38,7 +38,9 @@ SCREENS.forEach((screen, order) => {
       // A view the address does not open on, such as a document in the reader (IR-1203).
       if (screen.open) {
         await screen.open(page);
-        await page.waitForLoadState("networkidle");
+        // "networkidle" is already met once the page has loaded, so it can't wait for what `open`
+        // asks for. If nothing comes, the reachability check below says so.
+        await screen.primary(page).first().waitFor({ timeout: 10_000 }).catch(() => undefined);
       }
 
       // A screen that crashed into the error screen has no overflow to find and
