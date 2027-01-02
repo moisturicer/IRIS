@@ -207,7 +207,7 @@ Decided by **Lee Jasmin Adolfo** (project lead and frontend owner) on 2026-11-14
 
   The clearance strip reads `kept` and `cleared` green, `reviewing` amber, `unclaimed` stone, and `revision` and `not_cleared` maroon, so a resubmission that kept two offices and reset one reads green, amber, green at a glance. Its words still come only from the server (IR-1083). **Amber is only ever an outline, a glyph and a word on white, never a flat fill behind text**, so it cannot be mistaken for the search-match yellow (`hl`). **Gold is not part of this change** and stays out of the interface. Every status keeps an icon plus a word, so in greyscale every state can still be told apart. The tokens are in `tailwind.config.js` and the tones in `frontend/src/components/ui/statusTones.ts`.
 
-- **D8, maroon panels in UniLink (IR-1469) — built.** Jive asked on 2 January 2027 for the grey panels behind UniLink's result cards and "Your proposals" to be maroon. They are an exception to D7's "solid maroon is left to the one primary action", and hold for UniLink only. The panel is Binding Maroon in both themes (`binding`) with white text, everything on it that can be pressed sits in a card, and a card's focus ring is white there.
+- **D8, light maroon panels in UniLink (IR-1469) — built.** Jive asked on 2 January 2027 for the grey panels behind UniLink's result cards and "Your proposals" to be a light, see-through maroon (`accent` at 10%). This holds for UniLink only. Solid maroon is still left to the one primary action (D7).
 
 ## Overview
 

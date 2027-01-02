@@ -116,8 +116,6 @@ export default {
           DEFAULT: semantic("pen"), wash: semantic("pen-wash"),
           now: semantic("pen-now"), ink: semantic("pen-ink"),
         },
-        // UniLink's maroon panels: the same in both themes (IR-1469).
-        binding: semantic("binding"),
         paper: { DEFAULT: semantic("paper"), ink: semantic("paper-ink") },
 
         // Primary brand color -- deep maroon. `brand-50`, `brand-100` and

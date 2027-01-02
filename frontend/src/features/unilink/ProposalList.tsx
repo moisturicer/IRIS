@@ -57,7 +57,7 @@ export function ProposalList() {
     <div className="space-y-6">
       <Group id="unilink-iris" icon="fa-building-columns" title="Submitted in IRIS"
         note="Other teams can find these once they're open. When you search for teams, IRIS sends the title and abstract to an outside AI service.">
-        {mine.status === "loading" ? <Loading onRetry={mine.retry} />
+        {mine.status === "loading" ? <Skeleton rows={2} label="Loading your proposals…" onRetry={mine.retry} />
           : !mine.data ? <LoadFailedAlert message={failureMessage(mine.error, { lead: "Your proposals didn't load." })} onRetry={mine.retry} />
           : mine.data.length === 0 ? <Empty>None yet. Proposals you submit in IRIS appear here.</Empty>
           : (
@@ -68,7 +68,7 @@ export function ProposalList() {
       </Group>
       <Group id="unilink-typed" icon="fa-lock" title="Private drafts"
         note="Typed or uploaded here to search with. Only you can see them.">
-        {searches.status === "loading" ? <Loading onRetry={searches.retry} />
+        {searches.status === "loading" ? <Skeleton rows={2} label="Loading your proposals…" onRetry={searches.retry} />
           : searches.status !== "ready" ? <LoadFailedAlert message={failureMessage(searches.error, { lead: "Your proposals didn't load." })} onRetry={searches.retry} />
           : typed.length === 0 ? <Empty>None yet. A proposal you add is kept here until you delete it.</Empty>
           : (
@@ -83,7 +83,7 @@ export function ProposalList() {
             </ul>
           )}
         {searches.status === "ready" && (
-          <LoadMore className="mt-3 rounded-card bg-surface p-3" hasMore={searches.hasMore} error={searches.moreError} loading={searches.loadingMore} onLoadMore={searches.loadMore} />
+          <LoadMore className="mt-3" hasMore={searches.hasMore} error={searches.moreError} loading={searches.loadingMore} onLoadMore={searches.loadMore} />
         )}
       </Group>
     </div>
@@ -139,10 +139,10 @@ function IrisRow({ proposal, search }: { proposal: MyResearchItem; search?: Subm
 function Group({ id, icon, title, note, children }: { id: string; icon: string; title: string; note: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id}>
-      <h3 id={id} className="flex items-center gap-2 text-small font-semibold">
+      <h3 id={id} className="flex items-center gap-2 text-small font-semibold text-ink">
         <i className={`fas ${icon} text-2xs`} aria-hidden />{title}
       </h3>
-      <p className="mb-3 mt-0.5 text-small text-action-ink/85">{note}</p>
+      <p className="mb-3 mt-0.5 text-small text-ink-quiet">{note}</p>
       {children}
     </section>
   );
@@ -182,10 +182,6 @@ function State({ row }: { row: SubmissionRow }) {
   return <Badge variant={STATE_TONE[row.state]}>{stateLabel(row.state)}</Badge>;
 }
 
-function Loading({ onRetry }: { onRetry: () => void }) {
-  return <div className="rounded-card bg-surface text-ink"><Skeleton rows={2} label="Loading your proposals…" onRetry={onRetry} /></div>;
-}
-
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-card bg-surface p-3 text-body text-ink-quiet">{children}</p>;
+  return <p className="text-body text-ink-quiet">{children}</p>;
 }
