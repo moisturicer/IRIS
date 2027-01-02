@@ -47,12 +47,14 @@ const PROGRESS: Partial<Record<SubmissionState, string>> = {
   queued: "Waiting to start", extracting: "Reading your proposal", matching: "Finding teams",
 };
 
+export const STEPS = [["queued", "Waiting to start"], ["extracting", "Reading your proposal"], ["matching", "Finding teams"]] as const;
+
 /** Where a running search is, as a sentence's start. */
 export function progressLabel(state: SubmissionState): string {
   return PROGRESS[state] ?? "Searching";
 }
 
-/** Your proposal's state, in a few words beside its label. */
+/** Your proposal's state, in a few words for a screen reader. */
 export function statusLine(submission: Submission, teams: number): string {
   if (!isFinished(submission.state)) return progressLabel(submission.state);
   if (submission.state === "failed") return "Search stopped";
@@ -61,7 +63,7 @@ export function statusLine(submission: Submission, teams: number): string {
 }
 
 /** Never "continues": that is a real link (ADR-082 §11). */
-export const aboutPaper = (label: string) => (label === "builds_on" ? "You could build on this" : "Related work");
+export const aboutPaper = (label: string) => (label === "builds_on" ? "Could build on" : "Related");
 
 export const withoutArticle = (text: string) => text.replace(/^(?:an?|the|our)\s+/i, "");
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

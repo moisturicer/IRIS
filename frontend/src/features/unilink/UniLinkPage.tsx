@@ -29,7 +29,7 @@ export default function UniLinkPage() {
           </ButtonLink>
         )} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <section aria-labelledby="unilink-add" className="min-w-0 rounded-card border border-divider bg-surface p-4 sm:p-6">
+        <section aria-labelledby="unilink-add" className="min-w-0 self-start rounded-card border border-divider bg-surface p-4 sm:p-6">
           <SectionHead id="unilink-add" icon="fa-plus" tone="accent" title="Add a proposal">Upload its sheet or type it, then find teams.</SectionHead>
           <div className="mt-5"><ProposalForm initial={draft} onSent={(submission) => navigate(submissionPath(submission.id))} /></div>
         </section>

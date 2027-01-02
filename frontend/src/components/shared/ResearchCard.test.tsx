@@ -37,6 +37,12 @@ function fullCard(layout: "list" | "grid", onCite = vi.fn()) {
 }
 
 describe("ResearchCard", () => {
+  it("says why it is in the list before its summary", () => {
+    renderScreen(<ResearchCard title={TITLE} href="/records/41" reason={<p>Fits your need</p>} summary="A summary." />);
+    const reason = screen.getByText("Fits your need");
+    expect(reason.compareDocumentPosition(screen.getByText("A summary.")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it.each(["list", "grid"] as const)("in the %s layout, is an article named by its title", async (layout) => {
     const { container } = renderScreen(fullCard(layout));
 

@@ -362,12 +362,7 @@ export const DIALOGS: DialogCase[] = [
   {
     id: "write to a UniLink team", screen: "unilink-team", sources: ["features/unilink/WriteDialog.tsx"],
     open: async (page) => {
-      // Closed at first where it would cover the page.
-      const sidebar = page.getByRole("button", { name: "How you fit" });
-      const write = page.getByRole("button", { name: "Write to this team" });
-      await sidebar.or(write).first().waitFor();
-      if (await sidebar.isVisible()) await sidebar.click();
-      await write.click();
+      await page.getByRole("button", { name: "Draft a message" }).click();
     },
     dialog: anyDialog,
   },

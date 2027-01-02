@@ -50,7 +50,9 @@ describe("uploading a proposal sheet", () => {
   it("fills in the form, keeps what was typed, and sends nothing by itself", async () => {
     vi.mocked(readSheet).mockResolvedValue(SHEET);
     const { container } = open();
+    await way("Type it");
     await userEvent.type(await need(), "We need a drone.");
+    await way("Upload a PDF");
     await upload(container);
     await waitFor(() => expect(field("Title of the research project (optional)")).toHaveValue("Mango check"));
     expect(field("Title of the research project (optional)")).toHaveFocus();
@@ -77,12 +79,10 @@ describe("uploading a proposal sheet", () => {
     expect(box()).toBeInTheDocument();
   });
 
-  it("asks for the sheet when there is none", async () => {
+  it("offers no search until there is a form to check, and still says where it goes", async () => {
     open();
-    await userEvent.click(send());
-    expect(screen.getByRole("alert")).toHaveTextContent("Choose your proposal sheet first.");
-    expect(screen.getByRole("button", { name: /^Your proposal sheet/ })).toHaveFocus();
-    expect(api.submit).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Find teams" })).not.toBeInTheDocument();
+    expect(screen.getByText(/to an outside AI service\./, { selector: "strong" })).toBeInTheDocument();
   });
 });
 
@@ -121,6 +121,7 @@ describe("typing a proposal", () => {
 
   it("folds away what you offer and need until asked", async () => {
     open();
+    await way("Type it");
     expect(screen.queryByRole("textbox", { name: "What you need (optional)" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add what you can offer or need" })).toBeInTheDocument();
   });

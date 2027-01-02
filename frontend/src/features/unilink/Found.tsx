@@ -6,29 +6,17 @@ import { ProposalStatusLabel } from "@/features/discover/ProposalCard";
 import { cn } from "@/lib/utils";
 import type { Match, Submission } from "@/types/unilink";
 
+import { KindTag } from "./KindTag";
 import { SectionHead } from "./SectionHead";
 import { StoppedNotice } from "./StoppedNotice";
-import { offered, paperKey, papersOf, teamKey, teamsOf, wanted } from "./sources";
-import { aboutPaper, isFinished, progressLabel } from "./words";
+import { offered, paperKey, pairName, papersOf, strongest, teamKey, teamsOf, wanted } from "./sources";
+import { aboutPaper, isFinished, statusLine, STEPS } from "./words";
 
 /** The id of a result's row, so coming back to the page can return to it. */
 export const rowId = (owner: string) => `unilink-${owner}`;
 
 /** Results sit on their own tinted band, so white cards stand off it. */
-const BAND = "mt-section-lg rounded-card bg-selected p-4 sm:p-5";
-
-/** Why a team is here, in your terms. Never what the AI thinks they lack (ADR-082 §8). */
-export function whyHere(submission: Submission, match: Match): string[] {
-  const has = new Set(offered(match).map((pair) => pair.item)).size;
-  const all = submission.gaps?.length ?? 0;
-  const wants = wanted(match);
-  const why: string[] = [];
-  if (has > 0) {
-    why.push(all <= 1 ? "Fits your need" : `Fits ${has} of ${all} needs`);
-  }
-  if (wants.length > 0) why.push("Wants your offer");
-  return why;
-}
+const BAND = "mt-6 rounded-card bg-selected p-4 sm:p-5";
 
 /** Discover's cards, for the teams and papers a search found. */
 export function Found({ submission, onEdit }: { submission: Submission; onEdit?: () => void }) {
@@ -37,17 +25,13 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
   const { state } = submission;
   return (
     <>
+      <p role="status" className="sr-only">{statusLine(submission, teams.length)}</p>
       {(submission.matches || state !== "done") && (
         <section aria-labelledby="unilink-teams" className={cn("scroll-mt-20", BAND)}>
           <SectionHead id="unilink-teams" icon="fa-users" tone="accent" title="Teams that may fit" count={teams.length || undefined}>
-            Open proposals from other teams, in their own words.
+            {teams.length > 0 && "Picked by AI, which can be wrong. Open one to see the words behind it."}
           </SectionHead>
-          {!isFinished(state) && (
-            <p className="mt-2 flex items-start gap-2.5 text-body text-ink">
-              <i className="fas fa-circle-notch mt-1 animate-spin text-accent motion-reduce:animate-none" aria-hidden />
-              <span>{progressLabel(state)}. You can leave this page and come back.</span>
-            </p>
-          )}
+          {!isFinished(state) && <Progress state={state} />}
           {state === "failed" && <StoppedNotice submission={submission} onEdit={onEdit} />}
           {state === "done" && teams.length === 0 && (
             <>
@@ -60,7 +44,8 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
               {teams.map((match) => (
                 <li key={match.proposal.id} id={rowId(teamKey(match))}>
                   <ResearchCard compact headingLevel={3} href={`?team=${match.proposal.id}`} title={match.proposal.title}
-                    eyebrow={<Eyebrow kind="team" area={match.proposal.classification_name} other={match.other_field} why={whyHere(submission, match)} />}
+                    eyebrow={<Area name={match.proposal.classification_name} other={match.other_field} />}
+                    reason={<Fits submission={submission} match={match} />}
                     byline={(match.proposal.authors ?? []).join(", ") || undefined}
                     summary={match.proposal.abstract || undefined}
                     status={<ProposalStatusLabel proposal={match.proposal} />} />
@@ -73,7 +58,7 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
       {submission.papers && (
         <section aria-labelledby="unilink-papers" className={BAND}>
           <SectionHead id="unilink-papers" icon="fa-book-open" title="Published papers" count={papers.length || undefined}>
-            Finished research in IRIS you could build on.
+            {papers.length > 0 && "Finished research in IRIS, also picked by AI."}
           </SectionHead>
           {papers.length === 0 ? (
             <p className="mt-2 text-body text-ink-quiet">No paper in IRIS was close enough to show.</p>
@@ -82,7 +67,8 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
               {papers.map((found) => (
                 <li key={found.paper.id} id={rowId(paperKey(found))}>
                   <ResearchCard compact headingLevel={3} href={`?paper=${found.paper.id}`} title={found.paper.title}
-                    eyebrow={<Eyebrow kind="paper" area={found.paper.classification_name} why={[aboutPaper(found.label)]} />}
+                    eyebrow={<Area name={found.paper.classification_name} />}
+                    reason={<p className="break-words text-body text-ink"><strong className="font-semibold">{aboutPaper(found.label)}:</strong> {found.reason}</p>}
                     meta={found.paper.year ? `Published ${found.paper.year}` : undefined}
                     byline={(found.paper.authors ?? []).join(", ") || undefined}
                     summary={found.paper.abstract || undefined} />
@@ -96,20 +82,49 @@ export function Found({ submission, onEdit }: { submission: Submission; onEdit?:
   );
 }
 
-const KIND = {
-  team: { icon: "fa-users", label: "Team proposal", className: "bg-accent/10 text-accent" },
-  paper: { icon: "fa-book-open", label: "Published paper", className: "bg-disabled-surface text-ink" },
-} as const;
-
-function Eyebrow({ kind, area, other = false, why }: { kind: keyof typeof KIND; area?: string | null; other?: boolean; why: string[] }): ReactNode {
+/** Each step of a running search, and the one it is on. */
+function Progress({ state }: { state: Submission["state"] }) {
+  const at = STEPS.findIndex(([step]) => step === state);
   return (
-    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-      <span className={cn("inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 font-semibold", KIND[kind].className)}>
-        <i className={`fas ${KIND[kind].icon}`} aria-hidden />{KIND[kind].label}
-      </span>
-      {area && <span className="text-accent">{area}{other && <span className="text-ink-quiet"> · another field</span>}</span>}
-      {!area && other && <span className="text-ink-quiet">Another field</span>}
-      {why.map((one) => <span key={one} className="inline-flex rounded-control bg-disabled-surface px-1.5 py-0.5 text-label font-medium text-ink-quiet">{one}</span>)}
-    </span>
+    <div className="mt-4 rounded-card border border-divider bg-surface p-4">
+      <ol aria-label="Steps" className="space-y-2">
+        {STEPS.map(([step, label], index) => (
+          <li key={step} aria-current={index === at ? "step" : undefined}
+            className={cn("flex items-center gap-2.5 text-body", index === at ? "font-semibold text-ink" : "text-ink-quiet")}>
+            <i className={cn("fas w-4 text-center text-small", index < at ? "fa-check" : index === at ? "fa-circle-notch animate-spin text-accent motion-reduce:animate-none" : "fa-minus")} aria-hidden />
+            {label}{index < at && <span className="sr-only"> (done)</span>}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-small text-ink-quiet">You can leave this page and come back.</p>
+    </div>
   );
+}
+
+/** What fits, in your own terms: one need and one offer at most, so a card never becomes a list (ADR-082 §8). */
+function Fits({ submission, match }: { submission: Submission; match: Match }) {
+  const sides = [["need", strongest(offered(match))], ["offer", strongest(wanted(match))]] as const;
+  return (
+    <ul aria-label="What fits" className="space-y-1">
+      {sides.map(([kind, pairs]) => {
+        const names = [...new Set(pairs.map((pair) => pairName(submission, pair)))];
+        if (names.length === 0) return null;
+        return (
+          <li key={kind} className="flex items-start gap-2 text-body text-ink">
+            <span className="w-[4.5rem] shrink-0"><KindTag kind={kind} yours /></span>
+            <span className="min-w-0 break-words font-medium">
+              {names[0]}
+              {names.length > 1 && <span className="font-normal text-ink-quiet"> and {names.length - 1} more</span>}
+              {kind === "need" && pairs[0].verdict === "partial" && <span className="whitespace-nowrap font-normal text-ink-quiet"> · Partly fits</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Area({ name, other = false }: { name?: string | null; other?: boolean }): ReactNode {
+  if (!name) return other ? "Another field" : null;
+  return <><span className="text-accent">{name}</span>{other && " · another field"}</>;
 }

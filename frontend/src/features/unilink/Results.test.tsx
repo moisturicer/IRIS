@@ -33,14 +33,14 @@ const marked = () => document.querySelector("mark");
 beforeEach(() => { vi.resetAllMocks(); vi.stubGlobal("scrollTo", vi.fn()); });
 
 describe("the cards", () => {
-  it("say why a team is here, whose proposal it is, and that it isn't approved research", async () => {
+  it("name what fits and how well, whose proposal it is, and that it isn't approved research", async () => {
     const { container } = await open(found({ matches: [makeMatch({ other_field: true })], gaps: [GAP, { ...GAP, id: 2 }] }));
+    expect(list("Teams that may fit").getByRole("list", { name: "What fits" })).toHaveTextContent(/^Your needObserved water levels · Partly fits$/);
     const card = within(list("Teams that may fit").getByRole("article", { name: TEAM }));
-    expect(card.getByText("Fits 1 of 2 needs")).toBeInTheDocument();
     expect(list("Teams that may fit").getByRole("article", { name: TEAM })).toHaveTextContent("Engineering · another field");
     expect(card.getByText("Ben Sample, Cora Sample")).toBeInTheDocument();
     expect(card.getByText(/not institutionally approved research/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "1 team may fit" })).toHaveAttribute("href", "#unilink-teams");
+    expect(screen.getByText(/Picked by AI, which can be wrong/)).toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);
   });
 
@@ -49,23 +49,23 @@ describe("the cards", () => {
     await open(found({ matches: [wants, makeMatch()] }));
     const cards = list("Teams that may fit").getAllByRole("article");
     expect(cards[0]).toHaveAccessibleName(TEAM);
-    expect(cards[1]).toHaveTextContent("Wants your offer");
-    expect(cards[1]).not.toHaveTextContent(/missing|lack|they need/i);
+    expect(cards[1]).toHaveTextContent("Your offerRainfall records");
+    expect(cards[1]).not.toHaveTextContent(/missing|lack|they need|partly/i);
   });
 
   it("list a team that fits both ways once", async () => {
     await open(found({ matches: [makeMatch({ pairs: [THEY_NEED, THEY_OFFER] })] }));
     const cards = list("Teams that may fit").getAllByRole("article");
     expect(cards).toHaveLength(1);
-    expect(cards[0]).toHaveTextContent("Wants your offer");
+    expect(cards[0]).toHaveTextContent("Your offerRainfall records");
   });
 
   it("say a paper could be built on or is related, never that you continue it", async () => {
     const related = makePaper({ label: "related", paper: { id: 71, title: "River maps", authors: [], year: null } });
     await open(found({ papers: [makePaper(), related] }));
     const papers = list("Published papers");
-    expect(within(papers.getByRole("article", { name: "Short-range flood nowcasting" })).getByText("You could build on this")).toBeInTheDocument();
-    expect(within(papers.getByRole("article", { name: "River maps" })).getByText("Related work")).toBeInTheDocument();
+    expect(within(papers.getByRole("article", { name: "Short-range flood nowcasting" })).getByText("Could build on:")).toBeInTheDocument();
+    expect(within(papers.getByRole("article", { name: "River maps" })).getByText("Related:")).toBeInTheDocument();
     expect(papers.queryByText(/continue/i)).not.toBeInTheDocument();
   });
 
@@ -95,15 +95,15 @@ describe("Your plan", () => {
   it("shows needs while teams are still being looked for, without counting teams", async () => {
     await open({ state: "matching", gaps: [GAP], offers: [OFFER] });
     expect(sidebar().getByRole("button", { name: "Need Observed water levels" })).toBeInTheDocument();
-    expect(sidebar().queryByText("None")).not.toBeInTheDocument();
+    expect(sidebar().queryByText(/team/)).not.toBeInTheDocument();
   });
 
   it("puts what the plan depends on first, marks it, and opens a line for the sentence and the teams", async () => {
     await open(found({ gaps: [{ ...GAP, id: 2, importance: "helpful", text: "a drone", quote: "We need a drone." }, GAP] }));
     const needs = within(sidebar().getByRole("list", { name: "Matched on" }));
     const [first, second] = needs.getAllByRole("listitem");
-    expect(first).toHaveTextContent(/^NeedObserved water levels \(key\)11/);
-    expect(second).toHaveTextContent(/^NeedA drone2None/);
+    expect(first).toHaveTextContent(/^NeedObserved water levels1Key · 1 team/);
+    expect(second).toHaveTextContent(/^NeedDrone2No team yet/);
     await userEvent.click(needs.getByRole("button", { name: "Need Observed water levels", expanded: false }));
     expect(needs.getAllByText(GAP.plain)[0]).toBeVisible();
     expect(needs.getAllByRole("blockquote")[0]).toHaveTextContent(GAP.quote);
@@ -136,11 +136,11 @@ describe("a team's page", () => {
     const fit = within(sidebar("How you fit").getByRole("list", { name: "Matched on" }));
     const [have, want] = fit.getAllByRole("listitem").map((one) => within(one));
     expect(fit.getAllByRole("listitem")).toHaveLength(2);
-    expect(fit.getAllByRole("listitem")[0]).toHaveTextContent(/^NeedObserved water levels12Partial · Verify/);
-    await userEvent.click(have.getByRole("button", { name: "Need Observed water levels" }));
+    expect(fit.getAllByRole("listitem")[0]).toHaveTextContent(/^Your needObserved water levelsPartly fits · Verify/);
+    expect(have.getByRole("button", { name: "Your need Observed water levels", expanded: true })).toBeInTheDocument();
     expect(have.getByText(THEY_OFFER.reason)).toBeVisible();
-    expect(have.getAllByRole("figure").map((one) => one.textContent)).toEqual([`${TEAM}1${THEY_OFFER.their_quote}`, `Your proposal2${THEY_OFFER.your_quote}`]);
-    await userEvent.click(want.getByRole("button", { name: "Offer Rainfall records" }));
+    expect(have.getAllByRole("figure").map((one) => one.textContent)).toEqual([`Their proposal1${THEY_OFFER.their_quote}`, `Your proposal2${THEY_OFFER.your_quote}`]);
+    await userEvent.click(want.getByRole("button", { name: "Your offer Rainfall records" }));
     expect(want.getAllByRole("blockquote")).toHaveLength(2);
     expect(want.queryByText(/missing|lack/i)).not.toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);
@@ -170,8 +170,8 @@ describe("a team's page", () => {
 
   it("writes a first message in their own words, which IRIS doesn't send", async () => {
     await open(found({ matches: [makeMatch({ pairs: [THEY_OFFER, THEY_NEED] })] }), "/unilink/one?team=40");
-    await userEvent.click(screen.getByRole("button", { name: "Write to this team" }));
-    const dialog = within(screen.getByRole("dialog", { name: "Write to this team" }));
+    await userEvent.click(screen.getByRole("button", { name: "Draft a message" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Draft a message" }));
     expect(dialog.getByText(/IRIS doesn't send this.*Ben Sample and Cora Sample/)).toBeInTheDocument();
     const message = dialog.getByRole<HTMLTextAreaElement>("textbox", { name: "Your message" });
     expect(message.value).toContain(`This part stood out: "${THEY_OFFER.their_quote}"`);
@@ -282,6 +282,21 @@ describe("More to consider", () => {
   });
 });
 
+describe("your own text", () => {
+  it("is folded under one line, and a number opens it at the sentence", async () => {
+    await open(found());
+    const fold = () => screen.queryByRole("button", { name: "Your abstract and details" });
+    expect(fold()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", { name: "Abstract" })).not.toBeInTheDocument();
+    await userEvent.click(sidebar().getAllByRole("button", { name: /^Source 1/ })[0]);
+    expect(screen.getByRole("region", { name: "Abstract" })).toContainElement(marked());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(fold()).toHaveAttribute("aria-expanded", "false"));
+    await userEvent.click(fold()!);
+    expect(screen.getByRole("region", { name: "Abstract" })).toHaveTextContent(IDEA);
+  });
+});
+
 describe("where there is no room beside the page", () => {
   beforeEach(() => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
@@ -301,5 +316,20 @@ describe("where there is no room beside the page", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Your plan" })).toHaveFocus();
+  });
+
+  it("puts a team's summary in the page, and returns from a sentence to its number", async () => {
+    const { container } = await open(found({ matches: [withTheirWords] }), "/unilink/one?team=40");
+    const fit = () => within(screen.getByRole("region", { name: "How you fit" }));
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(fit().getAllByRole("blockquote")).toHaveLength(2);
+    expect(fit().getByText("AI can be wrong. Check the sources.")).toBeInTheDocument();
+    await expectNoBlockingA11yViolations(container);
+    await userEvent.click(fit().getByRole("button", { name: /^Source 2, your proposal/ }));
+    expect(title()).toHaveAccessibleName("Flood warnings");
+    expect(marked()).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "How you fit: back to the summary" }));
+    await waitFor(() => expect(title()).toHaveAccessibleName(TEAM));
+    expect(fit().getByRole("button", { name: /^Source 2, your proposal/ })).toHaveFocus();
   });
 });

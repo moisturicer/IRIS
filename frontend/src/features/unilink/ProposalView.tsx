@@ -1,6 +1,6 @@
-import { forwardRef, type ReactNode, type RefObject } from "react";
+import { forwardRef, useState, type ReactNode, type RefObject } from "react";
 
-import { FOCUS_RING } from "@/components/ui/interaction";
+import { COLOUR_TRANSITION, FOCUS_RING } from "@/components/ui/interaction";
 import { ProposalStatusLabel } from "@/features/discover/ProposalCard";
 import { cn } from "@/lib/utils";
 import type { Submission } from "@/types/unilink";
@@ -10,8 +10,8 @@ import { cutAt, type Shown } from "./sources";
 import { submissionName } from "./words";
 
 interface Doc {
-  /** Where it stands, under its details. */
-  status: ReactNode;
+  /** What it is, under its details. Your own says nothing here. */
+  status?: ReactNode;
   title: string;
   people: string[];
   adviser: string;
@@ -24,7 +24,7 @@ interface Doc {
 const list = (text: string) => (text ?? "").split(/[,;]/).map((one) => one.trim()).filter(Boolean);
 
 /** One shape for your proposal, another team's and a published paper. */
-export function docOf(submission: Submission, shown: Shown, line: string, teams = 0): Doc {
+export function docOf(submission: Submission, shown: Shown): Doc {
   if (shown.kind === "team") {
     const { proposal } = shown.match;
     return {
@@ -39,25 +39,15 @@ export function docOf(submission: Submission, shown: Shown, line: string, teams 
       tags: [paper.classification_name, paper.year && String(paper.year)].filter(Boolean) as string[], text: paper.abstract ?? "",
     };
   }
-  // Found teams are a jump away; any other state is said as it is.
-  const status = (
-    <span role="status" className="text-ink-quiet">
-      {teams > 0 ? (
-        <a href="#unilink-teams" className={cn("inline-flex items-center gap-1.5 rounded-control font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent", FOCUS_RING)}>
-          {line}<i className="fas fa-arrow-down text-2xs" aria-hidden />
-        </a>
-      ) : line}
-    </span>
-  );
   const own = submission.proposal;
   if (own) {
     return {
-      status, title: own.title, people: own.authors ?? [], adviser: own.adviser ?? "",
+      title: own.title, people: own.authors ?? [], adviser: own.adviser ?? "",
       tags: [own.classification_name].filter(Boolean), text: own.abstract ?? "",
     };
   }
   return {
-    status, title: submissionName(submission), people: list(submission.proponents), adviser: submission.adviser ?? "",
+    title: submissionName(submission), people: list(submission.proponents), adviser: submission.adviser ?? "",
     tags: list(submission.keywords), text: submission.text, details: { have: submission.have ?? "", need: submission.need ?? "" },
   };
 }
@@ -74,10 +64,16 @@ interface ProposalViewProps {
   cited: string | null;
   markRef: RefObject<HTMLElement>;
   onReturn: () => void;
+  /** Folds the text under one line, so what was found comes first. */
+  folds?: boolean;
+  /** What goes between the title and the text. */
+  summary?: ReactNode;
 }
 
 /** A proposal or a paper, in its own words. Nothing here is written by AI. */
-export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(function ProposalView({ doc, cited, markRef, onReturn }, title) {
+export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(function ProposalView({ doc, cited, markRef, onReturn, folds = false, summary }, title) {
+  const [unfolded, setUnfolded] = useState(false);
+  const open = !folds || unfolded || cited !== null;
   const blocks = { text: doc.text, have: doc.details?.have ?? "", need: doc.details?.need ?? "" };
   const place = cited ? (Object.keys(blocks) as (keyof typeof blocks)[]).find((name) => cutAt(blocks[name], cited)) : undefined;
 
@@ -110,6 +106,12 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
     });
   };
 
+  const tags = doc.tags.length > 0 && (
+    <ul aria-label="Area and keywords" className="mt-3 flex flex-wrap gap-1.5">
+      {doc.tags.map((tag) => <li key={tag} className="break-words rounded-control bg-disabled-surface px-2 py-0.5 text-small text-ink-quiet">{tag}</li>)}
+    </ul>
+  );
+
   return (
     <>
       <header>
@@ -122,14 +124,21 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
             {doc.adviser && <Person name={doc.adviser} adviser />}
           </ul>
         )}
-        {doc.tags.length > 0 && (
-          <ul aria-label="Area and keywords" className="mt-3 flex flex-wrap gap-1.5">
-            {doc.tags.map((tag) => <li key={tag} className="break-words rounded-control bg-disabled-surface px-2 py-0.5 text-small text-ink-quiet">{tag}</li>)}
-          </ul>
-        )}
+        {!folds && tags}
         {doc.status && <div className="mt-4 text-small">{doc.status}</div>}
       </header>
-      <section aria-labelledby="unilink-abstract" className="mt-8 border-t border-divider pt-6">
+      {summary}
+      {folds && cited === null && (
+        <button type="button" aria-expanded={open} aria-controls="unilink-text" onClick={() => setUnfolded(!unfolded)}
+          className={cn("mt-4 flex min-h-11 w-full items-center gap-2.5 rounded-control border border-divider px-3 text-left text-small font-semibold text-ink hover:border-field hover:bg-disabled-surface", COLOUR_TRANSITION, FOCUS_RING)}>
+          <i className="fas fa-align-left text-ink-quiet" aria-hidden />
+          <span className="flex-1">Your abstract and details</span>
+          <i className={cn("fas fa-chevron-down text-2xs text-ink-quiet transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
+        </button>
+      )}
+      <div id="unilink-text" hidden={!open}>
+      {folds && tags}
+      <section aria-labelledby="unilink-abstract" className={folds ? "mt-5" : "mt-8 border-t border-divider pt-6"}>
         <SectionHead id="unilink-abstract" icon="fa-align-left" title="Abstract" />
         <p className={cn("text-justified mt-3", BODY)}>{doc.text ? words("text") : "There is no abstract."}</p>
         {/* Some cited words, such as a paper's closing lines, aren't in what is shown here. */}
@@ -165,6 +174,7 @@ export const ProposalView = forwardRef<HTMLHeadingElement, ProposalViewProps>(fu
           </div>
         </section>
       )}
+      </div>
     </>
   );
 });
@@ -173,9 +183,9 @@ const initials = (name: string) => name.split(/\s+/).map((word) => word[0]).filt
 
 function Person({ name, adviser = false }: { name: string; adviser?: boolean }) {
   return (
-    <li className="flex min-h-9 min-w-0 items-center gap-2 rounded-full bg-disabled-surface py-1 pl-1 pr-3 text-body font-medium text-ink">
+    <li className="flex min-h-8 min-w-0 items-center gap-1.5 rounded-full bg-disabled-surface py-0.5 pl-0.5 pr-3 text-small font-medium text-ink">
       <span aria-hidden className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold",
-        adviser ? "bg-surface text-ink ring-1 ring-field" : "bg-action text-action-ink")}>{initials(name)}</span>
+        adviser ? "bg-surface text-ink ring-1 ring-field" : "bg-accent/10 text-accent")}>{initials(name)}</span>
       <span className="min-w-0 break-words">{name}{adviser && <span className="font-normal text-ink-quiet"> · Adviser</span>}</span>
     </li>
   );

@@ -35,6 +35,8 @@ interface ResearchCardProps {
   meta?:     ReactNode;
   /** Authors. */
   byline?:   ReactNode;
+  /** Why this card is in the list, before the summary. Text only. */
+  reason?:   ReactNode;
   /** The abstract or a summary, clamped. */
   summary?:  ReactNode;
   /** Replaces the default clamp (4 lines in a tile, 3 in a row), since `cn` does not merge two clamps. */
@@ -74,6 +76,7 @@ export function ResearchCard({
   eyebrow,
   meta,
   byline,
+  reason,
   summary,
   summaryClassName,
   thumbnail,
@@ -125,6 +128,8 @@ export function ResearchCard({
     </Heading>
 
     {byline && <p className="mt-1 break-words text-small font-medium text-attention">{byline}</p>}
+
+    {reason && <div className="mt-2">{reason}</div>}
 
     {summary && (
       <p className={cn(thumbnail ? "mt-1" : "mt-2", "text-body text-ink-quiet", summaryClassName ?? (grid ? "line-clamp-4" : "line-clamp-3"))}>

@@ -56,7 +56,7 @@ export function ProposalList() {
   return (
     <div className="space-y-6">
       <Group id="unilink-iris" icon="fa-building-columns" title="Submitted in IRIS"
-        note="Proposals in IRIS's review. Other teams can find them once they're open. Find teams sends the title and abstract to an outside AI service.">
+        note="Other teams can find these once they're open. Find teams sends the title and abstract to an outside AI service.">
         {mine.status === "loading" ? <Skeleton rows={2} label="Loading your proposals…" onRetry={mine.retry} />
           : !mine.data ? <LoadFailedAlert message={failureMessage(mine.error, { lead: "Your proposals didn't load." })} onRetry={mine.retry} />
           : mine.data.length === 0 ? <Empty>None yet. Proposals you submit in IRIS appear here.</Empty>
@@ -67,7 +67,7 @@ export function ProposalList() {
           )}
       </Group>
       <Group id="unilink-typed" icon="fa-lock" title="Private drafts"
-        note="Typed or uploaded here only to search with. Only you can see them, and other teams can't find them.">
+        note="Typed or uploaded here to search with. Only you can see them.">
         {searches.status === "loading" ? <Skeleton rows={2} label="Loading your proposals…" onRetry={searches.retry} />
           : searches.status !== "ready" ? <LoadFailedAlert message={failureMessage(searches.error, { lead: "Your proposals didn't load." })} onRetry={searches.retry} />
           : typed.length === 0 ? <Empty>None yet. A proposal you add is kept here until you delete it.</Empty>

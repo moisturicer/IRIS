@@ -33,6 +33,7 @@ describe("a running search", () => {
     const { container } = open();
     expect(await screen.findByRole("heading", { level: 1, name: "Flood warnings" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Reading your proposal");
+    expect(within(screen.getByRole("list", { name: "Steps" })).getByText("Reading your proposal").closest("li")).toHaveAttribute("aria-current", "step");
     expect(screen.getByText(/You can leave this page/)).toBeInTheDocument();
     expect(screen.getByText(IDEA)).toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);
@@ -143,6 +144,7 @@ describe("the proposal itself", () => {
     }));
     open();
     await screen.findByRole("heading", { level: 1, name: "Flood warnings" });
+    await userEvent.click(screen.getByRole("button", { name: "Your abstract and details" }));
     expect(people()).toHaveTextContent(/Mia Sample.*Juan Sample.*Ana Sample · Adviser/);
     expect(screen.getByRole("list", { name: "Area and keywords" })).toHaveTextContent("FloodsSensors");
     const details = screen.getByRole("region", { name: "What you bring and look for" });
@@ -155,6 +157,7 @@ describe("the proposal itself", () => {
     open();
     await screen.findByRole("heading", { level: 1, name: OWN.title });
     expect(people()).toHaveTextContent(/Mia Sample.*Ana Sample · Adviser/);
+    await userEvent.click(screen.getByRole("button", { name: "Your abstract and details" }));
     expect(screen.getByRole("region", { name: "Abstract" })).toHaveTextContent(IDEA);
     expect(screen.queryByRole("region", { name: "What you need" })).not.toBeInTheDocument();
   });

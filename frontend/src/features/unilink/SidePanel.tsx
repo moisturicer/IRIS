@@ -81,9 +81,7 @@ export function SidePanel({ title, about, open, onOpenChange, covering, tucked, 
           )}
           <div hidden={tucked} className="shrink-0 border-b border-divider/70 bg-disabled-surface px-4 pb-3 pt-3">
             <div className="flex items-center gap-2">
-              <i className="fas fa-link shrink-0 text-accent" aria-hidden />
-              <h2 id={headingId} className="font-display text-xl font-semibold leading-none text-ink">{title}</h2>
-              <span className="rounded-control border border-field px-1 text-3xs font-semibold text-ink-quiet">AI</span>
+              <PanelTitle id={headingId}>{title}</PanelTitle>
               <span className="flex-1" />
               <button type="button" onClick={close} aria-label="Close the sidebar" title="Close" className={cn(ICON_BUTTON, covering && "size-11", FOCUS_RING)}>
                 <i className="fas fa-xmark" aria-hidden />
@@ -99,6 +97,31 @@ export function SidePanel({ title, about, open, onOpenChange, covering, tucked, 
           </div>
         </aside>
       )}
+    </>
+  );
+}
+
+/** The same summary in the page itself, where there is no room beside it. */
+export function InlinePanel({ title, action, children }: Pick<SidePanelProps, "title" | "action" | "children">) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="mt-6 overflow-hidden rounded-card border border-field bg-canvas">
+      <div className="flex items-center gap-2 border-b border-divider/70 bg-disabled-surface px-4 py-3"><PanelTitle id={id}>{title}</PanelTitle></div>
+      <div className="px-4 py-4">{children}</div>
+      <div className="border-t border-divider/70 px-4 py-3 text-center">
+        {action}
+        <p className="text-2xs text-ink-quiet">AI can be wrong. Check the sources.</p>
+      </div>
+    </section>
+  );
+}
+
+function PanelTitle({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <>
+      <i className="fas fa-link shrink-0 text-accent" aria-hidden />
+      <h2 id={id} className="font-display text-xl font-semibold leading-none text-ink">{children}</h2>
+      <span className="rounded-control border border-field px-1 text-3xs font-semibold text-ink-quiet">AI</span>
     </>
   );
 }

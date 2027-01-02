@@ -33,7 +33,7 @@ export function StoppedNotice({ submission, onEdit }: { submission: Submission; 
   };
 
   return (
-    <div className="mt-2">
+    <div className="mt-4 rounded-card border border-divider bg-surface p-4">
       <h3 className="flex items-start gap-2 text-heading font-semibold text-attention">
         <i className="fas fa-circle-exclamation mt-1" aria-hidden />{title}
       </h3>

@@ -720,6 +720,8 @@ export const SCREENS: Screen[] = [
           pipeline_status: "in_review", workflow_state_label: "Accepted" },
       ]);
     }),
+    // Find teams is there once there is a form to check.
+    open: async (p) => { await p.getByText("Type it", { exact: true }).click(); },
     heading: "Find a team",
     primary: (p) => p.getByRole("button", { name: "Find teams", exact: true }), primaryLabel: "Find teams",
   },

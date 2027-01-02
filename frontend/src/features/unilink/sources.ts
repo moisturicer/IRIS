@@ -1,6 +1,8 @@
 /** What a proposal's page is showing, and the sentences its summary cites (IR-1469). */
 import type { Gap, Match, MatchPair, PaperFound, Submission } from "@/types/unilink";
 
+import { capital, withoutArticle } from "./words";
+
 /** Whose words: `mine`, `team-40` or `paper-70`. */
 export type Owner = string;
 export const MINE: Owner = "mine";
@@ -21,6 +23,16 @@ const once = (pairs: MatchPair[]) =>
 export const offered = (match: Match) => once(match.pairs.filter((pair) => pair.direction === "they_offer"));
 export const wanted = (match: Match) => once(match.pairs.filter((pair) => pair.direction === "they_need"));
 
+/** What a pair is about, in your own terms: your need or your offer. */
+export function pairName(submission: Submission, pair: MatchPair): string {
+  const mine = pair.direction === "they_offer" ? submission.gaps : submission.offers;
+  const text = mine?.find((item) => item.id === pair.item)?.text;
+  return text ? capital(withoutArticle(text)) : pair.direction === "they_offer" ? "Something you need" : "Something you offer";
+}
+
+/** The pairs a card or a summary names, the strongest first. */
+export const strongest = (pairs: MatchPair[]) => [...pairs].sort((a, b) => Number(a.verdict === "partial") - Number(b.verdict === "partial"));
+
 /** Teams of a shape this page can read, those that may have something first. */
 export function teamsOf(submission: Submission): Match[] {
   const known = (submission.matches ?? []).filter((match) => match.proposal && Array.isArray(match.pairs));
@@ -39,7 +51,7 @@ export function sourcesOf(submission: Submission, shown: Shown): Source[] {
     if (quote && !all.some((source) => source.owner === owner && source.quote === quote)) all.push({ owner, quote });
   };
   if (shown.kind === "team") {
-    for (const pair of [...offered(shown.match), ...wanted(shown.match)]) {
+    for (const pair of [...strongest(offered(shown.match)), ...wanted(shown.match)]) {
       add(shown.owner, pair.their_quote);
       add(MINE, pair.your_quote);
     }

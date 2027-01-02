@@ -23,11 +23,11 @@ import { CitationsContext } from "./Cite";
 import { DeleteSubmission } from "./DeleteSubmission";
 import { Found, rowId } from "./Found";
 import { docOf, ProposalView } from "./ProposalView";
-import { SidePanel } from "./SidePanel";
+import { InlinePanel, SidePanel } from "./SidePanel";
 import { MINE, paperKey, papersOf, sourcesOf, teamKey, teamsOf, type Shown } from "./sources";
 import { PaperSummary, PlanSummary, TeamSummary } from "./Summaries";
 import { useSubmission } from "./useSubmission";
-import { draftOf, statusLine, type Draft } from "./words";
+import { draftOf, type Draft } from "./words";
 import { WriteDialog } from "./WriteDialog";
 
 /** The sidebar sits beside the text from this width. */
@@ -88,9 +88,8 @@ function Workspace({ submission }: { submission: Submission }) {
   const source = cite ? sources[cite - 1] : null;
   const onPage: Shown = source?.owner === MINE ? { kind: "mine", owner: MINE } : shown;
 
-  const teamCount = results.filter((one) => one.kind === "team").length;
-  const doc = docOf(submission, onPage, statusLine(submission, teamCount), teamCount);
-  const about = docOf(submission, shown, "");
+  const doc = docOf(submission, onPage);
+  const about = docOf(submission, shown);
   usePageTitle(about.title);
 
   const heading = useRef<HTMLHeadingElement>(null);
@@ -129,7 +128,9 @@ function Workspace({ submission }: { submission: Submission }) {
       mark.current?.scrollIntoView?.({ block: "center" });
     } else if (cite === null && last.cite !== null) {
       window.scrollTo(0, places.current[shown.owner] ?? 0);
-      followedFrom.current?.focus({ preventScroll: true });
+      // In the page, the summary is drawn again on return, so its number is a new button.
+      const from = followedFrom.current;
+      (from?.isConnected ? from : document.querySelector<HTMLElement>(`[aria-label^="Source ${last.cite},"]`))?.focus({ preventScroll: true });
     }
   }, [shown.owner, shown.kind, cite, covering]);
 
@@ -147,7 +148,9 @@ function Workspace({ submission }: { submission: Submission }) {
 
   if (asked !== MINE && !chosen && submission.state === "done") return <Navigate to={pathname} replace />;
 
-  const isOpen = open ?? !covering;
+  // A team's or a paper's summary is part of the page where there is no room beside it.
+  const inline = covering && shown.kind !== "mine";
+  const isOpen = inline ? cite !== null : open ?? !covering;
   const tucked = covering && isOpen && cite !== null;
   const own = submission.proposal;
   const edit = own ? undefined : (change: (draft: Draft) => Draft = (draft) => draft) =>
@@ -188,11 +191,12 @@ function Workspace({ submission }: { submission: Submission }) {
                   <i className="fas fa-reply text-2xs" aria-hidden /><span className="min-w-0 break-words">Back to {about.title}</span>
                 </button>
               )}
-              <ProposalView ref={heading} doc={doc} cited={source?.quote ?? null} markRef={mark} onReturn={back} />
+              <ProposalView ref={heading} doc={doc} cited={source?.quote ?? null} markRef={mark} onReturn={back} folds={shown.kind === "mine"}
+                summary={inline && onPage.owner === shown.owner && panel && <InlinePanel title={panel.title} action={panel.action}>{panel.body}</InlinePanel>} />
               {shown.kind === "mine" && <Found submission={submission} onEdit={edit && (() => edit())} />}
             </div>
           </div>
-          {panel && (
+          {panel && (!inline || tucked) && (
             <SidePanel title={panel.title} about={shown.kind === "mine" ? undefined : about.title} open={isOpen} onOpenChange={setOpen}
               covering={covering} tucked={tucked} onRestore={back} workspaceWidth={width} action={panel.action}>
               {panel.body}
@@ -223,7 +227,7 @@ function summaryOf(
   if (shown.kind === "team") {
     return {
       title: "How you fit", body: <TeamSummary key={shown.owner} submission={submission} match={shown.match} />,
-      action: <Button type="button" size="page" className="mb-2 w-full" onClick={write}><i className="fas fa-pen" aria-hidden />Write to this team</Button>,
+      action: <Button type="button" size="page" className="mb-2 w-full" onClick={write}><i className="fas fa-pen" aria-hidden />Draft a message</Button>,
     };
   }
   if (shown.kind === "paper") {

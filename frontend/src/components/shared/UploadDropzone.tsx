@@ -217,8 +217,8 @@ export function UploadDropzone({
               ? cn(SMALL_ACTION_TARGET, "select-none")
               : cn(
                 "flex flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-6 py-10 select-none",
-                dragging ? "border-attention bg-selected" : "border-divider bg-disabled-surface",
-                !disabled && "hover:border-divider",
+                dragging ? "border-attention bg-selected" : "border-field bg-disabled-surface",
+                !disabled && "hover:border-ink-quiet",
               ),
             COLOUR_TRANSITION,
             FOCUS_RING,
@@ -239,7 +239,7 @@ export function UploadDropzone({
               <p className="text-body text-ink font-medium">
                 Drag and drop here, or <span className="text-attention underline underline-offset-2">browse</span>
               </p>
-              {shownHint && <p className="text-small text-ink-quiet">{shownHint}</p>}
+              {shownHint && <p className="text-balance text-center text-small text-ink-quiet">{shownHint}</p>}
             </>
           )}
           <input

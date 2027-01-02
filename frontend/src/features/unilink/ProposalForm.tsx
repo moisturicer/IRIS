@@ -34,8 +34,8 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
   const [sending, setSending] = useState(false);
   const textBox = useRef<HTMLTextAreaElement>(null);
   const titleBox = useRef<HTMLInputElement>(null);
-  const drop = useRef<HTMLDivElement>(null);
   const id = useId();
+  const filling = way === "type" || file !== null;
 
   const change = (part: Partial<Draft>) => {
     setDraft((now) => ({ ...now, ...part }));
@@ -67,14 +67,10 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
     event.preventDefault();
     if (sending || reading) return;
     setFailure(null);
-    if (way === "upload" && !file) {
-      setFileError("Choose your proposal sheet first.");
-      return drop.current?.querySelector<HTMLElement>("[role=button]")?.focus();
-    } else {
-      const over = readLength(draft) - MAX_TEXT;
-      if (!draft.text.trim()) return refuse("Add a description first. Two sentences are enough to start.");
-      if (over > 0) return refuse(`This is ${count.format(over)} characters over the limit. Shorten it, then try again.`);
-    }
+    if (!filling) return;
+    const over = readLength(draft) - MAX_TEXT;
+    if (!draft.text.trim()) return refuse("Add a description first. Two sentences are enough to start.");
+    if (over > 0) return refuse(`This is ${count.format(over)} characters over the limit. Shorten it, then try again.`);
     setSending(true);
     try {
       const { data } = await unilinkApi.submit(asSent(draft));
@@ -88,7 +84,6 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
     }
   };
 
-  const filling = way === "type" || (way === "upload" && file !== null);
   return (
     <form onSubmit={(event) => void send(event)} noValidate aria-label="Your proposal" className="min-w-0">
       <fieldset>
@@ -110,10 +105,10 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
 
       <div className="mt-6 space-y-section-lg">
         {way === "upload" && !file && (
-          <div ref={drop}>
+          <div>
             <UploadDropzone onFiles={(files) => void take(files)} accept=".pdf,application/pdf" disabled={reading !== null}
               label="Your proposal sheet:"
-              hint="PDF, up to 20 MB. IRIS fills in the form from it, and you check it before anything is sent." />
+              hint="PDF, up to 20 MB. IRIS fills in the form for you to check. Nothing is sent yet." />
             {fileError && <div role="alert"><FieldError>{fileError}</FieldError></div>}
           </div>
         )}
@@ -141,12 +136,13 @@ export function ProposalForm({ initial, onSent }: { initial?: Draft; onSent: (su
           </section>
         )}
 
-        <HaveAndNeed id={id} draft={draft} onChange={change} />
+        {filling && <HaveAndNeed id={id} draft={draft} onChange={change} />}
 
-        <div className="border-t border-divider pt-5">
+        <div className={filling ? "border-t border-divider pt-5" : undefined}>
           <OutsideNotice />
           {failure && <p role="alert" className={`mt-4 ${WARNING_NOTICE}`}><i className="fas fa-circle-exclamation mt-1" aria-hidden />{failure}</p>}
-          <Button type="submit" size="page" loading={sending} className="mt-4 w-full sm:w-auto">{sending ? "Starting…" : "Find teams"}</Button>
+          {/* Nothing can be sent until there is a form to check. */}
+          {filling && <Button type="submit" size="page" loading={sending} className="mt-4 w-full sm:w-auto">{sending ? "Starting…" : "Find teams"}</Button>}
         </div>
       </div>
     </form>
@@ -160,10 +156,10 @@ function OutsideNotice() {
       <i className="fas fa-circle-info mt-1 text-ink-quiet" aria-hidden />
       <span>
         <strong className="font-semibold">
-          This sends your title, description, keywords, and what you offer and need to an outside AI service.
+          Find teams sends your title, description, keywords, and what you offer and need to an outside AI service.
         </strong>{" "}
         The proponents&apos; and adviser&apos;s names stay in IRIS. Leave out anything secret, such as an invention you haven&apos;t
-        protected. Only you can see this page. Other teams can find only proposals submitted in IRIS.
+        protected.
       </span>
     </p>
   );

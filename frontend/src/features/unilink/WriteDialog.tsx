@@ -44,7 +44,7 @@ export function WriteDialog({ submission, match, onClose }: { submission: Submis
   };
 
   return (
-    <Modal open sheet onClose={onClose} title="Write to this team" describedBy={`${id}-how`}
+    <Modal open sheet onClose={onClose} title="Draft a message" describedBy={`${id}-how`}
       footer={(
         <div className="flex flex-wrap items-center justify-end gap-3">
           <p role="status" className="mr-auto text-small text-ink-quiet">
