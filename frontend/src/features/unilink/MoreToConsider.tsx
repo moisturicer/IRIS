@@ -25,7 +25,7 @@ export function MoreToConsider({ items, onAdd }: MoreToConsiderProps) {
   const toggle = (item: number) => setChosen((now) => (now.includes(item) ? now.filter((one) => one !== item) : [...now, item]));
 
   return (
-    <section className="mt-6 rounded-control border border-dashed border-field px-3 pb-1">
+    <section className={cn("mt-6 rounded-control border border-dashed border-field px-3", open ? "pb-3" : "pb-1")}>
       <h3>
         <button type="button" id={id} aria-expanded={open} aria-controls={`${id}-ideas`} onClick={() => setOpen(!open)}
           className={cn("flex min-h-11 w-full items-center gap-2 rounded-control text-left text-small font-semibold text-ink-quiet hover:text-ink", FOCUS_RING)}>

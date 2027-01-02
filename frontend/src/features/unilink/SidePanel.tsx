@@ -5,6 +5,9 @@ import { fitPanelWidth, ICON_BUTTON, MINIMIZED_SHEET_CLASS, PANEL_WIDTH_MIN, Res
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { cn } from "@/lib/utils";
 
+/** For the button in the page's bar that opens it. */
+export const SIDE_PANEL_ID = "unilink-side-panel";
+
 const WIDTH_KEY = "iris-unilink-panel-width";
 const WIDTH_DEFAULT = 380;
 /** What the proposal beside it keeps. */
@@ -25,6 +28,8 @@ interface SidePanelProps {
   about?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** What opens it, which focus returns to. */
+  opener: HTMLButtonElement | null;
   /** Over the page, where there is no room beside it. */
   covering: boolean;
   /** Tucked into a bar while a cited sentence is read under it. */
@@ -36,9 +41,8 @@ interface SidePanelProps {
 }
 
 /** UniLink's sidebar, in the frame Ask IRIS has beside a paper. */
-export function SidePanel({ title, about, open, onOpenChange, covering, tucked, onRestore, workspaceWidth, action, children }: SidePanelProps) {
+export function SidePanel({ title, about, open, onOpenChange, opener, covering, tucked, onRestore, workspaceWidth, action, children }: SidePanelProps) {
   const [width, setWidth] = useState(readWidth);
-  const [opener, setOpener] = useState<HTMLButtonElement | null>(null);
   const panel = useRef<HTMLElement>(null);
   const headingId = useId();
   const modal = open && covering && !tucked;
@@ -54,50 +58,42 @@ export function SidePanel({ title, about, open, onOpenChange, covering, tucked, 
     window.setTimeout(() => opener?.focus());
   };
 
+  if (!open) return null;
   return (
-    <>
-      <button ref={setOpener} type="button" hidden={open} onClick={() => { onOpenChange(true); if (!covering) window.setTimeout(() => panel.current?.focus()); }}
-        className={cn("fixed bottom-5 right-5 z-30 min-h-14 items-center gap-2.5 rounded-full border border-field bg-surface px-5 text-control font-semibold text-ink shadow-card-md",
-          "transition-colors duration-200 hover:bg-disabled-surface reading-split:right-8", open ? "hidden" : "inline-flex", FOCUS_RING)}>
-        <i className="fas fa-link text-accent" aria-hidden />{title}
-      </button>
-      {open && (
-        <aside ref={panel} tabIndex={-1} aria-labelledby={headingId} role={modal ? "dialog" : undefined} aria-modal={modal || undefined}
-          style={covering ? undefined : { width: fitPanelWidth(width, max) }}
-          className={cn("flex flex-col overflow-hidden bg-canvas focus:outline-none motion-safe:animate-panel-in",
-            !covering ? "sticky top-14 z-20 h-[calc(100dvh-3.5rem)] shrink-0 self-start border-l border-field"
-              : tucked ? MINIMIZED_SHEET_CLASS : "fixed inset-0 z-40")}>
-          {!covering && <ResizeEdge width={fitPanelWidth(width, max)} max={max} onChange={resize} label="Resize the sidebar" />}
-          {tucked && (
-            <button type="button" onClick={onRestore} aria-label={`${title}: back to the summary`}
-              className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-200 hover:bg-selected/60">
-              <i className="fas fa-link shrink-0 text-accent" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-lg font-semibold leading-tight text-ink">{title}</span>
-                <span className="block text-2xs text-ink-quiet">Back to the summary</span>
-              </span>
-              <i className="fas fa-chevron-up text-xs text-ink-quiet" aria-hidden />
-            </button>
-          )}
-          <div hidden={tucked} className="shrink-0 border-b border-divider/70 bg-disabled-surface px-4 pb-3 pt-3">
-            <div className="flex items-center gap-2">
-              <PanelTitle id={headingId}>{title}</PanelTitle>
-              <span className="flex-1" />
-              <button type="button" onClick={close} aria-label="Close the sidebar" title="Close" className={cn(ICON_BUTTON, covering && "size-11", FOCUS_RING)}>
-                <i className="fas fa-xmark" aria-hidden />
-              </button>
-            </div>
-            {/* Beside the page, its heading already says this. */}
-            {about && covering && <p className="mt-2 break-words text-2xs text-ink-quiet">{about}</p>}
-          </div>
-          <div hidden={tucked} className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">{children}</div>
-          <div hidden={tucked} className="shrink-0 border-t border-divider/70 px-4 py-3 text-center">
-            {action}
-            <p className="text-2xs text-ink-quiet">AI can be wrong. Check the sources.</p>
-          </div>
-        </aside>
+    <aside ref={panel} id={SIDE_PANEL_ID} tabIndex={-1} aria-labelledby={headingId} role={modal ? "dialog" : undefined} aria-modal={modal || undefined}
+      style={covering ? undefined : { width: fitPanelWidth(width, max) }}
+      className={cn("flex flex-col overflow-hidden bg-canvas focus:outline-none motion-safe:animate-panel-in",
+        !covering ? "sticky top-14 z-20 h-[calc(100dvh-3.5rem)] shrink-0 self-start border-l border-field"
+          : tucked ? MINIMIZED_SHEET_CLASS : "fixed inset-0 z-40")}>
+      {!covering && <ResizeEdge width={fitPanelWidth(width, max)} max={max} onChange={resize} label="Resize the sidebar" />}
+      {tucked && (
+        <button type="button" onClick={onRestore} aria-label={`${title}: back to the summary`}
+          className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-200 hover:bg-selected/60">
+          <i className="fas fa-link shrink-0 text-accent" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-lg font-semibold leading-tight text-ink">{title}</span>
+            <span className="block text-2xs text-ink-quiet">Back to the summary</span>
+          </span>
+          <i className="fas fa-chevron-up text-xs text-ink-quiet" aria-hidden />
+        </button>
       )}
-    </>
+      <div hidden={tucked} className="shrink-0 border-b border-divider/70 bg-disabled-surface px-4 pb-3 pt-3">
+        <div className="flex items-center gap-2">
+          <PanelTitle id={headingId}>{title}</PanelTitle>
+          <span className="flex-1" />
+          <button type="button" onClick={close} aria-label="Close the sidebar" title="Close" className={cn(ICON_BUTTON, covering && "size-11", FOCUS_RING)}>
+            <i className="fas fa-xmark" aria-hidden />
+          </button>
+        </div>
+        {/* Beside the page, its heading already says this. */}
+        {about && covering && <p className="mt-2 break-words text-2xs text-ink-quiet">{about}</p>}
+      </div>
+      <div hidden={tucked} className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">{children}</div>
+      <div hidden={tucked} className="shrink-0 border-t border-divider/70 px-4 py-3 text-center">
+        {action}
+        <p className="text-2xs text-ink-quiet">AI can be wrong. Check the sources.</p>
+      </div>
+    </aside>
   );
 }
 

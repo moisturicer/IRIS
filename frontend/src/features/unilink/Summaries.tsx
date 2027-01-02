@@ -25,35 +25,35 @@ export function PlanSummary({ submission, onAdd }: { submission: Submission; onA
       <TeamLinks matches={matches} />
     </Line>
   );
-  const title = submission.matches ? "No team yet" : "Your needs and offers";
+  const title = submission.state === "done" && submission.matches ? "No team yet" : "Your needs and offers";
 
   return (
     <>
       {missing.length + met.length === 0 ? (
         <Part title="Your needs and offers"><p className="py-2 text-body text-ink-quiet">Nothing clear yet. Say what you need, then search again.</p></Part>
-      ) : missing.length > 0 ? (
+      ) : missing.length > 0 && (
         <Part title={title}><Lines label={title}>{missing.map(row)}</Lines></Part>
-      ) : <p className="text-body text-ink-quiet">Each need and offer has a team that may fit.</p>}
-      {met.length > 0 && <TeamFound count={met.length}>{met.map(row)}</TeamFound>}
+      )}
+      {met.length > 0 && <TeamFound alone={missing.length === 0}>{met.map(row)}</TeamFound>}
       {more.length > 0 && <MoreToConsider items={more} onAdd={onAdd} />}
     </>
   );
 }
 
-/** What a team already fits, folded. */
-function TeamFound({ count, children }: { count: number; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+/** What a team may fit, folded unless it is all there is. No number: it would read as a count of teams. */
+function TeamFound({ alone, children }: { alone: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(alone);
   const id = useId();
   return (
-    <section className="mt-4 border-t border-divider pt-1">
+    <section className={cn(!alone && "mt-4 border-t border-divider pt-1")}>
       <h3>
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
           className={cn("flex min-h-11 w-full items-center gap-2 rounded-control text-left text-small font-semibold text-ink hover:text-accent", COLOUR_TRANSITION, FOCUS_RING)}>
-          <span className="flex-1">Team found ({count})</span>
+          <span className="flex-1">With a possible team</span>
           <i className={cn("fas fa-chevron-down text-2xs text-ink-quiet transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
         </button>
       </h3>
-      <div id={id} hidden={!open}><Lines label="Team found">{children}</Lines></div>
+      <div id={id} hidden={!open}><Lines label="With a possible team">{children}</Lines></div>
     </section>
   );
 }

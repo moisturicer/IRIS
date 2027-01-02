@@ -103,8 +103,8 @@ describe("Your plan", () => {
     const missing = within(sidebar().getByRole("list", { name: "No team yet" })).getAllByRole("listitem");
     expect(missing.map((row) => row.querySelector("p")?.textContent)).toEqual(["Drone1", "Rainfall records2"]);
     expect(sidebar().queryByRole("button", { name: "Need Observed water levels" })).not.toBeInTheDocument();
-    await userEvent.click(sidebar().getByRole("button", { name: "Team found (1)", expanded: false }));
-    const met = within(sidebar().getByRole("list", { name: "Team found" }));
+    await userEvent.click(sidebar().getByRole("button", { name: "With a possible team", expanded: false }));
+    const met = within(sidebar().getByRole("list", { name: "With a possible team" }));
     expect(met.getAllByRole("listitem")[0]).toHaveTextContent(/^NeedObserved water levels3Key · 1 team/);
     await userEvent.click(met.getByRole("button", { name: "Need Observed water levels", expanded: false }));
     expect(met.getByText(GAP.plain)).toBeVisible();
@@ -112,13 +112,21 @@ describe("Your plan", () => {
     expect(met.getByRole("link", { name: TEAM })).toHaveAttribute("href", "/unilink/one?team=40");
   });
 
-  it("puts the needs the plan depends on first, and says when everything has a team", async () => {
+  it("puts the needs the plan depends on first, and opens the rest when everything has a team", async () => {
     const { unmount } = await open(found({ matches: [], gaps: [{ ...GAP, id: 2, importance: "helpful", text: "a drone" }, GAP] }));
     expect(within(sidebar().getByRole("list", { name: "No team yet" })).getAllByRole("listitem")[0]).toHaveTextContent(/^NeedObserved water levels1Key/);
     unmount();
     await open(found({ matches: [makeMatch({ pairs: [THEY_OFFER, THEY_NEED] })] }));
-    expect(sidebar().getByText("Each need and offer has a team that may fit.")).toBeInTheDocument();
+    expect(sidebar().getByRole("button", { name: "With a possible team", expanded: true })).toBeInTheDocument();
     expect(sidebar().queryByRole("list", { name: "No team yet" })).not.toBeInTheDocument();
+  });
+
+  it.each(["failed", "matching"] as const)("never says what has no team while a search is %s", async (state) => {
+    await open(found({ state, reason: state === "failed" ? "busy" : "", papers: null }));
+    const rows = within(sidebar().getByRole("list", { name: "Your needs and offers" })).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent(/^NeedObserved water levels1Key · 1 team/);
+    expect(rows).toHaveLength(2);
+    expect(sidebar().queryByText(/No team yet|possible team/)).not.toBeInTheDocument();
   });
 
   it("says so when there is no clear need", async () => {

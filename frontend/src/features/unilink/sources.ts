@@ -46,13 +46,14 @@ export const needsOf = (submission: Submission): Gap[] =>
 
 export interface PlanItem { kind: "need" | "offer"; item: Gap | Offer; matches: Match[] }
 
-/** Your needs, then your offers, parted by whether a team fits. Until teams are looked for, none is. */
+/** Your needs, then your offers, parted by whether a team fits. A search that hasn't finished can't say what has none. */
 export function planOf(submission: Submission): { missing: PlanItem[]; met: PlanItem[] } {
   const teams = teamsOf(submission);
   const all: PlanItem[] = [
     ...needsOf(submission).map((item) => ({ kind: "need" as const, item, matches: teams.filter((match) => offered(match).some((pair) => pair.item === item.id)) })),
     ...(submission.offers ?? []).map((item) => ({ kind: "offer" as const, item, matches: teams.filter((match) => wanted(match).some((pair) => pair.item === item.id)) })),
   ];
+  if (submission.state !== "done") return { missing: all, met: [] };
   return { missing: all.filter((one) => one.matches.length === 0), met: all.filter((one) => one.matches.length > 0) };
 }
 

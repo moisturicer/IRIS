@@ -23,7 +23,7 @@ import { CitationsContext } from "./Cite";
 import { DeleteSubmission } from "./DeleteSubmission";
 import { Found, rowId } from "./Found";
 import { docOf, ProposalView } from "./ProposalView";
-import { InlinePanel, SidePanel } from "./SidePanel";
+import { InlinePanel, SIDE_PANEL_ID, SidePanel } from "./SidePanel";
 import { MINE, paperKey, papersOf, sourcesOf, teamKey, teamsOf, type Shown } from "./sources";
 import { PaperSummary, PlanSummary, TeamSummary } from "./Summaries";
 import { useSubmission } from "./useSubmission";
@@ -73,6 +73,7 @@ function Workspace({ submission }: { submission: Submission }) {
   const covering = width > 0 ? width < BESIDE_PX : small;
   // `null` is the default: open beside the page, closed where it would cover it.
   const [open, setOpen] = useState<boolean | null>(null);
+  const [opener, setOpener] = useState<HTMLButtonElement | null>(null);
   const [writing, setWriting] = useState(false);
 
   const results = resultsOf(submission);
@@ -169,6 +170,12 @@ function Workspace({ submission }: { submission: Submission }) {
             <i className="fas fa-chevron-left text-2xs" aria-hidden />{chosen ? "Your proposal" : "UniLink"}
           </Link>
           <span className="flex-1" />
+          {panel && !inline && (
+            <Button ref={setOpener} type="button" variant="outline" className={cn("mr-1 bg-surface", isOpen && "hidden")}
+              onClick={() => { setOpen(true); if (!covering) window.setTimeout(() => document.getElementById(SIDE_PANEL_ID)?.focus()); }}>
+              <i className="fas fa-link text-small text-accent" aria-hidden />{panel.title}
+            </Button>
+          )}
           {chosen ? (
             <nav aria-label="Results" className="flex items-center">
               <Step to={results[at - 1]} label="Previous result" icon="fa-chevron-up" />
@@ -177,7 +184,7 @@ function Workspace({ submission }: { submission: Submission }) {
             </nav>
           ) : (
             <>
-              {edit && <Button type="button" variant="ghost" onClick={() => edit()}><i className="fas fa-pen text-small" aria-hidden />Edit</Button>}
+              {edit && <Button type="button" variant="ghost" onClick={() => edit()}><i className="fas fa-pen text-small" aria-hidden /><span className="sr-only reading-split:not-sr-only">Edit</span></Button>}
               {own && <ButtonLink to={`/records/${own.id}`} variant="ghost">Open in IRIS</ButtonLink>}
               <DeleteSubmission item={submission} onDeleted={() => navigate(pathFor("unilink"))} />
             </>
@@ -185,7 +192,7 @@ function Workspace({ submission }: { submission: Submission }) {
         </div>
 
         <div className="flex items-start">
-          <div className="min-w-0 flex-1 px-4 pb-28 pt-6 reading-split:px-8" {...(covering && isOpen && !tucked && panel ? { inert: "" } : {})}>
+          <div className="min-w-0 flex-1 px-4 pb-16 pt-6 reading-split:px-8" {...(covering && isOpen && !tucked && panel ? { inert: "" } : {})}>
             <div className="mx-auto max-w-[52rem]">
               {onPage.owner !== shown.owner && (
                 <button type="button" onClick={back}
@@ -199,7 +206,7 @@ function Workspace({ submission }: { submission: Submission }) {
             </div>
           </div>
           {panel && (!inline || tucked) && (
-            <SidePanel title={panel.title} about={shown.kind === "mine" ? undefined : about.title} open={isOpen} onOpenChange={setOpen}
+            <SidePanel title={panel.title} about={shown.kind === "mine" ? undefined : about.title} open={isOpen} onOpenChange={setOpen} opener={opener}
               covering={covering} tucked={tucked} onRestore={back} workspaceWidth={width} action={panel.action}>
               {panel.body}
             </SidePanel>

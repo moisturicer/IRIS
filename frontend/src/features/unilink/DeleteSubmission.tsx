@@ -45,7 +45,7 @@ export function DeleteSubmission({ item, onDeleted, iconOnly = false }: {
       ) : (
         <Button type="button" variant="ghost" onClick={() => setAsking(true)}>
           <i className="fas fa-trash-can text-small" aria-hidden />
-          Delete
+          <span className="sr-only reading-split:not-sr-only">Delete</span>
         </Button>
       )}
       <ConfirmDialog
