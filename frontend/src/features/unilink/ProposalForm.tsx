@@ -155,7 +155,7 @@ function OutsideNotice() {
       <i className="fas fa-circle-info mt-1 text-ink-quiet" aria-hidden />
       <span>
         <strong className="font-semibold">
-          Find teams sends your title, description, keywords, and what you offer and need to an outside AI service.
+          When you search for teams, IRIS sends your title, description, keywords, and what you offer and need to an outside AI service.
         </strong>{" "}
         The proponents&apos; and adviser&apos;s names stay in IRIS. Leave out anything secret, such as an invention you haven&apos;t
         protected.

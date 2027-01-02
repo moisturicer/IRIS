@@ -105,14 +105,15 @@ function Progress({ state }: { state: Submission["state"] }) {
 function Fits({ submission, match }: { submission: Submission; match: Match }) {
   const sides = [["need", strongest(offered(match))], ["offer", strongest(wanted(match))]] as const;
   return (
-    <ul aria-label="What fits" className="space-y-1">
+    <ul aria-label="What fits" className="space-y-1.5">
       {sides.map(([kind, pairs]) => {
         const names = [...new Set(pairs.map((pair) => pairName(submission, pair)))];
         if (names.length === 0) return null;
         return (
-          <li key={kind} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-body text-ink">
-            <KindTag kind={kind} fit={pairs[0].verdict} />
-            <span className="min-w-0 break-words font-medium">
+          <li key={kind} className="break-words text-body text-ink">
+            {/* In one line of text, so a tag can't drift from what it is about. */}
+            <span className="mr-2"><KindTag kind={kind} fit={pairs[0].verdict} /></span>
+            <span className="font-medium">
               {names[0]}
               {names.length > 1 && <span className="font-normal text-ink-quiet"> and {names.length - 1} more</span>}
             </span>

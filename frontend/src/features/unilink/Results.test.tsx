@@ -98,16 +98,27 @@ describe("Your plan", () => {
     expect(sidebar().queryByText(/team/)).not.toBeInTheDocument();
   });
 
-  it("puts what the plan depends on first, marks it, and opens a line for the sentence and the teams", async () => {
+  it("names what has no team yet first, and folds the rest with its sentence and teams", async () => {
     await open(found({ gaps: [{ ...GAP, id: 2, importance: "helpful", text: "a drone", quote: "We need a drone." }, GAP] }));
-    const needs = within(sidebar().getByRole("list", { name: "Your needs and offers" }));
-    const [first, second] = needs.getAllByRole("listitem");
-    expect(first).toHaveTextContent(/^NeedObserved water levels1Key · 1 team/);
-    expect(second).toHaveTextContent(/^NeedDrone2No team yet/);
-    await userEvent.click(needs.getByRole("button", { name: "Need Observed water levels", expanded: false }));
-    expect(needs.getAllByText(GAP.plain)[0]).toBeVisible();
-    expect(needs.getAllByRole("blockquote")[0]).toHaveTextContent(GAP.quote);
-    expect(needs.getByRole("link", { name: TEAM })).toHaveAttribute("href", "/unilink/one?team=40");
+    const missing = within(sidebar().getByRole("list", { name: "No team yet" })).getAllByRole("listitem");
+    expect(missing.map((row) => row.querySelector("p")?.textContent)).toEqual(["Drone1", "Rainfall records2"]);
+    expect(sidebar().queryByRole("button", { name: "Need Observed water levels" })).not.toBeInTheDocument();
+    await userEvent.click(sidebar().getByRole("button", { name: "Team found (1)", expanded: false }));
+    const met = within(sidebar().getByRole("list", { name: "Team found" }));
+    expect(met.getAllByRole("listitem")[0]).toHaveTextContent(/^NeedObserved water levels3Key · 1 team/);
+    await userEvent.click(met.getByRole("button", { name: "Need Observed water levels", expanded: false }));
+    expect(met.getByText(GAP.plain)).toBeVisible();
+    expect(met.getByRole("blockquote")).toHaveTextContent(GAP.quote);
+    expect(met.getByRole("link", { name: TEAM })).toHaveAttribute("href", "/unilink/one?team=40");
+  });
+
+  it("puts the needs the plan depends on first, and says when everything has a team", async () => {
+    const { unmount } = await open(found({ matches: [], gaps: [{ ...GAP, id: 2, importance: "helpful", text: "a drone" }, GAP] }));
+    expect(within(sidebar().getByRole("list", { name: "No team yet" })).getAllByRole("listitem")[0]).toHaveTextContent(/^NeedObserved water levels1Key/);
+    unmount();
+    await open(found({ matches: [makeMatch({ pairs: [THEY_OFFER, THEY_NEED] })] }));
+    expect(sidebar().getByText("Each need and offer has a team that may fit.")).toBeInTheDocument();
+    expect(sidebar().queryByRole("list", { name: "No team yet" })).not.toBeInTheDocument();
   });
 
   it("says so when there is no clear need", async () => {
@@ -198,7 +209,7 @@ describe("a paper's page", () => {
 
 describe("a number", () => {
   it("goes to the sentence, and Escape returns to the number", async () => {
-    await open(found());
+    await open(found({ matches: [] }));
     const number = sidebar().getAllByRole("button", { name: `Source 1, your proposal: ${GAP.quote}` })[0];
     await userEvent.click(number);
     expect(marked()).toHaveTextContent(GAP.quote);
@@ -224,7 +235,7 @@ describe("a number", () => {
   });
 
   it("finds a sentence that a line break cuts, and one in what you have", async () => {
-    await open(found({ text: IDEA.replace("validate the", "validate\nthe") }));
+    await open(found({ text: IDEA.replace("validate the", "validate\nthe"), matches: [] }));
     await userEvent.click(sidebar().getAllByRole("button", { name: /^Source 1/ })[0]);
     expect(within(screen.getByRole("region", { name: "Abstract" })).getByText(/validate\s+the forecast/)).toBe(marked());
     await userEvent.click(sidebar().getAllByRole("button", { name: /^Source 2/ })[0]);
@@ -285,7 +296,7 @@ describe("More to consider", () => {
 
 describe("your own text", () => {
   it("is folded under one line, and a number opens it at the sentence", async () => {
-    await open(found());
+    await open(found({ matches: [] }));
     const fold = () => screen.queryByRole("button", { name: "Your abstract and details" });
     expect(fold()).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("region", { name: "Abstract" })).not.toBeInTheDocument();
@@ -304,7 +315,7 @@ describe("your own text", () => {
     ["the button beside the sentence", () => screen.getByRole("button", { name: "Back to results" })],
     ["the same number", () => sidebar().getAllByRole("button", { name: /^Source 1/ })[0]],
   ])("folds again after a citation, from %s", async (_name, control) => {
-    await open(found());
+    await open(found({ matches: [] }));
     await userEvent.click(sidebar().getAllByRole("button", { name: /^Source 1/ })[0]);
     await userEvent.click(control());
     await waitFor(() => expect(marked()).toBeNull());
@@ -318,7 +329,7 @@ describe("where there is no room beside the page", () => {
   });
 
   it("starts closed, opens over the page, and tucks away while a sentence is read", async () => {
-    const { container } = await open(found());
+    const { container } = await open(found({ matches: [] }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Your plan" }));
     const over = within(screen.getByRole("dialog", { name: "Your plan" }));

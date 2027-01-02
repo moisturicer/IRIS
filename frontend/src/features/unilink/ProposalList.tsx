@@ -56,7 +56,7 @@ export function ProposalList() {
   return (
     <div className="space-y-6">
       <Group id="unilink-iris" icon="fa-building-columns" title="Submitted in IRIS"
-        note="Other teams can find these once they're open. Find teams sends the title and abstract to an outside AI service.">
+        note="Other teams can find these once they're open. When you search for teams, IRIS sends the title and abstract to an outside AI service.">
         {mine.status === "loading" ? <Skeleton rows={2} label="Loading your proposals…" onRetry={mine.retry} />
           : !mine.data ? <LoadFailedAlert message={failureMessage(mine.error, { lead: "Your proposals didn't load." })} onRetry={mine.retry} />
           : mine.data.length === 0 ? <Empty>None yet. Proposals you submit in IRIS appear here.</Empty>
@@ -76,7 +76,7 @@ export function ProposalList() {
               {typed.map((item) => (
                 <Card key={item.id} kind="typed">
                   <Title to={submissionPath(item.id)}>{submissionName(item)}</Title>
-                  <Meta><Kind iris={false} />{formatDate(item.created_at)}<State row={item} /></Meta>
+                  <Meta>{formatDate(item.created_at)}<State row={item} /></Meta>
                   <Aside><DeleteSubmission item={item} iconOnly onDeleted={searches.refresh} /></Aside>
                 </Card>
               ))}
@@ -108,7 +108,7 @@ function IrisRow({ proposal, search }: { proposal: MyResearchItem; search?: Subm
   return (
     <Card kind="iris">
       {search ? <Title to={submissionPath(search.id)}>{proposal.title}</Title> : <p className="break-words text-body font-medium text-ink">{proposal.title}</p>}
-      <Meta><Kind iris />{proposal.workflow_state_label}{search && <State row={search} />}</Meta>
+      <Meta>{proposal.workflow_state_label}{search && <State row={search} />}</Meta>
       <Aside>
         <Link to={`/records/${proposal.id}`} aria-label={`Edit ${proposal.title} in IRIS`} title="Edit in IRIS"
           className={cn("flex h-9 w-9 items-center justify-center rounded-control text-ink-quiet hover:bg-selected hover:text-ink touch:h-11 touch:w-11", COLOUR_TRANSITION, FOCUS_RING)}>
@@ -180,15 +180,6 @@ function Aside({ children }: { children: ReactNode }) {
 
 function State({ row }: { row: SubmissionRow }) {
   return <Badge variant={STATE_TONE[row.state]}>{stateLabel(row.state)}</Badge>;
-}
-
-/** Who can see it, said on every card. */
-function Kind({ iris }: { iris: boolean }) {
-  return (
-    <span className={cn("inline-flex items-center gap-1 text-2xs font-semibold", iris ? "text-accent" : "text-ink-quiet")}>
-      <i className={`fas ${iris ? "fa-building-columns" : "fa-lock"} text-label`} aria-hidden />{iris ? "In IRIS" : "Private"}
-    </span>
-  );
 }
 
 function Empty({ children }: { children: ReactNode }) {

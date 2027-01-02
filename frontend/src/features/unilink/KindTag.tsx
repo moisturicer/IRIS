@@ -10,7 +10,7 @@ const fits = (kind: Kind, fit: Fit) => (kind === "offer" ? "Wants your offer" : 
 export function KindTag({ kind, id, fit }: { kind: Kind; id?: string; fit?: Fit }) {
   return (
     <span id={id} className={cn("inline-block shrink-0 rounded-control px-1.5 py-px text-2xs font-semibold",
-      kind === "offer" ? "bg-disabled-surface text-ink-quiet" : fit === "partial" ? "text-accent ring-1 ring-inset ring-accent/40" : "bg-accent/10 text-accent")}>
+      kind === "offer" ? "bg-disabled-surface text-ink-quiet" : fit === "partial" ? "text-accent ring-1 ring-inset ring-divider" : "bg-accent/10 text-accent")}>
       {fit ? fits(kind, fit) : kind === "need" ? "Need" : "Offer"}
     </span>
   );

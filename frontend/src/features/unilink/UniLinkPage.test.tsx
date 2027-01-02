@@ -183,7 +183,7 @@ describe("your proposals in IRIS", () => {
     const list = await iris();
     expect(list.getAllByRole("listitem")).toHaveLength(1);
     expect(list.getByRole("link", { name: `Edit ${PROPOSAL.title} in IRIS` })).toHaveAttribute("href", "/records/12");
-    expect(screen.getByText(/Find teams sends the title and abstract to an outside AI service\./)).toBeInTheDocument();
+    expect(screen.getByText(/IRIS sends the title and abstract to an outside AI service\./)).toBeInTheDocument();
     await expectNoBlockingA11yViolations(container);
     await start();
     expect(api.submit).toHaveBeenCalledExactlyOnceWith({ proposal: 12 });

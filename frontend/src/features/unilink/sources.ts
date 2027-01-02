@@ -1,5 +1,5 @@
 /** What a proposal's page is showing, and the sentences its summary cites (IR-1469). */
-import type { Gap, Match, MatchPair, PaperFound, Submission } from "@/types/unilink";
+import type { Gap, Match, MatchPair, Offer, PaperFound, Submission } from "@/types/unilink";
 
 import { capital, withoutArticle } from "./words";
 
@@ -44,6 +44,18 @@ export const papersOf = (submission: Submission): PaperFound[] => (submission.pa
 export const needsOf = (submission: Submission): Gap[] =>
   [...(submission.gaps ?? [])].sort((a, b) => Number(b.importance === "critical") - Number(a.importance === "critical"));
 
+export interface PlanItem { kind: "need" | "offer"; item: Gap | Offer; matches: Match[] }
+
+/** Your needs, then your offers, parted by whether a team fits. Until teams are looked for, none is. */
+export function planOf(submission: Submission): { missing: PlanItem[]; met: PlanItem[] } {
+  const teams = teamsOf(submission);
+  const all: PlanItem[] = [
+    ...needsOf(submission).map((item) => ({ kind: "need" as const, item, matches: teams.filter((match) => offered(match).some((pair) => pair.item === item.id)) })),
+    ...(submission.offers ?? []).map((item) => ({ kind: "offer" as const, item, matches: teams.filter((match) => wanted(match).some((pair) => pair.item === item.id)) })),
+  ];
+  return { missing: all.filter((one) => one.matches.length === 0), met: all.filter((one) => one.matches.length > 0) };
+}
+
 /** The sentences one summary cites, in the order it shows them. One sentence keeps one number. */
 export function sourcesOf(submission: Submission, shown: Shown): Source[] {
   const all: Source[] = [];
@@ -59,7 +71,8 @@ export function sourcesOf(submission: Submission, shown: Shown): Source[] {
     add(shown.owner, shown.found.paper_quote);
     add(MINE, shown.found.project_quote);
   } else {
-    for (const item of [...needsOf(submission), ...(submission.offers ?? []), ...(submission.more ?? [])]) add(MINE, item.quote);
+    const { missing, met } = planOf(submission);
+    for (const item of [...[...missing, ...met].map((one) => one.item), ...(submission.more ?? [])]) add(MINE, item.quote);
   }
   return all;
 }

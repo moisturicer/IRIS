@@ -8,53 +8,53 @@ import type { Match, MatchPair, PaperFound, Submission } from "@/types/unilink";
 
 import { Cite, Quoted } from "./Cite";
 import { MoreToConsider } from "./MoreToConsider";
-import { MINE, needsOf, offered, paperKey, pairName, strongest, teamKey, teamsOf, wanted } from "./sources";
+import { MINE, offered, paperKey, pairName, planOf, strongest, teamKey, wanted, type PlanItem } from "./sources";
 import { KindTag, type Fit, type Kind } from "./KindTag";
 import { aboutPaper, capital, withoutArticle, type Draft } from "./words";
 
-/** One list of what you need and offer, and how many teams each found. */
+/** What has no team yet comes first: the cards beside it already show the rest, which is one press away. */
 export function PlanSummary({ submission, onAdd }: { submission: Submission; onAdd?: (change: (draft: Draft) => Draft) => void }) {
-  const needs = needsOf(submission);
-  const offers = submission.offers ?? [];
+  const { missing, met } = planOf(submission);
   const more = submission.more ?? [];
-  const teams = submission.matches ? teamsOf(submission) : null;
-  const forNeed = (id: number) => (teams ?? []).filter((match) => offered(match).some((pair) => pair.item === id));
-  const forOffer = (id: number) => (teams ?? []).filter((match) => wanted(match).some((pair) => pair.item === id));
-  const count = (matches: Match[]) => (matches.length === 0 ? "No team yet" : matches.length === 1 ? "1 team" : `${matches.length} teams`);
+  const row = ({ kind, item, matches }: PlanItem) => (
+    <Line key={`${kind}${item.id}`} kind={kind} text={capital(withoutArticle(item.text))} cites={<Cite owner={MINE} quote={item.quote} />}
+      tags={[kind === "need" && "importance" in item && item.importance === "critical" && <span key="k" className="font-semibold text-ink">Key</span>,
+        matches.length > 0 && (matches.length === 1 ? "1 team" : `${matches.length} teams`)]}>
+      {"plain" in item && item.plain && <p className="text-ink-quiet">{item.plain}</p>}
+      <Quoted owner={MINE} quote={item.quote} />
+      <TeamLinks matches={matches} />
+    </Line>
+  );
+  const title = submission.matches ? "No team yet" : "Your needs and offers";
 
   return (
     <>
-      <Part title="Your needs and offers">
-        {needs.length + offers.length === 0 ? (
-          <p className="py-2 text-body text-ink-quiet">Nothing clear yet. Say what you need, then search again.</p>
-        ) : (
-          <Lines label="Your needs and offers">
-            {needs.map((gap) => {
-              const matches = forNeed(gap.id);
-              return (
-                <Line key={`n${gap.id}`} kind="need" text={capital(withoutArticle(gap.text))}
-                  cites={<Cite owner={MINE} quote={gap.quote} />} tags={[gap.importance === "critical" && <span key="k" className="font-semibold text-ink">Key</span>, teams && count(matches)]}>
-                  {gap.plain && <p className="text-ink-quiet">{gap.plain}</p>}
-                  <Quoted owner={MINE} quote={gap.quote} />
-                  <TeamLinks matches={matches} />
-                </Line>
-              );
-            })}
-            {offers.map((offer) => {
-              const matches = forOffer(offer.id);
-              return (
-                <Line key={`o${offer.id}`} kind="offer" text={capital(withoutArticle(offer.text))}
-                  cites={<Cite owner={MINE} quote={offer.quote} />} tags={[teams && count(matches)]}>
-                  <Quoted owner={MINE} quote={offer.quote} />
-                  <TeamLinks matches={matches} />
-                </Line>
-              );
-            })}
-          </Lines>
-        )}
-      </Part>
+      {missing.length + met.length === 0 ? (
+        <Part title="Your needs and offers"><p className="py-2 text-body text-ink-quiet">Nothing clear yet. Say what you need, then search again.</p></Part>
+      ) : missing.length > 0 ? (
+        <Part title={title}><Lines label={title}>{missing.map(row)}</Lines></Part>
+      ) : <p className="text-body text-ink-quiet">Each need and offer has a team that may fit.</p>}
+      {met.length > 0 && <TeamFound count={met.length}>{met.map(row)}</TeamFound>}
       {more.length > 0 && <MoreToConsider items={more} onAdd={onAdd} />}
     </>
+  );
+}
+
+/** What a team already fits, folded. */
+function TeamFound({ count, children }: { count: number; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <section className="mt-4 border-t border-divider pt-1">
+      <h3>
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
+          className={cn("flex min-h-11 w-full items-center gap-2 rounded-control text-left text-small font-semibold text-ink hover:text-accent", COLOUR_TRANSITION, FOCUS_RING)}>
+          <span className="flex-1">Team found ({count})</span>
+          <i className={cn("fas fa-chevron-down text-2xs text-ink-quiet transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
+        </button>
+      </h3>
+      <div id={id} hidden={!open}><Lines label="Team found">{children}</Lines></div>
+    </section>
   );
 }
 
