@@ -60,6 +60,13 @@ describe("UploadDropzone", () => {
     expect(zone).toHaveAccessibleName("Upload manuscript Drag and drop here, or browse PDF, up to 50 MB");
   });
 
+  it("asks for a tap on a touch screen, where nothing can be dragged in", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)", media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    renderScreen(<UploadDropzone label="Upload manuscript" onFiles={vi.fn()} accept=".pdf" />);
+    expect(screen.getByRole("button", { name: "Upload manuscript Tap to choose a file" })).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
   it("hands a dropped file to its parent", () => {
     const onFiles = vi.fn();
     renderScreen(<UploadDropzone label="Upload manuscript" onFiles={onFiles} accept=".pdf" />);
